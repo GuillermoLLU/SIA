@@ -1,10 +1,12 @@
-// Resolver, en cinco pasos y uno solo a la vista: 1) la nota interna (el equipo y la
-// auditoría); 2, 3 y 4) el mensaje al centro, una pregunta por paso (qué ocurrió,
-// cómo se resolvió, qué se hará para evitarlo), con sus imágenes; y 5) el informe:
+// Resolver, en seis pasos y uno solo a la vista: 1) la categoría de cierre, de la lista
+// (después del diagnóstico, antes de la resolución: #171); 2) la nota interna (el equipo
+// y la auditoría); 3, 4 y 5) el mensaje al centro, una pregunta por paso (qué ocurrió,
+// cómo se resolvió, qué se hará para evitarlo), con sus imágenes; y 6) el informe:
 // «Generar informe» pide a la IA la redacción limpia, que se revisa antes de resolver. No se pasa de paso sin lo obligatorio. Lo escrito se guarda solo en la BBDD local (/api/issues/:id/draft).
 // `r`: lo que manda el bridge al abrir Resolver (resolveDraft, en
 // server/issues/resolve.js), que lo vuelve a comprobar todo al confirmar;
-// `saved`: el borrador, si lo hay ({ at, note, what, how, prevent, lang, step, images }).
+// `categories`: las de cierre que se pueden elegir (las manda el bridge: categories.js);
+// `saved`: el borrador, si lo hay ({ at, category, note, what, how, prevent, lang, step, images }).
 // Las imágenes van numeradas y en el texto como [imagenN]: el técnico las coloca
 // donde quiera (pegar, arrastrar la miniatura al texto) y la IA sabrá dónde van.
 import { esc } from '../ui/html.js';
@@ -17,11 +19,12 @@ import { FULL, noteQuality } from './quality.js';
 const LANGS = [{ key: 'es', label: 'Español' }, { key: 'en', label: 'English' }];
 
 export const STEPS = [
-  { n: 1, title: 'Nota interna', fields: ['note'] },
-  { n: 2, title: 'Causa', fields: ['what'], group: 'Mensaje al centro' },
-  { n: 3, title: 'Solución', fields: ['how'], group: 'Mensaje al centro' },
-  { n: 4, title: 'Prevención', fields: ['prevent'], group: 'Mensaje al centro' },
-  { n: 5, title: 'Informe', fields: [] },
+  { n: 1, title: 'Categoría', fields: ['category'] },
+  { n: 2, title: 'Nota interna', fields: ['note'] },
+  { n: 3, title: 'Causa', fields: ['what'], group: 'Mensaje al centro' },
+  { n: 4, title: 'Solución', fields: ['how'], group: 'Mensaje al centro' },
+  { n: 5, title: 'Prevención', fields: ['prevent'], group: 'Mensaje al centro' },
+  { n: 6, title: 'Informe', fields: [] },
 ];
 export const LAST = STEPS.length;
 
@@ -83,25 +86,30 @@ export const sectionImages = (images, text) => images.filter((im) => String(text
 // Las tres preguntas del mensaje al centro, un paso cada una: la pregunta como título y el
 // campo a todo el alto; a la derecha, las imágenes que ese texto nombra. El idioma se elige al revisar.
 const QUESTIONS = [
-  { n: 2, name: 'what', label: '¿Qué ha ocurrido?' },
-  { n: 3, name: 'how', label: '¿Cómo se ha resuelto?' },
-  { n: 4, name: 'prevent', label: '¿Qué se hará para que no se repita?' },
+  { n: 3, name: 'what', label: '¿Qué ha ocurrido?' },
+  { n: 4, name: 'how', label: '¿Cómo se ha resuelto?' },
+  { n: 5, name: 'prevent', label: '¿Qué se hará para que no se repita?' },
 ];
 // Antes de redactar: lo que decide el técnico (el idioma para el centro, otros archivos que
 // acompañen al informe) y el botón que lanza a la IA. Los archivos de más, de momento, solo se
 // listan aquí (no salen de SIA).
 const FILE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
 const SPARK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg>';
-// A la izquierda, lo escrito en los cuatro pasos (un extracto y cuánto cuenta cada uno; pulsar
-// uno vuelve a su paso); a la derecha, las opciones y el botón. Llena el paso, como los demás.
+// A la izquierda, la categoría y lo escrito en los cuatro pasos (un extracto y cuánto cuenta cada
+// uno; pulsar uno vuelve a su paso); a la derecha, las opciones y el botón. Llena el paso, como los demás.
 const EXCERPT = 180;
 const IMG_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg>';
-const summaryItems = (v) => [['note', 1, 'Nota interna'], ['what', 2, 'Causa'], ['how', 3, 'Solución'], ['prevent', 4, 'Prevención']].map(([name, n, title]) => {
+// La categoría no se mide como un texto: está elegida o no.
+const categoryItem = (v, categories) => {
+  const chosen = categories.find((c) => c.id === v.category);
+  return { n: 1, title: 'Categoría', excerpt: chosen ? chosen.label : '', label: chosen ? 'Elegida' : 'Sin elegir', level: chosen ? 'ok' : 'low', images: 0 };
+};
+const summaryItems = (v, categories) => [categoryItem(v, categories), ...[['note', 2, 'Nota interna'], ['what', 3, 'Causa'], ['how', 4, 'Solución'], ['prevent', 5, 'Prevención']].map(([name, n, title]) => {
   const text = String(v[name] ?? '').replace(TAG, '').replace(/\s+/g, ' ').trim();
   const q = noteQuality(v[name], FULL[name]);
   return { n, title, excerpt: text.length > EXCERPT ? `${text.slice(0, EXCERPT - 1).trimEnd()}…` : text, label: q.label, level: q.level, images: (String(v[name] ?? '').match(TAG) || []).length };
-});
-export const summaryHtml = (v) => summaryItems(v).map((it) => `<li><button type="button" data-go="${it.n}" title="Volver a ${it.title}"><span class="rv-sum-h"><b>${it.title}</b><em data-level="${it.level}">${it.label}</em>${it.images ? `<small>${IMG_ICON}${it.images} ${it.images === 1 ? 'imagen' : 'imágenes'}</small>` : ''}</span><span class="rv-sum-x">${esc(it.excerpt)}</span></button></li>`).join('');
+})];
+export const summaryHtml = (v, categories) => summaryItems(v, categories).map((it) => `<li><button type="button" data-go="${it.n}" title="Volver a ${it.title}"><span class="rv-sum-h"><b>${it.title}</b><em data-level="${it.level}">${it.label}</em>${it.images ? `<small>${IMG_ICON}${it.images} ${it.images === 1 ? 'imagen' : 'imágenes'}</small>` : ''}</span><span class="rv-sum-x">${esc(it.excerpt)}</span></button></li>`).join('');
 const generatePanel = (saved) => `<div class="rv-gen" data-gen>
             <section class="rv-gen-sum"><h4>Lo que has escrito</h4><ol data-summary></ol></section>
             <section class="rv-gen-opts">
@@ -166,6 +174,14 @@ const questionStep = (q, d, saved, images) => { const v = saved?.[q.name] ?? d?.
         </div>
         ${imagesDock(sectionImages(images, v), q.name, images.length)}
       </section>`; };
+// Paso 1: la categoría de cierre, de la lista del bridge, en botones pegados como los destinos de
+// Escalar; se elige siempre, aunque Remedy ya traiga una (esa se enseña junto al título, solo para saberlo).
+const categoryStep = (categories, r, saved) => `<section class="rv-step rv-step-one" data-rstep="1">
+        <div class="rv-cap"><b>Categoría de cierre</b><small class="rv-cat-now">${r.category ? `Hoy en Remedy: ${esc(r.category)}` : 'Sin categoría en Remedy'}</small></div>
+        <div class="rv-text">
+          <fieldset class="rv-cats" data-cats><legend>Categoría de cierre</legend>${categories.map((c) => `<label class="rv-cat"><input type="radio" class="iss-sr" name="category" value="${esc(c.id)}"${saved?.category === c.id ? ' checked' : ''} /><span>${esc(c.label)}</span></label>`).join('')}</fieldset>
+        </div>
+      </section>`;
 
 // Con puntos del procedimiento sin cubrir en Remedy no se abre el asistente: un
 // aviso con lo que hay y lo que falta, y la IA para ayudar a completarlo.
@@ -183,7 +199,7 @@ export const resolveBlocked = (issueId, r, { title = 'Aún no se puede resolver'
         <p><b>${esc(issueId)}</b></p>
       </div>
     </div>
-    <ul class="rb-list">${r.notes.filter((n) => n.key !== 'resolution').map(notePoint).join('')}${r.missing.includes('Categoría') ? `<li class="no"><i>${MISSING}</i><span>Categoría de la issue</span><small>Falta</small></li>` : ''}</ul>
+    <ul class="rb-list">${r.notes.filter((n) => n.key !== 'resolution').map(notePoint).join('')}</ul>
     <footer class="rb-foot">
       <button type="button" class="lab-btn primary" ${chat}>Completar con ayuda de la IA</button>
     </footer>
@@ -212,12 +228,14 @@ export const issueRef = (issueId, link) => (link
   ? `<a class="rv-id" href="${esc(link)}" target="_blank" rel="noopener" title="Abrir el ticket">${esc(issueId)}</a>`
   : `<span class="rv-id">${esc(issueId)}</span>`);
 
-export const resolveForm = (issueId, r, saved = null, link = null) => { const images = saved?.images || []; return `<form class="iss-act-form rv" data-act-form="resolve" data-step="1" novalidate>
+export const resolveForm = (issueId, r, categories, saved = null, link = null) => { const images = saved?.images || []; return `<form class="iss-act-form rv" data-act-form="resolve" data-step="1" novalidate>
     <header class="rv-head"><h3>Resolver incidencia</h3>${issueRef(issueId, link)}</header>
     ${steps()}
     <input type="hidden" name="step" value="1" />
     <div class="rv-body">
-      <section class="rv-step" data-rstep="1">
+      ${categoryStep(categories, r, saved)}
+
+      <section class="rv-step" data-rstep="2" hidden>
         <div class="rv-cap"><b>Nota interna de resolución</b>${r.resolution ? doneMark(r.resolution, (saved?.note ?? r.resolution.text) !== r.resolution.text) : ''}</div>
         <div class="rv-text">
           <div class="iss-field rv-grow">${area('note', r.resolution ? { value: r.resolution.text } : null, saved)}${noteMeter(saved?.note ?? r.resolution?.text)}</div>

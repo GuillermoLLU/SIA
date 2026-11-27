@@ -1,4 +1,4 @@
-// Resolver una issue: el asistente de cinco pasos encima de la pantalla de trabajo (resolve-form.js
+// Resolver una issue: el asistente de seis pasos encima de la pantalla de trabajo (resolve-form.js
 // pinta; aquí el cableado). Guarda el borrador solo (texto e imágenes) en la BBDD local (las fichas
 // [imagenN] se mueven por el texto con chip-drag.js), simula de momento la redacción de la IA y el cierre, y al acabar
 // avisa a la mesa (onResolved). Lo que no es de Resolver (la mesa, la issue, Escalar, Traspasar)
@@ -26,6 +26,7 @@ const base64 = (file) => new Promise((ok, ko) => {
 // onResolved(): la issue está resuelta y la ventana ya se ha ido (la mesa se pone al día).
 export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
   let opened = null;        // la issue del formulario abierto
+  let categories = [];      // las de cierre que se pueden elegir (las manda el bridge al abrir)
   let images = [];          // las del borrador ({ n, name, type, size, url })
   let extras = [];          // otros archivos del informe (de momento solo se listan)
   let offEscape = null;
@@ -85,26 +86,30 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
     f.querySelector('[data-generate]').hidden = true;
     if (last) showGenerate(f);   // al llegar: las opciones y «Generar informe»; Resolver solo tras generar
     f.querySelector('.rv-body').scrollTop = 0;
-    // sin desplazar: enfocar el campo mientras entra deslizándose movería el contenedor y se vería un salto
-    (last ? f.querySelector('[data-confirm-send]') : f.querySelector(`[data-rstep="${n}"] .rv-ed`))?.focus({ preventScroll: true });
+    if (last) f.querySelector('[data-confirm-send]').focus({ preventScroll: true }); else focusIn(f, n);
     f.querySelector('.rv-body').scrollLeft = 0;
   };
+  // El foco al entrar en un paso: su editor o, en el de la categoría, la elegida (si no, la primera). Sin
+  // desplazar: enfocar el campo mientras entra deslizándose movería el contenedor y se vería un salto.
+  const focusIn = (f, n) => (f.querySelector(`[data-rstep="${n}"] :is(.rv-ed, input:checked)`) || f.querySelector(`[data-rstep="${n}"] input`))?.focus({ preventScroll: true });
   // Cambiar de paso guarda el borrador, aunque no se haya escrito nada más.
   const moveTo = (f, n) => { goStep(f, n); saveNow(f); };
   const stepNext = async (f) => {
     const n = Number(f.dataset.step);
     const missing = stepMissing(n, Object.fromEntries(new FormData(f)));
     if (missing) {
-      // el campo vacío parpadea en rojo con el aviso en su centro, y todo se va solo
+      // lo que falta parpadea en rojo con el aviso en su centro, y todo se va solo: la lista de
+      // categorías entera, o el campo vacío
+      if (n === 1) { const cats = f.querySelector('[data-cats]'); return flashEmpty(cats, cats, 'Elige la categoría para seguir'); }
       const ed = [...f.querySelectorAll(`[data-rstep="${n}"] .rv-ed`)].find((a) => !toText(a).trim());
-      if (ed) flashEmpty(ed, ed.closest('.iss-field'), n === 1 ? 'Completa la descripción para seguir' : 'Responde a la pregunta para seguir');
+      if (ed) flashEmpty(ed, ed.closest('.iss-field'), n === 2 ? 'Completa la descripción para seguir' : 'Responde a la pregunta para seguir');
       return;
     }
-    // una nota muy breve: se puede seguir, pero avisando
-    const field = STEPS[n - 1].fields[0];
+    // una nota muy breve: se puede seguir, pero avisando (la categoría no es un texto: no se mide)
+    const field = n > 1 ? STEPS[n - 1].fields[0] : null;
     if (field && noteQuality(f.elements[field].value, FULL[field]).level === 'low' && dialogs) {
-      const ok = await dialogs.open({ title: n === 1 ? 'La nota es muy breve' : 'La respuesta es muy breve', centered: true, okLabel: 'Continuar',
-        bodyHTML: `<p class="iss-dlg-p">¿Seguro que quieres continuar? ${n === 1 ? 'La descripción' : 'La respuesta'} es muy breve y puede no tener la calidad esperada.</p>` });
+      const ok = await dialogs.open({ title: n === 2 ? 'La nota es muy breve' : 'La respuesta es muy breve', centered: true, okLabel: 'Continuar',
+        bodyHTML: `<p class="iss-dlg-p">¿Seguro que quieres continuar? ${n === 2 ? 'La descripción' : 'La respuesta'} es muy breve y puede no tener la calidad esperada.</p>` });
       if (!ok || !f.isConnected) return;
     }
     if (n + 1 === LAST) await saving;   // el informe cuenta con las imágenes aunque aún se estuvieran guardando
@@ -202,8 +207,9 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
       }).catch(() => {});
     }
   };
-  // Lo soltado va al campo del paso a la vista (en el 1, donde esté el cursor).
-  const dropZone = (e) => e.target.closest?.(`[data-act-form="resolve"]:not([data-step="${LAST}"])`);
+  // Lo soltado va al campo del paso a la vista (en el de la nota, donde esté el cursor); en el de la
+  // categoría y en el informe no hay dónde.
+  const dropZone = (e) => e.target.closest?.(`[data-act-form="resolve"]:not([data-step="1"]):not([data-step="${LAST}"])`);
   const stepField = (f) => f.querySelector('[data-rstep]:not([hidden]) [data-images]')?.dataset.for || null;
 
   /* ── El último paso, en tres estados: las opciones y «Generar informe»; el simulacro de la IA
@@ -218,7 +224,7 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
     const p = genParts(f);
     p.gen.hidden = false; p.loader.hidden = true; p.review.hidden = true; p.warn?.setAttribute('hidden', '');
     genHead(p, '');
-    f.querySelector('[data-summary]').innerHTML = summaryHtml(Object.fromEntries(new FormData(f)));
+    f.querySelector('[data-summary]').innerHTML = summaryHtml(Object.fromEntries(new FormData(f)), categories);
     p.send.hidden = true; p.btn.hidden = false;
     p.btn.focus({ preventScroll: true });
   };
@@ -408,16 +414,16 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
       await saving;   // lo que se guardaba al cerrar, antes de leer el borrador
       const start = await api.startResolve(issueId);
       opened = issueId;
+      categories = start.categories;
       images = (start.draft?.images || []).map((im) => ({ ...im, url: null }));
       extras = [];
       const blocked = start.check.missing.length > 0;
-      root.insertAdjacentHTML('beforeend', `<div class="iss-modal">${blocked ? resolveBlocked(issueId, start.check) : resolveForm(issueId, start.check, start.draft, link)}</div>`);
+      root.insertAdjacentHTML('beforeend', `<div class="iss-modal">${blocked ? resolveBlocked(issueId, start.check) : resolveForm(issueId, start.check, categories, start.draft, link)}</div>`);
       offEscape = onEscape(onClose);
       if (blocked) { root.querySelector('[data-resolve-chat]').focus(); return; }
       const f = form();
-      f.querySelector('.rv-ed')?.focus();
       const resume = resumeStep(start.check, start.draft);
-      if (resume > 1) goStep(f, resume); else lockMarks(f);
+      if (resume > 1) goStep(f, resume); else { lockMarks(f); focusIn(f, 1); }
       loadThumbs(f);
     },
     close,

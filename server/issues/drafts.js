@@ -15,8 +15,9 @@ const SCHEMA = `
 // El de Escalar va en su tabla, con lo escrito en un JSON (cleanEscalate, escalate.js): sin
 // imágenes. Una BBDD de antes la crea al abrirse (IF NOT EXISTS).
 // v2: el idioma de la nota externa; v3: el paso en el que se quedó; v4: las imágenes,
-// varias y numeradas, en su tabla (el adjunto único de antes pasa a ser la 1)
-const COLS = [...FIELDS, 'lang', 'step'];
+// varias y numeradas, en su tabla (el adjunto único de antes pasa a ser la 1); v5: la
+// categoría de cierre elegida
+const COLS = [...FIELDS, 'category', 'lang', 'step'];
 
 // DatabaseSync: la clase de node:sqlite (se inyecta, como en metrics/repository.js).
 export const createResolveDrafts = ({ DatabaseSync, file, fs, now = () => new Date() }) => {
@@ -35,6 +36,7 @@ export const createResolveDrafts = ({ DatabaseSync, file, fs, now = () => new Da
       UPDATE resolve_drafts SET file_name = NULL, file_type = NULL, file_data = NULL;`);
     db.exec('PRAGMA user_version = 4;');
   }
+  if (version < 5) db.exec('ALTER TABLE resolve_drafts ADD COLUMN category TEXT; PRAGMA user_version = 5;');
   const stamp = () => now().toISOString();
   // fila vacía si aún no hay borrador: guardar el texto o el adjunto la crea
   const ensure = db.prepare('INSERT OR IGNORE INTO resolve_drafts (user_id, issue_id, at) VALUES (?, ?, ?)');
@@ -53,12 +55,12 @@ export const createResolveDrafts = ({ DatabaseSync, file, fs, now = () => new Da
   const dropEsc = db.prepare('DELETE FROM escalate_drafts WHERE user_id = ? AND issue_id = ?');
 
   return {
-    // → { at, note, what, how, prevent, lang, step, images: [{ n, name, type, size }] } | null
+    // → { at, note, what, how, prevent, category, lang, step, images: [{ n, name, type, size }] } | null
     get(user, issue) {
       const r = getRow.get(user, issue);
       if (!r) return null;
-      const { lang, step, ...rest } = r;
-      return { ...rest, lang: lang || 'es', step: step || 1, images: listImages.all(user, issue).map((im) => ({ ...im })) };   // objetos normales, no los de node:sqlite
+      const { category, lang, step, ...rest } = r;
+      return { ...rest, category: category || '', lang: lang || 'es', step: step || 1, images: listImages.all(user, issue).map((im) => ({ ...im })) };   // objetos normales, no los de node:sqlite
     },
     // fields: cleanFields(…) → at
     setText(user, issue, fields) {

@@ -8,6 +8,7 @@ import { deskOf, brief, canTake, MAX_DOING } from './desk.js';
 import { today, history, dayKey } from './stats.js';
 import { cleanFields, cleanFile, MAX_IMAGES, fail } from './draft.js';
 import { resolveDraft, checkResolve, OPEN } from './resolve.js';
+import { CATEGORIES } from './categories.js';
 import { escalateCheck, checkEscalate, cleanEscalate, ESCALABLE } from './escalate.js';
 import { timeline } from './timeline.js';
 import { editProblem } from './notes.js';
@@ -149,9 +150,10 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
     },
     // una issue de la foto, por id (el chat de una issue)
     find: (id) => source.load().issues.find((i) => i.id === id) || null,
-    // Abrir Resolver → { check: lo que hay en Remedy y lo que falta (resolve.js), draft: mi borrador | null }
+    // Abrir Resolver → { check: lo que hay en Remedy y lo que falta (resolve.js), draft: mi borrador | null,
+    // categories: las de cierre que se pueden elegir (categories.js) }
     async startResolve(who, id) {
-      return { check: resolveDraft(await resolvable(who, id)), draft: quiet((d) => d.get(who.user.id, id), null) };
+      return { check: resolveDraft(await resolvable(who, id)), draft: quiet((d) => d.get(who.user.id, id), null), categories: CATEGORIES };
     },
     // Confirmar: se comprueba todo otra vez y, si cumple, el borrador deja de
     // hacer falta (si no se puede borrar, se queda: no impide resolver). Aún no

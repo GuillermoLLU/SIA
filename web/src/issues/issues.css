@@ -569,6 +569,15 @@ a.rv-id:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .rv-steps[hidden] { display: none; }
 .rv-step-one { grid-template-columns: minmax(0, 1fr); }
 .rv-step[hidden] { display: none; }
+/* Paso 1: la categoría de cierre, en botones pegados como los destinos de Escalar (.iss-esc-dests); la
+   de Remedy, a la derecha del título, en pequeño. Sin elegir, la lista entera parpadea con su aviso */
+.rv-cat-now { margin-left: auto; font-size: 12px; color: var(--text-low); }
+.rv-cats { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0 1px 1px 0; border: 0; }
+.rv-cat { position: relative; display: flex; align-items: center; justify-content: center; min-height: 72px; margin: 0 -1px -1px 0; padding: 8px 24px; font-size: 14px; line-height: 20px; text-align: center; color: var(--text-low); background: color-mix(in srgb, var(--bg) 60%, var(--surface)); border: 1px solid var(--border); cursor: pointer; user-select: none; transition: color var(--motion-state), background var(--motion-state); }
+.rv-cat:hover { color: var(--text); }
+.rv-cat:has(:checked) { z-index: 1; font-weight: 600; color: var(--surface); background: var(--accent); border-color: var(--accent); }
+.rv-cat:has(.iss-sr:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; z-index: 2; }
+.rv-cats.blink { animation: rv-blink 1.8s ease both; }
 .rv-text { display: flex; flex-direction: column; gap: 14px; min-width: 0; min-height: 0; transition: filter .25s ease, opacity .25s ease; }
 .rv-grow { flex: 1; min-height: 0; }
 /* El editor de un campo (tag-editor.js): como un textarea, con las fichas [imagenN] dentro. El hueco de
@@ -765,7 +774,7 @@ a.rv-id:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .rv-steps-group > b::after { right: 0; }
 @media (max-width: 640px) { .rv-steps span { display: none; } .rv-steps li { gap: 0; } }
 .iss-lang { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 0; border: 0; }
-.iss-lang legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.iss-lang legend, .rv-cats legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .iss-lang::before { content: 'Idioma'; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-low); }
 .iss-lang label { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 16px; font-size: 13px; color: var(--text); background: var(--bg); border: 1px solid var(--border); cursor: pointer; user-select: none; }
 .iss-lang label + label { margin-left: -9px; }

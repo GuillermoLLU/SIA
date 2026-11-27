@@ -11,7 +11,7 @@ const open = () => {
   let t = 0;
   return { file, drafts: createResolveDrafts({ DatabaseSync, file, fs, now: () => new Date(Date.UTC(2026, 9, 28, 15, 20, t++)) }) };
 };
-const TEXT = { note: 'n', what: 'w', how: 'h', prevent: 'p', lang: 'en', step: 2 };
+const TEXT = { note: 'n', what: 'w', how: 'h', prevent: 'p', category: 'bug', lang: 'en', step: 2 };
 
 const IMG = (name) => ({ name, type: 'image/png', data: Buffer.from('hola') });
 
@@ -46,7 +46,16 @@ test('una imagen se puede guardar antes que el texto; quitar una no renumera las
   drafts.close();
 });
 
-test('una BBDD de antes del idioma y del paso se migra sin perder lo guardado', () => {
+test('un borrador guardado sin categoría la devuelve vacía, y al elegirla se queda', () => {
+  const { drafts } = open();
+  drafts.setText('u1', 'INC1', { ...TEXT, category: '' });
+  assert.equal(drafts.get('u1', 'INC1').category, '');
+  drafts.setText('u1', 'INC1', { ...TEXT, category: 'usuarios' });
+  assert.equal(drafts.get('u1', 'INC1').category, 'usuarios');
+  drafts.close();
+});
+
+test('una BBDD de antes del idioma, del paso y de la categoría se migra sin perder lo guardado', () => {
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'sia-drafts-')), 'b.sqlite');
   const old = new DatabaseSync(file);
   old.exec(`CREATE TABLE resolve_drafts (user_id TEXT NOT NULL, issue_id TEXT NOT NULL, at TEXT NOT NULL,
@@ -55,7 +64,7 @@ test('una BBDD de antes del idioma y del paso se migra sin perder lo guardado', 
     INSERT INTO resolve_drafts (user_id, issue_id, at, note, file_name, file_type, file_data) VALUES ('u1', 'INC1', 'x', 'antes', 'cola.png', 'image/png', X'686F6C61');`);
   old.close();
   const drafts = createResolveDrafts({ DatabaseSync, file, fs });
-  assert.deepEqual([drafts.get('u1', 'INC1').note, drafts.get('u1', 'INC1').lang, drafts.get('u1', 'INC1').step], ['antes', 'es', 1]);
+  assert.deepEqual([drafts.get('u1', 'INC1').note, drafts.get('u1', 'INC1').category, drafts.get('u1', 'INC1').lang, drafts.get('u1', 'INC1').step], ['antes', '', 'es', 1]);
   assert.deepEqual(drafts.get('u1', 'INC1').images, [{ n: 1, name: 'cola.png', type: 'image/png', size: 4 }]);   // el adjunto de antes, como imagen 1
   drafts.close();
   createResolveDrafts({ DatabaseSync, file, fs }).close();   // la segunda vez no vuelve a migrar

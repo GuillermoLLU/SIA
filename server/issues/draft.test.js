@@ -1,12 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanFields, cleanFile, MAX_FILE, MAX_TEXT } from './draft.js';
+import { CATEGORIES } from './categories.js';
 
-test('los cuatro campos y el idioma; lo que falta, vacío y en español; lo demás fuera', () => {
-  assert.deepEqual(cleanFields({ note: 'n', what: 'w', extra: 'x' }), { note: 'n', what: 'w', how: '', prevent: '', lang: 'es', step: 1 });
+test('los cuatro campos, la categoría y el idioma; lo que falta, vacío y en español; lo demás fuera', () => {
+  assert.deepEqual(cleanFields({ note: 'n', what: 'w', extra: 'x' }), { note: 'n', what: 'w', how: '', prevent: '', category: '', lang: 'es', step: 1 });
   assert.equal(cleanFields({ lang: 'en' }).lang, 'en');
   assert.equal(cleanFields({ step: '2' }).step, 2);   // del formulario llega como texto
+  assert.equal(cleanFields({ step: '6' }).step, 6);   // el último, el informe
   assert.equal(cleanFields({ note: 'a'.repeat(MAX_TEXT) }).note.length, MAX_TEXT);
+  // la categoría de cierre: una de la lista (categories.js) o vacía, mientras no se elige
+  for (const id of CATEGORIES.map((c) => c.id)) assert.equal(cleanFields({ category: id }).category, id);
+  assert.equal(cleanFields({ category: '' }).category, '');
 });
 
 test('lo forzado desde devtools se rechaza, no se arregla', () => {
@@ -17,7 +22,9 @@ test('lo forzado desde devtools se rechaza, no se arregla', () => {
   bad({ note: 'a'.repeat(MAX_TEXT + 1) }, /pasa de 20\.000 caracteres/);
   bad({ lang: 'fr' }, 'Ese idioma no está.');
   bad({ lang: ['es'] }, 'Ese idioma no está.');
-  for (const step of ['6', 0, 'x', 1.5]) bad({ step }, 'El borrador no es válido.');
+  for (const step of ['7', 0, 'x', 1.5]) bad({ step }, 'El borrador no es válido.');
+  // una categoría que no está en la lista, con otra forma o inventada, no se arregla ni se acepta
+  for (const category of ['otra', 'BUG', 'Bug del sistema', ' bug', 7, ['bug'], { id: 'bug' }, null]) bad({ category }, 'Esa categoría no está en la lista.');
 });
 
 test('la imagen: con nombre sin rutas, no vacía, de hasta 15 MB y de tipo imagen', () => {

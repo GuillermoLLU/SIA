@@ -16,11 +16,12 @@
 //                                409 con el tope de en curso)
 //   POST /:id/release   → { ok }  (devolverla a la cola)
 //   POST /:id/take      → { ok }  (quedarse con una que tiene otra persona o nadie en SIA)
-//   GET  /:id/resolve   → { check, draft }  (abrir Resolver: lo que hay en Remedy y lo
-//                         que falta, resolve.js, y mi borrador, drafts.js, o null)
-//   POST /:id/resolve   { note, what, how, prevent, lang } → { ok, sent: false }
+//   GET  /:id/resolve   → { check, draft, categories }  (abrir Resolver: lo que hay en Remedy y lo
+//                         que falta, resolve.js; mi borrador, drafts.js, o null; y las categorías
+//                         de cierre que se pueden elegir, categories.js)
+//   POST /:id/resolve   { category, note, what, how, prevent, lang } → { ok, sent: false }
 //                         (lo comprueba todo otra vez y borra el borrador)
-//   PUT  /:id/draft     { note, what, how, prevent, lang } → { at }
+//   PUT  /:id/draft     { category, note, what, how, prevent, lang } → { at }
 //   PUT  /:id/draft/file { name, type, data (base64) } → { at, image: { n, name, type, size } }
 //                         (una imagen más; en el texto va como [imagenN])
 //   GET  /:id/draft/file/:n → { name, type, data (base64) }

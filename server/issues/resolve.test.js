@@ -30,12 +30,15 @@ test('con la nota de resolución escrita, no se vuelve a pedir y empieza «Cómo
   assert.equal(r.draft.how.value, 'Se libera el bulto');
 });
 
-test('lo que falta en Remedy para la nota de cierre: las notas (en críticas, también sus dos) y la categoría', () => {
+test('lo que falta en Remedy para la nota de cierre: las notas (en críticas, también sus dos); la categoría de Remedy solo se enseña', () => {
   const r = resolveDraft(issue({ category: '', priority: 'CRITICAL', worklog: worklog.slice(0, 1) }));
-  assert.deepEqual(r.missing, ['¿Es mayor incidente?', 'Recurrencia', 'Antecedentes', 'Análisis', 'Diagnóstico', 'Servicio restablecido', 'Categoría']);
+  assert.deepEqual(r.missing, ['¿Es mayor incidente?', 'Recurrencia', 'Antecedentes', 'Análisis', 'Diagnóstico', 'Servicio restablecido']);
   assert.deepEqual(r.warnings, []);
-  assert.deepEqual(resolveDraft(issue({ category: '' })).missing, ['Categoría']);
   assert.equal(r.notes.length, 8);
+  // sin categoría en Remedy no se bloquea nada: la de cierre se elige siempre en el asistente
+  assert.deepEqual(resolveDraft(issue({ category: '' })).missing, []);
+  assert.equal(resolveDraft(issue({ category: '' })).category, null);
+  assert.equal(resolveDraft(issue()).category, 'ECOM › EWMS');
   assert.deepEqual(resolveDraft(issue()).missing, []);
   assert.deepEqual(resolveDraft({ priority: 'LOW', category: 'x' }).notes.length, 6);
 });
@@ -46,7 +49,7 @@ test('con ticket de proveedor, recuerda avisar de que se ha resuelto', () => {
 
 // Confirmar: el bridge no se fía de la web (se puede tocar en devtools)
 const ALL = [...worklog.slice(0, 6)];
-const OK = { note: 'Se relanza', what: 'Se paró', how: 'Se relanzó', prevent: 'Corrección pedida', lang: 'es' };
+const OK = { category: 'bug', note: 'Se relanza', what: 'Se paró', how: 'Se relanzó', prevent: 'Corrección pedida', lang: 'es' };
 const rejects = (fn, status, message) => assert.throws(fn, (e) => e.status === status && (!message || message.test(e.message)));
 
 test('confirmar: con todo, lo que se envía', () => {
@@ -58,16 +61,19 @@ test('confirmar: resuelta o cerrada, no; aunque el botón se fuerce', () => {
   for (const status of ['ASSIGNED', 'IN_PROGRESS', 'PENDING']) assert.ok(checkResolve(issue({ status, worklog: ALL }), OK));
 });
 
-test('confirmar: sin las notas o sin la categoría no se resuelve, aunque se salte el paso 1', () => {
+test('confirmar: sin las notas no se resuelve, aunque se salten los pasos', () => {
   rejects(() => checkResolve(issue({ worklog: ALL.slice(0, 4) }), OK), 409, /faltan en Remedy: Diagnóstico\./);
-  rejects(() => checkResolve(issue({ worklog: ALL, category: '' }), OK), 409, /Categoría/);
   rejects(() => checkResolve(issue({ worklog: ALL, priority: 'CRITICAL' }), OK), 409, /¿Es mayor incidente\?, Servicio restablecido/);
   rejects(() => checkResolve({ status: 'ASSIGNED', category: 'x' }, OK), 409);   // foto sin WORKLOG_DETAIL
+  // la categoría que trae de Remedy no vale como la de cierre: se elige siempre
+  assert.deepEqual(checkResolve(issue({ worklog: ALL, category: '' }), OK), OK);
 });
 
-test('confirmar: un campo vacío o solo con espacios, no', () => {
+test('confirmar: un campo vacío o solo con espacios, no; la categoría de cierre, la primera', () => {
   rejects(() => checkResolve(issue({ worklog: ALL }), { ...OK, prevent: '   ' }), 400, /Falta: ¿Qué se hará para que no se repita\?/);
   rejects(() => checkResolve(issue({ worklog: ALL }), { ...OK, note: '' }), 400, /Nota interna/);
+  rejects(() => checkResolve(issue({ worklog: ALL }), { ...OK, category: '' }), 400, /^Falta: Categoría de cierre$/);
+  rejects(() => checkResolve(issue({ worklog: ALL }), { ...OK, category: '', note: '' }), 400, /Categoría de cierre/);
 });
 
 test('confirmar: la nota de resolución ya en Remedy es el punto de partida; si se cambia, vale la nueva', () => {

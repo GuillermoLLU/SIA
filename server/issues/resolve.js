@@ -56,16 +56,17 @@ export const lastByKey = (worklog = []) => {
 const short = (at) => `${at.slice(8, 10)}/${at.slice(5, 7)} ${at.slice(11, 16)}`;
 const from = (n, label) => n ? { value: n.text, from: `${label.toLowerCase()} (${short(n.at)}, ${n.who})` } : null;
 
-// → { notes: [{ key, label, note }], missing, draft: { what, how }, resolution, warnings }
-// missing: las notas y la categoría que faltan en Remedy (sin ellas no se escribe la de cierre);
-// draft: lo que empieza cada punto del mensaje ({ value, from }); resolution:
-// la nota [RESOLUCION] si ya está escrita (entonces no se vuelve a pedir).
+// → { notes: [{ key, label, note }], missing, category, draft: { what, how }, resolution, warnings }
+// missing: las notas que faltan en Remedy (sin ellas no se escribe la de cierre);
+// category: la que trae hoy de Remedy, solo para enseñarla (la de cierre se elige
+// siempre al resolver, de la lista: #171); draft: lo que empieza cada punto del
+// mensaje ({ value, from }); resolution: la nota [RESOLUCION] si ya está escrita
+// (entonces no se vuelve a pedir).
 export const resolveDraft = (issue) => {
   const last = lastByKey(issue.worklog);
   const critical = issue.priority === 'CRITICAL';
   const notes = methodNotes(critical, ['diagnosis', 'resolution', ...(critical ? ['restored'] : [])]).map(({ key, label }) => ({ key, label, note: last[key] || null }));
   const missing = notes.filter((n) => !n.note && n.key !== 'resolution').map((n) => n.label);
-  if (!issue.category) missing.push('Categoría');
 
   const warnings = [];
   // paso 3.5: avisar al proveedor o al equipo escalado de que está resuelta
@@ -74,6 +75,7 @@ export const resolveDraft = (issue) => {
   return {
     notes,
     missing,
+    category: issue.category || null,
     draft: { what: from(last.diagnosis, 'Diagnóstico'), how: from(last.resolution, 'Resolución') },
     resolution: last.resolution || null,
     warnings,
@@ -82,8 +84,9 @@ export const resolveDraft = (issue) => {
 
 // Se resuelve lo que aún está abierto en Remedy.
 export const OPEN = new Set(['ASSIGNED', 'IN_PROGRESS', 'PENDING']);
-// Los campos del envío, con la etiqueta que ve el técnico (la de actions.js).
-const REQUIRED = [['note', 'Nota interna de resolución'], ['what', '¿Qué ha ocurrido?'], ['how', '¿Cómo se ha resuelto?'], ['prevent', '¿Qué se hará para que no se repita?']];
+// Los campos del envío, con la etiqueta que ve el técnico (la de actions.js). La categoría
+// ya viene de la lista o vacía (cleanFields): aquí solo puede faltar.
+const REQUIRED = [['category', 'Categoría de cierre'], ['note', 'Nota interna de resolución'], ['what', '¿Qué ha ocurrido?'], ['how', '¿Cómo se ha resuelto?'], ['prevent', '¿Qué se hará para que no se repita?']];
 
 // issue + fields (cleanFields) → lo que se envía. Si la nota de resolución ya
 // está en Remedy, vale esa y no la que llegue. Lanza 409 si no se puede resolver
