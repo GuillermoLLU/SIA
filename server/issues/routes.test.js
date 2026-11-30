@@ -285,7 +285,6 @@ test('abrir Resolver: lo que hay en Remedy y lo que falta lo calcula el bridge, 
   const { check, categories } = (await call('GET', ['INC4', 'resolve'])).body;
   assert.deepEqual(check.missing, []);
   assert.equal(check.draft.what.value, 'hecho');
-  assert.equal(check.category, 'ECOM');
   assert.deepEqual(categories, CATEGORIES);
   assert.deepEqual((await call('GET', ['INC6', 'resolve'])).body.check.missing, ['Diagnóstico']);
 });

@@ -69,7 +69,6 @@ export const resolveDraft = (issue) => {
   return {
     notes,
     missing,
-    category: issue.category || null,
     draft: { what: from(last.diagnosis, 'Diagnóstico'), how: from(last.resolution, 'Resolución') },
     resolution: last.resolution || null,
     warnings,

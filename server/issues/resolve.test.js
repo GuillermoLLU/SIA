@@ -30,14 +30,12 @@ test('con la nota de resolución escrita, no se vuelve a pedir y empieza «Cómo
   assert.equal(r.draft.how.value, 'Se libera el bulto');
 });
 
-test('lo que falta en Remedy para la nota de cierre: las notas (en críticas, también sus dos); la categoría de Remedy solo se enseña', () => {
+test('lo que falta en Remedy para la nota de cierre: las notas (en críticas, también sus dos); la categoría de Remedy no bloquea', () => {
   const r = resolveDraft(issue({ category: '', priority: 'CRITICAL', worklog: worklog.slice(0, 1) }));
   assert.deepEqual(r.missing, ['¿Es mayor incidente?', 'Recurrencia', 'Antecedentes', 'Análisis', 'Diagnóstico', 'Servicio restablecido']);
   assert.deepEqual(r.warnings, []);
   assert.equal(r.notes.length, 8);
   assert.deepEqual(resolveDraft(issue({ category: '' })).missing, []);
-  assert.equal(resolveDraft(issue({ category: '' })).category, null);
-  assert.equal(resolveDraft(issue()).category, 'ECOM › EWMS');
   assert.deepEqual(resolveDraft(issue()).missing, []);
   assert.deepEqual(resolveDraft({ priority: 'LOW', category: 'x' }).notes.length, 6);
 });
