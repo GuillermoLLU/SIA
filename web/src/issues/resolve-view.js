@@ -4,7 +4,7 @@ import { BACK_ARROW, NEXT_ARROW, slideStep, lockSteps, fadeOut as fade, runPhase
 import { readAction } from './actions.js';
 import { resolveForm, resolveBlocked, resumeStep, stepMissing, MAX_FILE, MAX_IMAGES, imagesDock, sectionImages, noteMeter, phasesHtml, closePhasesHtml, reportHtml, summaryHtml, localShort } from './resolve-form.js';
 import { STEPS, LAST } from './resolve-step-list.js';
-import { briefField, acceptsImages } from './resolve-steps.js';
+import { briefField, acceptsImages, leavesReport, reportActive } from './resolve-steps.js';
 import { focusIn, flashMissing, paintCategorySearch, syncCategoryBox, settleCategoryBox } from './resolve-focus.js';
 import { typing } from './resolve-category.js';
 import { syncEditor, setEditorText, toText, insertChip, removeChips } from './tag-editor.js';
@@ -58,7 +58,7 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
   const goStep = (f, n) => {
     const prev = Number(f.dataset.step);
     f.dataset.step = String(n);
-    if (prev === LAST && n !== LAST) cancelGenerate(f);
+    if (leavesReport(prev, n)) cancelGenerate(f);
     if (n > reachedOf(f)) f.dataset.reached = String(n);
     lockMarks(f);
     f.querySelector('.rv-steps').hidden = false;   // de vuelta de un borrador, los pasos otra vez
@@ -205,7 +205,7 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
   const genParts = (f) => ({ cap: f.querySelector('[data-gen-cap]'), gen: f.querySelector('[data-gen]'), btn: f.querySelector('[data-generate]'), loader: f.querySelector('[data-loader]'), review: f.querySelector('[data-review]'), warn: f.querySelector('[data-warn]'), title: f.querySelector('[data-gen-title]'), state: f.querySelector('[data-gen-state]'), send: f.querySelector('[data-confirm-send]') });
   // el título de arriba solo con el informe; antes, va dentro del bloque centrado o del proceso
   const genHead = (p, title, state = '') => { p.cap.hidden = !title; p.cap.classList.toggle('rv-cap-center', !state); p.title.textContent = title; p.state.textContent = state; p.state.hidden = !state; };
-  const onReport = (f) => f.isConnected && Number(f.dataset.step) === LAST;
+  const onReport = (f) => f.isConnected && reportActive(Number(f.dataset.step));
   const cancelGenerate = (f) => {
     clearTimeout(generating); generating = null;
     for (const el of Object.values(genParts(f))) el?.classList.remove('leaving');

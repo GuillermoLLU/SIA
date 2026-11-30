@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveForm, resolveBlocked, resumeStep, stepMissing, imagesDock, sectionImages, noteMeter, summaryHtml, phasesHtml, closePhasesHtml, reportHtml, localShort } from './resolve-form.js';
 import { STEPS } from './resolve-step-list.js';
-import { briefField, acceptsImages, emptyTarget } from './resolve-steps.js';
+import { briefField, acceptsImages, emptyTarget, leavesReport, reportActive } from './resolve-steps.js';
 import { imageTag } from './tag-editor.js';
 // lo que manda el bridge al abrir Resolver
 import { resolveDraft } from '../../../server/issues/resolve.js';
@@ -82,6 +82,8 @@ test('cada paso dice lo suyo: los de texto miden la calidad y admiten imágenes,
   assert.equal(briefField(5, { category: 'bug' }), null);
   assert.deepEqual(STEPS.map((s) => acceptsImages(s.n)), [true, true, true, true, false]);
   assert.deepEqual(STEPS.map((s) => emptyTarget(s.n)), ['editor', 'editor', 'editor', 'editor', 'cats']);
+  assert.deepEqual(STEPS.map((s) => reportActive(s.n)), [false, false, false, false, true]);
+  assert.deepEqual([[5, 4], [5, 1], [5, 5], [4, 5], [4, 3], [1, 2]].map(([p, n]) => leavesReport(p, n)), [true, true, false, false, false, false]);
 });
 
 test('un borrador se retoma en el paso en el que se quedó, si los de antes siguen completos; nunca en el informe', () => {
