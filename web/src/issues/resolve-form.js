@@ -7,12 +7,13 @@ import { FULL, noteQuality } from './quality.js';
 // Los idiomas del mensaje al centro
 const LANGS = [{ key: 'es', label: 'Español' }, { key: 'en', label: 'English' }];
 
+const QUESTION = { text: true, group: 'Mensaje al centro', empty: 'Responde a la pregunta para seguir', brief: 'La respuesta es muy breve', noun: 'La respuesta' };
 export const STEPS = [
-  { n: 1, title: 'Categoría', fields: ['category'] },
-  { n: 2, title: 'Nota interna', fields: ['note'] },
-  { n: 3, title: 'Causa', fields: ['what'], group: 'Mensaje al centro' },
-  { n: 4, title: 'Solución', fields: ['how'], group: 'Mensaje al centro' },
-  { n: 5, title: 'Prevención', fields: ['prevent'], group: 'Mensaje al centro' },
+  { n: 1, title: 'Categoría', fields: ['category'], empty: 'Elige la categoría para seguir' },
+  { n: 2, title: 'Nota interna', fields: ['note'], text: true, empty: 'Completa la descripción para seguir', brief: 'La nota es muy breve', noun: 'La descripción' },
+  { n: 3, title: 'Causa', fields: ['what'], ...QUESTION },
+  { n: 4, title: 'Solución', fields: ['how'], ...QUESTION },
+  { n: 5, title: 'Prevención', fields: ['prevent'], ...QUESTION },
   { n: 6, title: 'Informe', fields: [] },
 ];
 export const LAST = STEPS.length;
@@ -22,6 +23,12 @@ export const stepMissing = (n, values) => {
   const need = STEPS[n - 1].fields;
   const f = ACTIONS.resolve.fields.find((x) => need.includes(x.name) && x.required && !String(values[x.name] ?? '').trim());
   return f ? f.label : null;
+};
+
+export const briefField = (n, values) => {
+  const step = STEPS[n - 1];
+  const field = step.text ? step.fields[0] : null;
+  return field && noteQuality(values[field], FULL[field]).level === 'low' ? field : null;
 };
 
 // El paso en el que se retoma un borrador: en el que se quedó, si los de antes

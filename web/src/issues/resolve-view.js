@@ -2,8 +2,7 @@ import { esc } from '../ui/html.js';
 import { onEscape } from '../ui/dialog.js';
 import { BACK_ARROW, NEXT_ARROW, slideStep, lockSteps, flashEmpty, fadeOut as fade, runPhases as phasesIn } from '../ui/wizard.js';
 import { readAction } from './actions.js';
-import { resolveForm, resolveBlocked, resumeStep, stepMissing, STEPS, LAST, MAX_FILE, MAX_IMAGES, imagesDock, sectionImages, noteMeter, phasesHtml, closePhasesHtml, reportHtml, summaryHtml, localShort } from './resolve-form.js';
-import { noteQuality, FULL } from './quality.js';
+import { resolveForm, resolveBlocked, resumeStep, stepMissing, briefField, STEPS, LAST, MAX_FILE, MAX_IMAGES, imagesDock, sectionImages, noteMeter, phasesHtml, closePhasesHtml, reportHtml, summaryHtml, localShort } from './resolve-form.js';
 import { syncEditor, setEditorText, toText, insertChip, removeChips } from './tag-editor.js';
 import { hasFiles } from './chip-drag.js';
 
@@ -89,19 +88,17 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
   const moveTo = (f, n) => { goStep(f, n); saveNow(f); };
   const stepNext = async (f) => {
     const n = Number(f.dataset.step);
-    const missing = stepMissing(n, Object.fromEntries(new FormData(f)));
-    if (missing) {
+    const step = STEPS[n - 1], values = Object.fromEntries(new FormData(f));
+    if (stepMissing(n, values)) {
       // el campo vacío parpadea en rojo con el aviso en su centro, y todo se va solo
-      if (n === 1) { const cats = f.querySelector('[data-cats]'); return flashEmpty(cats, cats, 'Elige la categoría para seguir'); }
-      const ed = [...f.querySelectorAll(`[data-rstep="${n}"] .rv-ed`)].find((a) => !toText(a).trim());
-      if (ed) flashEmpty(ed, ed.closest('.iss-field'), n === 2 ? 'Completa la descripción para seguir' : 'Responde a la pregunta para seguir');
+      const el = step.text ? [...f.querySelectorAll(`[data-rstep="${n}"] .rv-ed`)].find((a) => !toText(a).trim()) : f.querySelector('[data-cats]');
+      if (el) flashEmpty(el, step.text ? el.closest('.iss-field') : el, step.empty);
       return;
     }
     // una nota muy breve: se puede seguir, pero avisando
-    const field = n > 1 ? STEPS[n - 1].fields[0] : null;
-    if (field && noteQuality(f.elements[field].value, FULL[field]).level === 'low' && dialogs) {
-      const ok = await dialogs.open({ title: n === 2 ? 'La nota es muy breve' : 'La respuesta es muy breve', centered: true, okLabel: 'Continuar',
-        bodyHTML: `<p class="iss-dlg-p">¿Seguro que quieres continuar? ${n === 2 ? 'La descripción' : 'La respuesta'} es muy breve y puede no tener la calidad esperada.</p>` });
+    if (briefField(n, values) && dialogs) {
+      const ok = await dialogs.open({ title: step.brief, centered: true, okLabel: 'Continuar',
+        bodyHTML: `<p class="iss-dlg-p">¿Seguro que quieres continuar? ${step.noun} es muy breve y puede no tener la calidad esperada.</p>` });
       if (!ok || !f.isConnected) return;
     }
     if (n + 1 === LAST) await saving;   // el informe cuenta con las imágenes aunque aún se estuvieran guardando
@@ -199,7 +196,7 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
       }).catch(() => {});
     }
   };
-  const dropZone = (e) => e.target.closest?.(`[data-act-form="resolve"]:not([data-step="1"]):not([data-step="${LAST}"])`);
+  const dropZone = (e) => { const f = e.target.closest?.('[data-act-form="resolve"]'); return f && STEPS[Number(f.dataset.step) - 1].text ? f : null; };
   const stepField = (f) => f.querySelector('[data-rstep]:not([hidden]) [data-images]')?.dataset.for || null;
 
   /* ── El último paso, en tres estados: las opciones y «Generar informe»; el simulacro de la IA

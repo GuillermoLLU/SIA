@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveForm, resolveBlocked, resumeStep, stepMissing, imagesDock, sectionImages, noteMeter, summaryHtml, phasesHtml, closePhasesHtml, reportHtml, localShort } from './resolve-form.js';
+import { resolveForm, resolveBlocked, resumeStep, stepMissing, briefField, STEPS, imagesDock, sectionImages, noteMeter, summaryHtml, phasesHtml, closePhasesHtml, reportHtml, localShort } from './resolve-form.js';
 import { imageTag } from './tag-editor.js';
 // lo que manda el bridge al abrir Resolver
 import { resolveDraft } from '../../../server/issues/resolve.js';
@@ -71,6 +71,18 @@ test('no se sale de un paso sin lo obligatorio: la categoría en el 1, cada preg
   assert.equal(stepMissing(5, { what: 'a', how: 'b', prevent: ' ' }), '¿Qué se hará para que no se repita?');
   assert.equal(stepMissing(5, { what: 'a', how: 'b', prevent: 'c' }), null);
   assert.equal(stepMissing(6, {}), null);
+});
+
+test('cada paso dice lo suyo: los de texto miden la calidad y admiten imágenes, con su aviso de vacío y de brevedad; la categoría y el informe, no', () => {
+  assert.deepEqual(STEPS.map((s) => [s.n, Boolean(s.text), s.empty ?? null]), [[1, false, 'Elige la categoría para seguir'], [2, true, 'Completa la descripción para seguir'], [3, true, 'Responde a la pregunta para seguir'], [4, true, 'Responde a la pregunta para seguir'], [5, true, 'Responde a la pregunta para seguir'], [6, false, null]]);
+  assert.deepEqual(STEPS.filter((s) => s.text).map((s) => [s.brief, s.noun]), [['La nota es muy breve', 'La descripción'], ['La respuesta es muy breve', 'La respuesta'], ['La respuesta es muy breve', 'La respuesta'], ['La respuesta es muy breve', 'La respuesta']]);
+  assert.equal(briefField(1, { category: 'bug' }), null);
+  assert.equal(briefField(2, { note: 'Corta' }), 'note');
+  assert.equal(briefField(2, { note: 'x'.repeat(200) }), null);
+  assert.equal(briefField(2, {}), 'note');
+  assert.equal(briefField(3, { what: 'Se paró' }), 'what');
+  assert.equal(briefField(5, { prevent: 'p'.repeat(200) }), null);
+  assert.equal(briefField(6, {}), null);
 });
 
 test('un borrador se retoma en el paso en el que se quedó, si los de antes siguen completos; nunca en el informe', () => {
