@@ -63,7 +63,7 @@ sus reglas, sus pruebas y su pantalla, sin tener que entender el resto.
 
 ## Pruebas
 
-- Todo el dominio lleva su `*.test.js` al lado (`node --test`); una regla
+- Todo el dominio lleva su `*.test.js` al lado (`node --test`; `npm run test:coverage` mide su cobertura); una regla
   nueva sin prueba no entra. Las rutas se prueban con `json`/`readBody`
   falsos y la sesión ya resuelta.
 - Antes de subir: `npm test` en verde (en segundos) y `cd web && npx vite build`
