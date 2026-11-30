@@ -7,7 +7,6 @@ test('los cuatro campos, la categoría y el idioma; lo que falta, vacío y en es
   assert.deepEqual(cleanFields({ note: 'n', what: 'w', extra: 'x' }), { note: 'n', what: 'w', how: '', prevent: '', category: '', lang: 'es', step: 1 });
   assert.equal(cleanFields({ lang: 'en' }).lang, 'en');
   assert.equal(cleanFields({ step: '2' }).step, 2);   // del formulario llega como texto
-  assert.equal(cleanFields({ step: '6' }).step, 6);
   assert.equal(cleanFields({ note: 'a'.repeat(MAX_TEXT) }).note.length, MAX_TEXT);
   for (const id of CATEGORIES.map((c) => c.id)) assert.equal(cleanFields({ category: id }).category, id);
   assert.equal(cleanFields({ category: '' }).category, '');
@@ -21,7 +20,7 @@ test('lo forzado desde devtools se rechaza, no se arregla', () => {
   bad({ note: 'a'.repeat(MAX_TEXT + 1) }, /pasa de 20\.000 caracteres/);
   bad({ lang: 'fr' }, 'Ese idioma no está.');
   bad({ lang: ['es'] }, 'Ese idioma no está.');
-  for (const step of ['7', 0, 'x', 1.5]) bad({ step }, 'El borrador no es válido.');
+  for (const step of ['6', 0, 'x', 1.5]) bad({ step }, 'El borrador no es válido.');
   for (const category of ['otra', 'BUG', 'Bug del sistema', ' bug', 7, ['bug'], { id: 'bug' }, null]) bad({ category }, 'Esa categoría no está en la lista.');
 });
 

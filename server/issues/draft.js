@@ -10,7 +10,7 @@ export const MAX_TEXT = 20_000;               // el mismo maxlength que tiene la
 export const MAX_FILE = 15 * 1024 * 1024;     // el mismo límite que enseña la web (en base64 cabe en BODY_MAX)
 export const MAX_IMAGES = 10;                 // por borrador
 const LANGS = ['es', 'en'];                   // el idioma de la nota externa
-const STEPS = [1, 2, 3, 4, 5, 6];
+const STEPS = [1, 2, 3, 4, 5];
 // Lo que se puede ejecutar no va como adjunto al centro.
 const RUNNABLE = /\.(exe|com|bat|cmd|msi|scr|pif|ps1|vbs|vbe|js|jse|wsf|wsh|hta|jar|sh|lnk|reg|cpl|dll)$/i;
 const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;

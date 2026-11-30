@@ -3,7 +3,7 @@ import { loaderHtml } from '../ui/loader.js';
 import { ACTIONS } from './actions.js';
 import { toHtml, imageTag, TAG } from './tag-editor.js';
 import { FULL, noteQuality } from './quality.js';
-import { categoryItem, categoryStep } from './resolve-category.js';
+import { categoryPicker } from './resolve-category.js';
 import { STEPS, LAST } from './resolve-step-list.js';
 
 // Los idiomas del mensaje al centro
@@ -69,9 +69,9 @@ export const sectionImages = (images, text) => images.filter((im) => String(text
 // Las tres preguntas del mensaje al centro, un paso cada una: la pregunta como título y el
 // campo a todo el alto; a la derecha, las imágenes que ese texto nombra. El idioma se elige al revisar.
 const QUESTIONS = [
-  { n: 3, name: 'what', label: '¿Qué ha ocurrido?' },
-  { n: 4, name: 'how', label: '¿Cómo se ha resuelto?' },
-  { n: 5, name: 'prevent', label: '¿Qué se hará para que no se repita?' },
+  { n: 2, name: 'what', label: '¿Qué ha ocurrido?' },
+  { n: 3, name: 'how', label: '¿Cómo se ha resuelto?' },
+  { n: 4, name: 'prevent', label: '¿Qué se hará para que no se repita?' },
 ];
 // Antes de redactar: lo que decide el técnico (el idioma para el centro, otros archivos que
 // acompañen al informe) y el botón que lanza a la IA. Los archivos de más, de momento, solo se
@@ -82,17 +82,18 @@ const SPARK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 // uno vuelve a su paso); a la derecha, las opciones y el botón. Llena el paso, como los demás.
 const EXCERPT = 180;
 const IMG_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg>';
-const summaryItems = (v, categories) => [categoryItem(v, categories), ...[['note', 2, 'Nota interna'], ['what', 3, 'Causa'], ['how', 4, 'Solución'], ['prevent', 5, 'Prevención']].map(([name, n, title]) => {
+const summaryItems = (v) => [['note', 1, 'Nota interna'], ['what', 2, 'Causa'], ['how', 3, 'Solución'], ['prevent', 4, 'Prevención']].map(([name, n, title]) => {
   const text = String(v[name] ?? '').replace(TAG, '').replace(/\s+/g, ' ').trim();
   const q = noteQuality(v[name], FULL[name]);
   return { n, title, excerpt: text.length > EXCERPT ? `${text.slice(0, EXCERPT - 1).trimEnd()}…` : text, label: q.label, level: q.level, images: (String(v[name] ?? '').match(TAG) || []).length };
-})];
-export const summaryHtml = (v, categories) => summaryItems(v, categories).map((it) => `<li><button type="button" data-go="${it.n}" title="Volver a ${it.title}"><span class="rv-sum-h"><b>${it.title}</b><em data-level="${it.level}">${it.label}</em>${it.images ? `<small>${IMG_ICON}${it.images} ${it.images === 1 ? 'imagen' : 'imágenes'}</small>` : ''}</span><span class="rv-sum-x">${esc(it.excerpt)}</span></button></li>`).join('');
-const generatePanel = (saved) => `<div class="rv-gen" data-gen>
+});
+export const summaryHtml = (v) => summaryItems(v).map((it) => `<li><button type="button" data-go="${it.n}" title="Volver a ${it.title}"><span class="rv-sum-h"><b>${it.title}</b><em data-level="${it.level}">${it.label}</em>${it.images ? `<small>${IMG_ICON}${it.images} ${it.images === 1 ? 'imagen' : 'imágenes'}</small>` : ''}</span><span class="rv-sum-x">${esc(it.excerpt)}</span></button></li>`).join('');
+const generatePanel = (categories, saved) => `<div class="rv-gen" data-gen>
             <section class="rv-gen-sum"><h4>Lo que has escrito</h4><ol data-summary></ol></section>
             <section class="rv-gen-opts">
               <h4 class="rv-gen-title">Preparar el informe</h4>
               <div class="rv-gen-row"><span>Idioma del mensaje al centro</span>${langChips(saved)}</div>
+              ${categoryPicker(categories, saved)}
               <div class="rv-gen-row rv-gen-grow"><span>Otros archivos</span>
                 <label class="rv-gen-files"><input type="file" multiple data-extra />${FILE_ICON}<b>Añadir archivos</b><small>Opcional · informes, zips…</small></label>
                 <ul class="rv-extras" data-extra-list></ul></div>
@@ -203,9 +204,7 @@ export const resolveForm = (issueId, r, categories, saved = null, link = null) =
     ${steps()}
     <input type="hidden" name="step" value="1" />
     <div class="rv-body">
-      ${categoryStep(categories, r, saved)}
-
-      <section class="rv-step" data-rstep="2" hidden>
+      <section class="rv-step" data-rstep="1">
         <div class="rv-cap"><b>Nota interna de resolución</b>${r.resolution ? doneMark(r.resolution, (saved?.note ?? r.resolution.text) !== r.resolution.text) : ''}</div>
         <div class="rv-text">
           <div class="iss-field rv-grow">${area('note', r.resolution ? { value: r.resolution.text } : null, saved)}${noteMeter(saved?.note ?? r.resolution?.text)}</div>
@@ -218,7 +217,7 @@ export const resolveForm = (issueId, r, categories, saved = null, link = null) =
       <section class="rv-step rv-step-one" data-rstep="${LAST}" hidden>
         <div class="rv-cap rv-cap-center" data-gen-cap hidden><b data-gen-title></b><em data-gen-state hidden></em></div>
         <div class="rv-text">
-          ${generatePanel(saved)}
+          ${generatePanel(categories, saved)}
           ${loader()}
           <div class="rv-review" data-review hidden></div>
           ${r.warnings.length ? `<ul class="rv-warn" data-warn hidden>${r.warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}

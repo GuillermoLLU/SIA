@@ -1,11 +1,11 @@
 import { esc } from '../ui/html.js';
 import { onEscape } from '../ui/dialog.js';
-import { BACK_ARROW, NEXT_ARROW, slideStep, lockSteps, flashEmpty, fadeOut as fade, runPhases as phasesIn } from '../ui/wizard.js';
+import { BACK_ARROW, NEXT_ARROW, slideStep, lockSteps, fadeOut as fade, runPhases as phasesIn } from '../ui/wizard.js';
 import { readAction } from './actions.js';
 import { resolveForm, resolveBlocked, resumeStep, stepMissing, MAX_FILE, MAX_IMAGES, imagesDock, sectionImages, noteMeter, phasesHtml, closePhasesHtml, reportHtml, summaryHtml, localShort } from './resolve-form.js';
 import { STEPS, LAST } from './resolve-step-list.js';
-import { briefField, acceptsImages, emptyTarget } from './resolve-steps.js';
-import { focusIn, emptyEditor, emptyCats } from './resolve-focus.js';
+import { briefField, acceptsImages } from './resolve-steps.js';
+import { focusIn, flashMissing, filterCategoryList, syncCategoryBox, settleCategoryBox } from './resolve-focus.js';
 import { syncEditor, setEditorText, toText, insertChip, removeChips } from './tag-editor.js';
 import { hasFiles } from './chip-drag.js';
 
@@ -91,12 +91,7 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
   const stepNext = async (f) => {
     const n = Number(f.dataset.step);
     const step = STEPS[n - 1], values = Object.fromEntries(new FormData(f));
-    if (stepMissing(n, values)) {
-      // el campo vacío parpadea en rojo con el aviso en su centro, y todo se va solo
-      const spot = ({ editor: emptyEditor, cats: emptyCats })[emptyTarget(n)](f, n);
-      if (spot) flashEmpty(...spot, step.empty);
-      return;
-    }
+    if (stepMissing(n, values)) return flashMissing(f, n);
     // una nota muy breve: se puede seguir, pero avisando
     if (briefField(n, values) && dialogs) {
       const ok = await dialogs.open({ title: step.brief, centered: true, okLabel: 'Continuar',
@@ -213,7 +208,7 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
     const p = genParts(f);
     p.gen.hidden = false; p.loader.hidden = true; p.review.hidden = true; p.warn?.setAttribute('hidden', '');
     genHead(p, '');
-    f.querySelector('[data-summary]').innerHTML = summaryHtml(Object.fromEntries(new FormData(f)), categories);
+    f.querySelector('[data-summary]').innerHTML = summaryHtml(Object.fromEntries(new FormData(f)));
     p.send.hidden = true; p.btn.hidden = false;
     p.btn.focus({ preventScroll: true });
   };
@@ -236,6 +231,7 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
   const runPhases = (f, title, html) => phasesIn(genParts(f).loader, title, html, { alive: () => f.isConnected, track });
   const fadeOut = (el) => fade(el, track);
   const generate = async (f) => {
+    if (stepMissing(LAST, Object.fromEntries(new FormData(f)))) return flashMissing(f, LAST);
     const p = genParts(f);
     p.btn.hidden = true;
     genHead(p, '');   // el título va dentro del proceso, pegado al giro
@@ -345,6 +341,8 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
       const meter = ed.closest('.iss-field').querySelector('[data-meter]');
       if (meter) meter.outerHTML = noteMeter(toText(ed), ed.dataset.ed);
     }
+    if (ed.matches('[data-cat-search]')) { f.elements.category.value = ''; filterCategoryList(f, categories, ed.value); }
+    if (ed.name === 'category') syncCategoryBox(f, categories);
     const rep = ed.closest('[data-rep-text]');
     if (rep) return syncRepTools(f, rep.innerHTML !== reportOriginal);   // retocar el informe enseña «Volver al texto de la IA»
     showErr(f, null);   // lo que faltaba ya se está escribiendo
@@ -352,6 +350,7 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
     autosave = setTimeout(() => { autosave = null; saveNow(f); }, AUTOSAVE_MS);
   }, true);
   root.addEventListener('focusin', (e) => { if (e.target.matches?.('[data-act-form="resolve"] .rv-ed')) lastArea = e.target; });
+  root.addEventListener('focusout', (e) => { const f = inResolve(e); if (f && e.target.matches?.('[data-cat-search]')) settleCategoryBox(f, categories); });
   root.addEventListener('change', (e) => {
     const f = inResolve(e);
     if (!f || !e.target.files?.length) return;
