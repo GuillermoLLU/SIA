@@ -4,8 +4,8 @@ import { BACK_ARROW, NEXT_ARROW, slideStep, lockSteps, fadeOut as fade, runPhase
 import { readAction } from './actions.js';
 import { resolveForm, resolveBlocked, resumeStep, stepMissing, MAX_FILE, MAX_IMAGES, imagesDock, sectionImages, noteMeter, phasesHtml, closePhasesHtml, reportHtml, summaryHtml, localShort } from './resolve-form.js';
 import { STEPS, LAST } from './resolve-step-list.js';
-import { briefField, acceptsImages, leavesReport, reportActive } from './resolve-steps.js';
-import { focusIn, flashMissing, paintCategorySearch, syncCategoryBox, settleCategoryBox } from './resolve-focus.js';
+import { briefField, acceptsImages, leavesReport } from './resolve-steps.js';
+import { focusIn, flashMissing, onReport, clearCategory, paintCategorySearch, settleCategoryBox, resetCategoryList } from './resolve-focus.js';
 import { typing } from './resolve-category.js';
 import { syncEditor, setEditorText, toText, insertChip, removeChips } from './tag-editor.js';
 import { hasFiles } from './chip-drag.js';
@@ -205,7 +205,6 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
   const genParts = (f) => ({ cap: f.querySelector('[data-gen-cap]'), gen: f.querySelector('[data-gen]'), btn: f.querySelector('[data-generate]'), loader: f.querySelector('[data-loader]'), review: f.querySelector('[data-review]'), warn: f.querySelector('[data-warn]'), title: f.querySelector('[data-gen-title]'), state: f.querySelector('[data-gen-state]'), send: f.querySelector('[data-confirm-send]') });
   // el título de arriba solo con el informe; antes, va dentro del bloque centrado o del proceso
   const genHead = (p, title, state = '') => { p.cap.hidden = !title; p.cap.classList.toggle('rv-cap-center', !state); p.title.textContent = title; p.state.textContent = state; p.state.hidden = !state; };
-  const onReport = (f) => f.isConnected && reportActive(Number(f.dataset.step));
   const cancelGenerate = (f) => {
     clearTimeout(generating); generating = null;
     for (const el of Object.values(genParts(f))) el?.classList.remove('leaving');
@@ -348,8 +347,6 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
       const meter = ed.closest('.iss-field').querySelector('[data-meter]');
       if (meter) meter.outerHTML = noteMeter(toText(ed), ed.dataset.ed);
     }
-    if (ed.matches('[data-cat-search]')) paintCategorySearch(f, typing(categories, ed.value));
-    if (ed.name === 'category') syncCategoryBox(f, categories);
     const rep = ed.closest('[data-rep-text]');
     if (rep) return syncRepTools(f, rep.innerHTML !== reportOriginal);   // retocar el informe enseña «Volver al texto de la IA»
     showErr(f, null);   // lo que faltaba ya se está escribiendo
@@ -357,6 +354,8 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
     autosave = setTimeout(() => { autosave = null; saveNow(f); }, AUTOSAVE_MS);
   }, true);
   root.addEventListener('focusin', (e) => { if (e.target.matches?.('[data-act-form="resolve"] .rv-ed')) lastArea = e.target; });
+  root.addEventListener('input', (e) => { const f = inResolve(e); if (f && e.target.matches('[data-cat-search]')) { clearCategory(f); paintCategorySearch(f, typing(categories, e.target.value)); } }, true);
+  root.addEventListener('input', (e) => { const f = inResolve(e); if (f && e.target.name === 'category') { settleCategoryBox(f, categories); resetCategoryList(f); } }, true);
   root.addEventListener('focusout', (e) => { const f = inResolve(e); if (f && e.target.matches?.('[data-cat-search]')) settleCategoryBox(f, categories); });
   root.addEventListener('change', (e) => {
     const f = inResolve(e);

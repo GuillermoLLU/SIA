@@ -1,11 +1,5 @@
 import { esc } from '../ui/html.js';
-
-const plain = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
-
-const filterCategories = (categories, query) => {
-  const q = plain(query);
-  return categories.filter((c) => plain(c.label).includes(q)).map((c) => c.id);
-};
+import { filterCategories } from './resolve-category-helpers.js';
 
 export const categoryLabel = (categories, id) => categories.find((c) => c.id === id)?.label ?? '';
 
