@@ -5,7 +5,8 @@ import { readAction } from './actions.js';
 import { resolveForm, resolveBlocked, resumeStep, stepMissing, MAX_FILE, MAX_IMAGES, imagesDock, sectionImages, noteMeter, phasesHtml, closePhasesHtml, reportHtml, summaryHtml, localShort } from './resolve-form.js';
 import { STEPS, LAST } from './resolve-step-list.js';
 import { briefField, acceptsImages } from './resolve-steps.js';
-import { focusIn, flashMissing, filterCategoryList, syncCategoryBox, settleCategoryBox } from './resolve-focus.js';
+import { focusIn, flashMissing, paintCategorySearch, syncCategoryBox, settleCategoryBox } from './resolve-focus.js';
+import { typing } from './resolve-category.js';
 import { syncEditor, setEditorText, toText, insertChip, removeChips } from './tag-editor.js';
 import { hasFiles } from './chip-drag.js';
 
@@ -341,7 +342,7 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
       const meter = ed.closest('.iss-field').querySelector('[data-meter]');
       if (meter) meter.outerHTML = noteMeter(toText(ed), ed.dataset.ed);
     }
-    if (ed.matches('[data-cat-search]')) { f.elements.category.value = ''; filterCategoryList(f, categories, ed.value); }
+    if (ed.matches('[data-cat-search]')) paintCategorySearch(f, typing(categories, ed.value));
     if (ed.name === 'category') syncCategoryBox(f, categories);
     const rep = ed.closest('[data-rep-text]');
     if (rep) return syncRepTools(f, rep.innerHTML !== reportOriginal);   // retocar el informe enseña «Volver al texto de la IA»

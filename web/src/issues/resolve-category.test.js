@@ -1,17 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { categoryPicker, filterCategories, categoryLabel } from './resolve-category.js';
+import { categoryPicker, categoryLabel, typing } from './resolve-category.js';
 import { CATEGORIES as CATS } from '../../../server/issues/categories.js';
 
-test('la búsqueda: por trozo del nombre, sin distinguir mayúsculas ni tildes; vacía, todas; sin coincidencia, ninguna', () => {
-  assert.deepEqual(filterCategories(CATS, 'oper'), ['operativa']);
-  assert.deepEqual(filterCategories(CATS, 'BUG'), ['bug']);
-  assert.deepEqual(filterCategories(CATS, 'usúa'), ['usuarios']);
-  assert.deepEqual(filterCategories(CATS, '  '), ['bug', 'operativa', 'usuarios']);
-  assert.deepEqual(filterCategories(CATS, ''), ['bug', 'operativa', 'usuarios']);
-  assert.deepEqual(filterCategories(CATS, undefined), ['bug', 'operativa', 'usuarios']);
-  assert.deepEqual(filterCategories(CATS, 'zzz'), []);
-  assert.deepEqual(filterCategories([], 'bug'), []);
+test('al teclear: la elección se deshace, la lista se abre con las que coinciden y, si no coincide ninguna, se dice', () => {
+  assert.deepEqual(typing(CATS, 'oper'), { category: '', visible: ['operativa'], none: false, open: true });
+  assert.deepEqual(typing(CATS, 'BUG').visible, ['bug']);
+  assert.deepEqual(typing(CATS, 'usúa').visible, ['usuarios']);
+  assert.deepEqual(typing(CATS, '  ').visible, ['bug', 'operativa', 'usuarios']);
+  assert.deepEqual(typing(CATS, undefined).visible, ['bug', 'operativa', 'usuarios']);
+  assert.deepEqual(typing(CATS, ''), { category: '', visible: ['bug', 'operativa', 'usuarios'], none: false, open: true });
+  assert.deepEqual(typing(CATS, 'zzz'), { category: '', visible: [], none: true, open: true });
+  assert.deepEqual(typing([], 'bug'), { category: '', visible: [], none: true, open: true });
 });
 
 test('el nombre de la elegida: el de la lista; sin elegir, ausente o fuera de la lista, vacío', () => {

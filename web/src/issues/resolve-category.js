@@ -2,12 +2,17 @@ import { esc } from '../ui/html.js';
 
 const plain = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
-export const filterCategories = (categories, query) => {
+const filterCategories = (categories, query) => {
   const q = plain(query);
   return categories.filter((c) => plain(c.label).includes(q)).map((c) => c.id);
 };
 
 export const categoryLabel = (categories, id) => categories.find((c) => c.id === id)?.label ?? '';
+
+export const typing = (categories, query) => {
+  const visible = filterCategories(categories, query);
+  return { category: '', visible, none: visible.length === 0, open: true };
+};
 
 export const categoryPicker = (categories, saved) => {
   const chosen = saved?.category ?? '';

@@ -2,7 +2,7 @@ import { flashEmpty } from '../ui/wizard.js';
 import { toText } from './tag-editor.js';
 import { STEPS } from './resolve-step-list.js';
 import { emptyTarget } from './resolve-steps.js';
-import { filterCategories, categoryLabel } from './resolve-category.js';
+import { categoryLabel } from './resolve-category.js';
 
 export const focusIn = (f, n) => (f.querySelector(`[data-rstep="${n}"] :is(.rv-ed, input:checked)`) || f.querySelector(`[data-rstep="${n}"] input`))?.focus({ preventScroll: true });
 
@@ -21,13 +21,14 @@ export const flashMissing = (f, n) => {
   if (spot) flashEmpty(...spot, STEPS[n - 1].empty);
 };
 
-export const filterCategoryList = (f, categories, query) => {
+export const paintCategorySearch = (f, state) => {
   const box = f.querySelector('[data-cats]');
-  const keep = new Set(filterCategories(categories, query));
+  const keep = new Set(state.visible);
+  f.elements.category.value = state.category;
   box.querySelectorAll('[data-pick-opt]').forEach((li) => { li.hidden = !keep.has(li.dataset.pickOpt); });
-  box.querySelector('.rv-catbox-none').hidden = keep.size > 0;
-  box.querySelector('[data-cat-search]').setAttribute('aria-expanded', 'true');
-  box.querySelector('.pick-list').hidden = false;
+  box.querySelector('.rv-catbox-none').hidden = !state.none;
+  box.querySelector('[data-cat-search]').setAttribute('aria-expanded', String(state.open));
+  box.querySelector('.pick-list').hidden = !state.open;
 };
 
 export const settleCategoryBox = (f, categories) => {
