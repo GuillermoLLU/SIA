@@ -72,7 +72,7 @@ test('no se sale de un paso sin lo obligatorio: cada pregunta en su paso; el inf
 });
 
 test('cada paso dice lo suyo: los de texto miden la calidad y admiten imágenes, con su aviso de vacío y de brevedad; el informe pide la categoría', () => {
-  assert.deepEqual(STEPS.map((s) => [s.n, Boolean(s.text), s.empty]), [[1, true, 'Completa la descripción para seguir'], [2, true, 'Responde a la pregunta para seguir'], [3, true, 'Responde a la pregunta para seguir'], [4, true, 'Responde a la pregunta para seguir'], [5, false, 'Elige la categoría de cierre para generar el informe']]);
+  assert.deepEqual(STEPS.map((s) => [s.n, Boolean(s.text), s.empty]), [[1, true, 'Completa la descripción para seguir'], [2, true, 'Responde a la pregunta para seguir'], [3, true, 'Responde a la pregunta para seguir'], [4, true, 'Responde a la pregunta para seguir'], [5, false, 'Elige la categoría de cierre']]);
   assert.deepEqual(STEPS.filter((s) => s.text).map((s) => [s.brief, s.noun]), [['La nota es muy breve', 'La descripción'], ['La respuesta es muy breve', 'La respuesta'], ['La respuesta es muy breve', 'La respuesta'], ['La respuesta es muy breve', 'La respuesta']]);
   assert.equal(briefField(1, { note: 'Corta' }), 'note');
   assert.equal(briefField(1, { note: 'x'.repeat(200) }), null);

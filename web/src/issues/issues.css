@@ -569,7 +569,7 @@ a.rv-id:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .rv-steps[hidden] { display: none; }
 .rv-step-one { grid-template-columns: minmax(0, 1fr); }
 .rv-step[hidden] { display: none; }
-.rv-catbox { width: 100%; }
+.rv-catbox { --pick-h: 40px; width: 100%; }
 .rv-catbox .pick-btn { cursor: text; }
 .rv-catbox .pick-btn::placeholder { color: var(--text-low); }
 .rv-catbox-none { color: var(--text-low); cursor: default; }
