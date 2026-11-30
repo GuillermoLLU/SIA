@@ -1,8 +1,3 @@
-// Resolver una issue: el asistente de seis pasos encima de la pantalla de trabajo (resolve-form.js
-// pinta; aquí el cableado). Guarda el borrador solo (texto e imágenes) en la BBDD local (las fichas
-// [imagenN] se mueven por el texto con chip-drag.js), simula de momento la redacción de la IA y el cierre, y al acabar
-// avisa a la mesa (onResolved). Lo que no es de Resolver (la mesa, la issue, Escalar, Traspasar)
-// sigue en issues-view.js.
 import { esc } from '../ui/html.js';
 import { onEscape } from '../ui/dialog.js';
 import { BACK_ARROW, NEXT_ARROW, slideStep, lockSteps, flashEmpty, fadeOut as fade, runPhases as phasesIn } from '../ui/wizard.js';
@@ -26,7 +21,7 @@ const base64 = (file) => new Promise((ok, ko) => {
 // onResolved(): la issue está resuelta y la ventana ya se ha ido (la mesa se pone al día).
 export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
   let opened = null;        // la issue del formulario abierto
-  let categories = [];      // las de cierre que se pueden elegir (las manda el bridge al abrir)
+  let categories = [];
   let images = [];          // las del borrador ({ n, name, type, size, url })
   let extras = [];          // otros archivos del informe (de momento solo se listan)
   let offEscape = null;
@@ -89,8 +84,6 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
     if (last) f.querySelector('[data-confirm-send]').focus({ preventScroll: true }); else focusIn(f, n);
     f.querySelector('.rv-body').scrollLeft = 0;
   };
-  // El foco al entrar en un paso: su editor o, en el de la categoría, la elegida (si no, la primera). Sin
-  // desplazar: enfocar el campo mientras entra deslizándose movería el contenedor y se vería un salto.
   const focusIn = (f, n) => (f.querySelector(`[data-rstep="${n}"] :is(.rv-ed, input:checked)`) || f.querySelector(`[data-rstep="${n}"] input`))?.focus({ preventScroll: true });
   // Cambiar de paso guarda el borrador, aunque no se haya escrito nada más.
   const moveTo = (f, n) => { goStep(f, n); saveNow(f); };
@@ -98,14 +91,13 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
     const n = Number(f.dataset.step);
     const missing = stepMissing(n, Object.fromEntries(new FormData(f)));
     if (missing) {
-      // lo que falta parpadea en rojo con el aviso en su centro, y todo se va solo: la lista de
-      // categorías entera, o el campo vacío
+      // el campo vacío parpadea en rojo con el aviso en su centro, y todo se va solo
       if (n === 1) { const cats = f.querySelector('[data-cats]'); return flashEmpty(cats, cats, 'Elige la categoría para seguir'); }
       const ed = [...f.querySelectorAll(`[data-rstep="${n}"] .rv-ed`)].find((a) => !toText(a).trim());
       if (ed) flashEmpty(ed, ed.closest('.iss-field'), n === 2 ? 'Completa la descripción para seguir' : 'Responde a la pregunta para seguir');
       return;
     }
-    // una nota muy breve: se puede seguir, pero avisando (la categoría no es un texto: no se mide)
+    // una nota muy breve: se puede seguir, pero avisando
     const field = n > 1 ? STEPS[n - 1].fields[0] : null;
     if (field && noteQuality(f.elements[field].value, FULL[field]).level === 'low' && dialogs) {
       const ok = await dialogs.open({ title: n === 2 ? 'La nota es muy breve' : 'La respuesta es muy breve', centered: true, okLabel: 'Continuar',
@@ -207,8 +199,6 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
       }).catch(() => {});
     }
   };
-  // Lo soltado va al campo del paso a la vista (en el de la nota, donde esté el cursor); en el de la
-  // categoría y en el informe no hay dónde.
   const dropZone = (e) => e.target.closest?.(`[data-act-form="resolve"]:not([data-step="1"]):not([data-step="${LAST}"])`);
   const stepField = (f) => f.querySelector('[data-rstep]:not([hidden]) [data-images]')?.dataset.for || null;
 

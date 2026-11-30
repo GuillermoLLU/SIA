@@ -569,8 +569,6 @@ a.rv-id:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .rv-steps[hidden] { display: none; }
 .rv-step-one { grid-template-columns: minmax(0, 1fr); }
 .rv-step[hidden] { display: none; }
-/* Paso 1: la categoría de cierre, en botones pegados como los destinos de Escalar (.iss-esc-dests); la
-   de Remedy, a la derecha del título, en pequeño. Sin elegir, la lista entera parpadea con su aviso */
 .rv-cat-now { margin-left: auto; font-size: 12px; color: var(--text-low); }
 .rv-cats { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0 1px 1px 0; border: 0; }
 .rv-cat { position: relative; display: flex; align-items: center; justify-content: center; min-height: 72px; margin: 0 -1px -1px 0; padding: 8px 24px; font-size: 14px; line-height: 20px; text-align: center; color: var(--text-low); background: color-mix(in srgb, var(--bg) 60%, var(--surface)); border: 1px solid var(--border); cursor: pointer; user-select: none; transition: color var(--motion-state), background var(--motion-state); }

@@ -35,7 +35,6 @@ test('lo que falta en Remedy para la nota de cierre: las notas (en críticas, ta
   assert.deepEqual(r.missing, ['¿Es mayor incidente?', 'Recurrencia', 'Antecedentes', 'Análisis', 'Diagnóstico', 'Servicio restablecido']);
   assert.deepEqual(r.warnings, []);
   assert.equal(r.notes.length, 8);
-  // sin categoría en Remedy no se bloquea nada: la de cierre se elige siempre en el asistente
   assert.deepEqual(resolveDraft(issue({ category: '' })).missing, []);
   assert.equal(resolveDraft(issue({ category: '' })).category, null);
   assert.equal(resolveDraft(issue()).category, 'ECOM › EWMS');
@@ -65,7 +64,6 @@ test('confirmar: sin las notas no se resuelve, aunque se salten los pasos', () =
   rejects(() => checkResolve(issue({ worklog: ALL.slice(0, 4) }), OK), 409, /faltan en Remedy: Diagnóstico\./);
   rejects(() => checkResolve(issue({ worklog: ALL, priority: 'CRITICAL' }), OK), 409, /¿Es mayor incidente\?, Servicio restablecido/);
   rejects(() => checkResolve({ status: 'ASSIGNED', category: 'x' }, OK), 409);   // foto sin WORKLOG_DETAIL
-  // la categoría que trae de Remedy no vale como la de cierre: se elige siempre
   assert.deepEqual(checkResolve(issue({ worklog: ALL, category: '' }), OK), OK);
 });
 

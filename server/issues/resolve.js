@@ -56,12 +56,6 @@ export const lastByKey = (worklog = []) => {
 const short = (at) => `${at.slice(8, 10)}/${at.slice(5, 7)} ${at.slice(11, 16)}`;
 const from = (n, label) => n ? { value: n.text, from: `${label.toLowerCase()} (${short(n.at)}, ${n.who})` } : null;
 
-// → { notes: [{ key, label, note }], missing, category, draft: { what, how }, resolution, warnings }
-// missing: las notas que faltan en Remedy (sin ellas no se escribe la de cierre);
-// category: la que trae hoy de Remedy, solo para enseñarla (la de cierre se elige
-// siempre al resolver, de la lista: #171); draft: lo que empieza cada punto del
-// mensaje ({ value, from }); resolution: la nota [RESOLUCION] si ya está escrita
-// (entonces no se vuelve a pedir).
 export const resolveDraft = (issue) => {
   const last = lastByKey(issue.worklog);
   const critical = issue.priority === 'CRITICAL';
@@ -84,8 +78,7 @@ export const resolveDraft = (issue) => {
 
 // Se resuelve lo que aún está abierto en Remedy.
 export const OPEN = new Set(['ASSIGNED', 'IN_PROGRESS', 'PENDING']);
-// Los campos del envío, con la etiqueta que ve el técnico (la de actions.js). La categoría
-// ya viene de la lista o vacía (cleanFields): aquí solo puede faltar.
+// Los campos del envío, con la etiqueta que ve el técnico (la de actions.js).
 const REQUIRED = [['category', 'Categoría de cierre'], ['note', 'Nota interna de resolución'], ['what', '¿Qué ha ocurrido?'], ['how', '¿Cómo se ha resuelto?'], ['prevent', '¿Qué se hará para que no se repita?']];
 
 // issue + fields (cleanFields) → lo que se envía. Si la nota de resolución ya

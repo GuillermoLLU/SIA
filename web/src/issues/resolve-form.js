@@ -1,14 +1,3 @@
-// Resolver, en seis pasos y uno solo a la vista: 1) la categoría de cierre, de la lista
-// (después del diagnóstico, antes de la resolución: #171); 2) la nota interna (el equipo
-// y la auditoría); 3, 4 y 5) el mensaje al centro, una pregunta por paso (qué ocurrió,
-// cómo se resolvió, qué se hará para evitarlo), con sus imágenes; y 6) el informe:
-// «Generar informe» pide a la IA la redacción limpia, que se revisa antes de resolver. No se pasa de paso sin lo obligatorio. Lo escrito se guarda solo en la BBDD local (/api/issues/:id/draft).
-// `r`: lo que manda el bridge al abrir Resolver (resolveDraft, en
-// server/issues/resolve.js), que lo vuelve a comprobar todo al confirmar;
-// `categories`: las de cierre que se pueden elegir (las manda el bridge: categories.js);
-// `saved`: el borrador, si lo hay ({ at, category, note, what, how, prevent, lang, step, images }).
-// Las imágenes van numeradas y en el texto como [imagenN]: el técnico las coloca
-// donde quiera (pegar, arrastrar la miniatura al texto) y la IA sabrá dónde van.
 import { esc } from '../ui/html.js';
 import { loaderHtml } from '../ui/loader.js';
 import { ACTIONS } from './actions.js';
@@ -95,11 +84,10 @@ const QUESTIONS = [
 // listan aquí (no salen de SIA).
 const FILE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
 const SPARK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg>';
-// A la izquierda, la categoría y lo escrito en los cuatro pasos (un extracto y cuánto cuenta cada
-// uno; pulsar uno vuelve a su paso); a la derecha, las opciones y el botón. Llena el paso, como los demás.
+// A la izquierda, lo escrito en los cuatro pasos (un extracto y cuánto cuenta cada uno; pulsar
+// uno vuelve a su paso); a la derecha, las opciones y el botón. Llena el paso, como los demás.
 const EXCERPT = 180;
 const IMG_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg>';
-// La categoría no se mide como un texto: está elegida o no.
 const categoryItem = (v, categories) => {
   const chosen = categories.find((c) => c.id === v.category);
   return { n: 1, title: 'Categoría', excerpt: chosen ? chosen.label : '', label: chosen ? 'Elegida' : 'Sin elegir', level: chosen ? 'ok' : 'low', images: 0 };
@@ -174,8 +162,6 @@ const questionStep = (q, d, saved, images) => { const v = saved?.[q.name] ?? d?.
         </div>
         ${imagesDock(sectionImages(images, v), q.name, images.length)}
       </section>`; };
-// Paso 1: la categoría de cierre, de la lista del bridge, en botones pegados como los destinos de
-// Escalar; se elige siempre, aunque Remedy ya traiga una (esa se enseña junto al título, solo para saberlo).
 const categoryStep = (categories, r, saved) => `<section class="rv-step rv-step-one" data-rstep="1">
         <div class="rv-cap"><b>Categoría de cierre</b><small class="rv-cat-now">${r.category ? `Hoy en Remedy: ${esc(r.category)}` : 'Sin categoría en Remedy'}</small></div>
         <div class="rv-text">

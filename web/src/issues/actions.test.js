@@ -31,7 +31,7 @@ test('reclamar al tercero: el mensaje es obligatorio', () => {
 
 test('obligatorios: el primero que falte', () => {
   assert.deepEqual(readAction('resolve', { category: 'bug', note: 'Se relanzó', what: '  ' }), { missing: '¿Qué ha ocurrido?' });
-  assert.deepEqual(readAction('resolve', { note: 'Se relanzó', what: 'Se paró' }), { missing: 'Categoría de cierre' });   // la categoría de cierre, la primera
+  assert.deepEqual(readAction('resolve', { note: 'Se relanzó', what: 'Se paró' }), { missing: 'Categoría de cierre' });
 });
 
 test('el botón de enviar empieza apagado y solo se enciende con todos los obligatorios', () => {

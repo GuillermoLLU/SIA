@@ -150,8 +150,7 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
     },
     // una issue de la foto, por id (el chat de una issue)
     find: (id) => source.load().issues.find((i) => i.id === id) || null,
-    // Abrir Resolver → { check: lo que hay en Remedy y lo que falta (resolve.js), draft: mi borrador | null,
-    // categories: las de cierre que se pueden elegir (categories.js) }
+    // Abrir Resolver → { check: lo que hay en Remedy y lo que falta (resolve.js), draft: mi borrador | null }
     async startResolve(who, id) {
       return { check: resolveDraft(await resolvable(who, id)), draft: quiet((d) => d.get(who.user.id, id), null), categories: CATEGORIES };
     },

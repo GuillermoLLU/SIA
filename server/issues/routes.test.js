@@ -285,7 +285,7 @@ test('abrir Resolver: lo que hay en Remedy y lo que falta lo calcula el bridge, 
   const { check, categories } = (await call('GET', ['INC4', 'resolve'])).body;
   assert.deepEqual(check.missing, []);
   assert.equal(check.draft.what.value, 'hecho');
-  assert.equal(check.category, 'ECOM');   // la de Remedy, para enseñarla
+  assert.equal(check.category, 'ECOM');
   assert.deepEqual(categories, CATEGORIES);
   assert.deepEqual((await call('GET', ['INC6', 'resolve'])).body.check.missing, ['Diagnóstico']);
 });
@@ -296,7 +296,7 @@ test('borrador de Resolver: la categoría elegida se guarda y vuelve; una que no
   assert.equal((await call('GET', ['INC4', 'resolve'])).body.draft.category, 'usuarios');
   const bad = await call('PUT', ['INC4', 'draft'], { ...SEND, category: 'otra' });
   assert.deepEqual([bad.status, bad.body.error], [400, 'Esa categoría no está en la lista.']);
-  assert.equal((await call('GET', ['INC4', 'resolve'])).body.draft.category, 'usuarios');   // lo rechazado no pisa lo guardado
+  assert.equal((await call('GET', ['INC4', 'resolve'])).body.draft.category, 'usuarios');
 });
 
 test('Resolver y su borrador, solo en una issue de la foto, mía y abierta: lo forzado no entra', async () => {
@@ -322,7 +322,6 @@ test('confirmar Resolver: lo comprueba todo otra vez y, si cumple, borra el borr
   assert.deepEqual([empty.status, empty.body.error], [400, 'Falta: ¿Cómo se ha resuelto?']);
   assert.equal((await call('POST', ['INC4', 'resolve'], { ...SEND, what: ['x'] })).status, 400);
   assert.equal((await call('POST', ['INC4', 'resolve'], { ...SEND, lang: 'xx' })).status, 400);
-  // sin categoría de cierre, o con una fuera de la lista, no se resuelve aunque se fuerce desde el navegador
   const noCat = await call('POST', ['INC4', 'resolve'], { ...SEND, category: '' });
   assert.deepEqual([noCat.status, noCat.body.error], [400, 'Falta: Categoría de cierre']);
   const badCat = await call('POST', ['INC4', 'resolve'], { ...SEND, category: 'otra' });
