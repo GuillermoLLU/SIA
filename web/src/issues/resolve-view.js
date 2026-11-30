@@ -3,8 +3,8 @@ import { onEscape } from '../ui/dialog.js';
 import { BACK_ARROW, NEXT_ARROW, slideStep, lockSteps, flashEmpty, fadeOut as fade, runPhases as phasesIn } from '../ui/wizard.js';
 import { readAction } from './actions.js';
 import { resolveForm, resolveBlocked, resumeStep, stepMissing, STEPS, LAST, MAX_FILE, MAX_IMAGES, imagesDock, sectionImages, noteMeter, phasesHtml, closePhasesHtml, reportHtml, summaryHtml, localShort } from './resolve-form.js';
-import { briefField } from './resolve-steps.js';
-import { focusIn } from './resolve-focus.js';
+import { briefField, acceptsImages, emptyTarget } from './resolve-steps.js';
+import { focusIn, emptyEditor, emptyCats } from './resolve-focus.js';
 import { syncEditor, setEditorText, toText, insertChip, removeChips } from './tag-editor.js';
 import { hasFiles } from './chip-drag.js';
 
@@ -92,8 +92,8 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
     const step = STEPS[n - 1], values = Object.fromEntries(new FormData(f));
     if (stepMissing(n, values)) {
       // el campo vacío parpadea en rojo con el aviso en su centro, y todo se va solo
-      const el = step.text ? [...f.querySelectorAll(`[data-rstep="${n}"] .rv-ed`)].find((a) => !toText(a).trim()) : f.querySelector('[data-cats]');
-      if (el) flashEmpty(el, step.text ? el.closest('.iss-field') : el, step.empty);
+      const spot = ({ editor: emptyEditor, cats: emptyCats })[emptyTarget(n)](f, n, toText);
+      if (spot) flashEmpty(...spot, step.empty);
       return;
     }
     // una nota muy breve: se puede seguir, pero avisando
@@ -197,7 +197,7 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
       }).catch(() => {});
     }
   };
-  const dropZone = (e) => { const f = e.target.closest?.('[data-act-form="resolve"]'); return f && STEPS[Number(f.dataset.step) - 1].text ? f : null; };
+  const dropZone = (e) => { const f = e.target.closest?.('[data-act-form="resolve"]'); return f && acceptsImages(Number(f.dataset.step)) ? f : null; };
   const stepField = (f) => f.querySelector('[data-rstep]:not([hidden]) [data-images]')?.dataset.for || null;
 
   /* ── El último paso, en tres estados: las opciones y «Generar informe»; el simulacro de la IA
