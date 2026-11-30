@@ -1,4 +1,4 @@
-import { STEPS } from './resolve-form.js';
+import { STEPS } from './resolve-step-list.js';
 import { FULL, noteQuality } from './quality.js';
 
 export const acceptsImages = (n) => Boolean(STEPS[n - 1].text);

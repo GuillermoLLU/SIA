@@ -4,20 +4,11 @@ import { ACTIONS } from './actions.js';
 import { toHtml, imageTag, TAG } from './tag-editor.js';
 import { FULL, noteQuality } from './quality.js';
 import { categoryItem, categoryStep } from './resolve-category.js';
+import { STEPS, LAST } from './resolve-step-list.js';
 
 // Los idiomas del mensaje al centro
 const LANGS = [{ key: 'es', label: 'Español' }, { key: 'en', label: 'English' }];
 
-const QUESTION = { text: true, group: 'Mensaje al centro', empty: 'Responde a la pregunta para seguir', brief: 'La respuesta es muy breve', noun: 'La respuesta' };
-export const STEPS = [
-  { n: 1, title: 'Categoría', fields: ['category'], empty: 'Elige la categoría para seguir' },
-  { n: 2, title: 'Nota interna', fields: ['note'], text: true, empty: 'Completa la descripción para seguir', brief: 'La nota es muy breve', noun: 'La descripción' },
-  { n: 3, title: 'Causa', fields: ['what'], ...QUESTION },
-  { n: 4, title: 'Solución', fields: ['how'], ...QUESTION },
-  { n: 5, title: 'Prevención', fields: ['prevent'], ...QUESTION },
-  { n: 6, title: 'Informe', fields: [] },
-];
-export const LAST = STEPS.length;
 
 // Lo que falta para salir del paso n (la etiqueta del primer campo vacío) o null.
 export const stepMissing = (n, values) => {
