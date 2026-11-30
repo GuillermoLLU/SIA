@@ -92,7 +92,7 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
     const step = STEPS[n - 1], values = Object.fromEntries(new FormData(f));
     if (stepMissing(n, values)) {
       // el campo vacío parpadea en rojo con el aviso en su centro, y todo se va solo
-      const spot = ({ editor: emptyEditor, cats: emptyCats })[emptyTarget(n)](f, n, toText);
+      const spot = ({ editor: emptyEditor, cats: emptyCats })[emptyTarget(n)](f, n);
       if (spot) flashEmpty(...spot, step.empty);
       return;
     }
