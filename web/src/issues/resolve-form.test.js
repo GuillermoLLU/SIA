@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveForm, resolveBlocked, resumeStep, stepMissing, briefField, STEPS, imagesDock, sectionImages, noteMeter, summaryHtml, phasesHtml, closePhasesHtml, reportHtml, localShort } from './resolve-form.js';
+import { resolveForm, resolveBlocked, resumeStep, stepMissing, STEPS, imagesDock, sectionImages, noteMeter, summaryHtml, phasesHtml, closePhasesHtml, reportHtml, localShort } from './resolve-form.js';
+import { briefField } from './resolve-steps.js';
 import { imageTag } from './tag-editor.js';
 // lo que manda el bridge al abrir Resolver
 import { resolveDraft } from '../../../server/issues/resolve.js';

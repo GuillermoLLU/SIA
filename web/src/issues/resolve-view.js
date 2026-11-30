@@ -2,7 +2,9 @@ import { esc } from '../ui/html.js';
 import { onEscape } from '../ui/dialog.js';
 import { BACK_ARROW, NEXT_ARROW, slideStep, lockSteps, flashEmpty, fadeOut as fade, runPhases as phasesIn } from '../ui/wizard.js';
 import { readAction } from './actions.js';
-import { resolveForm, resolveBlocked, resumeStep, stepMissing, briefField, STEPS, LAST, MAX_FILE, MAX_IMAGES, imagesDock, sectionImages, noteMeter, phasesHtml, closePhasesHtml, reportHtml, summaryHtml, localShort } from './resolve-form.js';
+import { resolveForm, resolveBlocked, resumeStep, stepMissing, STEPS, LAST, MAX_FILE, MAX_IMAGES, imagesDock, sectionImages, noteMeter, phasesHtml, closePhasesHtml, reportHtml, summaryHtml, localShort } from './resolve-form.js';
+import { briefField } from './resolve-steps.js';
+import { focusIn } from './resolve-focus.js';
 import { syncEditor, setEditorText, toText, insertChip, removeChips } from './tag-editor.js';
 import { hasFiles } from './chip-drag.js';
 
@@ -83,7 +85,6 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
     if (last) f.querySelector('[data-confirm-send]').focus({ preventScroll: true }); else focusIn(f, n);
     f.querySelector('.rv-body').scrollLeft = 0;
   };
-  const focusIn = (f, n) => (f.querySelector(`[data-rstep="${n}"] :is(.rv-ed, input:checked)`) || f.querySelector(`[data-rstep="${n}"] input`))?.focus({ preventScroll: true });
   // Cambiar de paso guarda el borrador, aunque no se haya escrito nada más.
   const moveTo = (f, n) => { goStep(f, n); saveNow(f); };
   const stepNext = async (f) => {

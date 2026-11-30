@@ -3,6 +3,7 @@ import { loaderHtml } from '../ui/loader.js';
 import { ACTIONS } from './actions.js';
 import { toHtml, imageTag, TAG } from './tag-editor.js';
 import { FULL, noteQuality } from './quality.js';
+import { categoryItem, categoryStep } from './resolve-category.js';
 
 // Los idiomas del mensaje al centro
 const LANGS = [{ key: 'es', label: 'Español' }, { key: 'en', label: 'English' }];
@@ -25,11 +26,6 @@ export const stepMissing = (n, values) => {
   return f ? f.label : null;
 };
 
-export const briefField = (n, values) => {
-  const step = STEPS[n - 1];
-  const field = step.text ? step.fields[0] : null;
-  return field && noteQuality(values[field], FULL[field]).level === 'low' ? field : null;
-};
 
 // El paso en el que se retoma un borrador: en el que se quedó, si los de antes
 // siguen completos. El último nunca: la redacción se hace al llegar.
@@ -95,10 +91,6 @@ const SPARK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 // uno vuelve a su paso); a la derecha, las opciones y el botón. Llena el paso, como los demás.
 const EXCERPT = 180;
 const IMG_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg>';
-const categoryItem = (v, categories) => {
-  const chosen = categories.find((c) => c.id === v.category);
-  return { n: 1, title: 'Categoría', excerpt: chosen ? chosen.label : '', label: chosen ? 'Elegida' : 'Sin elegir', level: chosen ? 'ok' : 'low', images: 0 };
-};
 const summaryItems = (v, categories) => [categoryItem(v, categories), ...[['note', 2, 'Nota interna'], ['what', 3, 'Causa'], ['how', 4, 'Solución'], ['prevent', 5, 'Prevención']].map(([name, n, title]) => {
   const text = String(v[name] ?? '').replace(TAG, '').replace(/\s+/g, ' ').trim();
   const q = noteQuality(v[name], FULL[name]);
@@ -169,12 +161,6 @@ const questionStep = (q, d, saved, images) => { const v = saved?.[q.name] ?? d?.
         </div>
         ${imagesDock(sectionImages(images, v), q.name, images.length)}
       </section>`; };
-const categoryStep = (categories, r, saved) => `<section class="rv-step rv-step-one" data-rstep="1">
-        <div class="rv-cap"><b>Categoría de cierre</b><small class="rv-cat-now">${r.category ? `Hoy en Remedy: ${esc(r.category)}` : 'Sin categoría en Remedy'}</small></div>
-        <div class="rv-text">
-          <fieldset class="rv-cats" data-cats><legend>Categoría de cierre</legend>${categories.map((c) => `<label class="rv-cat"><input type="radio" class="iss-sr" name="category" value="${esc(c.id)}"${saved?.category === c.id ? ' checked' : ''} /><span>${esc(c.label)}</span></label>`).join('')}</fieldset>
-        </div>
-      </section>`;
 
 // Con puntos del procedimiento sin cubrir en Remedy no se abre el asistente: un
 // aviso con lo que hay y lo que falta, y la IA para ayudar a completarlo.
