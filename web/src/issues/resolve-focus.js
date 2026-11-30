@@ -24,11 +24,11 @@ export const flashMissing = (f, n) => {
 export const paintCategorySearch = (f, state) => {
   const box = f.querySelector('[data-cats]');
   const keep = new Set(state.visible);
-  f.elements.category.value = state.category;
+  f.elements.category.value = '';
   box.querySelectorAll('[data-pick-opt]').forEach((li) => { li.hidden = !keep.has(li.dataset.pickOpt); });
   box.querySelector('.rv-catbox-none').hidden = !state.none;
-  box.querySelector('[data-cat-search]').setAttribute('aria-expanded', String(state.open));
-  box.querySelector('.pick-list').hidden = !state.open;
+  box.querySelector('[data-cat-search]').setAttribute('aria-expanded', 'true');
+  box.querySelector('.pick-list').hidden = false;
 };
 
 export const settleCategoryBox = (f, categories) => {

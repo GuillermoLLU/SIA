@@ -11,7 +11,7 @@ export const categoryLabel = (categories, id) => categories.find((c) => c.id ===
 
 export const typing = (categories, query) => {
   const visible = filterCategories(categories, query);
-  return { category: '', visible, none: visible.length === 0, open: true };
+  return { visible, none: visible.length === 0 };
 };
 
 export const categoryPicker = (categories, saved) => {

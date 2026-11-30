@@ -4,14 +4,14 @@ import { categoryPicker, categoryLabel, typing } from './resolve-category.js';
 import { CATEGORIES as CATS } from '../../../server/issues/categories.js';
 
 test('al teclear: la elección se deshace, la lista se abre con las que coinciden y, si no coincide ninguna, se dice', () => {
-  assert.deepEqual(typing(CATS, 'oper'), { category: '', visible: ['operativa'], none: false, open: true });
+  assert.deepEqual(typing(CATS, 'oper'), { visible: ['operativa'], none: false });
   assert.deepEqual(typing(CATS, 'BUG').visible, ['bug']);
   assert.deepEqual(typing(CATS, 'usúa').visible, ['usuarios']);
   assert.deepEqual(typing(CATS, '  ').visible, ['bug', 'operativa', 'usuarios']);
   assert.deepEqual(typing(CATS, undefined).visible, ['bug', 'operativa', 'usuarios']);
-  assert.deepEqual(typing(CATS, ''), { category: '', visible: ['bug', 'operativa', 'usuarios'], none: false, open: true });
-  assert.deepEqual(typing(CATS, 'zzz'), { category: '', visible: [], none: true, open: true });
-  assert.deepEqual(typing([], 'bug'), { category: '', visible: [], none: true, open: true });
+  assert.deepEqual(typing(CATS, ''), { visible: ['bug', 'operativa', 'usuarios'], none: false });
+  assert.deepEqual(typing(CATS, 'zzz'), { visible: [], none: true });
+  assert.deepEqual(typing([], 'bug'), { visible: [], none: true });
 });
 
 test('el nombre de la elegida: el de la lista; sin elegir, ausente o fuera de la lista, vacío', () => {
