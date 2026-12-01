@@ -1,11 +1,12 @@
 import '../../style.css';
-import { paintCachedTheme, currentLightVars } from '../../theme/apply.js';
+import { paintCachedTheme } from '../../theme/apply.js';
+import { currentLightVars } from '../../theme/print-vars.js';
 import { createToast } from '../../ui/dom.js';
 import { data } from '../fixture.js';
 import { mountMetricsView } from '../metrics-view.js';
 import { mountWorkView } from '../equipo/work-view.js';
+import { pause } from './mesa-helpers.js';
 
-const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let cleared = false;
 const api = {
   load: async () => (cleared ? null : data()),

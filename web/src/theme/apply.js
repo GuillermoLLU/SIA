@@ -2,9 +2,7 @@
 // localStorage con la que las pantallas de arranque (candado, inicio de
 // sesión) salen ya con sus colores, antes de que exista la app.
 import { themeById, toggledTheme } from './themes.js';
-
-const THEME_KEY = 'sia-theme';
-const UI_KEY = 'sia-theme-ui';
+import { THEME_KEY, UI_KEY } from './keys.js';
 
 // Las variables CSS de la interfaz a partir de los colores de un tema.
 export const uiVars = (ui) => ({
@@ -24,13 +22,6 @@ export const paintCachedTheme = () => {
     if (ui) paintVars(document.documentElement, ui);
   } catch { /* sin copia: colores por defecto */ }
 };
-
-export const lightVars = (themeId) => {
-  const current = themeById(themeId);
-  const light = current.dark ? toggledTheme(current.id) : current;
-  return Object.entries(uiVars(light.ui)).map(([k, v]) => `${k}: ${v}`).join('; ');
-};
-export const currentLightVars = () => lightVars(localStorage.getItem(THEME_KEY));
 
 // El tema en marcha: aplicarlo y el botón claro/oscuro.
 export const mountTheme = ({ toggleEl }) => {
