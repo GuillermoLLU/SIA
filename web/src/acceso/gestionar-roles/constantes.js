@@ -15,7 +15,7 @@ export const ICONOS_ROL = {
   agent: svg('<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1"/><rect x="17" y="13" width="4" height="6" rx="1"/><path d="M19 19c0 1.5-2 2.5-5 2.5"/>', { width: 1.7 }),
   role: svg('<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>', { width: 1.7 }),
 };
-export const VISTAS_DE_SERIE = ['chat', 'links'];
+export const ROL_NUEVO = { name: '', views: ['chat', 'links'], rule_id: null, people: 0 };
 export const REGLA_BASICA = 'Regla básica';
 export const SIN_VISTAS = 'Ninguna vista';
 export const CIERRE_MS = 400;

@@ -2,7 +2,7 @@ import { prefersReducedMotion } from '../../ui/dom.js';
 import { esc } from '../../ui/html.js';
 import { pickerHtml } from '../../ui/picker.js';
 import { alternada, cajasDeVistas, opcionesDeRegla, reglaDe } from './ayudantes.js';
-import { CIERRE_MS, VISTAS_DE_SERIE } from './constantes.js';
+import { CIERRE_MS, ROL_NUEVO } from './constantes.js';
 
 const entrar = (el) => requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
 
@@ -27,25 +27,21 @@ export const cerrarPanel = (el) => {
 
 const aviso = (n) => `<p class="pp-drawer-note">Se aplica a ${n === 1 ? 'la persona que lo tiene' : `las ${n} personas que lo tienen`}.</p>`;
 
-const marcadoPanel = (rol, reglas, regla) => `<div class="pp-rs-head pp-drawer-head"><input class="settings-input pp-rname" data-rname placeholder="Nombre del rol" aria-label="Nombre del rol" value="${esc(rol?.name || '')}" autocomplete="off" />
+const marcadoPanel = (rol, reglas, regla, accion) => `<div class="pp-rs-head pp-drawer-head"><input class="settings-input pp-rname" data-rname placeholder="Nombre del rol" aria-label="Nombre del rol" value="${esc(rol.name)}" autocomplete="off" />
         <button class="pp-x" data-role-cancel aria-label="Cerrar">×</button></div>
       <div class="pp-rs-body">
-        ${rol && Number(rol.people) ? aviso(Number(rol.people)) : ''}
+        ${Number(rol.people) ? aviso(Number(rol.people)) : ''}
         <div class="pp-field"><span>Prioriza con</span>${pickerHtml({ id: 'pp-role-rule', name: 'role-rule', value: regla || '', placeholder: 'Regla básica', disabled: !reglas.length, groups: opcionesDeRegla(reglas) })}</div>
         <div class="pp-views" data-rviews></div>
       </div>
-      <div class="pp-rs-foot"><span class="pp-msg" data-msg></span><button class="lab-btn" data-role-cancel>Cancelar</button><button class="lab-btn primary" data-role-save>${rol ? 'Guardar' : 'Crear rol'}</button></div>`;
+      <div class="pp-rs-foot"><span class="pp-msg" data-msg></span><button class="lab-btn" data-role-cancel>Cancelar</button><button class="lab-btn primary" data-role-save>${accion}</button></div>`;
 
-const guardarRol = (p, rol, cambios) => (rol
-  ? p.api(`/users/roles/${encodeURIComponent(rol.id)}`, { method: 'PUT', body: cambios })
-  : p.api('/users/roles', { method: 'POST', body: cambios }));
-
-const guardar = async (p, panel, rol) => {
+const guardar = async (p, panel, { peticion, hecho }) => {
   const boton = panel.el.querySelector('[data-role-save]');
   boton.disabled = true;
   try {
-    const respuesta = await guardarRol(p, rol, { name: panel.el.querySelector('[data-rname]').value.trim(), views: panel.vistas, rule: p.regla });
-    p.toast(respuesta.warning || (rol ? 'Rol guardado' : 'Rol creado'));
+    const respuesta = await peticion({ name: panel.el.querySelector('[data-rname]').value.trim(), views: panel.vistas, rule: p.regla });
+    p.toast(respuesta.warning || hecho);
     await p.reload();
     p.abrir();
   } catch (error) {
@@ -65,14 +61,26 @@ const alternarVista = (panel, evento) => {
   pintarVistas(panel);
 };
 
-export const abrirEditor = (p, rol) => {
+const abrirPanelDeRol = (p, rol, guardado) => {
   const { rules: reglas } = p.state();
-  p.regla = reglaDe(reglas, rol || {})?.id || null;
+  p.regla = reglaDe(reglas, rol)?.id || null;
   p.cerrar();
-  const panel = { vistas: [...(rol?.views || VISTAS_DE_SERIE)], el: abrirPanel(p.host, marcadoPanel(rol, reglas, p.regla)) };
+  const panel = { vistas: [...rol.views], el: abrirPanel(p.host, marcadoPanel(rol, reglas, p.regla, guardado.accion)) };
   pintarVistas(panel);
   panel.el.querySelector('[data-rviews]').addEventListener('click', (evento) => alternarVista(panel, evento));
   panel.el.querySelector('[data-rname]').focus();
   for (const boton of panel.el.querySelectorAll('[data-role-cancel]')) boton.addEventListener('click', p.cerrar);
-  panel.el.querySelector('[data-role-save]').addEventListener('click', () => guardar(p, panel, rol));
+  panel.el.querySelector('[data-role-save]').addEventListener('click', () => guardar(p, panel, guardado));
 };
+
+export const abrirNuevo = (p) => abrirPanelDeRol(p, ROL_NUEVO, {
+  accion: 'Crear rol',
+  hecho: 'Rol creado',
+  peticion: (cambios) => p.api('/users/roles', { method: 'POST', body: cambios }),
+});
+
+export const abrirEdicion = (p, rol) => abrirPanelDeRol(p, rol, {
+  accion: 'Guardar',
+  hecho: 'Rol guardado',
+  peticion: (cambios) => p.api(`/users/roles/${encodeURIComponent(rol.id)}`, { method: 'PUT', body: cambios }),
+});

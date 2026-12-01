@@ -1,5 +1,5 @@
 import { marcadoLista } from './ayudantes.js';
-import { abrirEditor } from './ayudantes-panel.js';
+import { abrirEdicion, abrirNuevo } from './ayudantes-panel.js';
 
 export const pintar = (p) => {
   p.host.innerHTML = marcadoLista(p.state(), p.confirmar);
@@ -28,9 +28,9 @@ const confirmarBorrado = (p, id) => {
 
 export const alPulsar = (p, evento) => {
   const objetivo = evento.target;
-  if (objetivo.closest('[data-new-role]')) return abrirEditor(p, null);
+  if (objetivo.closest('[data-new-role]')) return abrirNuevo(p);
   const editar = objetivo.closest('[data-edit]')?.dataset.edit;
-  if (editar) return abrirEditor(p, rolDe(p, editar));
+  if (editar) return abrirEdicion(p, rolDe(p, editar));
   const quitar = objetivo.closest('[data-del]')?.dataset.del;
   if (quitar) return confirmarBorrado(p, quitar);
   if (objetivo.closest('[data-del-no]')) return confirmarBorrado(p, null);
