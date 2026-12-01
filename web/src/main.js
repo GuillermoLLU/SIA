@@ -18,8 +18,10 @@ import { createAuthSession } from './auth/session.js';
 import { ensureLogin } from './auth/login-view.js';
 import { wireLogout } from './auth/logout-button.js';
 import { paintCachedTheme, mountTheme } from './theme/apply.js';
-import { createLockGate } from './lock/gate.js';
-import { mountLockControls } from './lock/controls.js';
+import { crearPuerta } from './acceso/desbloquear/puerta.js';
+import { montarBloquear } from './acceso/bloquear/bloquear.js';
+import { montarCambiarPin } from './acceso/cambiar-pin/cambiar-pin.js';
+import { CORP_HTML } from './app/corp.js';
 import { mountChatView } from './chat/chat-view.js';
 import { mountPalette } from './skills/palette-view.js';
 import { mountSettings } from './settings/settings-view.js';
@@ -58,17 +60,17 @@ let session = null; // la sesión de usuario, en cuanto se ha iniciado: la leen 
 const api = createApi(apiBase, () => (session ? session.headers() : {}), {
   onReply: (status, data) => {
     if (status === 401 && data.auth) location.reload();
-    if (status === 423 && data.locked) gate.open();
+    if (status === 423 && data.locked) gate.abrir();
   },
 });
-const gate = createLockGate({ api, logoHtml: LOGO_HTML });
+const gate = crearPuerta({ api, logoHtml: LOGO_HTML, corpHtml: CORP_HTML });
 
 // Si la pantalla se quedó bloqueada (ventana recargada, app cerrada y reabierta),
 // la puerta va ANTES de conectar nada: con el candado echado el bridge tampoco
 // acepta sockets nuevos.
 try {
   const st = await api('/lock', { timeoutMs: 1500 });
-  if (st.locked) { paintCachedTheme(); await gate.open({ len: st.len }); }
+  if (st.locked) { paintCachedTheme(); await gate.abrir({ largo: st.len }); }
 } catch { /* bridge sin arrancar o anterior al candado: sin puerta */ }
 const authSession = createAuthSession(apiBase);
 const user = await ensureLogin(authSession, { logoHtml: LOGO_HTML, paintTheme: paintCachedTheme });
@@ -86,7 +88,7 @@ mountTheme({ toggleEl: $('theme-toggle') });
 const openProviders = () => settings.open('proveedores');
 chat = mountChatView({
   api, apiBase, wsUrl, dialogs, me: user.name,
-  gate: gate.open, onSkills: (list) => palette.setSkills(list),
+  gate: gate.abrir, onSkills: (list) => palette.setSkills(list),
   // la portada solo marca el arranque si es lo primero que se ve
   onFirstScreen: (first) => { if (firstView(user) === 'chat') reveal(first); },
   onLogin: openProviders,
@@ -187,8 +189,8 @@ views.show(opening);
 perms.refresh();
 
 /* ── Candado ───────────────────────────────────────────────────── */
-mountLockControls({ api, dialogs, toast, gate, settings, onUnlocked: () => {
-  // de vuelta: permisos al día y el foco al chat activo
+montarBloquear({ api, dialogs, puerta: gate, boton: $('lock-btn'), alDesbloquear: () => {
   perms.refresh();
   chat.focusActive();
 } });
+montarCambiarPin({ api, toast, settings, panel: document.querySelector('.settings-pane[data-pane="seguridad"]') });

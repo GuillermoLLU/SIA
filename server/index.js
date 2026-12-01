@@ -27,8 +27,11 @@ import { createRouter } from './router.js';
 import { createConfigStore } from './config/store.js';
 import { userEnv, cleanEnv, cleanSnowflake, cleanJira } from './config/config.js';
 import { configRoutes } from './config/routes.js';
-import { createLock } from './lock/service.js';
-import { lockRoutes } from './lock/routes.js';
+import { crearCandado } from './acceso/compartido/candado.js';
+import { rutaEstado } from './acceso/compartido/estado.js';
+import { rutaBloquear } from './acceso/bloquear/rutas.js';
+import { rutaCambiarPin } from './acceso/cambiar-pin/rutas.js';
+import { rutaDesbloquear } from './acceso/desbloquear/rutas.js';
 import { createWorkspace } from './workspace/workspace.js';
 import { createLaunchers } from './launchers/service.js';
 import { loadPlatformConfig, loadCertsConfig, loadVpnConfig } from './platform/config.js';
@@ -98,7 +101,8 @@ export const startBridge = async ({ env = process.env } = {}) => {
   fs.mkdirSync(workspace.uploadsDir, { recursive: true });
   const launchers = createLaunchers({ workspace: workspace.dir, mcpServer: path.join(ROOT, 'mcp', 'index.js'), isWin, env });
   const config = createConfigStore(path.join(home, '.sia', 'config.json'));
-  const lock = createLock({ config });
+  const candado = crearCandado(config);
+  const lock = { locked: candado.echado };
 
 
   // La base de la instancia (quién entra, con qué vistas y qué conocimiento ve)
@@ -153,6 +157,13 @@ export const startBridge = async ({ env = process.env } = {}) => {
   });
 
   const http_ = { json, readBody };
+  const quienLlama = (req) => auth.context(req.headers['x-sia-auth']);
+  const rutasCandado = new Map([
+    [undefined, rutaEstado(candado)],
+    ['on', rutaBloquear(candado, quienLlama)],
+    ['key', rutaCambiarPin(candado, quienLlama)],
+    ['off', rutaDesbloquear(candado)],
+  ]);
   // El conector de Snowflake pesa: se carga al arrancar, en segundo plano, para que el primer clic en Métricas
   // no espere. Si falla, se reintenta al actualizar.
   let snowflakeSdk = null;
@@ -160,7 +171,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
   loadSdk().catch((e) => console.error(`[sia] conector de Snowflake sin cargar (se reintenta al actualizar): ${e.message}`));
   const routes = {
     auth: authRoutes(auth, { ...http_, onSession: assigned.login, onLogout: assigned.clear, platform, preflight }),
-    lock: lockRoutes(lock, http_),
+    lock: (req, res, accion) => (rutasCandado.get(accion) ?? ((_, r) => json(r, 404, { error: 'no encontrado' })))(req, res),
     config: configRoutes(config, { ...http_, version }),
     providers: providersRoutes(copilotAuth, http_),
     users: usersRoutes(users, { ...http_, syncKeys, assignKnowledge: (jwt, userId, ids) => knowledge.setProjects(jwt, userId, ids), refreshProfile: (token) => auth.refreshProfile(token) }),

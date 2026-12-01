@@ -34,7 +34,9 @@
     "@stryker-mutator/core": "10.1.1",
     "@stryker-mutator/tap-runner": "10.1.1",
     "electron": "^37.10.3",
-    "electron-builder": "^25.0.0"
+    "electron-builder": "^25.0.0",
+    "happy-dom": "21.0.4",
+    "playwright-core": "1.65.1"
   },
   "build": {
     "appId": "com.itx.sia",

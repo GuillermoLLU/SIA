@@ -32,7 +32,8 @@ API y su vista:
 | `users/` | Equipo (en Configuración): la lista, la ficha y el alta (`people-view.js`), los roles (`roles-view.js`) y la regla de priorización de cada cual; las reglas, en `people.js` |
 | `knowledge/`, `projects/` | Conocimiento asignado y la sección Administración de Configuración |
 | `lab/`, `links/`, `skills/` | Laboratorio de skills, Enlaces (la columna de Configuración y su formulario) y la paleta ⌘K |
-| `settings/`, `lock/`, `theme/` | Configuración (sus cajas por sección y su cabecera, `head.js`; Proveedores IA, `providers-view.js`: la cuenta de Copilot), candado y temas |
+| `settings/`, `theme/` | Configuración (sus cajas por sección y su cabecera, `head.js`; Proveedores IA, `providers-view.js`: la cuenta de Copilot) y temas |
+| `acceso/` | Dominio acceso, ya en VSA + dominio: el candado (`bloquear`, `cambiar-pin`, `desbloquear`); ver su [README](../web/src/acceso/README.md) |
 | `ui/` | Lo común: `api.js` (el único cliente HTTP), diálogos, toast, html, tiempo, el selector (`picker.js`), las piezas de los asistentes por pasos (`wizard.js`: cómo entra un paso, la barra que solo lleva a lo ya alcanzado, el aviso de lo que falta y el cierre por fases), la entrada en cascada de una vista (`enter.js`) y el aviso de lo que falta para la red del cliente (`net-warning.js`, `net-warning-view.js`: certificados y VPN; lo usan el inicio de sesión y Métricas) |
 
 ### `server/` — el bridge local
@@ -52,7 +53,8 @@ las rutas de cada slice.
 | `projects/` | Administración: crear y eliminar proyectos |
 | `issues/`, `backlog/`, `metrics/` | Issues (cola por criterios `queue.js`, reglas `rules.js`, mesa, estadísticas, buscar por número `search.js` y los escalados del equipo `escalations.js`, con el vigía que mira sus Jira cada media hora, `jira-watch.js`, de momento sobre un Jira de prueba, `jira-mock.js`), Backlog (la cola entera, asignar y las reglas de priorización, sobre el dominio de Issues) y Métricas (cada actualización pide a Snowflake, con `snowflake-sdk` y el SSO de cada persona, solo las incidencias de Remedy nuevas o cambiadas desde la última, y las suma a un repositorio SQLite local con `node:sqlite`, `incidencias.sqlite`, que no sale del equipo; de él salen los datos por columnas; el periodo se elige por fechas) |
 | `skills/`, `links/`, `uploads/` | Laboratorio y sincronización de skills, enlaces rápidos, adjuntos |
-| `config/`, `lock/` | Configuración personal (`~/.sia/config.json`: Jira, GitHub) y candado |
+| `config/` | Configuración personal (`~/.sia/config.json`: Jira, GitHub) |
+| `acceso/` | Dominio acceso, ya en VSA + dominio: las rutas del candado y su estado; ver su [README](../server/acceso/README.md) |
 | `chats/` | Los chats: el protocolo del SDK de Copilot (`copilot.js`: JSON-RPC por stdio y cada evento convertido en piezas de la conversación), su proceso (`copilot-session.js`), el cableado con quien lo mira (`session.js`: streaming por tandas, lo que lleva dicho, las preguntas) y la tarjeta de «sin sesión» (`auth.js`); las sesiones y el protocolo WebSocket (`bridge.js`, `sessions.js`) y quién entra por él (`ws-auth.js`: desde esta máquina, con sesión y con la vista Chat o, el de una issue, Issues) |
 | `providers/` | La cuenta de Copilot (Configuración → Proveedores IA): estado y cupo, login por código de dispositivo y cierre de sesión, hablando con su CLI |
 | `launchers/`, `workspace/` | El CLI de Copilot: dónde está y cómo se lanza (`resolve.js`), su MCP por sesión (`mcp.js`) y la clave de GitHub de los repos aparte de su cuenta (`repo-key.js`); los directorios de modo y skills por base |

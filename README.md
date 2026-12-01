@@ -132,6 +132,7 @@ Las raíces son `web/src/` y `server/` para el producto, donde las dos mitades d
 | Dominio | Qué cubre |
 |---|---|
 | [`scripts/calidad/`](scripts/calidad/) | Las órdenes de prueba: unitarias, e2e, cobertura y mutación |
+| [`web/src/acceso/`](web/src/acceso/) y [`server/acceso/`](server/acceso/) | Quién entra y quién ve la pantalla: de momento, el candado (bloquear, cambiar el PIN y desbloquear) |
 
 El resto de carpetas de `web/src/` y `server/` todavía no está en un dominio: cada una es una feature suelta hasta que se migre.
 
@@ -141,7 +142,7 @@ El resto de carpetas de `web/src/` y `server/` todavía no está en un dominio: 
 |---|---|
 | `node dev.mjs` | Arranca bridge y web en desarrollo |
 | `npm test [-- carpeta…]` | Las unitarias (`*.test.js`): todas, en segundos, o solo las de esas carpetas |
-| `npm run test:e2e [-- carpeta…]` | Las de extremo a extremo (`*.e2e.js`): todas o solo las de esas carpetas |
+| `npm run test:e2e [-- carpeta…]` | Las de extremo a extremo (`*.e2e.js`): todas o solo las de esas carpetas. Las de pantalla usan el Google Chrome del equipo, sin ventana |
 | `npm run test:coverage -- carpeta…` | La cobertura de esas carpetas; falla por debajo del 100 % de líneas, ramas o funciones |
 | `npm run test:mutation -- carpeta…` | La mutación de esas carpetas con Stryker; falla si sobrevive algún mutante |
 | `cd web && npx vite build` | Compila la web |

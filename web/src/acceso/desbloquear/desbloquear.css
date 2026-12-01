@@ -1,0 +1,31 @@
+body.locked .app { visibility: hidden; }
+body.locked.slide-lock .app { transition: visibility 0s linear .22s; }
+.lock-gate {
+  position: fixed; inset: 0; z-index: 9999;
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+  background:
+    radial-gradient(620px 420px at 50% 42%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 70%),
+    var(--bg);
+  color: var(--text); font-family: var(--font-ui);
+  transition: opacity 0.22s ease;
+  animation: lock-in 0.22s ease;
+}
+.lock-gate.leaving { opacity: 0; }
+@keyframes lock-in { from { opacity: 0; } to { opacity: 1; } }
+.lock-card { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.lock-pin { position: relative; display: flex; gap: 12px; margin-top: 10px; transition: opacity 0.15s ease; }
+.lock-pin.off { opacity: 0.45; }
+.lock-pin input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; cursor: default; caret-color: transparent; }
+.lock-pin .cell {
+  width: 50px; height: 58px; display: grid; place-items: center;
+  border: 1px solid var(--border); background: var(--surface);
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.lock-pin .cell.active { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+.lock-pin .cell.filled::after { content: ""; width: 11px; height: 11px; border-radius: 50%; background: var(--text); animation: lock-dot 0.12s ease; }
+.lock-pin.ok .cell { border-color: #40c463; }
+.lock-pin.ok .cell.filled::after { background: #40c463; }
+@keyframes lock-dot { from { transform: scale(0.3); } to { transform: scale(1); } }
+.lock-pin.bad { animation: lock-shake 0.36s ease; }
+.lock-pin.bad .cell { border-color: #f25f5c; }
+.lock-wait { min-height: 18px; margin-top: 16px; font-size: 13px; color: var(--text-low); font-variant-numeric: tabular-nums; }
