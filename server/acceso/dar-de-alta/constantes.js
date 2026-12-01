@@ -7,6 +7,7 @@ export const MAX_PROYECTOS = 1000;
 export const FORMA_PROYECTO = /^[0-9a-f]{64}$/;
 export const SIN_EMAIL = 'Email no válido.';
 export const SIN_NOMBRE = 'El nombre necesita de 1 a 80 caracteres.';
+export const FALTA_CLAVE = 'Escribe la contraseña.';
 export const SIN_CLAVE = 'La contraseña necesita de 6 a 72 caracteres; los acentos y los emojis ocupan más de uno.';
 export const SIN_ROL = 'Ese rol no existe.';
 export const SIN_PROYECTOS = 'Los proyectos tienen que ser una lista de proyectos de la base.';

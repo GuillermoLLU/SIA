@@ -1,5 +1,5 @@
 import { isUuid } from '../../shared/ids.js';
-import { CAMPOS_DE_LA_BASE, MAX_BYTES_CLAVE, MAX_NOMBRE, MAX_VISTA, MAX_VISTAS, MIN_CLAVE, SIN_ACCESO, SIN_CLAVE, SIN_NOMBRE, SIN_REGLA, SIN_ROL, SIN_VISTAS } from './constantes.js';
+import { CAMPOS_DE_LA_BASE, FALTA_CLAVE, MAX_BYTES_CLAVE, MAX_NOMBRE, MAX_VISTA, MAX_VISTAS, MIN_CLAVE, SIN_ACCESO, SIN_CLAVE, SIN_NOMBRE, SIN_REGLA, SIN_ROL, SIN_VISTAS } from './constantes.js';
 
 const largo = (texto) => [...texto].length;
 
@@ -17,6 +17,7 @@ export const problemaCambio = ({ name, role, views, rule, active, password }) =>
   if (views !== undefined && !vistasValidas(views)) return SIN_VISTAS;
   if (rule !== undefined && !isUuid(rule)) return SIN_REGLA;
   if (active !== undefined && typeof active !== 'boolean') return SIN_ACCESO;
+  if (typeof password === 'string' && !password.trim()) return FALTA_CLAVE;
   return password === undefined || claveValida(password) ? null : SIN_CLAVE;
 };
 

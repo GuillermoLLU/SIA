@@ -6,7 +6,7 @@ Valida en la entrada, con los límites de la base y de la función:
 
 - un email de hasta 254 caracteres con la forma `algo@algo.algo`, sin espacios; se manda sin espacios alrededor y en minúsculas;
 - un nombre de 1 a 80 caracteres sin contar los espacios de alrededor, contados como la base (un emoji es uno), que se manda sin ellos;
-- una contraseña de 6 caracteres o más que no pase de 72 bytes (un acento ocupa dos y un emoji cuatro), tal cual: la autenticación de Supabase la guarda con bcrypt, que no admite más;
+- una contraseña que no sea solo espacios, de 6 caracteres o más y que no pase de 72 bytes (un acento ocupa dos y un emoji cuatro), tal cual: la autenticación de Supabase la guarda con bcrypt, que no admite más;
 - un rol que sea un id o nada;
 - unos proyectos que sean una lista de hasta 1000 ids de proyecto de la base (la huella sha256 de su token: 64 cifras hexadecimales), o nada.
 

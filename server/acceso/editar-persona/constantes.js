@@ -10,4 +10,5 @@ export const SIN_ROL = 'Ese rol no existe.';
 export const SIN_VISTAS = 'Las vistas tienen que ser una lista de nombres de vista.';
 export const SIN_REGLA = 'Esa regla no existe.';
 export const SIN_ACCESO = 'El acceso tiene que ser sí o no.';
+export const FALTA_CLAVE = 'Escribe la contraseña nueva.';
 export const SIN_CLAVE = 'La contraseña necesita de 6 a 72 caracteres; los acentos y los emojis ocupan más de uno.';
