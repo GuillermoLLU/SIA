@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { abrirBridge } from '../../../shared/pruebas/ayudantes-e2e.js';
-import { E2E } from '../../../shared/pruebas/constantes.js';
+import { abrirBridge } from '../../compartido/pruebas/ayudantes-e2e.js';
+import { E2E } from '../../compartido/pruebas/constantes.js';
 
 test('con el candado echado la API responde 423, salvo el ping y el propio candado; al quitarlo, todo vuelve', E2E, async (t) => {
   const { pedir, token } = await abrirBridge(t, { id: 'u1', email: 'e2e@sia.test', name: 'Elena', views: ['metrics'] });

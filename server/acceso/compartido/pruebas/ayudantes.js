@@ -98,7 +98,7 @@ export const baseFalsa = (respuestas = {}) => {
     if (respuesta instanceof Error) throw respuesta;
     return respuesta;
   };
-  return { rpc, llamadas };
+  return { rpc, users: (jwt, cuerpo) => rpc(jwt, `sia-users ${cuerpo.action}`, cuerpo), llamadas };
 };
 
 export const caidaDeLaBase = () => Object.assign(new Error('Sin conexión con la base de la instancia.'), { status: 503 });

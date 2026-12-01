@@ -1,8 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { abrirBridge } from '../../../shared/pruebas/ayudantes-e2e.js';
-import { E2E } from '../../../shared/pruebas/constantes.js';
-import { GESTOR } from '../../compartido/pruebas/constantes.js';
+import { abrirBridge } from '../../compartido/pruebas/ayudantes-e2e.js';
+import { E2E, GESTOR } from '../../compartido/pruebas/constantes.js';
 
 test('POST /api/users/roles crea el rol en la base (con la regla básica, que la base guarda como ninguna) y da su id; sin nombre, 400 con el motivo', E2E, async (t) => {
   const { pedir, token } = await abrirBridge(t, GESTOR);

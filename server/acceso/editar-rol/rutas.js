@@ -1,6 +1,7 @@
 import { failed, json, readBody } from '../../shared/http.js';
 import { isUuid } from '../../shared/ids.js';
-import { avisoDeClaves, problemaRol, reglaDe } from './ayudantes.js';
+import { avisoDeClaves } from '../compartido/aviso-de-claves.js';
+import { problemaRol, reglaDe } from './ayudantes.js';
 
 export const rutaEditarRol = (platform, sincronizarClaves) => async (req, res, [, id], who) => {
   if (!isUuid(id)) return json(res, 404, { error: 'Ese rol no existe.' });

@@ -10,5 +10,3 @@ export const problemaRol = ({ name, views, rule }) => {
 };
 
 export const reglaDe = (regla) => (regla === REGLA_BASICA ? null : regla ?? null);
-
-export const avisoDeClaves = (problemas) => (problemas.length ? { warning: `Hecho, pero sin su clave de poder en la base: ${problemas[0]}` } : {});

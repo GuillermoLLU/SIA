@@ -42,8 +42,10 @@ import { rutaEntrar } from './acceso/iniciar-sesion/rutas.js';
 import { rutaComprobarEquipo } from './acceso/comprobar-equipo/rutas.js';
 import { rutaElegirContrasena } from './acceso/elegir-contrasena/rutas.js';
 import { rutaCerrarSesion } from './acceso/cerrar-sesion/rutas.js';
-import { createUserAdmin } from './users/service.js';
-import { usersRoutes } from './users/routes.js';
+import { rutaListarPersonas } from './acceso/listar-personas/rutas.js';
+import { rutaDarDeAlta } from './acceso/dar-de-alta/rutas.js';
+import { rutaEditarPersona } from './acceso/editar-persona/rutas.js';
+import { rutaBorrarPersona } from './acceso/borrar-persona/rutas.js';
 import { rutaListarRoles } from './acceso/listar-roles/rutas.js';
 import { rutaCrearRol } from './acceso/crear-rol/rutas.js';
 import { rutaEditarRol } from './acceso/editar-rol/rutas.js';
@@ -118,7 +120,6 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const auth = crearAutenticacion({ platform, readConfig: config.read, writeConfig: config.write });
   // la S, «Reintentar» y Snowflake: los certificados recién instalados valen sin reiniciar SIA
   const refreshCerts = async () => trustSystemCerts(tls, await readSystemCerts(execFile, process.execPath).catch(() => undefined));
-  const users = createUserAdmin({ platform });
   const knowledge = createKnowledge({ platform, ...createKnowledgeBaseAccess({ createClient, fetch, newId: randomUUID }) });
 
   // La base de conocimiento en uso: la que la plataforma asigna a quien inicia sesión (knowledge/assigned-base.js)
@@ -175,7 +176,13 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['DELETE roles/:id', rutaBorrarRol(platform)],
     ['GET rules', rutaListarReglas(platform)],
   ]);
-  const usuarios = usersRoutes(users, { ...http_, syncKeys, assignKnowledge: (jwt, userId, ids) => knowledge.setProjects(jwt, userId, ids), refreshProfile: (token) => auth.refreshProfile(token) });
+  const rutasPersonas = new Map([
+    ['GET', rutaListarPersonas(platform)],
+    ['POST', rutaDarDeAlta(platform, knowledge.setProjects, syncKeys)],
+    ['PUT :id', rutaEditarPersona(platform, syncKeys, auth.refreshProfile)],
+    ['DELETE :id', rutaBorrarPersona(platform, syncKeys)],
+  ]);
+  const rutaDeEquipo = (req, partes) => rutasRoles.get(`${req.method} ${partes[0]}${partes[1] === undefined ? '' : '/:id'}`) ?? rutasPersonas.get(`${req.method}${partes[0] === undefined ? '' : ' :id'}`) ?? noEncontrado;
   const rutasCandado = new Map([
     [undefined, rutaEstado(candado)],
     ['on', rutaBloquear(candado, quienLlama)],
@@ -192,7 +199,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
     lock: (req, res, accion) => (rutasCandado.get(accion) ?? noEncontrado)(req, res),
     config: configRoutes(config, { ...http_, version }),
     providers: providersRoutes(copilotAuth, http_),
-    users: (req, res, partes, who) => (rutasRoles.get(`${req.method} ${partes[0]}${partes[1] === undefined ? '' : '/:id'}`) ?? usuarios)(req, res, partes, who),
+    users: (req, res, partes, who) => rutaDeEquipo(req, partes)(req, res, partes, who),
     knowledge: knowledgeRoutes(knowledge, { ...http_, syncKeys, onChange: (who) => assigned.reload(who.token) }),
     issues: issuesRoutes(issues, http_),
     backlog: backlogRoutes(backlog, http_),

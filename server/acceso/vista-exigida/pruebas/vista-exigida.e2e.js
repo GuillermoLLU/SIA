@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { abrirBridge } from '../../../shared/pruebas/ayudantes-e2e.js';
-import { E2E } from '../../../shared/pruebas/constantes.js';
+import { abrirBridge } from '../../compartido/pruebas/ayudantes-e2e.js';
+import { E2E } from '../../compartido/pruebas/constantes.js';
 
 test('una ruta de Métricas solo se abre a quien tiene la vista; sin ella, 403', E2E, async (t) => {
   const [conVista, sinVista] = await Promise.all([

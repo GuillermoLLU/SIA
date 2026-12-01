@@ -1,8 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { abrirBridge } from '../../../shared/pruebas/ayudantes-e2e.js';
-import { E2E } from '../../../shared/pruebas/constantes.js';
-import { AGENTE, GESTOR } from '../../compartido/pruebas/constantes.js';
+import { abrirBridge } from '../../compartido/pruebas/ayudantes-e2e.js';
+import { AGENTE, E2E, GESTOR } from '../../compartido/pruebas/constantes.js';
 
 test('PUT /api/users/roles/:id cambia el rol en la base y pone las claves al día; con un id que no es de rol, 404', E2E, async (t) => {
   const { pedir, token } = await abrirBridge(t, GESTOR, { roles: [AGENTE] });

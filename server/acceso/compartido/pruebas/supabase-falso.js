@@ -22,6 +22,28 @@ supabase.intercept({ path: '/rest/v1/rpc/platform_list_roles', method: 'POST' })
 supabase.intercept({ path: '/rest/v1/rpc/platform_save_role', method: 'POST' }).reply(guardarRol).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_delete_role', method: 'POST' }).reply(borrarRol).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_list_rules', method: 'POST' }).reply(200, JSON.parse(process.env.SIA_E2E_REGLAS ?? '[]')).persist();
-supabase.intercept({ path: '/rest/v1/rpc/platform_list_users', method: 'POST' }).reply(200, [{ ...usuario, role_id: null, role_name: null, rule_id: null, active: true, last_sign_in_at: null, created_at: null, knowledge: [] }]).persist();
+const persona = (datos) => ({ role_id: null, role_name: null, rule_id: null, views: ['chat', 'links'], active: true, last_sign_in_at: null, created_at: null, knowledge: [], ...datos });
+const personas = new Map([[usuario.id, persona(usuario)]]);
+const darDeAlta = (opciones) => {
+  const { email, name: nombre, role: rol } = JSON.parse(opciones.body);
+  const nueva = { id: randomUUID(), email, name: nombre, role: rol };
+  personas.set(nueva.id, persona({ ...nueva, role_id: rol }));
+  return { statusCode: 200, data: { user: nueva } };
+};
+const borrarPersona = (opciones) => {
+  personas.delete(JSON.parse(opciones.body).id);
+  return { statusCode: 200, data: { ok: true } };
+};
+const accion = (nombre) => (cuerpo) => JSON.parse(cuerpo).action === nombre;
+const cambiarPersona = (opciones) => {
+  const { p_user: id, p_name: nombre, p_active: activa } = JSON.parse(opciones.body);
+  personas.set(id, { ...personas.get(id), ...(nombre === undefined ? {} : { name: nombre }), ...(activa === undefined ? {} : { active: activa }) });
+  return { statusCode: 204, data: '' };
+};
+supabase.intercept({ path: '/rest/v1/rpc/platform_list_users', method: 'POST' }).reply(200, () => [...personas.values()]).persist();
+supabase.intercept({ path: '/functions/v1/sia-users', method: 'POST', body: accion('create') }).reply(darDeAlta).persist();
+supabase.intercept({ path: '/functions/v1/sia-users', method: 'POST', body: accion('delete') }).reply(borrarPersona).persist();
+supabase.intercept({ path: '/functions/v1/sia-users', method: 'POST', body: accion('set_password') }).reply(200, { ok: true }).persist();
+supabase.intercept({ path: '/rest/v1/rpc/platform_update_user', method: 'POST' }).reply(cambiarPersona).persist();
 for (const lista of ['platform_base_access', 'platform_person_keys']) supabase.intercept({ path: `/rest/v1/rpc/${lista}`, method: 'POST' }).reply(200, []).persist();
 setGlobalDispatcher(agente);

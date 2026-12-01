@@ -1,0 +1,13 @@
+export const MAX_NOMBRE = 80;
+export const MIN_CLAVE = 6;
+export const MAX_BYTES_CLAVE = 72;
+export const MAX_VISTAS = 20;
+export const MAX_VISTA = 40;
+export const CAMPOS_DE_LA_BASE = [['name', 'p_name'], ['role', 'p_role'], ['views', 'p_views'], ['rule', 'p_rule'], ['active', 'p_active']];
+export const NO_EXISTE = 'Ese usuario no existe.';
+export const SIN_NOMBRE = 'El nombre necesita de 1 a 80 caracteres.';
+export const SIN_ROL = 'Ese rol no existe.';
+export const SIN_VISTAS = 'Las vistas tienen que ser una lista de nombres de vista.';
+export const SIN_REGLA = 'Esa regla no existe.';
+export const SIN_ACCESO = 'El acceso tiene que ser sí o no.';
+export const SIN_CLAVE = 'La contraseña necesita de 6 a 72 caracteres; los acentos y los emojis ocupan más de uno.';

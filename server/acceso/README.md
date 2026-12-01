@@ -1,6 +1,6 @@
 # acceso (bridge)
 
-La mitad del bridge del dominio acceso: las sesiones de quien entra en SIA y su API, la sesión y la vista que exige cada ruta, los roles y el estado del candado de la pantalla y su API. La mitad de la web está en [web/src/acceso](../../web/src/acceso/).
+La mitad del bridge del dominio acceso: las sesiones de quien entra en SIA y su API, la sesión y la vista que exige cada ruta, las personas del equipo, los roles y el estado del candado de la pantalla y su API. La mitad de la web está en [web/src/acceso](../../web/src/acceso/).
 
 | Feature | Ruta |
 |---|---|
@@ -12,6 +12,10 @@ La mitad del bridge del dominio acceso: las sesiones de quien entra en SIA y su 
 | [candado-echado](candado-echado/) | Ninguna propia: `server/router.js` la aplica a toda la API |
 | [sesion-exigida](sesion-exigida/) | Ninguna propia: `server/router.js` la aplica a toda la API |
 | [vista-exigida](vista-exigida/) | Ninguna propia: `server/router.js` la aplica a toda la API |
+| [listar-personas](listar-personas/) | `GET /api/users` |
+| [dar-de-alta](dar-de-alta/) | `POST /api/users` |
+| [editar-persona](editar-persona/) | `PUT /api/users/:id` |
+| [borrar-persona](borrar-persona/) | `DELETE /api/users/:id` |
 | [listar-roles](listar-roles/) | `GET /api/users/roles` |
 | [crear-rol](crear-rol/) | `POST /api/users/roles` |
 | [editar-rol](editar-rol/) | `PUT /api/users/roles/:id` |
@@ -21,7 +25,7 @@ La mitad del bridge del dominio acceso: las sesiones de quien entra en SIA y su 
 | [cambiar-pin](cambiar-pin/) | `PUT /api/lock/key` |
 | [desbloquear](desbloquear/) | `POST /api/lock/off` |
 
-`server/index.js` reparte `/api/auth` y `/api/lock` por su acción a la ruta de cada feature, y `GET /api/lock` a la consulta del estado; una acción que no existe da 404. `/api/users/roles` y `/api/users/rules` los reparte por método y forma de la ruta a la de cada feature de roles; lo demás de `/api/users` (las personas) aún va a `server/users/`.
+`server/index.js` reparte `/api/auth` y `/api/lock` por su acción a la ruta de cada feature, y `GET /api/lock` a la consulta del estado; una acción que no existe da 404. `/api/users` lo reparte por método y forma de la ruta: `/api/users/roles` y `/api/users/rules` a la de cada feature de roles, y lo demás a la de cada feature de personas; lo que no es de ninguna da 404.
 
 ## Compartido
 
@@ -31,9 +35,10 @@ La mitad del bridge del dominio acceso: las sesiones de quien entra en SIA y su 
 - `pin.js`: un PIN son 4 cifras de 0 a 9. Se guarda su derivada con scrypt (32 bytes) y una sal aleatoria de 16 bytes, nunca en claro, y se compara en tiempo constante. Lo que no es un PIN falla sin contar para el freno.
 - `freno.js`: cinco fallos seguidos imponen 30 s de espera, en la que ni el PIN ni la contraseña correctos entran. Lo usan el candado y el inicio de sesión, cada uno con el suyo.
 - `estado.js`: `rutaEstado(candado)`, `GET /api/lock` → `{ hasKey, locked, len }`; con otro método, 404.
+- `aviso-de-claves.js`: `avisoDeClaves(problemas)` → `{ warning }` con el primer problema al poner al día las claves de poder («Hecho, pero sin su clave de poder en la base: …»), o nada si no hubo. Lo usan editar-rol, dar-de-alta y editar-persona.
 - `pruebas/ayudantes.js`: además de los ayudantes del candado y las sesiones, `servirConSesion` (sirve una ruta con quien llama ya resuelto: `QUIEN`, de sus constantes), `baseFalsa` (una base de la instancia que responde y apunta cada llamada) y `caidaDeLaBase`, para las pruebas de las rutas de roles.
 
-Los e2e usan el arnés del bridge del compartido global, en [server/shared/pruebas](../shared/pruebas/).
+- `pruebas/ayudantes-e2e.js`: el arnés de los e2e del bridge, sin navegador, que usan candado-echado, sesion-exigida, vista-exigida y las features de personas y de roles. `abrirBridge(t, usuario, { roles, reglas })` arranca el bridge real en dos puertos libres con un HOME temporal y sustituye Supabase por red dentro de su proceso (`supabase-falso.js`: entrar solo con la contraseña de la prueba; el perfil del usuario que se le da; el equipo, que empieza por ese usuario y se da de alta, se cambia y se borra; los roles que se le pasen, que guarda; y las reglas que se le pasen). Después inicia sesión por API y devuelve `{ pedir, token }`: `pedir(ruta, { token, metodo, cuerpo })` pide a la API con o sin esa sesión. Cada prueba tiene el suyo y lo cierra al acabar.
 
 ## Quién puede qué
 
