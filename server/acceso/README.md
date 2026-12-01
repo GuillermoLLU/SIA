@@ -24,7 +24,6 @@ La mitad del bridge del dominio acceso: las sesiones de quien entra en SIA y su 
 - `pin.js`: un PIN son 4 cifras de 0 a 9. Se guarda su derivada con scrypt (32 bytes) y una sal aleatoria de 16 bytes, nunca en claro, y se compara en tiempo constante. Lo que no es un PIN falla sin contar para el freno.
 - `freno.js`: cinco fallos seguidos imponen 30 s de espera, en la que ni el PIN ni la contraseña correctos entran. Lo usan el candado y el inicio de sesión, cada uno con el suyo.
 - `estado.js`: `rutaEstado(candado)`, `GET /api/lock` → `{ hasKey, locked, len }`; con otro método, 404.
-- `pruebas/ayudantes-e2e.js`: el arnés de los e2e del bridge, sin navegador. `abrirBridge(t, usuario)` arranca el bridge real en dos puertos libres con un HOME temporal, sustituye Supabase por red dentro de su proceso (`supabase-falso.js`: entrar solo con la contraseña de la prueba y el perfil del usuario que se le da), inicia sesión por API y devuelve cómo pedir a la API con esa sesión. Cada prueba tiene el suyo y lo cierra al acabar.
 
 ## Quién puede qué
 
