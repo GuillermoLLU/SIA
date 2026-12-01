@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { caidaDeLaBase, pedir } from '../../compartido/pruebas/ayudantes.js';
-import { QUIEN, ROL } from '../../compartido/pruebas/constantes.js';
+import { QUIEN } from '../../compartido/pruebas/constantes.js';
 import { montarEdicion } from './ayudantes.js';
-import { NO_VALIDOS, VALIDOS } from './constantes.js';
+import { NO_VALIDOS, ROL, VALIDOS } from './constantes.js';
 
 for (const [rol, esperado] of VALIDOS) {
   test(`guarda el rol con lo que llega y pone al día las claves de todos: ${JSON.stringify(rol).slice(0, 50)}`, async (t) => {

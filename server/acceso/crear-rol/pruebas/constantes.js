@@ -1,4 +1,4 @@
-import { REGLA } from '../../compartido/pruebas/constantes.js';
+const REGLA = '33333333-3333-3333-3333-333333333333';
 
 export const VALIDOS = [
   [{ name: 'A', views: [] }, { p_name: 'A', p_views: [], p_rule: null }],

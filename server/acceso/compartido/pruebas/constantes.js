@@ -18,7 +18,5 @@ export const INTENTOS_BRIDGE = 3;
 export const PUERTO_OCUPADO = /puerto \d+ en uso/;
 export const E2E = { timeout: 60_000 };
 export const QUIEN = { user: { id: 'u-admin', views: ['people'] }, accessToken: randomUUID() };
-export const ROL = '22222222-2222-2222-2222-222222222222';
-export const REGLA = '33333333-3333-3333-3333-333333333333';
 export const GESTOR = { id: 'u-gestor', email: 'e2e@sia.test', name: 'Gestora', views: ['people'] };
 export const AGENTE = { id: '44444444-4444-4444-4444-444444444444', name: 'Agente', views: ['issues'], rule: null, builtin: 'agent' };
