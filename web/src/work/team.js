@@ -14,8 +14,6 @@ import { num, dec, pct, dur, signedDur, DOWS } from '../metrics/format.js';
 import { compareFigure } from '../metrics/compare.js';
 import { monthTicks } from '../metrics/plot.js';
 import { shiftCounts, perTurn, teamPerTurn } from './per-shift.js';
-import { sheetBody } from '../metrics/sheet.js';
-import { TEAM_SHEET_COLS } from './team-sheet.js';
 import { weekdayAverages } from './weekdays.js';
 import { dailyActivity, turnsByDay, comparePerDay, activityPanel, axisDay } from './activity.js';
 
@@ -104,8 +102,7 @@ export const teamIssues = (m, ui) => panelRows(m, scope(m, ui)).sort((a, b) => m
 
 // m: el modelo de las Métricas; ch: sus piezas (charts.js); ui.sort.team: [columna, ±1];
 // ui.charts: los bloques que se ven como gráfica; ui.person: la persona a la que se filtra (sin ella, todo el equipo);
-// ui.range: los días elegidos en la actividad; ui.actSeries: la serie que se compara con la media del equipo;
-// ui.vsTeam: con una persona, su tabla frente a la media del equipo (el informe Equipo soporte, metrics/report.js).
+// ui.range: los días elegidos en la actividad; ui.actSeries: la serie que se compara con la media del equipo.
 export const teamPanel = (m, ch, ui) => {
   const { card, lines } = ch;
   const sc = scope(m, ui), { who, assigned, doing, inDays, chosen, done, doers } = sc;
@@ -260,12 +257,12 @@ export const teamPanel = (m, ch, ui) => {
     <tbody>${shown.map(row).join('') || `<tr><td colspan="${order.length + 1}" class="mt-mut">Nadie con incidencias en este periodo.</td></tr>`}${pair ? diffRow() : teamRow}</tbody></table></div>`;
   const tableSub = pair ? `<span class="wk-filter">Comparando <b>${label(pair[0])}</b> con <b>${label(pair[1])}</b><button class="wk-block-link" data-cmp-clear>Quitar comparación</button></span>`
     : cmp.length ? `<span class="wk-filter">Pincha otro técnico para compararlo con <b>${label(cmp[0])}</b><button class="wk-block-link" data-cmp-clear>Desmarcar</button></span>` : '';
-  // Una persona frente a la media del equipo (ui.vsTeam): su fila, la media por persona del equipo y la diferencia, en
+  // Una persona frente a la media del equipo: su fila, la media por persona del equipo y la diferencia, en
   // verde si es mejor y en rojo si es peor. La media, de todas las personas con incidencias; los % y las medias, solo de
   // quien tiene al menos MIN (con menos dicen poco), salvo que no haya nadie así.
-  // En la pestaña, también con un técnico marcado en la tabla (uno solo: con dos, se comparan entre ellos), encima de
-  // ella, que sigue para poder marcar otro; en el informe (ui.vsTeam), en vez de la tabla.
-  const meK = ui.vsTeam ? who : cmp.length === 1 ? cmp[0].k : null;
+  // Con un técnico marcado en la tabla (uno solo: con dos, se comparan entre ellos), encima de ella, que sigue para
+  // poder marcar otro.
+  const meK = cmp.length === 1 ? cmp[0].k : null;
   const me = meK != null ? people.find((p) => p.k === meK) : null;
   const vsTeam = () => {
     const kind = (c) => (['sla', 'reop', 'ia'].includes(c) ? 'pct' : ['tatt', 'tan', 'avg'].includes(c) ? 'dur' : 'dec');
@@ -307,8 +304,7 @@ export const teamPanel = (m, ch, ui) => {
     ${filter}<div class="wk-blocks">${activity}${volume}${backlog}${sla}${times}${quality}${ia}</div>
     <div class="mt-grid">
     ${me ? card(`${esc(m.DIMS.as.label(me.k))} frente a la media del equipo`, vsTeam(), { span: 's12', sub: `La media por persona del equipo (${num(people.length)} ${people.length === 1 ? 'persona' : 'personas'} con incidencias en el periodo); los porcentajes y las medias, de quien tiene al menos ${MIN}. En verde, mejor que la media; en rojo, peor.` }) : ''}
-    ${me && ui.vsTeam ? '' : card('El equipo, persona a persona', table, { span: 's12', sub: `${counts ? '' : 'Faltan los turnos de lo resuelto, escalado y pendiente de cliente (RPT, EPPT, PCPT): reinicia SIA para que el bridge los calcule.'}${tableSub}` })}
+    ${card('El equipo, persona a persona', table, { span: 's12', sub: `${counts ? '' : 'Faltan los turnos de lo resuelto, escalado y pendiente de cliente (RPT, EPPT, PCPT): reinicia SIA para que el bridge los calcule.'}${tableSub}` })}
     </div>
-    ${ui.noSheet || !ui.showSheet ? '' : `<div class="wk-sheet">${card('Sábana de incidencias', sheetBody(m, teamIssues(m, ui), { ui, id: 'team-sheet', expanded: ui.exp['team-sheet'], more: ch.more, empty: 'Ninguna incidencia con estos filtros.', cols: TEAM_SHEET_COLS }), { span: 's12', sub: `Las incidencias del panel, abiertas o cerradas: ${chosen ? 'con algún paso en los días elegidos' : 'creadas en el periodo'}${who == null ? '' : ', del técnico elegido'}. Exportar a CSV las descarga todas, con su enlace a Remedy, para abrirlas en Excel.` })}</div>`}
   </div>`;
 };

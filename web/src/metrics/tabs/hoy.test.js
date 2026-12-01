@@ -7,10 +7,11 @@ import { data } from '../fixture.js';
 import { dur } from '../format.js';
 import { mttrOf } from '../resolution.js';
 import { periodLabel } from '../period.js';
+import { sheetCsv } from '../sheet.js';
 
 const render = (sides, tab = 'hoy') => {
   const m = createModel(data()); m.S.sides = sides; m.refilter();
-  const ui = { exp: {}, sort: {}, showSheet: true }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
   return tabs.render(tab, m.rows());
 };
 const cut = (html, from) => { const a = html.indexOf(from); return html.slice(a, html.indexOf('</section>', a)); };
@@ -18,7 +19,7 @@ const ring = (html) => cut(html, '>En qué estado está</h3>');
 
 test('filtrando por Pendiente (proveedor), la corona enlaza con Escalados, en Activas y quitando ese filtro', () => {
   const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {}, showSheet: true }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
   assert.doesNotMatch(ring(tabs.render('hoy', m.rows())), /data-go="escalados"/);
   m.toggle('sit', 3); m.refilter();
   assert.match(ring(tabs.render('hoy', m.rows())), /<button class="mt-go" data-go="escalados" data-esc-now data-rm="sit:3" data-tip="[^"]*">Ver en Escalados →<\/button>/);
@@ -78,7 +79,7 @@ test('el backlog ahora, arriba del todo: la corona con en qué punto está a su 
 });
 
 test('SISU o SGA y la prioridad: en la barra de arriba, comunes a todas las pestañas; marcan lo que está filtrado', () => {
-  const tabsOf = (mm) => { const ui = { exp: {}, sort: {}, showSheet: true }; return createTabs(mm, createCharts(mm, ui), ui); };
+  const tabsOf = (mm) => { const ui = { exp: {}, sort: {} }; return createTabs(mm, createCharts(mm, ui), ui); };
   const m0 = createModel(data()); m0.S.sides = [{ company: 0 }, null]; m0.refilter();
   const bar = tabsOf(m0).picks();
   assert.ok(bar.startsWith('<div class="mt-seg mt-seg-sm" role="group" aria-label="SISU o SGA">'));
@@ -116,7 +117,7 @@ test('entrantes vs atendidas, en Entrantes (ya no en el Histórico), con su sele
     const d = data();
     d.cols.eV[0] = [5];   // la crítica de Indra, que entró el día 0, pasa a proveedor el 5: atendida del backlog
     const m = createModel(d); m.S.sides = [{ company: 0 }, null]; m.refilter();
-    const ui = { exp: {}, sort: {}, showSheet: true, evo }, tabs = createTabs(m, createCharts(m, ui), ui), html = tabs.render('entrada', m.rows());
+    const ui = { exp: {}, sort: {}, evo }, tabs = createTabs(m, createCharts(m, ui), ui), html = tabs.render('entrada', m.rows());
     const a = html.indexOf('data-evo="flow"');
     return { sec: html.slice(html.lastIndexOf('<section', a), html.indexOf('</section>', a)), hist: tabs.render('historico', m.rows()), html };
   };
@@ -148,7 +149,7 @@ test('entrantes vs atendidas, en Entrantes (ya no en el Histórico), con su sele
 test('entrantes vs atendidas: centrarse en series de lo atendido desde la leyenda; las demás, apagadas pero a la vista', () => {
   const run = (flowFocus) => {
     const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-    const ui = { exp: {}, sort: {}, showSheet: true, evo: 'flow', flowFocus }, html = createTabs(m, createCharts(m, ui), ui).render('entrada', m.rows());
+    const ui = { exp: {}, sort: {}, evo: 'flow', flowFocus }, html = createTabs(m, createCharts(m, ui), ui).render('entrada', m.rows());
     const a = html.indexOf('data-evo="flow"');
     return html.slice(html.lastIndexOf('<section', a), html.indexOf('</section>', a));
   };
@@ -170,7 +171,7 @@ test('vs atendidas totales: lo del backlog sigue a lo que se mira (sin resueltas
     const d = data();
     d.cols.eV[0] = [5]; d.cols.eR[0] = [0, 6];   // la crítica de Indra: a proveedor el día 5 y otra vez resuelta el 6
     const m = createModel(d); m.S.sides = [{ company: 0 }, null]; m.refilter();
-    const ui = { exp: {}, sort: {}, showSheet: true, evo: 'flowAll', flowFocus }, html = createTabs(m, createCharts(m, ui), ui).render('entrada', m.rows());
+    const ui = { exp: {}, sort: {}, evo: 'flowAll', flowFocus }, html = createTabs(m, createCharts(m, ui), ui).render('entrada', m.rows());
     const a = html.indexOf('data-evo="flow"');
     return html.slice(html.lastIndexOf('<section', a), html.indexOf('</section>', a));
   };
@@ -180,28 +181,30 @@ test('vs atendidas totales: lo del backlog sigue a lo que se mira (sin resueltas
   assert.match(run(['res', 'ven', 'cli']), / · 0 del backlog<\/span>/);   // sin lo del backlog
 });
 
-test('quién tiene qué: abajo del Resumen, justo antes de la sábana', () => {
+test('quién tiene qué: abajo del todo', () => {
   const html = render([{ company: 0 }, null]), at = html.indexOf('>Quién tiene qué</h3>');
-  assert.ok(at > 0 && at < html.indexOf('>Sábana de incidencias</h3>'));
+  assert.ok(at > 0);
+  assert.equal(html.indexOf('<h3', at + 1), -1);
   // Indra: abierta ahora, la media de ANA; con su total y el clic para verla solo a ella
   const who = html.slice(at);
   assert.match(who, /<tr class="mt-clk " data-f="as:1"><td>ANA<\/td><td class="mt-num">1<\/td>/);
   assert.match(who, /<tr class="mt-grp"><td>Total<\/td><td class="mt-num">1<\/td>/);
 });
 
-test('la sábana: abajo del todo, lo abierto ahora con los filtros, con su enlace a Remedy y el botón de exportar', () => {
-  const html = render([{ company: 0 }, null]), at = html.lastIndexOf('<h3');
-  // la última tarjeta; su explicación, en el tooltip del título
-  assert.match(html.slice(at), /^<h3 data-tip="Lo abierto ahora, con los filtros[^"]*">Sábana de incidencias<\/h3>/);
-  const sheet = html.slice(at);
-  assert.match(sheet, /<span class="mt-mut">1 incidencias<\/span><button class="mt-btn" data-export >Exportar a CSV<\/button>/);
-  assert.match(sheet, /<td><a href="https:\/\/itx\.onbmc\.com[^"]*INC000000000003%22" target="_blank" rel="noopener">INC000000000003<\/a><\/td>/);
-  assert.match(sheet, /<td>Media<\/td><td>Asignada<\/td><td>ANA<\/td>/);
+test('la sábana no se ve; lo que exporta «Descargar incidencias»: lo abierto ahora con los filtros, con su enlace a Remedy', () => {
+  const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
+  const ui = { exp: {}, sort: {} }, html = createTabs(m, createCharts(m, ui), ui).render('hoy', m.rows());
+  assert.doesNotMatch(html, /Sábana de incidencias|data-export/);
+  assert.deepEqual(ui.hoySheet.list, [2]);
+  const csv = sheetCsv(m, ui.hoySheet.list, ui.hoySheet.cols);
+  assert.match(csv, /"INC000000000003";/);
+  assert.match(csv, /"Media";"Asignada";"ANA"/);
+  assert.match(csv, /https:\/\/itx\.onbmc\.com[^"]*INC000000000003%22/);
 });
 
 test('Entrantes: el % de lo que entra que se resuelve el mismo día en que entra', () => {
   const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {}, showSheet: true }, html = createTabs(m, createCharts(m, ui), ui).render('entrada', m.rows());
+  const ui = { exp: {}, sort: {} }, html = createTabs(m, createCharts(m, ui), ui).render('entrada', m.rows());
   // Indra: entran 3 (la crítica, la media y la baja); la crítica y la baja, resueltas el día que entraron (como en la gráfica)
   assert.match(html, /<div class="mt-kpi-l">% resuelto el día que entra<\/div><div class="mt-kpi-v">67 %<\/div><div class="mt-kpi-d">de lo que entró, resuelto el mismo día<\/div>/);
   assert.ok(html.indexOf('Resolvemos al día') < html.indexOf('% resuelto el día que entra'));
@@ -212,7 +215,7 @@ test('Entrantes: el % de lo que entra que se gestiona (resuelve o escala) el mis
   const d = data();
   d.cols.eV[2] = [Math.floor(d.cols.rep[2] / 1440)];   // la media de Indra, abierta: escalada a proveedor el día que entró
   const m = createModel(d); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {}, showSheet: true }, html = createTabs(m, createCharts(m, ui), ui).render('entrada', m.rows());
+  const ui = { exp: {}, sort: {} }, html = createTabs(m, createCharts(m, ui), ui).render('entrada', m.rows());
   // de las 3 de Indra: 2 resueltas el mismo día y 1 escalada el mismo día
   assert.match(html, /<div class="mt-kpi-l">% resuelto el día que entra<\/div><div class="mt-kpi-v">67 %<\/div>/);
   assert.match(html, /<div class="mt-kpi-l">% gestionado el día que entra<\/div><div class="mt-kpi-v">100 %<\/div><div class="mt-kpi-d">de lo que entró, resuelto o escalado el mismo día<\/div>/);
@@ -221,7 +224,7 @@ test('Entrantes: el % de lo que entra que se gestiona (resuelve o escala) el mis
 
 test('Entrantes: de cada prioridad, el % empezado dentro de su SLA de inicio (no el reparto de lo recibido)', () => {
   const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {}, showSheet: true }, html = createTabs(m, createCharts(m, ui), ui).render('entrada', m.rows());
+  const ui = { exp: {}, sort: {} }, html = createTabs(m, createCharts(m, ui), ui).render('entrada', m.rows());
   const st = (p) => m.stats(m.rows().filter((i) => m.C.pr[i] === p)).sla;
   const kpi = (l) => html.match(new RegExp(`<div class="mt-kpi-l">${l}</div><div class="mt-kpi-v">([^<]*)</div><div class="mt-kpi-d">([^<]*)</div>`))?.slice(1);
   // Indra: la crítica, en curso a los 10 min (SLA de 15): en SLA; la media, abierta y sin empezar, ya fuera de plazo
@@ -253,7 +256,7 @@ test('la pestaña Backlog: la corona del Resumen y, debajo, los meses con abiert
   const { TABS } = await import('./common.js');
   assert.ok(TABS.some(([k, l]) => k === 'backlog' && l === 'Backlog'));
   const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {}, showSheet: true }, tabs = createTabs(m, createCharts(m, ui), ui), html = tabs.render('backlog', m.rows());
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui), html = tabs.render('backlog', m.rows());
   // sin la pregunta de arriba; la corona, como la del Resumen, que aquí filtra al pinchar un estado (sin llevar a otra
   // pestaña: ya se está en Backlog)
   assert.doesNotMatch(html, /class="mt-ask"/);
@@ -262,7 +265,8 @@ test('la pestaña Backlog: la corona del Resumen y, debajo, los meses con abiert
   assert.match(ring, /<tr class="mt-clk ?" data-f2?="sit:/);
   assert.doesNotMatch(html, /data-go="backlog"/);
   assert.doesNotMatch(html, /¿En qué punto están\?|mt-stock|<h4>A vigilar<small>|Antigüedad media/);
-  for (const x of ['Quién tiene qué', 'Sábana de incidencias']) assert.ok(html.includes(`>${x}</h`), x);
+  assert.ok(html.includes('>Quién tiene qué</h'));
+  assert.doesNotMatch(html, /Sábana de incidencias/);
   // a la izquierda, la corona y debajo los meses en los que se abrió algo que sigue abierto (en barras, pequeña):
   // cuántas siguen abiertas y su MTTR; a la derecha, la evolución del backlog
   const months = cut(html, '>Meses con incidencias abiertas</h3>');
@@ -308,7 +312,7 @@ test('la pestaña Backlog: la corona del Resumen y, debajo, los meses con abiert
 test('Foto de hoy, «Escaladas: a quién y desde cuándo»: por el proyecto Jira, no por el prefijo del ticket', () => {
   const d = data(); d.cols.vt[2] = 1; d.cols.vp[2] = 1;   // la abierta de Indra, escalada con «TEC: SGA-1»: prefijo TEC, proyecto SGA
   const m = createModel(d); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {}, showSheet: true }, html = createTabs(m, createCharts(m, ui), ui).render('hoy', m.rows());
+  const ui = { exp: {}, sort: {} }, html = createTabs(m, createCharts(m, ui), ui).render('hoy', m.rows());
   const card = html.slice(html.indexOf('>Escaladas: a quién y desde cuándo</h3>'), html.indexOf('</section>', html.indexOf('>Escaladas: a quién y desde cuándo</h3>')));
   assert.match(card, /Proyecto Jira · antigüedad →/);
   assert.match(card, /<th class="mt-r"[^>]*data-f="vp:1">SGA<\/th>/);
@@ -322,27 +326,14 @@ test('Foto de hoy, la sábana: de la más reciente a la más antigua, el título
   const { data } = await import('../fixture.js');
   const d = data(); d.cols.su = d.cols.su.map((x, i) => `TDA ${i} - Título ${i}`);
   const m = createModel(d); m.S.sides = [{ company: 0 }, { company: 1 }]; m.refilter();
-  const ui = { exp: {}, sort: {}, showSheet: true }, html = createTabs(m, createCharts(m, ui), ui).render('hoy', m.rows());
+  const ui = { exp: {}, sort: {} }, html = createTabs(m, createCharts(m, ui), ui).render('hoy', m.rows());
   const open = m.today().filter((i) => m.OPEN[i]);
   assert.deepEqual(ui.hoySheet.list, [...open].sort((a, b) => m.C.rep[b] - m.C.rep[a]));
-  const sheet = html.slice(html.lastIndexOf('<h3', html.indexOf('>Sábana de incidencias</h3>')));
-  assert.match(sheet, /de la más reciente a la más antigua/);
-  assert.match(sheet, /<td class="mt-subj" data-tip="Título \d+">Título \d+<\/td>/);
-  assert.doesNotMatch(sheet, /TDA \d+ -/);
-  const head = [...sheet.matchAll(/<th[^>]*>([^<]*)</g)].map((x) => x[1]);
-  const states = [...sheet.matchAll(/<tr>(.*?)<\/tr>/gs)].map((r) => [...r[1].matchAll(/<td[^>]*>(.*?)<\/td>/gs)][head.indexOf('Estado')]?.[1]).filter(Boolean);
-  for (const s of states) assert.doesNotMatch(s, / · /, s);
-});
-
-test('Foto de hoy en un informe (Backlog actual): sin la sábana de incidencias', async () => {
-  const { createModel } = await import('../model.js');
-  const { createCharts } = await import('../charts.js');
-  const { createTabs } = await import('../tabs.js');
-  const { data } = await import('../fixture.js');
-  const m = createModel(data()); m.refilter();
-  const ui = { exp: {}, sort: {}, showSheet: true }, tabs = createTabs(m, createCharts(m, ui), ui);
-  assert.doesNotMatch(tabs.render('hoy', m.rows(), { inReport: true }), /Sábana de incidencias/);
-  assert.match(tabs.render('hoy', m.rows()), /Sábana de incidencias/);
+  assert.doesNotMatch(html, /Sábana de incidencias/);
+  const lines = sheetCsv(m, ui.hoySheet.list, ui.hoySheet.cols).split('\r\n').map((r) => r.split(';').map((x) => x.replace(/"/g, '')));
+  const head = lines[0], rows = lines.slice(1);
+  assert.ok(rows.length);
+  for (const r of rows) { assert.match(r[head.indexOf('Título')], /^Título \d+$/); assert.doesNotMatch(r[head.indexOf('Estado')], / · /); }
 });
 
 test('la sábana ya no se ve en ninguna pestaña; lo que exporta (los tres puntos, Exportar sábana a CSV), sí', () => {

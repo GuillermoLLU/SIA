@@ -5,7 +5,7 @@ import { esc } from '../../ui/html.js';
 import { num, pct, dur, nice, signedDur } from '../format.js';
 import { ages, meanAge } from '../backlog.js';
 import { whoHas } from '../today.js';
-import { sheetOf, sheetBody, SHEET_COLS } from '../sheet.js';
+import { sheetOf, SHEET_COLS } from '../sheet.js';
 import { afterDash } from './escalados.js';
 import { backlogParts } from './backlog.js';
 import { evolutionOf } from './evolucion.js';
@@ -98,12 +98,11 @@ export const hoyTab = (t) => {
   const { m, ch, ui, grid, ask, section, selRow, asRows, prioRows, topRows, mixCmp } = t;
   const { C, OPEN, DIMS, CMP, CO, isSel, bySide } = m;
   const { kpis, kpiCo } = ch;
-  // En la pestaña, las explicaciones no se ven: van en el tooltip del título de su tarjeta o su sección. En el informe
-  // (inReport), debajo, como siempre.
+  // En la pestaña, las explicaciones no se ven: van en el tooltip del título de su tarjeta o su sección.
   const plain = (h) => h.replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-  const card = (title, body, o = {}) => ch.card(title, body, !inReport && o.sub ? { ...o, sub: '', tip: plain(o.sub) } : o);
+  const card = (title, body, o = {}) => ch.card(title, body, o.sub ? { ...o, sub: '', tip: plain(o.sub) } : o);
   const stateOf = stateCard(t), detail = backlogParts(t, { card }), evolution = evolutionOf(t);
-  const sec = (title, small = '') => (inReport || !small ? section(title, small) : `<h2 class="mt-sec" data-tip="${esc(plain(small).replace(/^./, (c) => c.toUpperCase()))}">${title}</h2>`);
+  const sec = (title, small = '') => (!small ? section(title, small) : `<h2 class="mt-sec" data-tip="${esc(plain(small).replace(/^./, (c) => c.toUpperCase()))}">${title}</h2>`);
 
   // --- El backlog ahora: lo abierto a fecha de la última carga, se abriera cuando se abriera (no
   // depende del periodo; sí de los filtros y de lo que se mira arriba). Sus cifras y cómo se reparte (cómo ha ido día
@@ -124,15 +123,8 @@ export const hoyTab = (t) => {
 
   // La sábana: lo abierto ahora, con los filtros y los lados de arriba (sheet.js), de la más reciente a la más antigua
   // (por apertura); el título, del guion en adelante, y el estado, solo el estado (sin su motivo: «Pendiente», no
-  // «Pendiente · Cliente»). El botón la exporta entera a CSV, igual (metrics-view.js, data-export).
-  const sheetCard = () => {
-    const list = sheetOf(m).reverse();
-    ui.hoySheet = { list, cols: HOY_COLS };   // lo que exporta el botón (metrics-view.js)
-    // ya no se ve (se exporta desde los tres puntos: Exportar sábana a CSV); solo con ui.showSheet (los tests)
-    if (!ui.showSheet) return '';
-    const body = sheetBody(m, list, { ui, id: 'res-sheet', expanded: ui.exp['res-sheet'], more: ch.more, empty: 'Nada abierto con estos filtros.', cols: HOY_COLS });
-    return card('Sábana de incidencias', body, { span: 's12', sub: 'Lo abierto ahora, con los filtros y los lados de arriba, de la más reciente a la más antigua. Exportar a CSV las descarga todas, con su enlace a Remedy, para abrirlas en Excel.' });
-  };
+  // «Pendiente · Cliente»). No se ve: la exporta «Descargar incidencias» (metrics-view.js, exportSheet).
+  const setSheet = () => { ui.hoySheet = { list: sheetOf(m).reverse(), cols: HOY_COLS }; };
 
   // La pestaña Backlog: los meses en los que se abrió algo que sigue abierto (de lo de ahora, con los filtros y los
   // lados de arriba): cuántas siguen abiertas de cada mes y el MTTR de todo lo recibido en él (TTR de las resueltas + lo
@@ -179,6 +171,7 @@ Clic para filtrar por este mes.`)}"/></g>`;
 
 
   const backlogNow = (A) => {
+    setSheet();
     const all = bySide(m.today()), op = m.today().filter((i) => OPEN[i]), P = all.map((l) => l.filter((i) => OPEN[i])), cos = CO(), cmp = CMP();
     const S0 = P[cos[0]];
     // la antigüedad media (el total ya está en la corona): sin comparar, en una baldosa cuadrada (dos columnas de la
@@ -186,10 +179,9 @@ Clic para filtrar por este mes.`)}"/></g>`;
     const ageBox = () => `<section class="mt-st mt-st-age"><h4>Antigüedad media</h4><div class="mt-st-big"><b>${dur(meanAge(m, S0))}</b></div><p>lo que llevan abiertas, de media</p></section>`;
     // lo primero, la corona (en qué estado está); sin comparar, a su lado en qué punto está y debajo la baldosa y la
     // prioridad; comparando, la corona sola en su fila, la antigüedad con la diferencia y una tabla de dos lados
-    // la corona: en el Resumen (bare), la pone él; en el informe, de todo lo abierto; sola (la pestaña, que ya no sale en
-    // ninguna vista), como la del Resumen
+    // la corona: en el Resumen (bare), la pone él
     // en Backlog, la del Resumen (lo abierto ahora que se abrió hasta el final del periodo, sin enlaces)
-    const ring = bare ? '' : inReport ? stateOf(P) : stateOf(all.map((l) => l.filter((i) => OPEN[i] && C.rep[i] < m.S.d1)), { upTo: true, links: !bklog });
+    const ring = bare ? '' : stateOf(all.map((l) => l.filter((i) => OPEN[i] && C.rep[i] < m.S.d1)), { upTo: true, links: !bklog });
     // y debajo, lo pendiente en detalle (lo que era la pestaña Backlog: backlog.js): en qué punto está, qué vigilar y
     // sus tablas; comparando, sus cifras junto a la antigüedad media y la tabla de cómo está lo de cada uno
     const cp = cmp ? detail.cmpParts(m.today(), A) : null;
@@ -215,17 +207,16 @@ Clic para filtrar por este mes.`)}"/></g>`;
           sec('Lo pendiente en detalle', 'su situación, lo que conviene vigilar y desde cuándo.'), ...tables];
       })();
     return [bklog ? '' : sec('¿Cómo está el backlog ahora?', 'lo abierto a fecha de la última carga, se abriera cuando se abriera.'), ...top,   // Backlog, sin título
-      card('Quién tiene qué', whoCard(), { span: 's12', sub: 'Lo abierto ahora de cada persona. Clic en una persona para ver todas las métricas solo de ella.' }),
-      inReport ? '' : sheetCard()];
+      card('Quién tiene qué', whoCard(), { span: 's12', sub: 'Lo abierto ahora de cada persona. Clic en una persona para ver todas las métricas solo de ella.' })];
   };
 
-  // inReport: en un informe (Backlog actual, report.js), sin la sábana de incidencias. bare: como parte del Resumen
+  // bare: como parte del Resumen
   // (resumen.js): lo de debajo de la corona, sin la pregunta. Los selectores (SISU o SGA, prioridad), en la barra de
   // arriba, para todas las pestañas (tabs/common.js, filterPicks).
   // bklog: la pestaña Backlog, sin la corona (está en el Resumen) y con todo lo demás
-  let inReport = false, bare = false, bklog = false;
+  let bare = false, bklog = false;
   return (A, opts = {}) => {
-    inReport = !!opts.inReport; bare = !!opts.bare; bklog = !!opts.backlog;
+    bare = !!opts.bare; bklog = !!opts.backlog;
     if (bare) return backlogNow(A);
     return grid(bklog ? '' : ask('hoy'), ...backlogNow(A));   // Backlog, sin la pregunta de arriba
   };

@@ -25,7 +25,7 @@ const PRINT_CSS = `
   .mt-print .mt-grid + .mt-grid { margin-top: 16px; }
   /* la vista previa: sin barra propia (el marco ya es tan alto como el informe); el margen lo pone la hoja de fuera */
   @media screen { html { overflow: hidden; } }
-  .mt-print button, .mt-print .mt-go, .mt-print .mt-kpi-go, .mt-print .mt-dn-go, .mt-print .mt-evo-picks, .mt-print .mt-ask { display: none !important; }
+  .mt-print button, .mt-print .mt-go, .mt-print .mt-dn-go, .mt-print .mt-evo-picks, .mt-print .mt-ask { display: none !important; }
   .mt-print .mt-card { break-inside: avoid; }
   /* la sábana, entera y sin su caja con barra: puede ocupar varias hojas, sin partir una fila y con la cabecera en cada una */
   .mt-print .mt-card:has(.mt-sheet-bar) { break-inside: auto; }

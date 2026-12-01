@@ -17,21 +17,19 @@
 import { esc } from '../../ui/html.js';
 import { num, pct, dur, signedDur } from '../format.js';
 import { mttrOf, hoursOf, idmttr, idmttrOf } from '../resolution.js';
-import { SHEET_COLS, sheetBody } from '../sheet.js';
+import { SHEET_COLS } from '../sheet.js';
 import { afterDash } from './escalados.js';
 
 export const CLIENT_SIT = 4;   // «Espera cliente» (model.js, SITUATIONS)
 export const QUIET_MIN = 24 * 60;   // sin reclamar: más de 24 h sin nota pública nuestra
-// los motivos (server/metrics/pending-reason.js, PENDING_REASONS) y el orden en que salen: los cuatro, otro y sin nota
-export const REASONS = ['Sin nota pública', 'Información/evidencias solicitadas', 'Validación de solución/workaround',
-  'Resolución/cierre comunicado', 'Decisión del cliente', 'Otro motivo'];
+// el orden en que salen los motivos (data.pendingReasons: server/metrics/pending-reason.js): los cuatro, otro y sin nota
 const ORDER = [1, 2, 3, 4, 5, 0];
 
 export const clienteTab = (t) => {
   const { m, ch, ui, grid, ask } = t;
   const { C, OPEN, DIMS, SNAP, CO, bySide, isSel, anySel } = m;
   const { card, kpis, kpiCo } = ch;
-  const labels = m.data.pendingReasons || REASONS;
+  const labels = m.data.pendingReasons;
   const ready = !!(C.pn && C.pm && C.nC);   // unos datos de antes no traen las notas públicas ni los rebotes
   const mean = (l, f) => (l.length ? l.reduce((s, i) => s + f(i), 0) / l.length : null);
   // lo que lleva en Pendiente de cliente: lo sumado hasta su última modificación y, como sigue ahí, lo de desde entonces
@@ -115,9 +113,6 @@ export const clienteTab = (t) => {
     // la sábana ya no se ve (se exporta desde los tres puntos): el filtro, a la vista, porque cambia lo que se exporta
     const filtered = f ? `<p class="mt-note">Filtrado: ${num(list.length)} de ${num(all.length)}, ${esc(f[1])} (lo que exporta la sábana). <button class="mt-jc-clear" data-cli-f="">Quitar filtro</button></p>` : '';
     const old = ready ? '' : '<p class="mt-note">Faltan las notas públicas y los rebotes: reinicia SIA para que el bridge los calcule.</p>';
-    return grid(ask('cliente'), old, kpiCards(P, A), reasonCard(all), groupCard('mo', 'Por módulo afectado', 'Módulo'), groupCard('ce', 'Por centro', 'Centro'), filtered,
-      // la sábana, solo con ui.showSheet (los tests): en la app, desde los tres puntos
-      ui.showSheet ? card('Sábana de incidencias', sheetBody(m, list, { ui, id: 'cli-sheet', expanded: ui.exp['cli-sheet'], more: ch.more, empty: 'Nada en Pendiente de cliente con estos filtros.', cols }),
-        { span: 's12', sub: 'Lo que está ahora en Pendiente de cliente, con los filtros de arriba, de la más antigua a la más reciente. Exportar a CSV las descarga todas, con su enlace a Remedy.' }) : '');
+    return grid(ask('cliente'), old, kpiCards(P, A), reasonCard(all), groupCard('mo', 'Por módulo afectado', 'Módulo'), groupCard('ce', 'Por centro', 'Centro'), filtered);
   };
 };

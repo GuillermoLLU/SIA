@@ -3,31 +3,30 @@
 //             periodo (m.today). Se abre así llegando desde Backlog o desde el enlace de Pendiente (proveedor) de Foto de hoy o del Resumen.
 //   Histórico lo escalado y resuelto del periodo. Se abre así llegando desde cualquier otra pestaña.
 // Arriba sus tiempos medios, la comparativa de los proyectos Jira que se elijan frente a la media y, debajo, los proyectos
-// Jira, los malos escalados y la sábana. Pinchar proyectos en la comparativa filtra esta pestaña (no las demás): lo de
+// Jira y los malos escalados. Pinchar proyectos en la comparativa filtra esta pestaña (no las demás): lo de
 // arriba y lo de abajo. No se compara: se ve el primer lado.
 import { esc } from '../../ui/html.js';
 import { periodLabel } from '../period.js';
 import { num, dur, signedDur } from '../format.js';
-import { MISROUTED, JIRA_DISCARDED, JIRA_MOVED } from '../model.js';
+import { MISROUTED } from '../model.js';
 import { escalationTimes, jiraComparison, variation, tescOf, hoursOf, mttrOf, idmttr, idmttrOf, JIRA_MAX } from '../resolution.js';
-import { SHEET_COLS, sheetBody, incId, remedyUrl } from '../sheet.js';
+import { SHEET_COLS, incId, remedyUrl } from '../sheet.js';
 
 // lo que cambia de una vista a otra: el nombre del tiempo total y su explicación
 const TOTAL = { now: ['Antigüedad media', 'De la apertura a la última carga.'], past: ['Tiempo total medio', 'De la apertura a la resolución.'] };
 const compareOf = (now) => [['the', 'THesc medio', 'De la apertura al primer Jira.'], ['tes', 'Tesc medio', 'Del Jira más antiguo a la resolución del Jira de solución o, sin resolver, a la última carga.'], ['total', ...TOTAL[now ? 'now' : 'past']]];
 const shared = (label) => SHEET_COLS.find(([l]) => l === label);
 const orDash = (v) => (v >= 0 ? dur(v) : '—');
-const signed = signedDur;   // lo que sube (+) o baja (−) el MTTR
 // Los tiempos de una incidencia escalada. THesc y Tesc, de sus tickets Jira (un ticket previo, sin dato; con el Jira aún
 // sin resolver, Tesc hasta la última carga); Tesc-r, lo que lleva su Jira resuelto sin cerrarse en Remedy; su tiempo
 // (hoursOf): en Activas, la antigüedad; en Histórico, el tiempo total (hasta la resolución o, abierta, hasta la última
 // carga); IDMTTR, frente al MTTR de todo el periodo (base, mttrOf). En Histórico, la sábana es de lo resuelto: sin Tesc-r.
-const timeCols = (base, now, open = now) => [
+const timeCols = (base, now) => [
   ['THesc', (m, i) => orDash(m.C.the?.[i] ?? -1), 'num'],
   ['Tesc', (m, i) => orDash(tescOf(m, i)), 'num'],
-  ...(open ? [['Tesc-r', (m, i) => orDash(m.C.tsr?.[i] ?? -1), 'num']] : []),
+  ...(now ? [['Tesc-r', (m, i) => orDash(m.C.tsr?.[i] ?? -1), 'num']] : []),
   [now ? 'Antigüedad' : 'Tiempo total', (m, i) => dur(hoursOf(m, i)), 'num'],
-  ['IDMTTR', (m, i) => signed(idmttr(hoursOf(m, i), base)), 'num'],
+  ['IDMTTR', (m, i) => signedDur(idmttr(hoursOf(m, i), base)), 'num'],
 ];
 // El título de la sábana: lo que hay del primer guion en adelante («TDA 123 - No imprime» → «No imprime»); sin guion, o
 // sin nada detrás, entero.
@@ -39,24 +38,12 @@ const escalatedCols = (base, now) => [
   ['Título', (m, i) => afterDash(m.C.su[i])], shared('Prioridad'), shared('Responsable'), shared('Centro'), shared('Vendor Ticket Number'),
   ...timeCols(base, now),
 ];
-// Por qué es un mal escalado: algún ticket suyo se descartó en Jira o pasó de un equipo a otro (server/metrics/escalation.js).
-const whyBad = (m, i) => [m.C.fl[i] & JIRA_DISCARDED && 'Descartado en Jira', m.C.fl[i] & JIRA_MOVED && 'Cambió de equipo'].filter(Boolean).join(' y ');
-// Los malos escalados, con sus tiempos (timeCols; en Histórico también los hay abiertos: con Tesc-r)
-const badCols = (base, now) => [
-  shared('Incidencia'),
-  ['Motivo', whyBad],
-  // sin dato si aún no se ha pedido su historial a Jira (lo trae «Actualizar y generar informe»)
-  ['Equipo original → final', (m, i) => m.DI.vhops?.[m.C.vh?.[i]] || (m.C.fl[i] & JIRA_MOVED ? 'Pendiente de actualizar' : '')],
-  ['Proyecto Jira', (m, i) => (m.C.vp[i] ? m.DIMS.vp.label(m.C.vp[i]) : '')],
-  shared('Vendor Ticket Number'), shared('Título'), shared('Estado'), shared('Responsable'), shared('Centro'), shared('Módulo'),
-  ...timeCols(base, now, true),
-];
 const x = ({ avg }) => (avg == null ? '—' : dur(avg));
 
 export const escaladosTab = (t) => {
   const { m, ch, ui, name, grid, ask, noK, escd, solved } = t;
   const { CMP, OPEN } = m;
-  const { card, kpi, kpis, more, scorecard } = ch;
+  const { card, kpi, kpis, scorecard } = ch;
   // Arriba: cuántas son y sus tiempos. THesc y Tesc salen de sus tickets Jira, así que pueden ser de menos incidencias.
   // las que tienen el Jira aún sin resolver: su Tesc llega hasta la última carga (tescOf), y crece hasta que se resuelva
   const openJira = (t) => (t.jiraOpen ? ` · ${num(t.jiraOpen)} con su Jira aún abierto, hasta hoy` : '');
@@ -71,7 +58,7 @@ export const escaladosTab = (t) => {
     return kpis(kpi('Incidencias escaladas', num(t.n), now ? 'activas, que han estado en Pendiente de un tercero' : 'resueltas, que estuvieron en Pendiente de un tercero'),
       noJiraKpi, kpi('THesc medio', x(t.the), withJira(t.the)), kpi('Tesc medio', x(t.tes), withJira(t.tes) + openJira(t)),
       kpi(TOTAL[now ? 'now' : 'past'][0], x(t.total), now ? 'de la apertura a la última carga' : 'de la apertura a la resolución'),
-      kpi('IDMTTR', base.mttr == null ? '—' : signed(idmttrOf(m, A, list)), base.mttr == null ? 'sin incidencias en el periodo' : `lo que mueven el MTTR del periodo (${dur(base.mttr)}, de ${num(base.n)} incidencias)`));
+      kpi('IDMTTR', base.mttr == null ? '—' : signedDur(idmttrOf(m, A, list)), base.mttr == null ? 'sin incidencias en el periodo' : `lo que mueven el MTTR del periodo (${dur(base.mttr)}, de ${num(base.n)} incidencias)`));
   };
 
   // Proyectos Jira frente a la media: cada tiempo es una gráfica de barras horizontales, de partida solo con la media de todo
@@ -110,9 +97,7 @@ export const escaladosTab = (t) => {
     .map(([k, l, tip]) => { const on = (k === 'now') === now; return `<button class="mt-seg-b ${on ? 'mt-on' : ''}" data-esc-mode="${k}" aria-pressed="${on}" data-tip="${esc(tip)}">${l}</button>`; }).join('')}</div>`;
 
   // A: lo del periodo (en Activas, solo para el MTTR del IDMTTR: lo de la pestaña es lo abierto, sea cual sea el periodo)
-  // inReport: para el informe Escalados (report.js): sin la pregunta, el selector Activas / Histórico ni la comparativa de
-  // proyectos (se elige pinchando); la tabla de lo escalado, con sus tres desgloses uno tras otro
-  const view = (A, note = '', inReport = false) => {
+  const view = (A, note = '') => {
     const now = !ui.periodOnly && !!ui.escNow;   // en Servicio (ui.periodOnly), solo lo del periodo, sin selector
     const keep = now ? (i) => OPEN[i] && escd(i) : (i) => solved(i) && escd(i);
     const pool = (skip) => (now ? m.today(false, skip) : skip ? m.rows(skip) : A);
@@ -149,14 +134,11 @@ export const escaladosTab = (t) => {
     // pinchar una fila se vean las demás apagadas
     const by = BY.find(([k]) => k === ui.escBy) || BY[0], [dim] = by;
     const byPick = `<div class="mt-esc-by"><span>Agrupar por</span><div class="mt-seg mt-seg-sm" role="group" aria-label="Agrupar lo escalado por">${BY.map(([k, l]) => `<button class="mt-seg-b ${k === dim ? 'mt-on' : ''}" data-esc-by="${k}" aria-pressed="${k === dim}">${l}</button>`).join('')}</div></div>`;
-    // en la pestaña, con su título: Desglose de tiempos de escalado (en el informe, las tres, sin él)
-    const table = ([d, , title, what1, of], pick = '') => card(inReport ? '' : 'Desglose de tiempos de escalado', pick + scorecard(d, groups,
-      // en el informe, cada tabla con todos sus filtros: solo los equipos de Jira marcados (report.js, PICKS)
-      { id: `rs-${d}`, rows: pool(inReport ? undefined : d).filter((i) => keep(i) && inPicked(i) && only(i)), skip: noK, extra: withTimes, refLabel: cmp.picked.length ? 'Lo elegido' : `Todo lo escalado${of}`, title,
+    const table = ([d, , title, what1, of], pick) => card('Desglose de tiempos de escalado', pick + scorecard(d, groups,
+      { id: `rs-${d}`, rows: pool(d).filter((i) => keep(i) && inPicked(i) && only(i)), skip: noK, extra: withTimes, refLabel: cmp.picked.length ? 'Lo elegido' : `Todo lo escalado${of}`, title,
         n: now ? ['Activas', `Escaladas activas y su parte del total escalado${of}.`] : ['Resueltas', `Escaladas resueltas y su parte del total escalado${of}.`] }),
-      { span: 's12', sub: `Lo escalado y ${what}, ${what1}${inReport ? '' : ' Clic en una fila para filtrar.'}` });
-    const top = inReport ? [note, bySit, timesKpis(list, A, base, now, noJira), byNoJira, ...BY.map((b) => table(b))]
-      : [ask('escalados', false), ui.periodOnly ? '' : modes(now), note, bySit, timesKpis(list, A, base, now, noJira), byNoJira, jiraCompare(cmp, now), table(by, byPick)];
+      { span: 's12', sub: `Lo escalado y ${what}, ${what1} Clic en una fila para filtrar.` });
+    const top = [ask('escalados', false), ui.periodOnly ? '' : modes(now), note, bySit, timesKpis(list, A, base, now, noJira), byNoJira, jiraCompare(cmp, now), table(by, byPick)];
     // Malos escalados, en la pestaña: a la izquierda, cada cambio de equipo (original → final) y cuántas, que filtra toda la
     // página al pincharlo (los que no cambiaron de equipo: descartados en Jira o aún sin dato, juntos); a la derecha, sus
     // incidencias (id y resumen), en una lista con scroll
@@ -176,17 +158,11 @@ ${num(n)} incidencias. Clic: filtrar toda la página por este. Ctrl+clic: sumarl
       return `<div class="mt-bad"><div class="mt-bad-list"><table><thead><tr><th>Equipo original → final o dónde se descartó</th><th class="mt-num">Incidencias</th></tr></thead><tbody>${rows}</tbody></table></div>
         <div class="mt-bad-list"><table><thead><tr><th>Incidencia</th><th>Resumen</th></tr></thead><tbody>${list}</tbody></table></div></div>`;
     };
-    return grid(...top,
-      !inReport ? card('Malos escalados', badTab(), { span: 's12', tip: `${now ? 'Incidencias activas' : 'Incidencias del periodo, abiertas o cerradas,'} con algún ticket que se descartó en Jira o pasó de un equipo a otro: se escaló a quien no era. A la izquierda, cada cambio de equipo; clic para filtrar. A la derecha, sus incidencias.` }) :
-      card('Malos escalados', sheetBody(m, bad, { ui, id: 'esc-bad', expanded: ui.exp['esc-bad'], more, empty: `Ningún mal escalado${now ? ' activo' : ''} con estos filtros.`, cols: badCols(base, now), exportable: false }),
-        { span: 's12', sub: `${now ? 'Incidencias activas' : 'Incidencias del periodo, abiertas o cerradas,'} con algún ticket que se descartó en Jira o pasó de un equipo a otro: se escaló a quien no era. De la más antigua a la más reciente.` }),
-      // la sábana ya no se ve: se exporta desde los tres puntos (Exportar sábana a CSV; ui.escSheet); solo con ui.showSheet (los tests)
-      inReport || !ui.showSheet ? '' : card('Sábana de incidencias', sheetBody(m, list, { ui, id: 'esc-sheet', expanded: ui.exp['esc-sheet'], more, empty: `Ninguna incidencia escalada${now ? ' activa' : ''} con estos filtros.`, cols }),
-        { span: 's12', sub: `Las incidencias escaladas y ${now ? 'activas' : 'resueltas'} de esta pestaña, con sus filtros, de la más antigua a la más reciente. Exportar a CSV las descarga todas, con su enlace a Remedy.` }));
+    return grid(...top, card('Malos escalados', badTab(), { span: 's12', tip: `${now ? 'Incidencias activas' : 'Incidencias del periodo, abiertas o cerradas,'} con algún ticket que se descartó en Jira o pasó de un equipo a otro: se escaló a quien no era. A la izquierda, cada cambio de equipo; clic para filtrar. A la derecha, sus incidencias.` }));
   };
 
-  return (A, { inReport = false } = {}) => {
-    if (CMP()) return m.alone((A1) => view(A1, `<p class="mt-note">Esta pestaña no compara: se ve solo ${esc(name(0))}.</p>`, inReport));
-    return view(A, '', inReport);
+  return (A) => {
+    if (CMP()) return m.alone((A1) => view(A1, `<p class="mt-note">Esta pestaña no compara: se ve solo ${esc(name(0))}.</p>`));
+    return view(A);
   };
 };

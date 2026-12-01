@@ -5,7 +5,7 @@ import { createCharts } from '../charts.js';
 import { createTabs } from '../tabs.js';
 import { data, SNAP } from '../fixture.js';
 import { dur } from '../format.js';
-import { REASONS } from './cliente.js';
+const REASONS = data().pendingReasons;
 
 // De Indra (ANA): la 1 y la 3, en Pendiente de cliente; la 4, en Pendiente de un tercero. La 1, abierta hace mucho, sin
 // escribir al cliente desde hace 2.000 min, pidiéndole información y en su 2.ª vez; la 3, reciente, pidiéndole validar.
@@ -25,7 +25,7 @@ const pendingData = ({ old = false } = {}) => {
 };
 const setup = (opts, sides = [{ company: 0 }, null]) => {
   const m = createModel(pendingData(opts)); m.S.sides = sides; m.refilter();
-  const ui = { exp: {}, sort: {}, showSheet: true };
+  const ui = { exp: {}, sort: {} };
   return { m, ui, html: createTabs(m, createCharts(m, ui), ui).render('cliente', m.rows()) };
 };
 const kpiOf = (html, label) => html.match(new RegExp(`<div class="mt-kpi-l"[^>]*>${label}</div><div class="mt-kpi-v[^"]*">([^<]*)<`))?.[1];
@@ -44,18 +44,18 @@ test('Pendiente de cliente: solo lo activo en Pendiente de cliente; sus KPIs', (
   assert.doesNotMatch(html, /undefined|NaN|Faltan las notas/);
 });
 
-test('Pendiente de cliente: el motivo de pendiente, en barras horizontales, y la sábana con sus tiempos', () => {
-  const { html } = setup();
+test('Pendiente de cliente: el motivo de pendiente, en barras horizontales; lo que exporta, con sus tiempos', () => {
+  const { m, ui, html } = setup();
   const card = html.slice(html.indexOf('<h3>Motivo de pendiente</h3>'), html.indexOf('</section>', html.indexOf('<h3>Motivo de pendiente</h3>')));
   const rows = [...card.matchAll(/<tr[^>]*><th>([^<]*)<\/th><td class="mt-num">(\d+)<\/td>/g)].map((x) => [x[1], +x[2]]);
   assert.deepEqual(rows, [[REASONS[1], 1], [REASONS[2], 1], [REASONS[3], 0], [REASONS[4], 0], [REASONS[5], 0], [REASONS[0], 0]]);
   assert.match(card, /class="mt-blist-bar"><i class="mt-c0" style="width:50.0%"/);
-  const sheet = html.slice(html.indexOf('<h3>Sábana de incidencias</h3>'));
-  for (const h of ['Antigüedad', 'En pendiente de cliente', 'Última nota pública', 'Motivo', 'Veces en pendiente', 'IDMTTR']) assert.match(sheet, new RegExp(`<th[^>]*>${h}</th>`), h);
-  assert.match(sheet, /<td>Información\/evidencias solicitadas<\/td>/);
-  assert.match(sheet, new RegExp(`hace ${dur(2000)}`));
-  assert.match(sheet, /<td class="mt-num">2<\/td>/);   // veces en pendiente de la 1
-  assert.match(sheet, /data-export/);
+  assert.doesNotMatch(html, /Sábana de incidencias|data-export/);
+  const heads = ui.cliSheet.cols.map(([l]) => l), col = (l, i) => ui.cliSheet.cols.find(([x]) => x === l)[1](m, i);
+  for (const h of ['Antigüedad', 'En pendiente de cliente', 'Última nota pública', 'Motivo', 'Veces en pendiente', 'IDMTTR']) assert.ok(heads.includes(h), h);
+  assert.equal(col('Motivo', 0), 'Información/evidencias solicitadas');
+  assert.equal(col('Última nota pública', 0), `hace ${dur(2000)}`);
+  assert.equal(col('Veces en pendiente', 0), '2');
 });
 
 test('Pendiente de cliente: con datos de antes (sin notas públicas ni rebotes), lo avisa y no se rompe', () => {
@@ -74,7 +74,7 @@ test('Pendiente de cliente, comparando: los KPIs de cada lado', () => {
 
 test('Pendiente de cliente: las definiciones, al pasar el ratón; Sin reclamar, Rebotes y cada motivo filtran la sábana', () => {
   const m = createModel(pendingData()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {}, showSheet: true }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
   const render = () => tabs.render('cliente', m.rows());
   let html = render();
   // la definición ya no va debajo de la cifra: en el tooltip del KPI
@@ -120,7 +120,6 @@ test('Pendiente de cliente: por módulo afectado y por centro, con sus cifras y 
   const tot = (c) => [...c.slice(c.indexOf('<tr class="mt-tot">')).matchAll(/>([^<]*)<\/td>/g)].map((y) => y[1]);
   assert.ok(html.indexOf('<h3>Motivo de pendiente</h3>') < html.indexOf('<h3>Por módulo afectado</h3>'));
   assert.ok(html.indexOf('<h3>Por módulo afectado</h3>') < html.indexOf('<h3>Por centro</h3>'));
-  assert.ok(html.indexOf('<h3>Por centro</h3>') < html.indexOf('<h3>Sábana de incidencias</h3>'));
   for (const [dim, title] of [['mo', 'Por módulo afectado'], ['ce', 'Por centro']]) {
     const c = cardOf(html, title), rows = rowsOf(c);
     // las dos de Indra en Pendiente de cliente (la 0 y la 2), repartidas por su módulo o su centro
@@ -132,7 +131,7 @@ test('Pendiente de cliente: por módulo afectado y por centro, con sus cifras y 
   }
   // filtrando un módulo: esa fila marcada y las demás apagadas, que siguen a la vista
   const k = m.C.mo[0]; m.toggle('mo', k); m.refilter();
-  const ui2 = { exp: {}, sort: {}, showSheet: true }, h2 = createTabs(m, createCharts(m, ui2), ui2).render('cliente', m.rows());
+  const ui2 = { exp: {}, sort: {} }, h2 = createTabs(m, createCharts(m, ui2), ui2).render('cliente', m.rows());
   const mo2 = cardOf(h2, 'Por módulo afectado');
   assert.match(mo2, new RegExp(`<tr class="mt-clk mt-sel" data-f="mo:${k}">`));
   assert.equal(rowsOf(mo2).length, rowsOf(cardOf(html, 'Por módulo afectado')).length);

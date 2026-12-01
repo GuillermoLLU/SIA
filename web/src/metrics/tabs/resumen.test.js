@@ -64,19 +64,7 @@ test('Resumen: la corona (lo abierto ahora que se abrió hasta el final del peri
   assert.match(watch, /<div class="mt-st-item mt-clk" data-f2?="[^"]+"[^>]*><span>Fuera de plazo<\/span><b>\d+<\/b><\/div>/);
   assert.deepEqual([...watch.matchAll(/<span>([^<]*)<\/span>/g)].map((x) => x[1]), ['Fuera de plazo', 'Sin tocar', 'Con más de 15 días', 'Reabiertas', 'Críticas', 'PRIO']);
   assert.doesNotMatch(html, /Antigüedad media/);
-  // Del periodo ya no está en la pestaña (sus cifras, mes a mes, en la tabla de debajo); sí en el informe, con sus cifras
   assert.doesNotMatch(html, />Del periodo</);
-  const rep = tabs.render('resumen', m.rows(), { state: false }), A = m.rows();
-  assert.equal(kpiOf(rep, 'MTTR'), dur(mttrOf(m, A).mttr));
-  assert.equal(kpiOf(rep, '% dentro de SLA'), pct(m.stats(A).sla));
-  assert.equal(kpiOf(rep, '%IQA'), '—');   // aún sin datos
-  assert.equal(kpiOf(rep, 'Uso de la IA'), pct(iaStats(A, m.C).share, 1));
-  assert.match(rep, /tarea #55/);
-  // Entrantes (el primer KPI): las que entraron en el periodo y, debajo, cuántas de esas están resueltas
-  const solvedN = A.filter((i) => m.DIMS.tb.get(i) < 8).length;
-  assert.equal(kpiOf(rep, 'Entrantes'), String(A.length));
-  assert.match(rep, new RegExp(`<div class="mt-kpi-d">${solvedN} resueltas \\(${pct(solvedN / A.length)}\\)</div>`));
-  assert.ok(rep.indexOf('>Entrantes<') < rep.indexOf('>MTTR<'));
   // las fechas, arriba y fuera de las tarjetas (abren el calendario de arriba); en la misma fila, la corona (s4) y, a su
   // derecha, los KPIs (s8); abajo del todo, el backlog de cada día, en barras por prioridad y sin selector de vista
   // las fechas y «Comparar» ya no están en la pestaña: van arriba del todo, en la barra de Métricas (quick-bar.js)
@@ -114,7 +102,6 @@ test('Resumen: la corona (lo abierto ahora que se abrió hasta el final del peri
   assert.doesNotMatch(html, /undefined|NaN/);
   // los KPIs son del periodo; la corona, de lo abierto ahora que se abrió hasta su final (aunque fuera antes de él)
   const empty = tabs.render('resumen', []);
-  assert.equal(kpiOf(tabs.render('resumen', [], { state: false }), 'MTTR'), '—');   // el informe
   assert.equal(ring(empty), ring(html));   // aunque en el periodo no entrara nada, lo abierto de antes cuenta
   const total = (h) => Number(ring(h).match(/<tr class="mt-dn-sum"[^>]*><th>Incidencias<\/th><td class="mt-num"><b>(\d+)<\/b>/)[1]);
   assert.equal(total(html), m.today().filter((i) => m.OPEN[i]).length);
@@ -175,15 +162,6 @@ test('Resumen, comparando: la corona de cada lado, A vigilar y la antigüedad de
   assert.match(html, /<section class="mt-card mt-s6 [^"]*"><h3[^>]*>A vigilar<\/h3>/);
   assert.match(html, /<section class="mt-card mt-s6 +mt-go-card" data-go="slaq"/);   // el último mes, a media fila
   assert.doesNotMatch(html, /Antigüedad media/);
-  // en el informe (Del periodo): Entrantes, en totales: de cada lado sus entrantes y sus resueltas; la diferencia, en
-  // unidades (sin mejor ni peor)
-  const rep = tabs.render('resumen', m.rows(), { state: false });
-  assert.equal((rep.match(/class="mt-kpi mt-kpi-co[ "]/g) || []).length, 5);
-  const inc = rep.slice(rep.indexOf('>Entrantes<'), rep.indexOf('>MTTR<'));
-  assert.match(inc, /<span title="Indra">Indra<\/span><b>3 <small class="mt-mut">· 2 res\.<\/small><\/b>/);
-  assert.match(inc, /<span title="T-Systems">T-Systems<\/span><b>1 <small class="mt-mut">· 1 res\.<\/small><\/b>/);
-  assert.match(inc, /<div class="mt-kpi-v mt-diff">\+2 <small class="mt-mut">· \+1 res\.<\/small><\/div>/);
-  assert.doesNotMatch(inc, /%|pts|good|bad/);
   assert.doesNotMatch(html, />Del periodo<|mt-kpi-go/);
   assert.equal((html.slice(html.indexOf('el último mes del periodo'), html.indexOf('>Mes a mes</h3>')).match(/class="mt-kpi mt-kpi-co[ "]/g) || []).length, 5);   // el último mes, de cada lado
   assert.doesNotMatch(html, /undefined|NaN/);
@@ -202,83 +180,6 @@ test('Análisis tiempos y Calidad: pestañas nuevas, vacías por ahora; IA pasa 
     assert.match(html, /class="mt-ask"/);
     assert.doesNotMatch(html, /undefined|NaN/);
   }
-});
-
-test('Resumen sin la corona (el informe con datos históricos): los KPIs a todo el ancho y la evolución del backlog', () => {
-  const { m, tabs } = setup([{ company: 0 }, null]);
-  const html = tabs.render('resumen', m.rows(), { state: false });
-  assert.doesNotMatch(html, /En qué estado está/);
-  assert.match(html, /<section class="mt-card mt-s12[^"]*"><h3>Del periodo/);
-  assert.doesNotMatch(tabs.render('resumen', m.rows()), />Del periodo</);   // en la pestaña, A vigilar y la antigüedad media
-  // en el informe, sin clics ni tooltips nuevos: la explicación de la tarjeta, debajo del título
-  assert.match(html, /<h3>Del periodo<\/h3><p class="mt-sub">Lo recibido en el periodo elegido arriba\.<\/p>/);
-  assert.doesNotMatch(html, /data-go=/);
-  assert.match(html, />MTTR</);
-});
-
-test('Estado de SLAs (el informe): Atendidas en SLA, lo del periodo, las incidencias y, por técnico, la calidad y la IA', () => {
-  const all = ['inc', 'res', 'mttr', 'iqa', 'sla', 'ia'];
-  const labels = (h) => [...h.matchAll(/<div class="mt-kpi-l"[^>]*>([^<]*)</g)].map((x) => x[1]);
-  const one = setup([{ company: 0 }, null]);
-  const h = one.tabs.render('resumen', one.m.rows(), { slas: all });
-  assert.deepEqual(labels(h), ['Incidencias', '% de resueltas', 'MTTR', '% dentro de SLA', 'Calidad (%IQA)', 'Uso de la IA']);
-  // arriba del todo, Del periodo; Atendidas en SLA, aparte (part 'sla': el informe la pone tras los tiempos)
-  assert.ok(h.indexOf('<h3>Del periodo</h3>') < h.indexOf('<section', h.indexOf('<section') + 1));
-  assert.doesNotMatch(h, /<h3>Atendidas en SLA/);
-  const slaPart = one.tabs.render('resumen', one.m.rows(), { slas: all, part: 'sla' });
-  assert.deepEqual([...slaPart.matchAll(/<h3>([^<]*)/g)].map((x) => x[1].trim()), ['Atendidas en SLA']);
-  assert.equal(kpiOf(h, '% dentro de SLA'), pct(one.m.stats(one.m.rows()).sla));
-  const A = one.m.rows();
-  assert.equal(kpiOf(h, 'Incidencias'), String(A.length));
-  assert.equal(kpiOf(h, 'MTTR'), dur(mttrOf(one.m, A).mttr));
-  assert.match(slaPart, new RegExp(`<h3>Atendidas en SLA <small class="mt-mut">· todas: ${pct(one.m.stats(A).sla)}</small>`));
-  assert.doesNotMatch(h, /En qué estado está|Evolución del backlog|undefined|NaN/);
-  // arriba: Atendidas en SLA (por SLA, módulo, centro y mes), las cifras del periodo y las incidencias (por módulo,
-  // centro y mes); ninguna tarjeta más de % de resueltas, MTTR ni IA por módulo o centro
-  assert.doesNotMatch(h, /Detalle por SLA|<table/);
-  const cardOf = (x, l) => { const a = x.indexOf(`<h3>${l}`); return a < 0 ? '' : x.slice(a, x.indexOf('</section>', a)); };
-  const h4 = (card) => [...card.matchAll(/<h4>([^<]*)</g)].map((x) => x[1].replace(/ \(.*/, '').trim());
-  assert.deepEqual(h4(cardOf(slaPart, 'Atendidas en SLA <small')), ['Por SLA', 'Por módulo', 'Por centro', 'Por mes']);
-  assert.deepEqual(h4(cardOf(h, 'Incidencias <small')), ['Por módulo', 'Por centro', 'Por mes']);
-  assert.equal((cardOf(h, 'Incidencias <small').match(/class="mt-vb-col"/g) || []).length, new Set(A.map((i) => one.m.MONTH[i])).size);
-  for (const l of ['% de resueltas <small', 'MTTR <small', 'Uso de la IA <small', 'Calidad (%IQA)</h3>']) assert.equal(cardOf(h, l), '', l);
-  const sla = cardOf(slaPart, 'Atendidas en SLA <small');
-  for (const p of one.m.PRIOS) assert.match(sla, new RegExp(`<span class="mt-hb-x" title="${one.m.slaLabel(p)}">`));
-  assert.ok(h.indexOf('<h3>Del periodo</h3>') < h.indexOf('<h3>Incidencias <small'));
-  // y, aparte (part 'people'), la calidad y el uso de la IA, por técnico y por nada más
-  const ppl = one.tabs.render('resumen', A, { slas: all, part: 'people' });
-  assert.deepEqual([...ppl.matchAll(/<h3>([^<]*)/g)].map((x) => x[1].trim()), ['Calidad por técnico', 'Uso de la IA por día']);
-  assert.deepEqual(h4(cardOf(ppl, 'Calidad por técnico')), ['Reabiertas', 'Devueltas a la cola']);
-  const techs = one.m.group('as', A).filter((g) => g.k).map((g) => one.m.DIMS.as.label(g.k));
-  for (const n of techs) assert.match(cardOf(ppl, 'Calidad por técnico'), new RegExp(`title="${n}"`), n);
-  // el uso de la IA, una línea a través de los días del periodo, sin nada por técnico
-  const iaDay = cardOf(ppl, 'Uso de la IA por día');
-  assert.match(iaDay, /<polyline class="mt-line mt-s0"/);
-  for (const n of techs) assert.doesNotMatch(iaDay, new RegExp(`title="${n}"`), n);
-  assert.doesNotMatch(ppl, /Por módulo|Por centro|Por mes|Por SLA|undefined|NaN/);
-  assert.equal(one.tabs.render('resumen', A, { slas: ['sla', 'mttr'], part: 'people' }).includes('<h3>'), false, 'sin calidad ni IA marcadas, nada');
-  const two2 = one.tabs.render('resumen', A, { slas: ['sla', 'mttr'] });
-  assert.deepEqual(labels(two2), ['MTTR', '% dentro de SLA']);
-  assert.doesNotMatch(two2, /<h4>Por SLA<\/h4>/, 'Por SLA, solo en Atendidas en SLA (part sla)');
-  assert.equal(one.tabs.render('resumen', A, { slas: ['mttr'], part: 'sla' }).includes('<h3>'), false, 'sin SLA marcado, nada');
-  const two = setup([{ company: 0 }, { company: 1 }]);
-  const c = two.tabs.render('resumen', two.m.rows(), { slas: all });
-  assert.equal((c.match(/class="mt-kpi mt-kpi-co[ "]/g) || []).length, 6);
-  // comparando, sin módulos ni centros (no trabajamos con los mismos): las incidencias, por mes, con una columna de cada
-  // lado; Atendidas en SLA, por SLA (una barra de cada lado) y por mes
-  assert.deepEqual(h4(cardOf(c, 'Incidencias <small')), ['Por mes']);
-  assert.match(cardOf(c, 'Incidencias <small'), /<i class="mt-c0"[\s\S]*<i class="mt-c1"/);
-  const cs = two.tabs.render('resumen', two.m.rows(), { slas: all, part: 'sla' });
-  assert.deepEqual(h4(cardOf(cs, 'Atendidas en SLA <small')), ['Por SLA', 'Por mes']);
-  const row = cardOf(cs, 'Atendidas en SLA <small').match(/<span class="mt-hb-track">[\s\S]*?<\/span>\s*<span class="mt-hb-v">/)[0];
-  assert.match(row, /<i class="mt-c0"[\s\S]*<i class="mt-c1"/);
-  // y sin nada por técnico
-  // frente a T-Systems, nada por técnico: solo el uso de la IA por día, una línea por lado
-  const cp = two.tabs.render('resumen', two.m.rows(), { slas: all, part: 'people' });
-  assert.deepEqual([...cp.matchAll(/<h3>([^<]*)/g)].map((x) => x[1].trim()), ['Uso de la IA por día']);
-  assert.match(cp, /<polyline class="mt-line mt-s0"[\s\S]*<polyline class="mt-line mt-s1"/);
-  assert.doesNotMatch(cp, /undefined|NaN/);
-  assert.doesNotMatch(c, /undefined|NaN/);
 });
 
 test('un periodo frente a otro (los informes): las cifras de los dos y la diferencia; el más largo, en su media', () => {

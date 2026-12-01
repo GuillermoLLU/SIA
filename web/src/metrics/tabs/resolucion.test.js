@@ -8,7 +8,7 @@ import { afterDash } from './escalados.js';
 
 const render = (sides, tab = 'resolucion') => {
   const m = createModel(data()); m.S.sides = sides; m.refilter();
-  const ui = { exp: {}, sort: {}, showSheet: true }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
   return tabs.render(tab, m.rows());
 };
 // la tarjeta de las dos barras, dentro de «¿En qué se va el tiempo?»
@@ -49,9 +49,8 @@ test('Escalados: solo lo activo; los proyectos elegidos filtran las cifras, los 
   d.cols.vt = d.cols.vt.map(() => 1);
   d.cols.vp = d.cols.vp.map((_, i) => (i % 2 ? 2 : 1));
   const m = createModel(d); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {}, showSheet: true, escNow: true }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {}, escNow: true }, tabs = createTabs(m, createCharts(m, ui), ui);
   const kpiN = (h) => h.match(/Incidencias escaladas<\/div><div class="mt-kpi-v">(\d+)/)[1];
-  const sheetRows = (h) => (h.slice(h.indexOf('Sábana de incidencias')).match(/<td class="mt-subj"/g) || []).length;
   const all = tabs.render('escalados', m.rows());
   const total = Number(kpiN(all));
   assert.ok(total > 0);
@@ -60,17 +59,15 @@ test('Escalados: solo lo activo; los proyectos elegidos filtran las cifras, los 
   assert.equal(Number(kpiN(tabs.render('escalados', []))), total);   // sea cual sea el periodo
   assert.match(all, /Antigüedad media/);
   assert.doesNotMatch(all, /Tiempo total medio/);
-  assert.equal(sheetRows(all), total);
   assert.equal(ui.escSheet.list.length, total);
   assert.doesNotMatch(all, /data-jc-clear/);
   ui.jiraPick = [1];
   const one = tabs.render('escalados', m.rows());
   assert.match(one, /data-jc-clear/);
   assert.ok(Number(kpiN(one)) < total);
-  assert.equal(sheetRows(one), Number(kpiN(one)));
+  assert.equal(ui.escSheet.list.length, Number(kpiN(one)));
   assert.ok(ui.escSheet.list.every((i) => m.C.vp[i] === 1));
-  assert.match(one, /<td>SGA<\/td>/);
-  assert.doesNotMatch(one.slice(one.indexOf('Sábana de incidencias')), /<td>ITS<\/td>/);
+  assert.doesNotMatch(one, /Sábana de incidencias/);
   assert.doesNotMatch(one, /undefined|NaN/);
 });
 
@@ -82,7 +79,7 @@ test('Malos escalados: con su motivo, solo los activos, y filtrados por los proy
   d.cols.vp = d.cols.vp.map((_, i) => (i % 2 ? 2 : 1));
   d.cols.fl = d.cols.fl.map((x, i) => x | (i === 0 ? 2097152 | 8388608 : i === 3 ? 2097152 | 4194304 : i === 2 ? 2097152 | 4194304 | 8388608 : 0) | (i > 1 ? 131072 : 0));   // las abiertas, escaladas: sus proyectos se eligen
   const m = createModel(d); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {}, showSheet: true, escNow: true }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {}, escNow: true }, tabs = createTabs(m, createCharts(m, ui), ui);
   const card = (h) => h.slice(h.indexOf('>Malos escalados</h3>'), h.indexOf('</section>', h.indexOf('>Malos escalados</h3>')));
   // en la pestaña: a la izquierda, cada cambio de equipo y cuántas (filtra toda la página); a la derecha, sus
   // incidencias (id y resumen), con scroll
@@ -94,21 +91,6 @@ test('Malos escalados: con su motivo, solo los activos, y filtrados por los proy
   assert.match(tab, /<div class="mt-bad-list"><table><thead><tr><th>Incidencia<\/th><th>Resumen<\/th><\/tr><\/thead><tbody>/);
   assert.equal((tab.match(/<a href="[^"]*" target="_blank" rel="noopener">INC\d{12}<\/a>/g) || []).length, 2);
   assert.equal(m.DIMS.vh.get(2), 0);
-  // en el informe (Escalados), la tabla entera, con su motivo y sus tiempos
-  const all = card(tabs.render('escalados', m.rows(), { inReport: true }));
-  assert.match(all, /<td>Descartado en Jira<\/td>/);
-  assert.match(all, /<th[^>]*>Equipo original → final<\/th>/);
-  assert.match(all, /<th class="mt-num"[^>]*>THesc<\/th><th class="mt-num"[^>]*>Tesc<\/th><th class="mt-num"[^>]*>Tesc-r<\/th><th class="mt-num"[^>]*>Antigüedad<\/th><th class="mt-num"[^>]*>IDMTTR<\/th><\/tr>/);
-  assert.match(all, /<td>Pendiente de actualizar<\/td>/);
-  assert.doesNotMatch(all, /data-export/);
-  assert.doesNotMatch(all, /undefined|NaN/);
-  assert.doesNotMatch(all, /<td>Cambió de equipo<\/td>/);   // la cerrada
-  assert.match(all, /2 incidencias/);
-  ui.jiraPick = [2];
-  const one = card(tabs.render('escalados', m.rows(), { inReport: true }));
-  assert.doesNotMatch(one, /Descartado en Jira y Cambió de equipo/);
-  assert.match(one, /<td>ITS<\/td>/);
-  ui.jiraPick = [];
   m.toggle('pr', 1); m.refilter();   // las críticas: solo la cerrada, así que ninguno
   assert.match(tabs.render('escalados', m.rows()), /Ningún mal escalado activo con estos filtros/);
 });
@@ -118,18 +100,15 @@ test('¿Qué escalamos y a quién?, en Activas: una tabla de los proyectos Jira 
   open(d, [0]);
   d.cols.fl[0] |= 131072;   // la crítica de Indra (abierta, TEC: SGA-1), escalada
   const m = createModel(d); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {}, showSheet: true, escNow: true }, tabs = createTabs(m, createCharts(m, ui), ui), html = tabs.render('escalados', m.rows());
+  const ui = { exp: {}, sort: {}, escNow: true }, tabs = createTabs(m, createCharts(m, ui), ui), html = tabs.render('escalados', m.rows());
   const at = html.indexOf('¿Qué escalamos y a quién?'), card = html.slice(html.indexOf('<table class="mt-sc">', at), html.indexOf('</table>', at));
   const top = html.slice(0, html.indexOf('<table class="mt-sc">'));
   for (const label of ['Incidencias escaladas', 'THesc medio', 'Tesc medio', 'Antigüedad media', 'IDMTTR']) assert.ok(top.includes(label), label);
   assert.ok(top.indexOf('IDMTTR') > top.indexOf('Antigüedad media'));   // a la derecha del todo
-  assert.match(html.slice(html.indexOf('Sábana de incidencias')), /<th class="mt-num"[^>]*>IDMTTR<\/th>/);
-  // la sábana: sin estado ni módulo; el título, del guion en adelante
-  const sheet = html.slice(html.indexOf('Sábana de incidencias'));
-  const heads = sheet.slice(0, sheet.indexOf('</thead>'));
-  assert.doesNotMatch(heads, /<th[^>]*>Estado<\/th>|<th[^>]*>Módulo<\/th>/);
-  assert.match(heads, /<th[^>]*>Título<\/th>/);
-  assert.match(sheet, /<td class="mt-subj" data-tip="Etiqueta mal">Etiqueta mal<\/td>/);
+  // lo que exporta: sin estado ni módulo; el título, del guion en adelante
+  const heads = ui.escSheet.cols.map(([l]) => l);
+  assert.ok(heads.includes('IDMTTR') && heads.includes('Título') && !heads.includes('Estado') && !heads.includes('Módulo'));
+  assert.equal(ui.escSheet.cols.find(([l]) => l === 'Título')[1](m, 0), 'Etiqueta mal');
   assert.equal(afterDash('100001 High ECOM ZARA C1 EWMS - Etiqueta mal'), 'Etiqueta mal');
   assert.equal(afterDash('Sin guion'), 'Sin guion');
   assert.equal(afterDash('Acaba en guion -'), 'Acaba en guion -');
@@ -165,7 +144,7 @@ test('Escalados, en Histórico (de partida): lo escalado y resuelto del periodo,
   const d = data();
   d.cols.fl = d.cols.fl.map((x) => x | 131072);   // todas escaladas: de Indra, la 0 y la 3 resueltas y la 2 abierta
   const m = createModel(d); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {}, showSheet: true }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
   const kpiN = (h) => Number(h.match(/Incidencias escaladas<\/div><div class="mt-kpi-v">(\d+)/)[1]);
   const past = tabs.render('escalados', m.rows());
   assert.match(past, /data-esc-mode="past" aria-pressed="true"/);
@@ -200,7 +179,7 @@ test('Sin Jira: un KPI junto a los tiempos que, al pincharlo, filtra la pestaña
   d.cols.st[2] = 3; d.cols.rs[2] = 1;   // la 2 (de Indra, abierta), en Pendiente de un tercero y sin Jira
   d.cols.fl = d.cols.fl.map((x) => x | 131072);   // todas escaladas; la 0 (resuelta) tiene SGA-1
   const m = createModel(d); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {}, showSheet: true, escNow: true }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {}, escNow: true }, tabs = createTabs(m, createCharts(m, ui), ui);
   const kpiOf = (h, l) => h.match(new RegExp(`<div class="mt-kpi ([^"]*)"([^>]*)><div class="mt-kpi-l">${l}</div><div class="mt-kpi-v">([^<]*)<`));
   let h = tabs.render('escalados', m.rows());
   assert.doesNotMatch(h, /<h3>Sin Jira<\/h3>/);   // ya no es un cuadro
@@ -227,7 +206,7 @@ test('Sin Jira: un KPI junto a los tiempos que, al pincharlo, filtra la pestaña
 
 test('En qué se va el tiempo: Actual (lo abierto, hasta hoy) o Histórico (lo resuelto del periodo, de partida)', () => {
   const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {}, showSheet: true }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
   let html = times(tabs.render('tiempos', m.rows()));
   assert.match(html, /data-times-mode="past" aria-pressed="true"/);
   assert.match(html, /data-times-mode="now" aria-pressed="false"/);
@@ -246,7 +225,7 @@ test('En qué se va el tiempo: Actual (lo abierto, hasta hoy) o Histórico (lo r
 
 test('Análisis tiempos, por módulo: de más a menos tiempo total, con su parte, su media y en qué se le va; sigue Actual o Histórico', () => {
   const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {}, showSheet: true }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
   const card = (h) => { const a = h.indexOf('<h3>Por módulo</h3>'); return h.slice(a, h.indexOf('</section>', a)); };
   const rows = (h) => [...card(h).matchAll(/<tr class="mt-clk [^"]*" data-f="mo:(\d+)"><th class="mt-r" title="([^"]*)">[^<]*<\/th>\s*<td class="mt-num">(\d+)<\/td><td class="mt-num"><b>([^<]*)<\/b><\/td><td class="mt-num">([^<]*)<\/td>/g)].map((x) => [x[2], +x[3], x[4], x[5]]);
   // Histórico, Indra: resueltas la crítica (EWMS, 60 min) y la baja (PACKING, 100 min): PACKING, la primera
@@ -271,7 +250,7 @@ test('Análisis tiempos, problemas comunes: de más a menos incidencias, con su 
   d.problems = ['Sin clasificar', 'Etiqueta de transporte', 'Impresoras e impresión'];
   d.cols.pc = [1, 2, 0, 1, 2];   // Indra: la crítica (EWMS) y la baja (PACKING), resueltas, con etiqueta de transporte; la media, abierta, sin clasificar
   const m = createModel(d); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {}, showSheet: true }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
   const card = (h) => { const a = h.indexOf('<h3>Problemas comunes</h3>'); return h.slice(a, h.indexOf('</section>', a)); };
   const rows = (h) => [...card(h).matchAll(/data-f="pc:(\d+)"><th class="mt-r" title="([^"]*)">[^<]*<\/th>\s*<td class="mt-num"><b>(\d+)<\/b><\/td>/g)].map((x) => [x[2], +x[3]]);
   let html = tabs.render('tiempos', m.rows());
@@ -291,29 +270,27 @@ test('Análisis tiempos, problemas comunes: de más a menos incidencias, con su 
   assert.equal(m.DIMS.pc.label(1), 'Etiqueta de transporte');
   // sin los problemas en los datos (de antes), lo avisa
   const old = createModel(data()); old.S.sides = [{ company: 0 }, null]; old.refilter();
-  const u2 = { exp: {}, sort: {}, showSheet: true };
+  const u2 = { exp: {}, sort: {} };
   assert.match(createTabs(old, createCharts(old, u2), u2).render('tiempos', old.rows()), /Faltan los problemas comunes: reinicia SIA/);
 });
 
-test('Análisis tiempos: la sábana, abajo del todo, con las incidencias de las tablas; pinchar un módulo o un problema la filtra', () => {
+test('Análisis tiempos: lo que exporta, las incidencias de las tablas; pinchar un módulo o un problema lo filtra', () => {
   const d = data();
   d.problems = ['Sin clasificar', 'Etiqueta de transporte'];
   d.cols.pc = [1, 0, 0, 0, 0];
   const m = createModel(d); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {}, showSheet: true }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
   let html = tabs.render('tiempos', m.rows());
-  const sheet = html.slice(html.indexOf('<h3>Sábana de incidencias</h3>'));
-  assert.ok(html.indexOf('<h3>Problemas comunes</h3>') < html.indexOf('<h3>Sábana de incidencias</h3>'));
+  assert.doesNotMatch(html, /Sábana de incidencias|data-export/);
   // Histórico, Indra: las resueltas, de la que más tardó (la baja, 100 min) a la que menos (la crítica, 60)
   assert.deepEqual(ui.timesSheet.list, [3, 0]);
-  for (const h of ['Problema común', 'Módulo', 'Tiempo de resolución']) assert.match(sheet, new RegExp(`<th[^>]*>${h}</th>`), h);
-  assert.match(sheet, /<td>Etiqueta de transporte<\/td>/);
-  assert.match(sheet, /data-export/);
+  const heads = () => ui.timesSheet.cols.map(([l]) => l);
+  for (const h of ['Problema común', 'Módulo', 'Tiempo de resolución']) assert.ok(heads().includes(h), h);
+  assert.equal(ui.timesSheet.cols.find(([l]) => l === 'Problema común')[1](m, 0), 'Etiqueta de transporte');
   // pinchar un problema (o un módulo): la sábana, solo esas
   m.toggle('pc', 1); m.refilter();
   html = tabs.render('tiempos', m.rows());
   assert.deepEqual(ui.timesSheet.list, [0]);
-  assert.match(html, /Filtrada por lo que has pinchado arriba/);
   m.toggle('pc', 1); m.toggle('mo', 2); m.refilter();   // PACKING
   tabs.render('tiempos', m.rows());
   assert.deepEqual(ui.timesSheet.list, [3]);
@@ -321,7 +298,7 @@ test('Análisis tiempos: la sábana, abajo del todo, con las incidencias de las 
   m.toggle('mo', 2); m.refilter(); ui.timesNow = true;
   html = tabs.render('tiempos', m.rows());
   assert.deepEqual(ui.timesSheet.list, [2]);
-  assert.match(html.slice(html.indexOf('<h3>Sábana de incidencias</h3>')), /<th[^>]*>Antigüedad<\/th>/);
+  assert.ok(heads().includes('Antigüedad') && !heads().includes('Tiempo de resolución'));
 });
 
 test('Escalados: la tabla de lo escalado se agrupa por proyecto Jira (de partida), módulo o centro, con las mismas incidencias y columnas', () => {
@@ -329,7 +306,7 @@ test('Escalados: la tabla de lo escalado se agrupa por proyecto Jira (de partida
   open(d, [0]);
   d.cols.fl[0] |= 131072;   // la crítica de Indra (abierta, TEC: SGA-1), escalada
   const m = createModel(d); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {}, showSheet: true, escNow: true }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {}, escNow: true }, tabs = createTabs(m, createCharts(m, ui), ui);
   const table = (h) => h.slice(h.indexOf('<div class="mt-esc-by">'), h.indexOf('</table>', h.indexOf('<div class="mt-esc-by">')));
   const picks = (h) => [...table(h).matchAll(/<button class="mt-seg-b ([^"]*)" data-esc-by="(\w+)"[^>]*>([^<]*)</g)].map((x) => [x[2], x[3], x[1].includes('mt-on')]);
   const cols = (h) => [...table(h).matchAll(/data-sort="rs-\w+:(\w+)"/g)].map((x) => x[1]);
@@ -352,7 +329,7 @@ test('Escalados: la tabla de lo escalado se agrupa por proyecto Jira (de partida
 
 test('Análisis tiempos, el desglose con su selector: por módulo (de partida) o por centro, con las mismas columnas; clic, filtrar', () => {
   const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {}, showSheet: true }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
   const cardOf = (h, t) => { const a = h.indexOf(`<h3>${t}</h3>`); return a < 0 ? '' : h.slice(a, h.indexOf('</section>', a)); };
   const picks = (c) => [...c.matchAll(/<button class="mt-seg-b ([^"]*)" data-times-by="(\w+)"[^>]*>([^<]*)</g)].map((x) => [x[2], x[3], x[1].includes('mt-on')]);
   const rows = (c, dim) => [...c.matchAll(new RegExp(String.raw`<tr class="mt-clk [^"]*" data-f="${dim}:(\d+)"><th class="mt-r" title="([^"]*)">[^<]*</th>\s*<td class="mt-num">(\d+)</td><td class="mt-num"><b>([^<]*)</b>`, 'g'))].map((x) => [x[2], +x[3], x[4]]);

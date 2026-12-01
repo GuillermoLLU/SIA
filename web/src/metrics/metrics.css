@@ -834,32 +834,9 @@ i.mt-pq0 { background: var(--mt-pq0); } i.mt-pq1 { background: var(--mt-pq1); } 
 .mt-jc-x { overflow: hidden; font-size: 12px; line-height: 1.2; color: var(--mt-low); text-overflow: ellipsis; white-space: nowrap; }
 .mt-jc-gx { font-weight: 600; color: var(--text); }
 
-/* Resumen: las fechas que se miran, en su fila y fuera de las tarjetas; el botón abre el calendario de arriba */
-.mt-res-bar { grid-column: span 12; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; }
-.mt-res-vs { margin-left: 12px; }
-.mt-res-dates { padding: 4px 10px; font-size: 13px; }
 /* la evolución del backlog: sus selectores (qué se ve y cada cuánto), en una fila */
 .mt-evo-picks { display: flex; flex-wrap: wrap; gap: 8px; }
 .mt-evo-picks:empty { display: none; }
-/* SLAs: el interruptor Dentro ⇄ Fuera de los KPIs, a la derecha de Actual / Histórico */
-.mt-evo-picks:has(.mt-slasw) { grid-column: 1 / -1; flex-wrap: nowrap; align-items: center; gap: 14px; margin-bottom: 10px; } .mt-evo-picks:has(.mt-slasw) .mt-seg-sm { margin-bottom: 0; }
-.mt-slasw { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--mt-low); user-select: none; }
-.mt-slasw span { cursor: pointer; } .mt-slasw span:hover, .mt-slasw span.mt-on { color: var(--text); }
-.mt-slasw i { position: relative; width: 28px; height: 16px; border-radius: 8px; cursor: pointer; background: color-mix(in srgb, var(--text) 22%, var(--surface)); transition: background .15s; }
-.mt-slasw i::after { content: ''; position: absolute; top: 2px; left: 8px; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); transition: left .15s; }
-.mt-slasw.mt-in i { background: var(--mt-good); } .mt-slasw.mt-in i::after { left: 2px; }
-.mt-slasw.mt-out i { background: var(--mt-bad); } .mt-slasw.mt-out i::after { left: 14px; }
-/* Resumen: «Comparar» y su pop-up (qué comparar: sin comparar, un periodo frente a otro o frente a T-Systems) */
-.mt-res-cmp { position: relative; display: flex; margin-left: 12px; }
-.mt-res-cmp > .mt-x { margin-left: -1px; padding: 5px 9px; }
-.mt-res-cmp > .mt-btn.mt-on { border-color: var(--mt-base0, var(--mt-line)); }
-/* En el modo comparar: eligiendo con qué (quick-bar.js, comparePop) */
-.mt-res-cmp > .mt-btn.mt-picking { border-style: dashed; color: var(--accent); } .mt-res-cmp > .mt-btn.mt-picking small { color: var(--text-low); font-weight: 400; }
-/* el enlace de un KPI a su pestaña (Resumen: MTTR, %IQA, Uso de la IA), debajo y a la derecha, como el de la corona */
-.mt-kpi-go { margin: 8px -8px 0 0; text-align: right; }
-/* la barra de arriba: lo comparado (Ctrl+clic en una segunda empresa o fecha rápida), con el color del otro lado */
-.mt-seg-b.mt-qb { background: color-mix(in srgb, var(--mt-base1, var(--mt-low)) 22%, var(--surface)); border-color: var(--mt-base1, var(--mt-line)); color: var(--text); }
-.mt-fbar .mt-res-cmp { margin-left: 0; }
 /* Análisis tiempos, por módulo: una barra de su tiempo total (a la escala del que más), partida por estados */
 .mt-mo-times .mt-mo-cell { width: 26%; min-width: 120px; }
 .mt-mo-bar { display: flex; height: 12px; min-width: 2px; overflow: hidden; border-radius: 0 3px 3px 0; }
@@ -943,8 +920,8 @@ i.mt-pq0 { background: var(--mt-pq0); } i.mt-pq1 { background: var(--mt-pq1); } 
 .mt-fbar :is(.mt-btn, .mt-load, .mt-x) { box-sizing: border-box; height: 32px; }
 .mt-fbar .mt-btn { display: inline-flex; align-items: center; padding-top: 0; padding-bottom: 0; }
 .mt-fbar .mt-more { margin-top: 0; }
-.mt-fbar :is(.mt-menu, .mt-find, .mt-slot, .mt-period, .mt-res-cmp, .mt-fpicks, [data-qco], [data-cmp]) { display: flex; align-items: center; }
-.mt-fbar :is([data-qco], [data-cmp]):empty { display: none; }
+.mt-fbar :is(.mt-menu, .mt-find, .mt-slot, .mt-period, .mt-fpicks, [data-cmp]) { display: flex; align-items: center; }
+.mt-fbar [data-cmp]:empty { display: none; }
 
 /* «+» para comparar (con otra empresa o personas, junto al primer lado; con otro periodo, junto a las fechas): cuadrado */
 .mt-plus { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 32px; height: 32px; padding: 0; font-size: 18px; font-weight: 400; line-height: 1; color: var(--text); }
