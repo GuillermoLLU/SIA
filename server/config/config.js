@@ -55,14 +55,10 @@ export const cleanEnv = (env) => {
   return e;
 };
 
-// Formatos de versiones anteriores → el actual; null si no hay nada que migrar.
-// - Usuarios locales y sus sesiones (sin refresh token): fuera, se entra con la
-//   cuenta de la instancia.
-// - { github: { token } } → una entrada «Principal», activa.
-export const migrate = (cfg, liveSessions) => {
+export const migrate = (cfg) => {
   let out = null;
-  if (cfg.users || (cfg.sessions || []).some((s) => !s?.refreshToken)) {
-    out = { ...cfg, sessions: liveSessions(cfg.sessions) };
+  if (cfg.users) {
+    out = { ...cfg };
     delete out.users;
   }
   const g = cfg.github;

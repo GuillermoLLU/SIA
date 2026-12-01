@@ -36,9 +36,11 @@ import { createWorkspace } from './workspace/workspace.js';
 import { createLaunchers } from './launchers/service.js';
 import { loadPlatformConfig, loadCertsConfig, loadVpnConfig } from './platform/config.js';
 import { createPlatformClient } from './platform/client.js';
-import { createAuth } from './auth/service.js';
-import { authRoutes } from './auth/routes.js';
-import { createPreflight } from './auth/preflight.js';
+import { crearAutenticacion } from './acceso/compartido/autenticacion.js';
+import { crearComprobacionEquipo } from './acceso/iniciar-sesion/comprobar-equipo.js';
+import { rutaComprobarEquipo, rutaEntrar, rutaSesionGuardada } from './acceso/iniciar-sesion/rutas.js';
+import { rutaElegirContrasena } from './acceso/elegir-contrasena/rutas.js';
+import { rutaCerrarSesion } from './acceso/cerrar-sesion/rutas.js';
 import { createUserAdmin } from './users/service.js';
 import { usersRoutes } from './users/routes.js';
 import { createBaseAccess, fetchAll } from './base/client.js';
@@ -107,10 +109,10 @@ export const startBridge = async ({ env = process.env } = {}) => {
 
   // La base de la instancia (quién entra, con qué vistas y qué conocimiento ve)
   const platform = createPlatformClient({ ...(loadPlatformConfig(ROOT, env) || { url: '', key: '' }), fetch, certsHelpUrl: certsCfg.helpUrl });
-  const auth = createAuth({ platform, readConfig: config.read, writeConfig: config.write });
+  const auth = crearAutenticacion({ platform, readConfig: config.read, writeConfig: config.write });
   // la S, «Reintentar» y Snowflake: los certificados recién instalados valen sin reiniciar SIA
   const refreshCerts = async () => trustSystemCerts(tls, await readSystemCerts(execFile, process.execPath).catch(() => undefined));
-  const preflight = createPreflight({
+  const comprobarEquipo = crearComprobacionEquipo({
     platform,
     refreshCerts,
     onVpn: (host) => onVpn(lookup, host),
@@ -158,6 +160,14 @@ export const startBridge = async ({ env = process.env } = {}) => {
 
   const http_ = { json, readBody };
   const quienLlama = (req) => auth.context(req.headers['x-sia-auth']);
+  const noEncontrado = (_, res) => json(res, 404, { error: 'no encontrado' });
+  const rutasSesion = new Map([
+    ['me', rutaSesionGuardada(auth, assigned.login)],
+    ['login', rutaEntrar(auth, assigned.login)],
+    ['check', rutaComprobarEquipo(comprobarEquipo)],
+    ['password', rutaElegirContrasena(auth, platform)],
+    ['logout', rutaCerrarSesion(auth, assigned.clear)],
+  ]);
   const rutasCandado = new Map([
     [undefined, rutaEstado(candado)],
     ['on', rutaBloquear(candado, quienLlama)],
@@ -170,8 +180,8 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const loadSdk = async () => (snowflakeSdk ??= (await import('snowflake-sdk')).default);
   loadSdk().catch((e) => console.error(`[sia] conector de Snowflake sin cargar (se reintenta al actualizar): ${e.message}`));
   const routes = {
-    auth: authRoutes(auth, { ...http_, onSession: assigned.login, onLogout: assigned.clear, platform, preflight }),
-    lock: (req, res, accion) => (rutasCandado.get(accion) ?? ((_, r) => json(r, 404, { error: 'no encontrado' })))(req, res),
+    auth: (req, res, accion) => (rutasSesion.get(accion) ?? noEncontrado)(req, res),
+    lock: (req, res, accion) => (rutasCandado.get(accion) ?? noEncontrado)(req, res),
     config: configRoutes(config, { ...http_, version }),
     providers: providersRoutes(copilotAuth, http_),
     users: usersRoutes(users, { ...http_, syncKeys, assignKnowledge: (jwt, userId, ids) => knowledge.setProjects(jwt, userId, ids), refreshProfile: (token) => auth.refreshProfile(token) }),

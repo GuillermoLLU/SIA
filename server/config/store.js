@@ -4,7 +4,6 @@
 // (sesiones, candado…).
 import fs from 'node:fs';
 import path from 'node:path';
-import { liveSessions } from '../auth/sessions.js';
 import { migrate } from './config.js';
 
 export const createConfigStore = (file) => {
@@ -17,7 +16,7 @@ export const createConfigStore = (file) => {
   };
   const patch = (changes) => write({ ...read(), ...changes });
   // formatos de versiones anteriores, al arrancar
-  const migrated = migrate(read(), liveSessions);
+  const migrated = migrate(read());
   if (migrated) { write(migrated); console.log('[sia] config personal puesta al día'); }
   return { read, write, patch };
 };

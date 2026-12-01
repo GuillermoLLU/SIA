@@ -4,6 +4,7 @@ export const crearFreno = () => {
   let fallos = 0;
   let hasta = 0;
   return {
+    espera: () => Math.max(0, Math.ceil((hasta - Date.now()) / 1000)),
     intentar(acierto) {
       const ahora = Date.now();
       if (ahora < hasta) return { ok: false, wait: Math.ceil((hasta - ahora) / 1000) };

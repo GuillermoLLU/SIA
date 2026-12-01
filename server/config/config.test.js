@@ -31,10 +31,10 @@ test('cleanEnv: fuera los tokens de GitHub heredados', () => {
   assert.deepEqual(cleanEnv({ PATH: '/bin', GH_TOKEN: 'x', GITHUB_TOKEN: 'y', COPILOT_GITHUB_TOKEN: 'z' }), { PATH: '/bin' });
 });
 
-test('migrate: usuarios locales y github antiguo; sin nada que migrar, null', () => {
-  const live = (s) => (s || []).filter((x) => x.refreshToken);
-  assert.equal(migrate({ jira: {} }, live), null);
-  assert.deepEqual(migrate({ users: [1], sessions: [{ hash: 'a' }, { hash: 'b', refreshToken: 'r' }] }, live), { sessions: [{ hash: 'b', refreshToken: 'r' }] });
-  assert.deepEqual(migrate({ github: { token: 'old' } }, live), { github: { keys: [{ id: 'gh1', name: 'Principal', token: 'old' }], activeId: 'gh1' } });
-  assert.equal(migrate({ github: { keys: [], activeId: null } }, live), null);
+test('migrate: usuarios locales y github antiguo; las sesiones no las toca; sin nada que migrar, null', () => {
+  assert.equal(migrate({ jira: {} }), null);
+  assert.equal(migrate({ sessions: [{ hash: 'a' }] }), null);
+  assert.deepEqual(migrate({ users: [1], sessions: [{ hash: 'a' }, { hash: 'b', refreshToken: 'r' }] }), { sessions: [{ hash: 'a' }, { hash: 'b', refreshToken: 'r' }] });
+  assert.deepEqual(migrate({ github: { token: 'old' } }), { github: { keys: [{ id: 'gh1', name: 'Principal', token: 'old' }], activeId: 'gh1' } });
+  assert.equal(migrate({ github: { keys: [], activeId: null } }), null);
 });

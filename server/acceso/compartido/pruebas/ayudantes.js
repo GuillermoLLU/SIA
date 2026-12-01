@@ -1,12 +1,19 @@
 import http from 'node:http';
+import { crearAutenticacion } from '../autenticacion.js';
 import { crearCandado } from '../candado.js';
+import { ADMIN, CLAVE } from './constantes.js';
 
 export const configFalsa = (inicial = {}) => {
-  let actual = inicial;
+  let actual = structuredClone(inicial);
+  let escrituras = 0;
   return {
-    read: () => actual,
-    patch: (cambios) => { actual = { ...actual, ...cambios }; },
-    actual: () => actual,
+    read: () => structuredClone(actual),
+    patch: (cambios) => {
+      escrituras += 1;
+      actual = structuredClone({ ...actual, ...cambios });
+    },
+    actual: () => structuredClone(actual),
+    escrituras: () => escrituras,
   };
 };
 
@@ -25,8 +32,8 @@ export const servir = async (t, ruta) => {
   return `http://127.0.0.1:${servidor.address().port}`;
 };
 
-export const pedir = async (url, metodo, cuerpo) => {
-  const respuesta = await fetch(url, { method: metodo, ...(cuerpo === undefined ? {} : { body: typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo) }) });
+export const pedir = async (url, metodo, cuerpo, cabeceras = {}) => {
+  const respuesta = await fetch(url, { method: metodo, headers: cabeceras, ...(cuerpo === undefined ? {} : { body: typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo) }) });
   return { status: respuesta.status, body: await respuesta.json() };
 };
 
@@ -35,3 +42,48 @@ export const conSesion = async () => ({ user: { id: 'u1' } });
 export const sinSesion = async () => null;
 
 export const baseCaida = async () => { throw Object.assign(new Error('Sin conexión con la base de la instancia.'), { status: 503 }); };
+
+export const plataformaFalsa = () => {
+  const plataforma = {
+    llamadas: [],
+    activa: true,
+    caida: false,
+    vida: 3_600_000,
+    async signIn(email, password) {
+      plataforma.llamadas.push('signIn');
+      if (plataforma.caida) throw Object.assign(new Error('Sin conexión con la base de la instancia.'), { status: 503 });
+      if (email !== ADMIN.email || password !== CLAVE) throw Object.assign(new Error('Email o contraseña incorrectos.'), { status: 400 });
+      return { accessToken: 'at1', refreshToken: 'r1', expiresAt: Date.now() + plataforma.vida };
+    },
+    async refresh() {
+      plataforma.llamadas.push('refresh');
+      if (plataforma.caida) throw Object.assign(new Error('Sin conexión con la base de la instancia.'), { status: 503 });
+      await new Promise((listo) => setImmediate(listo));
+      const n = plataforma.llamadas.filter((llamada) => llamada === 'refresh').length + 1;
+      return { accessToken: `at${n}`, refreshToken: `r${n}`, expiresAt: Date.now() + 3_600_000 };
+    },
+    async rpc(jwt, funcion) {
+      plataforma.llamadas.push(funcion);
+      if (plataforma.caida) throw Object.assign(new Error('Sin conexión con la base de la instancia.'), { status: 503 });
+      if (!plataforma.activa) throw Object.assign(new Error('Sesión no válida o cuenta desactivada.'), { status: 403 });
+      return funcion === 'platform_whoami' ? ADMIN : {};
+    },
+    async signOut() {
+      plataforma.llamadas.push('signOut');
+      if (plataforma.caida) throw Object.assign(new Error('Sin conexión con la base de la instancia.'), { status: 503 });
+    },
+    async updateOwnPassword(jwt, contrasena) {
+      plataforma.llamadas.push(['updateOwnPassword', jwt, contrasena]);
+    },
+  };
+  return plataforma;
+};
+
+export const autenticacionCon = (t, inicial = {}) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 });
+  const config = configFalsa(inicial);
+  const plataforma = plataformaFalsa();
+  return { autenticacion: crearAutenticacion({ platform: plataforma, readConfig: config.read, writeConfig: (nueva) => config.patch(nueva) }), plataforma, config };
+};
+
+export const conToken = (token) => ({ 'X-SIA-Auth': token });

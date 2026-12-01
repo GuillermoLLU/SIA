@@ -31,3 +31,15 @@ test('tras la espera, la cuenta vuelve a empezar', (t) => {
   for (let i = 0; i < 4; i += 1) assert.deepEqual(freno.intentar(false), { ok: false });
   assert.deepEqual(freno.intentar(false), { ok: false, wait: 30 });
 });
+
+test('la espera dice los segundos que faltan, y 0 si no hay freno', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1000 });
+  const freno = crearFreno();
+  assert.equal(freno.espera(), 0);
+  for (let i = 0; i < 5; i += 1) freno.intentar(false);
+  assert.equal(freno.espera(), 30);
+  t.mock.timers.tick(29_001);
+  assert.equal(freno.espera(), 1);
+  t.mock.timers.tick(999);
+  assert.equal(freno.espera(), 0);
+});

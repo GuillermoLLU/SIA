@@ -1,30 +1,43 @@
 # acceso (bridge)
 
-La mitad del bridge del dominio acceso: el estado del candado de la pantalla y su API. La mitad de la web está en [web/src/acceso](../../web/src/acceso/).
+La mitad del bridge del dominio acceso: las sesiones de quien entra en SIA y su API, y el estado del candado de la pantalla y su API. La mitad de la web está en [web/src/acceso](../../web/src/acceso/).
 
 | Feature | Ruta |
 |---|---|
+| [iniciar-sesion](iniciar-sesion/) | `GET /api/auth/me`, `POST /api/auth/login` y `POST /api/auth/check` |
+| [elegir-contrasena](elegir-contrasena/) | `POST /api/auth/password` |
+| [cerrar-sesion](cerrar-sesion/) | `POST /api/auth/logout` |
 | [bloquear](bloquear/) | `POST /api/lock/on` |
 | [cambiar-pin](cambiar-pin/) | `PUT /api/lock/key` |
 | [desbloquear](desbloquear/) | `POST /api/lock/off` |
 
-`server/index.js` reparte `/api/lock` por su acción a la ruta de cada feature y `GET /api/lock` a la consulta del estado.
+`server/index.js` reparte `/api/auth` y `/api/lock` por su acción a la ruta de cada feature, y `GET /api/lock` a la consulta del estado; una acción que no existe da 404.
 
 ## Compartido
 
+- `autenticacion.js`: `crearAutenticacion({ platform, readConfig, writeConfig })` → `{ login, context, refreshProfile, logout }`, las sesiones. Se entra con la cuenta de la base de la instancia; el JWT de Supabase no sale del bridge y la web recibe un token propio. Cada sesión dura 12 h, o 30 días con «Mantener la sesión»; solo estas se guardan, con el refresh token y nunca el JWT ni el token. El JWT se renueva un minuto antes de caducar, una sola vez aunque lo pidan varias peticiones a la vez, y el perfil se vuelve a pedir a la base pasado un minuto. Si la base no responde, se sigue con lo último conocido mientras el JWT valga; una cuenta desactivada o revocada pierde la sesión. Al crearse, recupera las sesiones guardadas vivas y borra las de versiones antiguas, sin refresh token.
+- `sesiones.js`: `nuevaSesion` (token aleatorio de 32 bytes, del que se guarda su huella SHA-256), `sesionesVivas` y `sesionDe`.
 - `candado.js`: `crearCandado(config)`. Sabe si el candado está echado (en memoria y guardado, para que recargar la ventana o reabrir la app no lo salte) y si hay PIN; prueba un PIN con el freno; pone uno nuevo si son 4 cifras y dice si lo ha puesto; y echa o quita el candado.
 - `pin.js`: un PIN son 4 cifras de 0 a 9. Se guarda su derivada con scrypt (32 bytes) y una sal aleatoria de 16 bytes, nunca en claro, y se compara en tiempo constante. Lo que no es un PIN falla sin contar para el freno.
-- `freno.js`: cinco fallos seguidos imponen 30 s de espera, en la que ni el PIN correcto entra.
+- `freno.js`: cinco fallos seguidos imponen 30 s de espera, en la que ni el PIN ni la contraseña correctos entran. Lo usan el candado y el inicio de sesión, cada uno con el suyo.
 - `estado.js`: `rutaEstado(candado)`, `GET /api/lock` → `{ hasKey, locked, len }`; con otro método, 404.
 
 ## Quién puede qué
 
 Toda la API solo atiende a esta máquina (`server/router.js`).
 
+- `/api/auth` no pasa por la comprobación de sesión del router: cada ruta mira la suya. Piden sesión `GET /api/auth/me` y `POST /api/auth/password`.
 - `GET /api/lock` y `POST /api/lock/off` no piden sesión: la puerta sale antes de iniciar sesión y el PIN es la prueba.
-- `POST /api/lock/on` y `PUT /api/lock/key` piden sesión (`X-SIA-Auth`), que comprueba `quienLlama`, enlazado en la composición. Si no se puede comprobar, se deniega.
+- `POST /api/lock/on` y `PUT /api/lock/key` piden sesión (`X-SIA-Auth`), que comprueba `quienLlama`, enlazado en la composición con las sesiones. Si no se puede comprobar, se deniega.
 - Con el candado echado, el router responde 423 a todo salvo el ping, el inicio de sesión y el propio candado, y los chats no aceptan sockets nuevos.
 
 ## Datos
 
-Es dueño de `lock` en la configuración personal (`~/.sia/config.json`): `{ salt, hash, len, locked }`. El fichero es de la configuración personal; el candado lo lee y escribe por el store que le pasa la composición y no toca el resto.
+Es dueño de dos claves de la configuración personal (`~/.sia/config.json`):
+
+- `sessions`: las sesiones con «Mantener la sesión», `[{ hash, userId, refreshToken, remember, expires }]`.
+- `lock`: el candado, `{ salt, hash, len, locked }`.
+
+El fichero es de la configuración personal; acceso lo lee y escribe por el store que le pasa la composición y no toca el resto.
+
+Lee de la base de la instancia (Supabase) la cuenta, el perfil (`platform_whoami`) y el cambio de contraseña, con el cliente de `server/platform/`.
