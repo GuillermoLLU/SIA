@@ -35,12 +35,12 @@ const esperarBridge = async (api, proceso) => {
   return false;
 };
 
-const lanzarBridge = async (t, usuario) => {
+const lanzarBridge = async (t, usuario, base) => {
   const ws = await parDePuertos();
   const casa = fs.mkdtempSync(path.join(os.tmpdir(), 'sia-e2e-bridge-'));
   const proceso = spawn(process.execPath, ['--import', SUPABASE_FALSO, 'server/index.js'], {
     cwd: RAIZ,
-    env: { ...process.env, ...PLATAFORMA, HOME: casa, USERPROFILE: casa, SIA_WORKSPACE: path.join(casa, 'workspace'), SIA_PORT: String(ws), SIA_E2E_USUARIO: JSON.stringify(usuario), SIA_E2E_CLAVE: CREDENCIALES.password },
+    env: { ...process.env, ...PLATAFORMA, HOME: casa, USERPROFILE: casa, SIA_WORKSPACE: path.join(casa, 'workspace'), SIA_PORT: String(ws), SIA_E2E_USUARIO: JSON.stringify(usuario), SIA_E2E_CLAVE: CREDENCIALES.password, SIA_E2E_ROLES: JSON.stringify(base.roles ?? []), SIA_E2E_REGLAS: JSON.stringify(base.reglas ?? []) },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   proceso.salida = [];
@@ -61,9 +61,9 @@ const pedirA = (api) => async (ruta, { token, metodo = 'GET', cuerpo } = {}) => 
   return { status: respuesta.status, body: await respuesta.json() };
 };
 
-export const abrirBridge = async (t, usuario) => {
+export const abrirBridge = async (t, usuario, base = {}) => {
   for (let intento = 1; intento <= INTENTOS_BRIDGE; intento += 1) {
-    const bridge = await lanzarBridge(t, usuario);
+    const bridge = await lanzarBridge(t, usuario, base);
     if (bridge.vivo) return { pedir: pedirA(bridge.api), token: await entrar(bridge.api) };
     bridge.proceso.kill();
   }

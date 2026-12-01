@@ -1,6 +1,6 @@
 # acceso (bridge)
 
-La mitad del bridge del dominio acceso: las sesiones de quien entra en SIA y su API, la sesión y la vista que exige cada ruta, y el estado del candado de la pantalla y su API. La mitad de la web está en [web/src/acceso](../../web/src/acceso/).
+La mitad del bridge del dominio acceso: las sesiones de quien entra en SIA y su API, la sesión y la vista que exige cada ruta, los roles y el estado del candado de la pantalla y su API. La mitad de la web está en [web/src/acceso](../../web/src/acceso/).
 
 | Feature | Ruta |
 |---|---|
@@ -12,11 +12,16 @@ La mitad del bridge del dominio acceso: las sesiones de quien entra en SIA y su 
 | [candado-echado](candado-echado/) | Ninguna propia: `server/router.js` la aplica a toda la API |
 | [sesion-exigida](sesion-exigida/) | Ninguna propia: `server/router.js` la aplica a toda la API |
 | [vista-exigida](vista-exigida/) | Ninguna propia: `server/router.js` la aplica a toda la API |
+| [listar-roles](listar-roles/) | `GET /api/users/roles` |
+| [crear-rol](crear-rol/) | `POST /api/users/roles` |
+| [editar-rol](editar-rol/) | `PUT /api/users/roles/:id` |
+| [borrar-rol](borrar-rol/) | `DELETE /api/users/roles/:id` |
+| [listar-reglas](listar-reglas/) | `GET /api/users/rules` |
 | [bloquear](bloquear/) | `POST /api/lock/on` |
 | [cambiar-pin](cambiar-pin/) | `PUT /api/lock/key` |
 | [desbloquear](desbloquear/) | `POST /api/lock/off` |
 
-`server/index.js` reparte `/api/auth` y `/api/lock` por su acción a la ruta de cada feature, y `GET /api/lock` a la consulta del estado; una acción que no existe da 404.
+`server/index.js` reparte `/api/auth` y `/api/lock` por su acción a la ruta de cada feature, y `GET /api/lock` a la consulta del estado; una acción que no existe da 404. `/api/users/roles` y `/api/users/rules` los reparte por método y forma de la ruta a la de cada feature de roles; lo demás de `/api/users` (las personas) aún va a `server/users/`.
 
 ## Compartido
 
@@ -26,7 +31,8 @@ La mitad del bridge del dominio acceso: las sesiones de quien entra en SIA y su 
 - `pin.js`: un PIN son 4 cifras de 0 a 9. Se guarda su derivada con scrypt (32 bytes) y una sal aleatoria de 16 bytes, nunca en claro, y se compara en tiempo constante. Lo que no es un PIN falla sin contar para el freno.
 - `freno.js`: cinco fallos seguidos imponen 30 s de espera, en la que ni el PIN ni la contraseña correctos entran. Lo usan el candado y el inicio de sesión, cada uno con el suyo.
 - `estado.js`: `rutaEstado(candado)`, `GET /api/lock` → `{ hasKey, locked, len }`; con otro método, 404.
-- `pruebas/ayudantes-e2e.js`: el arnés de los e2e del bridge, sin navegador, que usan candado-echado, sesion-exigida y vista-exigida. `abrirBridge(t, usuario)` arranca el bridge real en dos puertos libres con un HOME temporal y sustituye Supabase por red dentro de su proceso (`supabase-falso.js`: entrar solo con la contraseña de la prueba y el perfil del usuario que se le da). Después inicia sesión por API y devuelve `{ pedir, token }`: `pedir(ruta, { token, metodo, cuerpo })` pide a la API con o sin esa sesión. Cada prueba tiene el suyo y lo cierra al acabar.
+- `pruebas/ayudantes.js`: además de los ayudantes del candado y las sesiones, `servirConSesion` (sirve una ruta con quien llama ya resuelto), `baseFalsa` (una base de la instancia que responde y apunta cada llamada) y `caidaDeLaBase`, para las pruebas de las rutas de roles.
+- `pruebas/ayudantes-e2e.js`: el arnés de los e2e del bridge, sin navegador, que usan candado-echado, sesion-exigida, vista-exigida y las features de roles. `abrirBridge(t, usuario, { roles, reglas })` arranca el bridge real en dos puertos libres con un HOME temporal y sustituye Supabase por red dentro de su proceso (`supabase-falso.js`: entrar solo con la contraseña de la prueba, el perfil del usuario que se le da y, si se le pasan, roles que guarda y reglas). Después inicia sesión por API y devuelve `{ pedir, token }`: `pedir(ruta, { token, metodo, cuerpo })` pide a la API con o sin esa sesión. Cada prueba tiene el suyo y lo cierra al acabar.
 
 ## Quién puede qué
 
@@ -48,4 +54,4 @@ Es dueño de dos claves de la configuración personal (`~/.sia/config.json`):
 
 El fichero es de la configuración personal; acceso lo lee y escribe por el store que le pasa la composición y no toca el resto.
 
-Lee de la base de la instancia (Supabase) la cuenta, el perfil (`platform_whoami`) y el cambio de contraseña, con el cliente de `server/platform/`.
+Lee de la base de la instancia (Supabase) la cuenta, el perfil (`platform_whoami`) y el cambio de contraseña, con el cliente de `server/platform/`. Lee y cambia los roles (`platform_list_roles`, `platform_save_role` y `platform_delete_role`) y lee las reglas de priorización (`platform_list_rules`), que son de incidencias.

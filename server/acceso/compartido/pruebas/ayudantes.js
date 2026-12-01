@@ -87,3 +87,18 @@ export const autenticacionCon = (t, inicial = {}) => {
 };
 
 export const conToken = (token) => ({ 'X-SIA-Auth': token });
+
+export const servirConSesion = (t, ruta, who) => servir(t, (req, res) => ruta(req, res, new URL(req.url, 'http://localhost').pathname.split('/').filter(Boolean), who));
+
+export const baseFalsa = (respuestas = {}) => {
+  const llamadas = [];
+  const rpc = async (jwt, funcion, argumentos) => {
+    llamadas.push([jwt, funcion, argumentos]);
+    const respuesta = respuestas[funcion];
+    if (respuesta instanceof Error) throw respuesta;
+    return respuesta;
+  };
+  return { rpc, llamadas };
+};
+
+export const caidaDeLaBase = () => Object.assign(new Error('Sin conexión con la base de la instancia.'), { status: 503 });

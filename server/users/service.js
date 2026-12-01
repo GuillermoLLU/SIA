@@ -3,8 +3,6 @@
 // decide la base. Lista y edita con las funciones platform_*; alta, baja y
 // contraseña, con la Edge Function sia-users (necesitan la clave secret, que
 // SIA no tiene). El cliente de la plataforma llega inyectado.
-import { loadRules } from '../issues/rules.js';
-
 export const createUserAdmin = ({ platform }) => ({
   list: (jwt) => platform.rpc(jwt, 'platform_list_users'),
 
@@ -28,13 +26,4 @@ export const createUserAdmin = ({ platform }) => ({
   },
 
   remove: (jwt, id) => platform.users(jwt, { action: 'delete', id }),
-
-  // Roles: nombre, vistas y regla de priorización (null: la básica). Guardar uno cambia las
-  // vistas y la regla de quien lo tiene.
-  roles: (jwt) => platform.rpc(jwt, 'platform_list_roles'),
-  saveRole: (jwt, id, { name, views, rule }) => platform.rpc(jwt, 'platform_save_role', { p_role: id, p_name: name, p_views: views, p_rule: rule ?? null }),
-  removeRole: (jwt, id) => platform.rpc(jwt, 'platform_delete_role', { p_role: id }),
-
-  // Las reglas de priorización, para elegir la de cada rol y cada persona (se editan en el Backlog)
-  rules: async (jwt) => (await loadRules(platform, jwt)).map(({ id, label, builtin }) => ({ id, label, builtin })),
 });

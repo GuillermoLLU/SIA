@@ -132,7 +132,7 @@ Las raíces son `web/src/` y `server/` para el producto, donde las dos mitades d
 | Dominio | Qué cubre |
 |---|---|
 | [`scripts/calidad/`](scripts/calidad/) | Las órdenes de prueba: unitarias, e2e, cobertura y mutación; `afectadas`, que lista las features que toca un cambio, y `revision`, que arranca SIA por un solo puerto para revisarlo en vivo |
-| [`web/src/acceso/`](web/src/acceso/) y [`server/acceso/`](server/acceso/) | Quién entra y quién ve la pantalla: iniciar sesión, elegir la contraseña, cerrar sesión, la sesión y la vista que exige cada ruta del bridge, y el candado (bloquear, cambiar el PIN, desbloquear y el 423 de la API mientras está echado) |
+| [`web/src/acceso/`](web/src/acceso/) y [`server/acceso/`](server/acceso/) | Quién entra y quién ve la pantalla: iniciar sesión, elegir la contraseña, cerrar sesión, la sesión y la vista que exige cada ruta del bridge, los roles (en el bridge) y el candado (bloquear, cambiar el PIN, desbloquear y el 423 de la API mientras está echado) |
 
 El resto de carpetas de `web/src/` y `server/` todavía no está en un dominio: cada una es una feature suelta hasta que se migre.
 

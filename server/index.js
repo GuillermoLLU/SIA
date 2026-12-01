@@ -44,6 +44,11 @@ import { rutaElegirContrasena } from './acceso/elegir-contrasena/rutas.js';
 import { rutaCerrarSesion } from './acceso/cerrar-sesion/rutas.js';
 import { createUserAdmin } from './users/service.js';
 import { usersRoutes } from './users/routes.js';
+import { rutaListarRoles } from './acceso/listar-roles/rutas.js';
+import { rutaCrearRol } from './acceso/crear-rol/rutas.js';
+import { rutaEditarRol } from './acceso/editar-rol/rutas.js';
+import { rutaBorrarRol } from './acceso/borrar-rol/rutas.js';
+import { rutaListarReglas } from './acceso/listar-reglas/rutas.js';
 import { createBaseAccess, fetchAll } from './base/client.js';
 import { createBaseAccess as createKnowledgeBaseAccess } from './knowledge/base-access.js';
 import { createAssignedBase } from './knowledge/assigned-base.js';
@@ -163,6 +168,14 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['password', rutaElegirContrasena(auth, platform)],
     ['logout', rutaCerrarSesion(auth, assigned.clear)],
   ]);
+  const rutasRoles = new Map([
+    ['GET roles', rutaListarRoles(platform)],
+    ['POST roles', rutaCrearRol(platform)],
+    ['PUT roles/:id', rutaEditarRol(platform, syncKeys)],
+    ['DELETE roles/:id', rutaBorrarRol(platform)],
+    ['GET rules', rutaListarReglas(platform)],
+  ]);
+  const usuarios = usersRoutes(users, { ...http_, syncKeys, assignKnowledge: (jwt, userId, ids) => knowledge.setProjects(jwt, userId, ids), refreshProfile: (token) => auth.refreshProfile(token) });
   const rutasCandado = new Map([
     [undefined, rutaEstado(candado)],
     ['on', rutaBloquear(candado, quienLlama)],
@@ -179,7 +192,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
     lock: (req, res, accion) => (rutasCandado.get(accion) ?? noEncontrado)(req, res),
     config: configRoutes(config, { ...http_, version }),
     providers: providersRoutes(copilotAuth, http_),
-    users: usersRoutes(users, { ...http_, syncKeys, assignKnowledge: (jwt, userId, ids) => knowledge.setProjects(jwt, userId, ids), refreshProfile: (token) => auth.refreshProfile(token) }),
+    users: (req, res, partes, who) => (rutasRoles.get(`${req.method} ${partes[0]}${partes[1] === undefined ? '' : '/:id'}`) ?? usuarios)(req, res, partes, who),
     knowledge: knowledgeRoutes(knowledge, { ...http_, syncKeys, onChange: (who) => assigned.reload(who.token) }),
     issues: issuesRoutes(issues, http_),
     backlog: backlogRoutes(backlog, http_),
