@@ -3,7 +3,7 @@ import { EventEmitter } from 'node:events';
 import http from 'node:http';
 import net from 'node:net';
 import { fetch as fetchUndici } from 'undici';
-import { OCUPADOS } from './constantes.js';
+import { BASE, OCUPADOS } from './constantes.js';
 
 export const puertoLibre = () => new Promise((listo) => {
   const sonda = net.createServer();
@@ -100,8 +100,8 @@ export const libreOtraVez = (puerto) => new Promise((listo) => {
   sonda.listen(puerto, 'localhost', () => sonda.close(() => listo(true)));
 });
 
-export const preguntarA = (agente) => async (ruta, { metodo = 'POST', cuerpo, token } = {}) => {
-  const respuesta = await fetchUndici(`https://revision.supabase.co${ruta}`, {
+export const preguntarA = (agente, origen = BASE) => async (ruta, { metodo = 'POST', cuerpo, token } = {}) => {
+  const respuesta = await fetchUndici(`${origen}${ruta}`, {
     method: metodo,
     dispatcher: agente,
     headers: { apikey: 'publica', 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },

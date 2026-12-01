@@ -7,7 +7,7 @@ import { fetch as fetchUndici, getGlobalDispatcher, setGlobalDispatcher } from '
 import { baseFalsa, morirConElPadre, vpnDentro } from '../ayudantes-falso.js';
 import { nuevasCuentas } from '../ayudantes.js';
 import { causaDe, entrarEnLaBase, preguntarA, puertoLibre, servirPing } from './ayudantes.js';
-import { ADMIN, AGENTE, BASE, REGLA_DE_SERIE, VISTAS_DE_AGENTE } from './constantes.js';
+import { ACCESO_DE_REVISION, ADMIN, AGENTE, BASE, BASE_DE_REVISION, PROYECTO_SGA, REGLA_DE_SERIE, VISTAS_DE_AGENTE } from './constantes.js';
 
 test('la base falsa responde a la comprobación del equipo', async () => {
   assert.deepEqual(await preguntarA(baseFalsa(BASE, nuevasCuentas()))('/auth/v1/health', { metodo: 'GET' }), { status: 200, cuerpo: {} });
@@ -132,13 +132,16 @@ test('las personas son las dos cuentas, con su rol, sus vistas y su contraseña 
   assert.deepEqual(cuerpo[1].views, ['chat', 'metrics']);
 });
 
-test('los roles de serie, con cuánta gente los tiene; la regla básica de serie; las bases y las claves, vacías', async () => {
+test('los roles de serie, con cuánta gente los tiene; la regla básica de serie; la base de conocimiento con su acceso; las claves y lo asignado a la sesión, vacíos', async () => {
   const preguntar = preguntarA(baseFalsa(BASE, nuevasCuentas()));
   const { cuerpo } = await preguntar('/rest/v1/rpc/platform_list_roles');
   assert.deepEqual(cuerpo.map(({ id, name, builtin, people }) => [id, name, builtin, people]), [[ADMIN, 'Administrador', 'admin', 1], [AGENTE, 'Agente', 'agent', 0]]);
   assert.deepEqual(cuerpo.map(({ views, rule_id: regla }) => [views, regla]), [[['chat', 'issues', 'backlog', 'metrics', 'links', 'lab', 'admin', 'people'], null], [['chat', 'issues'], null]]);
   assert.deepEqual(await preguntar('/rest/v1/rpc/platform_list_rules'), { status: 200, cuerpo: [REGLA_DE_SERIE] });
-  for (const lista of ['platform_list_bases', 'platform_base_access', 'platform_person_keys']) assert.deepEqual(await preguntar(`/rest/v1/rpc/${lista}`), { status: 200, cuerpo: [] });
+  assert.deepEqual(await preguntar('/rest/v1/rpc/platform_list_bases'), { status: 200, cuerpo: [BASE_DE_REVISION] });
+  assert.deepEqual(await preguntar('/rest/v1/rpc/platform_base_access'), { status: 200, cuerpo: [ACCESO_DE_REVISION] });
+  for (const lista of ['platform_person_keys', 'platform_my_knowledge']) assert.deepEqual(await preguntar(`/rest/v1/rpc/${lista}`), { status: 200, cuerpo: [] });
+  assert.deepEqual(await preguntar('/rest/v1/rpc/platform_set_person_key', { cuerpo: { p_user: 'u', p_base: 'b', p_power_key: 'k' } }), { status: 204, cuerpo: null });
 });
 
 test('crear, cambiar y borrar un rol se guarda; las vistas, sin repetir y en orden', async () => {
@@ -246,4 +249,25 @@ test('sin sesión no hay a quién proteger de sí mismo: se borra o se cambia co
   const preguntar = preguntarA(baseFalsa(BASE, cuentas));
   assert.deepEqual(await preguntar('/rest/v1/rpc/platform_update_user', { cuerpo: { p_user: cuentas[0].user.id, p_active: false } }), { status: 204, cuerpo: null });
   assert.deepEqual(await preguntar('/functions/v1/sia-users', { cuerpo: { action: 'delete', id: cuentas[1].user.id } }), { status: 200, cuerpo: { ok: true } });
+});
+
+test('la base de conocimiento de revisión: la clave de la instancia es la del dueño, da sus proyectos y deja crear y listar claves de poder', async () => {
+  const preguntarAlConocimiento = preguntarA(baseFalsa(BASE, nuevasCuentas()), ACCESO_DE_REVISION.url);
+  assert.deepEqual(await preguntarAlConocimiento('/rest/v1/rpc/sia_status'), { status: 200, cuerpo: { me: { name: 'Dueña', owner: true } } });
+  assert.deepEqual(await preguntarAlConocimiento('/rest/v1/access_groups?select=token%2C+name&order=name.asc', { metodo: 'GET' }), { status: 200, cuerpo: [{ token: 'proyecto-sga', name: 'SGA' }, { token: 'proyecto-sisu', name: 'SISU' }] });
+  assert.deepEqual(await preguntarAlConocimiento('/rest/v1/power_keys?select=key%2Cname&owner=eq.false', { metodo: 'GET' }), { status: 200, cuerpo: [] });
+  assert.deepEqual(await preguntarAlConocimiento('/rest/v1/power_keys?columns=key', { cuerpo: { key: 'k', name: 'SIA · luis@sia.test', owner: false, perms: {} } }), { status: 201, cuerpo: null });
+  for (const [ruta, metodo] of [['/rest/v1/otra', 'GET'], ['/rest/v1/rpc/otra', 'POST']]) assert.equal(await causaDe(preguntarAlConocimiento(ruta, { metodo })), 'UND_MOCK_ERR_MOCK_NOT_MATCHED');
+});
+
+test('asignar proyectos a una persona los deja en su conocimiento, por la huella de su token; sin ninguno, nada; a quien no existe, 404', async () => {
+  const cuentas = nuevasCuentas();
+  const preguntar = preguntarA(baseFalsa(BASE, cuentas));
+  const asignar = (cuerpo) => preguntar('/rest/v1/rpc/platform_set_knowledge', { cuerpo });
+  const luis = cuentas[1].user.id;
+  assert.deepEqual(await asignar({ p_user: luis, p_base: BASE_DE_REVISION.id, p_groups: [{ name: 'SGA', token: 'proyecto-sga' }] }), { status: 204, cuerpo: null });
+  assert.deepEqual((await preguntar('/rest/v1/rpc/platform_list_users')).cuerpo[1].knowledge, [{ base_id: BASE_DE_REVISION.id, groups: [{ id: PROYECTO_SGA, name: 'SGA' }] }]);
+  assert.deepEqual(await asignar({ p_user: luis, p_base: BASE_DE_REVISION.id, p_groups: [] }), { status: 204, cuerpo: null });
+  assert.deepEqual((await preguntar('/rest/v1/rpc/platform_list_users')).cuerpo[1].knowledge, []);
+  assert.deepEqual(await asignar({ p_user: 'otra', p_base: BASE_DE_REVISION.id, p_groups: [] }), { status: 404, cuerpo: { error: 'Ese usuario no existe.' } });
 });

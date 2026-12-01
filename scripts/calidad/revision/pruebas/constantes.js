@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 export const ORDEN = fileURLToPath(new URL('../revision.js', import.meta.url));
@@ -24,3 +25,6 @@ export const PARES = { ocupado: 31_000, conVecinoOcupado: 32_000, libre: 33_000 
 export const OCUPADOS = [PARES.ocupado, PARES.conVecinoOcupado + 1];
 export const REGLA_DE_SERIE = { id: '00000000-0000-4000-8000-0000000000b1', name: 'Regla básica', criteria: ['recent', 'prio', 'month', 'severity', 'age'], builtin: true };
 export const VISTAS_DE_AGENTE = ['chat', 'issues'];
+export const BASE_DE_REVISION = { id: '00000000-0000-4000-8000-0000000000c1', name: 'Base de revisión' };
+export const ACCESO_DE_REVISION = { id: BASE_DE_REVISION.id, url: 'https://revisionsiaconocimie.supabase.co', publishable_key: 'publica-de-revision', power_key: 'del-dueno-de-revision' };
+export const PROYECTO_SGA = createHash('sha256').update('proyecto-sga').digest('hex');

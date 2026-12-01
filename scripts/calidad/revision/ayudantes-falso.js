@@ -1,9 +1,9 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import dns from 'node:dns';
 import fs from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
 import { MockAgent } from 'undici';
-import { ADMIN_FIJO, BORRADO, CREDENCIALES_MALAS, DE_SERIE_FIJOS, EMAIL_REPETIDO, HECHO, INSTANCIA, IP_VPN, JWT_MALO, LISTAS_VACIAS, NO_TE_BORRES, NO_TE_CAMBIES, PERSONA_INEXISTENTE, PREFIJO_JWT, REFRESCO_MALO, REGLA_DE_SERIE, ROL_AGENTE, ROL_INEXISTENTE, ROL_REPETIDO, ROLES_DE_SERIE, VACIO, VIDA_JWT_S } from './constantes.js';
+import { ACCESO_DE_REVISION, ADMIN_FIJO, BASE_DE_REVISION, BORRADO, CREDENCIALES_MALAS, DE_SERIE_FIJOS, DUENO, EMAIL_REPETIDO, HECHO, INSTANCIA, IP_VPN, JWT_MALO, LISTAS_VACIAS, NO_TE_BORRES, NO_TE_CAMBIES, PERSONA_INEXISTENTE, PREFIJO_JWT, PROYECTOS_DE_REVISION, REFRESCO_MALO, REGLA_DE_SERIE, ROL_AGENTE, ROL_INEXISTENTE, ROL_REPETIDO, ROLES_DE_SERIE, VACIO, VIDA_JWT_S } from './constantes.js';
 
 const autorizacion = (opciones) => Object.entries(opciones.headers).find(([clave]) => clave.toLowerCase() === 'authorization')?.[1];
 
@@ -50,7 +50,7 @@ const personas = (estado) => estado.cuentas.map((cuenta) => ({
   active: cuenta.activa ?? true,
   last_sign_in_at: null,
   created_at: null,
-  knowledge: [],
+  knowledge: cuenta.conocimiento ?? [],
 }));
 
 const rolesListados = (estado) => [...estado.roles.values()].map((rol) => ({ ...rol, people: estado.cuentas.filter((cuenta) => cuenta.rol === rol.id).length }));
@@ -144,6 +144,24 @@ const cambiarPersona = (estado, opciones) => {
 
 const accion = (nombre) => (cuerpo) => JSON.parse(cuerpo).action === nombre;
 
+const huella = (token) => createHash('sha256').update(token).digest('hex');
+
+const guardarConocimiento = (estado, opciones) => {
+  const { p_user: id, p_base: base, p_groups: grupos } = JSON.parse(opciones.body);
+  const cuenta = cuentaDe(estado, id);
+  if (!cuenta) return PERSONA_INEXISTENTE;
+  cuenta.conocimiento = grupos.length ? [{ base_id: base, groups: grupos.map(({ token, name }) => ({ id: huella(token), name })) }] : [];
+  return BORRADO;
+};
+
+const baseDeConocimiento = (agente) => {
+  const conocimiento = agente.get(ACCESO_DE_REVISION.url);
+  conocimiento.intercept({ path: '/rest/v1/rpc/sia_status', method: 'POST' }).reply(200, DUENO).persist();
+  conocimiento.intercept({ path: (ruta) => ruta.startsWith('/rest/v1/access_groups'), method: 'GET' }).reply(200, PROYECTOS_DE_REVISION).persist();
+  conocimiento.intercept({ path: (ruta) => ruta.startsWith('/rest/v1/power_keys'), method: 'GET' }).reply(200, []).persist();
+  conocimiento.intercept({ path: (ruta) => ruta.startsWith('/rest/v1/power_keys'), method: 'POST' }).reply(201).persist();
+};
+
 export const vpnDentro = () => {
   const { vpn } = JSON.parse(fs.readFileSync(INSTANCIA));
   const resolver = dns.promises.lookup;
@@ -172,6 +190,11 @@ export const baseFalsa = (url, cuentas) => {
   base.intercept({ path: '/functions/v1/sia-users', method: 'POST', body: accion('delete') }).reply((opciones) => borrarPersona(estado, opciones)).persist();
   base.intercept({ path: '/functions/v1/sia-users', method: 'POST', body: accion('set_password') }).reply((opciones) => cambiarClave(estado, opciones)).persist();
   base.intercept({ path: '/rest/v1/rpc/platform_list_rules', method: 'POST' }).reply(200, [REGLA_DE_SERIE]).persist();
+  base.intercept({ path: '/rest/v1/rpc/platform_list_bases', method: 'POST' }).reply(200, [BASE_DE_REVISION]).persist();
+  base.intercept({ path: '/rest/v1/rpc/platform_base_access', method: 'POST' }).reply(200, [ACCESO_DE_REVISION]).persist();
+  base.intercept({ path: '/rest/v1/rpc/platform_set_knowledge', method: 'POST' }).reply((opciones) => guardarConocimiento(estado, opciones)).persist();
+  base.intercept({ path: '/rest/v1/rpc/platform_set_person_key', method: 'POST' }).reply(204).persist();
+  baseDeConocimiento(agente);
   for (const lista of LISTAS_VACIAS) base.intercept({ path: `/rest/v1/rpc/${lista}`, method: 'POST' }).reply(200, []).persist();
   return agente;
 };
