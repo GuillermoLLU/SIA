@@ -1,0 +1,25 @@
+# revision
+
+Arranca SIA con el código del árbol para revisarlo en vivo en un navegador, todo por un solo puerto. Compila la web y la sirve en ese puerto, y por él reenvía la API (`/api`) y el socket de los chats a un bridge propio, con un HOME temporal, en dos puertos libres internos. La base de la instancia es falsa y trae dos cuentas, con claves aleatorias nuevas en cada arranque:
+
+- `elena@sia.test`, con todas las vistas.
+- `luis@sia.test`, con la contraseña por elegir.
+
+La base falsa da el perfil de cada cuenta, deja entrar solo con su clave, renueva la sesión, cambia la contraseña (y quita la marca de elegirla) y cierra la sesión. El nombre interno de la VPN de `sia-instance.json` resuelve a una dirección privada, así que la S da el equipo por listo. El bridge solo puede salir a esta máquina.
+
+## Cómo se invoca
+
+```bash
+npm run revision -- <puerto>
+```
+
+El puerto va de 1024 a 65535; sin él, o con otro valor, dice el uso y sale con 2. Si el puerto está ocupado, dice el motivo, para el bridge, borra lo temporal y sale con 2. Al arrancar escribe la URL (`http://localhost:<puerto>/?ws=<puerto>&api=<puerto>`) con la rama del árbol y las dos cuentas. Con Ctrl+C o SIGTERM para el bridge, cierra la web, borra lo temporal y sale con 0. Si muere de golpe, el bridge sale solo: lo lanza con un canal IPC y sale cuando ese canal se corta.
+
+## De qué depende
+
+- El bridge (`server/index.js`) y la web (`web/`, compilada con su Vite).
+- `undici` (`MockAgent`) para la base falsa, que se carga en el proceso del bridge con `--import`.
+
+## Datos
+
+No guarda nada: el HOME del bridge y la web compilada van a carpetas temporales que se borran al salir.

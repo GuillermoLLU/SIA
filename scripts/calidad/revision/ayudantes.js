@@ -1,0 +1,93 @@
+import procesos from 'node:child_process';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import net from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import { AUN_NO, FORMA_PUERTO, PLATAFORMA, PUERTO_MAXIMO, PUERTO_MINIMO, PUERTOS_BRIDGE, RAIZ, SENALES, SIN_BRIDGE, SONDEO_MS, SONDEOS_BRIDGE, SUPABASE_FALSO, TODAS_LAS_VISTAS, USO, VITE, WEB } from './constantes.js';
+
+const clave = () => crypto.randomBytes(9).toString('base64url');
+
+export const puertoDe = (argv) => {
+  const texto = argv[2];
+  const puerto = Number(texto);
+  if (!FORMA_PUERTO.test(texto) || puerto < PUERTO_MINIMO || puerto > PUERTO_MAXIMO) throw new Error(USO);
+  return puerto;
+};
+
+export const nuevasCuentas = () => [
+  { email: 'elena@sia.test', password: clave(), user: { id: 'u-elena', email: 'elena@sia.test', name: 'Elena', role: 'admin', views: TODAS_LAS_VISTAS } },
+  { email: 'luis@sia.test', password: clave(), user: { id: 'u-luis', email: 'luis@sia.test', name: 'Luis', role: 'agent', views: ['chat', 'metrics'], must_change_password: true } },
+];
+
+const libre = (puerto) => new Promise((listo) => {
+  const sonda = net.createServer().once('error', () => listo(false));
+  sonda.listen(puerto, '127.0.0.1', () => sonda.close(() => listo(true)));
+});
+
+export const parLibre = async () => {
+  for (;;) {
+    const ws = crypto.randomInt(PUERTOS_BRIDGE.desde, PUERTOS_BRIDGE.hasta);
+    if (await libre(ws) && await libre(ws + 1)) return ws;
+  }
+};
+
+const carpetaTemporal = (prefijo, limpiezas) => {
+  const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), prefijo));
+  limpiezas.push(() => fs.rmSync(carpeta, { recursive: true }));
+  return carpeta;
+};
+
+export const arrancarBridge = (ws, cuentas, limpiezas) => {
+  const casa = carpetaTemporal('sia-revision-', limpiezas);
+  const bridge = procesos.spawn(process.execPath, ['--import', SUPABASE_FALSO, 'server/index.js'], {
+    cwd: RAIZ,
+    env: { ...process.env, HOME: casa, USERPROFILE: casa, SIA_WORKSPACE: casa, SIA_PORT: String(ws), SIA_PLATFORM_URL: PLATAFORMA, SIA_REVISION_CUENTAS: JSON.stringify(cuentas) },
+    stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
+  });
+  limpiezas.push(() => bridge.kill());
+  return bridge;
+};
+
+const responde = async (api) => {
+  try {
+    return (await fetch(`http://127.0.0.1:${api}/api/ping`)).ok;
+  } catch (error) {
+    if (error.cause?.code !== AUN_NO) throw error;
+    return false;
+  }
+};
+
+const dormir = () => new Promise((listo) => setTimeout(listo, SONDEO_MS));
+
+export const esperarBridge = async (api, bridge) => {
+  for (let sondeo = 0; sondeo < SONDEOS_BRIDGE && bridge.exitCode === null; sondeo += 1) {
+    if (await responde(api)) return;
+    await dormir();
+  }
+  throw new Error(SIN_BRIDGE);
+};
+
+export const servirWeb = async (puerto, ws, limpiezas) => {
+  const { build, preview } = await import(VITE);
+  const destino = carpetaTemporal('sia-revision-web-', limpiezas);
+  await build({ root: WEB, build: { outDir: destino } });
+  const servidor = await preview({
+    root: WEB,
+    build: { outDir: destino },
+    preview: { host: 'localhost', port: puerto, strictPort: true, proxy: { '/api': `http://127.0.0.1:${ws + 1}`, '^/\\?a=': `ws://127.0.0.1:${ws}` } },
+  });
+  limpiezas.push(() => servidor.close());
+};
+
+export const salirConSenales = (cerrar) => {
+  for (const senal of SENALES) process.on(senal, () => cerrar().then(() => process.exit(0)));
+};
+
+const rama = () => procesos.execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: RAIZ, encoding: 'utf8' }).trim();
+
+export const anunciarUrl = (url) => console.log(`SIA de revisión (rama ${rama()}) en ${url}`);
+
+export const anunciarCuentas = (cuentas) => {
+  for (const cuenta of cuentas) console.log(`  ${cuenta.email} · ${cuenta.password}${cuenta.user.must_change_password ? ' (contraseña por elegir)' : ''}`);
+};

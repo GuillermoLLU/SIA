@@ -1,0 +1,20 @@
+import { fileURLToPath } from 'node:url';
+
+export const ORDEN = fileURLToPath(new URL('../revision.js', import.meta.url));
+export const VALIDOS = [['1024', 1024], ['55243', 55243], ['65535', 65535]];
+export const NO_VALIDOS = [undefined, '', 'abc', '80', '1023', '65536', '99999', '12.5', '-1', ' 5000', '5000 ', '0x1F90', '١٢٣٤', '123456'];
+export const USO = 'Di el puerto donde servir SIA, entre 1024 y 65535: npm run revision -- <puerto>.';
+export const RANGO_BRIDGE = { desde: 30_000, hasta: 39_998 };
+export const SONDEOS = 150;
+export const SONDEO_MS = 100;
+export const BASE = 'https://revision.supabase.co';
+export const ESPERA_MS = 60_000;
+export const LENTA = { timeout: 120_000 };
+export const REVISION_BUENA = {
+  portada: true,
+  ping: true,
+  sinSesion: { status: 401, texto: '{"error":"Inicia sesión.","auth":true}' },
+  elena: { status: 200, texto: '{"progress":null}' },
+  luis: { status: 401, texto: '{"error":"Elige tu contraseña para seguir.","auth":true}' },
+  socket: true,
+};

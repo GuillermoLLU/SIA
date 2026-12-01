@@ -1,6 +1,6 @@
 # calidad
 
-Las órdenes con las que se prueba SIA. Cada feature prueba solo lo suyo y todo se puede lanzar por carpetas, para que ninguna ejecución crezca con el tamaño del proyecto.
+Las órdenes con las que se prueba y se revisa SIA. Cada feature prueba solo lo suyo y todo se puede lanzar por carpetas, para que ninguna ejecución crezca con el tamaño del proyecto.
 
 | Feature | Orden | Qué ejecuta |
 |---|---|---|
@@ -9,6 +9,7 @@ Las órdenes con las que se prueba SIA. Cada feature prueba solo lo suyo y todo 
 | [cobertura](cobertura/) | `npm run test:coverage -- carpeta…` | La cobertura de esas carpetas, con el 100 % como mínimo |
 | [mutacion](mutacion/) | `npm run test:mutation -- carpeta…` | La mutación de esas carpetas, sin que sobreviva ningún mutante |
 | [afectadas](afectadas/) | `node scripts/calidad/afectadas/afectadas.js <base>` | Lista las carpetas de feature que toca un cambio respecto a la base |
+| [revision](revision/) | `npm run revision -- <puerto>` | Arranca SIA con el código del árbol por un solo puerto, con una base falsa y dos cuentas, para revisarlo en vivo |
 
 La cobertura y la mutación se lanzan siempre por feature: sin carpetas no hacen nada. La mutación solo ejecuta unitarias; los e2e quedan fuera porque cada mutante los repetiría.
 

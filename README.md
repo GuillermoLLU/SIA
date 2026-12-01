@@ -131,7 +131,7 @@ Las raíces son `web/src/` y `server/` para el producto, donde las dos mitades d
 
 | Dominio | Qué cubre |
 |---|---|
-| [`scripts/calidad/`](scripts/calidad/) | Las órdenes de prueba: unitarias, e2e, cobertura y mutación, y `afectadas`, que lista las features que toca un cambio |
+| [`scripts/calidad/`](scripts/calidad/) | Las órdenes de prueba: unitarias, e2e, cobertura y mutación; `afectadas`, que lista las features que toca un cambio, y `revision`, que arranca SIA por un solo puerto para revisarlo en vivo |
 | [`web/src/acceso/`](web/src/acceso/) y [`server/acceso/`](server/acceso/) | Quién entra y quién ve la pantalla: iniciar sesión, elegir la contraseña, cerrar sesión, la sesión y la vista que exige cada ruta del bridge, y el candado (bloquear, cambiar el PIN y desbloquear) |
 
 El resto de carpetas de `web/src/` y `server/` todavía no está en un dominio: cada una es una feature suelta hasta que se migre.
@@ -145,6 +145,7 @@ El resto de carpetas de `web/src/` y `server/` todavía no está en un dominio: 
 | `npm run test:e2e [-- carpeta…]` | Las de extremo a extremo (`*.e2e.js`): todas o solo las de esas carpetas. Las de pantalla usan el Google Chrome del equipo, sin ventana |
 | `npm run test:coverage -- carpeta…` | La cobertura de esas carpetas; falla por debajo del 100 % de líneas, ramas o funciones |
 | `npm run test:mutation -- carpeta…` | La mutación de esas carpetas con Stryker; falla si sobrevive algún mutante |
+| `npm run revision -- <puerto>` | Arranca SIA con el código del árbol por un solo puerto, con una base falsa y dos cuentas (una con la contraseña por elegir), para revisarlo en vivo en el navegador |
 | `cd web && npx vite build` | Compila la web |
 | `npm run test:platform` / `test:rls` | Pruebas de la base en Docker (cuando se toca SQL) |
 | `npm run dist:setup` / `dist:setup:mac` | El instalador que se entrega, SIA Setup (Windows / macOS): `dist-app/SIA Instalador <versión>.exe` o `.dmg`. Necesita Rust y, una vez, `npm install` en `setup/` |
