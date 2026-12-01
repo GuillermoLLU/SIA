@@ -4,6 +4,7 @@ export const VALIDOS = [
   [{ name: 'A', views: [] }, { p_name: 'A', p_views: [], p_rule: null }],
   [{ name: 'x'.repeat(40), views: Array.from({ length: 20 }, () => 'v'.repeat(40)), rule: REGLA }, { p_name: 'x'.repeat(40), p_views: Array.from({ length: 20 }, () => 'v'.repeat(40)), p_rule: REGLA }],
   [{ name: '  Supervisión  ', views: ['people', 'lab'], rule: null }, { p_name: '  Supervisión  ', p_views: ['people', 'lab'], p_rule: null }],
+  [{ name: 'Soporte', views: ['issues'], rule: 'basic' }, { p_name: 'Soporte', p_views: ['issues'], p_rule: null }],
   [{ name: ` ${'x'.repeat(40)} `, views: ['issues'] }, { p_name: ` ${'x'.repeat(40)} `, p_views: ['issues'], p_rule: null }],
 ];
 const NOMBRE = 'Ponle al rol un nombre de 1 a 40 caracteres.';
@@ -23,6 +24,6 @@ export const NO_VALIDOS = [
   [{ name: 'Agente', views: ['issues', 3] }, VISTAS],
   [{ name: 'Agente', views: ['v'.repeat(41)] }, VISTAS],
   [{ name: 'Agente', views: [['issues']] }, VISTAS],
-  [{ name: 'Agente', views: [], rule: 'basic' }, 'Esa regla no existe.'],
+  [{ name: 'Agente', views: [], rule: 'otra' }, 'Esa regla no existe.'],
   [{ name: 'Agente', views: [], rule: 5 }, 'Esa regla no existe.'],
 ];
