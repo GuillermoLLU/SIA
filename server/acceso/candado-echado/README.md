@@ -15,7 +15,8 @@ Con `locked: true`, la web abre la puerta del candado ([desbloquear](../../../we
 
 ## De qué depende
 
-De nada fuera de su carpeta: el estado del candado llega por la composición.
+- El estado del candado, que llega por la composición.
+- Compartido de acceso, solo en las pruebas: el arnés de e2e del bridge (`compartido/pruebas/ayudantes-e2e.js`, con `supabase-falso.js`, y sus constantes en `compartido/pruebas/constantes.js`).
 
 ## Pruebas
 

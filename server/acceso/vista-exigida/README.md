@@ -20,7 +20,8 @@ Lo demás solo pide sesión. Sin una lista de vistas en el perfil, una ruta que 
 
 ## De qué depende
 
-De nada fuera de su carpeta. Lee las vistas del perfil que trae la sesión.
+- Las vistas del perfil que trae la sesión.
+- Compartido de acceso, solo en las pruebas: el arnés de e2e del bridge (`compartido/pruebas/ayudantes-e2e.js`, con `supabase-falso.js`, y sus constantes en `compartido/pruebas/constantes.js`).
 
 ## Pruebas
 
