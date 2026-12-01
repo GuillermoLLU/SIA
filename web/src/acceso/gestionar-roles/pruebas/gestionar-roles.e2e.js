@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { abrirSia } from '../../../ui/pruebas/ayudantes-e2e.js';
-import { E2E } from '../../../ui/pruebas/constantes.js';
+import { abrirSia } from '../../compartido/pruebas/ayudantes-e2e.js';
+import { E2E, REGLA_DE_SERIE } from '../../compartido/pruebas/constantes.js';
 import { abrirRoles, panelAbierto } from './ayudantes-e2e.js';
 import { GESTOR, NOMBRE_LARGO } from './constantes.js';
 
@@ -18,7 +18,7 @@ test('en Equipo → Roles se crea un rol: un nombre de más se rechaza entero y 
   await pagina.dblclick('[data-role-save]');
   await pagina.getByText('Rol creado').waitFor();
   await pagina.locator('.pp-rl', { hasText: 'Soporte' }).waitFor();
-  assert.deepEqual((await pedir('/users/roles')).roles.map(({ name, views, rule_id: regla }) => ({ name, views, regla })), [{ name: 'Soporte', views: ['chat', 'links'], regla: null }]);
+  assert.deepEqual((await pedir('/users/roles')).roles.map(({ name, views, rule_id: regla }) => ({ name, views, regla })), [{ name: 'Soporte', views: ['chat', 'links'], regla: REGLA_DE_SERIE.id }]);
   assert.deepEqual(errores, []);
 });
 

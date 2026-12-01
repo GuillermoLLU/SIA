@@ -15,7 +15,7 @@ La cobertura y la mutación se lanzan siempre por feature: sin carpetas no hacen
 
 El CI (`.github/workflows/test.yml`) ejecuta siempre `npm test` y la compilación de la web, y la cobertura, la mutación y los e2e solo de las carpetas que lista `afectadas`.
 
-Las pruebas de cada feature viven en su carpeta `pruebas/`: unitarias en `*.test.js` y de extremo a extremo en `*.e2e.js`. Las carpetas del producto que aún no se han migrado llevan su `*.test.js` al lado del código, salvo las que ya tienen su `pruebas/` (`server/config` y `web/src/users`), y las órdenes las recogen igual.
+Las pruebas de cada feature viven en su carpeta `pruebas/`: unitarias en `*.test.js` y de extremo a extremo en `*.e2e.js`. Las carpetas del producto que aún no se han migrado llevan su `*.test.js` al lado del código, salvo las que ya tienen su `pruebas/` (`server/config`), y las órdenes las recogen igual.
 
 ## Compartido
 

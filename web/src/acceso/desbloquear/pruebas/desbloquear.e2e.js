@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { abrirSia } from '../../../ui/pruebas/ayudantes-e2e.js';
-import { E2E } from '../../../ui/pruebas/constantes.js';
+import { abrirSia } from '../../compartido/pruebas/ayudantes-e2e.js';
+import { E2E } from '../../compartido/pruebas/constantes.js';
 import { echado } from './ayudantes-e2e.js';
 
 test('con el PIN correcto la puerta se va y SIA sigue: aquí, al inicio de sesión', E2E, async (t) => {

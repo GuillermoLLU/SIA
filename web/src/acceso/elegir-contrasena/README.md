@@ -15,4 +15,4 @@ Sus estilos están en `elegir-contrasena.css`. Comparte con [iniciar-sesion](../
 - Bridge: `POST /api/auth/password` ([server/acceso/elegir-contrasena](../../../../server/acceso/elegir-contrasena/)).
 - Compartido de acceso: `sesion-guardada.js`, `tapar.js` y `sin-repetir.js`.
 - Compartido global: `ui/api.js` (`createApi`) y `ui/net-warning-view.js` (la sacudida).
-- Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ui/pruebas/ayudantes-red.js` (el bridge falso por red) en las unitarias, y el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y `constantes.js`) en el e2e.
+- Compartido de acceso, solo en las pruebas: `compartido/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-red.js` (el bridge falso por red) en las unitarias, y el arnés de e2e de pantalla (`compartido/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) en el e2e.

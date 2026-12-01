@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
-import { sinRed } from '../../../ui/pruebas/ayudantes-red.js';
+import { asentar } from '../../compartido/pruebas/ayudantes-dom.js';
+import { sinRed } from '../../compartido/pruebas/ayudantes-red.js';
 import { montar } from './ayudantes.js';
 import { SALE } from './constantes.js';
 

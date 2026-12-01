@@ -12,4 +12,4 @@ Sus estilos están en `desbloquear.css`. La puerta en sí (tapar y destapar la a
 
 - Bridge: `POST /api/lock/off` ([server/acceso/desbloquear](../../../../server/acceso/desbloquear/)).
 - Compartido de acceso: `tapar.js`. `digitos.js`, que deja solo las cifras y hasta el largo, es suyo.
-- Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado) en las unitarias y el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y `constantes.js`) en el e2e.
+- Compartido de acceso, solo en las pruebas: `compartido/pruebas/ayudantes-dom.js` (el DOM simulado) en las unitarias y el arnés de e2e de pantalla (`compartido/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) en el e2e.

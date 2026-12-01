@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { escribir } from '../../../ui/pruebas/ayudantes-dom.js';
+import { escribir } from '../../compartido/pruebas/ayudantes-dom.js';
 import { clases, montarCasillas as montar } from './ayudantes.js';
 
 test('una casilla por dígito, con el campo invisible encima y la primera activa', (t) => {

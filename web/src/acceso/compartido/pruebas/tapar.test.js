@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { destaparPantalla, taparPantalla } from '../tapar.js';
-import { conDom } from '../../../ui/pruebas/ayudantes-dom.js';
+import { conDom } from './ayudantes-dom.js';
 
 test('tapar pone la puerta con su contenido encima de la app, que queda inerte y oculta', (t) => {
   conDom(t);

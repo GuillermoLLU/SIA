@@ -1,9 +1,0 @@
-# Ayudantes de prueba de la web (compartido global)
-
-Lo que comparten las pruebas de la web del dominio acceso y de fuera de él: las de Equipo (`web/src/users`), que aún no está en un dominio. Solo lo usan las pruebas; el producto no importa nada de aquí.
-
-- `ayudantes-dom.js`: el DOM simulado de las unitarias (happy-dom), con la preferencia de movimiento elegible y sus fotogramas (`requestAnimationFrame`), que hace fallar la prueba ante cualquier error sin tratar, y cómo escribir, pulsar o teclear en él.
-- `ayudantes-red.js`: el bridge falso de las unitarias, por red (`fetch`): cada ruta responde lo que la prueba diga, y `sinRed` simula que no hay bridge.
-- `ayudantes-e2e.js`: el arnés de los e2e de pantalla. `abrirSia(t, { sesion, usuario, preparar })` arranca el bridge real en dos puertos libres con un HOME temporal, compila la web y la sirve con el preview de Vite, sin cliente de recarga (el modo desarrollo recargaba la página a mitad de prueba), abre el Google Chrome del equipo sin ventana y, salvo que la prueba diga lo contrario, crea la sesión por API; antes de abrir la página, `preparar` puede crear datos por la API con esa sesión. Cada prueba tiene los suyos y los cierra al acabar.
-- `supabase-falso.js`: sustituye Supabase por red dentro del proceso del bridge del e2e. Comprueba la base, deja entrar solo con la contraseña de la prueba, da el perfil del usuario que elija la prueba, cambia la contraseña, que quita la marca de cambiarla, y cierra sesión. Da como única persona del equipo a ese mismo usuario; guarda los roles, que empiezan sin ninguno, y los lista y borra; y da vacías las reglas, las bases, los accesos y las claves. El nombre interno de la VPN resuelve a una dirección privada.
-- `constantes.js`: las del arnés: puertos, esperas, credenciales y usuario por defecto, y el tiempo máximo de un e2e (`E2E`).

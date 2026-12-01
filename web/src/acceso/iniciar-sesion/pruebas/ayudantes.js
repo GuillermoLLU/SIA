@@ -1,6 +1,6 @@
 import { iniciarSesion } from '../iniciar-sesion.js';
-import { asentar, conDom } from '../../../ui/pruebas/ayudantes-dom.js';
-import { redFalsa } from '../../../ui/pruebas/ayudantes-red.js';
+import { asentar, conDom } from '../../compartido/pruebas/ayudantes-dom.js';
+import { redFalsa } from '../../compartido/pruebas/ayudantes-red.js';
 import { API_BASE, CORP, EQUIPO_LISTO, LOGO } from './constantes.js';
 
 const pantalla = () => {

@@ -1,6 +1,6 @@
 import { montarCerrarSesion } from '../cerrar-sesion.js';
-import { conDom } from '../../../ui/pruebas/ayudantes-dom.js';
-import { redFalsa } from '../../../ui/pruebas/ayudantes-red.js';
+import { conDom } from '../../compartido/pruebas/ayudantes-dom.js';
+import { redFalsa } from '../../compartido/pruebas/ayudantes-red.js';
 import { API_BASE } from './constantes.js';
 
 export const montar = (t, { rutas, guardar = () => {} }) => {

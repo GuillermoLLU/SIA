@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
 import path from 'node:path';
 import { MockAgent, setGlobalDispatcher } from 'undici';
+import { REGLA_DE_SERIE } from './constantes.js';
 
 const { vpn } = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'sia-instance.json'), 'utf8'));
 const resolver = dns.promises.lookup;
@@ -39,6 +40,29 @@ const borrarRol = (opciones) => {
 supabase.intercept({ path: '/rest/v1/rpc/platform_list_roles', method: 'POST' }).reply(200, () => [...roles.values()]).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_save_role', method: 'POST' }).reply(guardarRol).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_delete_role', method: 'POST' }).reply(borrarRol).persist();
-supabase.intercept({ path: '/rest/v1/rpc/platform_list_users', method: 'POST' }).reply(200, () => [{ ...usuario, role_id: null, role_name: null, rule_id: null, active: true, last_sign_in_at: null, created_at: null, knowledge: [] }]).persist();
-for (const lista of ['platform_list_rules', 'platform_list_bases', 'platform_base_access', 'platform_person_keys']) supabase.intercept({ path: `/rest/v1/rpc/${lista}`, method: 'POST' }).reply(200, []).persist();
+const persona = (datos) => ({ role_id: null, role_name: null, rule_id: null, views: ['chat', 'links'], active: true, last_sign_in_at: null, created_at: null, knowledge: [], ...datos });
+const personas = new Map([[usuario.id, persona(usuario)]]);
+const darDeAlta = (opciones) => {
+  const { email, name: nombre, role: rol } = JSON.parse(opciones.body);
+  const nueva = { id: randomUUID(), email, name: nombre, role: rol };
+  personas.set(nueva.id, persona({ ...nueva, role_id: rol }));
+  return { statusCode: 200, data: { user: nueva } };
+};
+const borrarPersona = (opciones) => {
+  personas.delete(JSON.parse(opciones.body).id);
+  return { statusCode: 200, data: { ok: true } };
+};
+const cambiarPersona = (opciones) => {
+  const { p_user: id, p_views: vistas, p_active: activa } = JSON.parse(opciones.body);
+  personas.set(id, { ...personas.get(id), ...(vistas === undefined ? {} : { role_id: null, views: vistas }), ...(activa === undefined ? {} : { active: activa }) });
+  return { statusCode: 204, data: '' };
+};
+const accion = (nombre) => (cuerpo) => JSON.parse(cuerpo).action === nombre;
+supabase.intercept({ path: '/rest/v1/rpc/platform_list_users', method: 'POST' }).reply(200, () => [...personas.values()]).persist();
+supabase.intercept({ path: '/functions/v1/sia-users', method: 'POST', body: accion('create') }).reply(darDeAlta).persist();
+supabase.intercept({ path: '/functions/v1/sia-users', method: 'POST', body: accion('delete') }).reply(borrarPersona).persist();
+supabase.intercept({ path: '/functions/v1/sia-users', method: 'POST', body: accion('set_password') }).reply(200, { ok: true }).persist();
+supabase.intercept({ path: '/rest/v1/rpc/platform_update_user', method: 'POST' }).reply(cambiarPersona).persist();
+supabase.intercept({ path: '/rest/v1/rpc/platform_list_rules', method: 'POST' }).reply(200, [REGLA_DE_SERIE]).persist();
+for (const lista of ['platform_list_bases', 'platform_base_access', 'platform_person_keys']) supabase.intercept({ path: `/rest/v1/rpc/${lista}`, method: 'POST' }).reply(200, []).persist();
 setGlobalDispatcher(agente);

@@ -1,6 +1,6 @@
 import { crearCasillas } from '../casillas.js';
 import { crearPuerta } from '../puerta.js';
-import { conDom, escribir, vaciarColas } from '../../../ui/pruebas/ayudantes-dom.js';
+import { conDom, escribir, vaciarColas } from '../../compartido/pruebas/ayudantes-dom.js';
 import { CORP, LOGO } from './constantes.js';
 
 export const apiQueResponde = (...respuestas) => {

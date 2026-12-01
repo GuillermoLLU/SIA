@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { sesionGuardada } from '../sesion-guardada.js';
-import { conDom } from '../../../ui/pruebas/ayudantes-dom.js';
+import { conDom } from './ayudantes-dom.js';
 
 test('sin sesión guardada, el token está vacío y la cabecera lo manda vacío', (t) => {
   conDom(t);

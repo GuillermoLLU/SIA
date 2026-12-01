@@ -3,11 +3,12 @@ import { Window } from 'happy-dom';
 export const conDom = (t, html = '<div class="app"></div>', { movimiento = 'no-preference' } = {}) => {
   const ventana = new Window({ url: 'http://localhost/', settings: { device: { prefersReducedMotion: movimiento } } });
   ventana.document.body.innerHTML = html;
-  const antes = { document: globalThis.document, window: globalThis.window, matchMedia: globalThis.matchMedia, requestAnimationFrame: globalThis.requestAnimationFrame };
+  const antes = { document: globalThis.document, window: globalThis.window, matchMedia: globalThis.matchMedia, requestAnimationFrame: globalThis.requestAnimationFrame, Event: globalThis.Event };
   globalThis.document = ventana.document;
   globalThis.window = ventana;
   globalThis.matchMedia = (consulta) => ventana.matchMedia(consulta);
   globalThis.requestAnimationFrame = (llamada) => ventana.requestAnimationFrame(llamada);
+  globalThis.Event = ventana.Event;
   const errores = [];
   ventana.addEventListener('error', (evento) => errores.push(evento.error));
   t.after(async () => {

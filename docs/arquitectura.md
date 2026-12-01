@@ -28,11 +28,11 @@ API y su vista:
 | `backlog/` | Backlog: la cola del equipo entera para quien reparte (tarjetas que filtran, orden por regla, buscador, panel lateral con asignar), el editor de reglas de priorización (`rule-editor.js`, chips) en Configuración → Priorización (`rules-view.js`); una vista sobre el dominio de Issues |
 | `metrics/` | Métricas: reglas (`rules.js`) y cálculo por pestaña en módulos puros; el HTML de cada pestaña en `metrics/tabs/` |
 | `work/` | Equipo soporte: una pestaña de Métricas, sobre su dominio |
-| `users/` | Equipo (en Configuración): la lista, la ficha y el alta (`people-view.js`), con la sección de roles, que monta `acceso/gestionar-roles`, y la regla de priorización de cada cual; las reglas, en `people.js` |
-| `knowledge/`, `projects/` | Conocimiento asignado y la sección Administración de Configuración |
+| `users/` | El catálogo de vistas con su etiqueta y su icono (`views.js`), que usan la navegación y el dock; Equipo ya está en `acceso/` |
+| `projects/` | La sección Administración de Configuración |
 | `lab/`, `links/`, `skills/` | Laboratorio de skills, Enlaces (la columna de Configuración y su formulario) y la paleta ⌘K |
 | `settings/`, `theme/` | Configuración (sus cajas por sección y su cabecera, `head.js`; Proveedores IA, `providers-view.js`: la cuenta de Copilot) y temas |
-| `acceso/` | Dominio acceso, ya en VSA + dominio: iniciar sesión, elegir la contraseña, cerrar sesión, el candado y los roles (`iniciar-sesion`, `elegir-contrasena`, `cerrar-sesion`, `bloquear`, `cambiar-pin`, `desbloquear`, `gestionar-roles`); ver su [README](../web/src/acceso/README.md) |
+| `acceso/` | Dominio acceso, ya en VSA + dominio: iniciar sesión, elegir la contraseña, cerrar sesión, el candado, Equipo y los roles (`iniciar-sesion`, `elegir-contrasena`, `cerrar-sesion`, `bloquear`, `cambiar-pin`, `desbloquear`, `gestionar-personas`, `gestionar-roles`); ver su [README](../web/src/acceso/README.md) |
 | `ui/` | Lo común: `api.js` (el único cliente HTTP), diálogos, toast, html, tiempo, el selector (`picker.js`), las piezas de los asistentes por pasos (`wizard.js`: cómo entra un paso, la barra que solo lleva a lo ya alcanzado, el aviso de lo que falta y el cierre por fases), la entrada en cascada de una vista (`enter.js`) y el aviso de lo que falta para la red del cliente (`net-warning.js`, `net-warning-view.js`: certificados y VPN; lo usan el inicio de sesión y Métricas) |
 
 ### `server/` — el bridge local

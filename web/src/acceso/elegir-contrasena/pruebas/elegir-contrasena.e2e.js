@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { abrirSia } from '../../../ui/pruebas/ayudantes-e2e.js';
-import { E2E, USUARIO } from '../../../ui/pruebas/constantes.js';
+import { abrirSia } from '../../compartido/pruebas/ayudantes-e2e.js';
+import { E2E, USUARIO } from '../../compartido/pruebas/constantes.js';
 
 test('con la contraseña puesta por un admin, se elige antes de entrar; si las dos no coinciden, se dice', E2E, async (t) => {
   const { pagina, pedir, errores } = await abrirSia(t, { usuario: { ...USUARIO, must_change_password: true } });

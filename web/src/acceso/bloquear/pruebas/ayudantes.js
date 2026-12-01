@@ -1,5 +1,5 @@
 import { montarBloquear } from '../bloquear.js';
-import { conDom, escribir, vaciarColas } from '../../../ui/pruebas/ayudantes-dom.js';
+import { conDom, escribir, vaciarColas } from '../../compartido/pruebas/ayudantes-dom.js';
 
 export const apiFalsa = (estado, { fallaEstado = null, fallaBloqueo = null } = {}) => {
   const llamadas = [];

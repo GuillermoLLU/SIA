@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { abrirSia } from '../../../ui/pruebas/ayudantes-e2e.js';
-import { E2E } from '../../../ui/pruebas/constantes.js';
+import { abrirSia } from '../../compartido/pruebas/ayudantes-e2e.js';
+import { E2E } from '../../compartido/pruebas/constantes.js';
 
 test('cerrar sesión desde Configuración vuelve a la S y el bridge ya no acepta esa sesión', E2E, async (t) => {
   const { pagina, errores } = await abrirSia(t);
