@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { num, dec, pct, dur, dateOf, nice, title } from './format.js';
+import { num, dec, pct, dur, nice, title } from './format.js';
 
 test('una duración en minutos: en minutos por debajo de una hora, en horas hasta 24 y en días y horas desde ahí', () => {
   assert.equal(dur(null), '—');
@@ -21,12 +21,6 @@ test('cifras, decimales y porcentajes a la española', () => {
   assert.equal(dec(2.56), '2,6');
   assert.equal(pct(0.4567), '46 %');
   assert.equal(pct(0.4567, 1), '45,7 %');
-});
-
-test('fechas desde el 1 de enero, con la hora tal cual viene', () => {
-  const base = Date.UTC(2026, 0, 1);
-  assert.equal(dateOf(base, 0), '01/01 00:00');
-  assert.equal(dateOf(base, 1440 + 65), '02/01 01:05');
 });
 
 test('lo que da Remedy en inglés, en español; lo desconocido, tal cual; lo vacío, «(sin dato)»', () => {

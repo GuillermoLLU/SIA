@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createModel } from './model.js';
 import { data } from './fixture.js';
-import { situations, late, isOld, orphansIn, watchList, pendingCells, backlogFigures, backlogByDay, trendOf, flowByDay, flowByShift } from './backlog.js';
+import { situations, late, isOld, watchList, pendingCells, backlogFigures, backlogByDay, trendOf, flowByDay, flowByShift } from './backlog.js';
 
 const model = (d = data(), sides) => { const m = createModel(d); if (sides) m.S.sides = sides; m.refilter(); return m; };
 
@@ -27,9 +27,6 @@ test('lo pendiente: su situación, lo que conviene vigilar y lo que no tiene a n
   const m2 = model(d2), op2 = m2.rows().filter((i) => m2.OPEN[i]), reop = watchList(m2).find(([l]) => l === 'Reabiertas');
   assert.deepEqual([op2.filter(reop[1]).length, reop[3]], [1, 'q:0']);
   assert.equal(m2.DIMS.q.label(0), 'Reabierta');
-  assert.deepEqual(orphansIn(m), []);
-  const d = data(); d.cols.st[4] = 2; d.cols.sc[4] = 1;   // la 5, abierta en SGA y sin nadie
-  assert.deepEqual(orphansIn(model(d)), [4]);
 });
 
 test('comparando: el lado con menos antigüedad va mejor; iguales al redondear, ninguno', () => {
@@ -62,7 +59,6 @@ test('el backlog al acabar cada día: abierta desde que entra hasta que se resue
   d.cols.st[0] = 1; d.cols.res[0] = -1; d.cols.lm = [2 * 1440 + 1, -1, -1, -1, -1];   // la 1, cancelada (cerrada sin resolver) el día 2
   assert.deepEqual(backlogByDay(model(d), [0], 0, 4), [1, 1, 0, 0]);
 });
-
 
 test('SISU o SGA por el módulo: los de la lista del equipo son SISU; el resto, SGA', () => {
   const m = model();

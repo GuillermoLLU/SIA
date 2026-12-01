@@ -29,12 +29,6 @@ export const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', '
 export const DOWS = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
 
 const two = (n) => String(n).padStart(2, '0');
-// minutos desde `base` (ms) → «dd/mm hh:mm», con la hora tal cual viene en el dato
-export const dateOf = (base, m) => {
-  const d = new Date(base + m * 6e4);
-  return `${two(d.getUTCDate())}/${two(d.getUTCMonth() + 1)} ${two(d.getUTCHours())}:${two(d.getUTCMinutes())}`;
-};
-
 // ms → «dd/mm/aaaa»
 export const dmy = (ms) => { const d = new Date(ms); return `${two(d.getUTCDate())}/${two(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`; };
 

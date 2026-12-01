@@ -24,6 +24,8 @@ export const JIRA_OPEN = 524288;
 export const isEscalated = (C, i) => (C.fl[i] & THIRD_PARTY) !== 0;
 // mal escalada: algún Jira suyo se descartó o pasó de un equipo a otro (server/metrics/escalation.js, misrouted)
 export const MISROUTED = 2097152, JIRA_DISCARDED = 4194304, JIRA_MOVED = 8388608;
+// de las escaladas cerradas (server/metrics/escalation.js): sin Jira válido (bad) y cerrada en Remedy antes que su Jira (early)
+export const BAD_ESCALATION = 262144, CLOSED_BEFORE_JIRA = 1048576;
 // SISU o SGA, por el módulo (como lo reparte el equipo): estos módulos son de SISU; el resto, de SGA. Es otra cosa que
 // las tarjetas (CARDS), que salen de los filtros de Remedy.
 const SISU_MODULES = new Set(['PACKING', 'ORDERS', 'DEVOLUCION PRODUCTO', 'SORTING', 'INBOUND', 'STOCK', 'WAVES', 'PERFORMANCE', 'PICKING', 'SISU',

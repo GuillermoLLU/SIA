@@ -27,7 +27,7 @@ const SCHEMA = `
   CREATE INDEX IF NOT EXISTS audit_field_at ON audit_events (field, at);
   CREATE TABLE IF NOT EXISTS worklog_entries (incident TEXT NOT NULL, seq INTEGER NOT NULL, at TEXT, who TEXT, text TEXT, PRIMARY KEY (incident, seq));
   CREATE INDEX IF NOT EXISTS worklog_at ON worklog_entries (at);
-  CREATE TABLE IF NOT EXISTS jira_tickets (key TEXT PRIMARY KEY, created TEXT, resolved TEXT, status TEXT, found INTEGER NOT NULL, fetched TEXT, moves INTEGER);
+  CREATE TABLE IF NOT EXISTS jira_tickets (key TEXT PRIMARY KEY, created TEXT, resolved TEXT, status TEXT, found INTEGER NOT NULL, fetched TEXT, moves INTEGER, team TEXT, hops TEXT);
   PRAGMA user_version = 1;`;
 
 // Las columnas que se consultan por rango o por grupo llevan índice.
@@ -168,7 +168,6 @@ export const createRepository = ({ DatabaseSync, file, fs, now = () => new Date(
   };
   // Cuándo se trajo de Jira por última vez (null: nunca).
   const jiraFetched = () => db.prepare('SELECT MAX(fetched) AS at FROM jira_tickets').get().at ?? null;
-
 
   // Borra todas las incidencias con sus cambios y notas, y luego el WAL, para que el fichero no conserve lo borrado.
   // Por lotes (cada uno, una transacción) para poder enseñar el avance: onBatch(borradas, total). Entre lotes cede el

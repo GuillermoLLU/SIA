@@ -29,20 +29,6 @@ export const iaStats = (list, C) => {
     share: list.length ? ia / list.length : null, okShare: of(ok), failShare: of(fail), unrevShare: of(ia - ok - fail) };
 };
 
-// las personas según qué parte de sus issues lleva IA
-const IA_USE = [['Sin IA', (s) => !s.ia], ['Menos del 5 %', (s) => s.ia > 0 && s.share < 0.05],
-  ['Del 5 al 15 %', (s) => s.share >= 0.05 && s.share < 0.15], ['El 15 % o más', (s) => s.share >= 0.15]];
-
-// de unas personas (sus iaStats), las de cada tramo de IA_USE: cuántas son (c) de todas (n), y cuántas issues con IA
-// llevan (ia) de todas las de IA (all)
-export const iaUse = (people) => {
-  const all = people.reduce((a, s) => a + s.ia, 0);
-  return IA_USE.map(([label, t]) => {
-    const ps = people.filter(t);
-    return { label, n: people.length, c: ps.length, ia: ps.reduce((a, s) => a + s.ia, 0), all };
-  });
-};
-
 // Las cifras de arriba de la pestaña IA (m: el modelo; A: lo que se mira): la parte con IA del último mes completo y
 // del anterior (si están en el periodo) y el primer mes con alguna issue con IA.
 export const iaMonths = (m, A, monthsIn) => {

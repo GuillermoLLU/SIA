@@ -30,7 +30,3 @@ export const slaPair = (m, lists) => {
   const H = perHead(m), st = slaStats(m);
   return [0, 1].map((k) => { const s = st(lists[k]); s.vol = s.n / H[k]; s.H = H[k]; return s; });
 };
-// comparando empresas: los módulos con al menos `min` issues en cada lado, los `top` con más
-export const commonModules = (m, A, T, min, top = 15) => m.group('mo', A, true).filter((x) => x.k)
-  .filter((x) => T.slice(0, 2).every((l) => l.filter((i) => m.C.mo[i] === x.k).length >= min)).slice(0, top);
-

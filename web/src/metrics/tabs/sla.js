@@ -11,7 +11,7 @@ import { MIN_ISSUES, BETTER_MIN, clearlyWorse } from '../rules.js';
 import { personVsTeam, expectedSla } from '../peers.js';
 import { startBlocks, slaStats as slaStatsOf, slaPair as slaPairOf } from '../sla.js';
 import { WORSE_NOTE, MONTH_NOTE, opt, P1, optDur } from './common.js';
-import { SHEET_COLS, sheetBody } from '../sheet.js';
+import { SHEET_COLS } from '../sheet.js';
 import { afterDash } from './escalados.js';
 
 const QUALITY_COLS = [
@@ -30,7 +30,6 @@ const BY_N = (x) => x.n;
 const PLURAL = { CRITICAL: 'Críticas', HIGH: 'Altas', MEDIUM: 'Medias', LOW: 'Bajas' };
 // los KPIs se pinchan para filtrar sus incidencias (data-kf: uno o varios «dim:clave» con |; otra vez, lo quita;
 // metrics-view.js). De una prioridad, esa prioridad; reabiertas y devueltas, q:0 y q:1. Dentro
-// o fuera, con el interruptor de arriba, no se filtra: cambia el % de los KPIs (ui.slaOut)
 const KF = { prio: (p) => `pr:${p}`, reop: 'q:0', bounce: 'q:1' };
 
 export const slaTab = (t) => {
@@ -38,14 +37,8 @@ export const slaTab = (t) => {
   const { C, DI, S, PRIOS, slaLabel, CMP, CO, stats, bySide } = m;
   const { card, kpi, kpis, kpiCo, scorecard } = ch;
   const INI = m.DIMS.ini.label;
-  // el interruptor Dentro ⇄ Fuera (ui.slaOut): los KPIs del SLA dan el % de dentro o el de fuera (el que falta para el
-  // 100 %: empezadas tarde o sin empezar pasado el plazo), de las mismas incidencias; las tablas, igual
-  // los KPIs de SLA, siempre en «dentro del SLA» (ya sin el selector dentro / fuera)
-  const OUT = () => false;
-  const io = (v) => (v == null ? null : OUT() ? 1 - v : v);
-  const SLA_L = () => (OUT() ? 'Fuera de SLA' : 'Dentro del SLA');
-  const prioL = (p) => `% ${PLURAL[DI.prio[p]] || nice(DI.prio[p])} ${OUT() ? 'fuera de plazo' : 'a tiempo'}`;
-  const prioD = (p) => `${OUT() ? 'empezadas después de' : 'empezadas en'} ${slaLabel(p).split(' · ')[1]}${OUT() ? ' o sin empezar pasado el plazo' : ''}`;
+  const prioL = (p) => `% ${PLURAL[DI.prio[p]] || nice(DI.prio[p])} a tiempo`;
+  const prioD = (p) => `empezadas en ${slaLabel(p).split(' · ')[1]}`;
   const kfOn = (f) => f.split('|').every((x) => { const [d, k] = x.split(':'); return m.isSel(d, +k); });
   const pick = (f) => ({ attr: `data-kf="${f}"`, on: kfOn(f) });
   // un KPI de un solo lado que se pincha (como kpiCo con o.pick)
@@ -99,10 +92,11 @@ export const slaTab = (t) => {
   };
   const slaView = (A, note = '', rowsOf = m.rows) => {
     const s = stats(A), byP = slaStats(A);
+    setSheet(A);
     return grid(ask('sla'), note,
-      kpis(kpi(SLA_L(), s.sla == null ? '—' : pct(io(s.sla)), OUT() ? `${num(s.slaKo)} incidencias, todas las prioridades` : 'todas las prioridades'),
-        // de cada prioridad, las empezadas (paso a En curso) dentro de su plazo, o las de fuera
-        ...PRIOS.map((p) => { const v = io(byP.byP[p]); return kpiF(prioL(p), v == null ? '—' : pct(v), prioD(p), KF.prio(p)); }),
+      kpis(kpi('Dentro del SLA', s.sla == null ? '—' : pct(s.sla), 'todas las prioridades'),
+        // de cada prioridad, las empezadas (paso a En curso) dentro de su plazo
+        ...PRIOS.map((p) => { const v = byP.byP[p]; return kpiF(prioL(p), v == null ? '—' : pct(v), prioD(p), KF.prio(p)); }),
         kpi('Media hasta En curso', dur(s.ip), 'de la apertura al primer paso'), kpiF('Reabiertas', s.n ? P1(s.reop) : '—', 'volvieron de Resuelta a abierta', KF.reop),
         kpiF('Devueltas a cola', s.n ? P1(s.bounce) : '—', s.n ? `${num(Math.round(s.bounce * s.n))} pasaron de En curso a Asignada` : 'pasaron de En curso a Asignada', KF.bounce)),
       section('¿Empezamos a tiempo?'),
@@ -122,8 +116,7 @@ export const slaTab = (t) => {
       card('', scorecard('mo', [['Volumen', ['n']], ['Empezar a tiempo', ['sla', 'slaKo', 'ip']], ['Trabajo', ['reop', 'bounce']], ['Registro', ['noIpDone', 'escNoPend', 'noCat', 'noDesc']]],
         { id: 'sq-mo', rows: rowsOf('mo'), skip: noK, refLabel: 'Todos los módulos', title: 'Módulos' }), { span: 's12' }),
       card('', scorecard('ce', [['Volumen', ['n']], ['Empezar a tiempo', ['sla', 'slaKo', 'ip']], ['Trabajo', ['reop', 'bounce']], ['Registro', ['noIpDone', 'escNoPend', 'noCat', 'noDesc']]],
-        { id: 'sq-ce', rows: rowsOf('ce'), skip: noK, refLabel: 'Todos los centros', title: 'Centros' }), { span: 's12' }),
-      sheetCard(A));
+        { id: 'sq-ce', rows: rowsOf('ce'), skip: noK, refLabel: 'Todos los centros', title: 'Centros' }), { span: 's12' }));
   };
 
   // --- SLA y calidad, comparando. Entre empresas, cómo atiende cada servicio el mismo tipo de trabajo (cada una
@@ -136,10 +129,10 @@ export const slaTab = (t) => {
     const pp = m.perHead(), pt = pp ? personVsTeam(m) : { p: 0, t: 1 };
     if (!pt) return '';
     const { p, t: tm } = pt, T = bySide(A), v = [], names = [];
-    v[p] = { n: T[p].length, v: io(stats(T[p]).sla) }; v[tm] = { n: T[tm].length, v: io(expectedSla(m, T[p], T[tm])) };
+    v[p] = { n: T[p].length, v: stats(T[p]).sla }; v[tm] = { n: T[tm].length, v: expectedSla(m, T[p], T[tm]) };
     names[p] = name(p); names[tm] = `${name(tm)}, con ese trabajo`;
-    return kpiCo(`${SLA_L()}, con el mismo trabajo`, v, (s) => opt(pct)(s.v), { val: (s) => s.v, better: OUT() ? 'low' : 'high', names,
-      note: `Lo que cumpliría ${name(tm)} con el trabajo de ${name(p)}: su % ${OUT() ? 'fuera' : 'dentro'} del SLA en cada prioridad y módulo, con el peso que tiene cada uno en lo de ${name(p)}.` });
+    return kpiCo('Dentro del SLA, con el mismo trabajo', v, (s) => opt(pct)(s.v), { val: (s) => s.v, better: 'high', names,
+      note: `Lo que cumpliría ${name(tm)} con el trabajo de ${name(p)}: su % dentro del SLA en cada prioridad y módulo, con el peso que tiene cada uno en lo de ${name(p)}.` });
   };
   // stats de cada lado de una lista, con las issues por persona (comparando con personas, una empresa entre su equipo)
   const slaPair = (lists) => slaPairOf(m, lists);
@@ -149,17 +142,18 @@ export const slaTab = (t) => {
   const pairRows = (A, defs, total = 'Todas') => sideRows(A, defs, slaPair, total);
   const slaCmp = (A, note = '', rowsOf = m.rows) => {
     const pp = m.perHead(), co = !pp, T = bySide(A), ST = T.map(slaStats), names = teamNames();
+    setSheet(A);
     const fig = (label, f, fmt, better, note, kf) => kpiCo(label, ST.map((s) => ({ n: s.n, v: f(s) })), (s) => (s.v == null ? '—' : fmt(s.v)), { val: (s) => s.v, better, note, ...(kf ? { pick: pick(kf) } : {}) });
     const team = pp && S.sides.some((x) => !x.people), perNote = team ? ' Las incidencias de la empresa, por persona de su equipo.' : '';
     const greenNote = `En verde, quien va mejor (con al menos ${BETTER_MIN} incidencias cada uno).`;
     const months = monthRows();
     // de cada prioridad, el % empezado a tiempo
-    const byPrio = PRIOS.map((p) => fig(prioL(p), (s) => io(s.byP[p]), (v) => pct(v), OUT() ? 'low' : 'high', `${prioD(p).replace(/^./, (c) => c.toUpperCase())}.`, KF.prio(p)));
+    const byPrio = PRIOS.map((p) => fig(prioL(p), (s) => s.byP[p], (v) => pct(v), 'high', `${prioD(p).replace(/^./, (c) => c.toUpperCase())}.`, KF.prio(p)));
     const reop = fig('Reabiertas', (s) => (s.n ? s.reop : null), (v) => pct(v), 'low', 'Volvieron de Resuelta a abierta.', KF.reop);
     const bounce = fig('Devueltas a cola', (s) => (s.n ? s.bounce : null), P1, 'low', 'Pasaron de En curso a Asignada.', KF.bounce);
     const kp = co
       ? [...byPrio, sameWork(A), reop, bounce]
-      : [fig(SLA_L(), (s) => io(s.sla), (v) => pct(v), OUT() ? 'low' : 'high', OUT() ? 'Empezadas tarde o sin empezar pasado el plazo, de todas las prioridades.' : 'Todas las prioridades.'), ...byPrio, sameWork(A),
+      : [fig('Dentro del SLA', (s) => s.sla, (v) => pct(v), 'high', 'Todas las prioridades.'), ...byPrio, sameWork(A),
         fig('Hasta En curso', (s) => s.ip, dur, 'low', 'Media de la apertura al primer paso a En curso.'), reop, bounce];
     return grid(ask('sla'), note,
       kpis(...kp.filter(Boolean)),
@@ -170,8 +164,7 @@ export const slaTab = (t) => {
       section('¿Queda bien hecho y bien registrado?'),
       card('Por prioridad', pairTable('Prioridad', qualityDefs(co), pairRows(A, prioRows()), BY_N),
         { span: 's12', sub: `Trabajo: reabiertas y devueltas a cola. Registro: lo que falta o no se movió en Remedy.${co ? ' Sin «Título sin descripción»: se detecta con el diccionario de problemas de Indra, hecho con sus títulos.' : ''} ${greenNote} Clic en una fila para filtrar.` }),
-      // comparando con T-Systems (co), sin «¿Dónde?» (los módulos): cada empresa recibe trabajo distinto
-      sheetCard(A));
+      );
   };
 
   // --- La sábana de lo que corre más prisa, en las dos vistas (de lo de la vista: lo del periodo o lo abierto ahora): lo
@@ -187,17 +180,12 @@ export const slaTab = (t) => {
   const left = (i) => (C.ip[i] >= 0 ? SLA[C.pr[i]] - C.ip[i] : C.rep[i] + SLA[C.pr[i]] - SNAP);   // negativo: fuera
   const shared = (label) => SHEET_COLS.find(([l]) => l === label);
   const SITUATION = { waiting: 'Sin empezar, en plazo', over: 'Sin empezar, fuera de plazo', late: 'Empezada tarde' };
-  const sheetCard = (A) => {
+  const setSheet = (A) => {
     const list = bySide(A)[CO()[0]].filter((i) => SITUATION[stateOf(i)]).sort((a, b) => (stateOf(a) === 'late') - (stateOf(b) === 'late') || left(a) - left(b));
     const sign = (i) => { const v = left(i); return stateOf(i) === 'late' ? `empezó ${dur(-v)} tarde` : v >= 0 ? `quedan ${dur(v)}` : `fuera desde hace ${dur(-v)}`; };
     const cols = [shared('Incidencia'), ['Título', (mm, i) => afterDash(mm.C.su[i])], shared('Prioridad'), shared('Estado'), shared('Responsable'), shared('Centro'), shared('Módulo'),
       ['Plazo', (mm, i) => slaLabel(mm.C.pr[i]).split(' · ')[1]], ['Situación', (mm, i) => SITUATION[stateOf(i)]], ['Para el plazo', (mm, i) => sign(i), 'num', (mm, i) => left(i)], shared('Antigüedad')];
-    ui.slaSheet = { list, cols };   // lo que exporta el botón (metrics-view.js)
-    const whose = CMP() ? ` Comparando, de ${esc(name(CO()[0]))}.` : '';
-    // ya no se ve: se exporta desde los tres puntos (Exportar sábana a CSV); solo con ui.showSheet (los tests)
-    if (!ui.showSheet) return '';
-    return card('Lo que más prisa corre', sheetBody(m, list, { ui, id: 'sla-sheet', expanded: ui.exp['sla-sheet'], more: ch.more, empty: 'Nada fuera de SLA ni sin empezar con estos filtros.', cols }),
-      { span: 's12', sub: `Lo fuera de SLA y lo que sigue sin empezar: primero lo sin empezar, de lo que menos plazo le queda (o más lleva fuera de él) a lo que más; al final, lo empezado tarde.${whose} Exportar a CSV las descarga todas, con su enlace a Remedy.` });
+    ui.slaSheet = { list, cols };
   };
 
   // Actual: los mismos cuadros, con lo abierto ahora (se abriera cuando se abriera): el periodo, todo lo cargado, el

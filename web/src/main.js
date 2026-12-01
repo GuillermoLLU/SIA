@@ -17,7 +17,7 @@ import { startIntro, reveal, revealDesk } from './app/intro.js';
 import { createAuthSession } from './auth/session.js';
 import { ensureLogin } from './auth/login-view.js';
 import { wireLogout } from './auth/logout-button.js';
-import { paintCachedTheme, mountTheme } from './theme/apply.js';
+import { paintCachedTheme, mountTheme, currentLightVars } from './theme/apply.js';
 import { createLockGate } from './lock/gate.js';
 import { mountLockControls } from './lock/controls.js';
 import { mountChatView } from './chat/chat-view.js';
@@ -37,7 +37,7 @@ import { mountIssueChat } from './issues/issue-chat.js';
 import { mountBacklogView } from './backlog/backlog-view.js';
 import { mountRulesView } from './backlog/rules-view.js';
 import { createBacklogApi } from './backlog/backlog-api.js';
-import { mountWorkView } from './work/work-view.js';
+import { mountWorkView } from './metrics/equipo/work-view.js';
 import { mountMetricsView } from './metrics/metrics-view.js';
 import { createMetricsApi } from './metrics/metrics-api.js';
 
@@ -149,7 +149,7 @@ const PANELS = [
   }) },
   { name: 'backlog', mount: (el) => mountBacklogView(el, { api: createBacklogApi(api), toast }) },
   // Métricas: Equipo soporte es una de sus pestañas, con su propio periodo y sus filtros
-  { name: 'metrics', mount: (el) => mountMetricsView(el, { api: createMetricsApi(api), toast, setTitle: (t) => topbar.setTitle(t), team: {
+  { name: 'metrics', mount: (el) => mountMetricsView(el, { api: createMetricsApi(api), toast, setTitle: (t) => topbar.setTitle(t), themeVars: currentLightVars, team: {
     id: 'equipo', label: 'Equipo soporte',
     mount: (host) => mountWorkView(host, { api: createMetricsApi(api), toast }),
   } }) },

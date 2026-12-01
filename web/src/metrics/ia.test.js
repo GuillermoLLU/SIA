@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { iaKind, iaStats, iaUse, iaMonths, iaTop, IA_OK, IA_FAIL, IA_UNREVIEWED, IA_NONE } from './ia.js';
+import { iaKind, iaStats, iaMonths, iaTop, IA_OK, IA_FAIL, IA_UNREVIEWED, IA_NONE } from './ia.js';
 import { createModel } from './model.js';
 import { data } from './fixture.js';
 import { monthsIn } from './flow.js';
@@ -34,14 +34,6 @@ test('sin incidencias con IA, los repartos no tienen dato', () => {
   assert.equal(s.share, 0);
   assert.equal(s.okShare, null);
   assert.equal(iaStats([], C).share, null);
-});
-
-test('las personas según qué parte de lo suyo lleva IA', () => {
-  const people = [{ ia: 0, share: 0 }, { ia: 1, share: 0.02 }, { ia: 3, share: 0.1 }, { ia: 6, share: 0.15 }, { ia: 10, share: 0.4 }];
-  const u = iaUse(people);
-  assert.deepEqual(u.map((x) => x.c), [1, 1, 1, 2]);
-  assert.deepEqual(u.map((x) => x.ia), [0, 1, 3, 16]);
-  assert.ok(u.every((x) => x.n === 5 && x.all === 20));
 });
 
 test('los meses de la cabecera (último completo y anterior, primero con IA) y los que más la usan', () => {
