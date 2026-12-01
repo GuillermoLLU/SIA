@@ -73,6 +73,8 @@ sus reglas, sus pruebas y su pantalla, sin tener que entender el resto.
   <http://localhost:5220> (Playwright con el Chrome del sistema, revisando
   capturas y la consola) antes de abrir la PR. En Métricas, cada pestaña con un
   lado, comparando y con una persona.
+- Métricas tiene una mesa sin bridge ni sesión, con datos de prueba, para probar la vista en el navegador:
+  `web/mesa/metricas.html` (<http://localhost:5220/mesa/metricas.html> con `cd web && npx vite`).
 - Las pruebas de SQL (`npm run test:platform`, `npm run test:rls`) necesitan
   Docker (con Rancher Desktop, `DOCKER_HOST=unix://$HOME/.rd/docker.sock`) y
   se lanzan a mano cuando se toca la base.
