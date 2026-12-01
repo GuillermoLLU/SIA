@@ -1,0 +1,24 @@
+# calidad
+
+Las órdenes con las que se prueba SIA. Cada feature prueba solo lo suyo y todo se puede lanzar por carpetas, para que ninguna ejecución crezca con el tamaño del proyecto.
+
+| Feature | Orden | Qué ejecuta |
+|---|---|---|
+| [unitarias](unitarias/) | `npm test [-- carpeta…]` | Las unitarias (`*.test.js`), todas o las de esas carpetas |
+| [e2e](e2e/) | `npm run test:e2e [-- carpeta…]` | Las de extremo a extremo (`*.e2e.js`), todas o las de esas carpetas |
+| [cobertura](cobertura/) | `npm run test:coverage -- carpeta…` | La cobertura de esas carpetas, con el 100 % como mínimo |
+| [mutacion](mutacion/) | `npm run test:mutation -- carpeta…` | La mutación de esas carpetas, sin que sobreviva ningún mutante |
+
+La cobertura y la mutación se lanzan siempre por feature: sin carpetas no hacen nada. La mutación solo ejecuta unitarias; los e2e quedan fuera porque cada mutante los repetiría.
+
+Las pruebas de cada feature viven en su carpeta `pruebas/`: unitarias en `*.test.js` y de extremo a extremo en `*.e2e.js`. Las carpetas del producto que aún no se han migrado llevan su `*.test.js` al lado del código y las órdenes las recogen igual.
+
+## Compartido
+
+`compartido/` lo usan las cuatro órdenes: valida las carpetas que llegan por la línea de órdenes (`validarCarpetas`), arma un patrón por carpeta (`globs`), lanza `node --test` en la carpeta de trabajo y devuelve su código de salida (`ejecutarOrden`), y fija el patrón de las unitarias (`PATRON_UNITARIAS`).
+
+Una carpeta vale si es relativa, está dentro del proyecto, existe y solo lleva letras, números, `_`, `-`, `.` y `/` (o `\` en Windows), con 200 caracteres como mucho. Se admiten 200 carpetas por orden.
+
+## Datos
+
+No es dueño de datos del producto. La mutación deja en `reports/` lo que guarda entre ejecuciones y en `.stryker-tmp/` su copia temporal; las dos carpetas están fuera de git.

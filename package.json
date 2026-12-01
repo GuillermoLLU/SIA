@@ -8,7 +8,10 @@
   "main": "electron/main.js",
   "scripts": {
     "dev": "node dev.mjs",
-    "test": "node --test \"server/**/*.test.js\" \"web/src/**/*.test.js\" \"build/**/*.test.js\"",
+    "test": "node scripts/calidad/unitarias/unitarias.js",
+    "test:e2e": "node scripts/calidad/e2e/e2e.js",
+    "test:coverage": "node scripts/calidad/cobertura/cobertura.js",
+    "test:mutation": "node scripts/calidad/mutacion/mutacion.js",
     "test:rls": "scripts/rls-tests/run.sh",
     "test:platform": "scripts/platform-tests/run.sh",
     "app": "electron .",
@@ -28,6 +31,8 @@
     "zod": "^3.23.0"
   },
   "devDependencies": {
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/tap-runner": "10.1.1",
     "electron": "^37.10.3",
     "electron-builder": "^25.0.0"
   },
@@ -99,6 +104,16 @@
       "include": "build/installer.nsh",
       "installerSidebar": "build/sidebar.bmp",
       "uninstallerSidebar": "build/sidebar.bmp"
+    }
+  },
+  "overrides": {
+    "@stryker-mutator/core": {
+      "minimatch": "11.0.9",
+      "qs": "6.17.1"
+    },
+    "@stryker-mutator/tap-runner": {
+      "glob": "14.0.6",
+      "minimatch": "11.0.9"
     }
   }
 }

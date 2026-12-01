@@ -63,9 +63,16 @@ sus reglas, sus pruebas y su pantalla, sin tener que entender el resto.
 
 ## Pruebas
 
-- Todo el dominio lleva su `*.test.js` al lado (`node --test`); una regla
-  nueva sin prueba no entra. Las rutas se prueban con `json`/`readBody`
-  falsos y la sesión ya resuelta.
+- Cada feature lleva sus pruebas en su carpeta `pruebas/`: las unitarias en
+  `*.test.js` y las de extremo a extremo en `*.e2e.js`. Lo que aún no se ha
+  migrado lleva su `*.test.js` al lado. Una regla nueva sin prueba no entra.
+  Las rutas se prueban con `json`/`readBody` falsos y la sesión ya resuelta.
+- Cada feature prueba solo lo suyo y todo se lanza por carpetas
+  ([scripts/calidad](../scripts/calidad/)): `npm test -- carpeta…` y
+  `npm run test:e2e -- carpeta…` para sus pruebas, `npm run test:coverage --
+  carpeta…` para su cobertura (100 % de líneas, ramas y funciones) y
+  `npm run test:mutation -- carpeta…` para su mutación (ningún mutante vivo).
+  La cobertura y la mutación nunca se lanzan sobre todo el repositorio.
 - Antes de subir: `npm test` en verde (en segundos) y `cd web && npx vite build`
   sin errores. El CI (`.github/workflows/test.yml`) repite las dos cosas en
   cada PR y en cada push a `develop` y `main`.

@@ -78,9 +78,9 @@ Lo esencial; el detalle, con el porqué de cada norma, en
 - **Pull requests**: pequeñas y de una sola cosa. Entran con el **CI en
   verde** y la **revisión de otra persona**; se mezclan con *merge commit* y se
   borra la rama.
-- **Código**: VSA + dominio. Cada funcionalidad en su carpeta
-  (`server/<slice>/`, `web/src/<slice>/`): dominio puro con su `*.test.js` al
-  lado, E/S y vista con las dependencias inyectadas. KISS y SOLID. **Sin
+- **Código**: VSA + dominio. Cada feature en su carpeta, dentro de su dominio,
+  con sus pruebas en `pruebas/` ([Cómo se organiza el código](#cómo-se-organiza-el-código));
+  lo que aún no se ha migrado lleva su `*.test.js` al lado. KISS y SOLID. **Sin
   basura**: lo que deja de usarse se borra.
 - **Antes de subir**: `npm test` en verde y `cd web && npx vite build` sin
   errores; un cambio de UI, visto en el navegador.
@@ -116,12 +116,34 @@ gh pr create --base develop
 Todo esto, carpeta a carpeta y con cómo se comunican, en
 [docs/arquitectura.md](docs/arquitectura.md).
 
+## Cómo se organiza el código
+
+El código se pasa a VSA + dominio feature a feature (épica #192). Dónde vive cada concepto:
+
+| Concepto | Dónde |
+|---|---|
+| Feature | `<raíz>/<dominio>/<feature>/`, con sus pruebas en `pruebas/` |
+| Compartido de un dominio | `<raíz>/<dominio>/compartido/` |
+| Compartido global | `web/src/ui/` y `server/shared/` |
+| Composición | `web/src/main.js`, `server/index.js` y `server/router.js` |
+
+Las raíces son `web/src/` y `server/` para el producto, donde las dos mitades de una feature llevan el mismo dominio y el mismo nombre, y `scripts/` para las herramientas del proyecto.
+
+| Dominio | Qué cubre |
+|---|---|
+| [`scripts/calidad/`](scripts/calidad/) | Las órdenes de prueba: unitarias, e2e, cobertura y mutación |
+
+El resto de carpetas de `web/src/` y `server/` todavía no está en un dominio: cada una es una feature suelta hasta que se migre.
+
 ## Comandos
 
 | Comando | Qué hace |
 |---|---|
 | `node dev.mjs` | Arranca bridge y web en desarrollo |
-| `npm test` | Las pruebas de dominio (segundos) |
+| `npm test [-- carpeta…]` | Las unitarias (`*.test.js`): todas, en segundos, o solo las de esas carpetas |
+| `npm run test:e2e [-- carpeta…]` | Las de extremo a extremo (`*.e2e.js`): todas o solo las de esas carpetas |
+| `npm run test:coverage -- carpeta…` | La cobertura de esas carpetas; falla por debajo del 100 % de líneas, ramas o funciones |
+| `npm run test:mutation -- carpeta…` | La mutación de esas carpetas con Stryker; falla si sobrevive algún mutante |
 | `cd web && npx vite build` | Compila la web |
 | `npm run test:platform` / `test:rls` | Pruebas de la base en Docker (cuando se toca SQL) |
 | `npm run dist:setup` / `dist:setup:mac` | El instalador que se entrega, SIA Setup (Windows / macOS): `dist-app/SIA Instalador <versión>.exe` o `.dmg`. Necesita Rust y, una vez, `npm install` en `setup/` |
