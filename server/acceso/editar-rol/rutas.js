@@ -8,7 +8,7 @@ export const rutaEditarRol = (platform, sincronizarClaves) => async (req, res, [
     const rol = (await readBody(req)) ?? {};
     const problema = problemaRol(rol);
     if (problema) return json(res, 400, { error: problema });
-    await platform.rpc(who.accessToken, 'platform_save_role', { p_role: id, p_name: rol.name, p_views: rol.views, p_rule: reglaDe(rol.rule) });
+    await platform.rpc(who.accessToken, 'platform_save_role', { p_role: id, p_name: rol.name.trim(), p_views: rol.views, p_rule: reglaDe(rol.rule) });
     return json(res, 200, { ok: true, ...avisoDeClaves(await sincronizarClaves(who.accessToken, null)) });
   } catch (error) {
     return failed(json, res, error);

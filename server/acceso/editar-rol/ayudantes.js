@@ -4,7 +4,7 @@ import { MAX_NOMBRE, MAX_VISTA, MAX_VISTAS, REGLA_BASICA, SIN_NOMBRE, SIN_REGLA,
 const vistaValida = (vista) => typeof vista === 'string' && vista.length <= MAX_VISTA;
 
 export const problemaRol = ({ name, views, rule }) => {
-  if (typeof name !== 'string' || !name.trim() || name.trim().length > MAX_NOMBRE) return SIN_NOMBRE;
+  if (typeof name !== 'string' || !name.trim() || [...name.trim()].length > MAX_NOMBRE) return SIN_NOMBRE;
   if (!Array.isArray(views) || views.length > MAX_VISTAS || !views.every(vistaValida)) return SIN_VISTAS;
   return rule === undefined || rule === null || rule === REGLA_BASICA || isUuid(rule) ? null : SIN_REGLA;
 };

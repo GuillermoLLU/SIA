@@ -1,6 +1,6 @@
 # editar-rol (bridge)
 
-`PUT /api/users/roles/:id { name, views, rule? }`: cambia un rol en la base (`platform_save_role`) con el JWT de quien llama; la base pone sus vistas y su regla a quien lo tiene. Después pone al día las claves de poder de todos en las bases de conocimiento y, si alguna no se pudo, lo dice en `warning` sin deshacer el cambio. Valida la entrada como [crear-rol](../crear-rol/).
+`PUT /api/users/roles/:id { name, views, rule? }`: cambia un rol en la base (`platform_save_role`) con el JWT de quien llama; la base pone sus vistas y su regla a quien lo tiene. Después pone al día las claves de poder de todos en las bases de conocimiento y, si alguna no se pudo, lo dice en `warning` sin deshacer el cambio. Valida la entrada como [crear-rol](../crear-rol/) y, como ella, manda el nombre sin los espacios de alrededor.
 
 | Respuesta | Cuándo |
 |---|---|
