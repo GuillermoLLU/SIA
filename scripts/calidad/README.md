@@ -8,8 +8,11 @@ Las órdenes con las que se prueba SIA. Cada feature prueba solo lo suyo y todo 
 | [e2e](e2e/) | `npm run test:e2e [-- carpeta…]` | Las de extremo a extremo (`*.e2e.js`), todas o las de esas carpetas |
 | [cobertura](cobertura/) | `npm run test:coverage -- carpeta…` | La cobertura de esas carpetas, con el 100 % como mínimo |
 | [mutacion](mutacion/) | `npm run test:mutation -- carpeta…` | La mutación de esas carpetas, sin que sobreviva ningún mutante |
+| [afectadas](afectadas/) | `node scripts/calidad/afectadas/afectadas.js <base>` | Lista las carpetas de feature que toca un cambio respecto a la base |
 
 La cobertura y la mutación se lanzan siempre por feature: sin carpetas no hacen nada. La mutación solo ejecuta unitarias; los e2e quedan fuera porque cada mutante los repetiría.
+
+El CI (`.github/workflows/test.yml`) ejecuta siempre `npm test` y la compilación de la web, y la cobertura, la mutación y los e2e solo de las carpetas que lista `afectadas`.
 
 Las pruebas de cada feature viven en su carpeta `pruebas/`: unitarias en `*.test.js` y de extremo a extremo en `*.e2e.js`. Las carpetas del producto que aún no se han migrado llevan su `*.test.js` al lado del código y las órdenes las recogen igual.
 

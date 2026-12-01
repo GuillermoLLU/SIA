@@ -75,7 +75,9 @@ sus reglas, sus pruebas y su pantalla, sin tener que entender el resto.
   La cobertura y la mutación nunca se lanzan sobre todo el repositorio.
 - Antes de subir: `npm test` en verde (en segundos) y `cd web && npx vite build`
   sin errores. El CI (`.github/workflows/test.yml`) repite las dos cosas en
-  cada PR y en cada push a `develop` y `main`.
+  cada PR y en cada push a `develop` y `main` y, de las features que toca el
+  cambio (las que lista `scripts/calidad/afectadas`), la cobertura, la
+  mutación y los e2e.
 - Un cambio de UI se comprueba en el navegador contra
   <http://localhost:5220> (Playwright con el Chrome del sistema, revisando
   capturas y la consola) antes de abrir la PR. En Métricas, cada pestaña con un
