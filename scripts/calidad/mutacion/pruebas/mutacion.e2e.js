@@ -6,7 +6,7 @@ import { lanzar, proyectoCon } from '../../compartido/pruebas/ayudantes.js';
 import { DETECTA, MODULO, NO_DETECTA, ORDEN } from './constantes.js';
 
 test('si las unitarias detectan todos los mutantes, la orden pasa y guarda lo hecho', (t) => {
-  const proyecto = proyectoCon(t, { ficheros: { 'package.json': '{"type":"module"}', 'f/doble.js': MODULO, 'f/pruebas/doble.test.js': DETECTA } });
+  const proyecto = proyectoCon(t, { ficheros: { 'package.json': '{"type":"module"}', 'f/doble.js': MODULO, 'f/doble.css': '.a { color: red; }', 'f/pruebas/doble.test.js': DETECTA } });
   const salida = lanzar(ORDEN, proyecto, ['f']);
   assert.equal(salida.status, 0);
   assert.match(salida.stdout, /doble\.js +\| +100\.00 \|/);
@@ -14,7 +14,7 @@ test('si las unitarias detectan todos los mutantes, la orden pasa y guarda lo he
 });
 
 test('si sobrevive un mutante, la orden falla', (t) => {
-  const salida = lanzar(ORDEN, proyectoCon(t, { ficheros: { 'package.json': '{"type":"module"}', 'f/doble.js': MODULO, 'f/pruebas/doble.test.js': NO_DETECTA } }), ['f']);
+  const salida = lanzar(ORDEN, proyectoCon(t, { ficheros: { 'package.json': '{"type":"module"}', 'f/doble.js': MODULO, 'f/doble.css': '.a { color: red; }', 'f/pruebas/doble.test.js': NO_DETECTA } }), ['f']);
   assert.equal(salida.status, 1);
   assert.match(salida.stdout, /\[Survived\]/);
 });

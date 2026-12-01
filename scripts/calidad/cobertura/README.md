@@ -12,4 +12,4 @@ Sin carpetas no mide nada: la cobertura se mide por feature. Sale con 0 si llega
 
 ## De qué depende
 
-Del compartido de `calidad`: `validarCarpetas`, `globs`, `ejecutarOrden` y `PATRON_UNITARIAS`.
+Del compartido de `calidad`: `validarCarpetas`, `globs`, `ejecutarOrden`, `PATRON_UNITARIAS` y `SIN_ESTILOS` (las hojas `.css` que importa el código se cargan vacías).

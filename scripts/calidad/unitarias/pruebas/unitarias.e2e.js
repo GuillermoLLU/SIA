@@ -4,7 +4,7 @@ import { lanzar, proyectoCon } from '../../compartido/pruebas/ayudantes.js';
 import { FALLA, ORDEN, PASA } from './constantes.js';
 
 test('ejecuta solo las unitarias de la carpeta indicada', (t) => {
-  const salida = lanzar(ORDEN, proyectoCon(t, { ficheros: { 'package.json': '{"type":"module"}', 'bien/pruebas/bien.test.js': PASA, 'mal/pruebas/mal.test.js': FALLA } }), ['bien']);
+  const salida = lanzar(ORDEN, proyectoCon(t, { ficheros: { 'package.json': '{"type":"module"}', 'bien/pruebas/bien.test.js': PASA, 'bien/pruebas/vista.css': '.a { color: red; }', 'mal/pruebas/mal.test.js': FALLA } }), ['bien']);
   assert.equal(salida.status, 0);
   assert.match(salida.stdout, /# pass 1\n/);
   assert.match(salida.stdout, /# fail 0\n/);

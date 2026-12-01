@@ -1,10 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { argumentosCobertura } from '../argumentos.js';
+import { SIN_ESTILOS } from '../../compartido/constantes.js';
 import { carpetasNumeradas, noExiste, proyectoCon } from '../../compartido/pruebas/ayudantes.js';
 
 test('mide solo esas carpetas, sin sus pruebas, con el 100 % como mínimo y con sus unitarias y sus e2e', (t) => {
   assert.deepEqual(argumentosCobertura(['a', 'b/c/'], proyectoCon(t, { carpetas: ['a', 'b/c'] })), [
+    '--import',
+    SIN_ESTILOS,
     '--test',
     '--experimental-test-coverage',
     '--test-coverage-include=a/**',

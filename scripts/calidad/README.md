@@ -17,6 +17,8 @@ Las pruebas de cada feature viven en su carpeta `pruebas/`: unitarias en `*.test
 
 `compartido/` lo usan las cuatro órdenes: valida las carpetas que llegan por la línea de órdenes (`validarCarpetas`), arma un patrón por carpeta (`globs`), lanza `node --test` en la carpeta de trabajo y devuelve su código de salida (`ejecutarOrden`), y fija el patrón de las unitarias (`PATRON_UNITARIAS`).
 
+También trae el gancho de estilos (`sin-estilos.js`, que registra `gancho-estilos.js`; su dirección es `SIN_ESTILOS`): en las unitarias, la cobertura y la mutación, importar una hoja `.css` da un módulo vacío, para que las vistas que importan sus estilos se puedan probar en Node. En el navegador los estilos los pone Vite.
+
 Una carpeta vale si es relativa, está dentro del proyecto, existe y solo lleva letras, números, `_`, `-`, `.` y `/` (o `\` en Windows), con 200 caracteres como mucho. Se admiten 200 carpetas por orden.
 
 ## Datos

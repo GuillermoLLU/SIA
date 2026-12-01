@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { opcionesMutacion } from '../opciones.js';
+import { SIN_ESTILOS } from '../../compartido/constantes.js';
 import { HUELLA } from './constantes.js';
 
 test('muta el código de esas carpetas con sus unitarias, sin pruebas, y guarda lo hecho para la próxima vez', () => {
@@ -8,7 +9,7 @@ test('muta el código de esas carpetas con sus unitarias, sin pruebas, y guarda 
     testRunner: 'tap',
     incremental: true,
     mutate: ['a/**/*.js', 'b/c/**/*.js', '!**/pruebas/**', '!**/*.test.js', '!**/*.e2e.js'],
-    tap: { testFiles: ['a/**/*.test.js', 'b/c/**/*.test.js'] },
+    tap: { testFiles: ['a/**/*.test.js', 'b/c/**/*.test.js'], nodeArgs: ['--import', SIN_ESTILOS] },
     incrementalFile: `reports/mutacion/${HUELLA}.json`,
   });
 });

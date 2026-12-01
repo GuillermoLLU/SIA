@@ -16,5 +16,5 @@ Solo se muta lo que las unitarias ejecutan en su propio proceso: la entrada de c
 
 ## De qué depende
 
-- Del compartido de `calidad`: `validarCarpetas`, `globs` y `PATRON_UNITARIAS`.
+- Del compartido de `calidad`: `validarCarpetas`, `globs`, `PATRON_UNITARIAS` y `SIN_ESTILOS` (cada unitaria corre con las hojas `.css` vacías).
 - De `@stryker-mutator/core` y `@stryker-mutator/tap-runner`, con la versión fijada. En `overrides` de `package.json`, Stryker usa minimatch, glob y qs en versiones sin avisos de seguridad.
