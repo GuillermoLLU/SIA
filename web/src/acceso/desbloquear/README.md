@@ -11,4 +11,4 @@ Sus estilos están en `desbloquear.css`. Comparte con el inicio de sesión `.loc
 ## De qué depende
 
 - Bridge: `POST /api/lock/off` ([server/acceso/desbloquear](../../../../server/acceso/desbloquear/)).
-- Compartido de acceso: `digitos`.
+- Nada del compartido de acceso: `digitos.js`, que deja solo las cifras y hasta el largo, es suyo.

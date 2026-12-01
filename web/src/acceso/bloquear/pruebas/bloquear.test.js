@@ -32,15 +32,27 @@ test('la primera vez, elegido el PIN, bloquea con él', async (t) => {
   assert.deepEqual(sesion.vueltas, [1]);
 });
 
-test('al elegir, solo se escriben cifras y hasta el largo', async (t) => {
+test('al elegir, lo escrito o pegado se queda tal cual, sin cortarlo', async (t) => {
   const sesion = montar(t, apiFalsa(SIN_PIN).api);
   await sesion.pulsar();
   const [uno, dos] = [document.getElementById('lock-dlg-1'), document.getElementById('lock-dlg-2')];
-  escribir(uno, '1a23b45');
-  escribir(dos, 'x9');
-  assert.equal(uno.value, '1234');
-  assert.equal(dos.value, '9');
+  escribir(uno, '56789999');
+  escribir(dos, '1a2b');
+  assert.equal(uno.value, '56789999');
+  assert.equal(dos.value, '1a2b');
 });
+
+for (const pin of ['56789999', '12ab']) {
+  test(`un PIN pegado de más o con letras vuelve a pedirlo con el motivo y no bloquea: ${pin}`, async (t) => {
+    const { api, llamadas } = apiFalsa(SIN_PIN);
+    const sesion = montar(t, api);
+    await sesion.pulsar();
+    await elegir(sesion, pin, pin);
+    assert.equal(sesion.abiertos[1].bodyHTML, cuerpoElegirPin(4, 'El PIN son 4 dígitos.'));
+    assert.deepEqual(llamadas, [['/lock']]);
+    assert.deepEqual(sesion.aperturas, []);
+  });
+}
 
 test('si cancela al elegir, no bloquea', async (t) => {
   const { api, llamadas } = apiFalsa(SIN_PIN);
@@ -76,7 +88,7 @@ test('el largo del PIN lo dice el bridge', async (t) => {
   const { api, llamadas } = apiFalsa({ ...SIN_PIN, len: 6 });
   const sesion = montar(t, api);
   await sesion.pulsar();
-  assert.equal(document.getElementById('lock-dlg-1').maxLength, 6);
+  assert.equal(document.getElementById('lock-dlg-1').placeholder, 'PIN (6 dígitos)');
   await elegir(sesion, '1234', '1234');
   assert.equal(sesion.abiertos[1].bodyHTML, cuerpoElegirPin(6, 'El PIN son 6 dígitos.'));
   await elegir(sesion, '123456', '123456');

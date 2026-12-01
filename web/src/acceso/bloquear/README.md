@@ -1,6 +1,6 @@
 # bloquear
 
-Echa el candado de la pantalla. Si aún no hay PIN, antes pide elegirlo dos veces en el diálogo «Elige tu PIN de bloqueo» y lo manda con la orden de bloquear. Después abre la puerta y, al volver, avisa a quien lo montó. Pulsar varias veces seguidas bloquea una sola vez.
+Echa el candado de la pantalla. Si aún no hay PIN, antes pide elegirlo dos veces en el diálogo «Elige tu PIN de bloqueo»: los campos guardan lo escrito o pegado tal cual y, si no son 4 cifras o no coinciden, vuelve a pedirlo con el motivo; si vale, lo manda con la orden de bloquear. Después abre la puerta y, al volver, avisa a quien lo montó. Pulsar varias veces seguidas bloquea una sola vez.
 
 ## Cómo se invoca
 
@@ -9,5 +9,4 @@ Echa el candado de la pantalla. Si aún no hay PIN, antes pide elegirlo dos vece
 ## De qué depende
 
 - Bridge: `GET /api/lock` y `POST /api/lock/on` ([server/acceso/bloquear](../../../../server/acceso/bloquear/)).
-- Compartido de acceso: `digitos`.
 - Compartido global: `ui/html.js` (`esc`).

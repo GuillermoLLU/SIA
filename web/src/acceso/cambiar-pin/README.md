@@ -1,6 +1,6 @@
 # cambiar-pin
 
-La sección Seguridad de Configuración: poner el PIN del candado o cambiarlo. Cada vez que se abre Configuración, vacía lo escrito y relee del bridge si ya hay PIN, para pedir el actual y titular el botón «Guardar» o «Cambiar PIN». Comprueba que el nuevo son 4 cifras y que los dos coinciden antes de mandarlo. Guardar varias veces seguidas lo manda una sola vez.
+La sección Seguridad de Configuración: poner el PIN del candado o cambiarlo. Cada vez que se abre Configuración, vacía lo escrito y relee del bridge si ya hay PIN, para pedir el actual y titular el botón «Guardar» o «Cambiar PIN». Los campos guardan lo escrito o pegado tal cual, sin cortarlo; al guardar, si el nuevo no son 4 cifras o los dos no coinciden, lo dice y no lo manda. Guardar varias veces seguidas lo manda una sola vez.
 
 ## Cómo se invoca
 
@@ -9,5 +9,4 @@ La sección Seguridad de Configuración: poner el PIN del candado o cambiarlo. C
 ## De qué depende
 
 - Bridge: `GET /api/lock` y `PUT /api/lock/key` ([server/acceso/cambiar-pin](../../../../server/acceso/cambiar-pin/)).
-- Compartido de acceso: `digitos`.
 - Compartido global: `ui/dom.js` (`setStatus`).

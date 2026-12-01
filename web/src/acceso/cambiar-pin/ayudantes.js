@@ -1,8 +1,5 @@
 import { setStatus } from '../../ui/dom.js';
-import { digitos } from '../compartido/digitos.js';
 import { SIN_ESTADO } from './constantes.js';
-
-export const soloDigitos = (campo, largo) => campo.addEventListener('input', () => { campo.value = digitos(campo.value, largo); });
 
 export const problemaPin = (pin, repetido, largo) => {
   if (pin.length !== largo || /\D/.test(pin)) return `El PIN son ${largo} dígitos.`;

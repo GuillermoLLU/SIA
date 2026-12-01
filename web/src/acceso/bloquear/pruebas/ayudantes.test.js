@@ -19,10 +19,10 @@ test('dos PIN distintos tienen problema', () => {
   assert.equal(problemaPin('1234', '', 4), 'Los dos PIN no coinciden.');
 });
 
-test('el cuerpo del diálogo lleva los dos campos con el largo y, si lo hay, el motivo escapado', () => {
+test('el cuerpo del diálogo lleva los dos campos, sin tope de caracteres, con el largo y, si lo hay, el motivo escapado', () => {
   assert.equal(cuerpoElegirPin(4, ''), `<p>Aún no tienes PIN. Es el que pedirá SIA para volver a mostrar la pantalla.</p>
-        <input class="settings-input" id="lock-dlg-1" type="password" inputmode="numeric" maxlength="4" placeholder="PIN (4 dígitos)" autocomplete="new-password" />
-        <input class="settings-input" id="lock-dlg-2" type="password" inputmode="numeric" maxlength="4" placeholder="repite el PIN" autocomplete="new-password" />
+        <input class="settings-input" id="lock-dlg-1" type="password" inputmode="numeric" placeholder="PIN (4 dígitos)" autocomplete="new-password" />
+        <input class="settings-input" id="lock-dlg-2" type="password" inputmode="numeric" placeholder="repite el PIN" autocomplete="new-password" />
         <p class="dialog-note">Podrás cambiarlo en Configuración → Seguridad.</p>
         `);
   assert.match(cuerpoElegirPin(4, 'a <b>'), /<div class="link-form-err">a &lt;b&gt;<\/div>$/);
@@ -31,5 +31,5 @@ test('el cuerpo del diálogo lleva los dos campos con el largo y, si lo hay, el 
 test('el largo que da el bridge entra escapado en el cuerpo del diálogo', () => {
   const cuerpo = cuerpoElegirPin('4"><img src=x>', '');
   assert.equal(cuerpo.includes('<img'), false);
-  assert.match(cuerpo, /maxlength="4&quot;&gt;&lt;img src=x&gt;"/);
+  assert.match(cuerpo, /placeholder="PIN \(4&quot;&gt;&lt;img src=x&gt; dígitos\)"/);
 });

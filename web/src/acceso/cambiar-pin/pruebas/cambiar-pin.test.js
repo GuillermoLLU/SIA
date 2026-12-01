@@ -14,7 +14,7 @@ test('pinta la sección de Seguridad en su panel', (t) => {
   assert.equal(campo('lock-new2').placeholder, 'repite el PIN');
   for (const id of ['lock-current', 'lock-new', 'lock-new2']) {
     assert.equal(campo(id).type, 'password');
-    assert.equal(campo(id).maxLength, 4);
+    assert.equal(campo(id).hasAttribute('maxlength'), false);
   }
   assert.equal(campo('lock-save').textContent, 'Guardar');
   assert.equal(campo('lock-status').className, 'settings-status');
@@ -140,9 +140,22 @@ test('guardar dos veces seguidas lo guarda una sola vez; terminado, se puede vol
 });
 
 for (const id of ['lock-current', 'lock-new', 'lock-new2']) {
-  test(`en ${id} solo se escriben cifras y hasta 4`, (t) => {
+  test(`en ${id} lo escrito o pegado se queda tal cual, sin cortarlo`, (t) => {
     const sesion = montar(t, apiFalsa(SIN_PIN).api);
-    escribir(sesion.campo(id), '1a2b3456');
-    assert.equal(sesion.campo(id).value, '1234');
+    escribir(sesion.campo(id), '56789999ab');
+    assert.equal(sesion.campo(id).value, '56789999ab');
+  });
+}
+
+for (const pin of ['56789999', '12345', '12ab', 'abcd']) {
+  test(`un PIN nuevo pegado de más o con letras no se guarda y dice el motivo: ${pin}`, async (t) => {
+    const { api, llamadas } = apiFalsa(CON_PIN);
+    const sesion = montar(t, api);
+    rellenar(sesion, { actual: '1234', nuevo: pin, repetido: pin });
+    await sesion.guardar();
+    assert.equal(sesion.campo('lock-status').textContent, 'El PIN son 4 dígitos.');
+    assert.equal(sesion.campo('lock-status').className, 'settings-status bad');
+    assert.deepEqual(llamadas, []);
+    assert.deepEqual(sesion.avisos, []);
   });
 }

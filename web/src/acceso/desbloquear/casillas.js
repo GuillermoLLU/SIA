@@ -1,4 +1,4 @@
-import { digitos } from '../compartido/digitos.js';
+import { digitos } from './digitos.js';
 import { crearMarco, pintarCasillas } from './ayudantes-casillas.js';
 
 export const crearCasillas = (largo, alLlenar) => {
