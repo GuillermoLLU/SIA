@@ -1,9 +1,9 @@
-import '../src/style.css';
-import { paintCachedTheme, currentLightVars } from '../src/theme/apply.js';
-import { createToast } from '../src/ui/dom.js';
-import { data } from '../src/metrics/fixture.js';
-import { mountMetricsView } from '../src/metrics/metrics-view.js';
-import { mountWorkView } from '../src/metrics/equipo/work-view.js';
+import '../../style.css';
+import { paintCachedTheme, currentLightVars } from '../../theme/apply.js';
+import { createToast } from '../../ui/dom.js';
+import { data } from '../fixture.js';
+import { mountMetricsView } from '../metrics-view.js';
+import { mountWorkView } from '../equipo/work-view.js';
 
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let cleared = false;

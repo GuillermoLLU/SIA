@@ -20,6 +20,7 @@ import { FACES, faceOf, faceTabs, firstTab, routeTo, hasIncidentList } from './f
 import { periodLabel, presetRange, presetOf, PRESETS, prevRange, wholeMonth, rangeLabel } from './period.js';
 import { tabReportTitle, tabReportHead } from './tab-report.js';
 import { previewTabs } from './print.js';
+import { firstClick } from './clicks.js';
 import { presetPick } from './quick-bar.js';
 import { mountPeriodPanel } from './period-panel.js';
 import { attachTip } from './tip.js';
@@ -506,11 +507,11 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
     // con datos, actualizar; sin datos, la primera carga con el periodo que se elige
     if (e.target.closest('[data-update]')) return m ? update() : modals.firstLoad();
     if (e.target.closest('[data-more]')) return setMenu($('[data-more-pop]')?.hidden === true);
-    if (e.target.closest('[data-export-tab]')) return e.detail > 1 ? undefined : exportTab();
+    if (e.target.closest('[data-export-tab]')) return firstClick(e.detail) ? exportTab() : undefined;
     const item = e.target.closest('[data-export-sheet],[data-open-csv],[data-open-sql],[data-clear]');
     if (item) {
       setMenu(false);
-      if (item.hasAttribute('data-export-sheet')) return e.detail > 1 ? undefined : tab === team?.id ? teamView?.exportSheet() : exportSheet();
+      if (item.hasAttribute('data-export-sheet')) return !firstClick(e.detail) ? undefined : tab === team?.id ? teamView?.exportSheet() : exportSheet();
       if (item.hasAttribute('data-open-csv')) return modals.csv();
       if (item.hasAttribute('data-clear')) return modals.clear();
       return modals.sql();

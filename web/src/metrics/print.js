@@ -1,5 +1,6 @@
 import { esc } from '../ui/html.js';
 import { onEscape } from '../ui/dialog.js';
+import { closesOnPress } from './clicks.js';
 
 // Lo que no es para papel: enlaces a otras pestañas, botones y desplegables; las tarjetas, sin partirse.
 const PRINT_CSS = `
@@ -150,7 +151,7 @@ export const previewTabs = ({ options, picked, partsOf, logo = '', vars = '' }, 
     frame.className = 'mt-preview-sheet mt-preview-loading';
     $('[data-sheet]').append(frame);
   };
-  back.addEventListener('mousedown', (e) => { if (e.target === back && e.detail === 1) close(); });
+  back.addEventListener('mousedown', (e) => { if (closesOnPress(e.target === back, e.detail)) close(); });
   back.addEventListener('click', (e) => {
     if (e.target.closest('[data-close]')) return close();
     if (e.target.closest('[data-add-btn]')) return showList(list().hidden);

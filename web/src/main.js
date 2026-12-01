@@ -1,6 +1,3 @@
-// El arranque de la web: dónde está el bridge, quién eres y el cableado de las
-// vistas. Cada funcionalidad vive en su carpeta (chat/, lock/, skills/, settings/,
-// lab/, links/, issues/, backlog/, users/, projects/, work/, metrics/).
 import './style.css';
 import './ui/loader.css';
 import logoUrl from './logo.png';
