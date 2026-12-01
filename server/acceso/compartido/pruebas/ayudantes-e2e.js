@@ -56,8 +56,8 @@ const lanzarBridge = async (t, usuario) => {
 
 const entrar = async (api) => (await (await fetch(`${api}/auth/login`, { method: 'POST', body: JSON.stringify(CREDENCIALES) })).json()).token;
 
-const pedirA = (api) => async (ruta, token) => {
-  const respuesta = await fetch(`${api}${ruta}`, { headers: token === undefined ? {} : { 'X-SIA-Auth': token } });
+const pedirA = (api) => async (ruta, { token, metodo = 'GET', cuerpo } = {}) => {
+  const respuesta = await fetch(`${api}${ruta}`, { method: metodo, headers: token === undefined ? {} : { 'X-SIA-Auth': token }, ...(cuerpo === undefined ? {} : { body: JSON.stringify(cuerpo) }) });
   return { status: respuesta.status, body: await respuesta.json() };
 };
 

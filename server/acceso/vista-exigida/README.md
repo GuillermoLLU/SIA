@@ -25,4 +25,4 @@ De nada fuera de su carpeta. Lee las vistas del perfil que trae la sesión.
 ## Pruebas
 
 - `pruebas/vista-exigida.test.js`: cada ruta con su vista y sin ella, las que solo piden sesión y los perfiles sin lista de vistas.
-- `pruebas/vista-exigida.e2e.js`: por la API real. Usa el arnés de e2e del bridge, sin navegador, en `pruebas/ayudantes-e2e.js` ([sesion-exigida](../sesion-exigida/) tiene su propia copia). `abrirBridge(t, usuario)` arranca el bridge real en dos puertos libres con un HOME temporal y sustituye Supabase por red dentro de su proceso (`pruebas/supabase-falso.js`: entrar solo con la contraseña de la prueba y el perfil del usuario que se le da). Después inicia sesión por API y devuelve cómo pedir a la API con esa sesión. Cada prueba tiene el suyo y lo cierra al acabar. Si lo usan tres o más features, se promueve al compartido de acceso.
+- `pruebas/vista-exigida.e2e.js`: por la API real, con el arnés de e2e del bridge del compartido de acceso.

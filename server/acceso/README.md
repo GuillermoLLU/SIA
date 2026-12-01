@@ -9,6 +9,7 @@ La mitad del bridge del dominio acceso: las sesiones de quien entra en SIA y su 
 | [comprobar-equipo](comprobar-equipo/) | `POST /api/auth/check` |
 | [elegir-contrasena](elegir-contrasena/) | `POST /api/auth/password` |
 | [cerrar-sesion](cerrar-sesion/) | `POST /api/auth/logout` |
+| [candado-echado](candado-echado/) | Ninguna propia: `server/router.js` la aplica a toda la API |
 | [sesion-exigida](sesion-exigida/) | Ninguna propia: `server/router.js` la aplica a toda la API |
 | [vista-exigida](vista-exigida/) | Ninguna propia: `server/router.js` la aplica a toda la API |
 | [bloquear](bloquear/) | `POST /api/lock/on` |
@@ -25,6 +26,7 @@ La mitad del bridge del dominio acceso: las sesiones de quien entra en SIA y su 
 - `pin.js`: un PIN son 4 cifras de 0 a 9. Se guarda su derivada con scrypt (32 bytes) y una sal aleatoria de 16 bytes, nunca en claro, y se compara en tiempo constante. Lo que no es un PIN falla sin contar para el freno.
 - `freno.js`: cinco fallos seguidos imponen 30 s de espera, en la que ni el PIN ni la contraseña correctos entran. Lo usan el candado y el inicio de sesión, cada uno con el suyo.
 - `estado.js`: `rutaEstado(candado)`, `GET /api/lock` → `{ hasKey, locked, len }`; con otro método, 404.
+- `pruebas/ayudantes-e2e.js`: el arnés de los e2e del bridge, sin navegador, que usan candado-echado, sesion-exigida y vista-exigida. `abrirBridge(t, usuario)` arranca el bridge real en dos puertos libres con un HOME temporal y sustituye Supabase por red dentro de su proceso (`supabase-falso.js`: entrar solo con la contraseña de la prueba y el perfil del usuario que se le da). Después inicia sesión por API y devuelve `{ pedir, token }`: `pedir(ruta, { token, metodo, cuerpo })` pide a la API con o sin esa sesión. Cada prueba tiene el suyo y lo cierra al acabar.
 
 ## Quién puede qué
 
@@ -35,7 +37,7 @@ Toda la API solo atiende a esta máquina (`server/router.js`).
 - El resto de la API pide sesión ([sesion-exigida](sesion-exigida/)), salvo los adjuntos y la versión; con la contraseña por elegir, nada más hasta elegirla.
 - Las rutas de gestión piden además su vista ([vista-exigida](vista-exigida/)); sin ella, 403.
 - `POST /api/lock/on` y `PUT /api/lock/key` piden sesión (`X-SIA-Auth`), que comprueba `quienLlama`, enlazado en la composición con las sesiones. Si no se puede comprobar, se deniega.
-- Con el candado echado, el router responde 423 a todo salvo el ping, el inicio de sesión y el propio candado, y los chats no aceptan sockets nuevos.
+- Con el candado echado, el router responde 423 a todo salvo el ping, el inicio de sesión y el propio candado ([candado-echado](candado-echado/)), y los chats no aceptan sockets nuevos.
 
 ## Datos
 

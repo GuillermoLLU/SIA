@@ -1,6 +1,7 @@
 import { json, isLoopback } from './shared/http.js';
 import { rutaPermitida } from './acceso/vista-exigida/vista-exigida.js';
 import { sesionExigida } from './acceso/sesion-exigida/sesion-exigida.js';
+import { candadoEchado } from './acceso/candado-echado/candado-echado.js';
 import { NO_DB_MSG, noDbClient } from './base/client.js';
 
 // rutas que no tocan la base de conocimiento
@@ -25,7 +26,8 @@ export const createRouter = ({ ping, base, auth, lock, routes, ensureBase = asyn
       if (parts[1] === 'auth') return routes.auth(req, res, parts[2]);
       if (parts[1] === 'lock') return routes.lock(req, res, parts[2]);
       // con el candado echado, no se ve nada más
-      if (lock.locked()) return json(res, 423, { error: 'pantalla bloqueada', locked: true });
+      const tapada = candadoEchado(lock);
+      if (tapada) return json(res, tapada.status, tapada.body);
 
       const sesion = await sesionExigida(auth, req, parts);
       if (sesion.respuesta) return json(res, sesion.respuesta.status, sesion.respuesta.body);

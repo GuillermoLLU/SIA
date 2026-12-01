@@ -23,4 +23,4 @@ Con `auth: true`, la web vuelve a la pantalla de entrada. Un fallo propio al com
 ## Pruebas
 
 - `pruebas/sesion-exigida.test.js`: las rutas que no piden sesión, sin token, con un token que no vale, con sesión, con la contraseña por elegir, con la base caída y con un fallo propio.
-- `pruebas/sesion-exigida.e2e.js`: por la API real, con su copia del arnés de e2e del bridge (`pruebas/ayudantes-e2e.js` y `pruebas/supabase-falso.js`), que también tiene [vista-exigida](../vista-exigida/). Esta copia deja pedir con y sin token. Si lo usan tres o más features, se promueve al compartido de acceso.
+- `pruebas/sesion-exigida.e2e.js`: por la API real, con el arnés de e2e del bridge del compartido de acceso.
