@@ -11,6 +11,7 @@ export const VENTANA = { width: 1280, height: 800 };
 export const ESPERA_BRIDGE_MS = 15_000;
 export const PUERTOS = { desde: 20_000, hasta: 29_998 };
 export const INTENTOS_BRIDGE = 3;
+export const PUERTO_WEB = 41_730;
 export const PUERTO_OCUPADO = /puerto \d+ en uso/;
 export const SONDEO_MS = 100;
 export const E2E = { timeout: 90_000 };

@@ -11,7 +11,7 @@ Quién ve la pantalla de SIA. Por ahora, el candado: echarlo, cambiar su PIN y l
 ## Compartido
 
 - `compartido/pruebas/ayudantes-dom.js`: el DOM simulado de las unitarias (happy-dom) y cómo escribir, pulsar o teclear en él.
-- `compartido/pruebas/ayudantes-e2e.js`: el arnés de los e2e de pantalla. Arranca el bridge real en dos puertos libres con un HOME temporal, sustituye Supabase por red dentro de su proceso (`supabase-falso.js`, con el inicio de sesión y `platform_whoami`), sirve la web con Vite en un puerto que da el sistema, abre el Google Chrome del equipo sin ventana y crea la sesión por API. Cada prueba tiene los suyos y los cierra al acabar.
+- `compartido/pruebas/ayudantes-e2e.js`: el arnés de los e2e de pantalla. Arranca el bridge real en dos puertos libres con un HOME temporal, sustituye Supabase por red dentro de su proceso (`supabase-falso.js`, con el inicio de sesión y `platform_whoami`), compila la web y la sirve con el preview de Vite, sin cliente de recarga (el modo desarrollo recargaba la página a mitad de prueba), abre el Google Chrome del equipo sin ventana y crea la sesión por API. Cada prueba tiene los suyos y los cierra al acabar.
 
 ## Datos
 

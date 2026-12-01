@@ -1,14 +1,13 @@
 import { spawn } from 'node:child_process';
 import { randomInt } from 'node:crypto';
 import fs from 'node:fs';
-import http from 'node:http';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { setTimeout as dormir } from 'node:timers/promises';
 import { chromium } from 'playwright-core';
-import { createServer } from 'vite';
-import { CREDENCIALES, ESPERA_BRIDGE_MS, INTENTOS_BRIDGE, PLATAFORMA, PUERTO_OCUPADO, PUERTOS, RAIZ, SONDEO_MS, SUPABASE_FALSO, USUARIO, VENTANA, WEB } from './constantes.js';
+import { build, preview } from 'vite';
+import { CREDENCIALES, ESPERA_BRIDGE_MS, INTENTOS_BRIDGE, PLATAFORMA, PUERTO_OCUPADO, PUERTO_WEB, PUERTOS, RAIZ, SONDEO_MS, SUPABASE_FALSO, USUARIO, VENTANA, WEB } from './constantes.js';
 
 const libre = async (puerto) => {
   const sonda = net.createServer();
@@ -66,15 +65,13 @@ const arrancarBridge = async (t) => {
   throw new Error(`El bridge de prueba no arrancó tras ${INTENTOS_BRIDGE} intentos.`);
 };
 
-const arrancarWeb = async (t) => {
-  const vite = await createServer({ root: WEB, logLevel: 'silent', clearScreen: false, appType: 'spa', server: { middlewareMode: true, hmr: false } });
-  const servidor = http.createServer(vite.middlewares);
-  await new Promise((listo) => servidor.listen(0, '127.0.0.1', listo));
-  t.after(async () => {
-    servidor.close();
-    await vite.close();
-  });
-  return `http://127.0.0.1:${servidor.address().port}/`;
+const compilarWeb = async (t) => {
+  const destino = fs.mkdtempSync(path.join(os.tmpdir(), 'sia-e2e-web-'));
+  t.after(() => fs.rmSync(destino, { recursive: true, force: true }));
+  await build({ root: WEB, logLevel: 'silent', build: { outDir: destino, emptyOutDir: true } });
+  const servidor = await preview({ root: WEB, logLevel: 'silent', build: { outDir: destino }, preview: { host: '127.0.0.1', port: PUERTO_WEB, strictPort: false } });
+  t.after(() => new Promise((cerrado) => servidor.httpServer.close(cerrado)));
+  return servidor.resolvedUrls.local[0];
 };
 
 const abrirNavegador = async (t) => {
@@ -91,7 +88,7 @@ const pedirCon = (api, token) => async (ruta, { method = 'GET', body } = {}) => 
 };
 
 export const abrirSia = async (t, { sesion = true, preparar = async () => {} } = {}) => {
-  const [{ api, puertos }, web, navegador] = await Promise.all([arrancarBridge(t), arrancarWeb(t), abrirNavegador(t)]);
+  const [{ api, puertos }, web, navegador] = await Promise.all([arrancarBridge(t), compilarWeb(t), abrirNavegador(t)]);
   const pedir = pedirCon(api, await iniciarSesion(api));
   await preparar(pedir);
   const contexto = await navegador.newContext({ viewport: VENTANA });
