@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import procesos from 'node:child_process';
 import crypto from 'node:crypto';
 import { anunciarCuentas, anunciarUrl, esperarBridge, nuevasCuentas, parLibre, puertoDe, salirConSenales } from '../ayudantes.js';
-import { nuevos, ocupar, parDePrueba, puertoLibre, servirPing, vaciarColas } from './ayudantes.js';
-import { NO_VALIDOS, RANGO_BRIDGE, SONDEO_MS, SONDEOS, USO, VALIDOS } from './constantes.js';
+import { nuevos, puertoLibre, redConOcupados, servirPing, vaciarColas } from './ayudantes.js';
+import { NO_VALIDOS, PARES, RANGO_BRIDGE, SONDEO_MS, SONDEOS, USO, VALIDOS } from './constantes.js';
 
 for (const [texto, puerto] of VALIDOS) {
   test(`un puerto válido se acepta, del mínimo al máximo: ${texto}`, () => {
@@ -30,19 +30,16 @@ test('dos cuentas de prueba, con claves aleatorias nuevas cada vez: Elena con to
 });
 
 test('el par del bridge sale de su rango y se salta el que tiene ocupado uno de sus dos puertos', async (t) => {
-  const primero = await parDePrueba();
-  const segundo = await parDePrueba([primero]);
-  const tercero = await parDePrueba([primero, segundo]);
-  await ocupar(t, primero, '127.0.0.1');
-  await ocupar(t, segundo + 1, '127.0.0.1');
+  const sondeos = redConOcupados(t);
   const pedidos = [];
-  const salidas = [primero, segundo, tercero];
+  const salidas = [PARES.ocupado, PARES.conVecinoOcupado, PARES.libre];
   t.mock.method(crypto, 'randomInt', (desde, hasta) => {
     pedidos.push([desde, hasta]);
     return salidas.shift();
   });
-  assert.equal(await parLibre(), tercero);
+  assert.equal(await parLibre(), PARES.libre);
   assert.deepEqual(pedidos, [[RANGO_BRIDGE.desde, RANGO_BRIDGE.hasta], [RANGO_BRIDGE.desde, RANGO_BRIDGE.hasta], [RANGO_BRIDGE.desde, RANGO_BRIDGE.hasta]]);
+  assert.deepEqual(sondeos, [PARES.ocupado, PARES.conVecinoOcupado, PARES.conVecinoOcupado + 1, PARES.libre, PARES.libre + 1].map((puerto) => [puerto, '127.0.0.1']));
 });
 
 test('esperar al bridge acaba en cuanto responde su ping', async (t) => {

@@ -1,7 +1,9 @@
 import { spawn } from 'node:child_process';
+import { EventEmitter } from 'node:events';
 import http from 'node:http';
 import net from 'node:net';
 import { fetch as fetchUndici } from 'undici';
+import { OCUPADOS } from './constantes.js';
 
 export const puertoLibre = () => new Promise((listo) => {
   const sonda = net.createServer();
@@ -59,15 +61,18 @@ export const cuentasDe = (salida) => Object.fromEntries([...salida.matchAll(/^ {
 
 export const entrarPor = async (puerto, email, password) => JSON.parse((await pedir(`http://localhost:${puerto}/api/auth/login`, { metodo: 'POST', cuerpo: { email, password } })).texto).token;
 
-export const parDePrueba = async (usados = []) => {
-  for (;;) {
-    const ws = await puertoLibre();
-    const otro = await new Promise((listo) => {
-      const sonda = net.createServer().once('error', () => listo(false));
-      sonda.listen(ws + 1, '127.0.0.1', () => sonda.close(() => listo(true)));
-    });
-    if (otro && !usados.some((usado) => Math.abs(usado - ws) <= 1)) return ws;
-  }
+export const redConOcupados = (t) => {
+  const sondeos = [];
+  t.mock.method(net, 'createServer', () => {
+    const sonda = new EventEmitter();
+    sonda.listen = (puerto, direccion, alEscuchar) => {
+      sondeos.push([puerto, direccion]);
+      setImmediate(() => (OCUPADOS.includes(puerto) ? sonda.emit('error', new Error('EADDRINUSE')) : alEscuchar()));
+    };
+    sonda.close = (alCerrar) => setImmediate(alCerrar);
+    return sonda;
+  });
+  return sondeos;
 };
 
 export const servirPing = (t, puerto, estado) => new Promise((listo) => {

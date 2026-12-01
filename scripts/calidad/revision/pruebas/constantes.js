@@ -20,3 +20,5 @@ export const REVISION_BUENA = {
 };
 export const ADMIN = '00000000-0000-4000-8000-000000000001';
 export const AGENTE = '00000000-0000-4000-8000-000000000002';
+export const PARES = { ocupado: 31_000, conVecinoOcupado: 32_000, libre: 33_000 };
+export const OCUPADOS = [PARES.ocupado, PARES.conVecinoOcupado + 1];
