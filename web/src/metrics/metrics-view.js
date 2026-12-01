@@ -507,11 +507,12 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
     // con datos, actualizar; sin datos, la primera carga con el periodo que se elige
     if (e.target.closest('[data-update]')) return m ? update() : modals.firstLoad();
     if (e.target.closest('[data-more]')) return setMenu($('[data-more-pop]')?.hidden === true);
-    if (e.target.closest('[data-export-tab]')) return exportTab();
+    // exportar y descargar, una sola vez aunque se pulse dos veces seguidas (el segundo clic de un doble clic no cuenta)
+    if (e.target.closest('[data-export-tab]')) return e.detail > 1 ? undefined : exportTab();
     const item = e.target.closest('[data-export-sheet],[data-open-csv],[data-open-sql],[data-clear]');
     if (item) {
       setMenu(false);
-      if (item.hasAttribute('data-export-sheet')) return tab === team?.id ? teamView?.exportSheet() : exportSheet();
+      if (item.hasAttribute('data-export-sheet')) return e.detail > 1 ? undefined : tab === team?.id ? teamView?.exportSheet() : exportSheet();
       if (item.hasAttribute('data-open-csv')) return modals.csv();
       if (item.hasAttribute('data-clear')) return modals.clear();
       return modals.sql();

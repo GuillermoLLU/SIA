@@ -164,8 +164,11 @@ export const previewTabs = ({ options, picked, partsOf, logo = '', vars = '' }, 
     frame.className = 'mt-preview-sheet mt-preview-loading';
     $('[data-sheet]').append(frame);
   };
+  // un clic fuera la cierra, por dónde se pulsa (no por dónde se suelta: seleccionar texto y pasarse no la cierra); el
+  // segundo clic de un doble clic en «Exportar PDF» cae en el fondo y no cuenta
+  back.addEventListener('mousedown', (e) => { if (e.target === back && e.detail === 1) close(); });
   back.addEventListener('click', (e) => {
-    if (e.target === back || e.target.closest('[data-close]')) return close();
+    if (e.target.closest('[data-close]')) return close();
     if (e.target.closest('[data-add-btn]')) return showList(list().hidden);
     const opt = e.target.closest('[data-add-opt]');
     if (opt) {   // marcar o desmarcar, con la lista abierta
