@@ -123,7 +123,6 @@ test('el problema común de cada incidencia (pc), por el título y la descripci�
   assert.equal(out.problems[0], 'Sin clasificar');
 });
 
-
 test('el centro: la categoría de producto 1 y, si ese centro tiene varias categorías 2, las dos seguidas', () => {
   assert.deepEqual(centreNames([
     ['NL - LELYSTAD PLATFORM', 'PRENDA COLGADA LELYSTAD'], ['NL - LELYSTAD PLATFORM', 'PAQUETERÍA LELYSTAD'],

@@ -168,8 +168,6 @@ Clic para filtrar por este mes.`)}"/></g>`;
     return card('Meses con incidencias abiertas', `<div class="mt-mm-total">${total}</div><svg viewBox="0 0 ${W} ${H}" class="mt-svg">${base}${bars}</svg>`, { span, tip: MONTHS_TIP });
   };
 
-
-
   const backlogNow = (A) => {
     setSheet();
     const all = bySide(m.today()), op = m.today().filter((i) => OPEN[i]), P = all.map((l) => l.filter((i) => OPEN[i])), cos = CO(), cmp = CMP();

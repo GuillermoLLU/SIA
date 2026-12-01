@@ -3,8 +3,7 @@
 // allí; se vuelven a leer al abrir la vista, por si se han actualizado desde
 // Snowflake. Es el equipo de Indra. Clic en una persona: queda marcada y el panel pasa a sus
 // datos; clic en otra: la tabla las compara (team.js, compareTech); otro clic en una marcada, o «Quitar filtro»,
-// la desmarca. Si la persona también gestiona el equipo,
-// «Gestionar equipo» lleva a la gestión de personas (onManage).
+// la desmarca.
 // Es una vista sobre el dominio de las Métricas: su modelo, sus piezas de pantalla (charts.js, period.js, tip.js) y
 // los estilos de esas piezas (metrics.css); lo suyo, en team.js y work.css.
 import '../metrics/metrics.css';
@@ -30,7 +29,7 @@ const CALENDAR_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor
 // últimos DEFAULT_DAYS días
 const DEFAULT_DAYS = 15;
 
-export const mountWorkView = (root, { api, onManage, toast }) => {
+export const mountWorkView = (root, { api, toast }) => {
   let m = null, ch = null, generated = null, calendar = false, panel = null, onPage = 'team', drag = null;
   // ext: dentro de Métricas (vista Equipo), las fechas de su barra de arriba, comunes a todas sus pestañas ([d0, d1]).
   // Con ellas, sin el selector de fechas propio.
@@ -66,7 +65,6 @@ export const mountWorkView = (root, { api, onManage, toast }) => {
     $('.mt-period').hidden = onPage === 'conclusions' || !!ext;
     $('[data-main]').innerHTML = onPage === 'conclusions' ? conclusionsPanel() : teamPanel(m, ch, ui);
   };
-
 
   // La sábana, a CSV: entera y con los filtros de ahora (sheet.js).
   const exportSheet = () => {
@@ -106,7 +104,6 @@ export const mountWorkView = (root, { api, onManage, toast }) => {
 
   const pressedInPop = pressStartedIn(root, (t) => !!t.closest('.mt-pop'));
   root.addEventListener('click', (e) => {
-    if (e.target.closest('[data-manage]')) return onManage();
     if (!m || e.target.closest('a')) return;
     if (e.target.closest('[data-export]')) return exportSheet();
     if (e.target.closest('[data-calendar]')) { calendar = !calendar; if (calendar) panel.open(); return render(); }

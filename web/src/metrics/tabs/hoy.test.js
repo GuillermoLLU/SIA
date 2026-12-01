@@ -235,7 +235,6 @@ test('Entrantes: de cada prioridad, el % empezado dentro de su SLA de inicio (no
   assert.doesNotMatch(html, /<div class="mt-kpi-l">% Críticas<\/div>/);   // el reparto, ya no
 });
 
-
 test('Foto de hoy, de un lado: debajo de los repartos, lo de la antigua pestaña Backlog (sin el recuadro de Pendientes, que es la corona), de lo abierto ahora', () => {
   const html = render([{ company: 0 }, null]), at = (s) => html.indexOf(s);
   const titles = ['En qué situación está y desde cuándo', 'Por prioridad y tarjeta', 'Por módulo: en qué situación', 'Por módulo: desde cuándo', 'Escaladas: a quién y desde cuándo', 'Por centro: desde cuándo'];

@@ -111,7 +111,6 @@ test('Pendiente de cliente: las definiciones, al pasar el ratón; Sin reclamar, 
   assert.deepEqual(ui.cliSheet.list, [0, 2]);
 });
 
-
 test('Pendiente de cliente: por módulo afectado y por centro, con sus cifras y el total; clic en una fila, filtra todo', () => {
   const { m, html } = setup();
   const cardOf = (h, title) => { const a = h.indexOf(`<h3>${title}</h3>`); return a < 0 ? '' : h.slice(a, h.indexOf('</section>', a)); };

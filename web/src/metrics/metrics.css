@@ -35,12 +35,10 @@
 .mt-top { display: flex; align-items: center; gap: 14px; padding: 22px 0 14px; }
 .mt-date { font-size: 13px; color: var(--mt-low); }
 .mt-top .mt-load { margin-left: auto; }
-/* El menú de Métricas: una caja por vista (faces.js), en el centro, como las de Configuración */
 /* el menú de Métricas: las vistas, una debajo de otra, en el centro de la pantalla */
 .mt-hub { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; min-height: calc(100vh - 80px); padding: 24px 0; animation: settings-in .25s ease; }
 .mt-hub .settings-box { width: 150px; height: 150px; gap: 12px; border-radius: 12px; }   /* cuadradas, con las esquinas redondeadas; lo que es cada una, al pasar el ratón */
 @media (prefers-reduced-motion: reduce) { .mt-hub { animation: none; } }
-/* En una vista: volver al menú y su nombre */
 .mt-load { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border: 0; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--surface); background: var(--accent); cursor: pointer; white-space: nowrap; }
 .mt-load:hover { filter: brightness(1.08); }
 .mt-load.mt-busy { opacity: .6; cursor: progress; }
@@ -84,7 +82,6 @@
 .mt-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 70px 20px; text-align: center; font-size: 13px; color: var(--mt-low); }
 .mt-empty b { font-size: 15px; color: var(--text); }
 .mt-empty span { max-width: 460px; }
-/* La corona del Resumen sin nada abierto en el periodo */
 /* La tendencia frente al mes anterior (Resumen, Mes a mes) */
 .mt-view tr.mt-fy td { border-top: 1px solid var(--mt-line); }
 /* Mes a mes, comparando: cada mes, un bloque (raya marcada arriba) y el segundo lado, con un fondo suave */
@@ -144,7 +141,6 @@
 .mt-cal { width: 820px; max-width: calc(100vw - 32px); padding: 16px; box-shadow: 0 12px 32px rgba(0, 0, 0, .14); }
 .mt-cal-head { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--mt-line); }
 .mt-cal-head b { font-size: 13px; color: var(--text); }
-/* Las fechas rápidas, arriba del panel del periodo (period-panel.js, head) */
 /* las fechas rápidas, a la derecha de «Periodo», en su misma fila */
 .mt-cal-presets { margin-left: auto; } .mt-cal-presets .mt-seg { flex-wrap: wrap; justify-content: flex-end; margin-bottom: 0; }
 .mt-pp-title { margin: 0; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--mt-low); }
@@ -873,8 +869,6 @@ i.mt-pq0 { background: var(--mt-pq0); } i.mt-pq1 { background: var(--mt-pq1); } 
 .mt-vb-bars small { font-size: 10px; white-space: nowrap; }
 .mt-vb-bars i { display: block; width: 100%; min-height: 1px; border-radius: 2px 2px 0 0; }
 .mt-vb-x { padding-top: 4px; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* La vista previa del informe (print.js, previewTabs): la hoja, blanca y del ancho de un A4 apaisado, sobre un fondo
-   gris; se desplaza la ventana, no la hoja */
 /* la vista previa: siempre del mismo tamaño, también mientras se genera */
 .mt-modal.mt-modal-preview { width: min(1180px, 100%); height: 92vh; max-height: 92vh; }
 /* «Exportar PDF» de una pestaña: las pestañas que lleva el informe y «Añadir pestaña…» (print.js, previewTabs) */
