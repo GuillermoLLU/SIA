@@ -1,7 +1,7 @@
 import { esc, TRASH_ICON } from '../../ui/html.js';
 import { ICONOS_ROL, REGLA_BASICA, SIN_VISTAS, VISTAS } from './constantes.js';
 
-export const textoDeVistas = (vistas) => {
+const textoDeVistas = (vistas) => {
   const nombres = VISTAS.filter((vista) => vistas.includes(vista.id)).map((vista) => vista.label);
   if (!nombres.length) return SIN_VISTAS;
   return nombres.length === 1 ? nombres[0] : `${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)}`;

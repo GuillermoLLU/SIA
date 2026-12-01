@@ -25,7 +25,7 @@ export const VACIO = { statusCode: 200, data: {} };
 export const VIDA_JWT_S = 3600;
 export const PREFIJO_JWT = 'Bearer ';
 export const ROL_ADMIN = '00000000-0000-4000-8000-000000000001';
-export const ROL_AGENTE = '00000000-0000-4000-8000-000000000002';
+const ROL_AGENTE = '00000000-0000-4000-8000-000000000002';
 export const ROLES_DE_SERIE = [
   { id: ROL_ADMIN, name: 'Administrador', views: TODAS_LAS_VISTAS, rule_id: null, builtin: 'admin' },
   { id: ROL_AGENTE, name: 'Agente', views: ['chat', 'issues'], rule_id: null, builtin: 'agent' },

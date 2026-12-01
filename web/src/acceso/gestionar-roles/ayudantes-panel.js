@@ -6,7 +6,7 @@ import { CIERRE_MS, VISTAS_DE_SERIE } from './constantes.js';
 
 const entrar = (el) => requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
 
-export const abrirPanel = (host, html) => {
+const abrirPanel = (host, html) => {
   const el = document.createElement('aside');
   el.className = 'pp-drawer';
   el.innerHTML = `<div class="pp-drawer-in">${html}</div>`;
