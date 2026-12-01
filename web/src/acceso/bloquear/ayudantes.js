@@ -12,7 +12,7 @@ export const cuerpoElegirPin = (largo, error) => `<p>Aún no tienes PIN. Es el q
         <p class="dialog-note">Podrás cambiarlo en Configuración → Seguridad.</p>
         ${error ? `<div class="link-form-err">${esc(error)}</div>` : ''}`;
 
-export const elegirPin = async (dialogs, largo) => {
+const elegirPin = async (dialogs, largo) => {
   let error = '';
   for (;;) {
     const elegido = dialogs.open({ title: 'Elige tu PIN de bloqueo', okLabel: 'Guardar y bloquear', centered: true, bodyHTML: cuerpoElegirPin(largo, error) });
@@ -51,11 +51,4 @@ export const bloquear = async ({ api, dialogs, puerta, alDesbloquear }) => {
   if (!estado || !(await echarCandado(api, dialogs, estado))) return;
   await puerta.abrir({ largo: estado.len });
   alDesbloquear();
-};
-
-export const sinRepetir = (accion) => {
-  let enCurso = null;
-  return () => {
-    enCurso ??= accion().finally(() => { enCurso = null; });
-  };
 };

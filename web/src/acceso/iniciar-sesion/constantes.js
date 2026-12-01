@@ -1,0 +1,14 @@
+export const CLAVE_EMAIL = 'sia-auth-email';
+export const ESPERA_SESION_MS = 8000;
+export const ESPERA_COMPROBAR_MS = 10000;
+export const SALIDA_MS = 220;
+export const BIENVENIDA_MS = { fuera: 380, subida: 950, texto: 450, pausa: 900 };
+export const SIN_CONEXION = 'Sin conexión con SIA.';
+export const NO_ENTRA = 'No se pudo iniciar sesión.';
+export const SIGUE_SIN_BASE = 'Sigue sin haber conexión con la base de la instancia.';
+export const FALTAN_LOS_DOS = 'Escribe email y contraseña.';
+export const FALTA_EMAIL = 'Escribe el email.';
+export const FALTA_CLAVE = 'Escribe la contraseña.';
+export const COMPROBANDO = 'Comprobando…';
+export const DEV_ACTIVO = 'Modo Dev activo';
+export const MARCADO_DEV = '<span class="login-tip login-dev-tip" inert><button type="button" class="login-dev">Modo Dev</button><span role="tooltip">Solo en desarrollo: pasa al inicio de sesión y al resto de SIA aunque falte esto, para seguir trabajando. Lo que dependa de la red del cliente no responderá.</span></span>';

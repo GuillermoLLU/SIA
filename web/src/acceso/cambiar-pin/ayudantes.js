@@ -43,10 +43,3 @@ export const guardarPin = async ({ api, toast, campos, forma }) => {
     return setStatus(campos.estado, error.message, 'bad');
   }
 };
-
-export const sinRepetir = (accion) => {
-  let enCurso = null;
-  return () => {
-    enCurso ??= accion().finally(() => { enCurso = null; });
-  };
-};

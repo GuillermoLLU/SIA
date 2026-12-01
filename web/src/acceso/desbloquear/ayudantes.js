@@ -1,16 +1,11 @@
+import { destaparPantalla, taparPantalla } from '../compartido/tapar.js';
 import { crearCasillas } from './casillas.js';
 import { AL_ACERTAR_MS, AL_SALIR_MS, TIC_MS } from './constantes.js';
 import { resultadoDesbloqueo } from './resultado.js';
 
 const montarPuerta = (logoHtml, corpHtml) => {
-  const app = document.querySelector('.app');
-  document.body.classList.add('locked');
-  app.inert = true;
-  const el = document.createElement('div');
+  const { app, el } = taparPantalla(`<div class="lock-card">${logoHtml}<div data-slot="pad"></div><div class="lock-wait" id="lock-wait"></div></div>${corpHtml}`);
   el.id = 'lock-gate';
-  el.className = 'lock-gate';
-  el.innerHTML = `<div class="lock-card">${logoHtml}<div data-slot="pad"></div><div class="lock-wait" id="lock-wait"></div></div>${corpHtml}`;
-  document.body.appendChild(el);
   return { app, el, espera: el.querySelector('#lock-wait'), reloj: 0, cierre: new AbortController() };
 };
 
@@ -49,9 +44,7 @@ const pedirDesbloqueo = async (api, pin) => {
 
 const cerrarPuerta = (puerta, resolver) => {
   puerta.cierre.abort();
-  puerta.el.remove();
-  document.body.classList.remove('locked');
-  puerta.app.inert = false;
+  destaparPantalla(puerta);
   resolver();
 };
 

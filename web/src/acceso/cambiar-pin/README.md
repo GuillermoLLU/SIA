@@ -9,4 +9,5 @@ La sección Seguridad de Configuración: poner el PIN del candado o cambiarlo. C
 ## De qué depende
 
 - Bridge: `GET /api/lock` y `PUT /api/lock/key` ([server/acceso/cambiar-pin](../../../../server/acceso/cambiar-pin/)).
+- Compartido de acceso: `sin-repetir.js`.
 - Compartido global: `ui/dom.js` (`setStatus`).

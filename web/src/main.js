@@ -14,9 +14,10 @@ import { mountTopbar } from './app/topbar.js';
 import { mountDock } from './app/dock.js';
 import { createPermsWatch } from './app/perms.js';
 import { startIntro, reveal, revealDesk } from './app/intro.js';
-import { createAuthSession } from './auth/session.js';
-import { ensureLogin } from './auth/login-view.js';
-import { wireLogout } from './auth/logout-button.js';
+import { sesionGuardada } from './acceso/compartido/sesion-guardada.js';
+import { iniciarSesion } from './acceso/iniciar-sesion/iniciar-sesion.js';
+import { elegirContrasena } from './acceso/elegir-contrasena/elegir-contrasena.js';
+import { montarCerrarSesion } from './acceso/cerrar-sesion/cerrar-sesion.js';
 import { paintCachedTheme, mountTheme } from './theme/apply.js';
 import { crearPuerta } from './acceso/desbloquear/puerta.js';
 import { montarBloquear } from './acceso/bloquear/bloquear.js';
@@ -53,11 +54,11 @@ const LOGO_HTML = `<div class="lock-logo" role="img" aria-label="SIA" style="--l
 
 /* ── Dónde está el bridge y quién eres ───────────────────────────── */
 const { wsUrl: bridgeWs, apiBase } = bridgeFromQuery(new URLSearchParams(location.search)) || await discoverBridge();
-let session = null; // la sesión de usuario, en cuanto se ha iniciado: la leen las cabeceras
+let conSesion = false;
 
 // El cliente del bridge, con la sesión. Una sesión que ya no vale vuelve al
 // inicio de sesión; un 423 es el candado del bridge.
-const api = createApi(apiBase, () => (session ? session.headers() : {}), {
+const api = createApi(apiBase, () => (conSesion ? sesionGuardada.cabeceras() : {}), {
   onReply: (status, data) => {
     if (status === 401 && data.auth) location.reload();
     if (status === 423 && data.locked) gate.abrir();
@@ -72,11 +73,10 @@ try {
   const st = await api('/lock', { timeoutMs: 1500 });
   if (st.locked) { paintCachedTheme(); await gate.abrir({ largo: st.len }); }
 } catch { /* bridge sin arrancar o anterior al candado: sin puerta */ }
-const authSession = createAuthSession(apiBase);
-const user = await ensureLogin(authSession, { logoHtml: LOGO_HTML, paintTheme: paintCachedTheme });
-session = authSession;
-// URL del socket, con la sesión (?a=)
-const wsUrl = () => `${bridgeWs}?a=${encodeURIComponent(session.headers()['X-SIA-Auth'])}`;
+const puertaSesion = { apiBase, logoHtml: LOGO_HTML, corpHtml: CORP_HTML, pintarTema: paintCachedTheme };
+const user = await elegirContrasena({ ...puertaSesion, usuario: await iniciarSesion({ ...puertaSesion, dev: import.meta.env.DEV }) });
+conSesion = true;
+const wsUrl = () => `${bridgeWs}?a=${encodeURIComponent(sesionGuardada.token())}`;
 
 /* ── Piezas comunes y el Chat ──────────────────────────────────── */
 const dialogs = createDialogs($('dialog-overlay'));
@@ -99,7 +99,7 @@ palette = mountPalette({ chat });
 /* ── Configuración ─────────────────────────────────────────────── */
 const settings = mountSettings({ api });
 mountProviders({ api, settings, toast, dialogs }); // la cuenta de Copilot
-wireLogout($('settings-session'), { session });
+montarCerrarSesion({ apiBase, boton: $('logout-btn') });
 const linksDirectory = mountLinksDirectory({ api, dialogs, settings });
 
 /* ── Vistas: una a la vista cada vez (app/views.js, más abajo) ─── */

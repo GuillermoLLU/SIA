@@ -1,15 +1,18 @@
 import { Window } from 'happy-dom';
 
-export const conDom = (t, html = '<div class="app"></div>') => {
-  const ventana = new Window({ url: 'http://localhost/' });
+export const conDom = (t, html = '<div class="app"></div>', { movimiento = 'no-preference' } = {}) => {
+  const ventana = new Window({ url: 'http://localhost/', settings: { device: { prefersReducedMotion: movimiento } } });
   ventana.document.body.innerHTML = html;
-  const antes = { document: globalThis.document, window: globalThis.window };
+  const antes = { document: globalThis.document, window: globalThis.window, matchMedia: globalThis.matchMedia };
   globalThis.document = ventana.document;
   globalThis.window = ventana;
+  globalThis.matchMedia = (consulta) => ventana.matchMedia(consulta);
+  const errores = [];
+  ventana.addEventListener('error', (evento) => errores.push(evento.error));
   t.after(async () => {
-    globalThis.document = antes.document;
-    globalThis.window = antes.window;
+    Object.assign(globalThis, antes);
     await ventana.happyDOM.close();
+    if (errores.length) throw errores[0];
   });
   return ventana;
 };
@@ -32,3 +35,7 @@ export const pulsar = (objetivo, tipo = 'mousedown') => {
 };
 
 export const vaciarColas = () => new Promise((listo) => setImmediate(listo));
+
+export const asentar = async () => {
+  for (let vuelta = 0; vuelta < 20; vuelta += 1) await vaciarColas();
+};

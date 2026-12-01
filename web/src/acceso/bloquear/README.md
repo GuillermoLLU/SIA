@@ -9,4 +9,5 @@ Echa el candado de la pantalla. Si aún no hay PIN, antes pide elegirlo dos vece
 ## De qué depende
 
 - Bridge: `GET /api/lock` y `POST /api/lock/on` ([server/acceso/bloquear](../../../../server/acceso/bloquear/)).
+- Compartido de acceso: `sin-repetir.js`.
 - Compartido global: `ui/html.js` (`esc`).
