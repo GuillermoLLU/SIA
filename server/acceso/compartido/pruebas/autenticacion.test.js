@@ -289,7 +289,7 @@ test('una sesión guardada que ya caducó se ignora al crearse, sin reescribir l
   assert.deepEqual(config.actual(), { sessions: [caducada], otra: 1 });
 });
 
-test('lo guardado sin forma de sesión ni lista de sesiones se ignora al crearse, sin reescribir la config', (t) => {
+test('lo guardado sin forma de sesión ni lista de sesiones se ignora al crearse, sin reescribir la config', () => {
   for (const sessions of [undefined, {}, 'x']) {
     const config = configFalsa({ sessions });
     crearAutenticacion({ platform: plataformaFalsa(), readConfig: config.read, writeConfig: (nueva) => config.patch(nueva) });
