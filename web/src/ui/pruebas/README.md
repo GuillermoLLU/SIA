@@ -1,6 +1,6 @@
 # Ayudantes de prueba de la web (compartido global)
 
-Lo que comparten las pruebas de la web de varios dominios: las de acceso y las de Equipo (`web/src/users`). Solo lo usan las pruebas; el producto no importa nada de aquí.
+Lo que comparten las pruebas de la web del dominio acceso y de fuera de él: las de Equipo (`web/src/users`), que aún no está en un dominio. Solo lo usan las pruebas; el producto no importa nada de aquí.
 
 - `ayudantes-dom.js`: el DOM simulado de las unitarias (happy-dom), con la preferencia de movimiento elegible y sus fotogramas (`requestAnimationFrame`), que hace fallar la prueba ante cualquier error sin tratar, y cómo escribir, pulsar o teclear en él.
 - `ayudantes-red.js`: el bridge falso de las unitarias, por red (`fetch`): cada ruta responde lo que la prueba diga, y `sinRed` simula que no hay bridge.
