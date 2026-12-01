@@ -73,8 +73,16 @@ sus reglas, sus pruebas y su pantalla, sin tener que entender el resto.
   <http://localhost:5220> (Playwright con el Chrome del sistema, revisando
   capturas y la consola) antes de abrir la PR. En Métricas, cada pestaña con un
   lado, comparando y con una persona.
-- Métricas tiene una mesa sin bridge ni sesión, con datos de prueba, para probar la vista en el navegador:
-  `web/src/metrics/pruebas/mesa-metricas.html` (<http://localhost:5220/src/metrics/pruebas/mesa-metricas.html> con `cd web && npx vite`).
+- Las cuatro órdenes de pruebas, sin ventanas y cada una en su propio mundo:
+  - `npm test`: los unitarios (la lógica pura, con Node, sin navegador).
+  - `npm run test:coverage`: los mismos, con la cobertura de líneas, ramas y funciones de lo que no es prueba.
+  - `npm run test:mutation`: la mutación. Cada feature declara sus mutantes en `pruebas/mutantes.js`
+    (`{ file, find, replace, tests }`); el código se cambia en memoria (`scripts/mutantes-hook.mjs`), nunca en el
+    repositorio, y falla si algún mutante sobrevive a sus unitarios.
+  - `npm run test:e2e`: las mesas de extremo a extremo (`*.e2e.js`, en el `pruebas/` de cada feature), con
+    Playwright y el Chrome del sistema en modo headless; cada mesa levanta su servidor en un puerto libre y lo cierra.
+- Métricas tiene una mesa sin bridge ni sesión, con datos de prueba (`web/src/metrics/pruebas/mesa-metricas.html`):
+  `npm run mesa` la sirve en un puerto libre y dice su dirección; `npm run test:e2e` la recorre sola.
 - Las pruebas de SQL (`npm run test:platform`, `npm run test:rls`) necesitan
   Docker (con Rancher Desktop, `DOCKER_HOST=unix://$HOME/.rd/docker.sock`) y
   se lanzan a mano cuando se toca la base.

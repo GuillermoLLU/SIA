@@ -116,7 +116,7 @@ export const previewTabs = ({ options, picked, partsOf, logo = '', vars = '' }, 
   document.body.append(back);
   const $ = (s) => back.querySelector(s), label = (k) => options.find(([o]) => o === k)?.[1] ?? k;
   const off = onEscape(() => close());
-  const close = () => { off(); back.remove(); };
+  const close = () => { off(); frame = null; back.remove(); };
   let adding = new Set();   // las marcadas en la lista del «+», aún sin añadir
   const bar = () => {
     const rest = options.filter(([k]) => !keys.includes(k)), many = keys.length > 1;
