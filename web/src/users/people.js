@@ -1,14 +1,5 @@
 // Reglas de «Equipo» (sin DOM): cómo se describe a una persona y a un rol, qué regla de
 // priorización usa cada cual y qué filas enseña la lista.
-import { VIEWS } from './views.js';
-
-// Las vistas de un rol en una frase («Chat, Enlaces rápidos y Laboratorio»).
-export const viewsText = (views) => {
-  const names = VIEWS.filter((v) => views.includes(v.id)).map((v) => v.label);
-  if (!names.length) return 'Ninguna vista';
-  return names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} y ${names.at(-1)}`;
-};
-
 // Los proyectos (ids de su token) que ve una persona.
 export const knOf = (p) => (p.knowledge || []).flatMap((k) => k.groups.map((g) => g.id));
 

@@ -9,8 +9,6 @@ export const createUsersApi = (api) => {
     update: (userId, patch) => api(`/users/${id(userId)}`, { method: 'PUT', body: patch }),
     remove: (userId) => api(`/users/${id(userId)}`, { method: 'DELETE' }),
     roles: async () => (await api('/users/roles')).roles,
-    saveRole: (roleId, role) => (roleId ? api(`/users/roles/${id(roleId)}`, { method: 'PUT', body: role }) : api('/users/roles', { method: 'POST', body: role })),
-    removeRole: (roleId) => api(`/users/roles/${id(roleId)}`, { method: 'DELETE' }),
     rules: async () => (await api('/users/rules')).rules,   // las de priorización, para elegir la de cada rol y persona
   };
 };

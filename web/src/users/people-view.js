@@ -9,7 +9,6 @@ import './people.css';
 import { strongPassword } from './password.js';
 import { knOf, filterChips, listRows, validFilter, roleName as roleNameOf, ruleOf, toggled, personDraft, draftWithRole, draftWithView, draftWithRule, personPatch, hasChanges } from './people.js';
 import { viewBoxes, ruleOptions as ruleOptionsOf } from './parts.js';
-import { mountRolesView } from './roles-view.js';
 import { esc, svg } from '../ui/html.js';
 import { pickerHtml, pickClick } from '../ui/picker.js';
 import { ago } from '../ui/time.js';
@@ -25,7 +24,7 @@ const passwordField = (value, attr) => `<div class="pp-pw"><input class="setting
 // Vive en Configuración → Equipo. onMetrics: si la persona también ve Métricas, «Métricas equipo» abre Métricas en su pestaña Equipo soporte.
 // onScreen({ back, parent } | null): se ha entrado en una pantalla dentro de la caja (una ficha,
 // el alta, los roles): cómo se vuelve y de dónde; null al estar en la lista.
-export const mountPeopleView = (root, { usersApi, knowledgeApi, me, toast, dialogs, onMetrics, onScreen }) => {
+export const mountPeopleView = (root, { usersApi, knowledgeApi, me, toast, dialogs, onMetrics, onScreen, montarRoles }) => {
   let people = [], kbase = null, roles = [], rules = [], filter = 'all', query = '';
   let selected = null;   // la persona de la ficha
   let edit = null;       // su borrador: rol, vistas, regla, acceso y proyectos (se guarda de una vez)
@@ -235,8 +234,7 @@ export const mountPeopleView = (root, { usersApi, knowledgeApi, me, toast, dialo
     catch (e) { if (msgEl) msgEl.textContent = e.message; else toast(e.message); return false; }
   };
 
-  /* ── roles: su pantalla (roles-view.js) ── */
-  const rolesView = mountRolesView(rolesEl, { usersApi, toast, state: () => ({ roles, rules }), reload: () => load() });
+  const rolesView = montarRoles(rolesEl, { toast, state: () => ({ roles, rules }), reload: () => load() });
   const openRoles = () => { showScreen('roles', { back: closeRoles, parent: 'Equipo' }); rolesView.open(); };
   const closeRoles = () => { showScreen('list'); renderList(); };
 

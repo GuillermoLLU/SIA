@@ -1,14 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { viewsText, knOf, filterChips, matchesFilter, validFilter, listRows, roleName, toggled, ruleOf, basicRule, personDraft, draftWithRole, draftWithView, draftWithRule, personPatch, hasChanges } from './people.js';
+import { knOf, filterChips, matchesFilter, validFilter, listRows, roleName, toggled, ruleOf, basicRule, personDraft, draftWithRole, draftWithView, draftWithRule, personPatch, hasChanges } from './people.js';
 
 const person = (o) => ({ id: 'u1', name: 'Ana López', email: 'ana@x.com', active: true, role_id: 'r1', knowledge: [{ groups: [{ id: 'g1' }] }], ...o });
-
-test('viewsText: las vistas en una frase, el Chat como una más', () => {
-  assert.equal(viewsText([]), 'Ninguna vista');
-  assert.equal(viewsText(['lab']), 'Laboratorio');
-  assert.equal(viewsText(['chat', 'links', 'lab']), 'Chat, Enlaces rápidos y Laboratorio');
-});
 
 test('knOf', () => {
   assert.deepEqual(knOf(person()), ['g1']);

@@ -33,6 +33,7 @@ import { mountProjectsPanel } from './projects/projects-panel.js';
 import { VIEWS } from './users/views.js';
 import { createUsersApi } from './users/users-api.js';
 import { mountPeopleView } from './users/people-view.js';
+import { montarGestionRoles } from './acceso/gestionar-roles/gestionar-roles.js';
 import { createKnowledgeApi } from './knowledge/knowledge-api.js';
 import { mountIssuesView } from './issues/issues-view.js';
 import { createIssuesApi } from './issues/issues-api.js';
@@ -135,7 +136,7 @@ mountProjectsPanel({ api, dialogs, toast, settings });
 // abre las métricas del equipo si también tiene esa vista.
 settings.showBox('equipo', canView(user, 'people'));
 const usersView = canView(user, 'people')
-  ? mountPeopleView($('settings-people'), { usersApi: createUsersApi(api), knowledgeApi: createKnowledgeApi(api), me: user, toast, dialogs, onMetrics: canView(user, 'metrics') ? () => { settings.close(); views.go('metrics'); PANELS.find((p) => p.name === 'metrics').ui?.showTeam(); } : undefined, onScreen: (sub) => settings.setFull(!!sub, sub?.back ?? null, sub?.parent ?? null) })   // la ficha, el alta y los roles, a todo el ancho; la lista, con los enlaces
+  ? mountPeopleView($('settings-people'), { usersApi: createUsersApi(api), knowledgeApi: createKnowledgeApi(api), me: user, toast, dialogs, onMetrics: canView(user, 'metrics') ? () => { settings.close(); views.go('metrics'); PANELS.find((p) => p.name === 'metrics').ui?.showTeam(); } : undefined, onScreen: (sub) => settings.setFull(!!sub, sub?.back ?? null, sub?.parent ?? null), montarRoles: (host, dependencias) => montarGestionRoles(host, { ...dependencias, api }) })   // la ficha, el alta y los roles, a todo el ancho; la lista, con los enlaces
   : null;
 settings.onPane((name) => { if (name === 'equipo') { usersView.reset(); usersView.refresh(); } });
 // Priorización (backlog/): las reglas, en Configuración para quien tiene Backlog; a todo el ancho
