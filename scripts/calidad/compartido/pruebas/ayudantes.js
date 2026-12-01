@@ -14,7 +14,7 @@ export const proyectoCon = (t, { carpetas = [], ficheros = {} } = {}) => {
   return proyecto;
 };
 
-export const entornoSinContexto = () => {
+const entornoSinContexto = () => {
   const entorno = { ...process.env };
   delete entorno.NODE_TEST_CONTEXT;
   return entorno;
