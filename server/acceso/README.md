@@ -60,4 +60,6 @@ Es dueño de dos claves de la configuración personal (`~/.sia/config.json`):
 
 El fichero es de la configuración personal; acceso lo lee y escribe por el store que le pasa la composición y no toca el resto.
 
-Lee de la base de la instancia (Supabase) la cuenta, el perfil (`platform_whoami`) y el cambio de contraseña, con el cliente de `server/platform/`. Lee y cambia los roles (`platform_list_roles`, `platform_save_role` y `platform_delete_role`) y lee las reglas de priorización (`platform_list_rules`), que son de incidencias.
+Lee de la base de la instancia (Supabase) la cuenta, el perfil (`platform_whoami`) y el cambio de contraseña, con el cliente de `server/platform/`. Lee y cambia los roles (`platform_list_roles`, `platform_save_role` y `platform_delete_role`) y lee las reglas de priorización (`platform_list_rules`), que son de incidencias. Lee, da de alta, cambia y borra a las personas del equipo: las lee con `platform_list_users`, cambia su nombre, rol, vistas, regla y acceso con `platform_update_user`, y las da de alta, les pone una contraseña nueva y las borra con la Edge Function `sia-users` (`create`, `set_password` y `delete`).
+
+Del conocimiento, al cambiar personas o roles, pide asignar los proyectos de quien se da de alta y poner al día las claves de poder, con las funciones que le pasa la composición (`knowledge.setProjects` y `knowledge.syncPeople`); esos datos son del conocimiento.
