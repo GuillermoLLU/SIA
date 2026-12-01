@@ -1,6 +1,6 @@
 # acceso (bridge)
 
-La mitad del bridge del dominio acceso: las sesiones de quien entra en SIA y su API, la vista que exige cada ruta y el estado del candado de la pantalla y su API. La mitad de la web está en [web/src/acceso](../../web/src/acceso/).
+La mitad del bridge del dominio acceso: las sesiones de quien entra en SIA y su API, la sesión y la vista que exige cada ruta, y el estado del candado de la pantalla y su API. La mitad de la web está en [web/src/acceso](../../web/src/acceso/).
 
 | Feature | Ruta |
 |---|---|
@@ -9,6 +9,7 @@ La mitad del bridge del dominio acceso: las sesiones de quien entra en SIA y su 
 | [comprobar-equipo](comprobar-equipo/) | `POST /api/auth/check` |
 | [elegir-contrasena](elegir-contrasena/) | `POST /api/auth/password` |
 | [cerrar-sesion](cerrar-sesion/) | `POST /api/auth/logout` |
+| [sesion-exigida](sesion-exigida/) | Ninguna propia: `server/router.js` la aplica a toda la API |
 | [vista-exigida](vista-exigida/) | Ninguna propia: `server/router.js` la aplica a toda la API |
 | [bloquear](bloquear/) | `POST /api/lock/on` |
 | [cambiar-pin](cambiar-pin/) | `PUT /api/lock/key` |
@@ -31,6 +32,7 @@ Toda la API solo atiende a esta máquina (`server/router.js`).
 
 - `/api/auth` no pasa por la comprobación de sesión del router: cada ruta mira la suya. Piden sesión `GET /api/auth/me` y `POST /api/auth/password`.
 - `GET /api/lock` y `POST /api/lock/off` no piden sesión: la puerta sale antes de iniciar sesión y el PIN es la prueba.
+- El resto de la API pide sesión ([sesion-exigida](sesion-exigida/)), salvo los adjuntos y la versión; con la contraseña por elegir, nada más hasta elegirla.
 - Las rutas de gestión piden además su vista ([vista-exigida](vista-exigida/)); sin ella, 403.
 - `POST /api/lock/on` y `PUT /api/lock/key` piden sesión (`X-SIA-Auth`), que comprueba `quienLlama`, enlazado en la composición con las sesiones. Si no se puede comprobar, se deniega.
 - Con el candado echado, el router responde 423 a todo salvo el ping, el inicio de sesión y el propio candado, y los chats no aceptan sockets nuevos.

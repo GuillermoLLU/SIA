@@ -1,11 +1,10 @@
 import { json, isLoopback } from './shared/http.js';
 import { rutaPermitida } from './acceso/vista-exigida/vista-exigida.js';
+import { sesionExigida } from './acceso/sesion-exigida/sesion-exigida.js';
 import { NO_DB_MSG, noDbClient } from './base/client.js';
 
 // rutas que no tocan la base de conocimiento
 const DB_FREE = new Set(['version', 'config', 'providers', 'upload', 'uploads']);
-// GET de un adjunto: un <img> no lleva cabeceras; es un fichero de aquí
-const sessionFree = (parts, method) => (parts[1] === 'uploads' && method === 'GET') || parts[1] === 'version';
 
 // ensureBase(token): sin la base de conocimiento cargada (p. ej. tras reiniciar el bridge con la web
 // abierta), cargar la de quien llama antes de seguir; si no, la web la daría por perdida.
@@ -28,17 +27,9 @@ export const createRouter = ({ ping, base, auth, lock, routes, ensureBase = asyn
       // con el candado echado, no se ve nada más
       if (lock.locked()) return json(res, 423, { error: 'pantalla bloqueada', locked: true });
 
-      // toda la API exige sesión
-      let who = null;
-      if (!sessionFree(parts, req.method)) {
-        const token = req.headers['x-sia-auth'];
-        try { who = await auth.context(token); }
-        catch (e) { return json(res, 503, { error: e.message }); }
-        if (!who) return json(res, 401, { error: 'Inicia sesión.', auth: true });
-        who = { ...who, token }; // el token local, para quien tenga que refrescar su propio perfil
-        // contraseña puesta por un admin: nada más hasta que elija la suya
-        if (who.user.must_change_password) return json(res, 401, { error: 'Elige tu contraseña para seguir.', auth: true });
-      }
+      const sesion = await sesionExigida(auth, req, parts);
+      if (sesion.respuesta) return json(res, sesion.respuesta.status, sesion.respuesta.body);
+      const { who } = sesion;
       // cada vista solo para quien la tiene, aunque una clave de poder lo abriera
       if (!rutaPermitida(who?.user, parts, req.method)) return json(res, 403, { error: 'No tienes acceso a esto.' });
 
