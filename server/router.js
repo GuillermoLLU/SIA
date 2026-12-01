@@ -1,10 +1,5 @@
-// La API HTTP del bridge: el orden de las capas y a qué slice va cada ruta.
-//   1. cortafuegos: solo atiende a esta máquina
-//   2. el ping, el inicio de sesión y el candado
-//   3. sesión iniciada y la vista que exige cada ruta (auth/views.js)
-//   4. las rutas de cada slice, con la base de conocimiento resuelta
 import { json, isLoopback } from './shared/http.js';
-import { allowed } from './auth/views.js';
+import { rutaPermitida } from './acceso/vista-exigida/vista-exigida.js';
 import { NO_DB_MSG, noDbClient } from './base/client.js';
 
 // rutas que no tocan la base de conocimiento
@@ -45,7 +40,7 @@ export const createRouter = ({ ping, base, auth, lock, routes, ensureBase = asyn
         if (who.user.must_change_password) return json(res, 401, { error: 'Elige tu contraseña para seguir.', auth: true });
       }
       // cada vista solo para quien la tiene, aunque una clave de poder lo abriera
-      if (!allowed(who?.user, parts, req.method)) return json(res, 403, { error: 'No tienes acceso a esto.' });
+      if (!rutaPermitida(who?.user, parts, req.method)) return json(res, 403, { error: 'No tienes acceso a esto.' });
 
       const rest = parts.slice(2);
       if (parts[1] === 'users') return routes.users(req, res, rest, who);

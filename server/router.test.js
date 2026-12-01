@@ -73,3 +73,20 @@ test('sin base: si la de quien llama tampoco carga, «sin base» (503); con la b
   assert.equal((await ask(make({ id: 'b1' }))).status, 200);
   assert.deepEqual(seen, ['projects']);
 });
+
+test('cada ruta de gestión solo para quien tiene su vista: sin ella, 403 y no llega a la ruta', async () => {
+  for (const [views, status, seen] of [[['metrics'], 200, ['metrics']], [['chat', 'links'], 403, []]]) {
+    const llegadas = [];
+    const router = createRouter({
+      ping: () => ({ sia: true }),
+      base: {},
+      auth: { context: async () => ({ user: { id: 'u1', views } }) },
+      lock: { locked: () => false },
+      routes: { metrics: (req, res) => { llegadas.push('metrics'); res.writeHead(200); res.end(); } },
+    });
+    const res = { status: 0, body: '', setHeader() {}, writeHead(s) { this.status = s; }, end(b) { this.body = b ?? ''; } };
+    await router({ method: 'GET', url: '/api/metrics/progress', headers: { 'x-sia-auth': 't' }, socket: { remoteAddress: '127.0.0.1' } }, res);
+    assert.equal(res.status, status);
+    assert.deepEqual(llegadas, seen);
+  }
+});

@@ -1,0 +1,23 @@
+# vista-exigida (bridge)
+
+Qué vista exige cada ruta de la API. La web esconde lo que la persona no tiene, y el bridge lo rechaza igual aunque se llame a mano o lo abra una clave de poder. Las vistas de cada persona las da la base de la instancia (`views` de su perfil).
+
+| Ruta | Vista |
+|---|---|
+| `/api/admin/…`, salvo `/api/admin/check` | `admin` |
+| `/api/links/…` | `links` |
+| `/api/issues/…` | `issues` |
+| `/api/backlog/…` | `backlog` |
+| `/api/metrics/…` | `metrics` |
+| `/api/drafts/…`, `/api/groups/…`, `DELETE /api/skills/…` y `/api/skills/publish` | `lab` |
+| `/api/users/…` y `/api/knowledge/…` | `people` |
+
+Lo demás solo pide sesión. Sin una lista de vistas en el perfil, una ruta que exige vista se deniega. Una vista nueva que abra rutas propias se añade en `constantes.js`.
+
+## Cómo se invoca
+
+`rutaPermitida(usuario, partes, metodo)` → `true` o `false`, desde `server/router.js`, con la ruta partida por `/` (`partes[0]` es `api`). Con `false`, el router responde 403 `{ error: 'No tienes acceso a esto.' }`.
+
+## De qué depende
+
+De nada fuera de su carpeta. Lee las vistas del perfil que trae la sesión.

@@ -132,7 +132,7 @@ Las raíces son `web/src/` y `server/` para el producto, donde las dos mitades d
 | Dominio | Qué cubre |
 |---|---|
 | [`scripts/calidad/`](scripts/calidad/) | Las órdenes de prueba: unitarias, e2e, cobertura y mutación, y `afectadas`, que lista las features que toca un cambio |
-| [`web/src/acceso/`](web/src/acceso/) y [`server/acceso/`](server/acceso/) | Quién entra y quién ve la pantalla: iniciar sesión, elegir la contraseña, cerrar sesión y el candado (bloquear, cambiar el PIN y desbloquear) |
+| [`web/src/acceso/`](web/src/acceso/) y [`server/acceso/`](server/acceso/) | Quién entra y quién ve la pantalla: iniciar sesión, elegir la contraseña, cerrar sesión, la vista que exige cada ruta del bridge y el candado (bloquear, cambiar el PIN y desbloquear) |
 
 El resto de carpetas de `web/src/` y `server/` todavía no está en un dominio: cada una es una feature suelta hasta que se migre.
 
