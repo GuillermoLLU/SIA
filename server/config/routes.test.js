@@ -8,6 +8,11 @@ const setup = (cfg = {}) => {
   return { call: async (method, body) => { const res = {}; await route({ method, body }, res); return res; }, cfg: () => cfg };
 };
 
+test('otro método: 404', async () => {
+  const { call } = setup();
+  assert.deepEqual(await call('DELETE'), { status: 404, body: { error: 'no encontrado' } });
+});
+
 test('GET: Jira, GitHub, Snowflake y la versión; nunca sesiones ni candado', async () => {
   const { call } = setup({ jira: { baseUrl: 'u' }, github: { keys: [] }, snowflake: { user: 'ana' }, sessions: [1], lock: {} });
   assert.deepEqual((await call('GET')).body, { jira: { baseUrl: 'u' }, github: { keys: [] },
@@ -18,6 +23,12 @@ test('PUT: solo lo que viene, saneado; lo desconocido no se guarda', async () =>
   const s = setup({ sessions: [1] });
   await s.call('PUT', { jira: { baseUrl: ' j ' }, snowflake: { user: ' ana ' }, theme: { id: 'dark' } });
   assert.deepEqual(s.cfg(), { sessions: [1], jira: { baseUrl: 'j', token: '' }, snowflake: { user: 'ana', role: 'R_SGA_USERS', warehouse: 'COMMON_USERS_WH' } });
+});
+
+test('PUT de GitHub: las claves saneadas, sin tocar lo demás', async () => {
+  const s = setup({ jira: { baseUrl: 'j' } });
+  await s.call('PUT', { github: { keys: [{ token: ' t1 ' }, { token: '' }], activeId: 'gh1' } });
+  assert.deepEqual(s.cfg(), { jira: { baseUrl: 'j' }, github: { keys: [{ id: 'gh1', name: 'Clave 1', token: 't1' }], activeId: 'gh1' } });
 });
 
 test('PUT de Snowflake: cambia el usuario y deja el rol y el warehouse tal como están en la configuración', async () => {

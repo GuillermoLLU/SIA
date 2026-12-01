@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanGithub, cleanJira, cleanSnowflake, SNOWFLAKE, activeGithubToken, userEnv, cleanEnv, migrate } from './config.js';
+import { cleanGithub, cleanJira, cleanSnowflake, SNOWFLAKE, activeGithubToken, userEnv, cleanEnv } from './config.js';
 
 test('cleanGithub: entradas con token, nombres por defecto, tope 20 y la activa tiene que existir', () => {
   const g = cleanGithub({ keys: [{ token: ' t1 ' }, { id: 'w', name: ' Trabajo ', token: 't2' }, { token: '' }, null], activeId: 'w' });
@@ -29,12 +29,4 @@ test('userEnv: Jira y la clave de GitHub activa, nada más', () => {
 
 test('cleanEnv: fuera los tokens de GitHub heredados', () => {
   assert.deepEqual(cleanEnv({ PATH: '/bin', GH_TOKEN: 'x', GITHUB_TOKEN: 'y', COPILOT_GITHUB_TOKEN: 'z' }), { PATH: '/bin' });
-});
-
-test('migrate: usuarios locales y github antiguo; las sesiones no las toca; sin nada que migrar, null', () => {
-  assert.equal(migrate({ jira: {} }), null);
-  assert.equal(migrate({ sessions: [{ hash: 'a' }] }), null);
-  assert.deepEqual(migrate({ users: [1], sessions: [{ hash: 'a' }, { hash: 'b', refreshToken: 'r' }] }), { sessions: [{ hash: 'a' }, { hash: 'b', refreshToken: 'r' }] });
-  assert.deepEqual(migrate({ github: { token: 'old' } }), { github: { keys: [{ id: 'gh1', name: 'Principal', token: 'old' }], activeId: 'gh1' } });
-  assert.equal(migrate({ github: { keys: [], activeId: null } }), null);
 });
