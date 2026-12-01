@@ -37,8 +37,9 @@ import { createLaunchers } from './launchers/service.js';
 import { loadPlatformConfig, loadCertsConfig, loadVpnConfig } from './platform/config.js';
 import { createPlatformClient } from './platform/client.js';
 import { crearAutenticacion } from './acceso/compartido/autenticacion.js';
-import { crearComprobacionEquipo } from './acceso/iniciar-sesion/comprobar-equipo.js';
-import { rutaComprobarEquipo, rutaEntrar, rutaSesionGuardada } from './acceso/iniciar-sesion/rutas.js';
+import { rutaSesionGuardada } from './acceso/sesion-guardada/rutas.js';
+import { rutaEntrar } from './acceso/iniciar-sesion/rutas.js';
+import { rutaComprobarEquipo } from './acceso/comprobar-equipo/rutas.js';
 import { rutaElegirContrasena } from './acceso/elegir-contrasena/rutas.js';
 import { rutaCerrarSesion } from './acceso/cerrar-sesion/rutas.js';
 import { createUserAdmin } from './users/service.js';
@@ -112,12 +113,6 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const auth = crearAutenticacion({ platform, readConfig: config.read, writeConfig: config.write });
   // la S, «Reintentar» y Snowflake: los certificados recién instalados valen sin reiniciar SIA
   const refreshCerts = async () => trustSystemCerts(tls, await readSystemCerts(execFile, process.execPath).catch(() => undefined));
-  const comprobarEquipo = crearComprobacionEquipo({
-    platform,
-    refreshCerts,
-    onVpn: (host) => onVpn(lookup, host),
-    vpnHost: vpnCfg.probeHost,
-  });
   const users = createUserAdmin({ platform });
   const knowledge = createKnowledge({ platform, ...createKnowledgeBaseAccess({ createClient, fetch, newId: randomUUID }) });
 
@@ -164,7 +159,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const rutasSesion = new Map([
     ['me', rutaSesionGuardada(auth, assigned.login)],
     ['login', rutaEntrar(auth, assigned.login)],
-    ['check', rutaComprobarEquipo(comprobarEquipo)],
+    ['check', rutaComprobarEquipo({ platform, refreshCerts, onVpn: (host) => onVpn(lookup, host), vpnHost: vpnCfg.probeHost })],
     ['password', rutaElegirContrasena(auth, platform)],
     ['logout', rutaCerrarSesion(auth, assigned.clear)],
   ]);

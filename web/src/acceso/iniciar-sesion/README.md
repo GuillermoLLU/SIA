@@ -16,7 +16,7 @@ Sus estilos están en `iniciar-sesion.css`.
 
 ## De qué depende
 
-- Bridge: `GET /api/auth/me`, `POST /api/auth/check` y `POST /api/auth/login` ([server/acceso/iniciar-sesion](../../../../server/acceso/iniciar-sesion/)).
+- Bridge: `GET /api/auth/me` ([server/acceso/sesion-guardada](../../../../server/acceso/sesion-guardada/)), `POST /api/auth/check` ([server/acceso/comprobar-equipo](../../../../server/acceso/comprobar-equipo/)) y `POST /api/auth/login` ([server/acceso/iniciar-sesion](../../../../server/acceso/iniciar-sesion/)).
 - Compartido de acceso: `sesion-guardada.js`, `tapar.js` y `sin-repetir.js`.
 - Compartido global: `ui/api.js` (`createApi`), `ui/html.js` (`esc`), `ui/dom.js` (`pressStartedIn`, `prefersReducedMotion`) y `ui/net-warning-view.js` (el aviso y la sacudida).
 

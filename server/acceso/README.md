@@ -4,7 +4,9 @@ La mitad del bridge del dominio acceso: las sesiones de quien entra en SIA y su 
 
 | Feature | Ruta |
 |---|---|
-| [iniciar-sesion](iniciar-sesion/) | `GET /api/auth/me`, `POST /api/auth/login` y `POST /api/auth/check` |
+| [sesion-guardada](sesion-guardada/) | `GET /api/auth/me` |
+| [iniciar-sesion](iniciar-sesion/) | `POST /api/auth/login` |
+| [comprobar-equipo](comprobar-equipo/) | `POST /api/auth/check` |
 | [elegir-contrasena](elegir-contrasena/) | `POST /api/auth/password` |
 | [cerrar-sesion](cerrar-sesion/) | `POST /api/auth/logout` |
 | [bloquear](bloquear/) | `POST /api/lock/on` |
