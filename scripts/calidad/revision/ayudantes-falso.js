@@ -3,7 +3,7 @@ import dns from 'node:dns';
 import fs from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
 import { MockAgent } from 'undici';
-import { CREDENCIALES_MALAS, INSTANCIA, IP_VPN, JWT_MALO, PREFIJO_JWT, REFRESCO_MALO, VACIO, VIDA_JWT_S } from './constantes.js';
+import { ADMIN_FIJO, BORRADO, CREDENCIALES_MALAS, DE_SERIE_FIJOS, INSTANCIA, IP_VPN, JWT_MALO, LISTAS_VACIAS, PREFIJO_JWT, REFRESCO_MALO, ROL_INEXISTENTE, ROL_REPETIDO, ROLES_DE_SERIE, VACIO, VIDA_JWT_S } from './constantes.js';
 
 const autorizacion = (opciones) => Object.entries(opciones.headers).find(([clave]) => clave.toLowerCase() === 'authorization')?.[1];
 
@@ -42,6 +42,42 @@ const contrasenaCambiada = (estado, opciones) => {
   return VACIO;
 };
 
+const personas = (estado) => estado.cuentas.map((cuenta) => ({
+  ...perfil(estado, cuenta.email),
+  role_id: cuenta.rol,
+  role_name: estado.roles.get(cuenta.rol)?.name ?? null,
+  rule_id: null,
+  active: true,
+  last_sign_in_at: null,
+  created_at: null,
+  knowledge: [],
+}));
+
+const rolesListados = (estado) => [...estado.roles.values()].map((rol) => ({ ...rol, people: estado.cuentas.filter((cuenta) => cuenta.rol === rol.id).length }));
+
+const problemaAlGuardar = (estado, { p_role: id, p_name: nombre }) => {
+  if (id !== null && !estado.roles.has(id)) return ROL_INEXISTENTE;
+  if (estado.roles.get(id)?.builtin === 'admin') return ADMIN_FIJO;
+  return [...estado.roles.values()].some((rol) => rol.id !== id && rol.name.toLowerCase() === nombre.trim().toLowerCase()) ? ROL_REPETIDO : null;
+};
+
+const guardarRol = (estado, opciones) => {
+  const cambio = JSON.parse(opciones.body);
+  const problema = problemaAlGuardar(estado, cambio);
+  if (problema) return problema;
+  const id = cambio.p_role ?? randomUUID();
+  estado.roles.set(id, { id, name: cambio.p_name.trim(), views: [...new Set(cambio.p_views)].sort(), rule_id: cambio.p_rule, builtin: estado.roles.get(id)?.builtin ?? null });
+  return { statusCode: 200, data: JSON.stringify(id) };
+};
+
+const borrarRol = (estado, opciones) => {
+  const { p_role: id } = JSON.parse(opciones.body);
+  if (!estado.roles.has(id)) return ROL_INEXISTENTE;
+  if (estado.roles.get(id).builtin) return DE_SERIE_FIJOS;
+  estado.roles.delete(id);
+  return BORRADO;
+};
+
 export const vpnDentro = () => {
   const { vpn } = JSON.parse(fs.readFileSync(INSTANCIA));
   const resolver = dns.promises.lookup;
@@ -50,7 +86,7 @@ export const vpnDentro = () => {
 };
 
 export const baseFalsa = (url, cuentas) => {
-  const estado = { cuentas, deToken: new Map(), deRefresco: new Map(), cambiadas: new Set() };
+  const estado = { cuentas, deToken: new Map(), deRefresco: new Map(), cambiadas: new Set(), roles: new Map(ROLES_DE_SERIE.map((rol) => [rol.id, rol])) };
   const agente = new MockAgent();
   agente.enableNetConnect(/^(127\.0\.0\.1|localhost)(:\d+)?$/);
   const base = agente.get(url);
@@ -61,6 +97,11 @@ export const baseFalsa = (url, cuentas) => {
   base.intercept({ path: '/auth/v1/user', method: 'PUT' }).reply(200, {}).persist();
   base.intercept({ path: '/rest/v1/rpc/platform_password_changed', method: 'POST' }).reply((opciones) => contrasenaCambiada(estado, opciones)).persist();
   base.intercept({ path: '/auth/v1/logout?scope=local', method: 'POST' }).reply(204).persist();
+  base.intercept({ path: '/rest/v1/rpc/platform_list_users', method: 'POST' }).reply(() => ({ statusCode: 200, data: personas(estado) })).persist();
+  base.intercept({ path: '/rest/v1/rpc/platform_list_roles', method: 'POST' }).reply(() => ({ statusCode: 200, data: rolesListados(estado) })).persist();
+  base.intercept({ path: '/rest/v1/rpc/platform_save_role', method: 'POST' }).reply((opciones) => guardarRol(estado, opciones)).persist();
+  base.intercept({ path: '/rest/v1/rpc/platform_delete_role', method: 'POST' }).reply((opciones) => borrarRol(estado, opciones)).persist();
+  for (const lista of LISTAS_VACIAS) base.intercept({ path: `/rest/v1/rpc/${lista}`, method: 'POST' }).reply(200, []).persist();
   return agente;
 };
 

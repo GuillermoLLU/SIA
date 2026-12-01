@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
-import { AUN_NO, FORMA_PUERTO, PLATAFORMA, PUERTO_MAXIMO, PUERTO_MINIMO, PUERTOS_BRIDGE, RAIZ, SENALES, SIN_BRIDGE, SONDEO_MS, SONDEOS_BRIDGE, SUPABASE_FALSO, TODAS_LAS_VISTAS, USO, VITE, WEB } from './constantes.js';
+import { AUN_NO, FORMA_PUERTO, ROL_ADMIN, PLATAFORMA, PUERTO_MAXIMO, PUERTO_MINIMO, PUERTOS_BRIDGE, RAIZ, SENALES, SIN_BRIDGE, SONDEO_MS, SONDEOS_BRIDGE, SUPABASE_FALSO, TODAS_LAS_VISTAS, USO, VITE, WEB } from './constantes.js';
 
 const clave = () => crypto.randomBytes(9).toString('base64url');
 
@@ -16,8 +16,8 @@ export const puertoDe = (argv) => {
 };
 
 export const nuevasCuentas = () => [
-  { email: 'elena@sia.test', password: clave(), user: { id: 'u-elena', email: 'elena@sia.test', name: 'Elena', role: 'admin', views: TODAS_LAS_VISTAS } },
-  { email: 'luis@sia.test', password: clave(), user: { id: 'u-luis', email: 'luis@sia.test', name: 'Luis', role: 'agent', views: ['chat', 'metrics'], must_change_password: true } },
+  { email: 'elena@sia.test', password: clave(), rol: ROL_ADMIN, user: { id: '00000000-0000-4000-8000-0000000000e1', email: 'elena@sia.test', name: 'Elena', role: 'admin', views: TODAS_LAS_VISTAS } },
+  { email: 'luis@sia.test', password: clave(), rol: null, user: { id: '00000000-0000-4000-8000-0000000000e2', email: 'luis@sia.test', name: 'Luis', role: 'agent', views: ['chat', 'metrics'], must_change_password: true } },
 ];
 
 const libre = (puerto) => new Promise((listo) => {

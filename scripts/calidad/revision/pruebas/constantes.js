@@ -18,3 +18,5 @@ export const REVISION_BUENA = {
   luis: { status: 401, texto: '{"error":"Elige tu contraseña para seguir.","auth":true}' },
   socket: true,
 };
+export const ADMIN = '00000000-0000-4000-8000-000000000001';
+export const AGENTE = '00000000-0000-4000-8000-000000000002';

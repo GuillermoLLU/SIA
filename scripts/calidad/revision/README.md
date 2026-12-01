@@ -5,7 +5,7 @@ Arranca SIA con el código del árbol para revisarlo en vivo en un navegador, to
 - `elena@sia.test`, con todas las vistas.
 - `luis@sia.test`, con la contraseña por elegir.
 
-La base falsa da el perfil de cada cuenta, deja entrar solo con su clave, renueva la sesión, cambia la contraseña (y quita la marca de elegirla) y cierra la sesión. El nombre interno de la VPN de `sia-instance.json` resuelve a una dirección privada, así que la S da el equipo por listo. El bridge solo puede salir a esta máquina.
+La base falsa da el perfil de cada cuenta, deja entrar solo con su clave, renueva la sesión, cambia la contraseña (y quita la marca de elegirla) y cierra la sesión. Para Equipo da las dos personas con su rol (Elena, Administrador; Luis, personalizado) y los roles de serie, Administrador y Agente, con cuánta gente los tiene. Guarda los roles que se crean, cambian o borran mientras corre, y rechaza como la real un nombre repetido, un rol que no existe, cambiar Administrador y borrar los de serie. Las bases de conocimiento, las claves de poder y las reglas de priorización van vacías. El nombre interno de la VPN de `sia-instance.json` resuelve a una dirección privada, así que la S da el equipo por listo. El bridge solo puede salir a esta máquina.
 
 ## Cómo se invoca
 

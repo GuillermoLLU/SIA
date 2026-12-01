@@ -21,8 +21,9 @@ for (const texto of NO_VALIDOS) {
 test('dos cuentas de prueba, con claves aleatorias nuevas cada vez: Elena con todas las vistas y Luis con la contraseña por elegir', () => {
   const [elena, luis] = nuevasCuentas();
   const [otraElena, otroLuis] = nuevasCuentas();
-  assert.deepEqual(elena.user, { id: 'u-elena', email: 'elena@sia.test', name: 'Elena', role: 'admin', views: ['chat', 'issues', 'backlog', 'metrics', 'links', 'lab', 'admin', 'people'] });
-  assert.deepEqual(luis.user, { id: 'u-luis', email: 'luis@sia.test', name: 'Luis', role: 'agent', views: ['chat', 'metrics'], must_change_password: true });
+  assert.deepEqual(elena.user, { id: '00000000-0000-4000-8000-0000000000e1', email: 'elena@sia.test', name: 'Elena', role: 'admin', views: ['chat', 'issues', 'backlog', 'metrics', 'links', 'lab', 'admin', 'people'] });
+  assert.deepEqual(luis.user, { id: '00000000-0000-4000-8000-0000000000e2', email: 'luis@sia.test', name: 'Luis', role: 'agent', views: ['chat', 'metrics'], must_change_password: true });
+  assert.deepEqual([elena.rol, luis.rol], ['00000000-0000-4000-8000-000000000001', null]);
   assert.deepEqual([elena.email, luis.email], ['elena@sia.test', 'luis@sia.test']);
   for (const cuenta of [elena, luis]) assert.match(cuenta.password, /^[\w-]{12}$/);
   assert.equal(new Set([elena.password, luis.password, otraElena.password, otroLuis.password]).size, 4);

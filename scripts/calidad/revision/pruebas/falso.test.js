@@ -7,7 +7,7 @@ import { fetch as fetchUndici, getGlobalDispatcher, setGlobalDispatcher } from '
 import { baseFalsa, morirConElPadre, vpnDentro } from '../ayudantes-falso.js';
 import { nuevasCuentas } from '../ayudantes.js';
 import { causaDe, preguntarA, puertoLibre, servirPing } from './ayudantes.js';
-import { BASE } from './constantes.js';
+import { ADMIN, AGENTE, BASE } from './constantes.js';
 
 test('la base falsa responde a la comprobación del equipo', async () => {
   assert.deepEqual(await preguntarA(baseFalsa(BASE, nuevasCuentas()))('/auth/v1/health', { metodo: 'GET' }), { status: 200, cuerpo: {} });
@@ -119,4 +119,48 @@ test('el bridge de revisión sale con 0 cuando se corta el canal con quien lo la
   const salida = t.mock.method(process, 'exit', () => {});
   oyente();
   assert.deepEqual(salida.mock.calls.map((llamada) => llamada.arguments), [[0]]);
+});
+
+test('las personas son las dos cuentas, con su rol, sus vistas y su contraseña por elegir', async () => {
+  const cuentas = nuevasCuentas();
+  const preguntar = preguntarA(baseFalsa(BASE, cuentas));
+  const { cuerpo } = await preguntar('/rest/v1/rpc/platform_list_users');
+  assert.deepEqual(cuerpo.map(({ email, role_id: rol, role_name: nombre, active, must_change_password: elegir, knowledge }) => [email, rol, nombre, active, elegir, knowledge]), [
+    ['elena@sia.test', ADMIN, 'Administrador', true, false, []],
+    ['luis@sia.test', null, null, true, true, []],
+  ]);
+  assert.deepEqual(cuerpo[1].views, ['chat', 'metrics']);
+});
+
+test('los roles de serie, con cuánta gente los tiene; las bases, las claves y las reglas, vacías', async () => {
+  const preguntar = preguntarA(baseFalsa(BASE, nuevasCuentas()));
+  const { cuerpo } = await preguntar('/rest/v1/rpc/platform_list_roles');
+  assert.deepEqual(cuerpo.map(({ id, name, builtin, people }) => [id, name, builtin, people]), [[ADMIN, 'Administrador', 'admin', 1], [AGENTE, 'Agente', 'agent', 0]]);
+  assert.deepEqual(cuerpo.map(({ views, rule_id: regla }) => [views, regla]), [[['chat', 'issues', 'backlog', 'metrics', 'links', 'lab', 'admin', 'people'], null], [['chat', 'issues'], null]]);
+  for (const lista of ['platform_list_bases', 'platform_base_access', 'platform_person_keys', 'platform_list_rules']) assert.deepEqual(await preguntar(`/rest/v1/rpc/${lista}`), { status: 200, cuerpo: [] });
+});
+
+test('crear, cambiar y borrar un rol se guarda; las vistas, sin repetir y en orden', async () => {
+  const preguntar = preguntarA(baseFalsa(BASE, nuevasCuentas()));
+  const creado = await preguntar('/rest/v1/rpc/platform_save_role', { cuerpo: { p_role: null, p_name: ' Supervisión ', p_views: ['people', 'lab', 'people'], p_rule: null } });
+  assert.equal(creado.status, 200);
+  const id = creado.cuerpo;
+  assert.deepEqual((await preguntar('/rest/v1/rpc/platform_list_roles')).cuerpo[2], { id, name: 'Supervisión', views: ['lab', 'people'], rule_id: null, builtin: null, people: 0 });
+  assert.deepEqual(await preguntar('/rest/v1/rpc/platform_save_role', { cuerpo: { p_role: id, p_name: 'Supervisores', p_views: ['people'], p_rule: 'r1' } }), { status: 200, cuerpo: id });
+  assert.deepEqual((await preguntar('/rest/v1/rpc/platform_list_roles')).cuerpo[2], { id, name: 'Supervisores', views: ['people'], rule_id: 'r1', builtin: null, people: 0 });
+  assert.deepEqual(await preguntar('/rest/v1/rpc/platform_save_role', { cuerpo: { p_role: AGENTE, p_name: 'Agente', p_views: ['issues', 'chat'], p_rule: null } }), { status: 200, cuerpo: AGENTE });
+  assert.equal((await preguntar('/rest/v1/rpc/platform_list_roles')).cuerpo[1].builtin, 'agent');
+  assert.deepEqual(await preguntar('/rest/v1/rpc/platform_delete_role', { cuerpo: { p_role: id } }), { status: 204, cuerpo: null });
+  assert.equal((await preguntar('/rest/v1/rpc/platform_list_roles')).cuerpo.length, 2);
+});
+
+test('la base falsa rechaza como la real: nombre repetido, rol que no existe, Administrador fijo y los de serie sin borrar', async () => {
+  const preguntar = preguntarA(baseFalsa(BASE, nuevasCuentas()));
+  const guardar = (cuerpo) => preguntar('/rest/v1/rpc/platform_save_role', { cuerpo });
+  assert.deepEqual(await guardar({ p_role: null, p_name: ' agente ', p_views: [], p_rule: null }), { status: 409, cuerpo: { code: '23505', message: 'Ya hay un rol con ese nombre.' } });
+  assert.deepEqual(await guardar({ p_role: AGENTE, p_name: 'Agente', p_views: [], p_rule: null }), { status: 200, cuerpo: AGENTE });
+  assert.deepEqual(await guardar({ p_role: 'otro', p_name: 'Otro', p_views: [], p_rule: null }), { status: 404, cuerpo: { code: 'P0002', message: 'Ese rol no existe.' } });
+  assert.deepEqual(await guardar({ p_role: ADMIN, p_name: 'Administrador', p_views: [], p_rule: null }), { status: 403, cuerpo: { code: '42501', message: 'Administrador tiene todas las vistas y no se cambia.' } });
+  for (const id of [ADMIN, AGENTE]) assert.deepEqual(await preguntar('/rest/v1/rpc/platform_delete_role', { cuerpo: { p_role: id } }), { status: 403, cuerpo: { code: '42501', message: 'Administrador y Agente no se borran.' } });
+  assert.deepEqual(await preguntar('/rest/v1/rpc/platform_delete_role', { cuerpo: { p_role: 'otro' } }), { status: 404, cuerpo: { code: 'P0002', message: 'Ese rol no existe.' } });
 });

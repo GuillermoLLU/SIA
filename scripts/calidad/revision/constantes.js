@@ -24,3 +24,15 @@ export const JWT_MALO = { statusCode: 401, data: { message: 'JWT inválido' } };
 export const VACIO = { statusCode: 200, data: {} };
 export const VIDA_JWT_S = 3600;
 export const PREFIJO_JWT = 'Bearer ';
+export const ROL_ADMIN = '00000000-0000-4000-8000-000000000001';
+export const ROL_AGENTE = '00000000-0000-4000-8000-000000000002';
+export const ROLES_DE_SERIE = [
+  { id: ROL_ADMIN, name: 'Administrador', views: TODAS_LAS_VISTAS, rule_id: null, builtin: 'admin' },
+  { id: ROL_AGENTE, name: 'Agente', views: ['chat', 'issues'], rule_id: null, builtin: 'agent' },
+];
+export const LISTAS_VACIAS = ['platform_list_bases', 'platform_base_access', 'platform_person_keys', 'platform_list_rules'];
+export const ROL_REPETIDO = { statusCode: 409, data: { code: '23505', message: 'Ya hay un rol con ese nombre.' } };
+export const ROL_INEXISTENTE = { statusCode: 404, data: { code: 'P0002', message: 'Ese rol no existe.' } };
+export const ADMIN_FIJO = { statusCode: 403, data: { code: '42501', message: 'Administrador tiene todas las vistas y no se cambia.' } };
+export const DE_SERIE_FIJOS = { statusCode: 403, data: { code: '42501', message: 'Administrador y Agente no se borran.' } };
+export const BORRADO = { statusCode: 204 };
