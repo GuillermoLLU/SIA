@@ -5,7 +5,7 @@ export const ROLES = [{ id: 'r-agente', name: 'Agente', views: ['issues'], rule_
 export const REGLAS = [{ id: 'basic', label: 'Regla básica', builtin: true }];
 export const BASE = { groups: [] };
 export const HTML = '<div id="equipo"></div><div id="dialogo"><h3 id="dialog-title"></h3><div id="dialog-body"></div><div id="dialog-actions"></div></div>';
-export const GESTORA = { id: '55555555-5555-4555-8555-555555555555', email: 'e2e@sia.test', name: 'Gestora', views: ['people'] };
+export const GESTORA = { id: '55555555-5555-4555-8555-555555555555', email: 'e2e@sia.test', name: 'Gestora 😀', views: ['people'] };
 export const RUTAS = {
   'GET /api/users': () => ({ status: 200, body: { users: PERSONAS } }),
   'GET /api/users/roles': () => ({ status: 200, body: { roles: ROLES } }),

@@ -8,7 +8,7 @@ export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '
 export const fold = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 // La inicial de un texto en mayúscula, para donde no hay imagen; sin texto, «?».
-export const firstLetter = (s) => String(s ?? '').trim().charAt(0).toUpperCase() || '?';
+export const firstLetter = (s) => [...new Intl.Segmenter().segment(String(s ?? '').trim())][0]?.segment.toUpperCase() || '?';
 
 // Un icono de trazo (los de la barra, los selectores, las vistas): solo sus trazos.
 // hidden: un icono que acompaña a un texto (los lectores de pantalla lo saltan)
