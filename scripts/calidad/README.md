@@ -18,7 +18,7 @@ Las pruebas de cada feature viven en su carpeta `pruebas/`: unitarias en `*.test
 
 ## Compartido
 
-`compartido/` lo usan las cuatro órdenes: valida las carpetas que llegan por la línea de órdenes (`validarCarpetas`), arma un patrón por carpeta (`globs`), lanza `node --test` en la carpeta de trabajo y devuelve su código de salida (`ejecutarOrden`), y fija el patrón de las unitarias (`PATRON_UNITARIAS`).
+`compartido/` lo usan las cuatro órdenes de prueba y `afectadas`: valida las carpetas que llegan por la línea de órdenes (`validarCarpetas`), arma un patrón por carpeta (`globs`), lanza `node --test` en la carpeta de trabajo y devuelve su código de salida (`ejecutarOrden`), fija el patrón de las unitarias (`PATRON_UNITARIAS`) y los caracteres que admite una carpeta (`CARACTERES`), con los que `afectadas` deja fuera las que las órdenes no admitirían.
 
 También trae el gancho de estilos (`sin-estilos.js`, que registra `gancho-estilos.js`; su dirección es `SIN_ESTILOS`): en las unitarias, la cobertura y la mutación, importar una hoja `.css` da un módulo vacío, para que las vistas que importan sus estilos se puedan probar en Node. En el navegador los estilos los pone Vite.
 
