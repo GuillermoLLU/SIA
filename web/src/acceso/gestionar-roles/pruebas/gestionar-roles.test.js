@@ -223,12 +223,28 @@ test('borrar: DELETE con su id, avisa, recarga y repinta sin la pregunta', async
   assert.equal(filas(host).length, 2);
 });
 
-test('si el bridge no lo borra, su motivo en un aviso y la pregunta sigue', async (t) => {
+test('si el bridge no lo borra, su motivo en un aviso y la pregunta sigue, con «Borrar rol» de nuevo pulsable', async (t) => {
   const { host, avisos } = await montar(t, { rutas: { 'DELETE /api/users/roles/r-propio': () => ({ status: 403, body: { error: 'Administrador y Agente no se borran.' } }) } });
   await pulsar(host.querySelector('[data-del]'));
   await pulsar(host.querySelector('[data-del-yes]'));
   assert.deepEqual(avisos, ['Administrador y Agente no se borran.']);
   assert.notEqual(host.querySelector('.pp-rl-ask'), null);
+  assert.equal(host.querySelector('[data-del-yes]').disabled, false);
+});
+
+test('pulsar dos veces seguidas «Borrar rol» lo borra una sola vez: mientras borra, el botón se apaga', async (t) => {
+  const pendiente = { acabar: null };
+  const { host, llamadas, avisos } = await montar(t, { rutas: { 'DELETE /api/users/roles/r-propio': () => new Promise((acabar) => { pendiente.acabar = acabar; }) } });
+  await pulsar(host.querySelector('[data-del]'));
+  const boton = host.querySelector('[data-del-yes]');
+  boton.click();
+  boton.click();
+  await asentar();
+  assert.equal(boton.disabled, true);
+  pendiente.acabar({ status: 200, body: { ok: true } });
+  await asentar();
+  assert.equal(llamadas.length, 1);
+  assert.deepEqual(avisos, ['Rol borrado']);
 });
 
 test('repintar pinta lo que haya y deja la pregunta de borrar; abrir de nuevo la quita; un clic en la cabecera no hace nada', async (t) => {

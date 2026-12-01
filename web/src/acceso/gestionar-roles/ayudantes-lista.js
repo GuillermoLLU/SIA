@@ -5,15 +5,17 @@ export const pintar = (p) => {
   p.host.innerHTML = marcadoLista(p.state(), p.confirmar);
 };
 
-const borrar = async (p, id) => {
+const borrar = async (p, boton) => {
+  boton.disabled = true;
   try {
-    await p.api(`/users/roles/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    await p.api(`/users/roles/${encodeURIComponent(boton.dataset.delYes)}`, { method: 'DELETE' });
     p.toast('Rol borrado');
     p.confirmar = null;
     await p.reload();
     pintar(p);
   } catch (error) {
     p.toast(error.message);
+    boton.disabled = false;
   }
 };
 
@@ -32,7 +34,7 @@ export const alPulsar = (p, evento) => {
   const quitar = objetivo.closest('[data-del]')?.dataset.del;
   if (quitar) return confirmarBorrado(p, quitar);
   if (objetivo.closest('[data-del-no]')) return confirmarBorrado(p, null);
-  const si = objetivo.closest('[data-del-yes]')?.dataset.delYes;
+  const si = objetivo.closest('[data-del-yes]');
   return si ? borrar(p, si) : undefined;
 };
 

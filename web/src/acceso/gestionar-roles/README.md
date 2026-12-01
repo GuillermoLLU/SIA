@@ -2,7 +2,7 @@
 
 La pantalla Roles de Equipo, en Configuración: la lista de roles, con su icono, sus vistas en una frase, su regla de priorización y cuánta gente lo tiene; y crear, editar y borrar un rol. Administrador sale fijo, con todas las vistas; Administrador y Agente se editan pero no se borran.
 
-Crear y editar abren un panel lateral con el nombre, la regla y las cajas de vistas; uno nuevo parte de Chat y Enlaces rápidos y de la regla básica. El nombre se guarda tal como se escribe, sin espacios alrededor y sin cortarlo: si el bridge lo rechaza (de 1 a 40 caracteres, un nombre repetido), su motivo sale en el panel, que sigue abierto con lo escrito. Mientras guarda, el botón se apaga, así que pulsarlo varias veces guarda una sola. Borrar pregunta en la propia fila cuánta gente se queda con esas vistas y esa regla como personalizadas. Tras guardar o borrar avisa, con el aviso del bridge si lo trae, y pide recargar la lista.
+Crear y editar abren un panel lateral con el nombre, la regla y las cajas de vistas; uno nuevo parte de Chat y Enlaces rápidos y de la regla básica. El nombre se guarda tal como se escribe, sin espacios alrededor y sin cortarlo: si el bridge lo rechaza (de 1 a 40 caracteres, un nombre repetido), su motivo sale en el panel, que sigue abierto con lo escrito. Mientras guarda, el botón se apaga, así que pulsarlo varias veces guarda una sola. Borrar pregunta en la propia fila cuánta gente se queda con esas vistas y esa regla como personalizadas. Mientras borra, «Borrar rol» se apaga: pulsarlo varias veces lo borra una sola vez. Tras guardar o borrar avisa, con el aviso del bridge si lo trae, y pide recargar la lista.
 
 ## Cómo se invoca
 
