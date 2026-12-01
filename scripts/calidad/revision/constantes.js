@@ -25,12 +25,18 @@ export const VACIO = { statusCode: 200, data: {} };
 export const VIDA_JWT_S = 3600;
 export const PREFIJO_JWT = 'Bearer ';
 export const ROL_ADMIN = '00000000-0000-4000-8000-000000000001';
-const ROL_AGENTE = '00000000-0000-4000-8000-000000000002';
+export const ROL_AGENTE = '00000000-0000-4000-8000-000000000002';
 export const ROLES_DE_SERIE = [
   { id: ROL_ADMIN, name: 'Administrador', views: TODAS_LAS_VISTAS, rule_id: null, builtin: 'admin' },
   { id: ROL_AGENTE, name: 'Agente', views: ['chat', 'issues'], rule_id: null, builtin: 'agent' },
 ];
-export const LISTAS_VACIAS = ['platform_list_bases', 'platform_base_access', 'platform_person_keys', 'platform_list_rules'];
+export const LISTAS_VACIAS = ['platform_list_bases', 'platform_base_access', 'platform_person_keys'];
+export const REGLA_DE_SERIE = { id: '00000000-0000-4000-8000-0000000000b1', name: 'Regla básica', criteria: ['recent', 'prio', 'month', 'severity', 'age'], builtin: true };
+export const EMAIL_REPETIDO = { statusCode: 409, data: { error: 'Ya hay un usuario con ese email.' } };
+export const NO_TE_BORRES = { statusCode: 403, data: { error: 'No puedes borrar tu propio usuario.' } };
+export const PERSONA_INEXISTENTE = { statusCode: 404, data: { error: 'Ese usuario no existe.' } };
+export const NO_TE_CAMBIES = { statusCode: 403, data: { code: '42501', message: 'No puedes cambiar tu propio rol, tus vistas ni tu regla, ni desactivarte.' } };
+export const HECHO = { statusCode: 200, data: { ok: true } };
 export const ROL_REPETIDO = { statusCode: 409, data: { code: '23505', message: 'Ya hay un rol con ese nombre.' } };
 export const ROL_INEXISTENTE = { statusCode: 404, data: { code: 'P0002', message: 'Ese rol no existe.' } };
 export const ADMIN_FIJO = { statusCode: 403, data: { code: '42501', message: 'Administrador tiene todas las vistas y no se cambia.' } };

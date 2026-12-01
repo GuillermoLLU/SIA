@@ -3,7 +3,7 @@ import dns from 'node:dns';
 import fs from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
 import { MockAgent } from 'undici';
-import { ADMIN_FIJO, BORRADO, CREDENCIALES_MALAS, DE_SERIE_FIJOS, INSTANCIA, IP_VPN, JWT_MALO, LISTAS_VACIAS, PREFIJO_JWT, REFRESCO_MALO, ROL_INEXISTENTE, ROL_REPETIDO, ROLES_DE_SERIE, VACIO, VIDA_JWT_S } from './constantes.js';
+import { ADMIN_FIJO, BORRADO, CREDENCIALES_MALAS, DE_SERIE_FIJOS, EMAIL_REPETIDO, HECHO, INSTANCIA, IP_VPN, JWT_MALO, LISTAS_VACIAS, NO_TE_BORRES, NO_TE_CAMBIES, PERSONA_INEXISTENTE, PREFIJO_JWT, REFRESCO_MALO, REGLA_DE_SERIE, ROL_AGENTE, ROL_INEXISTENTE, ROL_REPETIDO, ROLES_DE_SERIE, VACIO, VIDA_JWT_S } from './constantes.js';
 
 const autorizacion = (opciones) => Object.entries(opciones.headers).find(([clave]) => clave.toLowerCase() === 'authorization')?.[1];
 
@@ -46,8 +46,8 @@ const personas = (estado) => estado.cuentas.map((cuenta) => ({
   ...perfil(estado, cuenta.email),
   role_id: cuenta.rol,
   role_name: estado.roles.get(cuenta.rol)?.name ?? null,
-  rule_id: null,
-  active: true,
+  rule_id: cuenta.regla ?? null,
+  active: cuenta.activa ?? true,
   last_sign_in_at: null,
   created_at: null,
   knowledge: [],
@@ -78,6 +78,72 @@ const borrarRol = (estado, opciones) => {
   return BORRADO;
 };
 
+const cuentaDe = (estado, id) => estado.cuentas.find((cuenta) => cuenta.user.id === id);
+
+const idDe = (estado, opciones) => estado.cuentas.find((cuenta) => cuenta.email === emailDe(estado, opciones))?.user.id;
+
+const darDeAlta = (estado, opciones) => {
+  const { email, name: nombre, password: clave, role: rol } = JSON.parse(opciones.body);
+  if (estado.cuentas.some((cuenta) => cuenta.email === email)) return EMAIL_REPETIDO;
+  const id = randomUUID();
+  const suRol = rol ?? ROL_AGENTE;
+  estado.cuentas.push({ email, password: clave, rol: suRol, user: { id, email, name: nombre, role: 'agent', views: estado.roles.get(suRol).views, must_change_password: true } });
+  return { statusCode: 200, data: { user: { id, email, name: nombre, role: rol } } };
+};
+
+const borrarPersona = (estado, opciones) => {
+  const { id } = JSON.parse(opciones.body);
+  if (id === idDe(estado, opciones)) return NO_TE_BORRES;
+  const cuenta = cuentaDe(estado, id);
+  if (!cuenta) return PERSONA_INEXISTENTE;
+  estado.cuentas.splice(estado.cuentas.indexOf(cuenta), 1);
+  return HECHO;
+};
+
+const cambiarClave = (estado, opciones) => {
+  const { id, password: clave } = JSON.parse(opciones.body);
+  const cuenta = cuentaDe(estado, id);
+  if (!cuenta) return PERSONA_INEXISTENTE;
+  cuenta.password = clave;
+  cuenta.user.must_change_password = true;
+  estado.cambiadas.delete(cuenta.email);
+  return HECHO;
+};
+
+const tocaElAcceso = ({ p_role: rol, p_views: vistas, p_rule: regla, p_active: activa }) => [rol, vistas, regla, activa].some((valor) => valor !== undefined);
+
+const problemaAlCambiar = (estado, cambio, cuenta, yo) => {
+  if (!cuenta) return PERSONA_INEXISTENTE;
+  if (cuenta.user.id === yo && tocaElAcceso(cambio)) return NO_TE_CAMBIES;
+  return cambio.p_role === undefined || estado.roles.has(cambio.p_role) ? null : ROL_INEXISTENTE;
+};
+
+const conRol = (estado, cuenta, id) => Object.assign(cuenta, { rol: id, regla: estado.roles.get(id).rule_id, user: { ...cuenta.user, views: estado.roles.get(id).views } });
+
+const personalizada = (cuenta, { p_views: vistas, p_rule: regla }) => Object.assign(cuenta, {
+  rol: null,
+  regla: regla ?? cuenta.regla,
+  user: { ...cuenta.user, views: vistas === undefined ? cuenta.user.views : [...new Set(vistas)].sort() },
+});
+
+const aplicarCambio = (estado, cuenta, cambio) => {
+  if (cambio.p_name !== undefined) cuenta.user = { ...cuenta.user, name: cambio.p_name.trim() };
+  if (cambio.p_active !== undefined) cuenta.activa = cambio.p_active;
+  if (cambio.p_role !== undefined) return conRol(estado, cuenta, cambio.p_role);
+  return cambio.p_views === undefined && cambio.p_rule === undefined ? cuenta : personalizada(cuenta, cambio);
+};
+
+const cambiarPersona = (estado, opciones) => {
+  const cambio = JSON.parse(opciones.body);
+  const cuenta = cuentaDe(estado, cambio.p_user);
+  const problema = problemaAlCambiar(estado, cambio, cuenta, idDe(estado, opciones));
+  if (problema) return problema;
+  aplicarCambio(estado, cuenta, cambio);
+  return BORRADO;
+};
+
+const accion = (nombre) => (cuerpo) => JSON.parse(cuerpo).action === nombre;
+
 export const vpnDentro = () => {
   const { vpn } = JSON.parse(fs.readFileSync(INSTANCIA));
   const resolver = dns.promises.lookup;
@@ -101,6 +167,11 @@ export const baseFalsa = (url, cuentas) => {
   base.intercept({ path: '/rest/v1/rpc/platform_list_roles', method: 'POST' }).reply(() => ({ statusCode: 200, data: rolesListados(estado) })).persist();
   base.intercept({ path: '/rest/v1/rpc/platform_save_role', method: 'POST' }).reply((opciones) => guardarRol(estado, opciones)).persist();
   base.intercept({ path: '/rest/v1/rpc/platform_delete_role', method: 'POST' }).reply((opciones) => borrarRol(estado, opciones)).persist();
+  base.intercept({ path: '/rest/v1/rpc/platform_update_user', method: 'POST' }).reply((opciones) => cambiarPersona(estado, opciones)).persist();
+  base.intercept({ path: '/functions/v1/sia-users', method: 'POST', body: accion('create') }).reply((opciones) => darDeAlta(estado, opciones)).persist();
+  base.intercept({ path: '/functions/v1/sia-users', method: 'POST', body: accion('delete') }).reply((opciones) => borrarPersona(estado, opciones)).persist();
+  base.intercept({ path: '/functions/v1/sia-users', method: 'POST', body: accion('set_password') }).reply((opciones) => cambiarClave(estado, opciones)).persist();
+  base.intercept({ path: '/rest/v1/rpc/platform_list_rules', method: 'POST' }).reply(200, [REGLA_DE_SERIE]).persist();
   for (const lista of LISTAS_VACIAS) base.intercept({ path: `/rest/v1/rpc/${lista}`, method: 'POST' }).reply(200, []).persist();
   return agente;
 };

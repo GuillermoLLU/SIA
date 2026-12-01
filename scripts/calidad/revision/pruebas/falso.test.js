@@ -6,8 +6,8 @@ import { syncBuiltinESMExports } from 'node:module';
 import { fetch as fetchUndici, getGlobalDispatcher, setGlobalDispatcher } from 'undici';
 import { baseFalsa, morirConElPadre, vpnDentro } from '../ayudantes-falso.js';
 import { nuevasCuentas } from '../ayudantes.js';
-import { causaDe, preguntarA, puertoLibre, servirPing } from './ayudantes.js';
-import { ADMIN, AGENTE, BASE } from './constantes.js';
+import { causaDe, entrarEnLaBase, preguntarA, puertoLibre, servirPing } from './ayudantes.js';
+import { ADMIN, AGENTE, BASE, REGLA_DE_SERIE, VISTAS_DE_AGENTE } from './constantes.js';
 
 test('la base falsa responde a la comprobación del equipo', async () => {
   assert.deepEqual(await preguntarA(baseFalsa(BASE, nuevasCuentas()))('/auth/v1/health', { metodo: 'GET' }), { status: 200, cuerpo: {} });
@@ -132,12 +132,13 @@ test('las personas son las dos cuentas, con su rol, sus vistas y su contraseña 
   assert.deepEqual(cuerpo[1].views, ['chat', 'metrics']);
 });
 
-test('los roles de serie, con cuánta gente los tiene; las bases, las claves y las reglas, vacías', async () => {
+test('los roles de serie, con cuánta gente los tiene; la regla básica de serie; las bases y las claves, vacías', async () => {
   const preguntar = preguntarA(baseFalsa(BASE, nuevasCuentas()));
   const { cuerpo } = await preguntar('/rest/v1/rpc/platform_list_roles');
   assert.deepEqual(cuerpo.map(({ id, name, builtin, people }) => [id, name, builtin, people]), [[ADMIN, 'Administrador', 'admin', 1], [AGENTE, 'Agente', 'agent', 0]]);
   assert.deepEqual(cuerpo.map(({ views, rule_id: regla }) => [views, regla]), [[['chat', 'issues', 'backlog', 'metrics', 'links', 'lab', 'admin', 'people'], null], [['chat', 'issues'], null]]);
-  for (const lista of ['platform_list_bases', 'platform_base_access', 'platform_person_keys', 'platform_list_rules']) assert.deepEqual(await preguntar(`/rest/v1/rpc/${lista}`), { status: 200, cuerpo: [] });
+  assert.deepEqual(await preguntar('/rest/v1/rpc/platform_list_rules'), { status: 200, cuerpo: [REGLA_DE_SERIE] });
+  for (const lista of ['platform_list_bases', 'platform_base_access', 'platform_person_keys']) assert.deepEqual(await preguntar(`/rest/v1/rpc/${lista}`), { status: 200, cuerpo: [] });
 });
 
 test('crear, cambiar y borrar un rol se guarda; las vistas, sin repetir y en orden', async () => {
@@ -163,4 +164,86 @@ test('la base falsa rechaza como la real: nombre repetido, rol que no existe, Ad
   assert.deepEqual(await guardar({ p_role: ADMIN, p_name: 'Administrador', p_views: [], p_rule: null }), { status: 403, cuerpo: { code: '42501', message: 'Administrador tiene todas las vistas y no se cambia.' } });
   for (const id of [ADMIN, AGENTE]) assert.deepEqual(await preguntar('/rest/v1/rpc/platform_delete_role', { cuerpo: { p_role: id } }), { status: 403, cuerpo: { code: '42501', message: 'Administrador y Agente no se borran.' } });
   assert.deepEqual(await preguntar('/rest/v1/rpc/platform_delete_role', { cuerpo: { p_role: 'otro' } }), { status: 404, cuerpo: { code: 'P0002', message: 'Ese rol no existe.' } });
+});
+
+test('dar de alta crea una cuenta que puede entrar, con la contraseña por elegir y su rol o, sin él, Agente; un email repetido, 409', async () => {
+  const cuentas = nuevasCuentas();
+  const preguntar = preguntarA(baseFalsa(BASE, cuentas));
+  const alta = (cuerpo) => preguntar('/functions/v1/sia-users', { cuerpo: { action: 'create', ...cuerpo } });
+  const ana = await alta({ email: 'ana@sia.test', name: 'Ana', password: 'clave-de-ana', role: null });
+  assert.deepEqual({ ...ana, cuerpo: { user: { ...ana.cuerpo.user, id: typeof ana.cuerpo.user.id } } }, { status: 200, cuerpo: { user: { id: 'string', email: 'ana@sia.test', name: 'Ana', role: null } } });
+  const jefa = (await alta({ email: 'jefa@sia.test', name: 'Jefa', password: 'clave-de-jefa', role: ADMIN })).cuerpo.user;
+  const equipo = (await preguntar('/rest/v1/rpc/platform_list_users')).cuerpo;
+  assert.deepEqual(equipo.slice(2).map(({ id, role_id: rol, views, must_change_password: elegir }) => [id, rol, views, elegir]), [[ana.cuerpo.user.id, AGENTE, VISTAS_DE_AGENTE, true], [jefa.id, ADMIN, cuentas[0].user.views, true]]);
+  const deAna = await entrarEnLaBase(preguntar, { email: 'ana@sia.test', password: 'clave-de-ana' });
+  assert.deepEqual((({ email, role }) => ({ email, role }))((await preguntar('/rest/v1/rpc/platform_whoami', { token: deAna })).cuerpo), { email: 'ana@sia.test', role: 'agent' });
+  assert.deepEqual(await alta({ email: 'luis@sia.test', name: 'Luis', password: 'otra-clave', role: null }), { status: 409, cuerpo: { error: 'Ya hay un usuario con ese email.' } });
+});
+
+test('cambiar a una persona: su nombre, su acceso, un rol con sus vistas y su regla, o vistas y regla sueltas que la dejan personalizada', async () => {
+  const cuentas = nuevasCuentas();
+  const preguntar = preguntarA(baseFalsa(BASE, cuentas));
+  const token = await entrarEnLaBase(preguntar, cuentas[0]);
+  const luis = cuentas[1].user.id;
+  const cambiar = async (cambio) => {
+    assert.deepEqual(await preguntar('/rest/v1/rpc/platform_update_user', { token, cuerpo: { p_user: luis, ...cambio } }), { status: 204, cuerpo: null });
+    const { name, role_id: rol, views, rule_id: regla, active } = (await preguntar('/rest/v1/rpc/platform_list_users')).cuerpo[1];
+    return { name, rol, views, regla, active };
+  };
+  assert.deepEqual(await cambiar({ p_name: ' Luis B ', p_active: false }), { name: 'Luis B', rol: null, views: ['chat', 'metrics'], regla: null, active: false });
+  assert.deepEqual(await cambiar({ p_role: AGENTE }), { name: 'Luis B', rol: AGENTE, views: VISTAS_DE_AGENTE, regla: null, active: false });
+  assert.deepEqual(await cambiar({ p_name: 'Luis C' }), { name: 'Luis C', rol: AGENTE, views: VISTAS_DE_AGENTE, regla: null, active: false });
+  assert.deepEqual(await cambiar({ p_views: ['metrics', 'chat', 'metrics'] }), { name: 'Luis C', rol: null, views: ['chat', 'metrics'], regla: null, active: false });
+  assert.deepEqual(await cambiar({ p_role: AGENTE }), { name: 'Luis C', rol: AGENTE, views: VISTAS_DE_AGENTE, regla: null, active: false });
+  assert.deepEqual(await cambiar({ p_rule: 'r1', p_active: true }), { name: 'Luis C', rol: null, views: VISTAS_DE_AGENTE, regla: 'r1', active: true });
+  assert.deepEqual(await cambiar({ p_views: ['lab'] }), { name: 'Luis C', rol: null, views: ['lab'], regla: 'r1', active: true });
+});
+
+test('la base falsa rechaza como la real al cambiar: persona o rol que no existen, y tocarse a uno mismo el rol, las vistas, la regla o el acceso; su nombre sí', async () => {
+  const cuentas = nuevasCuentas();
+  const preguntar = preguntarA(baseFalsa(BASE, cuentas));
+  const token = await entrarEnLaBase(preguntar, cuentas[0]);
+  const cambiar = (cuerpo) => preguntar('/rest/v1/rpc/platform_update_user', { token, cuerpo });
+  const elena = cuentas[0].user.id;
+  assert.deepEqual(await cambiar({ p_user: 'otra', p_name: 'X' }), { status: 404, cuerpo: { error: 'Ese usuario no existe.' } });
+  assert.deepEqual(await cambiar({ p_user: cuentas[1].user.id, p_role: 'otro' }), { status: 404, cuerpo: { code: 'P0002', message: 'Ese rol no existe.' } });
+  for (const cambio of [{ p_role: AGENTE }, { p_views: ['chat'] }, { p_rule: 'r1' }, { p_active: false }]) {
+    assert.deepEqual(await cambiar({ p_user: elena, ...cambio }), { status: 403, cuerpo: { code: '42501', message: 'No puedes cambiar tu propio rol, tus vistas ni tu regla, ni desactivarte.' } });
+  }
+  assert.deepEqual(await cambiar({ p_user: elena, p_name: 'Elena B' }), { status: 204, cuerpo: null });
+  assert.equal((await preguntar('/rest/v1/rpc/platform_list_users')).cuerpo[0].name, 'Elena B');
+});
+
+test('una contraseña nueva sustituye a la anterior y vuelve a quedar por elegir; a una persona que no existe, 404', async () => {
+  const cuentas = nuevasCuentas();
+  const preguntar = preguntarA(baseFalsa(BASE, cuentas));
+  const vieja = cuentas[1].password;
+  const deLuis = await entrarEnLaBase(preguntar, cuentas[1]);
+  await preguntar('/rest/v1/rpc/platform_password_changed', { token: deLuis });
+  const clave = (cuerpo) => preguntar('/functions/v1/sia-users', { cuerpo: { action: 'set_password', ...cuerpo } });
+  assert.deepEqual(await clave({ id: cuentas[1].user.id, password: 'clave-nueva' }), { status: 200, cuerpo: { ok: true } });
+  assert.equal((await preguntar('/rest/v1/rpc/platform_list_users')).cuerpo[1].must_change_password, true);
+  assert.equal(typeof await entrarEnLaBase(preguntar, { email: 'luis@sia.test', password: 'clave-nueva' }), 'string');
+  assert.equal(await entrarEnLaBase(preguntar, { email: 'luis@sia.test', password: vieja }), undefined);
+  assert.deepEqual(await clave({ id: 'otra', password: 'clave-nueva' }), { status: 404, cuerpo: { error: 'Ese usuario no existe.' } });
+});
+
+test('borrar a una persona la quita del equipo; a uno mismo no, y a quien no existe, 404', async () => {
+  const cuentas = nuevasCuentas();
+  const preguntar = preguntarA(baseFalsa(BASE, cuentas));
+  const token = await entrarEnLaBase(preguntar, cuentas[0]);
+  const borrar = (id) => preguntar('/functions/v1/sia-users', { token, cuerpo: { action: 'delete', id } });
+  assert.deepEqual(await borrar(cuentas[0].user.id), { status: 403, cuerpo: { error: 'No puedes borrar tu propio usuario.' } });
+  assert.deepEqual(await borrar('otra'), { status: 404, cuerpo: { error: 'Ese usuario no existe.' } });
+  const deLuis = await entrarEnLaBase(preguntar, cuentas[1]);
+  assert.deepEqual(await preguntar('/functions/v1/sia-users', { token: deLuis, cuerpo: { action: 'delete', id: cuentas[1].user.id } }), { status: 403, cuerpo: { error: 'No puedes borrar tu propio usuario.' } });
+  assert.deepEqual(await borrar(cuentas[1].user.id), { status: 200, cuerpo: { ok: true } });
+  assert.deepEqual((await preguntar('/rest/v1/rpc/platform_list_users')).cuerpo.map(({ email }) => email), ['elena@sia.test']);
+});
+
+test('sin sesión no hay a quién proteger de sí mismo: se borra o se cambia como pida', async () => {
+  const cuentas = nuevasCuentas();
+  const preguntar = preguntarA(baseFalsa(BASE, cuentas));
+  assert.deepEqual(await preguntar('/rest/v1/rpc/platform_update_user', { cuerpo: { p_user: cuentas[0].user.id, p_active: false } }), { status: 204, cuerpo: null });
+  assert.deepEqual(await preguntar('/functions/v1/sia-users', { cuerpo: { action: 'delete', id: cuentas[1].user.id } }), { status: 200, cuerpo: { ok: true } });
 });

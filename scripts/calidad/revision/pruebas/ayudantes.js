@@ -151,3 +151,5 @@ export const comprobarRevision = async (puerto, cuentas) => {
 export const silenciar = (t) => {
   for (const metodo of ['log', 'info', 'warn']) t.mock.method(console, metodo, () => {});
 };
+
+export const entrarEnLaBase = async (preguntar, { email, password }) => (await preguntar('/auth/v1/token?grant_type=password', { cuerpo: { email, password } })).cuerpo.access_token;
