@@ -1,7 +1,7 @@
 import { montarGestionRoles } from '../gestionar-roles.js';
 import { createApi } from '../../../ui/api.js';
-import { asentar, conDom } from '../../compartido/pruebas/ayudantes-dom.js';
-import { redFalsa } from '../../compartido/pruebas/ayudantes-red.js';
+import { asentar, conDom } from '../../../ui/pruebas/ayudantes-dom.js';
+import { redFalsa } from '../../../ui/pruebas/ayudantes-red.js';
 import { ADMIN, AGENTE, API_BASE, PROPIO, REGLAS } from './constantes.js';
 
 export const montar = async (t, { roles = [ADMIN, AGENTE, PROPIO], rules = REGLAS, rutas = {}, movimiento = 'reduce' } = {}) => {

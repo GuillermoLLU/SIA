@@ -39,5 +39,6 @@ const borrarRol = (opciones) => {
 supabase.intercept({ path: '/rest/v1/rpc/platform_list_roles', method: 'POST' }).reply(200, () => [...roles.values()]).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_save_role', method: 'POST' }).reply(guardarRol).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_delete_role', method: 'POST' }).reply(borrarRol).persist();
-for (const lista of ['platform_list_users', 'platform_list_rules', 'platform_list_bases', 'platform_base_access', 'platform_person_keys']) supabase.intercept({ path: `/rest/v1/rpc/${lista}`, method: 'POST' }).reply(200, []).persist();
+supabase.intercept({ path: '/rest/v1/rpc/platform_list_users', method: 'POST' }).reply(200, () => [{ ...usuario, role_id: null, role_name: null, rule_id: null, active: true, last_sign_in_at: null, created_at: null, knowledge: [] }]).persist();
+for (const lista of ['platform_list_rules', 'platform_list_bases', 'platform_base_access', 'platform_person_keys']) supabase.intercept({ path: `/rest/v1/rpc/${lista}`, method: 'POST' }).reply(200, []).persist();
 setGlobalDispatcher(agente);

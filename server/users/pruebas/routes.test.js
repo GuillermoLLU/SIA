@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { usersRoutes } from './routes.js';
+import { usersRoutes } from '../routes.js';
 
 const U1 = '11111111-1111-1111-1111-111111111111', R1 = '22222222-2222-2222-2222-222222222222';
 const WHO = { user: { id: U1, name: 'Ana' }, accessToken: 'jwt', token: 'local' };
@@ -33,6 +33,10 @@ test('alta: crea, asigna sus proyectos y pone sus claves al día; si asignar fal
   assert.match((await f.call('POST', [], { email: 'a@x', projects: ['g1'] })).body.warning, /sin base/);
   const k = setup({ keyProblems: ['no deja'] });
   assert.match((await k.call('POST', [], { email: 'a@x' })).body.warning, /clave de poder/);
+  assert.deepEqual(k.log.map((l) => l[0]), ['create', 'syncKeys']);
+  const vacio = setup();
+  await vacio.call('POST', [], { email: 'a@x', projects: [] });
+  assert.deepEqual(vacio.log.map((l) => l[0]), ['create', 'syncKeys']);
 });
 
 test('editar: solo cambios de acceso sincronizan claves; el propio perfil se refresca; ids raros, 404', async () => {
@@ -43,17 +47,30 @@ test('editar: solo cambios de acceso sincronizan claves; el propio perfil se ref
   await s.call('PUT', ['33333333-3333-3333-3333-333333333333'], { views: ['links'] });
   assert.deepEqual(s.log.map((l) => l[0]), ['update', 'syncKeys']);
   s.log.length = 0;
-  await s.call('PUT', ['33333333-3333-3333-3333-333333333333'], { rule: 'r-b' });   // la regla no toca las claves de poder
+  await s.call('PUT', ['33333333-3333-3333-3333-333333333333'], { rule: 'r-b' });
   assert.deepEqual(s.log.map((l) => l[0]), ['update']);
-  assert.equal((await s.call('PUT', ['nope'], {})).status, 404);
+  for (const acceso of [{ role: R1 }, { active: false }]) {
+    s.log.length = 0;
+    await s.call('PUT', ['33333333-3333-3333-3333-333333333333'], acceso);
+    assert.deepEqual(s.log.map((l) => l[0]), ['update', 'syncKeys']);
+  }
+  assert.deepEqual(await s.call('PUT', ['nope'], {}), { status: 404, body: { error: 'Ese usuario no existe.' } });
   assert.equal((await s.call('GET', [])).body.users.length, 1);
 });
 
 test('borrar: primero sus claves fuera de la base, luego la persona', async () => {
   const s = setup();
-  await s.call('DELETE', [U1]);
+  assert.deepEqual((await s.call('DELETE', [U1])).body, { ok: true });
   assert.deepEqual(s.log, [['syncKeys', U1, { drop: true }], ['remove', U1]]);
 });
+
+for (const [metodo, partes] of [['PATCH', []], ['GET', [U1]], ['POST', [U1]]]) {
+  test(`${metodo} ${partes.length ? '/:id' : '/'} no es de la ruta: 404 sin tocar nada`, async () => {
+    const s = setup();
+    assert.deepEqual(await s.call(metodo, partes), { status: 404, body: { error: 'no encontrado' } });
+    assert.deepEqual(s.log, []);
+  });
+}
 
 test('un error de la base llega con su estado', async () => {
   const route = usersRoutes({ list: async () => { throw Object.assign(new Error('Solo un administrador.'), { status: 403 }); } }, { json: (res, status, body) => Object.assign(res, { status, body }), readBody: async () => ({}) });

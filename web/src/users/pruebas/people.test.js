@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { knOf, filterChips, matchesFilter, validFilter, listRows, roleName, toggled, ruleOf, basicRule, personDraft, draftWithRole, draftWithView, draftWithRule, personPatch, hasChanges } from './people.js';
+import { knOf, filterChips, matchesFilter, validFilter, listRows, roleName, toggled, ruleOf, basicRule, personDraft, draftWithRole, draftWithView, draftWithRule, personPatch, hasChanges } from '../people.js';
 
 const person = (o) => ({ id: 'u1', name: 'Ana López', email: 'ana@x.com', active: true, role_id: 'r1', knowledge: [{ groups: [{ id: 'g1' }] }], ...o });
 
@@ -46,7 +46,7 @@ test('ruleOf: la regla de cada cual o, sin ella (o borrada), la básica', () => 
   assert.equal(ruleOf(rules, person({ rule_id: 'r-u' })).label, 'Urgencias');
   assert.equal(ruleOf(rules, person({ rule_id: null })).label, 'Regla básica');
   assert.equal(ruleOf(rules, person({ rule_id: 'r-borrada' })).label, 'Regla básica');
-  assert.equal(basicRule([{ id: 'x', label: 'Única', builtin: false }]).id, 'x');   // sin básica en la base: la primera
+  assert.equal(basicRule([{ id: 'x', label: 'Única', builtin: false }]).id, 'x');
   assert.equal(basicRule([]), null);
 });
 
@@ -65,10 +65,8 @@ test('personPatch: solo lo que cambia, de una vez', () => {
   const d = personDraft(p);
   assert.equal(hasChanges(personPatch(p, d, rules)), false);
   assert.deepEqual(personPatch(p, draftWithRole(d, { id: 'r2', views: ['lab'], rule_id: null }), rules), { user: { role: 'r2' }, projects: null });
-  // de un rol a personalizado: sus vistas y su regla
   assert.deepEqual(personPatch(p, draftWithView(d, 'lab'), rules), { user: { views: ['issues', 'lab'], rule: 'r-b' }, projects: null });
   assert.deepEqual(personPatch(p, { ...d, active: false, kn: [] }, rules), { user: { active: false }, projects: [] });
-  // ya personalizada: solo lo que cambia
   const c = person({ role_id: null, views: ['issues'], rule_id: 'r-b' });
   assert.deepEqual(personPatch(c, draftWithRule(personDraft(c), 'r-u'), rules), { user: { rule: 'r-u' }, projects: null });
   assert.deepEqual(personPatch(c, draftWithView(personDraft(c), 'issues'), rules), { user: { views: [] }, projects: null });

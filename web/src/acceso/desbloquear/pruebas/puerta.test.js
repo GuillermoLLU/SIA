@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pulsar, tecla, vaciarColas } from '../../compartido/pruebas/ayudantes-dom.js';
+import { pulsar, tecla, vaciarColas } from '../../../ui/pruebas/ayudantes-dom.js';
 import { abrirPuerta, apiQueResponde, teclearPin } from './ayudantes.js';
 import { CORP, LOGO } from './constantes.js';
 
@@ -24,7 +24,7 @@ test('con el largo de serie, 4 casillas', (t) => {
 });
 
 test('abrirla otra vez mientras está abierta da la misma puerta', (t) => {
-  const { puerta, promesa } = abrirPuerta(t, apiQueResponde().api);
+  const { puerta } = abrirPuerta(t, apiQueResponde().api);
   assert.equal(puerta.abrir(), puerta.abrir());
   assert.equal(document.querySelectorAll('#lock-gate').length, 1);
 });

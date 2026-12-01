@@ -15,7 +15,7 @@ Crear y editar abren un panel lateral con el nombre, la regla y las cajas de vis
 - Dato ajeno (priorización): las reglas, solo para elegir la de cada rol por su id y su nombre.
 - El catálogo de vistas con sus iconos es una copia del de `web/src/users/views.js`.
 - Compartido global: `ui/html.js` (`esc`, `svg`, `TRASH_ICON`), `ui/picker.js` (`pickerHtml`) y `ui/dom.js` (`prefersReducedMotion`); y, solo en las pruebas, `ui/api.js` (`createApi`), el cliente que las unitarias le dan como `api`.
-- Compartido de acceso, solo en las pruebas: `compartido/pruebas/ayudantes-dom.js` y `ayudantes-red.js` en las unitarias, y el arnés de e2e de pantalla (`compartido/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) en el e2e.
+- Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ui/pruebas/ayudantes-red.js` (el bridge falso por red) en las unitarias, y el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y `constantes.js`) en el e2e.
 
 ## Estilos
 

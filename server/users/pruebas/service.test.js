@@ -1,8 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createUserAdmin } from './service.js';
+import { createUserAdmin } from '../service.js';
 
-// Plataforma de mentira que apunta qué se le pide.
 const recorder = () => {
   const log = [];
   return {
@@ -42,6 +41,20 @@ test('editar manda a la base solo lo que cambia, y la contraseña a la función'
     ['rpc', 'jwt', 'platform_update_user', { p_user: 'u1', p_name: 'Ana', p_role: 'r1' }],
     ['rpc', 'jwt', 'platform_update_user', { p_user: 'u1', p_rule: 'r-u' }],
   ]);
+});
+
+for (const [cambio, enLaBase] of [[{ name: 'Ana' }, { p_name: 'Ana' }], [{ role: 'r1' }, { p_role: 'r1' }]]) {
+  test(`editar solo ${Object.keys(cambio)[0]} lo manda a la base`, async () => {
+    const { log, platform } = recorder();
+    await createUserAdmin({ platform }).update('jwt', 'u1', cambio);
+    assert.deepEqual(log, [['rpc', 'jwt', 'platform_update_user', { p_user: 'u1', ...enLaBase }]]);
+  });
+}
+
+test('editar las vistas sueltas las manda a la base', async () => {
+  const { log, platform } = recorder();
+  await createUserAdmin({ platform }).update('jwt', 'u1', { views: ['chat', 'issues'] });
+  assert.deepEqual(log, [['rpc', 'jwt', 'platform_update_user', { p_user: 'u1', p_views: ['chat', 'issues'] }]]);
 });
 
 test('borrar va por la función', async () => {

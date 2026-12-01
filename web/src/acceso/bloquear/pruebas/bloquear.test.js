@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cuerpoElegirPin } from '../ayudantes.js';
-import { escribir, vaciarColas } from '../../compartido/pruebas/ayudantes-dom.js';
+import { escribir, vaciarColas } from '../../../ui/pruebas/ayudantes-dom.js';
 import { apiFalsa, elegir, montar } from './ayudantes.js';
 import { CON_PIN, SIN_PIN } from './constantes.js';
 

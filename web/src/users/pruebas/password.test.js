@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { strongPassword } from './password.js';
+import { strongPassword } from '../password.js';
 
 test('5-5 del alfabeto sin caracteres ambiguos', () => {
   assert.match(strongPassword(), /^[A-HJ-NP-Za-km-z2-9]{5}-[A-HJ-NP-Za-km-z2-9]{5}$/);

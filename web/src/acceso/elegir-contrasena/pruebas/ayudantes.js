@@ -1,6 +1,6 @@
 import { elegirContrasena } from '../elegir-contrasena.js';
-import { asentar, conDom } from '../../compartido/pruebas/ayudantes-dom.js';
-import { redFalsa } from '../../compartido/pruebas/ayudantes-red.js';
+import { asentar, conDom } from '../../../ui/pruebas/ayudantes-dom.js';
+import { redFalsa } from '../../../ui/pruebas/ayudantes-red.js';
 import { API_BASE, CAMBIAR, CORP, LOGO } from './constantes.js';
 
 export const abrirEleccion = async (t, { usuario = CAMBIAR, rutas = {}, token = '' } = {}) => {

@@ -26,7 +26,7 @@ export const pedir = async (url, { metodo = 'GET', cuerpo, token } = {}) => {
   return { status: respuesta.status, texto: await respuesta.text() };
 };
 
-export const abreSocket = (puerto, token) => new Promise((listo) => {
+const abreSocket = (puerto, token) => new Promise((listo) => {
   const socket = new WebSocket(`ws://localhost:${puerto}/?a=${encodeURIComponent(token)}`);
   socket.onopen = () => {
     socket.close();
@@ -59,7 +59,7 @@ export const terminado = (proceso) => new Promise((listo) => proceso.once('exit'
 
 export const cuentasDe = (salida) => Object.fromEntries([...salida.matchAll(/^ {2}(\S+@sia\.test) · (\S+)/gm)].map(([, email, clave]) => [email, clave]));
 
-export const entrarPor = async (puerto, email, password) => JSON.parse((await pedir(`http://localhost:${puerto}/api/auth/login`, { metodo: 'POST', cuerpo: { email, password } })).texto).token;
+const entrarPor = async (puerto, email, password) => JSON.parse((await pedir(`http://localhost:${puerto}/api/auth/login`, { metodo: 'POST', cuerpo: { email, password } })).texto).token;
 
 export const redConOcupados = (t) => {
   const sondeos = [];

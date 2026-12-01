@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { abrirSia } from '../../compartido/pruebas/ayudantes-e2e.js';
-import { CREDENCIALES, E2E } from '../../compartido/pruebas/constantes.js';
+import { abrirSia } from '../../../ui/pruebas/ayudantes-e2e.js';
+import { CREDENCIALES, E2E } from '../../../ui/pruebas/constantes.js';
 
 test('desde la S se entra con email y contraseña; con una contraseña que no vale, se dice el motivo', E2E, async (t) => {
   const { pagina, errores } = await abrirSia(t, { sesion: false });

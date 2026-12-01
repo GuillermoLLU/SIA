@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { escribir, tecla, vaciarColas } from '../../compartido/pruebas/ayudantes-dom.js';
+import { escribir, tecla, vaciarColas } from '../../../ui/pruebas/ayudantes-dom.js';
 import { apiFalsa, montar, rellenar } from './ayudantes.js';
 import { CON_PIN, SIN_PIN } from './constantes.js';
 

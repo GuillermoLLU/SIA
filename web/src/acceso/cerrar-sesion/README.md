@@ -11,3 +11,4 @@
 - Bridge: `POST /api/auth/logout` ([server/acceso/cerrar-sesion](../../../../server/acceso/cerrar-sesion/)).
 - Compartido de acceso: `sesion-guardada.js` y `sin-repetir.js`.
 - Compartido global: `ui/api.js` (`createApi`).
+- Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ui/pruebas/ayudantes-red.js` (el bridge falso por red) en las unitarias, y el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y `constantes.js`) en el e2e.

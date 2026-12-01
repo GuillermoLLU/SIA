@@ -32,7 +32,8 @@ La mitad del bridge del dominio acceso: las sesiones de quien entra en SIA y su 
 - `freno.js`: cinco fallos seguidos imponen 30 s de espera, en la que ni el PIN ni la contraseña correctos entran. Lo usan el candado y el inicio de sesión, cada uno con el suyo.
 - `estado.js`: `rutaEstado(candado)`, `GET /api/lock` → `{ hasKey, locked, len }`; con otro método, 404.
 - `pruebas/ayudantes.js`: además de los ayudantes del candado y las sesiones, `servirConSesion` (sirve una ruta con quien llama ya resuelto: `QUIEN`, de sus constantes), `baseFalsa` (una base de la instancia que responde y apunta cada llamada) y `caidaDeLaBase`, para las pruebas de las rutas de roles.
-- `pruebas/ayudantes-e2e.js`: el arnés de los e2e del bridge, sin navegador, que usan candado-echado, sesion-exigida, vista-exigida y las features de roles. `abrirBridge(t, usuario, { roles, reglas })` arranca el bridge real en dos puertos libres con un HOME temporal y sustituye Supabase por red dentro de su proceso (`supabase-falso.js`: entrar solo con la contraseña de la prueba, el perfil del usuario que se le da y, si se le pasan, roles que guarda y reglas). Después inicia sesión por API y devuelve `{ pedir, token }`: `pedir(ruta, { token, metodo, cuerpo })` pide a la API con o sin esa sesión. Cada prueba tiene el suyo y lo cierra al acabar.
+
+Los e2e usan el arnés del bridge del compartido global, en [server/shared/pruebas](../shared/pruebas/).
 
 ## Quién puede qué
 
