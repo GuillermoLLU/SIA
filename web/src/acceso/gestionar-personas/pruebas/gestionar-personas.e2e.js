@@ -40,3 +40,19 @@ test('una persona se da de alta una sola vez aunque se pulse dos veces, se le qu
   assert.deepEqual(await deLaBase(pedir, 'ana@sia.test'), []);
   assert.deepEqual(errores, []);
 });
+
+test('lo que el bridge no admite en el alta o en una contraseña nueva se dice en la pantalla, con su motivo, sin dar de alta a nadie', E2E, async (t) => {
+  const { pagina, pedir, errores } = await abrirSia(t, { usuario: GESTORA });
+  await abrirEquipo(pagina);
+  await pagina.click('[data-act="new"]');
+  for (const [nombre, email, clave, motivo] of [['', 'ana@sia.test', 'clave-1', 'El nombre necesita de 1 a 80 caracteres.'], ['x'.repeat(81), 'ana@sia.test', 'clave-1', 'El nombre necesita de 1 a 80 caracteres.'], ['Ana', 'ana.sia.test', 'clave-1', 'Email no válido.'], ['Ana', 'ana@sia.test', '   ', 'Escribe la contraseña.']]) {
+    await pagina.fill('[data-new="name"]', nombre);
+    await pagina.fill('[data-new="email"]', email);
+    await pagina.fill('[data-new="pw"]', clave);
+    await pagina.click('[data-new-ok]');
+    await pagina.locator('[data-new-msg]', { hasText: motivo }).waitFor();
+    assert.equal(await pagina.inputValue('[data-new="name"]'), nombre);
+  }
+  assert.deepEqual(await deLaBase(pedir, 'ana@sia.test'), []);
+  assert.deepEqual(errores, []);
+});

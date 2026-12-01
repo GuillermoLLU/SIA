@@ -2,7 +2,7 @@ import { pickClick } from '../../ui/picker.js';
 import { abrirAlta, cerrarAlta, darDeAlta, pintarAlta } from './ayudantes-alta.js';
 import { claveFuerte } from './ayudantes-clave.js';
 import { copiar } from './ayudantes-copiar.js';
-import { alternada, borradorDe, conVista } from './ayudantes-equipo.js';
+import { alternada, borradorDe, conVista, pideClaveNueva } from './ayudantes-equipo.js';
 import { abrirFicha, borrarPersona, guardarFicha, personaElegida, pintarFicha } from './ayudantes-ficha.js';
 import { abrirRoles } from './ayudantes-pantalla.js';
 
@@ -42,7 +42,7 @@ const enElBorrador = (e, objetivo) => {
   const proyecto = objetivo.closest('[data-g]')?.dataset.g;
   if (proyecto) return conBorrador(e, { kn: alternada(e.borrador.kn, proyecto) });
   if (objetivo.closest('[data-access]')) return conBorrador(e, { active: !e.borrador.active });
-  if (objetivo.closest('[data-new-pw]')) return conBorrador(e, { pw: e.borrador.pw ? null : claveFuerte() });
+  if (objetivo.closest('[data-new-pw]')) return conBorrador(e, { pw: pideClaveNueva(e.borrador) ? null : claveFuerte() });
   return objetivo.closest('[data-discard]') ? pintarFicha(Object.assign(e, { borrador: borradorDe(personaElegida(e)) })) : null;
 };
 

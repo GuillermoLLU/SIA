@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { asentar } from '../../compartido/pruebas/ayudantes-dom.js';
-import { abrirAlta, conPortapapeles, elegir, encendidas, escribirEn, llamadasA, pulsar, rellenar, textoDe } from './ayudantes.js';
-import { NUEVA, YO } from './constantes.js';
+import { abrirAlta, conPortapapeles, elegir, encendidas, escribirEn, filas, llamadasA, primeroYDespues, pulsar, rellenar, respuestaDelBridge, textoDe } from './ayudantes.js';
+import { CLAVES_DEL_ALTA, CON_LA_NUEVA, ENTRADAS_DEL_ALTA, NUEVA, YO } from './constantes.js';
 
 test('el alta: la ficha vacía con el nombre enfocado, el rol Agente con sus vistas y su regla, una contraseña inicial y «Dar de alta»', async (t) => {
   const { raiz, ficha, pantallas } = await abrirAlta(t);
@@ -149,4 +149,44 @@ test('recargar con el alta abierta la repinta con los roles nuevos', async (t) =
   datos.roles = [{ id: 'r-nuevo', name: 'Nuevo', views: ['chat'], rule_id: null, builtin: null }];
   await vista.refresh();
   assert.deepEqual([...ficha().querySelectorAll('[data-pick]:has(input[name="new-role"]) [data-pick-opt]')].map((opcion) => opcion.textContent), ['Nuevo']);
+});
+
+for (const [nombre, email, enviado, error] of ENTRADAS_DEL_ALTA) {
+  test(`el alta manda el nombre «${nombre.slice(0, 12)}» (${nombre.length}) y el email «${email.slice(0, 12)}» (${email.length}) sin cortar y, si el bridge los rechaza, dice su motivo`, async (t) => {
+    const { ficha, llamadas, avisos } = await abrirAlta(t, { rutas: { ...CON_LA_NUEVA, 'POST /api/users': respuestaDelBridge(error, { user: NUEVA }) } });
+    rellenar(ficha(), nombre, email);
+    await pulsar(ficha().querySelector('[data-new-ok]'));
+    const { name, email: suEmail } = llamadasA(llamadas, 'POST /api/users')[0].cuerpo;
+    assert.deepEqual({ name, email: suEmail }, enviado);
+    assert.deepEqual(error ? [ficha().querySelector('[data-new-msg]').textContent, ficha().querySelector('[data-new-ok]').disabled, avisos] : [avisos.length], error ? [error, false, []] : [1]);
+  });
+}
+
+for (const [clave, error] of CLAVES_DEL_ALTA) {
+  test(`la contraseña inicial «${clave.slice(0, 8)}» (${clave.length}) se manda tal cual y, si el bridge la rechaza, dice su motivo`, async (t) => {
+    const { ficha, llamadas } = await abrirAlta(t, { rutas: { ...CON_LA_NUEVA, 'POST /api/users': respuestaDelBridge(error, { user: NUEVA }) } });
+    rellenar(ficha(), 'Ana', 'ana@sia.test');
+    escribirEn(ficha().querySelector('[data-new="pw"]'), clave);
+    await pulsar(ficha().querySelector('[data-new-ok]'));
+    assert.equal(llamadasA(llamadas, 'POST /api/users')[0].cuerpo.password, clave);
+    assert.equal(ficha().querySelector('[data-new-msg]')?.textContent ?? null, error);
+  });
+}
+
+for (const despues of [{ status: 200, body: { users: [YO] } }, { status: 503, body: { error: 'Sin conexión.' } }]) {
+  test(`si al recargar no está la persona recién dada de alta (${despues.status}), su ficha se abre igual con lo que se sabe y sus datos de acceso`, async (t) => {
+    const { ficha, avisos } = await abrirAlta(t, { rutas: { 'POST /api/users': () => ({ status: 200, body: { user: NUEVA } }), 'GET /api/users': primeroYDespues({ status: 200, body: { users: [YO] } }, despues) } });
+    rellenar(ficha(), 'Pepé 😀', 'pepe@sia.test');
+    await pulsar(ficha().querySelector('[data-new-ok]'));
+    assert.deepEqual([ficha().querySelector('h3').textContent, ficha().querySelector('[data-copy="pw"]').value, ficha().querySelector('input[name="role"]').value, textoDe(ficha().querySelector('.pp-access')), avisos, ficha().querySelector('[data-new-msg]')], ['Pepé 😀', 'AAAAA-AAAAA', 'r-agente', 'Puede entrar', ['Pepé 😀 ya puede entrar'], null]);
+  });
+}
+
+test('si la recarga ya trae a la persona recién dada de alta, sale una sola vez en la lista', async (t) => {
+  const { raiz, vista, ficha } = await abrirAlta(t, { rutas: { ...CON_LA_NUEVA, 'POST /api/users': () => ({ status: 200, body: { user: NUEVA } }) } });
+  rellenar(ficha(), 'Pepé 😀', 'pepe@sia.test');
+  await pulsar(ficha().querySelector('[data-new-ok]'));
+  vista.reset();
+  escribirEn(raiz.querySelector('[data-q]'), '');
+  assert.deepEqual(filas(raiz).map((fila) => fila.slice(0, 3)), ['G G', 'P😀']);
 });

@@ -71,6 +71,11 @@ test('buscar por nombre o email, sin mayúsculas ni espacios alrededor; si nadie
   assert.deepEqual(filas(raiz).map((fila) => fila.slice(0, 2)), ['AL']);
   escribirEn(raiz.querySelector('[data-q]'), 'nadie');
   assert.equal(raiz.querySelector('.pp-empty').textContent, 'Nadie coincide con la búsqueda.');
+  for (const vacio of ['', '   ']) {
+    escribirEn(raiz.querySelector('[data-q]'), 'nadie');
+    escribirEn(raiz.querySelector('[data-q]'), vacio);
+    assert.equal(filas(raiz).length, 3);
+  }
   assert.equal(raiz.querySelector('.pp-row.hd') !== null, true);
 });
 

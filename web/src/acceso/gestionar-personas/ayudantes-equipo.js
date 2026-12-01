@@ -46,3 +46,5 @@ export const cambiosDe = (persona, borrador, reglas) => {
 };
 
 export const hayCambios = (cambios) => Boolean(cambios.user || cambios.projects);
+
+export const pideClaveNueva = (borrador) => typeof borrador.pw === 'string';

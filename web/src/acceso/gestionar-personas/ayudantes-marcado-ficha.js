@@ -2,7 +2,7 @@ import { esc } from '../../ui/html.js';
 import { initials } from '../../ui/initials.js';
 import { pickerHtml } from '../../ui/picker.js';
 import { ago } from '../../ui/time.js';
-import { reglaDe } from './ayudantes-equipo.js';
+import { pideClaveNueva, reglaDe } from './ayudantes-equipo.js';
 import { cajasDeVistas, campoClave, marcadoProyectos, opcionesDeRegla, opcionesDeRol } from './ayudantes-piezas.js';
 
 const marcadoBorrado = (preguntar) => (!preguntar ? '' : `<div class="pp-foot-open" title="No se puede deshacer: para cortarle el acceso sin borrarla, desactívala">
@@ -15,7 +15,7 @@ const marcadoCreada = (creada) => `<div class="pp-newpw" title="Pásaselos por u
             <button type="button" class="pp-act" data-copy-both>Copiar los dos</button>${creada.warning ? `<p class="pp-msg">${esc(creada.warning)}</p>` : ''}</div>`;
 
 const marcadoAcciones = (borrador, preguntar) => `<div class="pp-profile-acts">
-            <button type="button" class="pp-act${borrador.pw ? ' on' : ''}" data-new-pw>Contraseña nueva</button>
+            <button type="button" class="pp-act${pideClaveNueva(borrador) ? ' on' : ''}" data-new-pw>Contraseña nueva</button>
             <button type="button" class="pp-act danger${preguntar ? ' on' : ''}" data-foot="delete">Borrar persona</button>
           </div>${marcadoBorrado(preguntar)}`;
 
@@ -38,7 +38,7 @@ export const marcadoFicha = ({ persona, propia, borrador, sucio, creada, pregunt
           </div>
           ${marcadoPropiedades(borrador, propia, { roles, reglas })}
           ${creada?.id === persona.id ? marcadoCreada(creada) : ''}
-          ${borrador.pw ? `<div class="pp-newpw" title="Sustituye a la actual y cierra sus sesiones; al entrar se le pedirá cambiarla"><span class="pp-k">Contraseña nueva</span>${campoClave(borrador.pw, 'data-edit-pw')}</div>` : ''}
+          ${pideClaveNueva(borrador) ? `<div class="pp-newpw" title="Sustituye a la actual y cierra sus sesiones; al entrar se le pedirá cambiarla"><span class="pp-k">Contraseña nueva</span>${campoClave(borrador.pw, 'data-edit-pw')}</div>` : ''}
           ${propia ? '' : marcadoAcciones(borrador, preguntar)}
         </aside>
         <div class="pp-perms">

@@ -90,3 +90,10 @@ export const idsDeFilas = (raiz) => [...raiz.querySelectorAll('.pp-row:not(.hd)'
 export const personaDePrueba = (cambios) => ({ id: 'u1', name: 'Ana López', email: 'ana@x.com', active: true, role_id: 'r1', views: ['issues'], rule_id: null, knowledge: [{ groups: [{ id: 'g1' }] }, { groups: [{ id: 'g2' }] }], ...cambios });
 
 export const idsDeLista = (gente, filtro, consulta) => filasDeLista(gente, filtro, consulta).map((persona) => persona.id);
+
+export const respuestaDelBridge = (error, correcta) => () => (error ? { status: 400, body: { error } } : { status: 200, body: correcta });
+
+export const primeroYDespues = (primera, despues) => {
+  const respuestas = [primera];
+  return () => respuestas.shift() ?? despues;
+};

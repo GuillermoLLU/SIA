@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { asentar } from '../../compartido/pruebas/ayudantes-dom.js';
-import { abrirFichaDe, conPortapapeles, elegir, encendidas, escribirEn, llamadasA, pulsar, textoDe, textosSueltos } from './ayudantes.js';
-import { ANA, LUIS, YO } from './constantes.js';
+import { abrirFichaDe, conPortapapeles, elegir, encendidas, escribirEn, llamadasA, pulsar, respuestaDelBridge, textoDe, textosSueltos } from './ayudantes.js';
+import { ANA, CLAVES_NUEVAS, LUIS, YO } from './constantes.js';
 
 test('la ficha de otra persona: quién es, su rol, su regla, su acceso, sus vistas y sus proyectos, con «Guardar» apagado', async (t) => {
   const { raiz, ficha, pantallas } = await abrirFichaDe(t, LUIS.id);
@@ -274,3 +274,35 @@ test('borrar: aunque la recarga falle, sale de la ficha de quien ya no existe', 
   await pulsar(ficha().querySelector('[data-foot-ok]'));
   assert.deepEqual([pantallas.at(-1), ficha().hidden, raiz.classList.contains('open')], [null, true, false]);
 });
+
+for (const [clave, error] of CLAVES_NUEVAS) {
+  test(`la contraseña nueva «${clave.slice(0, 8)}» (${clave.length}) se manda tal cual, también vacía, y, si el bridge la rechaza, dice su motivo`, async (t) => {
+    const { ficha, llamadas, avisos } = await abrirFichaDe(t, LUIS.id, { rutas: { 'PUT /api/users/u-luis': respuestaDelBridge(error, { ok: true }) } });
+    await pulsar(ficha().querySelector('[data-new-pw]'));
+    escribirEn(ficha().querySelector('[data-edit-pw]'), clave);
+    await pulsar(ficha().querySelector('[data-save]'));
+    assert.deepEqual(llamadasA(llamadas, 'PUT /api/users/u-luis')[0].cuerpo, { password: clave });
+    assert.deepEqual(error ? [ficha().querySelector('[data-save-msg]').textContent, avisos] : [avisos.length], error ? [error, []] : [1]);
+  });
+}
+
+test('vaciar la contraseña nueva deja su campo abierto aunque se repinte la ficha; «Contraseña nueva» lo cierra', async (t) => {
+  const { ficha } = await abrirFichaDe(t, LUIS.id);
+  await pulsar(ficha().querySelector('[data-new-pw]'));
+  escribirEn(ficha().querySelector('[data-edit-pw]'), '');
+  await pulsar(ficha().querySelector('[data-view="lab"]'));
+  assert.deepEqual([ficha().querySelector('[data-edit-pw]').value, ficha().querySelector('[data-new-pw]').className, ficha().querySelector('[data-save]').disabled], ['', 'pp-act on', false]);
+  await pulsar(ficha().querySelector('[data-view="lab"]'));
+  await pulsar(ficha().querySelector('[data-new-pw]'));
+  assert.deepEqual([ficha().querySelector('[data-edit-pw]'), ficha().querySelector('[data-save]').disabled], [null, true]);
+});
+
+for (const escrito of ['', '   ']) {
+  test(`borrar con la confirmación «${escrito}» dice que el email no coincide sin borrar`, async (t) => {
+    const { ficha, llamadas } = await abrirFichaDe(t, LUIS.id, { rutas: { 'DELETE /api/users/u-luis': () => ({ status: 200, body: { ok: true } }) } });
+    await pulsar(ficha().querySelector('[data-foot="delete"]'));
+    ficha().querySelector('[data-foot-confirm]').value = escrito;
+    await pulsar(ficha().querySelector('[data-foot-ok]'));
+    assert.deepEqual([ficha().querySelector('[data-foot-msg]').textContent, llamadasA(llamadas, 'DELETE /api/users/u-luis').length], ['El email no coincide.', 0]);
+  });
+}

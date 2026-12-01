@@ -18,4 +18,22 @@ export const CARGA = {
   'GET /api/users/rules': () => ({ status: 200, body: { rules: REGLAS } }),
 };
 export const NUEVA = { id: 'u-nueva', email: 'pepe@sia.test', name: 'Pepé 😀', role: 'r-agente' };
+export const CON_LA_NUEVA = { 'GET /api/users': () => ({ status: 200, body: { users: [YO, { ...YO, id: NUEVA.id, email: NUEVA.email, name: NUEVA.name, role_id: 'r-agente', views: ['chat', 'issues'] }] } }) };
 export const REGLAS_DE_SERIE_DETRAS = [{ id: 'r-u', label: 'Urgencias', builtin: false }, { id: 'r-b', label: 'Regla básica', builtin: true }];
+const NOMBRE = 'El nombre necesita de 1 a 80 caracteres.';
+const EMAIL = 'Email no válido.';
+const CLAVE = 'La contraseña necesita de 6 a 72 caracteres; los acentos y los emojis ocupan más de uno.';
+const EMAIL_DE_254 = `${'a'.repeat(245)}@sia.test`;
+export const ENTRADAS_DEL_ALTA = [
+  ['Ana', 'ana@sia.test', { name: 'Ana', email: 'ana@sia.test' }, null],
+  ['', 'ana@sia.test', { name: '', email: 'ana@sia.test' }, NOMBRE],
+  ['   ', 'ana@sia.test', { name: '', email: 'ana@sia.test' }, NOMBRE],
+  ['x'.repeat(80), 'ana@sia.test', { name: 'x'.repeat(80), email: 'ana@sia.test' }, null],
+  ['x'.repeat(81), 'ana@sia.test', { name: 'x'.repeat(81), email: 'ana@sia.test' }, NOMBRE],
+  ['Ana', '', { name: 'Ana', email: '' }, EMAIL],
+  ['Ana', 'ana.sia.test', { name: 'Ana', email: 'ana.sia.test' }, EMAIL],
+  ['Ana', EMAIL_DE_254, { name: 'Ana', email: EMAIL_DE_254 }, null],
+  ['Ana', `a${EMAIL_DE_254}`, { name: 'Ana', email: `a${EMAIL_DE_254}` }, EMAIL],
+];
+export const CLAVES_DEL_ALTA = [['', 'Escribe la contraseña.'], ['      ', 'Escribe la contraseña.'], ['abcde', CLAVE], ['abcdef', null], ['p'.repeat(72), null], ['p'.repeat(73), CLAVE]];
+export const CLAVES_NUEVAS = [['', 'Escribe la contraseña nueva.'], ['      ', 'Escribe la contraseña nueva.'], ['abcde', CLAVE], ['abcdef', null], ['p'.repeat(72), null], ['p'.repeat(73), CLAVE]];

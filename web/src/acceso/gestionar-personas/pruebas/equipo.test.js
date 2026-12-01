@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { alternada, borradorDe, cambiosDe, chipsDeFiltro, conRegla, conRol, conVista, filtroValido, hayCambios, nombreDeRol, proyectosDe, reglaDe } from '../ayudantes-equipo.js';
+import { alternada, borradorDe, cambiosDe, chipsDeFiltro, conRegla, conRol, conVista, filtroValido, hayCambios, nombreDeRol, pideClaveNueva, proyectosDe, reglaDe } from '../ayudantes-equipo.js';
 import { idsDeLista, personaDePrueba } from './ayudantes.js';
 import { REGLAS_DE_SERIE_DETRAS } from './constantes.js';
 
@@ -76,4 +76,8 @@ test('los cambios: solo lo que cambia, de una vez', () => {
   assert.deepEqual(cambiosDe(personalizada, { ...suyo, kn: ['g2', 'g1'] }, REGLAS_DE_SERIE_DETRAS), { user: null, projects: null });
   assert.deepEqual(cambiosDe(personalizada, { ...suyo, kn: ['g1', 'g3'] }, REGLAS_DE_SERIE_DETRAS), { user: null, projects: ['g1', 'g3'] });
   assert.deepEqual(cambiosDe(personalizada, conVista(suyo, 'lab'), []), { user: { views: ['issues', 'lab'] }, projects: null });
+});
+
+test('pide contraseña nueva mientras su campo está abierto, aunque esté vacío', () => {
+  assert.deepEqual([{}, { pw: null }, { pw: '' }, { pw: 'clave-1' }].map(pideClaveNueva), [false, false, true, true]);
 });

@@ -1,4 +1,4 @@
-import { borradorDe, cambiosDe, hayCambios } from './ayudantes-equipo.js';
+import { borradorDe, cambiosDe, hayCambios, pideClaveNueva } from './ayudantes-equipo.js';
 import { marcadoFicha } from './ayudantes-marcado-ficha.js';
 import { cargar, mostrar } from './ayudantes-pantalla.js';
 
@@ -8,7 +8,7 @@ const cambiosAhora = (e) => cambiosDe(personaElegida(e), e.borrador, e.reglas);
 
 export const pintarFicha = (e) => {
   const persona = personaElegida(e);
-  e.ficha.innerHTML = marcadoFicha({ persona, propia: persona.id === e.me.id, borrador: e.borrador, sucio: hayCambios(cambiosAhora(e)) || Boolean(e.borrador.pw), creada: e.creada, preguntar: e.preguntar, roles: e.roles, reglas: e.reglas, base: e.base });
+  e.ficha.innerHTML = marcadoFicha({ persona, propia: persona.id === e.me.id, borrador: e.borrador, sucio: hayCambios(cambiosAhora(e)) || pideClaveNueva(e.borrador), creada: e.creada, preguntar: e.preguntar, roles: e.roles, reglas: e.reglas, base: e.base });
   if (e.preguntar) e.ficha.querySelector('[data-foot-confirm]').focus();
 };
 
@@ -18,7 +18,7 @@ export const salirDeFicha = (e) => {
 };
 
 const cerrarFicha = async (e) => {
-  const sinGuardar = hayCambios(cambiosAhora(e)) || Boolean(e.borrador.pw);
+  const sinGuardar = hayCambios(cambiosAhora(e)) || pideClaveNueva(e.borrador);
   if (sinGuardar && !(await e.dialogs.confirm('Cambios sin guardar', '<p class="dlg-lead">Si vuelves al equipo se pierden los cambios de esta persona.</p>', 'Descartar cambios'))) return;
   salirDeFicha(e);
 };
@@ -47,7 +47,7 @@ export const guardarFicha = async (e, boton) => {
   const cambios = cambiosAhora(e);
   boton.disabled = true;
   try {
-    const aviso = await guardarCuenta(e, persona.id, { ...cambios.user, ...(e.borrador.pw ? { password: e.borrador.pw } : {}) });
+    const aviso = await guardarCuenta(e, persona.id, { ...cambios.user, ...(pideClaveNueva(e.borrador) ? { password: e.borrador.pw } : {}) });
     await guardarProyectos(e, persona.id, cambios.projects);
     e.toast(aviso || `Cambios de ${persona.name} guardados`);
     await cargar(e);

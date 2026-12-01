@@ -34,6 +34,11 @@ const personalizar = async (e, alta, id, aviso) => {
   return (await e.api(`/users/${encodeURIComponent(id)}`, { method: 'PUT', body: { views: alta.views, rule: reglaDe(e.reglas, alta)?.id } })).warning || aviso;
 };
 
+const conLaNueva = (e, alta, nueva) => {
+  if (e.personas.some((persona) => persona.id === nueva.id)) return;
+  e.personas = [...e.personas, { id: nueva.id, email: nueva.email, name: nueva.name, role_id: alta.role_id, views: alta.views, rule_id: alta.rule_id, active: true, last_sign_in_at: null, knowledge: [] }];
+};
+
 export const darDeAlta = async (e, boton) => {
   const alta = e.alta;
   boton.disabled = true;
@@ -42,6 +47,7 @@ export const darDeAlta = async (e, boton) => {
     e.creada = { id: nueva.id, email: nueva.email, pw: alta.pw, warning: await personalizar(e, alta, nueva.id, warning) };
     e.alta = null;
     await cargar(e);
+    conLaNueva(e, alta, nueva);
     abrirFicha(e, nueva.id);
     e.toast(`${nueva.name} ya puede entrar`);
   } catch (error) {
