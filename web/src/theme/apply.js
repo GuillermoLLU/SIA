@@ -18,6 +18,15 @@ const paintVars = (root, ui) => {
 // Una pantalla que sale al arrancar lo hace antes de aplicar el tema: se
 // adelantan sus colores (la copia que dejó apply) para que no aparezca con los
 // de primer pintado.
+// Las variables del tema claro que corresponde a themeId (el mismo, si ya es claro), para imprimir (metrics/print.js);
+// currentLightVars, las del tema elegido ahora.
+export const lightVars = (themeId) => {
+  const current = themeById(themeId);
+  const light = current.dark ? toggledTheme(current.id) : current;
+  return Object.entries(uiVars(light.ui)).map(([k, v]) => `${k}: ${v}`).join('; ');
+};
+export const currentLightVars = () => lightVars(localStorage.getItem(THEME_KEY));
+
 export const paintCachedTheme = () => {
   try {
     const ui = JSON.parse(localStorage.getItem(UI_KEY) || 'null');

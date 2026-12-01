@@ -8,11 +8,11 @@
 // qué es mejor (compare.js).
 // Con menos de MIN issues en el periodo, sus porcentajes y medias dicen poco:
 // al ordenar por ellos, esas personas van al final.
-import { esc } from '../ui/html.js';
-import { SCOPE, slaText } from '../metrics/model.js';
-import { num, dec, pct, dur, signedDur, DOWS } from '../metrics/format.js';
-import { compareFigure } from '../metrics/compare.js';
-import { monthTicks } from '../metrics/plot.js';
+import { esc } from '../../ui/html.js';
+import { SCOPE, slaText } from '../model.js';
+import { num, dec, pct, dur, signedDur, DOWS } from '../format.js';
+import { compareFigure } from '../compare.js';
+import { monthTicks } from '../plot.js';
 import { shiftCounts, perTurn, teamPerTurn } from './per-shift.js';
 import { weekdayAverages } from './weekdays.js';
 import { dailyActivity, turnsByDay, comparePerDay, activityPanel, axisDay } from './activity.js';

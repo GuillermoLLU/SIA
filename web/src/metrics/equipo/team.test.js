@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createModel } from '../metrics/model.js';
-import { createCharts } from '../metrics/charts.js';
-import { dur } from '../metrics/format.js';
-import { sheetCsv } from '../metrics/sheet.js';
+import { createModel } from '../model.js';
+import { createCharts } from '../charts.js';
+import { dur } from '../format.js';
+import { sheetCsv } from '../sheet.js';
 import { TEAM_SHEET_COLS } from './team-sheet.js';
 import { teamPanel, conclusionsPanel, teamIssues, compareTech } from './team.js';
 

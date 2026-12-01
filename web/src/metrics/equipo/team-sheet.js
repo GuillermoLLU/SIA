@@ -1,7 +1,7 @@
 // Las columnas de la sábana de Equipo soporte (sin DOM), con el formato de la de Métricas (metrics/sheet.js). m: el modelo.
-import { dur, nice } from '../metrics/format.js';
-import { IA_MARKS } from '../metrics/ia.js';
-import { SHEET_COLS } from '../metrics/sheet.js';
+import { dur, nice } from '../format.js';
+import { IA_MARKS } from '../ia.js';
+import { SHEET_COLS } from '../sheet.js';
 
 // el título: lo que viene tras el primer «-» del resumen (delante van el centro y su código); sin nada detrás, el resumen
 export const shortTitle = (summary) => {

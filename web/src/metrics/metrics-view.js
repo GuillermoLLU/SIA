@@ -47,7 +47,7 @@ const CHEVRON = svg('<path d="m6 9 6 6 6-6"/>');
 // team: una pestaña más, que es otra vista con sus propios datos, periodo y filtros (Equipo soporte): { id, label,
 // mount(host) → { show() } }. Se monta una vez, al abrirla; sus clics y su tarjeta se quedan en ella.
 // setTitle(texto): el título de la barra de arriba de SIA («Métricas», o «Métricas - Servicio» dentro de una vista).
-export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team = null }) => {
+export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team = null, themeVars = () => '' }) => {
   const teamHost = team && Object.assign(document.createElement('div'), { hidden: true });
   let teamView = null;
   for (const type of ['click', 'mousemove']) teamHost?.addEventListener(type, (e) => e.stopPropagation());
@@ -481,7 +481,7 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
     const options = faceTabs(face, null), labelOf = (k) => options.find(([o]) => o === k)?.[1] ?? k;
     const picked = options.some(([k]) => k === tab) ? [tab] : [options[0][0]];
     const faceName = faceOf(face)?.label || '';
-    previewTabs({ options, picked, logo: logoUrl, partsOf: (keys) => {
+    previewTabs({ options, picked, logo: logoUrl, vars: themeVars(), partsOf: (keys) => {
       const { S, DIMS } = m, A = m.rows(), names = m.NAMES(), cos = m.CO(), period = periodLabel(m);
       // cada pestaña, con su número de orden si hay varias (el mismo que en la vista previa: print.js, previewTabs)
       const body = vsCard(A) + keys.map((k, j) => `<h2 class="mt-rep-tab${j ? ' mt-rep-break' : ''}">${keys.length > 1 ? `${j + 1}. ` : ''}${esc(labelOf(k))}</h2>${tabs.render(k, A, { face })}`).join('');
