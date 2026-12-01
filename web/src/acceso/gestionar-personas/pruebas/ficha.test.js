@@ -1,19 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { asentar } from '../../compartido/pruebas/ayudantes-dom.js';
-import { conPortapapeles, elegir, escribirEn, llamadasA, montar, pulsar, textoDe } from './ayudantes.js';
+import { abrirFichaDe, conPortapapeles, elegir, encendidas, escribirEn, llamadasA, pulsar, textoDe, textosSueltos } from './ayudantes.js';
 import { ANA, LUIS, YO } from './constantes.js';
 
-const abrir = async (t, id, opciones) => {
-  const montaje = await montar(t, opciones);
-  await pulsar(montaje.raiz.querySelector(`.pp-row[data-id="${id}"]`));
-  return montaje;
-};
-
-const encendidas = (ficha, atributo) => [...ficha.querySelectorAll(`[${atributo}]`)].filter((caja) => caja.getAttribute('aria-pressed') === 'true').map((caja) => caja.getAttribute(atributo));
-
 test('la ficha de otra persona: quién es, su rol, su regla, su acceso, sus vistas y sus proyectos, con «Guardar» apagado', async (t) => {
-  const { raiz, ficha, pantallas } = await abrir(t, LUIS.id);
+  const { raiz, ficha, pantallas } = await abrirFichaDe(t, LUIS.id);
   assert.deepEqual([ficha().hidden, raiz.querySelector('[data-list]').hidden, raiz.classList.contains('open'), pantallas.at(-1).parent], [false, false, true, 'Equipo']);
   assert.equal(textoDe(ficha().querySelector('.pp-id')), 'L< Luis <b>B</b> luis@sia.test Último acceso nunca');
   assert.equal(ficha().querySelector('.pp-id .pp-av').className, 'pp-av off');
@@ -39,18 +31,17 @@ test('la ficha de otra persona: quién es, su rol, su regla, su acceso, sus vist
 });
 
 test('la ficha de una persona activa con rol: su rol en el selector y «Puede entrar»', async (t) => {
-  const { ficha } = await abrir(t, ANA.id);
+  const { ficha } = await abrirFichaDe(t, ANA.id);
   assert.deepEqual([ficha().querySelector('input[name="role"]').value, ficha().querySelector('.pp-id .pp-av').className, ficha().querySelector('[data-access]').getAttribute('aria-label'), textoDe(ficha().querySelector('.pp-access'))], ['r-agente', 'pp-av', 'Desactivar acceso', 'Puede entrar']);
 });
 
 test('la ficha propia: «(tú)» y nada que cambiar', async (t) => {
-  const { ficha } = await abrir(t, YO.id);
+  const { ficha } = await abrirFichaDe(t, YO.id);
   assert.equal(ficha().querySelector('h3').textContent, 'Gestora (tú)');
   assert.deepEqual([ficha().querySelector('#pp-role').disabled, ficha().querySelector('#pp-rule').disabled, ficha().querySelector('[data-access]').disabled], [true, true, true]);
   assert.equal([...ficha().querySelectorAll('[data-view], [data-g]')].every((caja) => caja.disabled), true);
   assert.deepEqual([ficha().querySelector('.pp-profile-acts'), ficha().querySelector('.pp-save')], [null, null]);
-  const sueltos = (selector) => [...ficha().querySelector(selector).childNodes].filter((nodo) => nodo.nodeType === 3 && nodo.textContent.trim());
-  assert.deepEqual([sueltos('.pp-profile'), sueltos('.pp-perms')], [[], []]);
+  assert.deepEqual([textosSueltos(ficha(), '.pp-profile'), textosSueltos(ficha(), '.pp-perms')], [[], []]);
 });
 
 for (const [base, aviso] of [
@@ -60,18 +51,18 @@ for (const [base, aviso] of [
   [{ name: 'Base <SIA>', groups: [] }, '«Base <SIA>» aún no tiene proyectos: créalos en Administración.'],
 ]) {
   test(`el conocimiento, cuando no hay proyectos que enseñar: ${aviso}`, async (t) => {
-    const { ficha } = await abrir(t, LUIS.id, { rutas: { 'GET /api/knowledge/base': () => ({ status: 200, body: { base } }) } });
+    const { ficha } = await abrirFichaDe(t, LUIS.id, { rutas: { 'GET /api/knowledge/base': () => ({ status: 200, body: { base } }) } });
     assert.equal(ficha().querySelector('.pp-callout').textContent, aviso);
   });
 }
 
 test('sin reglas, el selector de prioridad dice «Regla básica» y no se abre', async (t) => {
-  const { ficha } = await abrir(t, LUIS.id, { rutas: { 'GET /api/users/rules': () => ({ status: 200, body: { rules: [] } }) } });
+  const { ficha } = await abrirFichaDe(t, LUIS.id, { rutas: { 'GET /api/users/rules': () => ({ status: 200, body: { rules: [] } }) } });
   assert.deepEqual([ficha().querySelector('#pp-rule').disabled, ficha().querySelector('#pp-rule [data-pick-label]').textContent, ficha().querySelector('input[name="rule"]').value], [true, 'Regla básica', '']);
 });
 
 test('tocar una vista la deja personalizada; un proyecto se da o se quita; el acceso se cambia; y «Guardar» se enciende', async (t) => {
-  const { ficha } = await abrir(t, ANA.id);
+  const { ficha } = await abrirFichaDe(t, ANA.id);
   await pulsar(ficha().querySelector('[data-view="lab"] .b-name'));
   assert.deepEqual([ficha().querySelector('input[name="role"]').value, encendidas(ficha(), 'data-view')], ['', ['chat', 'issues', 'lab']]);
   await pulsar(ficha().querySelector('[data-g="g1"]'));
@@ -87,7 +78,7 @@ test('tocar una vista la deja personalizada; un proyecto se da o se quita; el ac
 });
 
 test('elegir un rol trae sus vistas y su regla; elegir el que ya tiene no cambia nada; elegir una regla la deja personalizada', async (t) => {
-  const { raiz, ficha } = await abrir(t, LUIS.id);
+  const { raiz, ficha } = await abrirFichaDe(t, LUIS.id);
   await elegir(raiz, 'role', 'r-agente');
   assert.deepEqual([ficha().querySelector('input[name="role"]').value, encendidas(ficha(), 'data-view'), ficha().querySelector('input[name="rule"]').value], ['r-agente', ['chat', 'issues'], 'regla-u']);
   await pulsar(ficha().querySelector('[data-view="lab"]'));
@@ -103,7 +94,7 @@ test('elegir un rol trae sus vistas y su regla; elegir el que ya tiene no cambia
 
 test('guardar manda la cuenta y los proyectos que cambian, avisa, recarga y deja la ficha al día; con doble clic, una vez', async (t) => {
   const datos = { equipo: [YO, LUIS, ANA] };
-  const { ficha, llamadas, avisos } = await abrir(t, LUIS.id, { rutas: {
+  const { ficha, llamadas, avisos } = await abrirFichaDe(t, LUIS.id, { rutas: {
     'GET /api/users': () => ({ status: 200, body: { users: datos.equipo } }),
     'PUT /api/users/u-luis': () => ({ status: 200, body: { ok: true } }),
     'PUT /api/knowledge/people/u-luis/projects': () => ({ status: 200, body: { ok: true } }),
@@ -121,7 +112,7 @@ test('guardar manda la cuenta y los proyectos que cambian, avisa, recarga y deja
 });
 
 test('guardar solo proyectos no toca la cuenta; el aviso del bridge, si lo hay, sustituye al de siempre', async (t) => {
-  const { ficha, llamadas, avisos } = await abrir(t, LUIS.id, { rutas: {
+  const { ficha, llamadas, avisos } = await abrirFichaDe(t, LUIS.id, { rutas: {
     'PUT /api/users/u-luis': () => ({ status: 200, body: { ok: true, warning: 'Hecho, pero sin su clave.' } }),
     'PUT /api/knowledge/people/u-luis/projects': () => ({ status: 200, body: { ok: true } }),
   } });
@@ -134,7 +125,7 @@ test('guardar solo proyectos no toca la cuenta; el aviso del bridge, si lo hay, 
 });
 
 test('si el bridge no guarda, su motivo sale en la ficha y «Guardar» se puede volver a pulsar', async (t) => {
-  const { ficha } = await abrir(t, LUIS.id, { rutas: { 'PUT /api/users/u-luis': () => ({ status: 400, body: { error: 'Escribe la contraseña nueva.' } }) } });
+  const { ficha } = await abrirFichaDe(t, LUIS.id, { rutas: { 'PUT /api/users/u-luis': () => ({ status: 400, body: { error: 'Escribe la contraseña nueva.' } }) } });
   await pulsar(ficha().querySelector('[data-access]'));
   await pulsar(ficha().querySelector('[data-save]'));
   assert.deepEqual([ficha().querySelector('[data-save-msg]').textContent, ficha().querySelector('[data-save]').disabled], ['Escribe la contraseña nueva.', false]);
@@ -142,7 +133,7 @@ test('si el bridge no guarda, su motivo sale en la ficha y «Guardar» se puede 
 
 test('si tras guardar la persona ya no está en el equipo, vuelve a la lista', async (t) => {
   const datos = { equipo: [YO, LUIS, ANA] };
-  const { raiz, pantallas } = await abrir(t, LUIS.id, { rutas: {
+  const { raiz, pantallas } = await abrirFichaDe(t, LUIS.id, { rutas: {
     'GET /api/users': () => ({ status: 200, body: { users: datos.equipo } }),
     'PUT /api/users/u-luis': () => ({ status: 200, body: { ok: true } }),
   } });
@@ -156,7 +147,7 @@ test('contraseña nueva: se genera en su hueco, se escribe, se cambia por otra, 
   conPortapapeles(t, async () => {});
   const claves = ['AAAAAAAAAA', 'BBBBBBBBBB'].map((letras) => [...letras].map((letra) => letra.charCodeAt(0) - 65));
   t.mock.method(crypto, 'getRandomValues', (lista) => lista.map((_, i) => claves[0][i]));
-  const { ficha, llamadas, avisos } = await abrir(t, LUIS.id, { rutas: { 'PUT /api/users/u-luis': () => ({ status: 200, body: { ok: true } }) } });
+  const { ficha, llamadas, avisos } = await abrirFichaDe(t, LUIS.id, { rutas: { 'PUT /api/users/u-luis': () => ({ status: 200, body: { ok: true } }) } });
   await pulsar(ficha().querySelector('[data-new-pw]'));
   assert.deepEqual([ficha().querySelector('[data-edit-pw]').value, ficha().querySelector('[data-new-pw]').className, ficha().querySelector('.pp-save').className, ficha().querySelector('.pp-newpw .pp-k').textContent], ['AAAAA-AAAAA', 'pp-act on', 'pp-save dirty', 'Contraseña nueva']);
   await pulsar(ficha().querySelector('[data-new-pw]'));
@@ -173,7 +164,7 @@ test('contraseña nueva: se genera en su hueco, se escribe, se cambia por otra, 
 });
 
 test('escribir la contraseña nueva enciende «Guardar» y «Descartar» sin repintar', async (t) => {
-  const { ficha } = await abrir(t, LUIS.id, { rutas: { 'PUT /api/users/u-luis': () => ({ status: 200, body: { ok: true } }) } });
+  const { ficha } = await abrirFichaDe(t, LUIS.id, { rutas: { 'PUT /api/users/u-luis': () => ({ status: 200, body: { ok: true } }) } });
   await pulsar(ficha().querySelector('[data-new-pw]'));
   await pulsar(ficha().querySelector('[data-discard]'));
   assert.equal(ficha().querySelector('[data-save]').disabled, true);
@@ -188,7 +179,7 @@ test('escribir la contraseña nueva enciende «Guardar» y «Descartar» sin rep
 
 test('borrar: pide escribir su email; con otro, lo dice; con el suyo (sin mayúsculas ni espacios), la borra, avisa y vuelve a la lista', async (t) => {
   const datos = { equipo: [YO, LUIS, ANA] };
-  const { raiz, ficha, llamadas, avisos, pantallas } = await abrir(t, LUIS.id, { rutas: {
+  const { raiz, ficha, llamadas, avisos, pantallas } = await abrirFichaDe(t, LUIS.id, { rutas: {
     'GET /api/users': () => ({ status: 200, body: { users: datos.equipo } }),
     'DELETE /api/users/u-luis': () => ({ status: 200, body: { ok: true } }),
   } });
@@ -207,7 +198,7 @@ test('borrar: pide escribir su email; con otro, lo dice; con el suyo (sin mayús
 
 test('borrar: el aviso del bridge, si lo hay; si no la borra, su motivo y el botón otra vez pulsable; «Cancelar» y volver a pulsar recogen la pregunta', async (t) => {
   const respuestas = [{ status: 403, body: { error: 'No puedes borrar tu propio usuario.' } }, { status: 200, body: { ok: true, warning: 'Borrada, pero sin quitar su clave.' } }];
-  const { ficha, avisos } = await abrir(t, LUIS.id, { rutas: { 'DELETE /api/users/u-luis': () => respuestas.shift() } });
+  const { ficha, avisos } = await abrirFichaDe(t, LUIS.id, { rutas: { 'DELETE /api/users/u-luis': () => respuestas.shift() } });
   await pulsar(ficha().querySelector('[data-foot="delete"]'));
   await pulsar(ficha().querySelector('[data-foot-cancel]'));
   assert.equal(ficha().querySelector('.pp-foot-open'), null);
@@ -223,7 +214,7 @@ test('borrar: el aviso del bridge, si lo hay; si no la borra, su motivo y el bot
 });
 
 test('volver sin cambios vuelve a la lista; con cambios o una contraseña nueva, pregunta y solo descarta si se confirma', async (t) => {
-  const { raiz, ficha, pantallas } = await abrir(t, LUIS.id);
+  const { raiz, ficha, pantallas } = await abrirFichaDe(t, LUIS.id);
   pantallas.at(-1).back();
   await asentar();
   assert.equal(pantallas.at(-1), null);
@@ -249,7 +240,7 @@ test('volver sin cambios vuelve a la lista; con cambios o una contraseña nueva,
 
 test('recargar con la ficha abierta la repinta con lo nuevo; si la persona ya no está, vuelve a la lista', async (t) => {
   const datos = { equipo: [YO, LUIS, ANA] };
-  const { raiz, vista, ficha } = await abrir(t, LUIS.id, { rutas: { 'GET /api/users': () => ({ status: 200, body: { users: datos.equipo } }) } });
+  const { raiz, vista, ficha } = await abrirFichaDe(t, LUIS.id, { rutas: { 'GET /api/users': () => ({ status: 200, body: { users: datos.equipo } }) } });
   datos.equipo = [YO, { ...LUIS, name: 'Luis C' }, ANA];
   await vista.refresh();
   assert.equal(ficha().querySelector('h3').textContent, 'Luis C');
@@ -260,7 +251,7 @@ test('recargar con la ficha abierta la repinta con lo nuevo; si la persona ya no
 
 test('elegir el rol que ya tiene no le cambia las vistas guardadas; elegir la regla que ya tiene no la deja personalizada; escribir en el buscador no toca la ficha', async (t) => {
   const distinta = { ...ANA, id: 'u-distinta', views: ['chat'] };
-  const { raiz, ficha } = await abrir(t, distinta.id, { rutas: { 'GET /api/users': () => ({ status: 200, body: { users: [YO, distinta] } }) } });
+  const { raiz, ficha } = await abrirFichaDe(t, distinta.id, { rutas: { 'GET /api/users': () => ({ status: 200, body: { users: [YO, distinta] } }) } });
   await elegir(raiz, 'role', 'r-agente');
   assert.deepEqual(encendidas(ficha(), 'data-view'), ['chat']);
   await elegir(raiz, 'rule', 'regla-u');
@@ -273,7 +264,7 @@ test('elegir el rol que ya tiene no le cambia las vistas guardadas; elegir la re
 
 test('borrar: aunque la recarga falle, sale de la ficha de quien ya no existe', async (t) => {
   const respuestas = { equipo: { status: 200, body: { users: [YO, LUIS, ANA] } } };
-  const { raiz, ficha, pantallas } = await abrir(t, LUIS.id, { rutas: {
+  const { raiz, ficha, pantallas } = await abrirFichaDe(t, LUIS.id, { rutas: {
     'GET /api/users': () => respuestas.equipo,
     'DELETE /api/users/u-luis': () => ({ status: 200, body: { ok: true } }),
   } });

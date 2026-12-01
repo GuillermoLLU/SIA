@@ -18,3 +18,4 @@ export const CARGA = {
   'GET /api/users/rules': () => ({ status: 200, body: { rules: REGLAS } }),
 };
 export const NUEVA = { id: 'u-nueva', email: 'pepe@sia.test', name: 'Pepé 😀', role: 'r-agente' };
+export const REGLAS_DE_SERIE_DETRAS = [{ id: 'r-u', label: 'Urgencias', builtin: false }, { id: 'r-b', label: 'Regla básica', builtin: true }];

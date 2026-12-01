@@ -1,22 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { asentar } from '../../compartido/pruebas/ayudantes-dom.js';
-import { conPortapapeles, elegir, escribirEn, llamadasA, montar, pulsar, textoDe } from './ayudantes.js';
+import { abrirAlta, conPortapapeles, elegir, encendidas, escribirEn, llamadasA, pulsar, rellenar, textoDe } from './ayudantes.js';
 import { NUEVA, YO } from './constantes.js';
-
-const encendidas = (ficha, atributo) => [...ficha.querySelectorAll(`[${atributo}]`)].filter((caja) => caja.getAttribute('aria-pressed') === 'true').map((caja) => caja.getAttribute(atributo));
-
-const abrirAlta = async (t, opciones) => {
-  t.mock.method(crypto, 'getRandomValues', (lista) => lista.map(() => 0));
-  const montaje = await montar(t, opciones);
-  await pulsar(montaje.raiz.querySelector('[data-act="new"]'));
-  return montaje;
-};
-
-const rellenar = (ficha, nombre, email) => {
-  escribirEn(ficha.querySelector('[data-new="name"]'), nombre);
-  escribirEn(ficha.querySelector('[data-new="email"]'), email);
-};
 
 test('el alta: la ficha vacía con el nombre enfocado, el rol Agente con sus vistas y su regla, una contraseña inicial y «Dar de alta»', async (t) => {
   const { raiz, ficha, pantallas } = await abrirAlta(t);

@@ -1,6 +1,7 @@
 import { montarGestionPersonas } from '../gestionar-personas.js';
 import { createApi } from '../../../ui/api.js';
 import { createDialogs } from '../../../ui/dialog.js';
+import { filasDeLista } from '../ayudantes-equipo.js';
 import { asentar, conDom } from '../../compartido/pruebas/ayudantes-dom.js';
 import { redFalsa } from '../../compartido/pruebas/ayudantes-red.js';
 import { API_BASE, CARGA, HTML, YO } from './constantes.js';
@@ -61,3 +62,31 @@ export const conPortapapeles = (t, escribir) => {
   Object.defineProperty(navigator, 'clipboard', { value: { writeText: escribir }, configurable: true });
   t.after(() => delete navigator.clipboard);
 };
+
+export const encendidas = (ficha, atributo) => [...ficha.querySelectorAll(`[${atributo}]`)].filter((caja) => caja.getAttribute('aria-pressed') === 'true').map((caja) => caja.getAttribute(atributo));
+
+export const abrirFichaDe = async (t, id, opciones) => {
+  const montaje = await montar(t, opciones);
+  await pulsar(montaje.raiz.querySelector(`.pp-row[data-id="${id}"]`));
+  return montaje;
+};
+
+export const abrirAlta = async (t, opciones) => {
+  t.mock.method(crypto, 'getRandomValues', (lista) => lista.map(() => 0));
+  const montaje = await montar(t, opciones);
+  await pulsar(montaje.raiz.querySelector('[data-act="new"]'));
+  return montaje;
+};
+
+export const rellenar = (ficha, nombre, email) => {
+  escribirEn(ficha.querySelector('[data-new="name"]'), nombre);
+  escribirEn(ficha.querySelector('[data-new="email"]'), email);
+};
+
+export const textosSueltos = (ficha, selector) => [...ficha.querySelector(selector).childNodes].filter((nodo) => nodo.nodeType === 3 && nodo.textContent.trim());
+
+export const idsDeFilas = (raiz) => [...raiz.querySelectorAll('.pp-row:not(.hd)')].map((fila) => fila.dataset.id);
+
+export const personaDePrueba = (cambios) => ({ id: 'u1', name: 'Ana López', email: 'ana@x.com', active: true, role_id: 'r1', views: ['issues'], rule_id: null, knowledge: [{ groups: [{ id: 'g1' }] }, { groups: [{ id: 'g2' }] }], ...cambios });
+
+export const idsDeLista = (gente, filtro, consulta) => filasDeLista(gente, filtro, consulta).map((persona) => persona.id);

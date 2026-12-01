@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { asentar } from '../../compartido/pruebas/ayudantes-dom.js';
-import { elegir, escribirEn, filas, llamadasA, montar, pulsar, textoDe } from './ayudantes.js';
+import { elegir, escribirEn, filas, idsDeFilas, llamadasA, montar, pulsar, textoDe } from './ayudantes.js';
 import { ANA, LUIS, REGLAS, ROLES, YO } from './constantes.js';
 
 test('la lista: avatar, nombre (con «(tú)»), email, rol o «Personalizado», regla, proyectos y si puede entrar', async (t) => {
@@ -49,10 +49,9 @@ test('con la vista Métricas, «Métricas equipo» las abre', async (t) => {
 test('el filtro: todas, uno por rol, personalizadas, sin conocimiento y desactivadas', async (t) => {
   const { raiz } = await montar(t);
   assert.deepEqual([...raiz.querySelectorAll('[data-chips] [data-pick-opt]')].map((opcion) => [opcion.dataset.pickOpt, opcion.textContent]), [['all', 'Todas'], ['r-admin', 'Administrador'], ['r-agente', 'Agente'], ['custom', 'Personalizado'], ['none', 'Sin conocimiento'], ['off', 'Desactivadas']]);
-  const ids = () => [...raiz.querySelectorAll('.pp-row:not(.hd)')].map((fila) => fila.dataset.id);
   for (const [filtro, esperados] of [['off', [LUIS.id]], ['none', [YO.id]], ['custom', [LUIS.id]], ['r-agente', [ANA.id]], ['all', [YO.id, LUIS.id, ANA.id]]]) {
     await elegir(raiz, 'filter', filtro);
-    assert.deepEqual(ids(), esperados);
+    assert.deepEqual(idsDeFilas(raiz), esperados);
   }
 });
 
