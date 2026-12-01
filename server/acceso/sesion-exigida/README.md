@@ -19,7 +19,8 @@ Con `auth: true`, la web vuelve a la pantalla de entrada. Un fallo propio al com
 ## De qué depende
 
 - Compartido de acceso: las sesiones (`autenticacion.context`).
-- Compartido de acceso, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`autenticacionCon`) y `compartido/pruebas/constantes.js` (`ADMIN`, `CLAVE`) en las unitarias, y el arnés de e2e del bridge (`compartido/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) en el e2e.
+- Compartido de acceso, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`autenticacionCon`) y `compartido/pruebas/constantes.js` (`ADMIN` y `CLAVE`).
+- Compartido global, solo en las pruebas: `shared/pruebas/constantes.js` (`E2E`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`: `abrirBridge`, con `supabase-falso.js`).
 
 ## Pruebas
 

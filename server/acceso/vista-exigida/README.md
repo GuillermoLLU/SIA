@@ -21,7 +21,7 @@ Lo demás solo pide sesión. Sin una lista de vistas en el perfil, una ruta que 
 ## De qué depende
 
 - Las vistas del perfil que trae la sesión.
-- Compartido de acceso, solo en las pruebas: el arnés de e2e del bridge (`compartido/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes).
+- Compartido global, solo en las pruebas: `shared/pruebas/constantes.js` (`E2E`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`: `abrirBridge`, con `supabase-falso.js`).
 
 ## Pruebas
 

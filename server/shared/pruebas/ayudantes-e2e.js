@@ -40,7 +40,7 @@ const lanzarBridge = async (t, usuario, base) => {
   const casa = fs.mkdtempSync(path.join(os.tmpdir(), 'sia-e2e-bridge-'));
   const proceso = spawn(process.execPath, ['--import', SUPABASE_FALSO, 'server/index.js'], {
     cwd: RAIZ,
-    env: { ...process.env, ...PLATAFORMA, HOME: casa, USERPROFILE: casa, SIA_WORKSPACE: path.join(casa, 'workspace'), SIA_PORT: String(ws), SIA_E2E_USUARIO: JSON.stringify(usuario), SIA_E2E_CLAVE: CREDENCIALES.password, SIA_E2E_ROLES: JSON.stringify(base.roles ?? []), SIA_E2E_REGLAS: JSON.stringify(base.reglas ?? []) },
+    env: { ...process.env, ...PLATAFORMA, HOME: casa, USERPROFILE: casa, SIA_WORKSPACE: path.join(casa, 'workspace'), SIA_PORT: String(ws), SIA_E2E_USUARIO: JSON.stringify(usuario), SIA_E2E_CLAVE: CREDENCIALES.password, SIA_E2E_ROLES: JSON.stringify(base.roles ?? []), SIA_E2E_REGLAS: JSON.stringify(base.reglas ?? []), SIA_E2E_BASE: JSON.stringify(base.base ?? null) },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   proceso.salida = [];

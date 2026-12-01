@@ -23,9 +23,6 @@ export const keyName = (person) => `${KEY_PREFIX}${person.email}`;
 //   inBase  [{ key, name }] de power_keys      known  Set de claves de la instancia
 export const orphanKeys = (inBase, known) => inBase.filter((k) => k.name?.startsWith(KEY_PREFIX) && !known.has(k.key)).map((k) => k.key);
 
-// Lo que se responde si poner al día las claves dejó problemas: { warning } o nada.
-export const keysWarning = (problems) => (problems.length ? { warning: `Hecho, pero sin su clave de poder en la base: ${problems[0]}` } : {});
-
 // Qué hacer en la base: crear, poner al día o quitar su clave.
 //   person   fila de platform_list_users (views, active)
 //   reachable  ids de las bases cuya clave del dueño tiene la instancia (la suya)

@@ -55,7 +55,8 @@ import { createBaseAccess, fetchAll } from './base/client.js';
 import { createBaseAccess as createKnowledgeBaseAccess } from './knowledge/base-access.js';
 import { createAssignedBase } from './knowledge/assigned-base.js';
 import { createKnowledge } from './knowledge/service.js';
-import { knowledgeRoutes } from './knowledge/routes.js';
+import { rutaVerBase } from './conocimiento/ver-base/rutas.js';
+import { rutaAsignarProyectos } from './conocimiento/asignar-proyectos/rutas.js';
 import { createProjects } from './projects/service.js';
 import { projectsRoutes } from './projects/routes.js';
 import { createSkillSync } from './skills/sync.js';
@@ -183,6 +184,10 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['DELETE :id', rutaBorrarPersona(platform, syncKeys)],
   ]);
   const rutaDeEquipo = (req, partes) => rutasRoles.get(`${req.method} ${partes[0]}${partes[1] === undefined ? '' : '/:id'}`) ?? rutasPersonas.get(`${req.method}${partes[0] === undefined ? '' : ' :id'}`) ?? noEncontrado;
+  const rutasConocimiento = new Map([
+    ['GET base', rutaVerBase(knowledge.base)],
+    ['PUT people/:id/projects', rutaAsignarProyectos(knowledge.setProjects, syncKeys, (who) => assigned.reload(who.token))],
+  ]);
   const rutasCandado = new Map([
     [undefined, rutaEstado(candado)],
     ['on', rutaBloquear(candado, quienLlama)],
@@ -200,7 +205,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
     config: configRoutes(config, { ...http_, version }),
     providers: providersRoutes(copilotAuth, http_),
     users: (req, res, partes, who) => rutaDeEquipo(req, partes)(req, res, partes, who),
-    knowledge: knowledgeRoutes(knowledge, { ...http_, syncKeys, onChange: (who) => assigned.reload(who.token) }),
+    knowledge: (req, res, partes, who) => (rutasConocimiento.get(`${req.method} ${partes.map((parte, i) => (i === 1 ? ':id' : parte)).join('/')}`) ?? noEncontrado)(req, res, partes, who),
     issues: issuesRoutes(issues, http_),
     backlog: backlogRoutes(backlog, http_),
     metrics: metricsRoutes(createMetricsStore(workspace.metricsDir, {

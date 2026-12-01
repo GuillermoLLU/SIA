@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pedir } from '../../compartido/pruebas/ayudantes.js';
+import { pedir } from '../../../shared/pruebas/ayudantes.js';
 import { ADMIN, CLAVE } from '../../compartido/pruebas/constantes.js';
 import { montarEntrada } from './ayudantes.js';
 import { EMAIL_MAXIMO, MALOS } from './constantes.js';

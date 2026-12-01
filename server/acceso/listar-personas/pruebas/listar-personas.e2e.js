@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { abrirBridge } from '../../compartido/pruebas/ayudantes-e2e.js';
-import { E2E, GESTOR } from '../../compartido/pruebas/constantes.js';
+import { abrirBridge } from '../../../shared/pruebas/ayudantes-e2e.js';
+import { E2E } from '../../../shared/pruebas/constantes.js';
+import { GESTOR } from '../../compartido/pruebas/constantes.js';
 
 test('GET /api/users da el equipo a quien lo gestiona; sin la vista Personas, 403', E2E, async (t) => {
   const [gestor, otro] = await Promise.all([abrirBridge(t, GESTOR), abrirBridge(t, { ...GESTOR, views: ['issues'] })]);

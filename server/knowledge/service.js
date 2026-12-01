@@ -88,6 +88,5 @@ export const createKnowledge = ({ platform, readGroups, baseKeys }) => {
       if (picked.error) throw new PlatformError(409, picked.error);
       await platform.rpc(jwt, 'platform_set_knowledge', { p_user: userId, p_base: known.baseId, p_groups: picked.groups });
     },
-    copy: (jwt, userId, fromId) => platform.rpc(jwt, 'platform_copy_knowledge', { p_user: userId, p_from: fromId }),
   };
 };

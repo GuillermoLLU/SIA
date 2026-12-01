@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { abrirBridge } from '../../compartido/pruebas/ayudantes-e2e.js';
-import { E2E } from '../../compartido/pruebas/constantes.js';
+import { abrirBridge } from '../../../shared/pruebas/ayudantes-e2e.js';
+import { E2E } from '../../../shared/pruebas/constantes.js';
 
 test('la API pide sesión: sin ella, 401; con ella, pasa; con la contraseña por elegir, 401 hasta elegirla; un adjunto no la pide', E2E, async (t) => {
   const [normal, pendiente] = await Promise.all([

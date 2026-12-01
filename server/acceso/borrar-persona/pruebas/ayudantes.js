@@ -1,5 +1,6 @@
 import { rutaBorrarPersona } from '../rutas.js';
-import { baseFalsa, servirConSesion } from '../../compartido/pruebas/ayudantes.js';
+import { servirConSesion } from '../../../shared/pruebas/ayudantes.js';
+import { baseFalsa } from '../../compartido/pruebas/ayudantes.js';
 
 export const montarBorrado = async (t, respuestas = {}) => {
   const base = baseFalsa(respuestas);

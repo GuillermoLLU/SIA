@@ -15,3 +15,5 @@
 
 - Compartido de acceso: las sesiones.
 - Compartido global: `shared/http.js` (`json` y `failed`).
+- Compartido de acceso, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`autenticacionCon` y `conToken`) y `compartido/pruebas/constantes.js` (`ADMIN` y `CLAVE`).
+- Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`pedir` y `servir`).

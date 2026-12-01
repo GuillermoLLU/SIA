@@ -11,4 +11,3 @@ export const RENOVAR_ANTES_MS = 60_000;
 export const REVISAR_PERFIL_MS = 60_000;
 export const TRANSITORIOS = new Set([502, 503]);
 export const DESACTIVADA = 'Tu cuenta está desactivada o no tiene acceso a SIA.';
-export const AVISO_DE_CLAVES = 'Hecho, pero sin su clave de poder en la base: ';

@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { MockAgent, setGlobalDispatcher } from 'undici';
 
 const agente = new MockAgent();
@@ -45,5 +45,22 @@ supabase.intercept({ path: '/functions/v1/sia-users', method: 'POST', body: acci
 supabase.intercept({ path: '/functions/v1/sia-users', method: 'POST', body: accion('delete') }).reply(borrarPersona).persist();
 supabase.intercept({ path: '/functions/v1/sia-users', method: 'POST', body: accion('set_password') }).reply(200, { ok: true }).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_update_user', method: 'POST' }).reply(cambiarPersona).persist();
-for (const lista of ['platform_base_access', 'platform_person_keys']) supabase.intercept({ path: `/rest/v1/rpc/${lista}`, method: 'POST' }).reply(200, []).persist();
+const base = JSON.parse(process.env.SIA_E2E_BASE ?? 'null');
+const huella = (token) => createHash('sha256').update(token).digest('hex');
+const guardarConocimiento = (opciones) => {
+  const { p_user: id, p_base: baseId, p_groups: grupos } = JSON.parse(opciones.body);
+  personas.set(id, { ...personas.get(id), knowledge: [{ base_id: baseId, groups: grupos.map(({ name, token }) => ({ id: huella(token), name })) }] });
+  return { statusCode: 204, data: '' };
+};
+supabase.intercept({ path: '/rest/v1/rpc/platform_list_bases', method: 'POST' }).reply(200, base ? [{ id: base.id, name: base.name }] : []).persist();
+supabase.intercept({ path: '/rest/v1/rpc/platform_base_access', method: 'POST' }).reply(200, base ? [{ id: base.id, url: base.url, publishable_key: 'publica', power_key: 'del-dueno' }] : []).persist();
+supabase.intercept({ path: '/rest/v1/rpc/platform_person_keys', method: 'POST' }).reply(200, []).persist();
+supabase.intercept({ path: '/rest/v1/rpc/platform_set_person_key', method: 'POST' }).reply(204, '').persist();
+supabase.intercept({ path: '/rest/v1/rpc/platform_set_knowledge', method: 'POST' }).reply(guardarConocimiento).persist();
+if (base) {
+  const conocimiento = agente.get(base.url);
+  conocimiento.intercept({ path: '/rest/v1/rpc/sia_status', method: 'POST' }).reply(200, { me: { name: 'Dueña', owner: true } }).persist();
+  conocimiento.intercept({ path: (ruta) => ruta.startsWith('/rest/v1/access_groups'), method: 'GET' }).reply(200, base.grupos).persist();
+  conocimiento.intercept({ path: (ruta) => ruta.startsWith('/rest/v1/power_keys'), method: 'POST' }).reply(201, '').persist();
+}
 setGlobalDispatcher(agente);

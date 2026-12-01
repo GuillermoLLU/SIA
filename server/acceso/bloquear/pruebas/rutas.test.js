@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { crearCandado } from '../../compartido/candado.js';
-import { baseCaida, candadoConPin, configFalsa, pedir, sinSesion } from '../../compartido/pruebas/ayudantes.js';
+import { pedir } from '../../../shared/pruebas/ayudantes.js';
+import { baseCaida, candadoConPin, configFalsa, sinSesion } from '../../compartido/pruebas/ayudantes.js';
 import { NO_PINES } from '../../compartido/pruebas/constantes.js';
 import { montar } from './ayudantes.js';
 

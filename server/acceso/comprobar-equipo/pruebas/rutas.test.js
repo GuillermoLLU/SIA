@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pedir } from '../../compartido/pruebas/ayudantes.js';
+import { pedir } from '../../../shared/pruebas/ayudantes.js';
 import { errorCertificados, falla, montarComprobacion } from './ayudantes.js';
 import { LISTO, SIN_CERTIFICADOS, SIN_LOS_DOS, SIN_VPN } from './constantes.js';
 

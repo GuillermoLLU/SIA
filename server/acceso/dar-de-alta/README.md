@@ -25,6 +25,6 @@ Valida en la entrada, con los límites de la base y de la función:
 
 - La Edge Function `sia-users` de la instancia, por `platform.users`.
 - Dato ajeno (conocimiento): los proyectos de la base y las claves de poder, que asignan y ponen al día las funciones que le pasa la composición; el texto del aviso de asignar es suyo.
-- Compartido de acceso: `aviso-de-claves.js` (`avisoDeClaves`).
-- Compartido global: `shared/http.js` (`json`, `readBody` y `failed`) y `shared/ids.js` (`isUuid`).
-- Compartido de acceso, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`servirConSesion`, `baseFalsa`, `caidaDeLaBase`, `pedir`) y sus constantes en las unitarias, y el arnés de e2e del bridge (`compartido/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) en el e2e.
+- Compartido global: `shared/http.js` (`json`, `readBody` y `failed`), `shared/ids.js` (`isUuid`) y `shared/aviso-de-claves.js` (`avisoDeClaves`).
+- Compartido de acceso, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`baseFalsa` y `caidaDeLaBase`) y `compartido/pruebas/constantes.js` (`GESTOR`).
+- Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`pedir` y `servirConSesion`), `shared/pruebas/constantes.js` (`E2E` y `QUIEN`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`: `abrirBridge`, con `supabase-falso.js`).

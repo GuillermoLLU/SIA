@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { abrirBridge } from '../../compartido/pruebas/ayudantes-e2e.js';
-import { E2E, GESTOR } from '../../compartido/pruebas/constantes.js';
+import { abrirBridge } from '../../../shared/pruebas/ayudantes-e2e.js';
+import { E2E } from '../../../shared/pruebas/constantes.js';
+import { GESTOR } from '../../compartido/pruebas/constantes.js';
 
 test('POST /api/users da de alta a una persona, que sale en el equipo; sin nombre, 400 con el motivo', E2E, async (t) => {
   const { pedir, token } = await abrirBridge(t, GESTOR);

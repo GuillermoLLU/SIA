@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { conToken, pedir } from '../../compartido/pruebas/ayudantes.js';
+import { pedir } from '../../../shared/pruebas/ayudantes.js';
+import { conToken } from '../../compartido/pruebas/ayudantes.js';
 import { montarContrasena } from './ayudantes.js';
 
 test('con sesión: la cambia en la base, marca el cambio y el perfil se vuelve a pedir', async (t) => {

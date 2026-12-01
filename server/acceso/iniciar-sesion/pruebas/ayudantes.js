@@ -1,4 +1,5 @@
-import { autenticacionCon, servir } from '../../compartido/pruebas/ayudantes.js';
+import { servir } from '../../../shared/pruebas/ayudantes.js';
+import { autenticacionCon } from '../../compartido/pruebas/ayudantes.js';
 import { rutaEntrar } from '../rutas.js';
 
 export const montarEntrada = async (t) => {

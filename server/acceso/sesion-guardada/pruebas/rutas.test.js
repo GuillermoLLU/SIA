@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { conToken, pedir } from '../../compartido/pruebas/ayudantes.js';
+import { pedir } from '../../../shared/pruebas/ayudantes.js';
+import { conToken } from '../../compartido/pruebas/ayudantes.js';
 import { ADMIN, CLAVE } from '../../compartido/pruebas/constantes.js';
 import { montarSesionGuardada } from './ayudantes.js';
 

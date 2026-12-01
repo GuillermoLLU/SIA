@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { conToken, pedir } from '../../compartido/pruebas/ayudantes.js';
+import { pedir } from '../../../shared/pruebas/ayudantes.js';
+import { conToken } from '../../compartido/pruebas/ayudantes.js';
 import { montarSalida } from './ayudantes.js';
 
 test('cierra la sesión en la base y aquí, y suelta lo cargado', async (t) => {

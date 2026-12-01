@@ -1,4 +1,4 @@
-import { servir } from '../../compartido/pruebas/ayudantes.js';
+import { servir } from '../../../shared/pruebas/ayudantes.js';
 import { rutaComprobarEquipo } from '../rutas.js';
 
 export const montarComprobacion = async (t, { salud = [async () => ({})], vpn = true, vpnHost = 'jira.x' } = {}) => {

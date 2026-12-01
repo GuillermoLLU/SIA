@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { caidaDeLaBase, pedir } from '../../compartido/pruebas/ayudantes.js';
-import { QUIEN } from '../../compartido/pruebas/constantes.js';
+import { pedir } from '../../../shared/pruebas/ayudantes.js';
+import { caidaDeLaBase } from '../../compartido/pruebas/ayudantes.js';
+import { QUIEN } from '../../../shared/pruebas/constantes.js';
 import { montarEdicion } from './ayudantes.js';
 import { NO_VALIDOS, ROL, VALIDOS } from './constantes.js';
 

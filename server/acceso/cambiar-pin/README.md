@@ -22,3 +22,5 @@
 - Compartido de acceso: el candado.
 - La sesión de quien llama: `quienLlama(req)`, que la composición enlaza con el inicio de sesión.
 - Compartido global: `shared/http.js` (`json`, `readBody` y `failed`).
+- Compartido de acceso, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`baseCaida`, `candadoConPin`, `conSesion`, `configFalsa` y `sinSesion`) y `compartido/pruebas/constantes.js` (`NO_PINES`).
+- Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`pedir` y `servir`).

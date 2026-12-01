@@ -1,5 +1,6 @@
 import { rutaDarDeAlta } from '../rutas.js';
-import { baseFalsa, servirConSesion } from '../../compartido/pruebas/ayudantes.js';
+import { servirConSesion } from '../../../shared/pruebas/ayudantes.js';
+import { baseFalsa } from '../../compartido/pruebas/ayudantes.js';
 import { NUEVA } from './constantes.js';
 
 export const montarAlta = async (t, { respuestas = { 'sia-users create': { user: NUEVA } }, fallaAsignar = null, problemas = [] } = {}) => {

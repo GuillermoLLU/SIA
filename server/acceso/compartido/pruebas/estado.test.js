@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { crearCandado } from '../candado.js';
 import { rutaEstado } from '../estado.js';
-import { candadoConPin, configFalsa, pedir, servir } from './ayudantes.js';
+import { pedir, servir } from '../../../shared/pruebas/ayudantes.js';
+import { candadoConPin, configFalsa } from './ayudantes.js';
 
 test('sin PIN: ni PIN ni candado echado, y el largo de la puerta', async (t) => {
   const url = await servir(t, rutaEstado(crearCandado(configFalsa())));

@@ -16,3 +16,4 @@
 
 - La base de la instancia: `platform.health`.
 - Compartido global: `shared/http.js` (`json` y `failed`) y `shared/client-network.js` (`clientNetworkError`).
+- Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`pedir` y `servir`).

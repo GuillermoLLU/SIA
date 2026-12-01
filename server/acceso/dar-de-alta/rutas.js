@@ -1,5 +1,5 @@
 import { failed, json, readBody } from '../../shared/http.js';
-import { avisoDeClaves } from '../compartido/aviso-de-claves.js';
+import { avisoDeClaves } from '../../shared/aviso-de-claves.js';
 import { asignar, peticionDeAlta, problemaAlta } from './ayudantes.js';
 import { SIN_ASIGNAR } from './constantes.js';
 

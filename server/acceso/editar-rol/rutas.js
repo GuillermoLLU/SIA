@@ -1,6 +1,6 @@
 import { failed, json, readBody } from '../../shared/http.js';
 import { isUuid } from '../../shared/ids.js';
-import { avisoDeClaves } from '../compartido/aviso-de-claves.js';
+import { avisoDeClaves } from '../../shared/aviso-de-claves.js';
 import { problemaRol, reglaDe } from './ayudantes.js';
 
 export const rutaEditarRol = (platform, sincronizarClaves) => async (req, res, [, id], who) => {

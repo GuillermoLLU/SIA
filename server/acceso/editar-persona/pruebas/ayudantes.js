@@ -1,5 +1,6 @@
 import { rutaEditarPersona } from '../rutas.js';
-import { baseFalsa, servirConSesion } from '../../compartido/pruebas/ayudantes.js';
+import { servirConSesion } from '../../../shared/pruebas/ayudantes.js';
+import { baseFalsa } from '../../compartido/pruebas/ayudantes.js';
 
 export const montarCambio = async (t, { respuestas = {}, problemas = [] } = {}) => {
   const base = baseFalsa(respuestas);

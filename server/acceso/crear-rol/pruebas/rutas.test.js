@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { rutaCrearRol } from '../rutas.js';
-import { baseFalsa, caidaDeLaBase, pedir, servirConSesion } from '../../compartido/pruebas/ayudantes.js';
-import { QUIEN } from '../../compartido/pruebas/constantes.js';
+import { pedir, servirConSesion } from '../../../shared/pruebas/ayudantes.js';
+import { baseFalsa, caidaDeLaBase } from '../../compartido/pruebas/ayudantes.js';
+import { QUIEN } from '../../../shared/pruebas/constantes.js';
 import { NO_VALIDOS, VALIDOS } from './constantes.js';
 
 for (const [rol, esperado] of VALIDOS) {

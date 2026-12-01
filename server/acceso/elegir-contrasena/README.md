@@ -19,3 +19,5 @@
 - Compartido de acceso: las sesiones.
 - La base de la instancia: `platform.updateOwnPassword` y `platform_password_changed`.
 - Compartido global: `shared/http.js` (`json`, `readBody` y `failed`).
+- Compartido de acceso, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`autenticacionCon` y `conToken`) y `compartido/pruebas/constantes.js` (`ADMIN` y `CLAVE`).
+- Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`pedir` y `servir`).
