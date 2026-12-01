@@ -14,7 +14,7 @@ Crear y editar abren un panel lateral con el nombre, la regla y las cajas de vis
 - Los roles y las reglas que pinta se los da quien la monta en `state()`: la pantalla Equipo los carga de `GET /api/users/roles` ([listar-roles](../../../../server/acceso/listar-roles/)) y `GET /api/users/rules` ([listar-reglas](../../../../server/acceso/listar-reglas/)) para sus fichas, y `reload()` los vuelve a cargar.
 - Dato ajeno (priorización): las reglas, solo para elegir la de cada rol por su id y su nombre.
 - El catálogo de vistas con sus iconos es una copia del de `web/src/users/views.js`.
-- Compartido global: `ui/html.js` (`esc`, `svg`, `TRASH_ICON`), `ui/picker.js` (`pickerHtml`) y `ui/dom.js` (`prefersReducedMotion`).
+- Compartido global: `ui/html.js` (`esc`, `svg`, `TRASH_ICON`), `ui/picker.js` (`pickerHtml`) y `ui/dom.js` (`prefersReducedMotion`); y, solo en las pruebas, `ui/api.js` (`createApi`), el cliente que las unitarias le dan como `api`.
 - Compartido de acceso, solo en las pruebas: `compartido/pruebas/ayudantes-dom.js` y `ayudantes-red.js` en las unitarias, y el arnés de e2e de pantalla (`compartido/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) en el e2e.
 
 ## Estilos
