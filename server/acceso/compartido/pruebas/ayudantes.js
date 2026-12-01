@@ -1,7 +1,7 @@
 import http from 'node:http';
 import { crearAutenticacion } from '../autenticacion.js';
 import { crearCandado } from '../candado.js';
-import { ADMIN, CLAVE } from './constantes.js';
+import { ADMIN, CLAVE, QUIEN } from './constantes.js';
 
 export const configFalsa = (inicial = {}) => {
   let actual = structuredClone(inicial);
@@ -88,7 +88,7 @@ export const autenticacionCon = (t, inicial = {}) => {
 
 export const conToken = (token) => ({ 'X-SIA-Auth': token });
 
-export const servirConSesion = (t, ruta, who) => servir(t, (req, res) => ruta(req, res, new URL(req.url, 'http://localhost').pathname.split('/').filter(Boolean), who));
+export const servirConSesion = (t, ruta) => servir(t, (req, res) => ruta(req, res, new URL(req.url, 'http://localhost').pathname.split('/').filter(Boolean), QUIEN));
 
 export const baseFalsa = (respuestas = {}) => {
   const llamadas = [];
