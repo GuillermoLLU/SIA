@@ -1,8 +1,3 @@
-// Imprimir un informe de Métricas (#15), o verlo antes (previewTabs: «Exportar PDF» de una pestaña), sin salir de la vista: un marco con los
-// mismos estilos que la app y lo que pinta la pestaña (las mismas tarjetas, gráficas y colores), y su diálogo de
-// impresión, que deja guardarlo como PDF. La ventana de Electron no abre otras (electron/main.js), por eso un marco y
-// no una ventana nueva. Siempre en el tema claro, aunque se esté usando el oscuro (vars: las variables del tema claro,
-// theme/apply.js, lightVars, que llegan de main.js): es para imprimir o enviar.
 import { esc } from '../ui/html.js';
 import { onEscape } from '../ui/dialog.js';
 
@@ -50,19 +45,11 @@ const PRINT_CSS = `
   @media print { .mt-rep-tab.mt-rep-break { margin-top: 0; padding-top: 0; border-top: 0; } }
 `;
 
-// El documento que se imprime (sin DOM). title: el del documento (el nombre que propone el PDF); head y body: HTML;
-// sideStyle: las variables de los colores de cada lado (el style de la vista: --mt-base0 y --mt-base1); styles: las
-// etiquetas de estilo de la app; vars: las del tema claro (theme/apply.js, lightVars); baseURI: de dónde salen los .css enlazados. Con la
-// clase styled: la app esconde el body hasta tenerla (index.html), y sus estilos se copian tal cual.
-// logo: el de SIA (su dirección absoluta, para que valga también en el PDF guardado desde otra carpeta), arriba a la
-// derecha de la primera hoja.
 export const reportHtml = ({ title, head, body, sideStyle = '', styles = '', vars = '', baseURI = '', logo = '' }) =>
   `<!doctype html><html lang="es" class="styled" data-mode="light" style="${esc(vars)}"><head><meta charset="utf-8">
     ${baseURI ? `<base href="${esc(baseURI)}">` : ''}<title>${esc(title)}</title>${styles}<style>${PRINT_CSS}</style></head>
     <body><div class="mt-view mt-print" style="${esc(sideStyle)}">${logo ? `<img class="mt-rep-logo" src="${esc(logo)}" alt="SIA">` : ''}${head}${body}</div></body></html>`;
 
-// El documento de un informe con los estilos de la app en marcha: en desarrollo, <style> de Vite; empaquetada, el .css
-// enlazado. parts: { title, head, body, sideStyle } (reportHtml); vars: las del tema claro.
 const documentOf = (parts, vars) => reportHtml({
   ...parts,
   styles: [...document.querySelectorAll('style, link[rel="stylesheet"]')].map((n) => n.outerHTML).join('\n'),
@@ -115,7 +102,6 @@ export const exportPdf = async (parts, vars, { toast } = {}) => {
 // (.pick-list) con las demás de la vista (options: [[clave, nombre]]) en casillas: se marcan varias y «Añadir» las suma
 // todas, con los mismos filtros. Cada cambio vuelve a componer el informe (partsOf(claves) → { title, head, body,
 // sideStyle }) en un marco nuevo.
-// logo: el de SIA, para lo que se ve mientras se genera (latiendo, como al cargar Métricas); vars: las del tema claro.
 export const previewTabs = ({ options, picked, partsOf, logo = '', vars = '' }, { toast } = {}) => {
   const waitHtml = `<div class="mt-preview-wait" role="status" aria-live="polite">${logo ? `<i class="mt-boot-logo" aria-hidden="true" style="--logo: url('${esc(logo)}')"></i>` : ''}<span>Generando vista previa…</span></div>`;
   let keys = [...picked], parts = null, frame = null;
@@ -164,8 +150,6 @@ export const previewTabs = ({ options, picked, partsOf, logo = '', vars = '' }, 
     frame.className = 'mt-preview-sheet mt-preview-loading';
     $('[data-sheet]').append(frame);
   };
-  // un clic fuera la cierra, por dónde se pulsa (no por dónde se suelta: seleccionar texto y pasarse no la cierra); el
-  // segundo clic de un doble clic en «Exportar PDF» cae en el fondo y no cuenta
   back.addEventListener('mousedown', (e) => { if (e.target === back && e.detail === 1) close(); });
   back.addEventListener('click', (e) => {
     if (e.target.closest('[data-close]')) return close();

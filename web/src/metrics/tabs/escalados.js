@@ -2,9 +2,6 @@
 //   Activas   lo que sigue abierto y ha estado en Pendiente de un tercero, a fecha de la última carga y sea cual sea el
 //             periodo (m.today). Se abre así llegando desde Backlog o desde el enlace de Pendiente (proveedor) de Foto de hoy o del Resumen.
 //   Histórico lo escalado y resuelto del periodo. Se abre así llegando desde cualquier otra pestaña.
-// Arriba sus tiempos medios, la comparativa de los proyectos Jira que se elijan frente a la media y, debajo, los proyectos
-// Jira y los malos escalados. Pinchar proyectos en la comparativa filtra esta pestaña (no las demás): lo de
-// arriba y lo de abajo. No se compara: se ve el primer lado.
 import { esc } from '../../ui/html.js';
 import { periodLabel } from '../period.js';
 import { num, dur, signedDur } from '../format.js';

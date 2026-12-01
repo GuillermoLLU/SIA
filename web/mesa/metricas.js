@@ -1,6 +1,3 @@
-// La mesa de Métricas: la vista real (metrics-view.js) sobre los datos de prueba de fixture.js, sin bridge ni sesión,
-// para probarla en el navegador: cd web && npx vite → http://localhost:5220/mesa/metricas.html. Actualizar, cargar un
-// CSV y borrar el histórico se simulan en memoria.
 import '../src/style.css';
 import { paintCachedTheme, currentLightVars } from '../src/theme/apply.js';
 import { createToast } from '../src/ui/dom.js';

@@ -3,9 +3,6 @@
 //   MTTR          (TTR de las resueltas + lo que llevan las abiertas) / cuántas son (#48; resolution.js, mttrOf)
 //   %IQA          de las auditadas, el % con calidad 3 o 4. Aún sin datos: la nota del agente de calidad (#55) no llega
 //   Uso de la IA  de lo recibido, lo que tiene alguna marca de IA (ia.js, iaStats; como «Con IA» de la pestaña IA)
-// Las fechas van arriba del todo, en la barra de Métricas (quick-bar.js): valen para todas las pestañas. Junto a la
-// corona, A vigilar y el último mes del periodo; debajo, Mes a mes. Comparando lados, cada cifra con los dos y su
-// diferencia (charts.js, kpiCo). Comparando periodos (metrics-view.js, ui.vsPeriod), las cifras de los dos (periodsCard).
 import { esc } from '../../ui/html.js';
 import { num, dec, pct, dur } from '../format.js';
 import { rangeLabel } from '../period.js';
@@ -149,11 +146,6 @@ Clic para filtrar toda la página por esta prioridad.`)}"><span class="mt-hb-x">
     return card('A vigilar', detail.watchBox(P[ks[0]], WATCH_DROP), { span: 's3', tip: watchTip });
   };
 
-  // Un periodo frente a otro (metrics-view.js, vsCard): de cada uno, lo recibido en él con los
-  // filtros de arriba (del primer lado y, con person, solo lo suyo), las cifras del Resumen (figures) y la diferencia.
-  // Si duran distinto, las incidencias del más largo, en su media para la duración del otro (este mes frente a la media
-  // del año). a, b: { label, range [d0, d1) o null }.
-  // Comparando lados (frente a T-Systems), una tarjeta por lado, con su nombre delante.
   const periodsCard = ({ a, b, person = null }) => (CMP() ? grid(...CO().map((k) => sidePeriods({ a, b, person, side: k, who: `${t.name(k)}: ` })))
     : grid(sidePeriods({ a, b, person, side: CO()[0], who: '' })));
   const sidePeriods = ({ a, b, person, side, who }) => {

@@ -13,7 +13,6 @@ import { num, pct, dur } from './format.js';
 import { tescOf } from './resolution.js';
 import { THIRD_PARTY, JIRA_OPEN, BAD_ESCALATION, CLOSED_BEFORE_JIRA } from './model.js';
 
-// el THesc de un ticket previo (server/metrics/escalation.js, PREVIOUS)
 const PREVIOUS = -2;
 const mean = (sum, n) => (n ? sum / n : null);
 

@@ -7,8 +7,6 @@
 // más, con su parte del total, su media y en qué se le va; sigue el mismo selector. Clic en un módulo, filtrar por él.
 // Y los problemas comunes (phases.js, problemsTimes; server/metrics/problems.js): qué problemas afectan más, por lo que
 // dice el centro al abrir y el título, de más a menos incidencias, con su tiempo y sus módulos. Clic, filtrar por él.
-// La sábana de esas incidencias (las mismas que cuentan las tablas: lo abierto o lo resuelto, con los filtros de arriba;
-// pinchar un módulo o un problema la filtra), con su tiempo, no se ve: la exporta «Descargar incidencias» (metrics-view.js).
 import { esc } from '../../ui/html.js';
 import { periodLabel } from '../period.js';
 import { SHEET_COLS } from '../sheet.js';

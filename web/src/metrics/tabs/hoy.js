@@ -98,7 +98,6 @@ export const hoyTab = (t) => {
   const { m, ch, ui, grid, ask, section, selRow, asRows, prioRows, topRows, mixCmp } = t;
   const { C, OPEN, DIMS, CMP, CO, isSel, bySide } = m;
   const { kpis, kpiCo } = ch;
-  // En la pestaña, las explicaciones no se ven: van en el tooltip del título de su tarjeta o su sección.
   const plain = (h) => h.replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
   const card = (title, body, o = {}) => ch.card(title, body, o.sub ? { ...o, sub: '', tip: plain(o.sub) } : o);
   const stateOf = stateCard(t), detail = backlogParts(t, { card }), evolution = evolutionOf(t);
@@ -121,9 +120,6 @@ export const hoyTab = (t) => {
       <tr class="mt-grp"><td>Total</td>${tot.map((v) => `<td class="mt-num">${num(v)}</td>`).join('')}</tr></tbody></table></div>`;
   };
 
-  // La sábana: lo abierto ahora, con los filtros y los lados de arriba (sheet.js), de la más reciente a la más antigua
-  // (por apertura); el título, del guion en adelante, y el estado, solo el estado (sin su motivo: «Pendiente», no
-  // «Pendiente · Cliente»). No se ve: la exporta «Descargar incidencias» (metrics-view.js, exportSheet).
   const setSheet = () => { ui.hoySheet = { list: sheetOf(m).reverse(), cols: HOY_COLS }; };
 
   // La pestaña Backlog: los meses en los que se abrió algo que sigue abierto (de lo de ahora, con los filtros y los
@@ -177,7 +173,6 @@ Clic para filtrar por este mes.`)}"/></g>`;
     const ageBox = () => `<section class="mt-st mt-st-age"><h4>Antigüedad media</h4><div class="mt-st-big"><b>${dur(meanAge(m, S0))}</b></div><p>lo que llevan abiertas, de media</p></section>`;
     // lo primero, la corona (en qué estado está); sin comparar, a su lado en qué punto está y debajo la baldosa y la
     // prioridad; comparando, la corona sola en su fila, la antigüedad con la diferencia y una tabla de dos lados
-    // la corona: en el Resumen (bare), la pone él
     // en Backlog, la del Resumen (lo abierto ahora que se abrió hasta el final del periodo, sin enlaces)
     const ring = bare ? '' : stateOf(all.map((l) => l.filter((i) => OPEN[i] && C.rep[i] < m.S.d1)), { upTo: true, links: !bklog });
     // y debajo, lo pendiente en detalle (lo que era la pestaña Backlog: backlog.js): en qué punto está, qué vigilar y
@@ -208,9 +203,6 @@ Clic para filtrar por este mes.`)}"/></g>`;
       card('Quién tiene qué', whoCard(), { span: 's12', sub: 'Lo abierto ahora de cada persona. Clic en una persona para ver todas las métricas solo de ella.' })];
   };
 
-  // bare: como parte del Resumen
-  // (resumen.js): lo de debajo de la corona, sin la pregunta. Los selectores (SISU o SGA, prioridad), en la barra de
-  // arriba, para todas las pestañas (tabs/common.js, filterPicks).
   // bklog: la pestaña Backlog, sin la corona (está en el Resumen) y con todo lo demás
   let bare = false, bklog = false;
   return (A, opts = {}) => {

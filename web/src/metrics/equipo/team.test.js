@@ -214,7 +214,7 @@ test('la sábana no se ve; lo que exporta: las incidencias del panel, abiertas o
   assert.equal(list.length, 20);
   assert.deepEqual(TEAM_SHEET_COLS.map(([l]) => l).slice(-3), ['Antigüedad o TTR', 'Nota final de la auditoría', 'IA']);
   assert.ok(!TEAM_SHEET_COLS.some(([l]) => l === 'Responsable' || l === 'Fecha apertura'));
-  assert.ok(csv.includes(`"${dur(60)}";"—";"No"`));   // resuelta en 60 min: su TTR; sin nota
+  assert.ok(csv.includes(`"${dur(60)}";"—";"No"`));
   assert.doesNotMatch(csv, /undefined|NaN/);
   assert.deepEqual(teamIssues(m, ui).slice(0, 2), [0, 1]);   // de la más antigua a la más reciente
   ui.person = 2;

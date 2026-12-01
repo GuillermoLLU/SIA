@@ -39,7 +39,7 @@ test('SLAs: Actual y Histórico, con los mismos cuadros; Actual, de lo abierto a
   assert.deepEqual(ui.slaSheet.list, [2]);
   const col = (l) => ui.slaSheet.cols.find(([x]) => x === l)[1](m, 2);
   assert.equal(col('Situación'), 'Sin empezar, fuera de plazo');
-  assert.equal(col('Para el plazo'), 'fuera desde hace 1,3 h');   // 200 − 120 min
+  assert.equal(col('Para el plazo'), 'fuera desde hace 1,3 h');
   assert.doesNotMatch(now, /undefined|NaN/);
   assert.equal(tabs.render('sla', []), now);   // sea cual sea el periodo
   // comparando, también

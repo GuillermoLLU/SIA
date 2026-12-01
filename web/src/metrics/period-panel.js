@@ -1,8 +1,3 @@
-// El panel del periodo de Métricas y Equipo soporte (period.js lo pinta): sus clics. Cada lado («Desde», «Hasta») es
-// un selector independiente: el año solo cambia lo que enseña; un mes o un día fija ese extremo (doble clic en un mes:
-// el periodo es ese mes entero) y se aplica al momento (onPick(false): el panel sigue abierto). Se cierra con un clic
-// fuera o Escape (la vista). model: da el modelo (model.js) de ese momento. head: lo que va encima de los dos lados (las
-// fechas rápidas de Métricas: quick-bar.js, presetPick); un clic en una de ellas, onPreset(clave).
 import { periodPanel, pickMonth, wholeMonth, pickDay, shiftYear, sideDay } from './period.js';
 
 export const mountPeriodPanel = (el, { model, onPick, head = null, onPreset = () => {} }) => {

@@ -95,7 +95,6 @@ export const slaTab = (t) => {
     setSheet(A);
     return grid(ask('sla'), note,
       kpis(kpi('Dentro del SLA', s.sla == null ? '—' : pct(s.sla), 'todas las prioridades'),
-        // de cada prioridad, las empezadas (paso a En curso) dentro de su plazo
         ...PRIOS.map((p) => { const v = byP.byP[p]; return kpiF(prioL(p), v == null ? '—' : pct(v), prioD(p), KF.prio(p)); }),
         kpi('Media hasta En curso', dur(s.ip), 'de la apertura al primer paso'), kpiF('Reabiertas', s.n ? P1(s.reop) : '—', 'volvieron de Resuelta a abierta', KF.reop),
         kpiF('Devueltas a cola', s.n ? P1(s.bounce) : '—', s.n ? `${num(Math.round(s.bounce * s.n))} pasaron de En curso a Asignada` : 'pasaron de En curso a Asignada', KF.bounce)),

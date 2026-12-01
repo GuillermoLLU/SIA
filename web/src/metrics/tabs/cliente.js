@@ -22,7 +22,6 @@ import { afterDash } from './escalados.js';
 
 export const CLIENT_SIT = 4;   // «Espera cliente» (model.js, SITUATIONS)
 export const QUIET_MIN = 24 * 60;   // sin reclamar: más de 24 h sin nota pública nuestra
-// el orden en que salen los motivos (data.pendingReasons: server/metrics/pending-reason.js): los cuatro, otro y sin nota
 const ORDER = [1, 2, 3, 4, 5, 0];
 
 export const clienteTab = (t) => {

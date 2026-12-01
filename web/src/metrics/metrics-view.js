@@ -305,7 +305,6 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
   // Lo fijo de la vista elegida, su periodo y lo de dentro.
   const openFrame = () => {
     renderFrame();
-    // arriba del panel, las fechas rápidas: una lo aplica y lo cierra
     panel = mountPeriodPanel($('[data-cal]'), { model: () => m, onPick: (close) => { toPeriod(); if (close) closePops(); render(); },
       head: () => presetPick(m),
       onPreset: (key) => { const r = presetRange(m, key); if (r) { m.setPeriod(...r); toPeriod(); closePops(); render(); } } });
@@ -507,7 +506,6 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
     // con datos, actualizar; sin datos, la primera carga con el periodo que se elige
     if (e.target.closest('[data-update]')) return m ? update() : modals.firstLoad();
     if (e.target.closest('[data-more]')) return setMenu($('[data-more-pop]')?.hidden === true);
-    // exportar y descargar, una sola vez aunque se pulse dos veces seguidas (el segundo clic de un doble clic no cuenta)
     if (e.target.closest('[data-export-tab]')) return e.detail > 1 ? undefined : exportTab();
     const item = e.target.closest('[data-export-sheet],[data-open-csv],[data-open-sql],[data-clear]');
     if (item) {

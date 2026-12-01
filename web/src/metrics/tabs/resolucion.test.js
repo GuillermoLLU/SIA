@@ -105,7 +105,6 @@ test('¿Qué escalamos y a quién?, en Activas: una tabla de los proyectos Jira 
   const top = html.slice(0, html.indexOf('<table class="mt-sc">'));
   for (const label of ['Incidencias escaladas', 'THesc medio', 'Tesc medio', 'Antigüedad media', 'IDMTTR']) assert.ok(top.includes(label), label);
   assert.ok(top.indexOf('IDMTTR') > top.indexOf('Antigüedad media'));   // a la derecha del todo
-  // lo que exporta: sin estado ni módulo; el título, del guion en adelante
   const heads = ui.escSheet.cols.map(([l]) => l);
   assert.ok(heads.includes('IDMTTR') && heads.includes('Título') && !heads.includes('Estado') && !heads.includes('Módulo'));
   assert.equal(ui.escSheet.cols.find(([l]) => l === 'Título')[1](m, 0), 'Etiqueta mal');

@@ -11,8 +11,8 @@ test('yGrid: tres líneas (0, la mitad y el máximo) con su cifra a la izquierda
   assert.match(grid, /<line x1="10" x2="90" y1="100" y2="100" class="mt-gridline"\/><text x="4" y="104" text-anchor="end" class="mt-axis">0<\/text>/);
   assert.match(grid, /y1="75" y2="75"[^>]*\/><text[^>]*>25<\/text>/);
   assert.match(grid, /y1="50" y2="50"[^>]*\/><text[^>]*>50<\/text>/);
-  assert.match(yGrid({ W: 100, L: 10, R: 10 }, y, 10000), />10\.000<\/text>/);   // de serie, en formato español
-  assert.equal((yGrid({ W: 100, L: 10, R: 10 }, y, 0, String).match(/>0<\/text>/g) || []).length, 3);   // sin máximo, todo en el 0
+  assert.match(yGrid({ W: 100, L: 10, R: 10 }, y, 10000), />10\.000<\/text>/);
+  assert.equal((yGrid({ W: 100, L: 10, R: 10 }, y, 0, String).match(/>0<\/text>/g) || []).length, 3);
 });
 
 const charts = () => {
@@ -24,7 +24,7 @@ test('donut: un tramo por parte con algo, en el orden dado y con su nota; el tot
   const { ch } = charts();
   const svg = ch.donut([{ label: 'A', v: 3, cls: 'asig', f: 'sit:1', tip: 'nota' }, { label: 'B', v: 1, cls: 'curso', f: 'sit:0|sit:2' }, { label: 'C', v: 0, cls: 'otro' }], ['4', 'incidencias']);
   assert.match(svg, /^<svg class="mt-donut" viewBox="0 0 120 120" width="116" height="116" role="img" aria-label="incidencias: 4\. A: 3, B: 1, C: 0">/);
-  assert.equal((svg.match(/pathLength="100"/g) || []).length, 2);   // la C, sin nada, no se pinta
+  assert.equal((svg.match(/pathLength="100"/g) || []).length, 2);
   assert.match(svg, /<circle class="mt-dn-asig mt-clk " [^>]*stroke-dasharray="74\.20 25\.80" stroke-dashoffset="0\.00" data-f="sit:1" data-tip="A: 3 \(75,0 %\)\nnota"\/>/);
   assert.match(svg, /<circle class="mt-dn-curso mt-clk " [^>]*stroke-dasharray="24\.20 75\.80" stroke-dashoffset="-75\.00" data-f2="sit:0\|sit:2" data-tip="B: 1 \(25,0 %\)"\/>/);
   assert.match(svg, /<text x="60" y="58" text-anchor="middle" class="mt-dn-n">4<\/text><text x="60" y="74" text-anchor="middle" class="mt-dn-l">incidencias<\/text>/);

@@ -102,7 +102,6 @@ export const teamIssues = (m, ui) => panelRows(m, scope(m, ui)).sort((a, b) => m
 
 // m: el modelo de las Métricas; ch: sus piezas (charts.js); ui.sort.team: [columna, ±1];
 // ui.charts: los bloques que se ven como gráfica; ui.person: la persona a la que se filtra (sin ella, todo el equipo);
-// ui.range: los días elegidos en la actividad; ui.actSeries: la serie que se compara con la media del equipo.
 export const teamPanel = (m, ch, ui) => {
   const { card, lines } = ch;
   const sc = scope(m, ui), { who, assigned, doing, inDays, chosen, done, doers } = sc;
@@ -257,11 +256,6 @@ export const teamPanel = (m, ch, ui) => {
     <tbody>${shown.map(row).join('') || `<tr><td colspan="${order.length + 1}" class="mt-mut">Nadie con incidencias en este periodo.</td></tr>`}${pair ? diffRow() : teamRow}</tbody></table></div>`;
   const tableSub = pair ? `<span class="wk-filter">Comparando <b>${label(pair[0])}</b> con <b>${label(pair[1])}</b><button class="wk-block-link" data-cmp-clear>Quitar comparación</button></span>`
     : cmp.length ? `<span class="wk-filter">Pincha otro técnico para compararlo con <b>${label(cmp[0])}</b><button class="wk-block-link" data-cmp-clear>Desmarcar</button></span>` : '';
-  // Una persona frente a la media del equipo: su fila, la media por persona del equipo y la diferencia, en
-  // verde si es mejor y en rojo si es peor. La media, de todas las personas con incidencias; los % y las medias, solo de
-  // quien tiene al menos MIN (con menos dicen poco), salvo que no haya nadie así.
-  // Con un técnico marcado en la tabla (uno solo: con dos, se comparan entre ellos), encima de ella, que sigue para
-  // poder marcar otro.
   const meK = cmp.length === 1 ? cmp[0].k : null;
   const me = meK != null ? people.find((p) => p.k === meK) : null;
   const vsTeam = () => {

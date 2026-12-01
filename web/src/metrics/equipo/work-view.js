@@ -1,11 +1,3 @@
-// «Equipo soporte», una pestaña de Métricas: un control rápido de la calidad del equipo y de
-// cada persona (team.js). Con los datos de las Métricas, que se cargan desde
-// allí; se vuelven a leer al abrir la vista, por si se han actualizado desde
-// Snowflake. Es el equipo de Indra. Clic en una persona: queda marcada y el panel pasa a sus
-// datos; clic en otra: la tabla las compara (team.js, compareTech); otro clic en una marcada, o «Quitar filtro»,
-// la desmarca.
-// Es una vista sobre el dominio de las Métricas: su modelo, sus piezas de pantalla (charts.js, period.js, tip.js) y
-// los estilos de esas piezas (metrics.css); lo suyo, en team.js y work.css.
 import '../metrics.css';
 import './work.css';
 import { esc } from '../../ui/html.js';

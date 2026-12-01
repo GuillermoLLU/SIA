@@ -44,8 +44,6 @@ export const PRESETS = [
   ['fy', 'Año fiscal', (m) => [m.START_D, m.END_D]],
   ['all', 'Todo', (m) => [m.MIN_D, m.END_D]],
 ];
-// Las que se ofrecen como fechas rápidas (quick-bar.js, presetPick): sin «Este mes» ni «Mes pasado», que se eligen en el
-// calendario (doble clic en un mes) y siguen en PRESETS para el periodo de comparación (metrics-view.js, VS_OPTIONS).
 export const QUICK_PRESETS = PRESETS.filter(([k]) => k !== 'month' && k !== 'prev');
 export const presetRange = (m, key) => PRESETS.find(([k]) => k === key)?.[2](m) || null;
 // la fecha rápida que coincide con el periodo de ahora (la primera, si coinciden varias), o null
