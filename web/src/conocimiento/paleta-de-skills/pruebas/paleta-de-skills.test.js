@@ -1,0 +1,164 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { escribir, pulsar, tecla } from '../../../ui/pruebas/ayudantes-dom.js';
+import { abierta, atajo, aviso, elegida, enLista, fila, montar, pieza, textos } from './ayudantes.js';
+import { FALTA, LARGA, ORDEN_JIRA, SIN_CHAT, SIN_SKILLS, SKILLS } from './constantes.js';
+
+for (const teclas of [{ key: 'k', metaKey: true }, { key: 'K', ctrlKey: true }]) {
+  test(`el atajo la abre y la cierra, sin que llegue a nadie más: ${JSON.stringify(teclas)}`, (t) => {
+    montar(t);
+    const evento = atajo(teclas);
+    assert.deepEqual([abierta(), evento.defaultPrevented, document.activeElement === pieza('buscar-skill')], [true, true, true]);
+    atajo(teclas);
+    assert.equal(abierta(), false);
+  });
+}
+
+for (const teclas of [{ key: 'k' }, { key: 'j', metaKey: true }]) {
+  test(`otra tecla no la abre: ${JSON.stringify(teclas)}`, (t) => {
+    montar(t);
+    assert.deepEqual([atajo(teclas).defaultPrevented, abierta()], [false, false]);
+  });
+}
+
+test('abierta, enseña las skills con su nombre, su categoría si la tiene y su descripción, escapadas, y la primera elegida', (t) => {
+  const { paleta } = montar(t);
+  paleta.alternar();
+  assert.deepEqual([textos(), elegida()], [[['Nutrir <b>', 'data', 'Guarda entradas'], ['Jira', undefined, 'Petición'], ['FAQ', 'system', '']], ['knowledge-add']]);
+});
+
+test('abrirla de nuevo empieza de cero', (t) => {
+  const { paleta } = montar(t);
+  paleta.alternar();
+  escribir(pieza('buscar-skill'), 'jira');
+  pieza('describir-skill').value = 'algo';
+  paleta.alternar();
+  paleta.alternar();
+  assert.deepEqual([pieza('buscar-skill').value, pieza('describir-skill').value, enLista().length, elegida()], ['', '', 3, ['knowledge-add']]);
+});
+
+test('buscar deja las que casan y elige la primera', (t) => {
+  const { paleta } = montar(t);
+  paleta.alternar();
+  tecla(pieza('buscar-skill'), 'ArrowDown');
+  escribir(pieza('buscar-skill'), 'a');
+  assert.deepEqual([enLista(), elegida()], [['knowledge-add', 'jira-access', 'faq'], ['knowledge-add']]);
+  escribir(pieza('buscar-skill'), 'jira');
+  assert.deepEqual([enLista(), elegida()], [['jira-access'], ['jira-access']]);
+});
+
+test('las flechas mueven la elegida sin salirse de la lista', (t) => {
+  const { paleta } = montar(t);
+  paleta.alternar();
+  const pasos = ['ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowUp'].map((key) => {
+    tecla(pieza('buscar-skill'), key);
+    return elegida()[0];
+  });
+  assert.deepEqual(pasos, ['knowledge-add', 'jira-access', 'faq', 'faq', 'jira-access']);
+});
+
+test('pasar el ratón por otra fila la elige; por la elegida, no repinta', (t) => {
+  const { paleta } = montar(t);
+  paleta.alternar();
+  pulsar(fila('faq'), 'mousemove');
+  assert.deepEqual(elegida(), ['faq']);
+  const misma = fila('faq');
+  pulsar(misma, 'mousemove');
+  assert.equal(fila('faq'), misma);
+});
+
+test('Enter manda la orden de la elegida y cierra', (t) => {
+  const { paleta, mandadas } = montar(t);
+  paleta.alternar();
+  tecla(pieza('buscar-skill'), 'ArrowDown');
+  tecla(pieza('buscar-skill'), 'Enter');
+  assert.deepEqual([mandadas, abierta()], [[ORDEN_JIRA], false]);
+});
+
+test('pulsar una fila manda su orden y cierra', (t) => {
+  const { paleta, mandadas } = montar(t);
+  paleta.alternar();
+  fila('jira-access').click();
+  assert.deepEqual([mandadas, abierta()], [[ORDEN_JIRA], false]);
+});
+
+test('si la orden no llega al chat, sigue abierta', (t) => {
+  const { paleta, mandadas } = montar(t, { llega: false });
+  paleta.alternar();
+  fila('jira-access').click();
+  assert.deepEqual([mandadas, abierta()], [[ORDEN_JIRA], true]);
+});
+
+test('sin resultados, lo dice y Enter no manda nada', (t) => {
+  const { paleta, mandadas } = montar(t);
+  paleta.alternar();
+  escribir(pieza('buscar-skill'), 'nada <b>');
+  tecla(pieza('buscar-skill'), 'Enter');
+  assert.deepEqual([aviso(), enLista(), mandadas, abierta()], ['Sin resultados para «nada <b>»', [], [], true]);
+});
+
+for (const [opciones, texto] of [[{ hayChat: false, llega: false }, SIN_CHAT], [{ skills: [] }, SIN_SKILLS]]) {
+  test(`lo dice en la lista y las flechas no fallan: ${texto}`, (t) => {
+    const { paleta } = montar(t, opciones);
+    paleta.alternar();
+    tecla(pieza('buscar-skill'), 'ArrowDown');
+    assert.deepEqual([aviso(), enLista()], [texto, []]);
+  });
+}
+
+test('describir lo que se busca manda la orden de buscarla y cierra', (t) => {
+  const { paleta, mandadas } = montar(t);
+  paleta.alternar();
+  pieza('describir-skill').value = ' ver "mis" tickets ';
+  tecla(pieza('describir-skill'), 'Enter');
+  assert.deepEqual([mandadas.length, /busca esta funcionalidad: "ver 'mis' tickets"\.$/.test(mandadas[0]), abierta()], [1, true, false]);
+});
+
+for (const [escrito, motivo] of [['   ', FALTA], ['x'.repeat(2001), LARGA]]) {
+  test(`describir se rechaza con su motivo y deja lo escrito: ${motivo}`, (t) => {
+    const { paleta, mandadas } = montar(t);
+    paleta.alternar();
+    pieza('describir-skill').value = escrito;
+    tecla(pieza('describir-skill'), 'Enter');
+    assert.deepEqual([pieza('problema-al-describir').hidden, pieza('problema-al-describir').textContent, pieza('describir-skill').value, mandadas, abierta()], [false, motivo, escrito, [], true]);
+    paleta.alternar();
+    paleta.alternar();
+    assert.equal(pieza('problema-al-describir').hidden, true);
+  });
+}
+
+test('si lo descrito no llega al chat, sigue abierta con lo escrito', (t) => {
+  const { paleta, mandadas } = montar(t, { llega: false });
+  paleta.alternar();
+  pieza('describir-skill').value = 'algo';
+  tecla(pieza('describir-skill'), 'Enter');
+  assert.deepEqual([mandadas.length, abierta(), pieza('describir-skill').value], [1, true, 'algo']);
+});
+
+for (const campo of ['buscar-skill', 'describir-skill']) {
+  test(`Escape en ${campo} la cierra; otra tecla no`, (t) => {
+    const { paleta } = montar(t);
+    paleta.alternar();
+    assert.deepEqual([tecla(pieza(campo), 'a').defaultPrevented, abierta()], [false, true]);
+    tecla(pieza(campo), 'Escape');
+    assert.equal(abierta(), false);
+  });
+}
+
+test('pulsar fuera la cierra; pulsar dentro, aunque se suelte fuera, no', (t) => {
+  const { paleta } = montar(t);
+  paleta.alternar();
+  pulsar(pieza('buscar-skill'));
+  pulsar(pieza('paleta'), 'mouseup');
+  pulsar(pieza('paleta'), 'click');
+  assert.equal(abierta(), true);
+  pulsar(pieza('paleta'));
+  assert.equal(abierta(), false);
+});
+
+test('las skills que se le ponen son las que enseña al abrirla', (t) => {
+  const { paleta } = montar(t);
+  paleta.ponerSkills([SKILLS[2]]);
+  paleta.alternar();
+  assert.deepEqual(enLista(), ['faq']);
+});

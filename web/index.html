@@ -261,16 +261,17 @@
       </div>
 
       <!-- Paleta de skills (command palette) -->
-      <div class="palette-overlay" id="skills-palette" hidden>
+      <div class="palette-overlay" id="skills-palette" data-marca="paleta" hidden>
         <div class="palette">
-          <input class="palette-input" id="palette-input" type="text"
+          <input class="palette-input" id="palette-input" data-marca="buscar-skill" type="text"
                  placeholder="Buscar skill…" autocomplete="off" spellcheck="false" />
           <ul class="palette-list" id="palette-list"></ul>
           <div class="palette-finder">
             <span class="finder-label">¿No sabes cuál?</span>
-            <input class="finder-input" id="palette-finder" type="text" autocomplete="off" spellcheck="false"
+            <input class="finder-input" id="palette-finder" data-marca="describir-skill" type="text" autocomplete="off" spellcheck="false"
                    placeholder="Describe la funcionalidad y pulsa Enter…" />
           </div>
+          <div class="palette-finder-err" id="palette-finder-err" data-marca="problema-al-describir" hidden></div>
           <footer class="palette-hints">
             <span><span class="kbd">↑↓</span> navegar</span>
             <span><span class="kbd">⏎</span> aplicar</span>

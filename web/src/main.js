@@ -21,7 +21,7 @@ import { montarBloquear } from './acceso/bloquear/bloquear.js';
 import { montarCambiarPin } from './acceso/cambiar-pin/cambiar-pin.js';
 import { CORP_HTML } from './app/corp.js';
 import { mountChatView } from './chat/chat-view.js';
-import { mountPalette } from './skills/palette-view.js';
+import { montarPaletaDeSkills } from './conocimiento/paleta-de-skills/paleta-de-skills.js';
 import { mountSettings } from './settings/settings-view.js';
 import { mountProviders } from './settings/providers-view.js';
 import { montarLaboratorio } from './conocimiento/laboratorio/laboratorio.js';
@@ -84,13 +84,13 @@ mountTheme({ toggleEl: $('theme-toggle') });
 const openProviders = () => settings.open('proveedores');
 chat = mountChatView({
   api, apiBase, wsUrl, dialogs, me: user.name,
-  gate: gate.abrir, onSkills: (list) => palette.setSkills(list),
+  gate: gate.abrir, onSkills: (list) => palette.ponerSkills(list),
   // la portada solo marca el arranque si es lo primero que se ve
   onFirstScreen: (first) => { if (firstView(user) === 'chat') reveal(first); },
   onLogin: openProviders,
-  onPalette: () => palette.toggle(),
+  onPalette: () => palette.alternar(),
 });
-palette = mountPalette({ chat });
+palette = montarPaletaDeSkills({ hayChat: () => Boolean(chat.active()?.launched), mandar: chat.sendOrder });
 
 /* ── Configuración ─────────────────────────────────────────────── */
 const settings = mountSettings({ api });
@@ -121,7 +121,7 @@ const perms = createPermsWatch({
 // pantalla; al volver, de nuevo el catálogo sobre la vista que había.
 let beforeLab = firstView(user);
 const lab = montarLaboratorio({
-  api, dialogs, permisos: perms.perms, alActualizar: palette.setSkills,
+  api, dialogs, permisos: perms.perms, alActualizar: palette.ponerSkills,
   alAbrir: () => { if (views.current() !== 'lab') beforeLab = views.current(); settings.close(); views.go('lab'); },
   alVolver: () => { views.go(beforeLab); settings.open('skills'); },
 });
