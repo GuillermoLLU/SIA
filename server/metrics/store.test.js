@@ -72,8 +72,7 @@ test('las siguientes piden solo lo cambiado y aplican los criterios de siempre: 
   const { store } = open(dir, source);
   await store.update();
   const { meta, counts } = await store.update();
-  // el suelo, la apertura más antigua guardada; desde, la última modificación menos 6 horas
-  assert.deepEqual(source.asked[1], ['2025-11-20 08:00:00.000', '2026-03-01 03:00:00.000']);
+  assert.deepEqual(source.asked[1], [FIRST_LOAD, '2026-03-01 03:00:00.000']);
   assert.deepEqual(counts, { inserted: 1, updated: 2, unchanged: 1, kept: 1 });
   assert.equal(meta.start, 2025);
   const data = await store.load();

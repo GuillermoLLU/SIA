@@ -9,6 +9,10 @@
   "scripts": {
     "dev": "node dev.mjs",
     "test": "node --test \"server/**/*.test.js\" \"web/src/**/*.test.js\" \"build/**/*.test.js\"",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-exclude=\"**/*.test.js\" --test-coverage-exclude=\"**/pruebas/**\" --test-coverage-exclude=\"**/node_modules/**\" \"server/**/*.test.js\" \"web/src/**/*.test.js\"",
+    "test:mutation": "node scripts/mutantes.mjs",
+    "test:e2e": "node --test --test-concurrency=1 \"server/**/*.e2e.js\" \"web/src/**/*.e2e.js\"",
+    "revision": "node server/metrics/pruebas/revision.js",
     "test:rls": "scripts/rls-tests/run.sh",
     "test:platform": "scripts/platform-tests/run.sh",
     "app": "electron .",
@@ -22,7 +26,7 @@
     "@modelcontextprotocol/sdk": "^1.12.0",
     "@supabase/supabase-js": "^2.45.0",
     "@xenova/transformers": "^2.17.2",
-    "snowflake-sdk": "^3.4.1",
+    "snowflake-sdk": "3.4.1",
     "undici": "^6.0.0",
     "ws": "^8.21.0",
     "zod": "^3.23.0"

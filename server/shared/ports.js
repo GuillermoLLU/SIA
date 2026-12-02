@@ -6,6 +6,7 @@
 // app nueva con su código y su número de versión antiguos, y desde fuera
 // parecería que la actualización no se ha instalado.
 import net from 'node:net';
+import { buildId } from './build-id.js';
 
 export const PORT_PAIRS = [[57413, 57414], [58527, 58528], [59641, 59642]];
 
@@ -22,7 +23,7 @@ export const siaAt = async (apiPort) => {
   try {
     const r = await fetch(`http://127.0.0.1:${apiPort}/api/ping`, { signal: AbortSignal.timeout(800) });
     const p = await r.json();
-    return p.sia === true ? String(p.version || '') : null;
+    return p.sia === true ? buildId(String(p.version || ''), p.dev === true) : null;
   } catch { return null; }
 };
 

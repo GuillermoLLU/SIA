@@ -21,6 +21,7 @@ import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { isLoopback, json, readBody, sendFile } from './shared/http.js';
 import { choosePair } from './shared/ports.js';
+import { buildId } from './shared/build-id.js';
 import { trustSystemCerts, readSystemCerts } from './shared/certs.js';
 import { onVpn } from './shared/vpn.js';
 import { createRouter } from './router.js';
@@ -79,7 +80,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const certsCfg = loadCertsConfig(ROOT);
   const vpnCfg = loadVpnConfig(ROOT);
   const version = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version; } catch { return '0.0.0'; } })();
-  const ports = await choosePair(version, { forced: env.SIA_PORT });
+  const ports = await choosePair(buildId(version, !process.versions.electron), { forced: env.SIA_PORT });
   const isWin = os.platform() === 'win32';
   const home = os.homedir();
 

@@ -31,11 +31,10 @@ const parse = (s) => {
 
 // Qué pedir según lo guardado (repository.js: extremes): first, la apertura más
 // antigua; last, la última modificación. Sin nada guardado, la primera carga.
-// floor: no entran incidencias más antiguas que las que ya se tienen; since: lo cambiado desde ahí.
-export const rangeOf = ({ first, last }) => {
-  const from = parse(first), to = parse(last);
-  if (!from || !to) return { floor: FIRST_LOAD, since: null };
-  return { floor: format(from), since: format(new Date(to.getTime() - MARGIN_HOURS * 36e5)) };
+export const rangeOf = ({ first, last, floor }) => {
+  const oldest = parse(first), saved = parse(floor), to = parse(last);
+  if (!oldest || !to) return { floor: FIRST_LOAD, since: null };
+  return { floor: format(saved && saved < oldest ? saved : oldest), since: format(new Date(to.getTime() - MARGIN_HOURS * 36e5)) };
 };
 
 // La SQL y sus binds (las fechas nunca van dentro del texto).
