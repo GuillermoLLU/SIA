@@ -8,7 +8,7 @@ export const crearEnDirecto = ({ casa, alPintar }) => {
   const e = piezas({ casa, alPintar });
   return {
     trabajar: () => cambiar(e, { trabajando: true }),
-    decir: (dicho) => cambiar(e, { dicho, trabajando: true }),
+    decir: (dicho) => cambiar(e, { dicho, trabajando: e.estado.trabajando || Boolean(dicho) }),
     pensar: () => pensar(e),
     escribir: (texto) => cambiar(e, { escrito: e.estado.escrito + texto, dicho: '' }),
     recibir: (llegadas) => {

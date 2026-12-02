@@ -89,3 +89,16 @@ test('si se corta mientras arranca, al volver queda una sola conversación', E2E
   await hasta(() => assert.deepEqual(dichos(), ['arrancando']));
   assert.deepEqual([await pagina.locator(conMarca('caja-del-chat')).count(), await pagina.isVisible(conMarca('preguntar'))], [1, false]);
 });
+
+test('si se corta mientras arranca, al arrancar deja de decir que se abre', E2E, async (t) => {
+  const { pagina, responder, lanzados, dichos, hasta } = await abrirPortada(t, SIN_ARRANCAR);
+  const { cortar, volver } = await conCortes(pagina);
+  await preguntar(pagina, 'arrancando');
+  await hasta(() => assert.equal(lanzados().length, 1));
+  await cortar();
+  volver();
+  await hasta(async () => assert.equal(await pagina.innerText(conMarca('lo-que-hace')), 'Abriendo el chat…'));
+  responder({});
+  await hasta(() => assert.deepEqual(dichos(), ['arrancando']));
+  await pagina.locator(conMarca('lo-que-hace')).waitFor({ state: 'hidden' });
+});

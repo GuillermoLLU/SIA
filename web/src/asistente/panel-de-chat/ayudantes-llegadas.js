@@ -34,6 +34,7 @@ const entrar = (p) => {
 
 export const alEmpezar = (p, { sessionId }) => {
   Object.assign(p, { remoto: sessionId, abriendo: false });
+  vistaDe(p)?.contarEstado('');
   if (p.pregunta) entrar(p);
   p.alCambiar();
 };

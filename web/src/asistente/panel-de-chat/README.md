@@ -2,7 +2,7 @@
 
 Un chat del Chat en esta ventana: su conexión, su portada y su conversación. La pregunta de la portada lo abre, con conocimiento autónomo y todos los proyectos de la persona; al estar listo, entra la conversación con la pregunta ya puesta. Si Copilot no está instalado, la portada lo dice; si no tiene sesión, un diálogo lleva a iniciarla, y si falla, lo dice. Si se queda sin chat, sobra.
 
-Uno que ya existe se reengancha y recibe lo que lleva. Si lo tiene otra ventana, queda pasivo: «Este chat está abierto en otro dispositivo», con el botón que lo trae. Lo escrito a medias en su caja sigue al traerlo o al reengancharse. La portada de un chat nuevo sale en el acto y deja preguntar cuando el bridge saluda. Si cae la conexión queda perdido hasta que la lista de chats diga qué hacer; si aún está en la portada, dice que no hay conexión y se vuelve a conectar sola. Si se corta mientras arranca, al volver queda una sola conversación. Terminado, la caja se apaga y se deja leer.
+Uno que ya existe se reengancha y recibe lo que lleva. Si lo tiene otra ventana, queda pasivo: «Este chat está abierto en otro dispositivo», con el botón que lo trae. Lo escrito a medias en su caja sigue al traerlo o al reengancharse. La portada de un chat nuevo sale en el acto y deja preguntar cuando el bridge saluda. Si cae la conexión queda perdido hasta que la lista de chats diga qué hacer; si aún está en la portada, dice que no hay conexión y se vuelve a conectar sola. Si se corta mientras arranca, al volver queda una sola conversación, que dice «Abriendo el chat…» hasta que arranca. Terminado, la caja se apaga y se deja leer.
 
 El foco no se quita a quien escribe en otro campo.
 
