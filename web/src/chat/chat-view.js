@@ -179,6 +179,17 @@ export const mountChatView = ({ api, apiBase, wsUrl, dialogs, me = null, gate, o
     if (s.launched && (!s.remoteId || s.opening)) removeSession(s.id);
   };
 
+  const failed = (s, message) => {
+    dialogs.alert('Error de sesión', esc(message));
+    if (s.launched && (!s.remoteId || s.opening)) removeSession(s.id);
+  };
+
+  const starting = (s, sessionId) => {
+    s.remoteId = sessionId;
+    s.opening = true;
+    if (lastSessionsList) reconcileSessions(lastSessionsList);
+  };
+
   /* Abre el socket de una sesión y cablea el protocolo. Se usa al crear la
      sesión y también al reclamar un chat que tenía otro dispositivo. */
   const connectSession = (s, attach) => {
@@ -206,11 +217,7 @@ export const mountChatView = ({ api, apiBase, wsUrl, dialogs, me = null, gate, o
             onFirstScreen(own.length ? 'chat' : 'hero');
           }
           break;
-        case 'starting':
-          s.remoteId = m.sessionId;
-          s.opening = true;
-          if (lastSessionsList) reconcileSessions(lastSessionsList);
-          break;
+        case 'starting': starting(s, m.sessionId); break;
         case 'started':
           s.remoteId = m.sessionId;
           s.opening = false;
@@ -241,7 +248,7 @@ export const mountChatView = ({ api, apiBase, wsUrl, dialogs, me = null, gate, o
           break;
         case 'error': // solo llega con el chat lanzado (antes el bridge solo saluda)
           if (m.auth) noSession(s, m.message);
-          else { dialogs.alert('Error de sesión', esc(m.message)); if (s.launched && (!s.remoteId || s.opening)) removeSession(s.id); } // no llegó a abrirse: de vuelta a la portada
+          else failed(s, m.message);
           break;
       }
     };

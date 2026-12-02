@@ -50,6 +50,12 @@ export const mountIssueChat = (host, { issue, wsUrl, loadProjects, api, dialogs,
     });
   };
 
+  const retomar = ({ id, starting }) => {
+    showConversation();
+    if (starting) view.status('Leyendo la issue…');
+    sendOn(ws, msg.attach(id));
+  };
+
   const unmount = () => {
     if (view) { view.destroy(); view = null; }
     convHost.hidden = true;
@@ -87,7 +93,7 @@ export const mountIssueChat = (host, { issue, wsUrl, loadProjects, api, dialogs,
     switch (m.type) {
       case 'hello': {
         const open = (m.sessions || []).find((r) => r.issue === issueId);
-        if (open) { showConversation(); if (open.starting) view.status('Leyendo la issue…'); sendOn(ws, msg.attach(open.id)); return; }
+        if (open) { retomar(open); return; }
         offerAssist(m.copilot);
         break;
       }

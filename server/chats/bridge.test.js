@@ -336,3 +336,12 @@ test('un mensaje de más se rechaza con su motivo, también el primero', async (
   assert.deepEqual(ws.sent.filter((m) => m.type === 'notice'), [{ type: 'notice', title: 'No se ha enviado', message: 'El mensaje es demasiado largo: como mucho, 200.000 caracteres.' }]);
   x.done();
 });
+
+test('lo que no es un mensaje se ignora y no tumba el bridge', async () => {
+  const x = setup();
+  const ws = x.connect(fakeWs());
+  for (const raro of ['null', '7', '[]', '{', '', '{"type":7}']) ws.emit('message', Buffer.from(raro));
+  await tick();
+  assert.deepEqual(ws.types(), []);
+  x.done();
+});

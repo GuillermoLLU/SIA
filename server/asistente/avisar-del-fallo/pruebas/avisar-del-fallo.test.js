@@ -27,13 +27,17 @@ test('si la sesión ha vuelto mientras se comprobaba, no lo pisa', async () => {
   assert.deepEqual([chat.piezas.length, chat.tarjeta.estado], [1, 'ready']);
 });
 
-for (const [caso, piezas, texto] of [['ya lo ha dicho él', [{ kind: 'text', text: 'Sin cupo' }], 'Sin cupo'], ['no hay motivo', [], '']]) {
-  test(`si ${caso} no se repite`, async () => {
-    const chat = chatFalso({ piezas });
-    await crearAvisarDelFallo(async () => CON_SESION)(chat, texto);
-    assert.deepEqual(chat.mandado, []);
-  });
-}
+test('si ya lo ha dicho él no se repite', async () => {
+  const chat = chatFalso({ piezas: [{ kind: 'text', text: 'Sin cupo' }] });
+  await crearAvisarDelFallo(async () => CON_SESION)(chat, 'Sin cupo');
+  assert.deepEqual(chat.mandado, []);
+});
+
+test('un motivo vacío se avisa igual', async () => {
+  const chat = chatFalso();
+  await crearAvisarDelFallo(async () => CON_SESION)(chat, '');
+  assert.equal(chat.piezas[0].text, '⚠️ No se pudo completar: ');
+});
 
 for (const [cuenta, tipos] of [[SIN_SESION, ['text', 'auth']], [CON_SESION, ['text']], [SIN_SABER, ['text']]]) {
   test(`tras un fallo cualquiera, con la cuenta ${JSON.stringify(cuenta)}: ${tipos}`, async () => {

@@ -15,7 +15,6 @@ export const MUTANTES = [
   { ...tarjeta, busca: "tarjeta.estado = 'logged';", cambia: '' },
   { ...tarjeta, busca: 'retry: chat.dicho', cambia: 'retry: null' },
   { ...fallos, busca: 'if (loggedIn) ', cambia: '' },
-  { ...fallos, busca: 'texto && ', cambia: '' },
   { ...fallos, busca: '!yaDicho(chat.piezas, texto)', cambia: 'true' },
   { ...fallos, busca: 'ok && ', cambia: '' },
   { ...fallos, busca: '!loggedIn && ', cambia: '' },

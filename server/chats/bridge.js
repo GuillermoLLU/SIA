@@ -10,6 +10,18 @@ import { issueContext, issueBrief } from '../issues/context.js';
 const SAY_MAX = 200_000; // lo que se le dice a un chat por el socket: con tope
 const DEMASIADO = 'El mensaje es demasiado largo: como mucho, 200.000 caracteres.';
 
+const leer = (raw) => {
+  try {
+    return Object(JSON.parse(raw.toString()));
+  } catch {
+    return {};
+  }
+};
+
+const porQueNo = (err) => (err.sinSesion
+  ? { type: 'error', message: 'Copilot no tiene sesión iniciada. Entra con tu cuenta en Configuración → Proveedores IA.', auth: 'copilot' }
+  : { type: 'error', message: `Copilot no arrancó: ${err.message}. Comprueba su sesión en Configuración → Proveedores IA y, si es una versión antigua, actualízalo con «copilot update».` });
+
 export const createChatBridge = ({ launchers, workspace, env, issues, accessibleProjects, currentBase, skillsOf, ponerAlDiaSkills, lock, allowed, copilotStatus = async () => null, chats, newId = randomUUID }) => {
   const sessions = new Map(); // id → { id, chat, meta, ws }
   const servers = [];         // los WebSocketServer que entran por aquí
@@ -24,52 +36,101 @@ export const createChatBridge = ({ launchers, workspace, env, issues, accessible
   // engancharse a un chat: la conversación que lleva, lo que pregunta y su modelo
   const catchUp = (ws, s) => { chats.ponerseAlDia(s.chat, (m) => send(ws, m)); send(ws, { type: 'meta', ...metaOf(s.meta) }); };
 
-  // issue: el chat de una issue arranca con sus datos; prompt: el Chat, con la pregunta escrita
   const open = async (ws, { knowledge, projects, issue, prompt }, bind) => {
     if (!launchers.installed()) return send(ws, { type: 'error', message: 'Copilot no está instalado en este equipo.' });
     const mode = pickMode(knowledge);
     const base = currentBase();
     const picked = pickProjects((await accessibleProjects(base)).map((p) => p.id), projects);
     if (ws.readyState !== ws.OPEN) return null;
-    const first = issue ? { text: issueContext(issue), display: issueBrief(issue) } : (prompt ? { text: prompt } : null);
     const mcp = launchers.prepare(picked, base);
     const { env: chatEnv, args } = launchers.envFor(env());
     const cwd = workspace.modeDirFor(mode, base);
     const id = `s${++seq}`;
     const s = { id, chat: null, listo: null, corte: new AbortController(), meta: { knowledge: mode, starting: true, ...(issue ? { issue: issue.id } : {}) }, ws: null };
-    const onMeta = (patch) => { Object.assign(s.meta, patch); send(s.ws, { type: 'meta', ...metaOf(s.meta) }); broadcastSessions(); };
-    const onExit = () => {
+    const mandar = (m) => send(s.ws, m);
+    const alCambiar = (patch) => { Object.assign(s.meta, patch); mandar({ type: 'meta', ...metaOf(s.meta) }); broadcastSessions(); };
+    const alCerrar = () => {
       console.log(`[sia] chat cerrado (id ${id})`);
       sessions.delete(id);
-      send(s.ws, { type: 'exit' });
+      mandar({ type: 'exit' });
       if (s.ws) closeQuietly(s.ws);
       broadcastSessions();
     };
-    const noArranca = (err) => {
-      if (s.corte.signal.aborted) return send(s.ws, { type: 'gone' });
-      sessions.delete(id);
-      broadcastSessions();
-      if (err.sinSesion) return send(s.ws, { type: 'error', message: 'Copilot no tiene sesión iniciada. Entra con tu cuenta en Configuración → Proveedores IA.', auth: 'copilot' });
-      return send(s.ws, { type: 'error', message: `Copilot no arrancó: ${err.message}. Comprueba su sesión en Configuración → Proveedores IA y, si es una versión antigua, actualízalo con «copilot update».` });
-    };
-    const arrancar = async () => {
-      try { s.chat = await chats.arrancar({ argumentos: args, cwd, env: chatEnv, sessionId: newId(), mcp, senal: s.corte.signal, mandar: (m) => send(s.ws, m), alCambiar: onMeta, alCerrar: onExit }); } catch (err) { noArranca(err); return null; }
-      Object.assign(s.meta, { starting: false, model: s.chat.modelo, effort: s.chat.esfuerzo, modelVia: s.chat.via, models: s.chat.modelos });
-      console.log(`[sia] chat abierto (${issue ? `issue ${issue.id}, ` : ''}conocimiento ${mode}, base ${base?.name || '-'}, proyectos [${picked.join(',')}], id ${id}, pid ${s.chat.pid})`);
-      if (first) chats.enviar(s.chat, first.text, first.display);
-      send(s.ws, { type: 'started', sessionId: id });
+    const listo = (chat) => {
+      s.chat = chat;
+      Object.assign(s.meta, { starting: false, model: chat.modelo, effort: chat.esfuerzo, modelVia: chat.via, models: chat.modelos });
+      console.log(`[sia] chat abierto (${issue ? `issue ${issue.id}, ` : ''}conocimiento ${mode}, base ${base?.name || '-'}, proyectos [${picked.join(',')}], id ${id}, pid ${chat.pid})`);
+      if (issue) chats.enviar(chat, issueContext(issue), issueBrief(issue));
+      else if (prompt) chats.enviar(chat, prompt);
+      mandar({ type: 'started', sessionId: id });
       if (s.ws) catchUp(s.ws, s);
       broadcastSessions();
-      return s.chat;
+      return chat;
+    };
+    const noArranca = (err) => {
+      if (s.corte.signal.aborted) return mandar({ type: 'gone' });
+      sessions.delete(id);
+      broadcastSessions();
+      return mandar(porQueNo(err));
     };
     sessions.set(id, s);
-    s.listo = arrancar();
+    s.listo = chats.arrancar({ argumentos: args, cwd, env: chatEnv, sessionId: newId(), mcp, senal: s.corte.signal, mandar, alCambiar, alCerrar }).then(listo, noArranca);
     send(ws, { type: 'starting', sessionId: id });
     bind(s);
     return s.listo;
   };
 
-  const con = async (s, accion) => { const chat = await s.listo; if (chat) accion(chat); };
+  const con = async (s, accion, ...datos) => { const chat = await s.listo; if (chat) accion(chat, ...datos); };
+
+  const retomar = (ws, s, bind) => {
+    bind(s);
+    if (s.chat) send(ws, { type: 'started', sessionId: s.id });
+    if (s.chat) catchUp(ws, s);
+    return true;
+  };
+
+  // El chat de una issue es uno por issue y vive hasta que se cierre: arranca
+  // con sus datos como primer mensaje y no cuenta como el chat del Chat.
+  const empezarIssue = async (ws, req, msg, bind) => {
+    if (!(await allowed(req, { issue: true }))) return send(ws, { type: 'error', message: 'Sin la vista Issues no se abre el chat de una issue.' });
+    const issue = isIssueId(msg.issue) ? issues.find(msg.issue) : null;
+    if (!issue) return send(ws, { type: 'error', message: 'Esa incidencia ya no está en la foto.' });
+    const already = [...sessions.values()].find((s) => s.meta.issue === issue.id);
+    return already ? retomar(ws, already, bind) : open(ws, { knowledge: msg.knowledge, projects: msg.projects, issue }, bind);
+  };
+
+  const empezarChat = async (ws, req, msg, bind) => {
+    if (!(await allowed(req, { issue: false }))) return send(ws, { type: 'error', message: 'No tienes el Chat.' });
+    const prompt = firstPrompt(msg.prompt);
+    if (prompt?.length > SAY_MAX) return send(ws, { type: 'error', message: DEMASIADO });
+    return open(ws, { knowledge: msg.knowledge, projects: msg.projects, prompt }, bind);
+  };
+
+  const decir = (ws, s, text) => {
+    if (typeof text !== 'string' || !text.trim()) return;
+    if (text.length > SAY_MAX) send(ws, { type: 'notice', title: 'No se ha enviado', message: DEMASIADO });
+    else con(s, chats.decir, text.trim());
+  };
+
+  // «Ya la he iniciado» en la tarjeta de «sin sesión» (iniciada fuera de SIA): se le pregunta a su CLI
+  const comprobarSesion = async (ws, s) => {
+    const cuenta = await copilotStatus();
+    if (cuenta?.loggedIn) con(s, chats.seguir);
+    else send(ws, { type: 'auth-check', ok: false });
+  };
+
+  const cerrar = (s) => {
+    sessions.delete(s.id);
+    s.corte.abort();
+    broadcastSessions();
+  };
+
+  const alChat = (ws, s, msg) => {
+    if (msg.type === 'say') decir(ws, s, msg.text);
+    else if (msg.type === 'stop') con(s, chats.parar);
+    else if (msg.type === 'answer') con(s, chats.contestar, msg.requestId, msg);
+    else if (msg.type === 'auth-check') comprobarSesion(ws, s);
+  };
 
   const handleConnection = (ws, req) => {
     // pantalla bloqueada: nada de sockets NUEVOS (una ventana recargada no puede
@@ -92,24 +153,12 @@ export const createChatBridge = ({ launchers, workspace, env, issues, accessible
     };
 
     let starting = false;
-    // El chat de una issue es uno por issue y vive hasta que se cierre: arranca
-    // con sus datos como primer mensaje y no cuenta como el chat del Chat.
     const start = async (msg) => {
       if (sess || starting) return;
       starting = true;
+      const empezar = msg.issue === undefined || msg.issue === null ? empezarChat : empezarIssue;
       try {
-        const forIssue = msg.issue !== undefined && msg.issue !== null;
-        if (!(await allowed(req, { issue: forIssue }))) return send(ws, { type: 'error', message: forIssue ? 'Sin la vista Issues no se abre el chat de una issue.' : 'No tienes el Chat.' });
-        let issue = null;
-        if (forIssue) {
-          issue = isIssueId(msg.issue) ? issues.find(msg.issue) : null;
-          if (!issue) return send(ws, { type: 'error', message: 'Esa incidencia ya no está en la foto.' });
-          const already = [...sessions.values()].find((x) => x.meta.issue === issue.id);
-          if (already) { bind(already); if (!already.chat) return; send(ws, { type: 'started', sessionId: already.id }); return catchUp(ws, already); }
-        }
-        const prompt = firstPrompt(msg.prompt);
-        if (prompt?.length > SAY_MAX) return send(ws, { type: 'error', message: DEMASIADO });
-        if (!await open(ws, { knowledge: msg.knowledge, projects: msg.projects, issue, prompt }, bind)) sess = null;
+        if (!(await empezar(ws, req, msg, bind))) sess = null;
       } finally {
         starting = false;
       }
@@ -129,32 +178,20 @@ export const createChatBridge = ({ launchers, workspace, env, issues, accessible
     // en este socket; sin recogerlo, la promesa rechazada tumbaría el bridge
     const failed = (e) => send(ws, { type: 'error', message: `No se pudo abrir el chat: ${e.message}` });
 
-    ws.on('message', (raw) => {
-      let msg;
-      try { msg = JSON.parse(raw.toString()); } catch { return; }
+    // con sessionId se puede matar un chat aunque lo tenga otro dispositivo
+    // («Cerrar chat» sobre una sesión pasiva); sin él, el enganchado a este socket
+    const matar = (id) => {
+      const target = sess || sessions.get(id);
+      if (target) cerrar(target);
+    };
+
+    const alLlegar = (msg) => {
       if (msg.type === 'start') start(msg).catch(failed);
       else if (msg.type === 'attach') reattach(msg.sessionId).catch(failed);
-      // lo escrito, parar, contestar a lo que pregunta y «ya he iniciado sesión»
-      else if (msg.type === 'say' && sess && typeof msg.text === 'string' && msg.text.length > SAY_MAX) send(ws, { type: 'notice', title: 'No se ha enviado', message: DEMASIADO });
-      else if (msg.type === 'say' && sess && typeof msg.text === 'string' && msg.text.trim()) con(sess, (chat) => chats.decir(chat, msg.text.trim()));
-      else if (msg.type === 'stop' && sess) con(sess, chats.parar);
-      else if (msg.type === 'answer' && sess && typeof msg.requestId === 'string') con(sess, (chat) => chats.contestar(chat, msg.requestId, msg));
-      else if (msg.type === 'auth-check' && sess) {
-        // «Ya la he iniciado» en la tarjeta de «sin sesión» (iniciada fuera de SIA): se le pregunta a su CLI
-        const cur = sess;
-        Promise.resolve(copilotStatus()).then((st) => { if (st?.loggedIn) con(cur, chats.seguir); else send(ws, { type: 'auth-check', ok: false }); }, () => send(ws, { type: 'auth-check', ok: false }));
-      }
-      else if (msg.type === 'kill') {
-        // con sessionId se puede matar un chat aunque lo tenga otro dispositivo
-        // («Cerrar chat» sobre una sesión pasiva); sin él, el enganchado a este socket
-        const target = sess || sessions.get(msg.sessionId);
-        if (target) {
-          sessions.delete(target.id);
-          target.corte.abort();
-          broadcastSessions();
-        }
-      }
-    });
+      else if (msg.type === 'kill') matar(msg.sessionId);
+      else if (sess) alChat(ws, sess, msg);
+    };
+    ws.on('message', (raw) => alLlegar(leer(raw)));
 
     // recarga o pérdida de conexión: la sesión queda viva, solo se desengancha,
     // y el resto de dispositivos sabe que quedó libre

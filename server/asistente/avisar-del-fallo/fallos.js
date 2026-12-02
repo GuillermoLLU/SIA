@@ -9,7 +9,7 @@ export const avisarDeLaSesion = async (verCuenta, chat, texto) => {
 };
 
 export const avisarDelMotivo = async (verCuenta, chat, texto) => {
-  if (texto && !yaDicho(chat.piezas, texto)) anotar(chat, [{ kind: 'text', id: `err-${Date.now()}-${chat.piezas.length}`, text: `⚠️ No se pudo completar: ${texto}`, ts: null }]);
+  if (!yaDicho(chat.piezas, texto)) anotar(chat, [{ kind: 'text', id: `err-${Date.now()}-${chat.piezas.length}`, text: `⚠️ No se pudo completar: ${texto}`, ts: null }]);
   const { ok, loggedIn } = await verCuenta();
   if (ok && !loggedIn && !chat.tarjeta) pedirSesion(chat, texto);
 };
