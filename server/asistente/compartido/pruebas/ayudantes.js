@@ -31,3 +31,11 @@ export const conEntrada = () => {
   const entradas = [];
   return { entrada: crearEntrada({ lanzar, alEntrar: () => entradas.push('dentro') }), procesos, entradas };
 };
+
+export const vivo = (pid) => {
+  try {
+    return process.kill(pid, 0);
+  } catch {
+    return false;
+  }
+};

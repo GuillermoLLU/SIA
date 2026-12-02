@@ -6,3 +6,6 @@ export const AUTORIZADO = 'copilot-autorizado';
 export const SONDEO_MS = 50;
 export const QUIEN_USA_COPILOT = { id: '99999999-9999-4999-8999-999999999999', email: 'copilot@sia.test', name: 'Cora', role: 'user', views: ['chat'] };
 export const CUPOS = { quotaSnapshots: { chat: { isUnlimitedEntitlement: false, entitlementRequests: 200, usedRequests: 30, remainingPercentage: 85 } } };
+export const ESPERA = { interval: 50, timeout: 5000 };
+export const NO_HAY = 99_999_999;
+export const LANZADOR_CON_HIJO = "const hijo = require('node:child_process').spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)']); console.log(hijo.pid); setInterval(() => {}, 1000);";

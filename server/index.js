@@ -194,7 +194,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const wsAuth = createWsAuth({ auth, isLoopback });   // quién entra por el socket de los chats
   // la cuenta de Copilot (Configuración → Proveedores IA): la suya, sin ninguna clave de GitHub en el entorno;
   // al iniciarla, los chats que la esperaban siguen
-  const lanzarCopilot = crearLanzarCopilot({ spec: launchers.spec, env: () => cleanEnv({ ...env }), spawn });
+  const lanzarCopilot = crearLanzarCopilot({ spec: launchers.spec, env: () => cleanEnv({ ...env }), spawn, isWin });
   const cuentaDeCopilot = crearCuentaDeCopilot(lanzarCopilot);
   const entradaEnCopilot = crearEntrada({ lanzar: lanzarCopilot, alEntrar: () => bridge.authRestored() });
   const bridge = createChatBridge({

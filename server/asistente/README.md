@@ -19,7 +19,7 @@ La mitad del bridge del dominio asistente: los chats con Copilot y lo que necesi
 
 Lo usan cuenta-de-copilot, salir-de-copilot y la entrada:
 
-- `lanzar-copilot.js`: `crearLanzarCopilot({ spec, env, spawn })` → `(argumentos)`, que lanza el CLI de Copilot sin ventana y con el entorno de ese momento.
+- `lanzar-copilot.js`: `crearLanzarCopilot({ spec, env, spawn, isWin })` → `(argumentos)`, que lanza el CLI de Copilot sin ventana y con el entorno de ese momento. Al cerrarlo se cierra también lo que haya lanzado él (el `copilot` de npm es un lanzador); en Windows se cierra solo el que se lanza.
 - `motivo.js`: `motivoDe(error)`, lo que se dice de un fallo de Copilot: que no está instalado o su mensaje, hasta 300 caracteres.
 
 Lo usan entrar-en-copilot, ver-entrada-en-copilot y cancelar-entrada-en-copilot: `entrada.js`, `crearEntrada({ lanzar, alEntrar })` → `{ arrancar, comoVa, cancelar }`, la entrada por código de dispositivo, una como mucho a la vez. `arrancar` lanza `copilot login --device-code` (o sigue con la que haya en marcha), espera hasta 8 segundos a que diga el código (si no, la deja y lo dice) y da cómo va: `{ running, ok, error, url, code }`. Caduca a los 15 minutos. Cada entrada (`entrada-nueva.js`) lee el código de lo que dice Copilot, del que guarda los últimos 20 000 caracteres (`ayudantes-entrada.js`), y acaba cuando Copilot se cierra, se cancela o caduca. `alEntrar` se llama si ha acabado bien.
