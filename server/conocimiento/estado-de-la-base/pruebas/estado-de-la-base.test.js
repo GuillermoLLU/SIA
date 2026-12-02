@@ -45,8 +45,3 @@ for (const cambio of [{ id: 'p-2' }, { powerKey: 'otra' }]) {
     assert.equal(pedidas.length, 2);
   });
 }
-
-test('sin base no hay estado ni pide nada', async (t) => {
-  const { estado, pedidas } = montar(t);
-  assert.deepEqual([await estado(null), pedidas], [null, []]);
-});

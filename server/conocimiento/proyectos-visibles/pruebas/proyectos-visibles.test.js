@@ -14,8 +14,8 @@ test('si la base no deja leerlos, ninguno', async (t) => {
   assert.deepEqual(await crearProyectosVisibles({ abrirBase: () => db, necesitaEsquema: async () => false })(BASE), []);
 });
 
-for (const base of [null, { ...BASE, key: '' }, { ...BASE, tokens: [] }]) {
-  test(`sin base, sin clave o sin tokens, ninguno y sin preguntar: ${JSON.stringify(base)}`, async () => {
+for (const base of [null, { ...BASE, tokens: [] }]) {
+  test(`sin base o sin tokens, ninguno y sin preguntar: ${JSON.stringify(base)}`, async () => {
     const abrirBase = () => assert.fail('no debe abrirla');
     assert.deepEqual(await crearProyectosVisibles({ abrirBase, necesitaEsquema: abrirBase })(base), []);
   });

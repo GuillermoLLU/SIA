@@ -1,6 +1,6 @@
 # estado-de-la-base (bridge)
 
-Lo que dice de sí misma una base a quien la abre con su clave de poder (`sia_status`): la versión de su esquema y qué abre esa clave. Lo guarda 15 segundos por base y clave, también si no responde. Sin base, o si la base no responde con un objeto, no hay estado (`null`).
+Lo que dice de sí misma una base a quien la abre con su clave de poder (`sia_status`): la versión de su esquema y qué abre esa clave. Lo guarda 15 segundos por base y clave, también si no responde. Si la base no responde con un objeto, no hay estado (`null`).
 
 ## Cómo se invoca
 
