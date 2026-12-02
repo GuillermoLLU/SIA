@@ -24,7 +24,7 @@ import { mountChatView } from './chat/chat-view.js';
 import { mountPalette } from './skills/palette-view.js';
 import { mountSettings } from './settings/settings-view.js';
 import { mountProviders } from './settings/providers-view.js';
-import { mountLabView } from './lab/lab-view.js';
+import { montarLaboratorio } from './conocimiento/laboratorio/laboratorio.js';
 import { montarGestionDeEnlaces } from './conocimiento/gestionar-enlaces/gestionar-enlaces.js';
 import { montarAdministracionDeProyectos } from './conocimiento/administrar-proyectos/administrar-proyectos.js';
 import { VIEWS } from './users/views.js';
@@ -108,7 +108,7 @@ const perms = createPermsWatch({
     settings.showBox('administracion', show.admin);
     linksDirectory.show(show.links, show.linksEdit);
     // el catálogo de skills (Configuración → Skills) depende de esos permisos: al día si han cambiado
-    if (quiet && changed && show.lab) lab.refresh({ background: true });
+    if (quiet && changed && show.lab) lab.refrescar();
   },
   onLost: () => { // sin base (o bridge caído) no hay vista que abrir: fuera lo que depende de ella
     settings.showBox('skills', false);
@@ -120,12 +120,12 @@ const perms = createPermsWatch({
 // Las skills: el catálogo en Configuración → Skills; abrir una cierra el modal y el editor ocupa la
 // pantalla; al volver, de nuevo el catálogo sobre la vista que había.
 let beforeLab = firstView(user);
-const lab = mountLabView({
-  api, dialogs, perms: perms.perms, onSkills: palette.setSkills,
-  onEditor: () => { if (views.current() !== 'lab') beforeLab = views.current(); settings.close(); views.go('lab'); },
-  onCatalog: () => { views.go(beforeLab); settings.open('skills'); },
+const lab = montarLaboratorio({
+  api, dialogs, permisos: perms.perms, alActualizar: palette.setSkills,
+  alAbrir: () => { if (views.current() !== 'lab') beforeLab = views.current(); settings.close(); views.go('lab'); },
+  alVolver: () => { views.go(beforeLab); settings.open('skills'); },
 });
-settings.onPane((name) => { if (name === 'skills') lab.refresh(); });
+settings.onPane((name) => { if (name === 'skills') lab.mostrar(); });
 montarAdministracionDeProyectos({ api, dialogs, toast, settings });
 // Gestión del equipo (users/): la caja Equipo de Configuración; «Métricas equipo» cierra el modal y
 // abre las métricas del equipo si también tiene esa vista.

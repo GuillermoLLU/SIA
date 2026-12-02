@@ -14,6 +14,7 @@ export const RUTA_REPETIDA = 'hay dos ficheros con la misma ruta';
 export const RUTA_DE_OTRA = 'hay una ruta que es a la vez fichero y carpeta de otro';
 export const SKILL_MD = 'SKILL.md';
 export const SIN_SKILL_MD = 'falta SKILL.md';
+export const SKILL_MD_VACIO = 'SKILL.md está vacío';
 export const VISIBILIDAD_NO_VALIDA = 'esa visibilidad no es de ninguno de tus proyectos';
 export const COMUN_SIN_PERMISO = 'Las skills comunes solo las crea o edita quien tiene Administración. Elige un proyecto en «Visibilidad».';
 export const VERSION_INICIAL = '1.0.0';

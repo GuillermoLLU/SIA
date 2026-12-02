@@ -5,6 +5,7 @@ La mitad web del dominio conocimiento: lo que se ve y se hace en la web sobre la
 | Feature | Qué hace | Dónde |
 |---|---|---|
 | [administrar-proyectos](administrar-proyectos/) | Lista los proyectos de la base con sus entradas, los crea y los borra | Configuración → Administración |
+| [laboratorio](laboratorio/) | El catálogo de las skills y su editor: crear, guardar como borrador, publicar y eliminar | Configuración → Skills |
 | [gestionar-enlaces](gestionar-enlaces/) | Lista los enlaces rápidos de los proyectos que se ven, abre cada uno y sus notas, y con permiso los añade, edita y borra | Configuración → Enlaces |
 
 `web/src/main.js` monta cada feature con lo que necesita de la app (el cliente del bridge, los diálogos, los avisos y Configuración) y, en la de enlaces, le dice cuándo se ve y si se puede editar según los permisos.
@@ -15,4 +16,4 @@ Aún no tiene: lo que usa con otros dominios es del compartido global de la web,
 
 ## Datos
 
-No guarda nada en el navegador: los proyectos y sus enlaces son de la base de conocimiento en uso, y los lee, crea, cambia y borra el bridge ([server/conocimiento](../../../server/conocimiento/)). La imagen de un enlace viaja como data URI, ya encogida en el navegador.
+En el navegador solo guarda la última copia del catálogo de skills (`sia-lab-cache`), sin ningún token. Las skills, los proyectos y sus enlaces son de la base de conocimiento en uso, y los borradores de skills, de este equipo; todo lo lee, crea, cambia y borra el bridge ([server/conocimiento](../../../server/conocimiento/)). La imagen de un enlace viaja como data URI, ya encogida en el navegador.

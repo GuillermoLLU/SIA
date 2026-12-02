@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { pedir } from '../../../shared/pruebas/ayudantes.js';
 import { ABRE_TODO, BASE_CON_SKILLS, BASE_DE_QUIEN_LLAMA, HUELLA_SGA, ID_MAL, NO_LABORATORIO, SKILLS, SOLO_LAB, SOLO_LECTURA } from '../../compartido/pruebas/constantes.js';
 import { ficherosDe, laSkill, montar } from './ayudantes.js';
-import { COMUN_SIN_PERMISO, COMUNES, CUERPOS_SIN_FICHEROS, EN_EL_LIMITE, FICHAS, FICHERO_MAL, FICHEROS_MAL, FUERA_DEL_LIMITE, HUELLA_AJENA, IDS_QUE_NO_VALEN, IDS_QUE_VALEN, MD, RUTA_MAL, RUTAS_QUE_NO_VALEN, RUTAS_QUE_VALEN, SIN_FICHEROS, SIN_SKILL_MD, TOKEN_SGA, VISIBILIDAD_NO_VALIDA, VISIBILIDADES_QUE_NO_VALEN } from './constantes.js';
+import { COMUN_SIN_PERMISO, COMUNES, CUERPOS_SIN_FICHEROS, EN_EL_LIMITE, FICHAS, FICHERO_MAL, FICHEROS_MAL, FUERA_DEL_LIMITE, HUELLA_AJENA, IDS_QUE_NO_VALEN, IDS_QUE_VALEN, MD, RUTA_MAL, RUTAS_QUE_NO_VALEN, RUTAS_QUE_VALEN, SIN_FICHEROS, SIN_SKILL_MD, SKILL_MD_VACIO, TOKEN_SGA, VACIOS, VISIBILIDAD_NO_VALIDA, VISIBILIDADES_QUE_NO_VALEN } from './constantes.js';
 
 test('publica una nueva en uno de sus proyectos, con el token que da su huella, y sincroniza', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-02T10:00:00.000Z') });
@@ -97,6 +97,7 @@ for (const [cuerpo, motivo] of [
   ...IDS_QUE_NO_VALEN.map((id) => [{ id, files: [MD], scope: HUELLA_SGA }, ID_MAL]),
   ...[null, 5, [], '"texto"', true].map((otro) => [otro, ID_MAL]),
   [{ id: 'faq', files: [{ path: 'skill.md', content: 'x' }], scope: HUELLA_SGA }, SIN_SKILL_MD],
+  ...VACIOS.map((content) => [{ id: 'faq', files: [{ path: 'a.md', content: 'x' }, { path: 'SKILL.md', content }], scope: HUELLA_SGA }, SKILL_MD_VACIO]),
 ]) {
   test(`no publica nada y dice por qué: ${JSON.stringify(cuerpo).slice(0, 70)} → ${motivo}`, async (t) => {
     const { url, tablas, sincronizadas } = await montar(t, SOLO_LAB);

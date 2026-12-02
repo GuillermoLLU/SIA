@@ -1,0 +1,33 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { etiqueta, idLimpio, listaDeFicheros, nombreDelProyecto, opcionesDeVisibilidad, plantilla } from '../ayudantes-reglas.js';
+import { VISIBILIDADES } from './constantes.js';
+
+test('la plantilla lleva el id como nombre y como título, con su cabecera', () => {
+  const texto = plantilla('mi-skill');
+  assert.match(texto, /^---\nname: mi-skill\ndescription: ".+"\n[\s\S]*\nenabled: true\n---\n\n# mi-skill\n/);
+});
+
+test('el id, en minúsculas y con su forma; si no la tiene, nada', () => {
+  assert.deepEqual(['Knowledge-FAQ', 'ab', `a${'b'.repeat(63)}`, 'f_2-x'].map(idLimpio), ['knowledge-faq', 'ab', `a${'b'.repeat(63)}`, 'f_2-x']);
+  assert.deepEqual(['a', 'a'.repeat(65), 'con espacios', '-empieza', 'x/ab', 'ab!', 'ñandú', '😀faq'].map(idLimpio), Array(8).fill(null));
+});
+
+test('el nombre de un proyecto: el que se ve, el que ya se conocía o «otro proyecto»', () => {
+  assert.deepEqual([nombreDelProyecto(VISIBILIDADES, 'h-sisu', 'Viejo'), nombreDelProyecto(VISIBILIDADES, 'h-9', 'Viejo'), nombreDelProyecto(VISIBILIDADES, 'h-9')], ['SISU', 'Viejo', 'otro proyecto']);
+});
+
+test('la etiqueta de una skill: su proyecto, «proyecto eliminado» o «Común»', () => {
+  assert.deepEqual([{ scope: 'h-sga', scopeName: null }, { scope: 'h-9', scopeName: 'Viejo' }, { scope: 'h-9', scopeName: null }, { scope: null, scopeName: null }].map((skill) => etiqueta(VISIBILIDADES, skill)), ['SGA', 'Viejo', 'proyecto eliminado', 'Común']);
+});
+
+test('la visibilidad: Común solo la elige el dueño; sin valor que valga, la primera que se puede', () => {
+  assert.deepEqual(opcionesDeVisibilidad(VISIBILIDADES, null, true), { opciones: [{ value: '', label: 'Común (todos)', disabled: false }, { value: 'h-sga', label: 'SGA' }, { value: 'h-sisu', label: 'SISU' }], elegida: '' });
+  assert.equal(opcionesDeVisibilidad(VISIBILIDADES, null, false).opciones[0].disabled, true);
+  assert.deepEqual([[null, false], ['h-sisu', false], ['h-9', false], ['h-9', true], ['h-sisu', true]].map(([actual, dueno]) => opcionesDeVisibilidad(VISIBILIDADES, actual, dueno).elegida), ['h-sga', 'h-sisu', 'h-sga', '', 'h-sisu']);
+  assert.equal(opcionesDeVisibilidad([], null, false).elegida, '');
+});
+
+test('los ficheros, en la lista que se manda', () => {
+  assert.deepEqual(listaDeFicheros(new Map([['SKILL.md', 'a'], ['b.md', 'b']])), [{ path: 'SKILL.md', content: 'a' }, { path: 'b.md', content: 'b' }]);
+});

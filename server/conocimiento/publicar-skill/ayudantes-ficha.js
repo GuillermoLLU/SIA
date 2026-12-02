@@ -2,7 +2,7 @@ import { VERSION_INICIAL } from './constantes.js';
 
 const lineaDe = (linea) => {
   const [clave, ...valor] = linea.split(':');
-  return valor.length ? [[clave.trim(), valor.join(':').trim().replace(/^["']|["']$/g, '')]] : [];
+  return valor.length ? [[clave.trim(), valor.join(':').trim().replace(/^(["'])((?:(?!\1).)*)\1$/, '$2')]] : [];
 };
 
 const cabecera = (texto) => {

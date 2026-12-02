@@ -1,0 +1,233 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
+import { abrir, claves, enElCampo, entrar, escribir, estado, montar, pestanas, pieza, pulsar, pulsarPestana, quitarPestana, retenida, tarjetas } from './ayudantes.js';
+import { ABRIR, AGENTE, COPIA, FICHEROS, HECHO, NO_DEJA, SKILLS } from './constantes.js';
+
+test('abrir una publicada la enseña con su SKILL.md, sus ficheros por ruta y su visibilidad', async (t) => {
+  const montado = montar(t);
+  await entrar(montado, 1);
+  assert.deepEqual([pieza('#lab-skill-id').textContent, pieza('#lab-textarea').value, estado(), pieza('#lab-work').hidden, montado.avisos], ['faq', '# FAQ', ['publicada', 'lab-state'], false, ['abrir']]);
+  assert.deepEqual(pestanas(), [['SKILL.md', 'lab-file-tab active'], ['phases/01.md×', 'lab-file-tab'], ['+ fichero', 'lab-file-tab']]);
+  assert.equal(pieza('#lab-scope .pick').classList.contains('inline'), true);
+  assert.deepEqual([pieza('#lab-scope-btn').textContent, pieza('#lab-scope-btn').disabled, pieza('#lab-publish').disabled, pieza('#lab-delete').disabled, pieza('#lab-textarea').readOnly], ['SISU', false, false, false, false]);
+});
+
+test('abrir un borrador: sin proyecto todavía', async (t) => {
+  const montado = montar(t);
+  await entrar(montado, 0);
+  assert.deepEqual([pieza('#lab-skill-id').textContent, estado(), pieza('#lab-scope [name="scope"]').value], ['prisa', ['borrador', 'lab-state'], '']);
+});
+
+test('una común publicada es de solo lectura para quien no es el dueño; un borrador o una de proyecto, no', async (t) => {
+  const montado = montar(t, { permisos: AGENTE });
+  await entrar(montado, 2);
+  assert.deepEqual([estado(), pieza('#lab-scope-btn').disabled, pieza('#lab-publish').disabled, pieza('#lab-delete').disabled, pieza('#lab-textarea').readOnly], [['común · solo lectura (la edita quien tiene Administración)', 'lab-state'], true, true, true, true]);
+  await abrir(1);
+  assert.deepEqual([pieza('#lab-publish').disabled, pieza('#lab-textarea').readOnly], [false, false]);
+  await abrir(0);
+  assert.deepEqual([pieza('#lab-publish').disabled, pieza('#lab-scope [name="scope"]').value], [false, 'h-sga']);
+});
+
+test('el dueño edita una común; sin saber aún qué abre su clave, solo lectura', async (t) => {
+  const montado = montar(t);
+  await entrar(montado, 2);
+  assert.deepEqual([estado()[0], pieza('#lab-publish').disabled], ['publicada', false]);
+});
+
+test('sin saber aún qué abre su clave, una común es de solo lectura', async (t) => {
+  const montado = montar(t, { permisos: null });
+  await entrar(montado, 2);
+  assert.deepEqual([pieza('#lab-publish').disabled, montado.vistos], [true, []]);
+});
+
+test('una sin SKILL.md se abre por su primer fichero; una sin ficheros, por un SKILL.md vacío', async (t) => {
+  const montado = montar(t, { rutas: { ...ABRIR, 'GET /api/skills/faq': () => ({ status: 200, body: { ...SKILLS[0], files: [FICHEROS[0]] } }), 'GET /api/skills/jira': () => ({ status: 200, body: { ...SKILLS[1], files: [] } }), 'PUT /api/drafts/jira': () => HECHO } });
+  await entrar(montado, 1);
+  assert.deepEqual([pieza('#lab-textarea').value, pestanas()[0][1]], ['Paso uno', 'lab-file-tab active']);
+  await abrir(2);
+  assert.deepEqual([pieza('#lab-textarea').value, pestanas()], ['', [['+ fichero', 'lab-file-tab']]]);
+  escribir('x');
+  await pulsar('#lab-save');
+  assert.deepEqual(montado.llamadas.at(-1).cuerpo, { files: [{ path: 'SKILL.md', content: 'x' }] });
+});
+
+test('si no se puede abrir, dice cuál y por qué, escapado, y deja abrir otra', async (t) => {
+  const montado = montar(t, { rutas: { ...ABRIR, 'GET /api/skills/faq': () => NO_DEJA, 'GET /api/drafts/prisa': () => NO_DEJA } });
+  await entrar(montado, 1);
+  await abrir(0);
+  assert.deepEqual(montado.vistos, [['alert', 'No se pudo abrir la skill', 'La base &lt;no&gt; deja'], ['alert', 'No se pudo abrir el borrador', 'La base &lt;no&gt; deja']]);
+  await abrir(2);
+  assert.equal(pieza('#lab-skill-id').textContent, 'jira');
+});
+
+test('pulsar dos tarjetas seguidas abre solo la primera, una vez', async (t) => {
+  const lenta = retenida({ status: 200, body: { ...SKILLS[0], files: FICHEROS } });
+  const montado = montar(t, { rutas: { ...ABRIR, 'GET /api/skills/faq': lenta.ruta } });
+  await entrar(montado);
+  tarjetas()[1].click();
+  tarjetas()[1].click();
+  tarjetas()[2].click();
+  await lenta.soltar();
+  assert.deepEqual([claves(montado.llamadas).slice(3), pieza('#lab-skill-id').textContent], [['GET /api/skills/faq'], 'faq']);
+});
+
+test('escribir marca los cambios; cambiar de fichero conserva lo escrito en cada uno', async (t) => {
+  const montado = montar(t);
+  await entrar(montado, 1);
+  escribir('# Otra');
+  assert.deepEqual(estado(), ['cambios sin guardar', 'lab-state dirty']);
+  await pulsarPestana('phases/01.md');
+  assert.deepEqual([pieza('#lab-textarea').value, pestanas().map(([, clase]) => clase)], ['Paso uno', ['lab-file-tab', 'lab-file-tab active', 'lab-file-tab']]);
+  escribir('Paso dos');
+  await pulsarPestana('SKILL.md');
+  assert.equal(pieza('#lab-textarea').value, '# Otra');
+});
+
+for (const escrita of ['//phases/02.md', 'phases/02.md']) {
+  test(`«+ fichero» lo añade con su título, sin barras delante, y lo abre: ${escrita}`, async (t) => {
+    const montado = montar(t, { respuestas: [escrita] });
+    await entrar(montado, 1);
+    await pulsarPestana('+ fichero');
+    assert.deepEqual([montado.vistos, pieza('#lab-textarea').value, pestanas().map(([texto]) => texto), estado()[0]], [[['prompt', 'Nuevo fichero', 'phases/01-captura.md', 'Ruta relativa dentro de la skill:']], '# phases/02.md\n\n', ['SKILL.md', 'phases/01.md×', 'phases/02.md×', '+ fichero'], 'cambios sin guardar']);
+  });
+}
+
+for (const escrita of [null, '', '/']) {
+  test(`«+ fichero» sin ruta no añade nada: ${JSON.stringify(escrita)}`, async (t) => {
+    const montado = montar(t, { respuestas: [escrita] });
+    await entrar(montado, 1);
+    await pulsarPestana('+ fichero');
+    assert.deepEqual([pestanas().length, estado()[0], montado.vistos.length], [3, 'publicada', 1]);
+  });
+}
+
+test('«+ fichero» con una ruta que ya está lo dice, escapado, y no toca el que había', async (t) => {
+  const montado = montar(t, { respuestas: ['a<b>.md', 'a<b>.md'] });
+  await entrar(montado, 1);
+  await pulsarPestana('+ fichero');
+  escribir('mío');
+  await pulsarPestana('+ fichero');
+  assert.deepEqual([montado.vistos.at(-1), pieza('#lab-textarea').value, pieza('#lab-file-tabs b')], [['alert', 'Ya existe', 'La skill ya tiene un fichero <code>a&lt;b&gt;.md</code>.'], 'mío', null]);
+});
+
+test('quitar un fichero lo pide confirmar; si era el abierto, pasa a SKILL.md; si no, sigue donde estaba', async (t) => {
+  const montado = montar(t, { respuestas: [false, true] });
+  await entrar(montado, 1);
+  await quitarPestana('phases/01.md');
+  assert.deepEqual([pestanas().length, estado()[0]], [3, 'publicada']);
+  await pulsarPestana('phases/01.md');
+  await quitarPestana('phases/01.md');
+  assert.deepEqual([montado.vistos[0], pestanas().map(([texto]) => texto), pieza('#lab-textarea').value, estado()[0]], [['confirm', 'Eliminar fichero', 'Se eliminará <code>phases/01.md</code> de la skill (al publicar desaparecerá también del catálogo).', 'Eliminar'], ['SKILL.md', '+ fichero'], '# FAQ', 'cambios sin guardar']);
+});
+
+test('quitar un fichero que no es el abierto deja abierto el que estaba', async (t) => {
+  const montado = montar(t, { respuestas: ['z.md', true] });
+  await entrar(montado, 1);
+  await pulsarPestana('+ fichero');
+  await quitarPestana('phases/01.md');
+  assert.deepEqual([pieza('#lab-textarea').value, pestanas()], ['# z.md\n\n', [['SKILL.md', 'lab-file-tab'], ['z.md×', 'lab-file-tab active'], ['+ fichero', 'lab-file-tab']]]);
+});
+
+test('el selector de visibilidad se abre y elige', async (t) => {
+  const montado = montar(t);
+  await entrar(montado, 1);
+  await pulsar('#lab-scope-btn');
+  await pulsar('#lab-scope [data-pick-opt="h-sga"]');
+  assert.equal(pieza('#lab-scope [name="scope"]').value, 'h-sga');
+});
+
+test('«Nueva skill» abre un borrador con la plantilla, sin guardar', async (t) => {
+  const montado = montar(t, { respuestas: ['Mi-Skill'] });
+  await entrar(montado);
+  await pulsar('#lab-cards .new');
+  assert.deepEqual([montado.vistos, pieza('#lab-skill-id').textContent, estado(), pieza('#lab-textarea').value.startsWith('---\nname: mi-skill\n')], [[['prompt', 'Nueva skill', 'knowledge-faq', 'Identificador en kebab-case (será la carpeta y el nombre técnico):']], 'mi-skill', ['borrador nuevo (sin guardar)', 'lab-state dirty'], true]);
+});
+
+for (const [escrito, aviso] of [
+  [null, undefined],
+  ['', undefined],
+  ['con espacios', ['alert', 'Identificador inválido', 'Usa solo letras, números y guiones (p. ej. <code>knowledge-faq</code>).']],
+  ['FAQ', ['alert', 'Ya existe', 'Ya hay una skill o un borrador <code>faq</code>.']],
+  ['prisa', ['alert', 'Ya existe', 'Ya hay una skill o un borrador <code>prisa</code>.']],
+]) {
+  test(`«Nueva skill» no abre nada: ${JSON.stringify(escrito)}`, async (t) => {
+    const montado = montar(t, { respuestas: [escrito] });
+    await entrar(montado);
+    await pulsar('#lab-cards .new');
+    assert.deepEqual([montado.vistos[1], pieza('#lab-work').hidden, montado.avisos], [aviso, true, []]);
+  });
+}
+
+test('una skill nueva la edita también quien no es el dueño, y eliminarla es eliminar su borrador', async (t) => {
+  const montado = montar(t, { permisos: AGENTE, respuestas: ['nueva', false] });
+  await entrar(montado);
+  await pulsar('#lab-cards .new');
+  assert.deepEqual([pieza('#lab-publish').disabled, pieza('#lab-textarea').readOnly], [false, false]);
+  await pulsar('#lab-delete');
+  assert.equal(montado.vistos.at(-1)[1], 'Eliminar borrador');
+});
+
+test('abierta desde la copia, antes de saber los proyectos, solo se puede elegir Común', async (t) => {
+  const lenta = retenida({ status: 200, body: [] });
+  const montado = montar(t, { rutas: { ...ABRIR, 'GET /api/groups': lenta.ruta }, copia: JSON.stringify(COPIA) });
+  const mostrando = montado.laboratorio.mostrar();
+  await abrir(1);
+  assert.deepEqual([...document.querySelectorAll('#lab-scope [data-pick-opt]')].map((opcion) => opcion.textContent), ['Común (todos)']);
+  await lenta.soltar();
+  await mostrando;
+});
+
+test('volver sin cambios lleva al catálogo; con ellos lo pregunta y solo sale si se confirma', async (t) => {
+  const montado = montar(t, { respuestas: [false, true] });
+  await entrar(montado, 1);
+  escribir('# Otra');
+  await pulsar('#lab-back');
+  assert.deepEqual([montado.vistos, pieza('#lab-work').hidden], [[['confirm', 'Cambios sin guardar', 'Si vuelves al catálogo perderás los cambios no guardados. ¿Salir igualmente?', 'Salir sin guardar']], false]);
+  await pulsar('#lab-back');
+  assert.deepEqual([pieza('#lab-work').hidden, montado.avisos], [true, ['abrir', 'volver']]);
+  await abrir(1);
+  await pulsar('#lab-back');
+  assert.deepEqual([montado.vistos.length, montado.avisos], [2, ['abrir', 'volver', 'abrir', 'volver']]);
+});
+
+test('abrir otra con cambios sin guardar lo pregunta: si no se confirma, vuelve al editor con lo escrito; si se confirma, la abre', async (t) => {
+  const montado = montar(t, { respuestas: [false, true] });
+  await entrar(montado, 1);
+  escribir('# Otra');
+  await abrir(2);
+  assert.deepEqual([montado.vistos, pieza('#lab-skill-id').textContent, pieza('#lab-textarea').value, montado.avisos], [[['confirm', 'Cambios sin guardar', '<strong>faq</strong> tiene cambios sin guardar y los perderás. ¿Abrir otra igualmente?', 'Abrir sin guardar']], 'faq', '# Otra', ['abrir', 'abrir']]);
+  await abrir(2);
+  assert.equal(pieza('#lab-skill-id').textContent, 'jira');
+});
+
+test('mientras hay algo en marcha, «+ fichero» y quitar esperan a que acabe', async (t) => {
+  const lenta = retenida(HECHO);
+  const montado = montar(t, { rutas: { ...ABRIR, 'PUT /api/drafts/faq': lenta.ruta }, respuestas: ['z.md', true] });
+  await entrar(montado, 1);
+  pieza('#lab-save').click();
+  await pulsarPestana('+ fichero');
+  await quitarPestana('phases/01.md');
+  assert.deepEqual(montado.vistos, []);
+  await lenta.soltar();
+  assert.deepEqual(montado.vistos.map(([tipo]) => tipo), ['prompt', 'confirm']);
+});
+
+test('si lo que estaba en marcha era borrarla, «+ fichero» ya no hace nada', async (t) => {
+  const lenta = retenida(HECHO);
+  const montado = montar(t, { rutas: { ...ABRIR, 'DELETE /api/skills/faq': lenta.ruta }, respuestas: [true] });
+  await entrar(montado, 1);
+  await pulsar('#lab-delete');
+  await pulsarPestana('+ fichero');
+  await lenta.soltar();
+  await asentar();
+  assert.deepEqual([montado.vistos.length, montado.avisos.at(-1)], [1, 'volver']);
+});
+
+test('la visibilidad elegida es la que se publica', async (t) => {
+  const montado = montar(t, { rutas: { ...ABRIR, 'POST /api/skills/publish': () => HECHO }, respuestas: [true] });
+  await entrar(montado, 1);
+  enElCampo('h-sga');
+  await pulsar('#lab-publish');
+  assert.equal(montado.llamadas.at(-1).cuerpo.scope, 'h-sga');
+});

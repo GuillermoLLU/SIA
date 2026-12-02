@@ -1,13 +1,13 @@
 # publicar-skill (bridge)
 
-`POST /api/skills/publish { id, files: [{ path, content }], scope? }`: publica una skill en la base de conocimiento, o la cambia si ya estaba, y sincroniza la copia de este equipo. Pide que la clave de poder de quien llama abra el Laboratorio (`lab`). El nombre, la descripción, la categoría, la versión y si está activa salen de la cabecera de `SKILL.md`.
+`POST /api/skills/publish { id, files: [{ path, content }], scope? }`: publica una skill en la base de conocimiento, o la cambia si ya estaba, y sincroniza la copia de este equipo. Pide que la clave de poder de quien llama abra el Laboratorio (`lab`). El nombre, la descripción, la categoría, la versión y si está activa salen de la cabecera de `SKILL.md`; unas comillas alrededor de un valor se quitan, pero solo si forman pareja.
 
 `scope` es la visibilidad: la huella sha256 del token de uno de los proyectos de quien llama, que el bridge cambia por el token, o nada para una común. Las comunes solo las crea o edita el dueño; tampoco se puede cambiar de proyecto una común sin serlo.
 
 Valida en la entrada, antes de escribir nada:
 
 - Un id de 2 a 64 letras sin tilde, números, guiones o guiones bajos, que empieza por letra o número.
-- Los ficheros, con las mismas reglas que [guardar-borrador](../guardar-borrador/): de 1 a 200, rutas de hasta 200 caracteres que se guardan tal como llegan, contenidos de hasta 1.000.000 de caracteres, sin rutas repetidas ni una que sea a la vez fichero y carpeta de otro. Uno tiene que ser `SKILL.md`.
+- Los ficheros, con las mismas reglas que [guardar-borrador](../guardar-borrador/): de 1 a 200, rutas de hasta 200 caracteres que se guardan tal como llegan, contenidos de hasta 1.000.000 de caracteres, sin rutas repetidas ni una que sea a la vez fichero y carpeta de otro. Uno tiene que ser `SKILL.md`, y no puede estar vacío ni ser solo espacios.
 - Una visibilidad que sea de alguno de sus proyectos.
 
 Primero guarda la ficha y los ficheros y al final quita los que sobran: si la base falla a mitad, no se pierde ningún fichero. Publicar dos veces lo mismo deja lo mismo.
