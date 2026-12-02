@@ -65,7 +65,8 @@ sus reglas, sus pruebas y su pantalla, sin tener que entender el resto.
 
 - Cada feature lleva sus pruebas en su carpeta `pruebas/`: las unitarias en
   `*.test.js` y las de extremo a extremo en `*.e2e.js`. Lo que aún no se ha
-  migrado lleva su `*.test.js` al lado, salvo lo que ya tiene su `pruebas/`. Una regla nueva sin prueba no entra.
+  migrado lleva su `*.test.js` al lado, y en su `pruebas/` lo que ya le haya
+  añadido una rama. Una regla nueva sin prueba no entra.
   Las rutas se prueban con `json`/`readBody` falsos y la sesión ya resuelta.
 - Cada feature prueba solo lo suyo y todo se lanza por carpetas
   ([scripts/calidad](../scripts/calidad/)): `npm test -- carpeta…` y
