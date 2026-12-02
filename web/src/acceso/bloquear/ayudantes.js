@@ -15,13 +15,10 @@ export const cuerpoElegirPin = (largo, error) => `<p>Aún no tienes PIN. Es el q
 const elegirPin = async (dialogs, largo) => {
   let error = '';
   for (;;) {
-    const elegido = dialogs.open({ title: 'Elige tu PIN de bloqueo', okLabel: 'Guardar y bloquear', centered: true, bodyHTML: cuerpoElegirPin(largo, error) });
-    const pin = document.getElementById('lock-dlg-1');
-    const repetido = document.getElementById('lock-dlg-2');
-    pin.focus();
-    if (!(await elegido)) return null;
-    error = problemaPin(pin.value, repetido.value, largo);
-    if (!error) return pin.value;
+    if (!await dialogs.open({ title: 'Elige tu PIN de bloqueo', okLabel: 'Guardar y bloquear', centered: true, bodyHTML: cuerpoElegirPin(largo, error) })) return null;
+    const pin = document.getElementById('lock-dlg-1').value;
+    error = problemaPin(pin, document.getElementById('lock-dlg-2').value, largo);
+    if (!error) return pin;
   }
 };
 

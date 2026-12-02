@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { abrirSia } from '../../../ui/pruebas/ayudantes-e2e.js';
 import { E2E } from '../../../ui/pruebas/constantes.js';
 import { abrirLaboratorio, aceptar, lento, tarjetas, visibilidad } from './ayudantes-e2e.js';
-import { BASE_CON_SKILLS, QUIEN_LLEVA_SKILLS, SKILL_MD_VACIO } from './constantes.js';
+import { BASE_CON_ENLACE, BASE_CON_SKILLS, QUIEN_LLEVA_SKILLS, SKILL_MD_VACIO } from './constantes.js';
 
 test('el Laboratorio enseña cada skill con su proyecto, la abre con su visibilidad y la publica en otro proyecto, sin que la pantalla reciba ningún token', E2E, async (t) => {
   const { pagina, pedir, errores } = await abrirSia(t, { usuario: QUIEN_LLEVA_SKILLS, base: BASE_CON_SKILLS });
@@ -71,12 +71,12 @@ test('lo escrito mientras carga otra skill o mientras se publica no se pierde, y
   await pagina.locator('#lab-skill-id', { hasText: 'jira' }).waitFor();
   await lento(pagina, '**/api/skills/faq');
   await abrirLaboratorio(pagina);
+  const cargada = pagina.waitForResponse('**/api/skills/faq');
   await pagina.locator('#lab-cards .lab-card', { hasText: 'FAQ' }).click();
   await pagina.click('#settings-close');
   await pagina.fill('#lab-textarea', 'TEXTO MIO');
-  await pagina.locator('#dialog-title', { hasText: 'Cambios sin guardar' }).waitFor();
-  await pagina.click('#dialog-actions .lab-btn:not(.primary)');
-  assert.deepEqual([await pagina.textContent('#lab-skill-id'), await pagina.inputValue('#lab-textarea')], ['jira', 'TEXTO MIO']);
+  await cargada;
+  assert.deepEqual([await pagina.textContent('#lab-skill-id'), await pagina.inputValue('#lab-textarea'), await pagina.isVisible('#dialog-overlay')], ['jira', 'TEXTO MIO', false]);
   await lento(pagina, '**/api/skills/publish');
   await pagina.click('#lab-publish');
   await aceptar(pagina);
@@ -90,4 +90,26 @@ test('lo escrito mientras carga otra skill o mientras se publica no se pierde, y
   await aceptar(pagina);
   await pagina.locator('#lab-cards .lab-card', { hasText: 'Jira' }).waitFor();
   assert.deepEqual(errores, []);
+});
+
+test('un aviso del Laboratorio no pisa el diálogo de otra pantalla: espera a que se responda, y un Enter no confirma lo que no se ve', E2E, async (t) => {
+  const { pagina, pedir, errores } = await abrirSia(t, { usuario: { ...QUIEN_LLEVA_SKILLS, views: ['lab', 'links'] }, base: BASE_CON_ENLACE });
+  await abrirLaboratorio(pagina);
+  await pagina.locator('#lab-cards .lab-card', { hasText: 'Jira' }).click();
+  await pagina.locator('#lab-skill-id', { hasText: 'jira' }).waitFor();
+  await pagina.fill('#lab-textarea', ' ');
+  await lento(pagina, '**/api/skills/publish');
+  await pagina.click('#lab-publish');
+  await aceptar(pagina);
+  const rechazada = pagina.waitForResponse('**/api/skills/publish');
+  await pagina.click('.top-ini');
+  await pagina.click('[data-act="edit"][data-i="0"]');
+  await pagina.click('#link-f-delete');
+  await rechazada;
+  assert.equal(await pagina.textContent('#dialog-title'), 'Eliminar enlace');
+  await pagina.click('#dialog-actions .lab-btn:not(.primary)');
+  await pagina.locator('#dialog-title', { hasText: 'No se pudo publicar' }).waitFor();
+  await pagina.keyboard.press('Enter');
+  await pagina.locator('#dialog-overlay').waitFor({ state: 'hidden' });
+  assert.deepEqual([(await pedir('/links')).map(({ title }) => title), errores], [['Confluence'], []]);
 });

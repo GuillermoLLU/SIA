@@ -42,3 +42,12 @@ export const BASE_CON_SKILLS = {
     skill_files: [{ id: 1, skill_id: 'faq', path: 'SKILL.md', content: '# FAQ' }, { id: 2, skill_id: 'jira', path: 'SKILL.md', content: '# Jira' }],
   },
 };
+export const BASE_CON_ENLACE = {
+  ...BASE_CON_SKILLS,
+  tablas: {
+    ...BASE_CON_SKILLS.tablas,
+    projects: [{ id: 1, name: 'SGA' }],
+    access_grants: [{ token: 'prj-sga-e2e', project_id: 1 }],
+    project_links: [{ id: 1, project_id: 1, title: 'Confluence', url: 'https://confluence.test', image: null, notes: null }],
+  },
+};

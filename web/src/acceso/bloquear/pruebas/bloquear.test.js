@@ -15,11 +15,10 @@ test('con PIN: echa el candado, abre la puerta y, al volver, avisa', async (t) =
   assert.deepEqual(sesion.abiertos, []);
 });
 
-test('la primera vez pide elegir el PIN, con el foco en el primer campo', async (t) => {
+test('la primera vez pide elegir el PIN', async (t) => {
   const sesion = montar(t, apiFalsa(SIN_PIN).api);
   await sesion.pulsar();
   assert.deepEqual(sesion.abiertos, [{ title: 'Elige tu PIN de bloqueo', okLabel: 'Guardar y bloquear', centered: true, bodyHTML: cuerpoElegirPin(4, '') }]);
-  assert.equal(document.activeElement, document.getElementById('lock-dlg-1'));
 });
 
 test('la primera vez, elegido el PIN, bloquea con él', async (t) => {

@@ -236,14 +236,24 @@ test('mientras hay algo en marcha, «+ fichero» y quitar no empiezan', async (t
   assert.deepEqual(montado.vistos.map(([tipo]) => tipo), ['prompt', 'confirm']);
 });
 
-test('lo escrito mientras carga otra skill se pregunta antes de sustituirlo: si no se confirma, sigue ahí', async (t) => {
+test('lo escrito mientras carga otra skill se queda: no se abre ni se pregunta nada, y después se puede abrir', async (t) => {
   const lenta = retenida({ status: 200, body: { ...SKILLS[1], files: [{ path: 'SKILL.md', content: '# Jira' }] } });
-  const montado = montar(t, { rutas: { ...ABRIR, 'GET /api/skills/jira': lenta.ruta }, respuestas: [false] });
+  const montado = montar(t, { rutas: { ...ABRIR, 'GET /api/skills/jira': lenta.ruta }, respuestas: [true] });
   await entrar(montado, 1);
   await abrir(2);
   escribir('TEXTO MIO');
   await lenta.soltar();
-  assert.deepEqual([montado.vistos.map(([, titulo]) => titulo), pieza('#lab-skill-id').textContent, pieza('#lab-textarea').value, estado()[0]], [['Cambios sin guardar'], 'faq', 'TEXTO MIO', 'cambios sin guardar']);
+  assert.deepEqual([montado.vistos, pieza('#lab-skill-id').textContent, pieza('#lab-textarea').value, estado()[0], montado.avisos], [[], 'faq', 'TEXTO MIO', 'cambios sin guardar', ['abrir']]);
+  await abrir(2);
+  assert.deepEqual([montado.vistos.length, pieza('#lab-skill-id').textContent], [1, 'jira']);
+});
+
+test('los cambios sin guardar se preguntan antes de pedir la otra', async (t) => {
+  const montado = montar(t, { respuestas: [false] });
+  await entrar(montado, 1);
+  escribir('# Otra');
+  await abrir(2);
+  assert.equal(claves(montado.llamadas).includes('GET /api/skills/jira'), false);
 });
 
 test('volver mientras carga otra no hace nada: se abre la que se pidió', async (t) => {

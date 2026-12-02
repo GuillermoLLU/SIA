@@ -9,6 +9,7 @@ test('arrastrar la inicial bloquea; la primera vez se elige el PIN', E2E, async 
   await pagina.waitForSelector('.top-ini');
   await arrastrarInicial(pagina);
   await pagina.waitForSelector('#lock-dlg-1');
+  assert.equal(await pagina.evaluate(() => document.activeElement.id), 'lock-dlg-1');
   await elegirPin(pagina, '1234', '1234');
   await pagina.waitForSelector('#lock-gate #lock-key');
   assert.deepEqual(await pedir('/lock'), { hasKey: true, locked: true, len: 4 });
