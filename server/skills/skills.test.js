@@ -5,7 +5,7 @@ import { parseFrontmatter, skillMeta, safeRelPath, visibleIds } from './skills.j
 test('parseFrontmatter: clave: valor, comillas fuera, también con CRLF; sin frontmatter, nada', () => {
   assert.deepEqual(parseFrontmatter('---\nname: "Jira"\ncategory: data\n---\n# x'), { name: 'Jira', category: 'data' });
   assert.deepEqual(parseFrontmatter('---\r\nname: Jira\r\nenabled: false\r\n---\r\n'), { name: 'Jira', enabled: 'false' });
-  assert.deepEqual(parseFrontmatter('---\na: Usa "hola"\nb: "Di" algo\nc: \'x\'\nd: "a" y "b"\ne: "\n---'), { a: 'Usa "hola"', b: '"Di" algo', c: 'x', d: '"a" y "b"', e: '"' });
+  assert.deepEqual(parseFrontmatter('---\na: Usa "hola"\nb: "Di" algo\nc: \'x\'\nd: "a" y "b"\ne: "\nf: "a b"\ng: ""\nh: ana\n---'), { a: 'Usa "hola"', b: '"Di" algo', c: 'x', d: '"a" y "b"', e: '"', f: 'a b', g: '', h: 'ana' });
   assert.deepEqual(parseFrontmatter('---\nsin dos puntos\n: sin clave\n  con : espacios  \npegado:x\n---'), { con: 'espacios', pegado: 'x' });
   assert.deepEqual(parseFrontmatter('# sin cabecera'), {});
   assert.deepEqual(parseFrontmatter(null), {});

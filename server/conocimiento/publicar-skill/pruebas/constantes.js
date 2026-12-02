@@ -63,4 +63,12 @@ export const FICHAS = [
   ['---\nname: "\n---', { ...FICHA, label: '"' }],
   ['---\nenabled: true\n: sin clave\nsin dos puntos\n  category :  ops  \n---', { ...FICHA, category: 'ops' }],
   ['---\nversion: 1.1.0\n---\n---\nversion: 2\n---', { ...FICHA, version: '1.1.0' }],
+  ['---\ndescription: uno---dos\nenabled: false\n---', { ...FICHA, description: 'uno---dos', enabled: false }],
+  ['---x\nname: a\n---', FICHA],
+  ['--\nname: a\n---', FICHA],
+  ['---\r\r\nname: a\n---', FICHA],
+  ['name: a\n---', FICHA],
+  ['---\n\n---\nname: x\n---', FICHA],
+  ['---\nname: a\n-- nota\ncategory: b\n---', { ...FICHA, label: 'a', category: 'b' }],
+  ['---\nname: ana\n---', { ...FICHA, label: 'ana' }],
 ];
