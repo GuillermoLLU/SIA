@@ -1,8 +1,8 @@
 # Pruebas y ayudantes de prueba de la web (compartido global)
 
-Lo que comparten las pruebas de la web de los dominios acceso y conocimiento, y las pruebas de los diálogos (`ui/dialog.js` y `ui/en-fila.js`), con sus mutantes. Solo lo usan las pruebas; el producto no importa nada de aquí.
+Lo que comparten las pruebas de la web de los dominios acceso y conocimiento y las del Chat, y las pruebas de los diálogos (`ui/dialog.js` y `ui/en-fila.js`), con sus mutantes. Solo lo usan las pruebas; el producto no importa nada de aquí.
 
-- `ayudantes-marcas.js`: `conMarca(nombre)`, el selector de un elemento por su marca `data-marca`. Lo usan las pruebas de laboratorio, gestionar-enlaces, paleta-de-skills, bloquear, cambiar-pin y los diálogos.
+- `ayudantes-marcas.js`: `conMarca(nombre)`, el selector de un elemento por su marca `data-marca`. Lo usan las pruebas de laboratorio, gestionar-enlaces, paleta-de-skills, bloquear, cambiar-pin, el Chat y los diálogos.
 - `ayudantes-dom.js`: el DOM simulado de las unitarias (happy-dom), con la preferencia de movimiento elegible, sus fotogramas (`requestAnimationFrame`) y sus eventos (`Event`), que hace fallar la prueba ante cualquier error sin tratar, y cómo escribir, pulsar o teclear en él.
 - `ayudantes-dialogo.js` y `constantes-dialogo.js`: el hueco de los diálogos, cómo mirarlo y cómo dejar pasar su reposo, para las pruebas de `ui/dialog.js` y las de quien encadena diálogos; `ayudantes-dialogo-e2e.js` abre Skills, desde donde su e2e los encadena.
 - `ayudantes-red.js`: el bridge falso de las unitarias, por red (`fetch`): cada ruta responde lo que la prueba diga, y `sinRed` simula que no hay bridge.

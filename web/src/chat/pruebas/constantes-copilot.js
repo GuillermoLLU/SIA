@@ -1,3 +1,4 @@
+export const CABECERA = /^Content-Length: (\d+)\r\n\r\n/;
 export const ADIOS = 'adiós';
 export const ADELANTE = 'copilot-falso-adelante';
 export const RECIBIDO = 'copilot-falso.jsonl';

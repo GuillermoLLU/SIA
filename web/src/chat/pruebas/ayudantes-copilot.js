@@ -1,11 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { frame } from '../../../../server/chats/copilot.js';
+import { trama } from './ayudantes-tramas.js';
 import { ADELANTE, ADIOS, RECIBIDO, SONDEO_MS } from './constantes-copilot.js';
 
 const enCasa = (nombre) => path.join(process.env.HOME, nombre);
 
-const responder = (id, resultado) => process.stdout.write(frame({ id, result: resultado }));
+const responder = (id, resultado) => process.stdout.write(trama({ id, result: resultado }));
 
 const crearSesion = (id) => {
   if (fs.existsSync(enCasa(ADELANTE))) responder(id, {});

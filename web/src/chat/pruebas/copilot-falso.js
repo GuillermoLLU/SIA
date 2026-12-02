@@ -1,6 +1,5 @@
-import { createFrameReader } from '../../../../server/chats/copilot.js';
 import { atender } from './ayudantes-copilot.js';
+import { crearLector } from './ayudantes-tramas.js';
 
-const leer = createFrameReader();
-process.stdin.on('data', (trozo) => leer(trozo).forEach(atender));
+process.stdin.on('data', crearLector(atender));
 process.stdin.on('end', () => process.exit());
