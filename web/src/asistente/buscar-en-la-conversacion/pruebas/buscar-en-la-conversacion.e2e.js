@@ -1,0 +1,31 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
+import { E2E } from '../../../ui/pruebas/constantes.js';
+import { abrirChat } from '../../compartido/pruebas/ayudantes-e2e.js';
+import { CON_LO_BUSCADO } from './constantes.js';
+
+test('busca en la conversación, cuenta lo hallado, va de uno a otro y al cerrar vuelve a la caja', E2E, async (t) => {
+  const { pagina, errores, decir, hasta } = await abrirChat(t);
+  const campo = pagina.locator(conMarca('buscar-en-el-chat'));
+  const cuenta = (texto) => hasta(async () => assert.equal(await pagina.innerText(conMarca('cuenta-de-la-busqueda')), texto));
+  await decir(CON_LO_BUSCADO);
+  await pagina.locator(conMarca('mensaje-de-copilot')).waitFor();
+  await pagina.keyboard.press('ControlOrMeta+f');
+  await campo.fill('azul y zap');
+  await cuenta('1/2');
+  await campo.fill('inexistente 😀 (');
+  await cuenta('Nada');
+  await campo.fill('zapato ');
+  await cuenta('1/4');
+  await campo.press('Enter');
+  await cuenta('2/4');
+  await pagina.click(conMarca('hallado-siguiente'));
+  await cuenta('3/4');
+  await pagina.click(conMarca('hallado-anterior'));
+  await cuenta('2/4');
+  await campo.press('Escape');
+  await campo.waitFor({ state: 'hidden' });
+  assert.equal(await pagina.locator(conMarca('caja-del-chat')).evaluate((caja) => caja === document.activeElement), true);
+  assert.deepEqual(errores, []);
+});

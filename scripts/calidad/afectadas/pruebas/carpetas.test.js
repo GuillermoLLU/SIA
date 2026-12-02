@@ -17,7 +17,7 @@ test('el compartido de un dominio cuenta como una carpeta más', (t) => {
   assert.deepEqual(carpetasAfectadas(['web/src/acceso/compartido/x.js'], proyecto(t)), ['web/src/acceso/compartido']);
 });
 
-for (const fichero of ['web/src/acceso/README.md', 'web/src/issues/issues-view.js', 'web/src/chat/conversation/view.js', 'docs/normas.md', 'package.json', 'serverless/a/b/c.js', 'web/src/main.js']) {
+for (const fichero of ['web/src/acceso/README.md', 'web/src/issues/issues-view.js', 'web/src/metrics/tabs/backlog.js', 'docs/normas.md', 'package.json', 'serverless/a/b/c.js', 'web/src/main.js']) {
   test(`lo que no está dentro de una feature migrada no cuenta: ${fichero}`, (t) => {
     assert.deepEqual(carpetasAfectadas([fichero], proyecto(t)), []);
   });

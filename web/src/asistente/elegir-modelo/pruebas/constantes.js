@@ -1,0 +1,11 @@
+const DE_GITHUB = { id: 'copilot', label: 'GitHub Copilot' };
+const DE_ACME = { id: 'acme', label: 'Acme <i>' };
+const AUTO = { id: 'auto', label: 'Auto', hint: 'elige Copilot por ti', efforts: [], defaultEffort: null, provider: null };
+const SOL = { id: 'sol', label: 'GPT <Sol>', hint: '×3 <i>', efforts: ['low', 'medium', 'raro'], defaultEffort: 'medium', provider: null };
+export const REPETIDO = { model: 'sol', effort: null, models: [SOL, { ...SOL, label: 'Otro' }], modelVia: null };
+export const DE_ID_RARO = { model: 'a"b', effort: null, models: [{ ...AUTO, id: 'a"b' }], modelVia: null };
+export const META = { model: 'sol', effort: 'low', models: [AUTO, SOL], modelVia: null };
+export const VACIA = { model: null, effort: null, models: [], modelVia: null };
+export const DE_VARIOS = { ...META, models: [{ ...AUTO, provider: DE_GITHUB }, { ...SOL, id: 'llama', provider: DE_ACME }, { ...SOL, provider: DE_GITHUB }] };
+export const DE_UNO = { ...META, models: [{ ...AUTO, provider: DE_ACME }] };
+export const CON_UNO_SIN = { ...META, models: [AUTO, { ...SOL, provider: DE_ACME }] };

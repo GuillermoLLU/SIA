@@ -14,7 +14,7 @@ export const BASE = {
   'scripts/calidad/README.md': '# calidad',
   'scripts/calidad/unitarias/unitarias.js': 'a',
   'web/src/issues/issues-view.js': 'a',
-  'web/src/chat/conversation/view.js': 'a',
+  'web/src/metrics/tabs/backlog.js': 'a',
   'docs/normas.md': 'a',
   'package.json': '{}',
 };

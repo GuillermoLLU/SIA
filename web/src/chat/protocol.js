@@ -28,6 +28,9 @@ export const parse = (raw) => { try { return JSON.parse(raw); } catch { return n
 // pantalla o perder la red tumban el socket mientras el proceso sigue vivo.
 export const closeReason = (code) => (code === 4423 ? 'locked' : code === 4409 ? 'handoff' : 'lost');
 
-// Mandar por un socket solo si está abierto.
-export const sendOn = (ws, m) => { if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(m)); };
 export const isOpen = (ws) => ws?.readyState === WebSocket.OPEN;
+export const sendOn = (ws, m) => {
+  if (!isOpen(ws)) return false;
+  ws.send(JSON.stringify(m));
+  return true;
+};

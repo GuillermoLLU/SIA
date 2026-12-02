@@ -1,9 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as dormir } from 'node:timers/promises';
-import { abrirSia } from '../../ui/pruebas/ayudantes-e2e.js';
 import { conMarca } from '../../ui/pruebas/ayudantes-marcas.js';
-import { ADELANTE, ESPERA_MS, LANZADOS, PUESTOS, QUIEN_CHATEA, RECIBIDO, SONDEO_MS } from './constantes-copilot.js';
+import { ADELANTE, ESPERA_MS, LANZADOS, RECIBIDO, SONDEO_MS } from './constantes-copilot.js';
 
 const ponerCopilot = (carpeta) => {
   fs.mkdirSync(carpeta);
@@ -30,7 +29,6 @@ export const conCopilot = () => {
     },
     arrancar: () => fs.writeFileSync(path.join(sitio.casa, ADELANTE), ''),
     recibidos: () => lineas(path.join(sitio.casa, RECIBIDO)),
-    modelos: () => lineas(path.join(sitio.casa, PUESTOS)),
     vivos: () => lineas(path.join(sitio.casa, LANZADOS)).filter(vivo).length,
     lanzados: () => lineas(path.join(sitio.casa, LANZADOS)).length,
   };
@@ -78,11 +76,3 @@ export const cerrarChat = async (pagina) => {
 };
 
 export const mensajes = (pagina, cuales) => pagina.locator(conMarca(`mensaje-${cuales}`)).allInnerTexts();
-
-export const abrirChat = async (t, copilot, pregunta) => {
-  const { pagina } = await abrirSia(t, { usuario: QUIEN_CHATEA, entorno: copilot.entorno });
-  copilot.arrancar();
-  await preguntar(pagina, pregunta);
-  await pagina.locator(conMarca('caja-del-chat')).waitFor();
-  return pagina;
-};

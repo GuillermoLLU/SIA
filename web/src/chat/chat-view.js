@@ -1,20 +1,10 @@
-// La vista Chat: un chat, con su sesión del bridge y, ocupando toda la vista,
-// su conversación (conversation/view.js). Se abre desde la portada escribiendo
-// la pregunta, sin elegir nada: Copilot, conocimiento autónomo y todo el
-// conocimiento al que la persona tiene acceso (start.js). El chat vive en el
-// bridge, no aquí: se puede recargar la página o abrir el mismo chat desde
-// otro dispositivo (multidispositivo: una sesión pasiva es un chat que tiene
-// otro dispositivo; no se roba, se reclama con un botón). Las reglas, en
-// sessions.js y protocol.js; los adjuntos, en uploads.js.
 import { esc } from '../ui/html.js';
 import { chatPlan } from './start.js';
 import { heroHtml } from './hero.js';
-import { MAX_MENSAJE } from './constantes.js';
+import { MAX_MENSAJE, SIN_CONEXION } from './constantes.js';
 import { msg, parse, closeReason, sendOn, isOpen } from './protocol.js';
 import { takesOrders } from './takes-orders.js';
 import { chatSessions, nextActive, uploadUrl, reconcile } from './sessions.js';
-import { createUploads } from './uploads.js';
-import { createConversationView } from './conversation/view.js';
 
 const HERO_OUT_MS = 400; // lo que tarda la portada en irse en fundido (style.css: .ai-hero-host.leaving)
 
@@ -24,7 +14,7 @@ const HERO_OUT_MS = 400; // lo que tarda la portada en irse en fundido (style.cs
 // 'chat'): qué se pinta primero al cargar (la portada o un chat vivo), para el
 // arranque · onLogin(): llevar a Configuración → Proveedores IA (Copilot sin
 // sesión) · onPalette(): abrir la paleta de skills (desde el «+» de la caja)
-export const mountChatView = ({ api, apiBase, wsUrl, dialogs, me = null, gate, onSkills, onFirstScreen = () => {}, onLogin = () => {}, onPalette = null }) => {
+export const mountChatView = ({ api, apiBase, wsUrl, dialogs, montarConversacion, crearAdjuntar, me = null, gate, onSkills, onFirstScreen = () => {}, onLogin = () => {}, onPalette = null }) => {
   const viewEl = document.getElementById('view-chat');
   const stackEl = document.getElementById('chat-stack');
   const sessions = new Map();
@@ -47,16 +37,21 @@ export const mountChatView = ({ api, apiBase, wsUrl, dialogs, me = null, gate, o
     const el = document.activeElement;
     return !!el && (el.tagName === 'INPUT' || (el.tagName === 'TEXTAREA' && !el.closest('.composer')));
   };
-  const focusActive = () => { const s = active(); if (s?.launched && !viewEl.hidden) s.view?.focus(); };
+  const focusActive = () => { const s = active(); if (s?.launched && !viewEl.hidden) s.view?.enfocar(); };
 
   const setActive = (id) => {
     activeId = id;
     for (const s of sessions.values()) s.pane.hidden = s.id !== id;
     const s = sessions.get(id);
-    if (s?.launched) requestAnimationFrame(() => { if (!typingElsewhere()) s.view?.focus(); });
+    if (s?.launched) requestAnimationFrame(() => { if (!typingElsewhere()) s.view?.enfocar(); });
   };
 
-  const uploads = createUploads({ api, active, dialogs });
+  const adjuntos = crearAdjuntar({ api, destino: () => (takesOrders(active()) ? active().view : null), dialogos: dialogs });
+  const enviar = (s, m) => {
+    const enviado = sendOn(s.ws, m);
+    if (!enviado) dialogs.alert(...SIN_CONEXION);
+    return enviado;
+  };
 
   /* La portada del chat (hero.js): un saludo y el campo de la pregunta. Al
      enviar, el chat arranca con esa pregunta como primer mensaje. Los
@@ -103,28 +98,30 @@ export const mountChatView = ({ api, apiBase, wsUrl, dialogs, me = null, gate, o
   const materialize = (s) => {
     s.launched = true;
     if (!s.start.classList.contains('leaving')) s.start.hidden = true; // al lanzar, la portada se va con su animación
-    const draft = s.view?.draft();
-    s.view?.destroy();
-    s.view = createConversationView({
-      host: s.pane, fileUrl,
-      onSend: (text) => sendOn(s.ws, msg.say(text)),
-      onStop: () => sendOn(s.ws, msg.stop()),
-      onPick: (requestId, answers) => sendOn(s.ws, msg.answer(requestId, answers)),
-      onApprove: (requestId, allow) => sendOn(s.ws, msg.approve(requestId, allow)),
-      onAuthCheck: () => sendOn(s.ws, msg.authCheck()),
-      onLogin,
-      onAttach: () => uploads.pick(s),
-      onSkills: onPalette,
-      onClose: closeActive,
-      onTooLong: tooLong,
+    const borrador = s.view?.borrador();
+    s.view?.quitar();
+    s.view = montarConversacion({
+      casa: s.pane,
+      saludo: '¿Por dónde empezamos?',
+      urlDe: fileUrl,
+      decir: (text) => enviar(s, msg.say(text)),
+      parar: () => enviar(s, msg.stop()),
+      elegir: (requestId, answers) => enviar(s, msg.answer(requestId, answers)),
+      decidir: (requestId, allow) => enviar(s, msg.approve(requestId, allow)),
+      alComprobar: () => enviar(s, msg.authCheck()),
+      alEntrar: onLogin,
+      alAdjuntar: adjuntos.elegir,
+      alPedirSkills: onPalette,
+      alCerrar: closeActive,
+      alPasarse: tooLong,
     });
-    if (draft) s.view.restore(draft);
-    requestAnimationFrame(() => { if (!typingElsewhere()) s.view.focus(); });
+    if (borrador) s.view.reponer(borrador);
+    requestAnimationFrame(() => { if (!typingElsewhere()) s.view.enfocar(); });
   };
 
   /* Desmontar la conversación local sin tocar el chat del bridge. Al
      re-engancharse llega todo lo que lleva, así que no se pierde nada. */
-  const teardown = (s) => { if (s.view) { s.view.destroy(); s.view = null; } };
+  const teardown = (s) => { if (s.view) { s.view.quitar(); s.view = null; } };
 
   /* Abrir de verdad el chat: se pide la sesión al bridge con el plan de
      start.js y la portada se queda mientras el agente arranca: el saludo y lo
@@ -145,7 +142,7 @@ export const mountChatView = ({ api, apiBase, wsUrl, dialogs, me = null, gate, o
     s.start.classList.add('leaving');
     setTimeout(() => { s.start.hidden = true; }, HERO_OUT_MS);
     materialize(s);
-    s.view.local(prompt);
+    s.view.anticipar(prompt);
   };
 
   // attach: sesión viva del bridge a re-enganchar · passive: el chat existe en
@@ -200,7 +197,7 @@ export const mountChatView = ({ api, apiBase, wsUrl, dialogs, me = null, gate, o
     ws.onopen = () => {
       if (!attach) return;
       materialize(s);
-      if (s.opening) s.view.status('Abriendo el chat…');
+      if (s.opening) s.view.contarEstado('Abriendo el chat…');
       sendOn(ws, msg.attach(attach.id));
     };
     ws.onmessage = (e) => {
@@ -228,20 +225,19 @@ export const mountChatView = ({ api, apiBase, wsUrl, dialogs, me = null, gate, o
           // pasivas legítimas que se hubieran pospuesto en esa ventana
           if (lastSessionsList) reconcileSessions(lastSessionsList);
           break;
-        // la conversación (conversation/view.js)
-        case 'transcript': s.view?.feed(m); break;
-        case 'typing': s.view?.typing(m.text); break;
-        case 'thinking': s.view?.thinking(); break;
-        case 'ask': s.view?.ask(m); break;
-        case 'ask-off': s.view?.askOff(m.requestId); break;
-        case 'turn': s.view?.turn(); break;
-        case 'meta': s.view?.meta(m); break;
+        case 'transcript': s.view?.recibir(m); break;
+        case 'typing': s.view?.escribir(m.text); break;
+        case 'thinking': s.view?.pensar(); break;
+        case 'ask': s.view?.preguntar(m); break;
+        case 'ask-off': s.view?.dejarDePreguntar(m.requestId); break;
+        case 'turn': s.view?.acabarTurno(); break;
+        case 'meta': s.view?.ponerModelo(m); break;
         case 'auth-check': // «Ya la he iniciado» en la tarjeta de «sin sesión», y su CLI dice que aún no
           if (!m.ok) dialogs.alert('Copilot sigue sin sesión iniciada', '<p class="dlg-lead">Inicia sesión en Configuración → Proveedores IA y vuelve a probar.</p>');
           break;
         case 'exit': // el chat terminó: se deja leer lo último; «Nuevo chat» vuelve a la portada
           s.dead = true;
-          s.view?.ended();
+          s.view?.terminar();
           break;
         case 'notice': dialogs.alert(m.title, esc(m.message)); break;
         case 'gone': // la sesión ya no existe en el bridge
@@ -404,7 +400,7 @@ export const mountChatView = ({ api, apiBase, wsUrl, dialogs, me = null, gate, o
   window.addEventListener('focus', reviveControl);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) reviveControl(); });
 
-  uploads.wire(viewEl);
+  adjuntos.escuchar(viewEl);
   connectControl();
   createSession(); // arranque: la portada
 
@@ -417,9 +413,9 @@ export const mountChatView = ({ api, apiBase, wsUrl, dialogs, me = null, gate, o
     sendOrder: (text) => {
       const s = active();
       if (!takesOrders(s)) return false;
-      s.view.send(text);
-      s.view.focus();
-      return true;
+      const enviada = s.view.decir(text);
+      s.view.enfocar();
+      return enviada;
     },
   };
 };

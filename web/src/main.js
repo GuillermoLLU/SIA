@@ -21,6 +21,16 @@ import { montarBloquear } from './acceso/bloquear/bloquear.js';
 import { montarCambiarPin } from './acceso/cambiar-pin/cambiar-pin.js';
 import { CORP_HTML } from './app/corp.js';
 import { mountChatView } from './chat/chat-view.js';
+import { crearAdjuntar } from './asistente/adjuntar/adjuntar.js';
+import { crearBusqueda } from './asistente/buscar-en-la-conversacion/buscar-en-la-conversacion.js';
+import { crearCajaDeEscribir } from './asistente/caja-de-escribir/caja-de-escribir.js';
+import { crearContestar } from './asistente/contestar-a-copilot/contestar-a-copilot.js';
+import { crearMontarConversacion } from './asistente/conversacion/conversacion.js';
+import { crearElegirModelo } from './asistente/elegir-modelo/elegir-modelo.js';
+import { crearEnDirecto } from './asistente/en-directo/en-directo.js';
+import { esconderLaCaja } from './asistente/esconder-la-caja/esconder-la-caja.js';
+import { crearHilo } from './asistente/hilo/hilo.js';
+import { crearSinSesion } from './asistente/sin-sesion/sin-sesion.js';
 import { montarPaletaDeSkills } from './conocimiento/paleta-de-skills/paleta-de-skills.js';
 import { mountSettings } from './settings/settings-view.js';
 import { montarCuentaDeCopilot } from './asistente/cuenta-de-copilot/cuenta-de-copilot.js';
@@ -82,8 +92,9 @@ let palette = null;
 mountTheme({ toggleEl: $('theme-toggle') });
 // Copilot sin sesión iniciada (la tarjeta del chat): a Configuración → Proveedores IA
 const openProviders = () => settings.open('proveedores');
+const montarConversacion = crearMontarConversacion({ crearHilo, crearEnDirecto, crearContestar, crearSinSesion, crearCajaDeEscribir, crearBusqueda, esconderLaCaja, crearElegirModelo });
 chat = mountChatView({
-  api, apiBase, wsUrl, dialogs, me: user.name,
+  api, apiBase, wsUrl, dialogs, montarConversacion, crearAdjuntar, me: user.name,
   gate: gate.abrir, onSkills: (list) => palette.ponerSkills(list),
   // la portada solo marca el arranque si es lo primero que se ve
   onFirstScreen: (first) => { if (firstView(user) === 'chat') reveal(first); },
@@ -143,7 +154,7 @@ settings.onPane((name) => { if (name === 'priorizacion') { settings.setFull(true
 const PANELS = [
   { name: 'issues', mount: (el) => mountIssuesView(el, {
     api: createIssuesApi(api), me: user, toast, dialogs,
-    openChat: (host, issue) => mountIssueChat(host, { issue, wsUrl, loadProjects: chat.loadProjects, api, dialogs, fileUrl: chat.fileUrl, onLogin: openProviders }),
+    openChat: (host, issue) => mountIssueChat(host, { issue, wsUrl, loadProjects: chat.loadProjects, api, dialogs, fileUrl: chat.fileUrl, onLogin: openProviders, montarConversacion, crearAdjuntar }),
   }) },
   { name: 'backlog', mount: (el) => mountBacklogView(el, { api: createBacklogApi(api), toast }) },
   // Métricas: Equipo soporte es una de sus pestañas, con su propio periodo y sus filtros

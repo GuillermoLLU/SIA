@@ -1,0 +1,1 @@
+.conversation.tucked .cv-dock { opacity: .1; transform: translateY(6px); pointer-events: none; transition: opacity .4s ease, transform .4s ease; }

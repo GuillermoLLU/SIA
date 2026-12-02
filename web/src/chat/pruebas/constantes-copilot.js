@@ -1,12 +1,9 @@
 export const CABECERA = /^Content-Length: (\d+)\r\n\r\n/;
 export const ADIOS = 'adiós';
-export const PARADA_MS = 600;
-export const PLAN = 'plan';
-export const CONTESTA = { 'auth.getStatus': { isAuthenticated: true }, 'session.model.list': { list: [{ id: 'auto', name: 'Auto' }, { id: 'sol', name: 'GPT Sol' }] } };
+export const CONTESTA = { 'auth.getStatus': { isAuthenticated: true } };
 export const DE_MAS = 'x'.repeat(200_001);
 export const ADELANTE = 'copilot-falso-adelante';
 export const LANZADOS = 'copilot-falso-lanzado.jsonl';
-export const PUESTOS = 'copilot-falso-modelos.jsonl';
 export const RECIBIDO = 'copilot-falso.jsonl';
 export const ESPERA_MS = 15_000;
 export const SONDEO_MS = 50;
