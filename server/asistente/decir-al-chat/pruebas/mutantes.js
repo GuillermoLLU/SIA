@@ -1,5 +1,6 @@
 const decir = { fichero: '../decir-al-chat.js', pruebas: ['./decir-al-chat.test.js'] };
 const ayudantes = { fichero: '../ayudantes.js', pruebas: ['./decir-al-chat.test.js'] };
+const reloj = { fichero: '../ayudantes-reloj.js', pruebas: ['./decir-al-chat.test.js'] };
 
 export const MUTANTES = [
   { ...ayudantes, busca: '    if (cambiarModelo(chat, texto)) return;\n', cambia: '' },
@@ -13,10 +14,13 @@ export const MUTANTES = [
   { ...ayudantes, busca: 'wasFreeform: true', cambia: 'wasFreeform: false' },
   { ...ayudantes, busca: '  quitarPregunta(chat, requestId);\n', cambia: '' },
   { ...ayudantes, busca: '  chat.ocupado = true;\n', cambia: '' },
-  { ...ayudantes, busca: '  chat.pendiente = texto;\n', cambia: '' },
-  { ...ayudantes, busca: '  parar(chat);\n', cambia: '' },
   { ...decir, busca: 'texto.length > MAX_MENSAJE', cambia: 'texto.length >= MAX_MENSAJE' },
   { ...decir, busca: 'else if (texto) decir', cambia: 'else decir' },
   { ...ayudantes, busca: "typeof escrito === 'string' ? escrito.trim() : ''", cambia: "String(escrito ?? '').trim()" },
   { ...ayudantes, busca: 'escrito.trim()', cambia: 'escrito' },
+  { ...ayudantes, busca: 'cambiarModelo(chat, texto)', cambia: 'cambiarModelo(null, texto)' },
+  { ...ayudantes, busca: 'cambiarModelo(chat, texto)', cambia: 'cambiarModelo(chat, null)' },
+  { ...ayudantes, busca: 'enviar(chat, texto)', cambia: 'enviar(null, texto)' },
+  { ...reloj, busca: 'parar(chat)', cambia: 'parar(null)' },
+  { ...reloj, busca: '  chat.pendiente = texto;\n', cambia: '' },
 ];

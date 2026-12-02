@@ -24,9 +24,10 @@ for (const sessionId of ['s9', undefined, 7, '__proto__']) {
 for (const [meta, vista] of [[{}, 'chat'], [{ issue: 'INC1' }, 'issues']]) {
   test(`sin la vista ${vista} no se engancha`, async () => {
     const abierto = abiertoFalso({ meta });
-    const { vistas, reenganchar } = conReenganchar([abierto], () => false);
+    const { vistas, peticiones, reenganchar } = conReenganchar([abierto], () => false);
     const conexion = conexionFalsa();
     await reenganchar(conexion, { sessionId: 's1' });
+    assert.equal(peticiones[0], conexion.req);
     assert.deepEqual([vistas, conexion.ws.mandado, abierto.ws], [[vista], [{ type: 'error', message: 'No tienes acceso a este chat.' }], null]);
   });
 }

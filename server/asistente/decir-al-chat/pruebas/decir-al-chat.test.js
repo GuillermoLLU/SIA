@@ -10,8 +10,9 @@ test('lo envía', () => {
 });
 
 test('un cambio de modelo no se envía', () => {
-  const { chat, pasos, decir } = conChat({ preguntas: new Map([['u:R1', ABIERTA]]) }, true);
+  const { chat, pasos, ordenes, decir } = conChat({ preguntas: new Map([['u:R1', ABIERTA]]) }, true);
   decir('/model auto');
+  assert.deepEqual(ordenes, [[true, '/model auto']]);
   assert.deepEqual([pasos, chat.respuestas], [[], []]);
 });
 

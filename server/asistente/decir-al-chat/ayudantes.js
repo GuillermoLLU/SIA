@@ -1,6 +1,6 @@
 import { anotar } from '../compartido/anotar.js';
 import { quitarPregunta } from '../compartido/quitar-pregunta.js';
-import { PLAZO_MS } from './constantes.js';
+import { crearDejarPendiente } from './ayudantes-reloj.js';
 
 export const textoDe = (escrito) => (typeof escrito === 'string' ? escrito.trim() : '');
 
@@ -11,12 +11,6 @@ const responder = (chat, { requestId, rpcId }, texto) => {
   anotar(chat, [{ kind: 'user', id: `ans-${requestId}`, text: texto, ts: new Date().toISOString() }]);
   quitarPregunta(chat, requestId);
   chat.ocupado = true;
-};
-
-const crearDejarPendiente = ({ parar, enviarLoPendiente }) => (chat, texto) => {
-  chat.pendiente = texto;
-  chat.plazo = setTimeout(enviarLoPendiente, PLAZO_MS, chat);
-  parar(chat);
 };
 
 export const crearDecir = ({ cambiarModelo, parar, enviar, enviarLoPendiente }) => {

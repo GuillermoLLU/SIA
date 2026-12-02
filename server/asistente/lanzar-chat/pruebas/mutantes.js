@@ -31,4 +31,9 @@ export const MUTANTES = [
   { ...lanzar, busca: 'elegir(visibles.map(({ id }) => id), proyectos)', cambia: 'visibles.map(({ id }) => id)' },
   { ...lanzar, busca: '    abiertos.chats.set(abierto.id, abierto);\n', cambia: '' },
   { ...lanzar, busca: '    enganchar(abiertos, conexion, abierto);\n', cambia: '' },
+  { ...arranque, busca: '  abiertos.contarLista();\n  return chat;', cambia: '  return chat;' },
+  { ...arranque, busca: 'enviar(chat, ', cambia: 'enviar(null, ' },
+  { ...arranque, busca: 'effort: chat.esfuerzo', cambia: 'effort: null' },
+  { ...arranque, busca: 'modelVia: chat.via', cambia: 'modelVia: null' },
+  { ...lanzar, busca: 'proyectosVisibles(enUso)', cambia: 'proyectosVisibles(null)' },
 ];

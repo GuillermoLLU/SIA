@@ -14,9 +14,11 @@ test('el chat de una issue es el que la lleva, el primero', () => {
 });
 
 test('sin chat suyo, lo lanza con sus datos', async () => {
-  const { pasos, abrir } = conIssue();
-  assert.equal(await abrir(conexionFalsa(), { issue: 'INC1', knowledge: 'auto', projects: [1], prompt: 'da igual' }), 'chat');
+  const { pasos, quienes, abrir } = conIssue();
+  const conexion = conexionFalsa();
+  assert.equal(await abrir(conexion, { issue: 'INC1', knowledge: 'auto', projects: [1], prompt: 'da igual' }), 'chat');
   assert.deepEqual(pasos, [['permiso', 'issues'], ['lanzar', { conocimiento: 'auto', proyectos: [1], issue: 'INC1', primero: { texto: 'datos de PDA', visible: 'PDA' } }]]);
+  assert.deepEqual(quienes.map((suyo, i) => suyo === [conexion.req, conexion][i]), [true, true]);
 });
 
 for (const [caso, chat, mandado, pasos] of [['ya listo', { piezas: [] }, [{ type: 'started', sessionId: 's4' }], [['permiso', 'issues'], ['al día', 's4']]], ['que aún arranca', null, [], [['permiso', 'issues']]]]) {

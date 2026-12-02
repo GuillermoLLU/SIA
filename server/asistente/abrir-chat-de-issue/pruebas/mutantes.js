@@ -13,4 +13,6 @@ export const MUTANTES = [
   { ...retomar, busca: 'if (abierto.chat) mandar', cambia: 'mandar' },
   { ...retomar, busca: 'if (abierto.chat) ponerseAlDia', cambia: 'ponerseAlDia' },
   { ...retomar, busca: 'return abierto', cambia: 'return null' },
+  { ...abrir, busca: 'permiso(conexion.req, ', cambia: 'permiso(null, ' },
+  { ...abrir, busca: 'lanzar(conexion, ', cambia: 'lanzar(null, ' },
 ];

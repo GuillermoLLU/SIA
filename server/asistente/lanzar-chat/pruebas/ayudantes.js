@@ -7,11 +7,15 @@ export const conLanzar = ({ chat = Promise.withResolvers().promise, ...dependenc
   const pasos = [];
   const lanzados = [];
   const registro = [];
+  const basesVistas = [];
   const lanzar = crearLanzarChat({
     abiertos,
     instalado: () => true,
     base: () => BASE,
-    proyectosVisibles: async () => [{ id: 1 }, { id: 2 }],
+    proyectosVisibles: async (base) => {
+      basesVistas.push(base);
+      return [{ id: 1 }, { id: 2 }];
+    },
     servidor: (proyectos, base) => ({ proyectos, base: base?.id }),
     entorno: () => ({ env: { A: '1' }, args: ['--bash-env', 'on'] }),
     carpeta: (modo, base) => `/ws/${base?.id}/${modo}`,
@@ -19,12 +23,12 @@ export const conLanzar = ({ chat = Promise.withResolvers().promise, ...dependenc
       lanzados.push(opciones);
       return chat;
     },
-    enviar: (_, ...dicho) => pasos.push(['enviar', ...dicho]),
+    enviar: (...dicho) => pasos.push(['enviar', ...dicho]),
     ponerseAlDia: ({ id }) => pasos.push(['al día', id]),
     nuevoId: () => 'U-1',
     registrar: (linea) => registro.push(linea),
     ...dependencias,
   });
   const conexion = conexionFalsa();
-  return { abiertos, listas, pasos, lanzados, registro, conexion, lanzar: (pedido = {}) => lanzar(conexion, { ...PEDIDO, ...pedido }) };
+  return { abiertos, listas, pasos, lanzados, registro, basesVistas, conexion, lanzar: (pedido = {}) => lanzar(conexion, { ...PEDIDO, ...pedido }) };
 };

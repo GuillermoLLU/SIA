@@ -13,6 +13,13 @@ for (const [caso, aqui, contexto, aceptada] of [['de este equipo y con sesión',
   });
 }
 
+test('se mira de qué equipo viene esa petición', async () => {
+  const vistas = [];
+  const req = { url: '/?a=abc' };
+  await crearAceptarConexion({ auth: { context: async () => null }, deEsteEquipo: (suya) => vistas.push(suya) })(req);
+  assert.deepEqual([vistas.length, vistas[0] === req], [1, true]);
+});
+
 test('la sesión es la del token de la dirección', async () => {
   const tokens = [];
   await crearAceptarConexion({ auth: { context: async (token) => tokens.push(token) }, deEsteEquipo: () => true })({ url: '/?a=abc' });

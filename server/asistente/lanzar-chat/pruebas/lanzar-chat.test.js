@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { setImmediate as asentar } from 'node:timers/promises';
 import { socketFalso } from '../../compartido/pruebas/ayudantes-socket.js';
 import { conLanzar } from './ayudantes.js';
-import { COPILOT } from './constantes.js';
+import { BASE, COPILOT } from './constantes.js';
 
 test('arranca Copilot en la carpeta del modo, con los proyectos elegidos, su entorno y su id', async () => {
-  const { lanzados, lanzar } = conLanzar();
+  const { lanzados, basesVistas, lanzar } = conLanzar();
   lanzar();
   await asentar();
+  assert.deepEqual(basesVistas, [BASE]);
   const { argumentos, cwd, env, mcp, sessionId } = lanzados[0];
   assert.deepEqual([argumentos, cwd, env, mcp, sessionId], [['--bash-env', 'on'], '/ws/p-1/demand', { A: '1' }, { proyectos: [2], base: 'p-1' }, 'U-1']);
 });
@@ -28,11 +29,12 @@ test('mientras arranca ya está en la lista, y quien lo pide sabe cuál es', asy
 });
 
 test('listo, se le manda lo primero y quien lo tiene se pone al día', async () => {
-  const { abiertos, pasos, conexion, lanzar } = conLanzar({ chat: Promise.resolve(COPILOT) });
+  const { abiertos, listas, pasos, conexion, lanzar } = conLanzar({ chat: Promise.resolve(COPILOT) });
   assert.equal(await lanzar({ primero: { texto: 'datos', visible: 'INC1' } }), COPILOT);
-  assert.deepEqual([pasos, conexion.ws.mandado.at(-1)], [[['enviar', 'datos', 'INC1'], ['al día', 's1']], { type: 'started', sessionId: 's1' }]);
+  assert.deepEqual([pasos, conexion.ws.mandado.at(-1)], [[['enviar', COPILOT, 'datos', 'INC1'], ['al día', 's1']], { type: 'started', sessionId: 's1' }]);
   assert.equal(abiertos.chats.get('s1').chat, COPILOT);
-  assert.deepEqual(abiertos.lista(), [{ id: 's1', knowledge: 'demand', starting: false, model: 'auto', effort: null, modelVia: null, models: [{ id: 'auto' }], attached: true }]);
+  assert.deepEqual(listas(), [['s1'], ['s1']]);
+  assert.deepEqual(abiertos.lista(), [{ id: 's1', knowledge: 'demand', starting: false, model: 'auto', effort: 'low', modelVia: 'Luna', models: [{ id: 'auto' }], attached: true }]);
 });
 
 test('sin nada que mandar, no se manda', async () => {
@@ -49,7 +51,7 @@ test('si nadie lo tiene al estar listo, no se pone al día a nadie', async () =>
   abiertos.chats.get('s1').ws = null;
   resolve(COPILOT);
   await fin;
-  assert.deepEqual(pasos, [['enviar', 'hola', undefined]]);
+  assert.deepEqual(pasos, [['enviar', COPILOT, 'hola', undefined]]);
 });
 
 test('cada uno con su id', async () => {

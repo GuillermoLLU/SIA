@@ -8,4 +8,5 @@ export const MUTANTES = [
   { ...empezar, busca: '(mensaje.issue ?? null) === null', cambia: 'mensaje.issue === null' },
   { ...empezar, busca: 'conexion.abierto = null', cambia: '' },
   { ...empezar, busca: 'conexion.empezando = false', cambia: '' },
+  { ...empezar, busca: 'abrir(conexion, mensaje)', cambia: 'abrir(null, mensaje)' },
 ];

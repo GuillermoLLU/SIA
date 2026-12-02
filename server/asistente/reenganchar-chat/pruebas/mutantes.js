@@ -7,4 +7,5 @@ export const MUTANTES = [
   { ...reenganchar, busca: 'ws.readyState !== ws.OPEN || ', cambia: '' },
   { ...reenganchar, busca: ' || abiertos.chats.get(sessionId) !== abierto', cambia: '' },
   { ...reenganchar, busca: 'if (abierto.chat) ', cambia: '' },
+  { ...reenganchar, busca: 'permiso(req, ', cambia: 'permiso(null, ' },
 ];

@@ -6,8 +6,9 @@ import { conEmpezar } from './ayudantes.js';
 for (const [issue, cual] of [['INC1', 'issue'], ['', 'issue'], [7, 'issue'], [null, 'chat'], [undefined, 'chat']]) {
   test(`con la issue ${JSON.stringify(issue)} abre el de ${cual}`, async () => {
     const { pasos, empezar } = conEmpezar();
-    await empezar(conexionFalsa(), { issue, prompt: 'hola' });
-    assert.deepEqual(pasos, [[cual, { issue, prompt: 'hola' }]]);
+    const conexion = conexionFalsa();
+    await empezar(conexion, { issue, prompt: 'hola' });
+    assert.deepEqual([pasos.map(([quien, mensaje]) => [quien, mensaje]), pasos[0][2] === conexion], [[[cual, { issue, prompt: 'hola' }]], true]);
   });
 }
 

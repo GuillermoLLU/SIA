@@ -11,20 +11,23 @@ export const ponerFoto = (casa) => {
 
 export const conIssue = ({ permitido = true, chats = [] } = {}) => {
   const pasos = [];
+  const quienes = [];
   const { abiertos, listas } = abiertosFalsos(...chats);
   const abrir = crearAbrirChatDeIssue({
     abiertos,
-    permiso: async (_, vista) => {
+    permiso: async (req, vista) => {
       pasos.push(['permiso', vista]);
+      quienes.push(req);
       return permitido;
     },
     buscar: (id) => (id === 'INC1' ? { id, text: 'PDA' } : null),
     presentar: ({ text }) => ({ texto: `datos de ${text}`, visible: text }),
-    lanzar: (_, datos) => {
+    lanzar: (conexion, datos) => {
       pasos.push(['lanzar', datos]);
+      quienes.push(conexion);
       return 'chat';
     },
     ponerseAlDia: ({ id }) => pasos.push(['al día', id]),
   });
-  return { pasos, listas, abrir };
+  return { pasos, quienes, listas, abrir };
 };
