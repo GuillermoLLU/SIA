@@ -89,8 +89,6 @@ export const createChatBridge = ({ launchers, workspace, env, issues, accessible
     return true;
   };
 
-  // El chat de una issue es uno por issue y vive hasta que se cierre: arranca
-  // con sus datos como primer mensaje y no cuenta como el chat del Chat.
   const empezarIssue = async (ws, req, msg, bind) => {
     if (!(await allowed(req, { issue: true }))) return send(ws, { type: 'error', message: 'Sin la vista Issues no se abre el chat de una issue.' });
     const issue = isIssueId(msg.issue) ? issues.find(msg.issue) : null;
@@ -112,7 +110,6 @@ export const createChatBridge = ({ launchers, workspace, env, issues, accessible
     else con(s, chats.decir, text.trim());
   };
 
-  // «Ya la he iniciado» en la tarjeta de «sin sesión» (iniciada fuera de SIA): se le pregunta a su CLI
   const comprobarSesion = async (ws, s) => {
     const cuenta = await copilotStatus();
     if (cuenta?.loggedIn) con(s, chats.seguir);
@@ -178,8 +175,6 @@ export const createChatBridge = ({ launchers, workspace, env, issues, accessible
     // en este socket; sin recogerlo, la promesa rechazada tumbaría el bridge
     const failed = (e) => send(ws, { type: 'error', message: `No se pudo abrir el chat: ${e.message}` });
 
-    // con sessionId se puede matar un chat aunque lo tenga otro dispositivo
-    // («Cerrar chat» sobre una sesión pasiva); sin él, el enganchado a este socket
     const matar = (id) => {
       const target = sess || sessions.get(id);
       if (target) cerrar(target);
