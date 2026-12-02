@@ -80,9 +80,9 @@ export const cerrarChat = async (pagina) => {
 export const mensajes = (pagina, cuales) => pagina.locator(conMarca(`mensaje-${cuales}`)).allInnerTexts();
 
 export const abrirChat = async (t, copilot, pregunta) => {
-  const { pagina, errores } = await abrirSia(t, { usuario: QUIEN_CHATEA, entorno: copilot.entorno });
+  const { pagina } = await abrirSia(t, { usuario: QUIEN_CHATEA, entorno: copilot.entorno });
   copilot.arrancar();
   await preguntar(pagina, pregunta);
   await pagina.locator(conMarca('caja-del-chat')).waitFor();
-  return { pagina, errores };
+  return pagina;
 };

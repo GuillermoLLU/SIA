@@ -19,7 +19,7 @@ export const conConexion = () => {
 
 const respuestaA = (respuesta) => (respuesta instanceof Error ? { error: { message: respuesta.message } } : { result: respuesta ?? {} });
 
-export const copilotQueContesta = (contesta) => {
+const copilotQueContesta = (contesta) => {
   const proceso = procesoFalso();
   const pedidos = [];
   const llega = (mensaje) => proceso.stdout.emit('data', trama(mensaje));

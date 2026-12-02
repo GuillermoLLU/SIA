@@ -56,14 +56,14 @@ test('un mensaje de más no se envía: se dice y se queda escrito, en la portada
 
 test('una pregunta larga llega entera', E2E, async (t) => {
   const copilot = conCopilot();
-  const { pagina } = await abrirChat(t, copilot, 'c'.repeat(5000));
+  const pagina = await abrirChat(t, copilot, 'c'.repeat(5000));
   await esperarA(async () => (await mensajes(pagina, 'mio')).length === 1);
   assert.deepEqual([await mensajes(pagina, 'sin-eco'), copilot.recibidos().map(({ length }) => length)], [[], [5000]]);
 });
 
 test('dos mensajes seguidos mientras propone un plan llegan juntos y se ven una vez', E2E, async (t) => {
   const copilot = conCopilot();
-  const { pagina } = await abrirChat(t, copilot, PLAN);
+  const pagina = await abrirChat(t, copilot, PLAN);
   await pagina.locator(conMarca('aprobar-el-plan')).waitFor();
   await escribir(pagina, 'cambio uno');
   await escribir(pagina, 'cambio dos');
@@ -73,7 +73,7 @@ test('dos mensajes seguidos mientras propone un plan llegan juntos y se ven una 
 
 test('cambiar de modelo escribiéndolo no deja mensaje; uno que no está se rechaza', E2E, async (t) => {
   const copilot = conCopilot();
-  const { pagina } = await abrirChat(t, copilot, 'hola');
+  const pagina = await abrirChat(t, copilot, 'hola');
   await esperarA(async () => (await mensajes(pagina, 'mio')).length === 1);
   await escribir(pagina, '/model noexiste');
   await cerrarDialogo(pagina);
