@@ -24,8 +24,9 @@ const lectura = (estado, tabla, columnas, opciones) => {
 
 const alta = (estado, tabla, filas) => {
   estado.altas.push([tabla, filas]);
-  const respuesta = { data: { id: 1000 + estado.altas.length }, error: errorDe(estado, `insertar ${tabla}`) };
-  return Object.assign(Promise.resolve(respuesta), { select: () => ({ single: async () => respuesta }) });
+  const error = errorDe(estado, `insertar ${tabla}`);
+  const nueva = { id: 1000 + estado.altas.length };
+  return Object.assign(Promise.resolve({ error }), { select: (columna) => ({ single: async () => ({ data: { [columna]: nueva[columna] }, error }) }) });
 };
 
 export const baseFalsa = (tablas = {}, falla = '') => {

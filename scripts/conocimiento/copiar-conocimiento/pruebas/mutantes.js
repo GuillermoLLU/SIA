@@ -46,6 +46,7 @@ export const MUTANTES = [
   { ...tablas, busca: "orden = ['id']", cambia: 'orden = []' },
   { ...tablas, busca: 'desde < filas.length', cambia: 'desde <= filas.length' },
   { ...tablas, busca: 'desde + FILAS_POR_ALTA)', cambia: 'desde + FILAS_POR_ALTA - 1)' },
+  { ...tablas, busca: ".select('id')", cambia: ".select('zz')" },
   { ...tablas, busca: 'ids.set(id, data.id)', cambia: 'ids.set(data.id, id)' },
   { ...tablas, busca: 'head: true', cambia: 'head: false' },
   { ...tablas, busca: 'if (count)', cambia: 'if (count > 1)' },
