@@ -16,5 +16,4 @@ export const NO_VALIDOS = [
   [{ projects: Array.from({ length: 1001 }, () => P1) }, SIN_PROYECTOS],
   [null, SIN_PROYECTOS],
 ];
-export const PROYECTO_1 = createHash('sha256').update('token-uno').digest('hex');
 export const PROYECTO_DESCONOCIDO = createHash('sha256').update('token-otro').digest('hex');

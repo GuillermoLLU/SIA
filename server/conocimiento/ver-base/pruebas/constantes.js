@@ -1,4 +1,11 @@
 import { createHash } from 'node:crypto';
+import { RECHAZO, SIN_ADMINISTRACION } from '../../compartido/pruebas/constantes.js';
 
-export const BASE = { id: 'b1', name: 'Base SIA', groups: [{ id: 'g1', name: 'Proyecto 1' }], groupsError: null };
-export const PROYECTO_1 = createHash('sha256').update('token-uno').digest('hex');
+export const PROYECTOS = [['token-alfa', 'Alfa'], ['token-nube', 'Nube'], ['token-nandu', 'Ñandú']].map(([token, name]) => ({ id: createHash('sha256').update(token).digest('hex'), name }));
+export const NO_SE_LEEN = 'No se pudieron leer sus proyectos: revisa la clave del dueño en la instancia.';
+export const SIN_LEER = [
+  ['la clave no abre la Administración', { estado: [200, SIN_ADMINISTRACION] }],
+  ['la base no reconoce la clave', { estado: [200, { version: 2, owner: false, me: null }] }],
+  ['la base no da su estado', { estado: [500, { message: 'la base no responde' }] }],
+  ['la base no deja leer los proyectos', { grupos: [403, { message: RECHAZO }] }],
+];

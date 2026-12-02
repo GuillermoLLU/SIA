@@ -19,7 +19,7 @@ Valida en la entrada, con los límites de la base y de la función:
 
 ## Cómo se invoca
 
-`rutaDarDeAlta(platform, asignarProyectos, sincronizarClaves)`, desde `server/index.js`, que le pasa `POST /api/users`, la asignación de proyectos del conocimiento (`knowledge.setProjects`) y la puesta al día de las claves de esa persona ([poner-al-dia-claves](../../conocimiento/poner-al-dia-claves/), que devuelve la lista de problemas).
+`rutaDarDeAlta(platform, asignarProyectos, sincronizarClaves)`, desde `server/index.js`, que le pasa `POST /api/users`, la asignación de proyectos del conocimiento ([fijar-proyectos](../../conocimiento/fijar-proyectos/)) y la puesta al día de las claves de esa persona ([poner-al-dia-claves](../../conocimiento/poner-al-dia-claves/), que devuelve la lista de problemas).
 
 ## De qué depende
 

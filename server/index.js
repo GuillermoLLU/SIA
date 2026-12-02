@@ -52,11 +52,11 @@ import { rutaEditarRol } from './acceso/editar-rol/rutas.js';
 import { rutaBorrarRol } from './acceso/borrar-rol/rutas.js';
 import { rutaListarReglas } from './acceso/listar-reglas/rutas.js';
 import { createBaseAccess, fetchAll } from './base/client.js';
-import { createBaseAccess as createKnowledgeBaseAccess } from './knowledge/base-access.js';
 import { createAssignedBase } from './knowledge/assigned-base.js';
 import { createKnowledge } from './knowledge/service.js';
 import { rutaVerBase } from './conocimiento/ver-base/rutas.js';
 import { rutaAsignarProyectos } from './conocimiento/asignar-proyectos/rutas.js';
+import { crearFijarProyectos } from './conocimiento/fijar-proyectos/fijar-proyectos.js';
 import { crearPonerAlDiaClaves } from './conocimiento/poner-al-dia-claves/poner-al-dia-claves.js';
 import { crearQuitarClaves } from './conocimiento/quitar-claves/quitar-claves.js';
 import { crearRevisarClaves } from './conocimiento/revisar-claves/revisar-claves.js';
@@ -124,7 +124,8 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const auth = crearAutenticacion({ platform, readConfig: config.read, writeConfig: config.write });
   // la S, «Reintentar» y Snowflake: los certificados recién instalados valen sin reiniciar SIA
   const refreshCerts = async () => trustSystemCerts(tls, await readSystemCerts(execFile, process.execPath).catch(() => undefined));
-  const knowledge = createKnowledge({ platform, ...createKnowledgeBaseAccess({ createClient, fetch }) });
+  const knowledge = createKnowledge({ platform });
+  const fijarProyectos = crearFijarProyectos(platform);
   const ponerAlDiaClaves = crearPonerAlDiaClaves(platform);
   const quitarClaves = crearQuitarClaves(platform);
   const revisarClaves = crearRevisarClaves(platform);
@@ -184,14 +185,14 @@ export const startBridge = async ({ env = process.env } = {}) => {
   ]);
   const rutasPersonas = new Map([
     ['GET', rutaListarPersonas(platform)],
-    ['POST', rutaDarDeAlta(platform, knowledge.setProjects, ponerAlDiaClaves)],
+    ['POST', rutaDarDeAlta(platform, fijarProyectos, ponerAlDiaClaves)],
     ['PUT :id', rutaEditarPersona(platform, ponerAlDiaClaves, auth.refreshProfile)],
     ['DELETE :id', rutaBorrarPersona(platform, quitarClaves)],
   ]);
   const rutaDeEquipo = (req, partes) => rutasRoles.get(`${req.method} ${partes[0]}${partes[1] === undefined ? '' : '/:id'}`) ?? rutasPersonas.get(`${req.method}${partes[0] === undefined ? '' : ' :id'}`) ?? noEncontrado;
   const rutasConocimiento = new Map([
-    ['GET base', rutaVerBase(knowledge.base)],
-    ['PUT people/:id/projects', rutaAsignarProyectos(knowledge.setProjects, ponerAlDiaClaves, (who) => assigned.reload(who.token))],
+    ['GET base', rutaVerBase(platform)],
+    ['PUT people/:id/projects', rutaAsignarProyectos(fijarProyectos, ponerAlDiaClaves, (who) => assigned.reload(who.token))],
   ]);
   const rutasCandado = new Map([
     [undefined, rutaEstado(candado)],

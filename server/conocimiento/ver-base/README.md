@@ -1,6 +1,8 @@
 # ver-base (bridge)
 
-`GET /api/knowledge/base`: la base de conocimiento de la instancia con sus proyectos, `{ id, name, groups: [{ id, name }] | null, groupsError }`, o `null` si la instancia aún no tiene base. El id de cada proyecto es la huella sha256 de su token, así que la web los marca sin ver nunca un token. Sin la clave del dueño, `groups` es `null`; si no se pueden leer, `groupsError` dice por qué.
+`GET /api/knowledge/base`: la base de conocimiento de la instancia con sus proyectos, `{ id, name, groups: [{ id, name }] | null, groupsError }`, o `null` si la instancia aún no tiene base. Los proyectos van por nombre, en el orden del español, y el id de cada uno es la huella sha256 de su token, así que la web los marca sin ver nunca un token. Sin la clave del dueño en la instancia, `groups` es `null`; si esa clave no abre la Administración de la base o la base no deja leerlos, `groupsError` dice por qué.
+
+Lee la base y su acceso de la instancia con el JWT de quien llama, y los proyectos (la tabla `access_groups`) de la propia base con la clave del dueño, después de que la base confirme que esa clave abre la Administración (`sia_status`).
 
 | Respuesta | Cuándo |
 |---|---|
@@ -10,11 +12,11 @@
 
 ## Cómo se invoca
 
-`rutaVerBase(leerBase)`, desde `server/index.js`, que le pasa `GET /api/knowledge/base` y la lectura de la base del servicio de conocimiento (`knowledge.base`).
+`rutaVerBase(platform)`, desde `server/index.js`, que le pasa `GET /api/knowledge/base` y el cliente de la base de la instancia.
 
 ## De qué depende
 
-- El servicio de conocimiento (`server/knowledge/`), por la función que le pasa la composición.
-- Compartido global: `shared/http.js` (`json` y `failed`).
+- La base de la instancia (`platform_list_bases` y `platform_base_access`), por el cliente que le pasa la composición, y la base de conocimiento, con supabase-js.
+- Compartido global: `shared/http.js` (`json` y `failed`), `shared/credentials.js` (`siaHeaders`) y `shared/perms.js` (`permsFromRow`).
 - Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`pedir` y `servirConSesion`), `shared/pruebas/constantes.js` (`E2E` y `QUIEN`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`: `abrirBridge`, con `supabase-falso.js`).
-- Compartido de conocimiento, solo en las pruebas: `compartido/pruebas/constantes.js` (`GESTORA` y `BASE_E2E`).
+- Compartido de conocimiento, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`plataformaFalsa` y `baseDeProyectosFalsa`) y `compartido/pruebas/constantes.js`.
