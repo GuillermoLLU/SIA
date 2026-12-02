@@ -9,7 +9,7 @@
 
 ## Cómo se invoca
 
-`rutaRefrescarSkills(sincronizar, catalogo)(req, res, partes, contexto)`, desde `server/index.js`, que la crea con la sincronización de skills (`server/skills/sync.js`) y el catálogo de la paleta (`server/skills/catalog.js`) y le pasa `POST /api/skills/refresh`. Del contexto que da el router usa la base en uso (`base`).
+`rutaRefrescarSkills(sincronizar, catalogo)(req, res, partes, contexto)`, desde `server/index.js`, que la crea con la bajada de skills ([sincronizar-skills](../sincronizar-skills/)) y el catálogo de la paleta ([catalogo-de-skills](../catalogo-de-skills/)) y le pasa `POST /api/skills/refresh`. Del contexto que da el router usa la base en uso (`base`).
 
 ## De qué depende
 

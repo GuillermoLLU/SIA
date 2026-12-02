@@ -14,7 +14,7 @@
 
 ## Cómo se invoca
 
-`rutaBorrarSkill(carpetaDe, sincronizar)(req, res, partes, contexto)`, desde `server/index.js`, que la crea con la carpeta de las skills de cada base en el workspace y la sincronización de skills (`server/skills/sync.js`) y le pasa `DELETE /api/skills/:id` con las partes desde `skills`. Del contexto que da el router usa el cliente de la base con la clave de quien llama (`db`), la base en uso (`base`) y lo que abre esa clave (`perms`).
+`rutaBorrarSkill(carpetaDe, sincronizar)(req, res, partes, contexto)`, desde `server/index.js`, que la crea con la carpeta de las skills de cada base en el workspace y la bajada de skills ([sincronizar-skills](../sincronizar-skills/)) y le pasa `DELETE /api/skills/:id` con las partes desde `skills`. Del contexto que da el router usa el cliente de la base con la clave de quien llama (`db`), la base en uso (`base`) y lo que abre esa clave (`perms`).
 
 ## De qué depende
 

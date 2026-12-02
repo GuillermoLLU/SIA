@@ -3,11 +3,6 @@
 // sobreviven a las conexiones (sessions.js): si la ventana se recarga o el
 // chat se abre desde otro dispositivo, sigue en el bridge y la vista recibe lo
 // que lleva. Todo lo demás llega inyectado.
-//   deps: launchers (launchers/service.js), workspace, env() → entorno de los chats,
-//         issues.find(id), accessibleProjects(base), currentBase(), skillsOf(base),
-//         skillSync, lock, allowed(req, { issue }) → si quien conecta puede abrir ese chat,
-//         copilotStatus() → la cuenta de Copilot ({ ok, loggedIn }), para la tarjeta de «sin sesión»,
-//         spawnChat (copilot-session.js) y newId (el id de la sesión de Copilot)
 import { randomUUID } from 'node:crypto';
 import { CLOSE, sessionList, pickMode, pickProjects, isIssueId, firstPrompt, metaOf } from './sessions.js';
 import { issueContext, issueBrief } from '../issues/context.js';
@@ -16,7 +11,7 @@ import { wireNative, nativeSnapshot } from './session.js';
 
 const SAY_MAX = 200_000; // lo que se le dice a un chat por el socket: con tope
 
-export const createChatBridge = ({ launchers, workspace, env, issues, accessibleProjects, currentBase, skillsOf, skillSync, lock, allowed, copilotStatus = async () => null, spawnChat = spawnCopilot, newId = randomUUID }) => {
+export const createChatBridge = ({ launchers, workspace, env, issues, accessibleProjects, currentBase, skillsOf, ponerAlDiaSkills, lock, allowed, copilotStatus = async () => null, spawnChat = spawnCopilot, newId = randomUUID }) => {
   const sessions = new Map(); // id → { id, chat, meta, ws }
   const servers = [];         // los WebSocketServer que entran por aquí
   let seq = 0;
@@ -78,7 +73,7 @@ export const createChatBridge = ({ launchers, workspace, env, issues, accessible
       return closeQuietly(ws, CLOSE.LOCKED, 'bloqueado');
     }
     let sess = null; // la sesión enganchada a ESTE socket
-    skillSync.maybe(currentBase()); // la copia local al día en segundo plano (el siguiente chat lo ve)
+    ponerAlDiaSkills(currentBase());
     accessibleProjects(currentBase()).then((projects) =>
       send(ws, { type: 'hello', copilot: { available: launchers.installed() }, skills: skillsOf(currentBase()), sessions: sessionList(sessions), accessProjects: projects }));
 

@@ -50,7 +50,7 @@ const setup = ({ locked = false, allowed = async () => true, installed = true, c
     accessibleProjects: async () => [{ id: 1 }, { id: 2 }],
     currentBase: () => ({ id: 'p-1', name: 'Base' }),
     skillsOf: () => [],
-    skillSync: { maybe() {} },
+    ponerAlDiaSkills() {},
     lock: { locked: () => locked },
     allowed,
   });

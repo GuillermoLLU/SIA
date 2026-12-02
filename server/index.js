@@ -33,6 +33,7 @@ import { rutaCambiarPin } from './acceso/cambiar-pin/rutas.js';
 import { rutaDesbloquear } from './acceso/desbloquear/rutas.js';
 import { createWorkspace } from './workspace/workspace.js';
 import { createLaunchers } from './launchers/service.js';
+import { mcpRename } from './launchers/mcp.js';
 import { loadPlatformConfig, loadCertsConfig, loadVpnConfig } from './platform/config.js';
 import { createPlatformClient } from './platform/client.js';
 import { crearAutenticacion } from './acceso/compartido/autenticacion.js';
@@ -65,8 +66,6 @@ import { rutaVerPermisos } from './conocimiento/ver-permisos/rutas.js';
 import { rutaListarProyectos } from './conocimiento/listar-proyectos/rutas.js';
 import { rutaCrearProyecto } from './conocimiento/crear-proyecto/rutas.js';
 import { rutaBorrarProyecto } from './conocimiento/borrar-proyecto/rutas.js';
-import { createSkillSync } from './skills/sync.js';
-import { skillList } from './skills/catalog.js';
 import { createResolveDrafts } from './issues/drafts.js';
 import { rutaListarEnlaces } from './conocimiento/listar-enlaces/rutas.js';
 import { rutaCrearEnlace } from './conocimiento/crear-enlace/rutas.js';
@@ -78,6 +77,9 @@ import { rutaVerSkill } from './conocimiento/ver-skill/rutas.js';
 import { rutaPublicarSkill } from './conocimiento/publicar-skill/rutas.js';
 import { rutaRefrescarSkills } from './conocimiento/refrescar-skills/rutas.js';
 import { rutaBorrarSkill } from './conocimiento/borrar-skill/rutas.js';
+import { crearSincronizarSkills } from './conocimiento/sincronizar-skills/sincronizar-skills.js';
+import { crearPonerAlDiaSkills } from './conocimiento/poner-al-dia-skills/poner-al-dia-skills.js';
+import { catalogoDeSkills } from './conocimiento/catalogo-de-skills/catalogo-de-skills.js';
 import { rutaListarBorradores } from './conocimiento/listar-borradores/rutas.js';
 import { rutaVerBorrador } from './conocimiento/ver-borrador/rutas.js';
 import { rutaGuardarBorrador } from './conocimiento/guardar-borrador/rutas.js';
@@ -150,13 +152,16 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const asegurarBaseAsignada = crearAsegurarBaseAsignada(platform, auth, baseAsignada);
   const baseAccess = createBaseAccess({ createClient, fetch: supaFetch });
   const base = { ...baseAccess, current: baseAsignada.actual };
-  const skillSync = createSkillSync({ clientFor: base.clientFor, needsSchema: base.needsSchema, workspace });
-  const skillsOf = (b) => skillList(b ? workspace.skillsDirFor(b) : workspace.skillsDir);
+  const ultimasDeSkills = new Map();
+  const sincronizarSkills = crearSincronizarSkills({ clientePara: base.clientFor, necesitaEsquema: base.needsSchema, leerTodo: fetchAll, renombrar: mcpRename, carpetaDe: workspace.skillsDirFor, ultimas: ultimasDeSkills });
+  const ponerAlDiaSkills = crearPonerAlDiaSkills(sincronizarSkills, ultimasDeSkills);
+  const skillsOf = (b) => catalogoDeSkills(b ? workspace.skillsDirFor(b) : workspace.skillsDir);
   // otra base (o ninguna): fuera lo cacheado de la anterior y la copia local de skills se rehace
   const applyBase = async (b) => {
     base.clearStatus();
     console.log(b ? `[sia] base de conocimiento en uso: ${b.name}` : '[sia] sin base de conocimiento en uso');
-    await skillSync.switchTo(b);
+    workspace.keepOnlyBase(b);
+    await sincronizarSkills(b);
   };
 
   // Sin la BBDD de borradores el bridge arranca igual: Resolver va sin borrador.
@@ -174,7 +179,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
   // al iniciarla, los chats que la esperaban siguen
   const copilotAuth = createCopilotAuth({ spec: launchers.spec, env: () => cleanEnv({ ...env }), onLogin: () => bridge.authRestored() });
   const bridge = createChatBridge({
-    launchers, workspace, lock, skillSync, issues, skillsOf, allowed: wsAuth.allowed,
+    launchers, workspace, lock, ponerAlDiaSkills, issues, skillsOf, allowed: wsAuth.allowed,
     // cleanEnv poda el entorno heredado y userEnv pone encima las credenciales
     // personales, leídas frescas en cada sesión: ese orden importa.
     env: () => ({ ...cleanEnv({ ...env }), ...userEnv(config.read()) }),
@@ -226,15 +231,15 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['GET groups', rutaListarVisibilidades],
     ['GET skills', rutaListarSkills],
     ['GET skills/:id', rutaVerSkill],
-    ['POST skills/publish', rutaPublicarSkill(skillSync.sync)],
-    ['POST skills/refresh', rutaRefrescarSkills(skillSync.sync, skillsOf)],
-    ['DELETE skills/:id', rutaBorrarSkill(workspace.skillsDirFor, skillSync.sync)],
+    ['POST skills/publish', rutaPublicarSkill(sincronizarSkills)],
+    ['POST skills/refresh', rutaRefrescarSkills(sincronizarSkills, skillsOf)],
+    ['DELETE skills/:id', rutaBorrarSkill(workspace.skillsDirFor, sincronizarSkills)],
   ]);
   const rutasAdministracion = new Map([
     ['GET check', rutaVerPermisos],
     ['GET projects', rutaListarProyectos(fetchAll)],
     ['POST projects', rutaCrearProyecto],
-    ['DELETE projects/:id', rutaBorrarProyecto(() => skillSync.sync(baseAsignada.actual()))],
+    ['DELETE projects/:id', rutaBorrarProyecto(() => sincronizarSkills(baseAsignada.actual()))],
   ]);
   const rutasCandado = new Map([
     [undefined, rutaEstado(candado)],
