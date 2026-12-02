@@ -1,6 +1,6 @@
 export const GESTORA = { id: '55555555-5555-4555-8555-555555555555', email: 'e2e@sia.test', name: 'Gestora 😀', views: ['people'] };
 export const API_BASE = 'http://bridge.test/api';
-export const HTML = '<div id="equipo"></div><div id="dialogo" data-marca="dialogo" hidden><h3 id="dialog-title" data-marca="titulo-del-dialogo"></h3><div id="dialog-body" data-marca="cuerpo-del-dialogo"></div><div id="dialog-actions" data-marca="botones-del-dialogo"></div></div>';
+export const HTML = '<div id="equipo"></div><div id="dialogo" data-marca="dialogo" hidden><h3 id="dialog-title" data-marca="titulo-del-dialogo"></h3><div id="dialog-body" data-marca="cuerpo-del-dialogo"></div><div id="dialog-actions"></div></div>';
 const TODAS = ['chat', 'issues', 'backlog', 'metrics', 'links', 'lab', 'admin', 'people'];
 export const YO = { id: 'u-yo', email: 'gestora@sia.test', name: 'Gestora', role_id: 'r-admin', views: TODAS, rule_id: null, active: true, last_sign_in_at: null, knowledge: [] };
 export const LUIS = { id: 'u-luis', email: 'luis@sia.test', name: 'Luis <b>B</b>', role_id: null, views: ['chat', 'metrics'], rule_id: 'regla-u', active: false, last_sign_in_at: null, knowledge: [{ base_id: 'b1', groups: [{ id: 'g1', name: 'Proyecto 1' }] }] };

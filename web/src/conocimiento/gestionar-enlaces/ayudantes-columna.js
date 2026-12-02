@@ -8,7 +8,7 @@ const botonDeNotas = (enlace, i) => (enlace.notes?.trim() ? `<button type="butto
 
 const botonDeEditar = (e, enlace, i) => (e.puedeEditar ? `<button type="button" class="modal-close dir-act" data-act="edit" data-i="${i}" title="Editar" aria-label="Editar ${esc(enlace.title)}">${ICONO_EDITAR}</button>` : '');
 
-const fila = (e, enlace, i) => `<li class="dir-item" data-enlace="${esc(enlace.id)}"><button type="button" class="dir-row" data-act="go" data-i="${i}" title="${esc(enlace.url)}">${imagenDe(enlace)}<span class="dir-text"><span class="dir-title" data-marca="titulo-de-enlace">${esc(enlace.title)}</span><span class="dir-project">${esc(nombreDelProyecto(e.proyectos, enlace.project_id))}</span></span></button>${botonDeNotas(enlace, i)}${botonDeEditar(e, enlace, i)}</li>`;
+const fila = (e, enlace, i) => `<li class="dir-item" data-enlace="${esc(enlace.id)}"><button type="button" class="dir-row" data-act="go" data-i="${i}" title="${esc(enlace.url)}">${imagenDe(enlace)}<span class="dir-text"><span class="dir-title">${esc(enlace.title)}</span><span class="dir-project">${esc(nombreDelProyecto(e.proyectos, enlace.project_id))}</span></span></button>${botonDeNotas(enlace, i)}${botonDeEditar(e, enlace, i)}</li>`;
 
 const pintar = (e) => {
   if (e.fallo) {
