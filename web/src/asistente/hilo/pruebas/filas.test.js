@@ -15,7 +15,13 @@ test('las herramientas seguidas van juntas, cada una con su resultado', () => {
 
 test('sin piezas no hay filas', () => assert.deepEqual(filasDe([], SIN_PEDIDOS), []));
 
-test('una pieza que no se conoce no da fila', () => assert.deepEqual(filasDe([{ kind: 'otra', id: 'x' }], SIN_PEDIDOS), []));
+for (const kind of ['', 'aaa', 'otra', 'toolz', 'zeta']) {
+  test(`una pieza «${kind}» no da fila`, () => assert.deepEqual(filasDe([{ kind, id: 'x' }], SIN_PEDIDOS), []));
+}
+
+test('lo que no es un resultado no acaba la herramienta de su mismo id', () => {
+  assert.equal(filasDe([herramienta('a1'), AVISO], SIN_PEDIDOS)[0].herramientas[0].hecha, false);
+});
 
 for (const [texto, dicho, adjuntos] of [
   ['mira\n/Users/g/Application Support/SIA/uploads/1-Captura.png\n/x/uploads/2-doc.pdf', 'mira', ['1-Captura.png', '2-doc.pdf']],
@@ -58,6 +64,7 @@ for (const [cual, piezas, estado, viva] of [
   ['tras escribir', [AVISO, { kind: 'user', id: 'u2', text: 'otra' }], 'needed', false],
   ['con lo enviado sin eco', [AVISO, { kind: 'user', id: 'local:1', text: 'hola', local: true }], 'needed', true],
   ['con respuesta detrás', [AVISO, { kind: 'text', id: 'm1', text: 'hola' }], 'needed', true],
+  ['con otra pieza de su mismo id', [AVISO, { kind: 'auth-state', id: 'a1', state: 'ready' }, { kind: 'zeta', id: 'a1', state: 'logged' }, { kind: 'aaa', id: 'a1', state: 'logged' }], 'ready', true],
   ['con uno más nuevo', [AVISO, { ...AVISO, id: 'a2' }], 'needed', false],
 ]) {
   test(`el aviso ${cual} está ${estado} y ${viva ? 'vivo' : 'pasado'}`, () => {

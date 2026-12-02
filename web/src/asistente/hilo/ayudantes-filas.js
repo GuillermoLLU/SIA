@@ -41,7 +41,7 @@ const hechosDe = (piezas, pedidos) => ({
 
 const juntar = (filas, fila) => {
   const ultima = filas.at(-1);
-  if (fila.tipo === 'herramientas' && ultima?.tipo === 'herramientas') ultima.herramientas.push(...fila.herramientas);
+  if (fila.herramientas && ultima?.herramientas) ultima.herramientas.push(...fila.herramientas);
   else filas.push(fila);
   return filas;
 };

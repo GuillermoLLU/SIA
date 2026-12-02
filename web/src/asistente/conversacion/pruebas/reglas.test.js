@@ -35,7 +35,7 @@ for (const [enviados, eco, quedan] of [
 ]) {
   test(`enviado ${JSON.stringify(enviados)}, con el eco ${JSON.stringify(eco)} queda ${JSON.stringify(quedan)}`, () => {
     const locales = enviados.map((texto, turno) => localDe(texto, turno, 1000));
-    assert.deepEqual(sinEco(locales, [{ kind: 'text', text: 'uno' }, { kind: 'user', text: eco }], 2000).map(({ text }) => text), quedan);
+    assert.deepEqual(sinEco(locales, [{ kind: 'text', text: 'uno' }, { kind: 'zeta', text: 'dos' }, { kind: 'user', text: eco }], 2000).map(({ text }) => text), quedan);
   });
 }
 
@@ -53,6 +53,6 @@ for (const [fila, si] of [[{ tipo: 'pregunta', hecha: false }, true], [{ tipo: '
   test(`${JSON.stringify(fila)} ${si ? 'espera' : 'no espera'} respuesta`, () => assert.equal(esperaRespuesta(fila), si));
 }
 
-for (const [tipos, si] of [[['sin-sesion'], true], [['texto'], false], [['sin-sesion', 'sin-sesion'], false], [['texto', 'sin-sesion'], false], [[], false]]) {
+for (const [tipos, si] of [[['sin-sesion'], true], [['texto'], false], [['mio'], false], [['sin-sesion', 'sin-sesion'], false], [['texto', 'sin-sesion'], false], [[], false]]) {
   test(`con ${JSON.stringify(tipos)} ${si ? 'solo está' : 'no está solo'} el aviso`, () => assert.equal(soloElAviso(tipos.map((tipo) => ({ tipo }))), si));
 }

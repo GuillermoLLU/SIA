@@ -1,14 +1,11 @@
-import { NADA } from './constantes.js';
+import { CRECE_EN_MINUSCULA, NADA } from './constantes.js';
 
-const sinMayusculas = (texto, buscado) => {
-  const iguales = [texto.toLowerCase(), buscado.toLowerCase()];
-  return iguales[0].length === texto.length && iguales[1].length === buscado.length ? iguales : [texto, buscado];
-};
+const enMinusculas = (texto) => texto.replaceAll(CRECE_EN_MINUSCULA, 'i').toLowerCase();
 
 export const posicionesDe = (texto, buscado) => {
-  const [entero, trozo] = sinMayusculas(texto, buscado);
+  const trozo = enMinusculas(buscado);
   let hasta = 0;
-  return entero.split(trozo).slice(0, -1).map((parte) => {
+  return enMinusculas(texto).split(trozo).slice(0, -1).map((parte) => {
     const desde = hasta + parte.length;
     hasta = desde + trozo.length;
     return { desde, hasta };

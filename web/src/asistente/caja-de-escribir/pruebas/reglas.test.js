@@ -8,6 +8,7 @@ for (const [tecla, si] of [
   [{ key: 'Enter', shiftKey: true, isComposing: false }, false],
   [{ key: 'Enter', shiftKey: false, isComposing: true }, false],
   [{ key: 'a', shiftKey: false, isComposing: false }, false],
+  [{ key: 'A', shiftKey: false, isComposing: false }, false],
   [{ key: '', shiftKey: false, isComposing: false }, false],
 ]) {
   test(`${JSON.stringify(tecla)} ${si ? 'envía' : 'no envía'}`, () => assert.equal(envia(tecla), si));
@@ -17,6 +18,7 @@ for (const [tecla, si] of [
   [{ key: 'Escape', isComposing: false }, true],
   [{ key: 'Escape', isComposing: true }, false],
   [{ key: 'Enter', isComposing: false }, false],
+  [{ key: 'z', isComposing: false }, false],
   [{ key: '', isComposing: false }, false],
 ]) {
   test(`${JSON.stringify(tecla)} ${si ? 'es' : 'no es'} Escape`, () => assert.equal(esEscape(tecla), si));

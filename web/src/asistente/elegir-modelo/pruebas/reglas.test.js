@@ -37,6 +37,8 @@ test('el menú del modelo los da todos, con el que va elegido y lo que se le dic
   assert.deepEqual(opcionesDelModelo(META), [{ etiqueta: '', opciones: [{ etiqueta: 'Auto', pista: 'elige Copilot por ti', elegida: false, orden: '/model auto' }, { etiqueta: 'GPT <Sol>', pista: '×3 <i>', elegida: true, orden: '/model sol' }] }]);
 });
 
+test('el menú del modelo marca solo el que va', () => assert.deepEqual(opcionesDelModelo({ ...META, model: 'auto' })[0].opciones.map(({ elegida }) => elegida), [true, false]));
+
 test('el menú del esfuerzo da los del modelo, con el que va elegido y lo que se le dice al chat', () => {
   assert.deepEqual(opcionesDelEsfuerzo({ ...META, effort: 'medium' }), [{ etiqueta: '', opciones: [{ etiqueta: 'Bajo', pista: 'rápido, directo', elegida: false, orden: '/effort low' }, { etiqueta: 'Medio', pista: 'el de serie', elegida: true, orden: '/effort medium' }, { etiqueta: 'raro', pista: '', elegida: false, orden: '/effort raro' }] }]);
 });
