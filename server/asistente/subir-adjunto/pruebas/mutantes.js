@@ -1,0 +1,17 @@
+const reglas = { fichero: '../ayudantes.js', pruebas: ['./reglas.test.js'] };
+
+export const MUTANTES = [
+  { ...reglas, busca: "name: nombre = ''", cambia: 'name: nombre' },
+  { ...reglas, busca: "typeof nombre !== 'string' || ", cambia: '' },
+  { ...reglas, busca: 'nombre.length > MAX_NOMBRE', cambia: 'nombre.length >= MAX_NOMBRE' },
+  { ...reglas, busca: '  if (!contenido) return SIN_CONTENIDO;\n', cambia: '' },
+  { ...reglas, busca: 'contenido.length % 4 === 0 && ', cambia: '' },
+  { ...reglas, busca: ' && BASE64.test(contenido)', cambia: '' },
+  { ...reglas, busca: 'path.basename(nombre, extension)', cambia: 'path.basename(nombre)' },
+  { ...reglas, busca: '/[^a-zA-Z0-9-]/g', cambia: '/[^a-zA-Z0-9-]/' },
+  { ...reglas, busca: '.slice(0, MAX_BASE)', cambia: '' },
+  { ...reglas, busca: " || 'imagen'", cambia: '' },
+  { ...reglas, busca: 'extension.toLowerCase()', cambia: 'extension' },
+  { ...reglas, busca: " || 'png'", cambia: '' },
+  { ...reglas, busca: '${turno}-', cambia: '' },
+];

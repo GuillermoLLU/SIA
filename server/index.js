@@ -18,7 +18,7 @@ import tls from 'node:tls';
 import { lookup } from 'node:dns/promises';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { isLoopback, json, readBody, sendFile } from './shared/http.js';
+import { isLoopback, json, readBody } from './shared/http.js';
 import { choosePair } from './shared/ports.js';
 import { trustSystemCerts, readSystemCerts } from './shared/certs.js';
 import { onVpn } from './shared/vpn.js';
@@ -90,7 +90,8 @@ import { rutaListarBorradores } from './conocimiento/listar-borradores/rutas.js'
 import { rutaVerBorrador } from './conocimiento/ver-borrador/rutas.js';
 import { rutaGuardarBorrador } from './conocimiento/guardar-borrador/rutas.js';
 import { rutaBorrarBorrador } from './conocimiento/borrar-borrador/rutas.js';
-import { uploadsRoutes } from './uploads/routes.js';
+import { rutaSubirAdjunto } from './asistente/subir-adjunto/rutas.js';
+import { rutaVerAdjunto } from './asistente/ver-adjunto/rutas.js';
 import { updatesRoutes } from './updates/routes.js';
 import { createIssuesSource } from './issues/source.js';
 import { createIssuesService } from './issues/service.js';
@@ -231,6 +232,10 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['PUT :id', rutaEditarEnlace],
     ['DELETE :id', rutaBorrarEnlace],
   ]);
+  const rutasAdjuntos = new Map([
+    ['POST upload', rutaSubirAdjunto(workspace.uploadsDir)],
+    ['GET uploads', rutaVerAdjunto(workspace.uploadsDir)],
+  ]);
   const rutasBorradores = new Map([
     ['GET', rutaListarBorradores(workspace.draftsDir)],
     ['GET :id', rutaVerBorrador(workspace.draftsDir)],
@@ -284,7 +289,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
     skills: (req, res, partes, contexto) => (rutasSkills.get(`${req.method} ${partes[0]}${partes[1] === undefined ? '' : `/${req.method === 'POST' ? partes[1] : ':id'}`}`) ?? noEncontrado)(req, res, partes, contexto),
     drafts: (req, res, partes, contexto) => (rutasBorradores.get(`${req.method}${partes[0] === undefined ? '' : ' :id'}`) ?? noEncontrado)(req, res, partes, contexto),
     links: (req, res, partes, contexto) => (rutasEnlaces.get(`${req.method}${partes[0] === undefined ? '' : ' :id'}`) ?? noEncontrado)(req, res, partes, contexto),
-    uploads: uploadsRoutes(workspace.uploadsDir, { ...http_, sendFile }),
+    uploads: (req, res, partes) => (rutasAdjuntos.get(`${req.method} ${partes[0]}`) ?? noEncontrado)(req, res, partes.slice(1)),
     updates: updatesRoutes(version, { json }),
   };
   // el ping: hay un SIA y sus puertos. dev: corre con node, no en la app
