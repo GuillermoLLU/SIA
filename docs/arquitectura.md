@@ -129,6 +129,7 @@ Lo decide **la base**, no la aplicación.
   reciben por entorno en el momento y no la guardan.
 - En SIA, el bridge guarda la sesión de Supabase (el JWT en memoria; el
   refresh token en `~/.sia/config.json` si se marcó «Mantener la sesión») y da
-  a la web un token propio. Toda la API y los chats exigen sesión, y cada ruta
-  de gestión exige su vista (`server/acceso/vista-exigida/`): la web esconde lo que no
-  toca y el bridge lo rechaza igual.
+  a la web un token propio. La API y los chats exigen sesión, salvo lo que se usa
+  antes de entrar (el ping, el inicio de sesión y el candado), la versión y ver un
+  adjunto, y cada ruta de gestión exige su vista (`server/acceso/vista-exigida/`):
+  la web esconde lo que no toca y el bridge lo rechaza igual.
