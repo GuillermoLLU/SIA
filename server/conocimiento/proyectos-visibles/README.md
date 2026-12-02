@@ -6,9 +6,8 @@ Los proyectos de una base que ve quien la abre: los que conceden sus tokens, una
 
 | Respuesta | Cuándo |
 |---|---|
-| 200 `[{ id, name }]` | Siempre que hay base en uso |
+| 200 `[{ id, name }]` | Siempre que hay base en uso; con la base caída, la lista vacía |
 | 401 / 503 sin base | Sin sesión o sin base en uso (router) |
-| 503 | La base no responde |
 
 ## Cómo se invoca
 
@@ -17,6 +16,6 @@ Los proyectos de una base que ve quien la abre: los que conceden sus tokens, una
 ## De qué depende
 
 - La base de conocimiento (tabla `access_grants` con sus `projects`), por el cliente que le da la composición.
-- Compartido global: `shared/http.js` (`json` y `failed`).
+- Compartido global: `shared/http.js` (`json`).
 - Compartido de conocimiento, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`baseDeTablasFalsa` y `servirConContexto`).
 - Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`pedir`), `shared/pruebas/constantes.js` (`E2E`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`: `abrirBridge`, con `supabase-falso.js`, que sirve la base en uso con sus tablas).

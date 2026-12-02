@@ -8,4 +8,4 @@ Lo que abre en una base la clave de poder con la que se abre: `{ name, owner, la
 
 ## De qué depende
 
-- Compartido global: `shared/perms.js` (`permsFromRow`).
+- Compartido de conocimiento: lo que abre una clave (`compartido/perms.js`, `permsFromRow`).

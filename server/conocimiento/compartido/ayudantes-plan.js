@@ -1,4 +1,4 @@
-import { cleanPerms } from '../../shared/perms.js';
+import { cleanPerms } from './perms.js';
 import { cambiarClave, crearClave, quitarClave } from './claves-de-la-base.js';
 import { PREFIJO_DE_CLAVE, VISTAS_DE_CLAVE } from './constantes.js';
 

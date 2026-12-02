@@ -1,4 +1,4 @@
-import { siaHeaders } from '../../shared/credentials.js';
+import { siaHeaders } from '../compartido/cabeceras.js';
 
 export const crearAbrirBase = ({ createClient, fetch }) => {
   const clientes = new Map();

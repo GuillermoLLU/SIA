@@ -1,3 +1,5 @@
+export const PERMISOS = ['lab', 'admin', 'links'];
+export const TODOS_LOS_PERMISOS = { lab: true, admin: true, links: true };
 export const VISTAS_DE_CLAVE = ['lab', 'links'];
 export const PREFIJO_DE_CLAVE = 'SIA · ';
 export const NOMBRE_DE_BASE = /^[^\p{Cc}]{1,60}$/u;

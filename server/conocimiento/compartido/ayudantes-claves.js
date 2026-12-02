@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import { siaHeaders } from '../../shared/credentials.js';
+import { siaHeaders } from './cabeceras.js';
 
 export const tablaDeClaves = (conexion) => createClient(conexion.url, conexion.key, { global: { headers: siaHeaders(undefined, conexion.powerKey) } }).from('power_keys');
 

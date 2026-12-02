@@ -55,7 +55,7 @@ las rutas de cada slice.
 | `chats/` | Los chats: el protocolo del SDK de Copilot (`copilot.js`: JSON-RPC por stdio y cada evento convertido en piezas de la conversación), su proceso (`copilot-session.js`), el cableado con quien lo mira (`session.js`: streaming por tandas, lo que lleva dicho, las preguntas) y la tarjeta de «sin sesión» (`auth.js`); las sesiones y el protocolo WebSocket (`bridge.js`, `sessions.js`) y quién entra por él (`ws-auth.js`: desde esta máquina, con sesión y con la vista Chat o, el de una issue, Issues) |
 | `providers/` | La cuenta de Copilot (Configuración → Proveedores IA): estado y cupo, login por código de dispositivo y cierre de sesión, hablando con su CLI |
 | `launchers/`, `workspace/` | El CLI de Copilot: dónde está y cómo se lanza (`resolve.js`), su MCP por sesión (`mcp.js`) y la clave de GitHub de los repos aparte de su cuenta (`repo-key.js`); los directorios de modo y skills por base |
-| `updates/`, `shared/` | `/api/version`; lo común (HTTP, CSV, ids, puertos, cabeceras, permisos, el troceo de entradas de Remedy, la clave de Jira de un texto, los certificados del sistema, la ficha de una skill, la VPN del cliente y el error de lo que falta para su red, `client-network.js`) |
+| `updates/`, `shared/` | `/api/version`; lo común (HTTP, CSV, ids, puertos, el valor de una cabecera, el troceo de entradas de Remedy, la clave de Jira de un texto, los certificados del sistema, la ficha de una skill, la VPN del cliente y el error de lo que falta para su red, `client-network.js`) |
 
 Cosas que conviene saber:
 

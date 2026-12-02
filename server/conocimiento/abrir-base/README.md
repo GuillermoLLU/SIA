@@ -8,4 +8,4 @@ El cliente de una base de conocimiento, con su clave publicable y las cabeceras 
 
 ## De qué depende
 
-- Compartido global: `shared/credentials.js` (`siaHeaders`).
+- Compartido de conocimiento: las cabeceras con las que se abre una base (`compartido/cabeceras.js`).

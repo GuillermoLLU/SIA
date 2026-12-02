@@ -17,8 +17,8 @@ Lee la base y su acceso de la instancia con el JWT de quien llama, y los proyect
 ## De qué depende
 
 - La base de la instancia (`platform_list_bases` y `platform_base_access`), por el cliente que le pasa la composición, y la base de conocimiento, con supabase-js.
-- Compartido de conocimiento: la huella de un token (`compartido/huella.js`).
-- Compartido global: `shared/http.js` (`json` y `failed`), `shared/credentials.js` (`siaHeaders`) y `shared/perms.js` (`permsFromRow`).
+- Compartido de conocimiento: la huella de un token (`compartido/huella.js`), las cabeceras con las que se abre una base (`compartido/cabeceras.js`) y lo que abre una clave (`compartido/perms.js`).
+- Compartido global: `shared/http.js` (`json` y `failed`).
 - Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`pedir` y `servirConSesion`), `shared/pruebas/constantes.js` (`E2E` y `QUIEN`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`: `abrirBridge`, con `supabase-falso.js`).
 - Compartido de conocimiento, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`plataformaFalsa`) y `compartido/pruebas/constantes.js`.
 

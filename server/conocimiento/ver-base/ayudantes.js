@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
-import { siaHeaders } from '../../shared/credentials.js';
-import { permsFromRow } from '../../shared/perms.js';
+import { siaHeaders } from '../compartido/cabeceras.js';
+import { permsFromRow } from '../compartido/perms.js';
 import { huella } from '../compartido/huella.js';
 import { NO_SE_LEEN_PROYECTOS } from './constantes.js';
 
