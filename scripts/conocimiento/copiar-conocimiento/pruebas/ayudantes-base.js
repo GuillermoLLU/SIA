@@ -1,33 +1,37 @@
 import { copiar } from '../copiar.js';
 import { CONOCIMIENTO, TOPE_DE_TANDAS } from './constantes.js';
 
+const errorDe = (estado, accion) => (accion === estado.falla ? { message: 'no deja' } : null);
+
+const tanda = (estado, pedida) => {
+  estado.pedidas.push(pedida);
+  if (estado.pedidas.length > TOPE_DE_TANDAS) throw new Error('no acaba');
+  return { data: (estado.tablas[pedida.tabla] ?? []).slice(pedida.desde, pedida.hasta + 1), error: errorDe(estado, `leer ${pedida.tabla}`) };
+};
+
+const lectura = (estado, tabla, columnas, opciones) => {
+  const orden = [];
+  if (opciones) estado.contadas.push({ tabla, columnas, ...opciones });
+  const consulta = Object.assign(Promise.resolve({ count: estado.tablas[tabla]?.length, error: errorDe(estado, `contar ${tabla}`) }), {
+    order: (columna) => {
+      orden.push(columna);
+      return consulta;
+    },
+    range: async (desde, hasta) => tanda(estado, { tabla, columnas, orden, desde, hasta }),
+  });
+  return consulta;
+};
+
+const alta = (estado, tabla, filas) => {
+  estado.altas.push([tabla, filas]);
+  const respuesta = { data: { id: 1000 + estado.altas.length }, error: errorDe(estado, `insertar ${tabla}`) };
+  return Object.assign(Promise.resolve(respuesta), { select: () => ({ single: async () => respuesta }) });
+};
+
 export const baseFalsa = (tablas = {}, falla = '') => {
-  const pedidas = [];
-  const altas = [];
-  const contadas = [];
-  const error = (accion) => (accion === falla ? { message: 'no deja' } : null);
-  const select = (tabla) => (columnas, opciones) => {
-    const orden = [];
-    if (opciones) contadas.push({ tabla, columnas, ...opciones });
-    const consulta = Object.assign(Promise.resolve({ count: tablas[tabla]?.length, error: error(`contar ${tabla}`) }), {
-      order: (columna) => {
-        orden.push(columna);
-        return consulta;
-      },
-      range: async (desde, hasta) => {
-        pedidas.push({ tabla, columnas, orden, desde, hasta });
-        if (pedidas.length > TOPE_DE_TANDAS) throw new Error('no acaba');
-        return { data: (tablas[tabla] ?? []).slice(desde, hasta + 1), error: error(`leer ${tabla}`) };
-      },
-    });
-    return consulta;
-  };
-  const insert = (tabla) => (filas) => {
-    altas.push([tabla, filas]);
-    const respuesta = { data: { id: 1000 + altas.length }, error: error(`insertar ${tabla}`) };
-    return Object.assign(Promise.resolve(respuesta), { select: () => ({ single: async () => respuesta }) });
-  };
-  return { from: (tabla) => ({ select: select(tabla), insert: insert(tabla) }), pedidas, altas, contadas };
+  const estado = { tablas, falla, pedidas: [], altas: [], contadas: [] };
+  const from = (tabla) => ({ select: (columnas, opciones) => lectura(estado, tabla, columnas, opciones), insert: (filas) => alta(estado, tabla, filas) });
+  return { from, pedidas: estado.pedidas, altas: estado.altas, contadas: estado.contadas };
 };
 
 export const filasDe = (cuantas) => Array.from({ length: cuantas }, (_, i) => ({ id: i }));

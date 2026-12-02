@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { createClient } from '@supabase/supabase-js';
 import { BASE_FALSA, CLAVE_E2E, ORDEN, URL_E2E } from './constantes.js';
 
 export const lanzar = (t, { argumentos, tablas, clave = CLAVE_E2E }) => {
@@ -17,14 +18,11 @@ export const lanzar = (t, { argumentos, tablas, clave = CLAVE_E2E }) => {
 
 export const baseQueApunta = (fallaEn = '') => {
   const pasos = [];
-  const paso = async (...apunte) => {
-    pasos.push(apunte);
-    return { error: apunte.slice(0, 2).join(' ') === fallaEn ? { message: 'no deja' } : null };
+  const responder = async (url, { method, body, headers }) => {
+    const { pathname, searchParams } = new URL(url);
+    const paso = `${method} ${pathname}`;
+    pasos.push([paso, searchParams.get('skill_id'), body && JSON.parse(body), headers.get('prefer')]);
+    return paso === fallaEn ? Response.json({ message: 'no deja' }, { status: 400 }) : new Response(null, { status: 204 });
   };
-  const from = (tabla) => ({
-    upsert: (fila) => paso(tabla, 'upsert', fila),
-    delete: () => ({ eq: (columna, valor) => paso(tabla, 'delete', columna, valor) }),
-    insert: (filas) => paso(tabla, 'insert', filas),
-  });
-  return { from, pasos };
+  return { base: createClient(URL_E2E, CLAVE_E2E, { global: { fetch: responder } }), pasos };
 };

@@ -13,5 +13,5 @@ export async function* copiar({ origen, destino, opciones }) {
   const trozos = bajo(await leer(origen, 'context_chunks', 'entry_id, chunk_text, chunk_index, embedding'), 'entry_id', entradas);
   await insertar(destino, 'context_chunks', trozos);
   yield `chunks: ${trozos.length}`;
-  if (opciones.conAcceso) yield await copiarAcceso({ origen, destino, proyectos });
+  if (opciones.conAcceso) yield copiarAcceso({ origen, destino, proyectos });
 }
