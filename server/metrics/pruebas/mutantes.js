@@ -24,4 +24,6 @@ export default [
   { file: './revision-helpers.js', find: '? puerto : null', replace: '? puerto : 0', tests: ['./revision-helpers.test.js'] },
   { file: '../snowflake.js', find: 'if (signal.aborted) return;', replace: '', tests: ['./conector.test.js'] },
   { file: '../store.js', find: '{ onConnect, onTotal, signal }', replace: '{ onConnect, onTotal }', tests: ['./cancelar.test.js'] },
+  { file: '../repository-helpers.js', find: "GLOB '[0-9][0-9][0-9][0-9]-*'", replace: "GLOB '*'", tests: ['./repository-helpers.test.js', './rango.test.js'] },
+  { file: '../repository-helpers.js', find: 'FROM incidents WHERE ${c}', replace: 'FROM incidents WHERE 1', tests: ['./repository-helpers.test.js', './rango.test.js'] },
 ];
