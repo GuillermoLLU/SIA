@@ -49,7 +49,7 @@ export const montar = (t, { rutas = {}, confirmar = true } = {}) => {
     t.mock.timers.tick(ms);
     await asentar();
   };
-  return { red, llamadas, avisos, confirmaciones, abrir, esperar, claves: () => llamadas.map(({ clave }) => clave) };
+  return { red, avisos, confirmaciones, abrir, esperar, claves: () => llamadas.map(({ clave }) => clave) };
 };
 
 export const conPortapapeles = (t, escribir) => {
