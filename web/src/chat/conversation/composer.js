@@ -23,7 +23,7 @@ export const createComposer = ({ host, onSend, onStop, onAttach = null, agent = 
   el.className = 'composer';
   el.innerHTML = `<div class="cp-files" hidden></div>
     <div class="cp-row">
-      <textarea rows="1" placeholder="${PLACEHOLDER}" aria-label="Mensaje para ${agent}" enterkeyhint="send"></textarea>
+      <textarea rows="1" data-marca="caja-del-chat" placeholder="${PLACEHOLDER}" aria-label="Mensaje para ${agent}" enterkeyhint="send"></textarea>
       ${onAttach ? `<button type="button" class="cp-clip" aria-label="Adjuntar imagen o archivo" title="Adjuntar imagen o archivo (también pegando o arrastrando)">${CLIP}</button>` : ''}
       <button type="button" class="cp-stop" aria-label="Detener" title="Detener (Esc)" hidden>${STOP}</button>
       <button type="submit" class="cp-send" aria-label="Enviar" title="Enviar (Enter)">${SEND}</button>

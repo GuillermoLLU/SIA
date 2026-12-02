@@ -17,7 +17,7 @@ Una prueba localiza los elementos de la pantalla por su marca `data-*`, nombrada
 
 El CI (`.github/workflows/test.yml`) ejecuta siempre `npm test` y la compilación de la web, y la cobertura, la mutación y los e2e solo de las carpetas que lista `afectadas`.
 
-Las pruebas de cada feature viven en su carpeta `pruebas/`: unitarias en `*.test.js`, mutantes en `mutantes.js` y de extremo a extremo en `*.e2e.js`. Las carpetas del producto que aún no se han migrado y el compartido global llevan su `*.test.js` al lado del código. Además tienen una `pruebas/` `server/config` (las del almacén), `server/shared` (los ayudantes de prueba del bridge y las pruebas y los mutantes de la ficha de una skill), `web/src/chat` (las de si un chat admite órdenes, con sus mutantes) y `web/src/ui` (las de los diálogos y los ayudantes de la web). Las órdenes las recogen todas igual.
+Las pruebas de cada feature viven en su carpeta `pruebas/`: unitarias en `*.test.js`, mutantes en `mutantes.js` y de extremo a extremo en `*.e2e.js`. Las carpetas del producto que aún no se han migrado y el compartido global llevan su `*.test.js` al lado del código. Además tienen una `pruebas/` `server/config` (las del almacén), `server/shared` (los ayudantes de prueba del bridge y las pruebas y los mutantes de la ficha de una skill), `web/src/chat` (las de si un chat admite órdenes, con sus mutantes, y su e2e) y `web/src/ui` (las de los diálogos y los ayudantes de la web). Las órdenes las recogen todas igual.
 
 Cada e2e prueba solo lo suyo: lo que ya prueba otro (entrar, crear lo que necesita) lo da por bueno. Las carreras, los límites y los errores poco comunes van en las unitarias. Se lanzan solo las carpetas que se tocan y, si lo tocado es compartido, las de quien lo usa.
 

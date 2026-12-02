@@ -13,7 +13,7 @@ export const heroHtml = ({ me = null, error = null } = {}) => `<div class="ai-he
     <div class="ai-hero-box">
       <h1 class="ai-hero-hi">${esc(greeting(me))}</h1>
       <form class="ai-ask" data-ask novalidate>
-        <textarea name="ask" rows="1" placeholder="¿En qué te puedo ayudar hoy?" aria-label="Tu pregunta" ${error ? 'disabled' : ''}></textarea>
+        <textarea name="ask" data-marca="preguntar" rows="1" placeholder="¿En qué te puedo ayudar hoy?" aria-label="Tu pregunta" ${error ? 'disabled' : ''}></textarea>
       </form>
       ${waitHtml('Iniciando agente…')}
       ${error ? `<p class="ai-hero-err">${esc(error)}</p>` : ''}

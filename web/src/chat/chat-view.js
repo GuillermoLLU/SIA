@@ -45,13 +45,13 @@ export const mountChatView = ({ api, apiBase, wsUrl, dialogs, me = null, gate, o
     const el = document.activeElement;
     return !!el && (el.tagName === 'INPUT' || (el.tagName === 'TEXTAREA' && !el.closest('.composer')));
   };
-  const focusActive = () => { const s = active(); if (s?.launched && !viewEl.hidden) s.view.focus(); };
+  const focusActive = () => { const s = active(); if (s?.launched && !viewEl.hidden) s.view?.focus(); };
 
   const setActive = (id) => {
     activeId = id;
     for (const s of sessions.values()) s.pane.hidden = s.id !== id;
     const s = sessions.get(id);
-    if (s?.launched) requestAnimationFrame(() => { if (!typingElsewhere()) s.view.focus(); });
+    if (s?.launched) requestAnimationFrame(() => { if (!typingElsewhere()) s.view?.focus(); });
   };
 
   const uploads = createUploads({ api, active, dialogs });

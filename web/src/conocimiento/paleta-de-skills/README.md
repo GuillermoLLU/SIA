@@ -17,7 +17,7 @@ Cada vez que se abre empieza de cero, con la primera elegida.
 - Compartido global: `ui/html.js` (`esc` y `fold`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-marcas.js` (`conMarca`), `ui/pruebas/ayudantes-dom.js` (el DOM simulado) en las unitarias y el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) en el e2e.
 
-El e2e no abre ningún chat, porque haría falta Copilot: aplicar una skill lo prueban las unitarias.
+El e2e se queda en la portada del Chat: que una orden llegue a un chat en marcha lo prueba el e2e del Chat (`web/src/chat/pruebas`), con un Copilot falso.
 
 ## Estilos
 
