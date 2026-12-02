@@ -1,5 +1,6 @@
 import { montarCambiarPin } from '../cambiar-pin.js';
 import { conDom, escribir, vaciarColas } from '../../../ui/pruebas/ayudantes-dom.js';
+import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { PANEL } from './constantes.js';
 
 export const apiFalsa = (estadoInicial, { fallaEstado = null, fallaGuardar = null } = {}) => {
@@ -18,13 +19,12 @@ export const apiFalsa = (estadoInicial, { fallaEstado = null, fallaGuardar = nul
 
 export const montar = (t, api) => {
   conDom(t, PANEL);
-  const panel = document.querySelector('.settings-pane[data-pane="seguridad"]');
+  const panel = document.querySelector('[data-pane="seguridad"]');
   const aperturas = [];
   const avisos = [];
   montarCambiarPin({ api, toast: (texto) => avisos.push(texto), settings: { onOpen: (accion) => aperturas.push(accion) }, panel });
-  const campo = (id) => panel.querySelector(`#${id}`);
+  const campo = (nombre) => panel.querySelector(conMarca(nombre));
   return {
-    panel,
     avisos,
     aperturas,
     campo,
@@ -32,14 +32,14 @@ export const montar = (t, api) => {
       for (const accion of aperturas) await accion();
     },
     guardar: async () => {
-      campo('lock-save').click();
+      campo('guardar-pin').click();
       await vaciarColas();
     },
   };
 };
 
 export const rellenar = (sesion, { actual = '', nuevo = '', repetido = '' }) => {
-  escribir(sesion.campo('lock-current'), actual);
-  escribir(sesion.campo('lock-new'), nuevo);
-  escribir(sesion.campo('lock-new2'), repetido);
+  escribir(sesion.campo('pin-actual'), actual);
+  escribir(sesion.campo('pin-nuevo'), nuevo);
+  escribir(sesion.campo('repetir-pin-nuevo'), repetido);
 };

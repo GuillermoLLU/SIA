@@ -1,16 +1,12 @@
 import { esc } from '../../ui/html.js';
 import { SIN_CANDADO } from './constantes.js';
-
-export const problemaPin = (pin, repetido, largo) => {
-  if (pin.length !== largo || /\D/.test(pin)) return `El PIN son ${largo} dígitos.`;
-  return pin === repetido ? '' : 'Los dos PIN no coinciden.';
-};
+import { problemaPin } from './ayudantes-pin.js';
 
 export const cuerpoElegirPin = (largo, error) => `<p>Aún no tienes PIN. Es el que pedirá SIA para volver a mostrar la pantalla.</p>
-        <input class="settings-input" id="lock-dlg-1" type="password" inputmode="numeric" placeholder="PIN (${esc(largo)} dígitos)" autocomplete="new-password" />
-        <input class="settings-input" id="lock-dlg-2" type="password" inputmode="numeric" placeholder="repite el PIN" autocomplete="new-password" />
+        <input class="settings-input" id="lock-dlg-1" data-marca="pin" type="password" inputmode="numeric" placeholder="PIN (${esc(largo)} dígitos)" autocomplete="new-password" />
+        <input class="settings-input" id="lock-dlg-2" data-marca="repetir-pin" type="password" inputmode="numeric" placeholder="repite el PIN" autocomplete="new-password" />
         <p class="dialog-note">Podrás cambiarlo en Configuración → Seguridad.</p>
-        ${error ? `<div class="link-form-err">${esc(error)}</div>` : ''}`;
+        ${error ? `<div class="link-form-err" data-marca="motivo">${esc(error)}</div>` : ''}`;
 
 const elegirPin = async (dialogs, largo) => {
   let error = '';

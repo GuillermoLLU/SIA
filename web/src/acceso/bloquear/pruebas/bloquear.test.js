@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cuerpoElegirPin } from '../ayudantes.js';
 import { escribir, vaciarColas } from '../../../ui/pruebas/ayudantes-dom.js';
-import { apiFalsa, elegir, montar } from './ayudantes.js';
+import { apiFalsa, elegir, montar, pieza } from './ayudantes.js';
 import { CON_PIN, SIN_PIN } from './constantes.js';
 
 test('con PIN: echa el candado, abre la puerta y, al volver, avisa', async (t) => {
@@ -34,7 +34,7 @@ test('la primera vez, elegido el PIN, bloquea con él', async (t) => {
 test('al elegir, lo escrito o pegado se queda tal cual, sin cortarlo', async (t) => {
   const sesion = montar(t, apiFalsa(SIN_PIN).api);
   await sesion.pulsar();
-  const [uno, dos] = [document.getElementById('lock-dlg-1'), document.getElementById('lock-dlg-2')];
+  const [uno, dos] = [pieza('pin'), pieza('repetir-pin')];
   escribir(uno, '56789999');
   escribir(dos, '1a2b');
   assert.equal(uno.value, '56789999');
@@ -87,7 +87,7 @@ test('el largo del PIN lo dice el bridge', async (t) => {
   const { api, llamadas } = apiFalsa({ ...SIN_PIN, len: 6 });
   const sesion = montar(t, api);
   await sesion.pulsar();
-  assert.equal(document.getElementById('lock-dlg-1').placeholder, 'PIN (6 dígitos)');
+  assert.equal(pieza('pin').placeholder, 'PIN (6 dígitos)');
   await elegir(sesion, '1234', '1234');
   assert.equal(sesion.abiertos[1].bodyHTML, cuerpoElegirPin(6, 'El PIN son 6 dígitos.'));
   await elegir(sesion, '123456', '123456');
@@ -120,7 +120,7 @@ test('si el bridge no echa el candado, lo dice escapado y no abre la puerta', as
 test('pulsar dos veces seguidas bloquea una sola vez; terminado, se puede volver a bloquear', async (t) => {
   const { api, llamadas } = apiFalsa(CON_PIN);
   const sesion = montar(t, api);
-  const boton = document.querySelector('button');
+  const boton = pieza('bloquear');
   boton.click();
   boton.click();
   await vaciarColas();

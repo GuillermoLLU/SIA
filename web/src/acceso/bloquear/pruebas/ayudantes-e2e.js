@@ -1,6 +1,9 @@
+import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
+
 export const arrastrarInicial = async (pagina) => {
-  const inicial = await pagina.locator('.top-ini').boundingBox();
-  const recorrido = await pagina.locator('.top-user').boundingBox();
+  await pagina.locator(conMarca('abrir-configuracion')).waitFor();
+  const inicial = await pagina.locator(conMarca('abrir-configuracion')).boundingBox();
+  const recorrido = await pagina.locator(conMarca('recorrido-del-candado')).boundingBox();
   const y = inicial.y + inicial.height / 2;
   await pagina.mouse.move(inicial.x + inicial.width / 2, y);
   await pagina.mouse.down();
@@ -9,7 +12,7 @@ export const arrastrarInicial = async (pagina) => {
 };
 
 export const elegirPin = async (pagina, pin, repetido) => {
-  await pagina.fill('#lock-dlg-1', pin);
-  await pagina.fill('#lock-dlg-2', repetido);
-  await pagina.getByRole('button', { name: 'Guardar y bloquear' }).click();
+  await pagina.fill(conMarca('pin'), pin);
+  await pagina.fill(conMarca('repetir-pin'), repetido);
+  await pagina.click(conMarca('aceptar'));
 };

@@ -1,10 +1,6 @@
 import { setStatus } from '../../ui/dom.js';
 import { SIN_ESTADO } from './constantes.js';
-
-export const problemaPin = (pin, repetido, largo) => {
-  if (pin.length !== largo || /\D/.test(pin)) return `El PIN son ${largo} dígitos.`;
-  return pin === repetido ? '' : 'Los dos PIN no coinciden.';
-};
+import { problemaPin } from './ayudantes-pin.js';
 
 export const camposDe = (panel) => ({
   actual: panel.querySelector('#lock-current'),
@@ -33,7 +29,7 @@ export const refrescar = async (api, campos, forma) => {
 };
 
 export const guardarPin = async ({ api, toast, campos, forma }) => {
-  const problema = problemaPin(campos.nuevo.value, campos.repetido.value, forma.largo);
+  const problema = problemaPin({ actual: campos.actual.hidden ? null : campos.actual.value, nuevo: campos.nuevo.value, repetido: campos.repetido.value }, forma.largo);
   if (problema) return setStatus(campos.estado, problema, 'bad');
   try {
     await api('/lock/key', { method: 'PUT', body: { key: campos.nuevo.value, current: campos.actual.value } });

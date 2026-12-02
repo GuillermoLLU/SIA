@@ -1,5 +1,6 @@
 import { montarBloquear } from '../bloquear.js';
 import { conDom, escribir, vaciarColas } from '../../../ui/pruebas/ayudantes-dom.js';
+import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 
 export const apiFalsa = (estado, { fallaEstado = null, fallaBloqueo = null } = {}) => {
   const llamadas = [];
@@ -20,8 +21,8 @@ const dialogosFalsos = () => {
     dialogs: {
       open: (opciones) => {
         abiertos.push(opciones);
-        document.getElementById('dialogo')?.remove();
-        document.body.insertAdjacentHTML('beforeend', `<div id="dialogo">${opciones.bodyHTML}</div>`);
+        document.querySelector(conMarca('dialogo'))?.remove();
+        document.body.insertAdjacentHTML('beforeend', `<div data-marca="dialogo">${opciones.bodyHTML}</div>`);
         return new Promise((resolver) => { responder = resolver; });
       },
       alert: (titulo, cuerpo) => avisos.push([titulo, cuerpo]),
@@ -43,6 +44,7 @@ const puertaFalsa = () => {
 export const montar = (t, api) => {
   conDom(t);
   const boton = document.createElement('button');
+  boton.dataset.marca = 'bloquear';
   document.body.append(boton);
   const dialogos = dialogosFalsos();
   const { puerta, aperturas } = puertaFalsa();
@@ -59,8 +61,10 @@ export const montar = (t, api) => {
   };
 };
 
+export const pieza = (nombre) => document.querySelector(conMarca(nombre));
+
 export const elegir = async (sesion, pin, repetido) => {
-  escribir(document.getElementById('lock-dlg-1'), pin);
-  escribir(document.getElementById('lock-dlg-2'), repetido);
+  escribir(pieza('pin'), pin);
+  escribir(pieza('repetir-pin'), repetido);
   await sesion.responder(true);
 };
