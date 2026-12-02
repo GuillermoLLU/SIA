@@ -13,7 +13,7 @@ Un chat es un objeto con lo que lleva (`piezas`), lo que pregunta (`preguntas`),
 
 ## Cómo se invoca
 
-`crearArrancarChat({ orden, spawn, atienden })` → `async ({ argumentos, cwd, env, sessionId, mcp, senal, mandar, alCambiar, alCerrar })`, desde `server/index.js`, con [orden-de-copilot](../orden-de-copilot/) y quienes atienden lo que llega, en orden: [contar-lo-que-dice](../contar-lo-que-dice/), [preguntar-a-la-persona](../preguntar-a-la-persona/), [aceptar-sin-preguntar](../aceptar-sin-preguntar/) y [seguir-el-turno](../seguir-el-turno/). La usan los chats, por la composición.
+`crearArrancarChat({ orden, spawn, atienden })` → `async ({ argumentos, cwd, env, sessionId, mcp, senal, mandar, alCambiar, alCerrar })`, desde `server/index.js`, con [orden-de-copilot](../orden-de-copilot/) y quienes atienden lo que llega, en orden: [contar-lo-que-dice](../contar-lo-que-dice/), [preguntar-a-la-persona](../preguntar-a-la-persona/), [aceptar-sin-preguntar](../aceptar-sin-preguntar/) y [seguir-el-turno](../seguir-el-turno/). La usa [lanzar-chat](../lanzar-chat/), por la composición.
 
 ## De qué depende
 

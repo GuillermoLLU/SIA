@@ -4,7 +4,7 @@ Contesta a lo que pregunta un chat: la opción elegida o, si propone un plan, si
 
 ## Cómo se invoca
 
-`contestarAlChat(chat, requestId, { answers, allow })`, desde `server/index.js`, que se la da a los chats.
+`contestarAlChat(chat, { requestId, answers, allow })`, desde `server/index.js`, que se la da a [atender-conexion](../atender-conexion/) (`answer`).
 
 ## De qué depende
 

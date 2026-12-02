@@ -4,7 +4,7 @@ Al conectarse alguien a los chats, baja las skills de la base en uso si hace má
 
 ## Cómo se invoca
 
-`crearPonerAlDiaSkills(sincronizar, ultimas)` → `(base)`, desde `server/index.js`, que la crea con la bajada de skills y el mapa de cuándo se bajaron las de cada base, que apunta [sincronizar-skills](../sincronizar-skills/), y se la da a los chats (`server/chats/bridge.js`).
+`crearPonerAlDiaSkills(sincronizar, ultimas)` → `(base)`, desde `server/index.js`, que la crea con la bajada de skills y el mapa de cuándo se bajaron las de cada base, que apunta [sincronizar-skills](../sincronizar-skills/), y se la da a [saludar](../../asistente/saludar/).
 
 ## De qué depende
 

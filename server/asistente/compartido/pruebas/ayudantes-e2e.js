@@ -11,19 +11,21 @@ const ponerCopilot = (carpeta) => {
 
 const lineas = (fichero) => (fs.existsSync(fichero) ? fs.readFileSync(fichero, 'utf8').trim().split('\n').map((linea) => JSON.parse(linea)) : []);
 
-export const abrirConCopilot = async (t, cuenta = null) => {
+export const abrirConCopilot = async (t, cuenta = null, { usuario = QUIEN_USA_COPILOT, preparar = () => {} } = {}) => {
   const sitio = {};
   const entorno = (casa) => {
     sitio.casa = casa;
     ponerCopilot(path.join(casa, 'bin'));
+    preparar(casa);
     if (cuenta) fs.writeFileSync(path.join(casa, CUENTA), JSON.stringify(cuenta));
     return { PATH: `${path.join(casa, 'bin')}${path.delimiter}${process.env.PATH}` };
   };
-  const { pedir, socket, token, cerrar } = await abrirBridge(t, QUIEN_USA_COPILOT, { entorno });
+  const { pedir, socket, token, cerrar } = await abrirBridge(t, usuario, { entorno });
   return {
     pedir: (ruta, metodo) => pedir(`/providers/copilot${ruta}`, { token, metodo }),
     autorizar: () => fs.writeFileSync(path.join(sitio.casa, AUTORIZADO), ''),
     cerrar,
+    pedirA: (ruta, opciones) => pedir(ruta, { token, ...opciones }),
     direccionDelSocket: `${socket}/?a=${token}`,
     ponerFichero: (nombre, datos) => {
       const ruta = path.join(sitio.casa, nombre);

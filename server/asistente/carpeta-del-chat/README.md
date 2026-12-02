@@ -11,7 +11,7 @@ Está fuera del código de SIA para que Copilot no lo tome por el proyecto del c
 
 ## Cómo se invoca
 
-`crearCarpetaDelChat({ rinconDe, skillsDe, plantillas, renombrar })` → `(modo, base)`, desde `server/index.js`, con [rincon-de-la-base](../rincon-de-la-base/), dónde están las skills de una base, las plantillas de los modos (`workspace/modes`) y [renombrar-servidor](../renombrar-servidor/). La usan los chats, por la composición.
+`crearCarpetaDelChat({ rinconDe, skillsDe, plantillas, renombrar })` → `(modo, base)`, desde `server/index.js`, con [rincon-de-la-base](../rincon-de-la-base/), dónde están las skills de una base, las plantillas de los modos (`workspace/modes`) y [renombrar-servidor](../renombrar-servidor/). La usa [lanzar-chat](../lanzar-chat/), por la composición.
 
 ## De qué depende
 

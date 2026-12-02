@@ -4,7 +4,7 @@ Los proyectos de una base que ve quien la abre: los que conceden sus tokens, una
 
 ## Cómo se invoca
 
-`crearProyectosVisibles({ abrirBase, necesitaEsquema })` → `(base)`, desde `server/index.js`, con [abrir-base](../abrir-base/) y [esquema-de-la-base](../esquema-de-la-base/). Lo usan los chats, el router en el contexto de los enlaces (`projects`) y [listar-proyectos-visibles](../listar-proyectos-visibles/), por la composición.
+`crearProyectosVisibles({ abrirBase, necesitaEsquema })` → `(base)`, desde `server/index.js`, con [abrir-base](../abrir-base/) y [esquema-de-la-base](../esquema-de-la-base/). Lo usan [saludar](../../asistente/saludar/) y [lanzar-chat](../../asistente/lanzar-chat/), el router en el contexto de los enlaces (`projects`) y [listar-proyectos-visibles](../listar-proyectos-visibles/), por la composición.
 
 ## De qué depende
 

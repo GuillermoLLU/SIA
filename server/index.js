@@ -17,6 +17,7 @@ import http from 'node:http';
 import tls from 'node:tls';
 import { lookup } from 'node:dns/promises';
 import { execFile, spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { isLoopback, json, readBody } from './shared/http.js';
 import { choosePair } from './shared/ports.js';
@@ -96,7 +97,6 @@ import { issuesRoutes } from './issues/routes.js';
 import { createJiraWatch } from './issues/jira-watch.js';
 import { createJiraMock } from './issues/jira-mock.js';
 import { createBacklogService } from './backlog/service.js';
-import { createWsAuth } from './chats/ws-auth.js';
 import { backlogRoutes } from './backlog/routes.js';
 import { DatabaseSync } from 'node:sqlite';
 import { createMetricsStore } from './metrics/store.js';
@@ -104,7 +104,20 @@ import { createRepository } from './metrics/repository.js';
 import { metricsRoutes } from './metrics/routes.js';
 import { createSnowflake } from './metrics/snowflake.js';
 import { createJira } from './metrics/jira.js';
-import { createChatBridge } from './chats/bridge.js';
+import { issueBrief, issueContext } from './issues/context.js';
+import { crearAbiertos } from './asistente/compartido/abiertos.js';
+import { crearAceptarConexion } from './asistente/aceptar-conexion/aceptar-conexion.js';
+import { crearPermisoDeChat } from './asistente/permiso-de-chat/permiso-de-chat.js';
+import { crearAtenderConexion } from './asistente/atender-conexion/atender-conexion.js';
+import { crearSaludar } from './asistente/saludar/saludar.js';
+import { crearEmpezarChat } from './asistente/empezar-chat/empezar-chat.js';
+import { crearAbrirChat } from './asistente/abrir-chat/abrir-chat.js';
+import { crearAbrirChatDeIssue } from './asistente/abrir-chat-de-issue/abrir-chat-de-issue.js';
+import { crearLanzarChat } from './asistente/lanzar-chat/lanzar-chat.js';
+import { crearReengancharChat } from './asistente/reenganchar-chat/reenganchar-chat.js';
+import { crearCerrarChat } from './asistente/cerrar-chat/cerrar-chat.js';
+import { crearComprobarSesion } from './asistente/comprobar-sesion/comprobar-sesion.js';
+import { crearSeguirLosChats } from './asistente/seguir-los-chats/seguir-los-chats.js';
 import { crearArrancarChat } from './asistente/arrancar-chat/arrancar-chat.js';
 import { contarLoQueDice } from './asistente/contar-lo-que-dice/contar-lo-que-dice.js';
 import { preguntarALaPersona } from './asistente/preguntar-a-la-persona/preguntar-a-la-persona.js';
@@ -223,31 +236,46 @@ export const startBridge = async ({ env = process.env } = {}) => {
   jiraWatch.start();
   const issues = createIssuesService({ source: issuesSource, platform, drafts, jira: jiraWatch, jiraUrl: () => config.read().jira?.baseUrl || '' });
   const backlog = createBacklogService({ source: issuesSource, platform });
-  const wsAuth = createWsAuth({ auth, isLoopback });   // quién entra por el socket de los chats
   // la cuenta de Copilot (Configuración → Proveedores IA): la suya, sin ninguna clave de GitHub en el entorno;
   // al iniciarla, los chats que la esperaban siguen
   const lanzarCopilot = crearLanzarCopilot({ spec: ordenDeCopilot, env: () => cleanEnv({ ...env }), spawn, isWin });
   const cuentaDeCopilot = crearCuentaDeCopilot(lanzarCopilot);
-  const entradaEnCopilot = crearEntrada({ lanzar: lanzarCopilot, alEntrar: () => bridge.authRestored() });
+  const entradaEnCopilot = crearEntrada({ lanzar: lanzarCopilot, alEntrar: () => seguirLosChats() });
   process.once('exit', entradaEnCopilot.cancelar);
   const enviarACopilot = crearEnviarACopilot((chat, fin) => acabarTurno(chat, fin));
   const enviarLoPendiente = crearEnviarLoPendiente(enviarACopilot);
   const acabarTurno = crearAcabarTurno({ avisarDelFallo: crearAvisarDelFallo(cuentaDeCopilot), enviarLoPendiente });
   const arrancarChat = crearArrancarChat({ orden: ordenDeCopilot, spawn, atienden: [contarLoQueDice, preguntarALaPersona, aceptarSinPreguntar, crearSeguirElTurno(acabarTurno)] });
   const decirAlChat = crearDecirAlChat({ cambiarModelo, parar: pararChat, enviar: enviarACopilot, enviarLoPendiente });
-  const bridge = createChatBridge({
-    chats: { arrancar: arrancarChat, enviar: enviarACopilot, decir: decirAlChat, parar: pararChat, contestar: contestarAlChat, seguir: seguirConSesion, ponerseAlDia },
-    launchers: {
-      installed: () => encontrarCopilot() !== null,
-      prepare: servidorDeConocimiento,
-      envFor: claveDeLosRepos,
-    },
-    workspace: { modeDirFor: carpetaDelChat }, lock, ponerAlDiaSkills, issues, skillsOf, allowed: wsAuth.allowed,
+  const abiertos = crearAbiertos(() => wss.clients);
+  const aceptarConexion = crearAceptarConexion({ auth, deEsteEquipo: isLoopback });
+  const permisoDeChat = crearPermisoDeChat(auth);
+  const instalado = () => encontrarCopilot() !== null;
+  const lanzarChat = crearLanzarChat({
+    instalado, proyectosVisibles, ponerseAlDia, abiertos, base: baseAsignada.actual, servidor: servidorDeConocimiento, carpeta: carpetaDelChat, arrancar: arrancarChat, enviar: enviarACopilot, nuevoId: randomUUID, registrar: console.log,
     // cleanEnv poda el entorno heredado y userEnv pone encima las credenciales
     // personales, leídas frescas en cada sesión: ese orden importa.
-    env: () => ({ ...cleanEnv({ ...env }), ...userEnv(config.read()) }),
-    accessibleProjects: proyectosVisibles, currentBase: baseAsignada.actual,
-    copilotStatus: cuentaDeCopilot,
+    entorno: () => claveDeLosRepos({ ...cleanEnv({ ...env }), ...userEnv(config.read()) }),
+  });
+  const empezarChat = crearEmpezarChat({
+    abrirChat: crearAbrirChat({ permiso: permisoDeChat, lanzar: lanzarChat }),
+    abrirChatDeIssue: crearAbrirChatDeIssue({ permiso: permisoDeChat, buscar: issues.find, presentar: (issue) => ({ texto: issueContext(issue), visible: issueBrief(issue) }), abiertos, lanzar: lanzarChat, ponerseAlDia }),
+  });
+  const seguirLosChats = crearSeguirLosChats({ abiertos, seguir: seguirConSesion });
+  const atenderConexion = crearAtenderConexion({
+    bloqueado: lock.locked, abiertos,
+    saludar: crearSaludar({ base: baseAsignada.actual, ponerAlDiaSkills, proyectosVisibles, instalado, skillsDe: skillsOf, abiertos }),
+    delSocket: new Map([
+      ['start', empezarChat],
+      ['attach', crearReengancharChat({ permiso: permisoDeChat, abiertos, ponerseAlDia })],
+      ['kill', crearCerrarChat(abiertos)],
+    ]),
+    delChat: new Map([
+      ['say', decirAlChat],
+      ['stop', pararChat],
+      ['answer', contestarAlChat],
+      ['auth-check', crearComprobarSesion({ verCuenta: cuentaDeCopilot, seguir: seguirConSesion })],
+    ]),
   });
 
   const http_ = { json, readBody };
@@ -364,9 +392,9 @@ export const startBridge = async ({ env = process.env } = {}) => {
   await applyBase(null); // sin sesión aún: sin base (llega al iniciar sesión)
 
   // El socket de los chats: solo desde esta máquina y con sesión iniciada, comprobada al aceptar la conexión
-  const wss = new WebSocketServer({ host: HOST, port: ports.ws, verifyClient: (info, cb) => { wsAuth.sessionOk(info.req).then((ok) => cb(ok, 401, 'Inicia sesión.')); } });
+  const wss = new WebSocketServer({ host: HOST, port: ports.ws, verifyClient: (info, cb) => { aceptarConexion(info.req).then((ok) => cb(ok, 401, 'Inicia sesión.')); } });
   wss.on('error', inUse(ports.ws));
-  bridge.attach(wss);
+  wss.on('connection', atenderConexion);
   console.log(`[sia] chats en ws://localhost:${ports.ws}`);
   return ports;
 };

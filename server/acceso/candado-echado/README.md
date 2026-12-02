@@ -7,7 +7,7 @@ Mientras el candado está echado, la API no deja ver nada: `server/router.js` la
 | 423 `{ error: 'pantalla bloqueada', locked: true }` | El candado está echado |
 | Sigue | El candado está quitado |
 
-Con `locked: true`, la web abre la puerta del candado ([desbloquear](../../../web/src/acceso/desbloquear/)). Los chats tampoco aceptan sockets nuevos con el candado echado, pero eso lo decide su bridge (`server/chats/`).
+Con `locked: true`, la web abre la puerta del candado ([desbloquear](../../../web/src/acceso/desbloquear/)). Los chats tampoco aceptan sockets nuevos con el candado echado, pero eso lo decide [atender-conexion](../../asistente/atender-conexion/).
 
 ## Cómo se invoca
 

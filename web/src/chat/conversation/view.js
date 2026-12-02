@@ -5,7 +5,7 @@
 // atajo, el botón de las skills y el modelo y el esfuerzo (../model-menu.js).
 // Arriba a la derecha, «Nuevo chat». De fondo, las manchas de color de la
 // portada, más suaves.
-// Pinta lo que manda el bridge (server/chats/): el texto llega en streaming
+// Pinta lo que manda el bridge: el texto llega en streaming
 // (typing), las preguntas se contestan con onPick(requestId, answers) y el
 // plan con onApprove(requestId, ok). Solo repinta las filas que cambian, y se
 // queda al final mientras lees (salvo que hayas subido a mirar algo). Si

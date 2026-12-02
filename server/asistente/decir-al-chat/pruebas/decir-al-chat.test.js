@@ -31,3 +31,25 @@ for (const pregunta of [CERRADA, PLAN]) {
     assert.deepEqual([pasos, chat.pendiente, chat.plazo === null], [['parar'], 'mejor verde\ny en una frase', false]);
   });
 }
+
+for (const [escrito, enviado] of [['  hola \n', 'hola'], ['x'.repeat(200_000), 'x'.repeat(200_000)], [` ${'x'.repeat(200_000)} `, 'x'.repeat(200_000)]]) {
+  test(`«${escrito.slice(0, 10)}» (${escrito.length}) se envía sin lo que le sobra`, () => {
+    const { pasos, decir } = conChat();
+    decir(escrito);
+    assert.deepEqual(pasos, [['enviar', enviado]]);
+  });
+}
+
+for (const escrito of ['', '   ', null, undefined, 7, ['hola']]) {
+  test(`${JSON.stringify(escrito)} no dice nada`, () => {
+    const { chat, pasos, decir } = conChat();
+    decir(escrito);
+    assert.deepEqual([pasos, chat.mandado], [[], []]);
+  });
+}
+
+test('un mensaje de más se rechaza con su motivo', () => {
+  const { chat, pasos, decir } = conChat();
+  decir('x'.repeat(200_001));
+  assert.deepEqual([pasos, chat.mandado], [[], [{ type: 'notice', title: 'No se ha enviado', message: 'El mensaje es demasiado largo: como mucho, 200.000 caracteres.' }]]);
+});

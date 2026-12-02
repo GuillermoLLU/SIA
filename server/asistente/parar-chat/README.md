@@ -4,7 +4,7 @@ Para un chat: lo que preguntaba se descarta, el plan que proponía se rechaza y 
 
 ## Cómo se invoca
 
-`pararChat(chat)`, desde `server/index.js`, que se la da a los chats y a [decir-al-chat](../decir-al-chat/).
+`pararChat(chat)`, desde `server/index.js`, que se la da a [atender-conexion](../atender-conexion/) (`stop`) y a [decir-al-chat](../decir-al-chat/).
 
 ## De qué depende
 

@@ -11,3 +11,4 @@ export const SIN_ENTRADA = { running: false, ok: false, error: null, url: null, 
 export const MAX_PIEZAS = 4000;
 export const EVENTO = 'session.event';
 export const DE_CONTROL = /\p{Cc}+/gu;
+export const OTRO_DISPOSITIVO = 4409;

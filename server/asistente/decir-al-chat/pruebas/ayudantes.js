@@ -10,5 +10,5 @@ export const conChat = (estado, esOrden = false) => {
     enviar: (_, texto) => pasos.push(['enviar', texto]),
     enviarLoPendiente: (suyo) => pasos.push(['pendiente', suyo.pendiente]),
   });
-  return { chat, pasos, decir: (texto) => decir(chat, texto) };
+  return { chat, pasos, decir: (text) => decir(chat, { text }) };
 };

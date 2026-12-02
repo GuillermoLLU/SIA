@@ -11,6 +11,8 @@ const conectar = async (t, direccion) => {
   await once(socket, 'open');
   return {
     contado,
+    cerrado: once(socket, 'close'),
+    mandarTal: (texto) => socket.send(texto),
     mandar: (mensaje) => socket.send(JSON.stringify(mensaje)),
     hasta: (condicion) => t.waitFor(() => {
       const hallado = contado.find(condicion);
@@ -20,8 +22,10 @@ const conectar = async (t, direccion) => {
   };
 };
 
-const conChat = ({ contado, mandar, hasta }) => ({
+const conChat = ({ contado, cerrado, mandarTal, mandar, hasta }) => ({
   contado,
+  cerrado,
+  mandarTal,
   mandar,
   hasta,
   decir: (texto) => mandar({ type: 'say', text: texto }),
@@ -29,13 +33,11 @@ const conChat = ({ contado, mandar, hasta }) => ({
   hastaPieza: async (condicion) => (await hasta(({ type, items }) => type === 'transcript' && items.some(condicion))).items.find(condicion),
 });
 
-export const abrirChat = async (t, cuenta = CON_CUENTA) => {
-  const copilot = await abrirConCopilot(t, cuenta);
-  const chat = conChat(await conectar(t, copilot.direccionDelSocket));
-  chat.mandar({ type: 'start', knowledge: 'auto', projects: [] });
+export const abrirSocket = async (t, cuenta = CON_CUENTA, opciones = {}) => {
+  const copilot = await abrirConCopilot(t, cuenta, opciones);
   return {
     ...copilot,
-    ...chat,
+    ...conChat(await conectar(t, copilot.direccionDelSocket)),
     otro: async () => conChat(await conectar(t, copilot.direccionDelSocket)),
     hastaCopilot: (condicion) => t.waitFor(() => {
       const hallado = copilot.recibido().find(condicion);
@@ -43,4 +45,10 @@ export const abrirChat = async (t, cuenta = CON_CUENTA) => {
       return hallado;
     }, ESPERA),
   };
+};
+
+export const abrirChat = async (t, cuenta) => {
+  const chat = await abrirSocket(t, cuenta);
+  chat.mandar({ type: 'start', knowledge: 'auto', projects: [] });
+  return chat;
 };

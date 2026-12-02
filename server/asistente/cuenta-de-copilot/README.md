@@ -8,7 +8,7 @@ Si se pide mientras ya se está preguntando, da la misma respuesta.
 
 ## Cómo se invoca
 
-`crearCuentaDeCopilot(lanzar)` → `()`, desde `server/index.js`, con cómo se lanza Copilot. La usan [ver-cuenta-de-copilot](../ver-cuenta-de-copilot/), [avisar-del-fallo](../avisar-del-fallo/) y los chats, por la composición.
+`crearCuentaDeCopilot(lanzar)` → `()`, desde `server/index.js`, con cómo se lanza Copilot. La usan [ver-cuenta-de-copilot](../ver-cuenta-de-copilot/), [avisar-del-fallo](../avisar-del-fallo/) y [comprobar-sesion](../comprobar-sesion/), por la composición.
 
 ## De qué depende
 

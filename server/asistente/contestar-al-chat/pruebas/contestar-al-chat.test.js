@@ -32,6 +32,6 @@ for (const allow of [false, undefined, null, 'true', 1]) {
 
 test('lo que no se preguntaba no contesta nada', () => {
   const chat = chatFalso();
-  contestarAlChat(chat, 'otra', { allow: true });
+  contestarAlChat(chat, { requestId: 'otra', allow: true });
   assert.deepEqual([chat.respuestas, chat.mandado], [[], []]);
 });

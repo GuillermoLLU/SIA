@@ -4,7 +4,7 @@ Las skills de una carpeta que enseña la paleta: el id, la etiqueta, la descripc
 
 ## Cómo se invoca
 
-`catalogoDeSkills(carpeta)`, desde `server/index.js`, con la carpeta de las skills de la base en uso (o la vacía, sin base). Lo usan [refrescar-skills](../refrescar-skills/) y los chats, por la composición.
+`catalogoDeSkills(carpeta)`, desde `server/index.js`, con la carpeta de las skills de la base en uso (o la vacía, sin base). Lo usan [refrescar-skills](../refrescar-skills/) y [saludar](../../asistente/saludar/), por la composición.
 
 ## De qué depende
 

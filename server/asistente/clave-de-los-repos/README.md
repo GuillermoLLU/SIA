@@ -8,7 +8,7 @@ Sin clave no hay nada que poner. En Windows su shell es PowerShell y no hay nada
 
 ## Cómo se invoca
 
-`crearClaveDeLosRepos({ carpeta, isWin })` → `(entorno)`, desde `server/index.js`, con el workspace, donde escribe el guion (`.repo-env.sh`) al crearla, menos en Windows. La usan los chats, por la composición.
+`crearClaveDeLosRepos({ carpeta, isWin })` → `(entorno)`, desde `server/index.js`, con el workspace, donde escribe el guion (`.repo-env.sh`) al crearla, menos en Windows. La usa [lanzar-chat](../lanzar-chat/), por la composición.
 
 ## De qué depende
 

@@ -1,16 +1,12 @@
-import { crearDejarPendiente, preguntaAbierta, responder } from './ayudantes.js';
+import { contar } from '../compartido/contar.js';
+import { crearDecir, textoDe } from './ayudantes.js';
+import { MAX_MENSAJE, NO_ENVIADO } from './constantes.js';
 
-export const crearDecirAlChat = ({ cambiarModelo, parar, enviar, enviarLoPendiente }) => {
-  const dejarPendiente = crearDejarPendiente({ parar, enviarLoPendiente });
-  return (chat, texto) => {
-    if (cambiarModelo(chat, texto)) return;
-    if (chat.pendiente) {
-      chat.pendiente += `\n${texto}`;
-      return;
-    }
-    const pregunta = preguntaAbierta(chat);
-    if (pregunta) responder(chat, pregunta, texto);
-    else if (chat.preguntas.size) dejarPendiente(chat, texto);
-    else enviar(chat, texto);
+export const crearDecirAlChat = (dependencias) => {
+  const decir = crearDecir(dependencias);
+  return (chat, { text }) => {
+    const texto = textoDe(text);
+    if (texto.length > MAX_MENSAJE) contar(chat, NO_ENVIADO);
+    else if (texto) decir(chat, texto);
   };
 };

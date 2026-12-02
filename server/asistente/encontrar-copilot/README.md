@@ -6,7 +6,7 @@ En Windows, en cada carpeta se prueban antes las extensiones de `PATHEXT` (si no
 
 ## Cómo se invoca
 
-`crearEncontrarCopilot({ isWin, env })` → `()`, desde `server/index.js`, con el entorno del bridge. La usan [orden-de-copilot](../orden-de-copilot/) y los chats, que sin él dicen que no está instalado, por la composición.
+`crearEncontrarCopilot({ isWin, env })` → `()`, desde `server/index.js`, con el entorno del bridge. La usan [orden-de-copilot](../orden-de-copilot/), [lanzar-chat](../lanzar-chat/), que sin él dice que no está instalado, y [saludar](../saludar/), por la composición.
 
 ## De qué depende
 

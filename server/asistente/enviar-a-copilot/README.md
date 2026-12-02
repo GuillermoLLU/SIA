@@ -8,7 +8,7 @@ Lo que se ve en la conversación puede ser otra cosa (`visible`): los datos de u
 
 ## Cómo se invoca
 
-`crearEnviarACopilot(acabarTurno)` → `async (chat, texto, visible)`, desde `server/index.js`, con [acabar-turno](../acabar-turno/). La usan los chats, con el primer mensaje, [decir-al-chat](../decir-al-chat/) y [enviar-lo-pendiente](../enviar-lo-pendiente/), por la composición.
+`crearEnviarACopilot(acabarTurno)` → `async (chat, texto, visible)`, desde `server/index.js`, con [acabar-turno](../acabar-turno/). La usan [lanzar-chat](../lanzar-chat/), con el primer mensaje, [decir-al-chat](../decir-al-chat/) y [enviar-lo-pendiente](../enviar-lo-pendiente/), por la composición.
 
 ## De qué depende
 

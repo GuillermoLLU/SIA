@@ -2,5 +2,5 @@ const poner = { fichero: '../ponerse-al-dia.js', pruebas: ['./ponerse-al-dia.tes
 
 export const MUTANTES = [
   { ...poner, busca: 'reset: true, ', cambia: '' },
-  { ...poner, busca: '  for (const pregunta of chat.preguntas.values()) mandar(pregunta);\n', cambia: '' },
+  { ...poner, busca: '  for (const pregunta of chat.preguntas.values()) mandar(ws, pregunta);\n', cambia: '' },
 ];

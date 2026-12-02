@@ -1,0 +1,2 @@
+export const QUIEN_RESUELVE = { id: '99999999-9999-4999-8999-999999999997', email: 'resuelve@sia.test', name: 'Lola Perez', role: 'user', views: ['issues'] };
+export const FOTO = { taken: '2026-10-21T11:10:00.000Z', issues: [{ id: 'INC1', center: '', text: 'PDA sin red', priority: 'LOW', status: 'IN_PROGRESS', reason: '', assignee: 'LOLA PEREZ', sisu: false, prio: false, reported: '2026-10-20 09:00', notes: '', category: '', vendorTicket: '', related: '' }] };

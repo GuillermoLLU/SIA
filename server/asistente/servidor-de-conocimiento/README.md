@@ -6,7 +6,7 @@ La conexión va en su entorno, nunca por la conversación: los proyectos elegido
 
 ## Cómo se invoca
 
-`crearServidorDeConocimiento({ execPath, servidor })` → `(proyectos, base)`, desde `server/index.js`, con el ejecutable de este proceso y `mcp/index.js`. La usan los chats, por la composición.
+`crearServidorDeConocimiento({ execPath, servidor })` → `(proyectos, base)`, desde `server/index.js`, con el ejecutable de este proceso y `mcp/index.js`. La usa [lanzar-chat](../lanzar-chat/), por la composición.
 
 ## De qué depende
 

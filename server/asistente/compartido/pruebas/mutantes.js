@@ -6,6 +6,10 @@ const contar = { fichero: '../contar.js', pruebas: ['./chat.test.js'] };
 const quitar = { fichero: '../quitar-pregunta.js', pruebas: ['./chat.test.js'] };
 const evento = { fichero: '../evento.js', pruebas: ['./chat.test.js'] };
 const linea = { fichero: '../en-una-linea.js', pruebas: ['./en-una-linea.test.js'] };
+const lista = { fichero: '../ayudantes-abiertos.js', pruebas: ['./socket.test.js'] };
+const abiertos = { fichero: '../abiertos.js', pruebas: ['./socket.test.js'] };
+const socket = { fichero: '../mandar.js', pruebas: ['./socket.test.js'] };
+const enganchar = { fichero: '../enganchar.js', pruebas: ['./socket.test.js'] };
 
 export const MUTANTES = [
   { ...lanzar, busca: 'isWin ? proceso : ', cambia: '' },
@@ -33,4 +37,13 @@ export const MUTANTES = [
   { ...evento, busca: 'method === EVENTO && params.event', cambia: 'params.event' },
   { ...evento, busca: 'method === EVENTO && params.event', cambia: 'method === EVENTO' },
   { ...evento, busca: 'Object(params.event.data)', cambia: 'params.event.data' },
+  { ...lista, busca: 'Boolean(ws)', cambia: 'ws' },
+  { ...lista, busca: '...meta, ', cambia: '' },
+  { ...abiertos, busca: 'sessions: lista()', cambia: 'sessions: chats' },
+  { ...socket, busca: 'ws && ', cambia: '' },
+  { ...socket, busca: ' && ws.readyState === ws.OPEN', cambia: '' },
+  { ...enganchar, busca: 'abierto.ws && ', cambia: '' },
+  { ...enganchar, busca: ' && abierto.ws !== conexion.ws', cambia: '' },
+  { ...enganchar, busca: '  conexion.abierto = abierto;\n', cambia: '' },
+  { ...enganchar, busca: '  abiertos.contarLista();\n', cambia: '' },
 ];
