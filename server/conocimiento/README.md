@@ -21,7 +21,7 @@ La mitad del bridge del dominio conocimiento: la base de conocimiento de la inst
 Lo usan las tres features de la base asignada:
 
 - `base-asignada.js`: `crearBaseAsignada(alCambiar)` → `{ actual, cambiarA, olvidar }`, la base en uso de este bridge, solo en memoria. `cambiarA` solo avisa si la base cambia; `olvidar` la deja vacía y avisa siempre.
-- `cargar-asignada.js`: `cargarAsignada(platform, baseAsignada, jwt)`, que lee lo asignado (`platform_my_knowledge`) y lo convierte en la base (`ayudantes-asignada.js`: id `p-<id>`, nombre, dirección, clave publicable, tokens y clave de poder).
+- `cargar-asignada.js`: `cargarAsignada(platform, baseAsignada, jwt)`, que lee lo asignado (`platform_my_knowledge`) y lo convierte en la base (`ayudantes-asignada.js`: id `p-<id>`, nombre, dirección, clave publicable, tokens y clave de poder). Valida lo que llega de la instancia: solo vale una lista, y de ella las filas con un id de base uuid, un nombre de 1 a 60 caracteres sin caracteres de control, una dirección `https://` sin ruta ni usuario y una clave publicable `sb_publishable_` de 16 a 200 caracteres; si no queda ninguna, no hay base. De los tokens quedan los que tienen su forma (8 a 200 caracteres visibles, sin comas), una vez cada uno; una clave de poder que no sea de caracteres visibles sin comas, de 1 a 1000, queda vacía.
 - `con-sesion.js`: `conSesion(autenticacion, tarea)` → `(token)`, que hace la tarea con la sesión de ese token, si la hay, y deja en el registro del bridge lo que falle.
 
 Lo usan las tres features de claves de poder:

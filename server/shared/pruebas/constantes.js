@@ -13,4 +13,4 @@ export const PUERTO_OCUPADO = /puerto \d+ en uso/;
 export const E2E = { timeout: 60_000 };
 export const QUIEN = { user: { id: '66666666-6666-4666-8666-666666666666', views: ['people'] }, accessToken: randomUUID(), token: randomUUID() };
 export const ESTADO_FALSO = 'supabase-falso.json';
-export const BASE_LOCAL = 'http://127.0.0.1:1';
+export const BASE_LOCAL = 'https://127.0.0.1:1';

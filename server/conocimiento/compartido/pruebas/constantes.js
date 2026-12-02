@@ -15,12 +15,72 @@ export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-
 export const BASE_DE_LA_INSTANCIA = { id: BASE_E2E.id, name: BASE_E2E.name };
 export const PROYECTO_1 = createHash('sha256').update('token-uno').digest('hex');
 export const FILAS_ASIGNADAS = [
-  { base_id: BASE_E2E.id, base_name: 'Base SIA', url: BASE_E2E.url, publishable_key: 'sb_publishable_base', group_name: 'SGA', group_token: 'token-sga', power_key: 'clave-de-ana' },
-  { base_id: BASE_E2E.id, base_name: 'Base SIA', url: BASE_E2E.url, publishable_key: 'sb_publishable_base', group_name: 'SISU', group_token: 'token-sisu', power_key: 'clave-de-ana' },
+  { base_id: BASE_E2E.id, base_name: 'Base SIA', url: BASE_E2E.url, publishable_key: 'sb_publishable_base0123456789ab', group_name: 'SGA', group_token: 'token-sga', power_key: 'clave-de-ana' },
+  { base_id: BASE_E2E.id, base_name: 'Base SIA', url: BASE_E2E.url, publishable_key: 'sb_publishable_base0123456789ab', group_name: 'SISU', group_token: 'token-sisu', power_key: 'clave-de-ana' },
 ];
-export const BASE_ASIGNADA = { id: `p-${BASE_E2E.id}`, name: 'Base SIA', url: BASE_E2E.url, key: 'sb_publishable_base', tokens: ['token-sga', 'token-sisu'], powerKey: 'clave-de-ana' };
+export const BASE_ASIGNADA = { id: `p-${BASE_E2E.id}`, name: 'Base SIA', url: BASE_E2E.url, key: 'sb_publishable_base0123456789ab', tokens: ['token-sga', 'token-sisu'], powerKey: 'clave-de-ana' };
 export const BASE_SIN_PROYECTOS = { ...BASE_ASIGNADA, tokens: [], powerKey: '' };
 export const SESION_AGENTE = { user: { id: ANA.id, views: ['chat', 'links'] }, accessToken: 'jwt-de-ana', token: 'token-de-ana' };
 export const SESION_GESTORA = { user: { id: 'u-gestora', views: ['people'] }, accessToken: 'jwt-de-la-gestora', token: 'token-de-la-gestora' };
 export const SESIONES = { 'token-de-ana': SESION_AGENTE, 'token-de-la-gestora': SESION_GESTORA };
+const FILA = FILAS_ASIGNADAS[0];
+export const RESPUESTAS_SIN_BASE = [
+  ['no es una lista', null],
+  ['es un objeto', {}],
+  ['es un texto', 'filas'],
+  ['la fila es nula', [null]],
+  ['la fila no está', [undefined]],
+  ['la fila no es un objeto', ['fila']],
+  ['sin id de base', [{ ...FILA, base_id: undefined }]],
+  ['el id de base no es un uuid', [{ ...FILA, base_id: 'base-1' }]],
+  ['sin nombre', [{ ...FILA, base_name: undefined }]],
+  ['el nombre no es un texto', [{ ...FILA, base_name: 60 }]],
+  ['el nombre está vacío', [{ ...FILA, base_name: '' }]],
+  ['el nombre pasa de 60', [{ ...FILA, base_name: 'a'.repeat(61) }]],
+  ['el nombre lleva un salto de línea', [{ ...FILA, base_name: 'Base\nSIA' }]],
+  ['sin dirección', [{ ...FILA, url: undefined }]],
+  ['la dirección no es un texto', [{ ...FILA, url: 443 }]],
+  ['la dirección no va cifrada', [{ ...FILA, url: 'http://aaaaaaaaaaaaaaaaaaaa.supabase.co' }]],
+  ['la dirección lleva algo delante', [{ ...FILA, url: `x${FILA.url}` }]],
+  ['la dirección lleva una ruta', [{ ...FILA, url: `${FILA.url}/rest` }]],
+  ['la dirección lleva usuario', [{ ...FILA, url: 'https://ana@aaaaaaaaaaaaaaaaaaaa.supabase.co' }]],
+  ['la dirección no tiene equipo', [{ ...FILA, url: 'https://' }]],
+  ['el equipo pasa de 253', [{ ...FILA, url: `https://${'a'.repeat(254)}` }]],
+  ['el puerto está vacío', [{ ...FILA, url: `${FILA.url}:` }]],
+  ['el puerto pasa de 5 cifras', [{ ...FILA, url: `${FILA.url}:123456` }]],
+  ['el puerto no es un número', [{ ...FILA, url: `${FILA.url}:http` }]],
+  ['sin clave publicable', [{ ...FILA, publishable_key: undefined }]],
+  ['la clave es la secret', [{ ...FILA, publishable_key: 'sb_secret_0123456789abcdef' }]],
+  ['la clave publicable es corta', [{ ...FILA, publishable_key: `sb_publishable_${'a'.repeat(15)}` }]],
+  ['la clave publicable pasa de 200', [{ ...FILA, publishable_key: `sb_publishable_${'a'.repeat(201)}` }]],
+  ['la clave publicable lleva algo delante', [{ ...FILA, publishable_key: `x${FILA.publishable_key}` }]],
+  ['la clave publicable lleva algo detrás', [{ ...FILA, publishable_key: `${FILA.publishable_key}!` }]],
+];
+export const FILAS_EN_EL_LIMITE = [
+  ['un nombre de 1 carácter', { ...FILA, base_name: 'S' }],
+  ['un nombre de 60 caracteres', { ...FILA, base_name: 'ñ'.repeat(60) }],
+  ['una dirección con puerto', { ...FILA, url: 'https://127.0.0.1:1' }],
+  ['un equipo de 1 carácter', { ...FILA, url: 'https://a' }],
+  ['un equipo de 253 caracteres', { ...FILA, url: `https://${'a-9.'.repeat(63)}a` }],
+  ['un puerto de 5 cifras', { ...FILA, url: `${FILA.url}:65535` }],
+  ['una clave publicable de 16', { ...FILA, publishable_key: `sb_publishable_${'Az09_-'.repeat(2)}abcd` }],
+  ['una clave publicable de 200', { ...FILA, publishable_key: `sb_publishable_${'a'.repeat(200)}` }],
+];
+export const TOKENS_MEZCLADOS = ['token-sga', 'token-sga', 'corto77', 'abcdefgh', 'a'.repeat(200), 'b'.repeat(201), 'con,coma1', 'con espacio', ' token-sga', 'token-sga ', '!+-~!+-~', 'tok\x7fen-sga', null, 5];
+export const TOKENS_QUE_QUEDAN = ['token-sga', 'abcdefgh', 'a'.repeat(200), '!+-~!+-~'];
+export const CLAVES_DE_PODER = [
+  ['clave-de-ana', 'clave-de-ana'],
+  ['k', 'k'],
+  ['!+-~', '!+-~'],
+  ['a'.repeat(1000), 'a'.repeat(1000)],
+  ['a'.repeat(1001), ''],
+  ['', ''],
+  ['con,coma', ''],
+  ['con espacio', ''],
+  [' k', ''],
+  ['k ', ''],
+  ['k\x7f', ''],
+  [null, ''],
+  [5, ''],
+];
 

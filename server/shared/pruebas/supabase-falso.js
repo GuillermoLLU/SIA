@@ -60,7 +60,7 @@ const guardarConocimiento = (opciones) => {
 const filasPropias = () => {
   if (!base) return [];
   const grupos = asignados.get(usuario.id) ?? [];
-  return (grupos.length ? grupos : [{ name: null, token: null }]).map((grupo) => ({ base_id: base.id, base_name: base.name, url: BASE_LOCAL, publishable_key: 'sb_publishable_e2e', group_name: grupo.name, group_token: grupo.token, power_key: null }));
+  return (grupos.length ? grupos : [{ name: null, token: null }]).map((grupo) => ({ base_id: base.id, base_name: base.name, url: BASE_LOCAL, publishable_key: 'sb_publishable_e2e0123456789abcdef', group_name: grupo.name, group_token: grupo.token, power_key: null }));
 };
 const claves = new Map();
 const enLaBase = new Map((base?.claves ?? []).map((clave) => [clave.key, clave]));

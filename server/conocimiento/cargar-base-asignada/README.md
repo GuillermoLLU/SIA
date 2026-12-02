@@ -1,6 +1,6 @@
 # cargar-base-asignada (bridge)
 
-Al entrar, o al abrir la web con la sesión guardada, carga en el bridge la base de conocimiento que la instancia asigna a quien entra: su dirección y su clave publicable, los tokens de sus proyectos y su clave de poder (`platform_my_knowledge`, con su JWT). Es la base en uso de este bridge (la del último que entra), con la que se abren los chats, las skills y los enlaces. Sin proyectos va sin tokens; sin clave de poder, con la clave vacía; si la instancia no tiene base, el bridge se queda sin base.
+Al entrar, o al abrir la web con la sesión guardada, carga en el bridge la base de conocimiento que la instancia asigna a quien entra: su dirección y su clave publicable, los tokens de sus proyectos y su clave de poder (`platform_my_knowledge`, con su JWT). Es la base en uso de este bridge (la del último que entra), con la que se abren los chats, las skills y los enlaces. Sin proyectos va sin tokens; sin clave de poder, con la clave vacía; si la instancia no tiene base, o lo que da no tiene la forma de una base (ver el compartido en el [README del dominio](../README.md)), el bridge se queda sin base.
 
 Si quien entra tiene la vista Personas, además lanza [revisar-claves](../revisar-claves/) con su JWT, por si algo cambió fuera de SIA, sin hacerle esperar: cada problema, o el fallo de la revisión, va al registro del bridge.
 
