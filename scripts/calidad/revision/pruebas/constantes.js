@@ -28,6 +28,7 @@ export const VISTAS_DE_AGENTE = ['chat', 'issues'];
 export const BASE_DE_REVISION = { id: '00000000-0000-4000-8000-0000000000c1', name: 'Base de revisión' };
 export const ACCESO_DE_REVISION = { id: BASE_DE_REVISION.id, url: 'https://revisionsiaconocimie.supabase.co', publishable_key: 'sb_publishable_revision0123456789', power_key: 'del-dueno-de-revision' };
 export const PROYECTO_SGA = createHash('sha256').update('proyecto-sga').digest('hex');
+export const PROYECTO_SISU = createHash('sha256').update('proyecto-sisu').digest('hex');
 export const FILA_ASIGNADA = { base_id: BASE_DE_REVISION.id, base_name: BASE_DE_REVISION.name, url: ACCESO_DE_REVISION.url, publishable_key: ACCESO_DE_REVISION.publishable_key, group_name: null, group_token: null, power_key: null };
 export const PROYECTOS_DE_LA_BASE = [{ id: 1, name: 'SGA', description: 'Conocimiento de SGA' }, { id: 2, name: 'SISU', description: 'Conocimiento de SISU' }];
 export const TABLAS_INICIALES = {
@@ -36,5 +37,10 @@ export const TABLAS_INICIALES = {
   access_grants: [{ token: 'proyecto-sga', project_id: 1 }, { token: 'proyecto-sisu', project_id: 2 }],
   contexts: [{ id: 10, project_id: 1, name: 'SGA' }, { id: 20, project_id: 2, name: 'SISU' }],
   context_entries: [{ id: 100, context_id: 10 }, { id: 101, context_id: 10 }, { id: 102, context_id: 20 }],
+  project_links: [
+    { id: 1, project_id: 1, title: 'Jira del SGA', url: 'https://jira.sga.test', image: null, notes: '**Entrar** con la cuenta del equipo.', created_at: '2026-12-01T09:00:00.000Z', updated_at: '2026-12-01T09:00:00.000Z' },
+    { id: 2, project_id: 2, title: 'Confluence de SISU', url: 'https://confluence.sisu.test', image: null, notes: null, created_at: '2026-12-01T09:00:00.000Z', updated_at: '2026-12-01T09:00:00.000Z' },
+  ],
 };
 
+export const SERVIDOR = new URL('../../../../server/index.js', import.meta.url);

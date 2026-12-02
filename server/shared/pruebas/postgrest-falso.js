@@ -4,6 +4,12 @@ const valores = (condicion) => (condicion.startsWith('in.(') ? condicion.slice('
 
 const cumple = (fila, consulta) => [...consulta].filter(([clave]) => !RESERVADOS.has(clave)).every(([columna, condicion]) => valores(condicion).includes(String(fila[columna])));
 
+const ID_ENTERO = /^eq\.-?\d+$/;
+
+const idNoValido = (consulta) => consulta.has('id') && !ID_ENTERO.test(consulta.get('id'));
+
+const NO_ES_ENTERO = { statusCode: 400, data: { message: 'invalid input syntax for type bigint' } };
+
 const comparar = (columna, signo) => (a, b) => signo * String(a[columna]).localeCompare(String(b[columna]), 'es', { numeric: true });
 
 const ordenValido = (filas, orden) => !orden || (orden.split('.')[0] !== '' && filas.every((fila) => orden.split('.')[0] in fila));
@@ -24,6 +30,15 @@ const partes = (ruta) => {
   return [url.pathname.slice('/rest/v1/'.length), url.searchParams];
 };
 
+const incrustadas = (consulta) => [...(consulta.get('select') ?? '').matchAll(/(\w+)\(/g)].map(([, tabla]) => tabla);
+
+const conIncrustadas = (tablas, filas, consulta) => filas.map((fila) => Object.fromEntries([
+  ...Object.entries(fila),
+  ...incrustadas(consulta).map((tabla) => [tabla, (tablas[tabla] ?? []).find((otra) => otra.id === fila[`${tabla.slice(0, -1)}_id`]) ?? null]),
+]));
+
+const representacion = (opciones, filas) => (opciones.headers.accept === 'application/vnd.pgrst.object+json' ? filas[0] : filas);
+
 export const deTabla = (ruta) => ruta.startsWith('/rest/v1/') && !ruta.startsWith('/rest/v1/rpc/');
 
 export const postgrestFalso = (tablas) => {
@@ -39,18 +54,28 @@ export const postgrestFalso = (tablas) => {
     tablas,
     leer: (opciones) => {
       const [nombre, consulta] = partes(opciones.path);
+      if (idNoValido(consulta)) return NO_ES_ENTERO;
       const filas = tabla(nombre).filter((fila) => cumple(fila, consulta));
       if (!ordenValido(filas, consulta.get('order'))) return { statusCode: 400, data: { message: 'failed to parse order' } };
-      return { statusCode: 200, data: pagina(ordenadas(filas, consulta.get('order')), consulta) };
+      return { statusCode: 200, data: conIncrustadas(tablas, pagina(ordenadas(filas, consulta.get('order')), consulta), consulta) };
     },
     insertar: (opciones) => {
       const [nombre] = partes(opciones.path);
       const filas = [JSON.parse(opciones.body)].flat().map((fila) => nueva(nombre, fila));
       if (opciones.headers.prefer !== 'return=representation') return { statusCode: 201, data: '' };
-      return { statusCode: 201, data: opciones.headers.accept === 'application/vnd.pgrst.object+json' ? filas[0] : filas };
+      return { statusCode: 201, data: representacion(opciones, filas) };
+    },
+    cambiar: (opciones) => {
+      const [nombre, consulta] = partes(opciones.path);
+      if (idNoValido(consulta)) return NO_ES_ENTERO;
+      const cambio = JSON.parse(opciones.body);
+      const filas = tabla(nombre).filter((fila) => cumple(fila, consulta));
+      filas.forEach((fila) => Object.assign(fila, cambio));
+      return { statusCode: 200, data: representacion(opciones, filas) };
     },
     borrar: (opciones) => {
       const [nombre, consulta] = partes(opciones.path);
+      if (idNoValido(consulta)) return NO_ES_ENTERO;
       tablas[nombre] = tabla(nombre).filter((fila) => !cumple(fila, consulta));
       return { statusCode: 204, data: '' };
     },

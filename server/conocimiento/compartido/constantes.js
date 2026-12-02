@@ -6,3 +6,4 @@ export const CLAVE_PUBLICABLE = /^sb_publishable_[A-Za-z0-9_-]{16,200}$/;
 export const TOKEN_DE_GRUPO = /^[\x21-\x2b\x2d-\x7e]{8,200}$/;
 export const CLAVE_DE_PODER = /^[\x21-\x2b\x2d-\x7e]{1,1000}$/;
 export const NO_ABRE_LA_ADMINISTRACION = 'Tu clave de poder no abre la Administración.';
+export const NO_EDITA_ENLACES = 'Tu clave de poder no permite editar enlaces.';

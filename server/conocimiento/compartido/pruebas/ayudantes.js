@@ -98,6 +98,7 @@ export const baseDeTablasFalsa = (t, tablas = {}, fallos = []) => {
   for (const [metodo, tabla] of fallos) base.intercept({ path: (ruta) => ruta.startsWith(`/rest/v1/${tabla}`), method: metodo }).reply(400, { message: `${metodo} ${tabla}: la base no deja` }).persist();
   base.intercept({ path: deTabla, method: 'GET' }).reply(falso.leer).persist();
   base.intercept({ path: deTabla, method: 'POST' }).reply(falso.insertar).persist();
+  base.intercept({ path: deTabla, method: 'PATCH' }).reply(falso.cambiar).persist();
   base.intercept({ path: deTabla, method: 'DELETE' }).reply(falso.borrar).persist();
   return { tablas: falso.tablas, db: createClient(ACCESO.url, ACCESO.publishable_key) };
 };

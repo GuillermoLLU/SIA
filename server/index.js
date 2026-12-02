@@ -69,7 +69,10 @@ import { createSkillSync } from './skills/sync.js';
 import { skillList, createDrafts } from './skills/catalog.js';
 import { createResolveDrafts } from './issues/drafts.js';
 import { skillsRoutes } from './skills/routes.js';
-import { linksRoutes } from './links/routes.js';
+import { rutaListarEnlaces } from './conocimiento/listar-enlaces/rutas.js';
+import { rutaCrearEnlace } from './conocimiento/crear-enlace/rutas.js';
+import { rutaEditarEnlace } from './conocimiento/editar-enlace/rutas.js';
+import { rutaBorrarEnlace } from './conocimiento/borrar-enlace/rutas.js';
 import { uploadsRoutes } from './uploads/routes.js';
 import { updatesRoutes } from './updates/routes.js';
 import { createIssuesSource } from './issues/source.js';
@@ -198,6 +201,12 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['GET base', rutaVerBase(platform)],
     ['PUT people/:id/projects', rutaAsignarProyectos(fijarProyectos, ponerAlDiaClaves, (who) => recargarBaseAsignada(who.token))],
   ]);
+  const rutasEnlaces = new Map([
+    ['GET', rutaListarEnlaces],
+    ['POST', rutaCrearEnlace],
+    ['PUT :id', rutaEditarEnlace],
+    ['DELETE :id', rutaBorrarEnlace],
+  ]);
   const rutasAdministracion = new Map([
     ['GET check', rutaVerPermisos],
     ['GET projects', rutaListarProyectos(fetchAll)],
@@ -234,7 +243,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
     }), { json, readBody }),
     projects: (req, res, partes, contexto) => (rutasAdministracion.get(`${req.method} ${partes[0]}${partes[1] === undefined ? '' : '/:id'}`) ?? noEncontrado)(req, res, partes, contexto),
     skills: skillsRoutes({ ...http_, sync: skillSync, drafts: createDrafts(workspace.draftsDir), workspace }),
-    links: linksRoutes(http_),
+    links: (req, res, partes, contexto) => (rutasEnlaces.get(`${req.method}${partes[0] === undefined ? '' : ' :id'}`) ?? noEncontrado)(req, res, partes, contexto),
     uploads: uploadsRoutes(workspace.uploadsDir, { ...http_, sendFile }),
     updates: updatesRoutes(version, { json }),
   };

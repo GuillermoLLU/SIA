@@ -38,7 +38,12 @@ export const TABLAS_DE_REVISION = {
   access_grants: [{ token: 'proyecto-sga', project_id: 1 }, { token: 'proyecto-sisu', project_id: 2 }],
   contexts: [{ id: 10, project_id: 1, name: 'SGA' }, { id: 20, project_id: 2, name: 'SISU' }],
   context_entries: [{ id: 100, context_id: 10 }, { id: 101, context_id: 10 }, { id: 102, context_id: 20 }],
+  project_links: [
+    { id: 1, project_id: 1, title: 'Jira del SGA', url: 'https://jira.sga.test', image: null, notes: '**Entrar** con la cuenta del equipo.', created_at: '2026-12-01T09:00:00.000Z', updated_at: '2026-12-01T09:00:00.000Z' },
+    { id: 2, project_id: 2, title: 'Confluence de SISU', url: 'https://confluence.sisu.test', image: null, notes: null, created_at: '2026-12-01T09:00:00.000Z', updated_at: '2026-12-01T09:00:00.000Z' },
+  ],
 };
+export const PROYECTOS_DE_ELENA = [{ name: 'SGA', token: 'proyecto-sga' }, { name: 'SISU', token: 'proyecto-sisu' }];
 export const SIN_PROYECTOS_ASIGNADOS = [{ name: null, token: null }];
 export const DUENO = { version: 2, owner: false, me: { name: 'Dueña', owner: true } };
 export const REGLA_DE_SERIE = { id: '00000000-0000-4000-8000-0000000000b1', name: 'Regla básica', criteria: ['recent', 'prio', 'month', 'severity', 'age'], builtin: true };

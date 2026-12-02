@@ -66,7 +66,7 @@ const guardarConocimiento = (opciones) => {
 };
 const filasPropias = () => {
   if (!base) return [];
-  const grupos = asignados.get(usuario.id) ?? [];
+  const grupos = asignados.get(usuario.id) ?? base.asignados ?? [];
   return (grupos.length ? grupos : [{ name: null, token: null }]).map((grupo) => ({ base_id: base.id, base_name: base.name, url: BASE_LOCAL, publishable_key: 'sb_publishable_e2e0123456789abcdef', group_name: grupo.name, group_token: grupo.token, power_key: base.clave ?? null }));
 };
 const claves = new Map();
@@ -128,6 +128,7 @@ if (base) {
   enUso.intercept({ path: '/rest/v1/rpc/sia_status', method: 'POST' }).reply(200, { version: 2, owner: false, me: base.clave ? { name: 'Dueña', owner: true } : null }).persist();
   enUso.intercept({ path: deTabla, method: 'GET' }).reply(tablas.leer).persist();
   enUso.intercept({ path: deTabla, method: 'POST' }).reply(tablas.insertar).persist();
+  enUso.intercept({ path: deTabla, method: 'PATCH' }).reply(tablas.cambiar).persist();
   enUso.intercept({ path: deTabla, method: 'DELETE' }).reply(tablas.borrar).persist();
 }
 setGlobalDispatcher(agente);

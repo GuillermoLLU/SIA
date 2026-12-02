@@ -51,7 +51,7 @@ const personas = (estado) => estado.cuentas.map((cuenta) => ({
   active: cuenta.activa ?? true,
   last_sign_in_at: null,
   created_at: null,
-  knowledge: cuenta.conocimiento ?? [],
+  knowledge: conocimientoDe(cuenta),
 }));
 
 const rolesListados = (estado) => [...estado.roles.values()].map((rol) => ({ ...rol, people: estado.cuentas.filter((cuenta) => cuenta.rol === rol.id).length }));
@@ -147,11 +147,12 @@ const accion = (nombre) => (cuerpo) => JSON.parse(cuerpo).action === nombre;
 
 const huella = (token) => createHash('sha256').update(token).digest('hex');
 
+const conocimientoDe = (cuenta) => (cuenta.asignados?.length ? [{ base_id: BASE_DE_REVISION.id, groups: cuenta.asignados.map(({ token, name }) => ({ id: huella(token), name })) }] : []);
+
 const guardarConocimiento = (estado, opciones) => {
   const { p_user: id, p_base: base, p_groups: grupos } = JSON.parse(opciones.body);
   const cuenta = cuentaDe(estado, id);
   if (!cuenta) return PERSONA_INEXISTENTE;
-  cuenta.conocimiento = grupos.length ? [{ base_id: base, groups: grupos.map(({ token, name }) => ({ id: huella(token), name })) }] : [];
   cuenta.asignados = grupos;
   return BORRADO;
 };
@@ -171,6 +172,7 @@ const baseDeConocimiento = (agente) => {
   const tablas = postgrestFalso(structuredClone(TABLAS_DE_REVISION));
   conocimiento.intercept({ path: deTabla, method: 'GET' }).reply(tablas.leer).persist();
   conocimiento.intercept({ path: deTabla, method: 'POST' }).reply(tablas.insertar).persist();
+  conocimiento.intercept({ path: deTabla, method: 'PATCH' }).reply(tablas.cambiar).persist();
   conocimiento.intercept({ path: deTabla, method: 'DELETE' }).reply(tablas.borrar).persist();
 };
 

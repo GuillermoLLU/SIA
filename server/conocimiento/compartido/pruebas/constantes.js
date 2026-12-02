@@ -89,3 +89,22 @@ export const ABRE_TODO = { name: 'Dueña', owner: true, lab: true, admin: true, 
 export const SIN_ADMINISTRACION_EN_LA_CLAVE = { name: 'SIA · ana@sia.test', owner: false, lab: true, admin: false, links: true };
 export const NO_ABRE = 'Tu clave de poder no abre la Administración.';
 
+export const VISIBLES = [{ id: 1, name: 'SGA' }, { id: 2, name: 'SISU' }];
+export const ENLACES = [
+  { id: 1, project_id: 1, title: 'Jira', url: 'https://jira.test', image: null, notes: 'Cómo entrar', created_at: 'antes', updated_at: 'antes' },
+  { id: 2, project_id: 3, title: 'Oculto', url: 'https://oculto.test', image: null, notes: null, created_at: 'antes', updated_at: 'antes' },
+  { id: 3, project_id: 2, title: 'Confluence', url: 'https://confluence.test', image: null, notes: null, created_at: 'antes', updated_at: 'antes' },
+];
+export const SOLO_LECTURA = { name: 'SIA · luis@sia.test', owner: false, lab: false, admin: false, links: false };
+export const NO_EDITA = 'Tu clave de poder no permite editar enlaces.';
+export const QUIEN_ENLAZA = { id: 'u-enlaza', email: 'e2e@sia.test', name: 'Lola', views: ['links'] };
+export const BASE_CON_ENLACES = {
+  ...BASE_E2E,
+  clave: CLAVE_DEL_DUENO,
+  asignados: [{ name: 'SGA', token: 'prj-sga-e2e' }],
+  tablas: {
+    projects: [{ id: 1, name: 'SGA' }, { id: 3, name: 'Oculto' }],
+    access_grants: [{ token: 'prj-sga-e2e', project_id: 1 }, { token: 'prj-oculto-e2e', project_id: 3 }],
+    project_links: ENLACES.slice(0, 2),
+  },
+};
