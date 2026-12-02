@@ -1,10 +1,16 @@
 # asistente (web)
 
-La mitad web del dominio asistente: lo que se ve y se hace en la web con Copilot. Se migra feature a feature desde las carpetas sueltas de `web/src/` (`chat/` y `settings/`); la otra mitad, en el bridge, está en [server/asistente](../../../server/asistente/).
+La mitad web del dominio asistente: lo que se ve y se hace en la web con Copilot. La otra mitad, en el bridge, está en [server/asistente](../../../server/asistente/).
 
 | Feature | Qué hace | Dónde |
 |---|---|---|
 | [cuenta-de-copilot](cuenta-de-copilot/) | La cuenta de Copilot y lo gastado, iniciar sesión por código de dispositivo y cerrarla | Configuración → Proveedores IA |
+| [chat](chat/) | Los chats de esta ventana: cuál se ve, los que se recuperan y los que se cierran | La vista Chat |
+| [portada](portada/) | Saluda y deja preguntar | El Chat, antes de abrir uno |
+| [panel-de-chat](panel-de-chat/) | Un chat en esta ventana: su conexión, su portada y su conversación, o que lo tiene otra | El Chat |
+| [seguir-los-chats](seguir-los-chats/) | La lista de los chats abiertos, siempre al día | El Chat |
+| [chat-de-issue](chat-de-issue/) | La resolución asistida por IA de una issue | La pantalla de trabajo de una issue |
+| [hablar-con-el-chat](hablar-con-el-chat/) | La conexión de un chat con el bridge y su conversación | El Chat y el chat de una issue |
 | [conversacion](conversacion/) | La conversación de un chat, con las piezas de abajo | El Chat y el chat de una issue |
 | [hilo](hilo/) | Lo dicho: lo de la persona, lo de Copilot y sus herramientas | La conversación |
 | [en-directo](en-directo/) | Lo que Copilot hace ahora: lo que escribe o en qué está | La conversación, debajo del hilo |
@@ -16,14 +22,14 @@ La mitad web del dominio asistente: lo que se ve y se hace en la web con Copilot
 | [buscar-en-la-conversacion](buscar-en-la-conversacion/) | Buscar en la conversación | ⌘F o Ctrl+F |
 | [adjuntar](adjuntar/) | Subir lo que se elige, se pega o se arrastra y ponerlo en la caja | El Chat y el chat de una issue |
 
-`web/src/main.js` monta cada feature con lo que necesita de la app (el cliente del bridge, Configuración, los avisos y los diálogos). Une la conversación con sus piezas y la pasa, con adjuntar, al Chat (`web/src/chat`) y al chat de una issue (`web/src/issues`), que son quienes hablan con el bridge por el socket y tienen los diálogos.
+`web/src/main.js` monta cada feature con lo que necesita de la app (el cliente del bridge, Configuración, los avisos y los diálogos). Une la conversación con sus piezas y se la da a hablar-con-el-chat, y esta, con adjuntar, al Chat y al chat de una issue. Al Chat le da además el panel, la portada y cómo seguir la lista, y qué hacer con el candado, con las skills que llegan y con lo primero que se ve; y a la paleta de skills, si el Chat admite órdenes y cómo mandarle una. El chat de una issue se lo da a la mesa de issues (`web/src/issues`), con el origen de cada una.
 
 ## Compartido
 
 `compartido/`, lo que usan tres o más features de esta mitad:
 
 - `markdown.js` (`MARKDOWN`), con `ayudantes-markdown.js`, `constantes.js` y `markdown.css`: el Markdown de Copilot, a HTML. El HTML que traiga se enseña como texto, los enlaces solo pueden ser http(s) o mailto y se abren fuera, y de una imagen queda su texto. Lo usan hilo, en-directo y contestar-a-copilot.
-- `pruebas/`: sus unitarias con sus mutantes y el arnés de los e2e de un chat. `ayudantes-e2e.js` da `abrirPortada(t)`, que abre SIA en el Chat con un Copilot falso, `abrirChat(t, respuestas)`, que además abre un chat, y `escribir(pagina, texto)`. El Copilot falso (`copilot-falso.js`, con `ayudantes-copilot.js` y `ayudantes-tramas.js`) habla el protocolo de su SDK: repite lo que se le dice y, si es un guion (una lista en JSON de eventos, peticiones y «salir», que lo cierra), lo hace; a lo que se le pide contesta con esas respuestas, por método, que `responder(respuestas)` cambia con el chat abierto; lo que recibe lo dan `recibido()` y `dichos()`. Lo usan todas las features de la conversación y adjuntar.
+- `pruebas/`: sus unitarias con sus mutantes y el arnés de los e2e de un chat. `ayudantes-e2e.js` da `abrirConCopilot(t, opciones)`, que abre SIA con un Copilot falso, `abrirPortada(t, respuestas)`, en el Chat, `abrirChat(t, respuestas)`, que además abre un chat, y `preguntar`, `escribir`, `enOtraPestana` y `conCortes`, para cortar la conexión. El Copilot falso (`copilot-falso.js`, con `ayudantes-copilot.js` y `ayudantes-tramas.js`) habla el protocolo de su SDK: repite lo que se le dice y, si es un guion (una lista en JSON de eventos, peticiones y «salir», que lo cierra), lo hace; a lo que se le pide contesta con esas respuestas, por método, y no contesta a lo que las tenga en `null` hasta que cambien (`SIN_ARRANCAR`, un chat que no acaba de arrancar); `responder(respuestas)` las cambia con SIA abierto; lo que recibe lo dan `recibido()` y `dichos()`, y los que se han lanzado, `lanzados()`. Lo usan todas las features menos cuenta-de-copilot.
 
 Lo que usa con otros dominios es del compartido global de la web, en `web/src/ui/` y, para las pruebas, en [web/src/ui/pruebas](../ui/pruebas/).
 

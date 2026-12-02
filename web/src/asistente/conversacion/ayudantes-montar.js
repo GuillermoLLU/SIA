@@ -15,7 +15,7 @@ const montarHilo = (e, crear) => {
       e.caja.preguntar(preguntando);
     },
   });
-  e.hilo = crear.crearHilo({ casa: e.raiz.querySelector('.cv-thread'), urlDe: e.urlDe, tarjetas: tarjetasDe(e, crear) });
+  e.hilo = crear.crearHilo({ casa: e.raiz.querySelector('.cv-thread'), apiBase: crear.apiBase, tarjetas: tarjetasDe(e, crear) });
 };
 
 const montarMuelle = (e, crear) => {

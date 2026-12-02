@@ -6,7 +6,7 @@ Solo repinta las filas que cambian, y lo desplegado sigue desplegado.
 
 ## Cómo se invoca
 
-`crearHilo({ casa, urlDe, tarjetas })`, desde [conversacion](../conversacion/), que la recibe de `web/src/main.js`. `urlDe(nombre)` es la dirección de un adjunto; `tarjetas` da, por el tipo de la fila (`pregunta`, `plan` y `sin-sesion`), su `html(fila)` y su `alPulsar(elemento, fila)`. Devuelve `{ pintar }`: `pintar(piezas, pedidos)` pinta las piezas que cuenta el bridge, con lo que Copilot espera, y da las filas.
+`crearHilo({ casa, apiBase, tarjetas })`, desde [conversacion](../conversacion/), que la recibe de `web/src/main.js`. `apiBase` es la dirección del bridge, para los adjuntos; `tarjetas` da, por el tipo de la fila (`pregunta`, `plan` y `sin-sesion`), su `html(fila)` y su `alPulsar(elemento, fila)`. Devuelve `{ pintar }`: `pintar(piezas, pedidos)` pinta las piezas que cuenta el bridge, con lo que Copilot espera, y da las filas.
 
 ## De qué depende
 

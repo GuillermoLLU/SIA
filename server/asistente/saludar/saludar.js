@@ -1,7 +1,6 @@
 import { mandar } from '../compartido/mandar.js';
 
-export const crearSaludar = ({ base, ponerAlDiaSkills, proyectosVisibles, instalado, skillsDe, abiertos }) => async ({ ws }) => {
+export const crearSaludar = ({ base, ponerAlDiaSkills, instalado, skillsDe, abiertos }) => ({ ws }) => {
   ponerAlDiaSkills(base());
-  const proyectos = await proyectosVisibles(base());
-  mandar(ws, { type: 'hello', copilot: { available: instalado() }, skills: skillsDe(base()), sessions: abiertos.lista(), accessProjects: proyectos });
+  mandar(ws, { type: 'hello', copilot: { available: instalado() }, skills: skillsDe(base()), sessions: abiertos.lista() });
 };

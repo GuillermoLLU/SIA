@@ -1,15 +1,6 @@
-// La pantalla de trabajo de una issue. A la izquierda, en pestañas: el
-// detalle de la issue (por defecto), sus notas (las de Remedy y las del equipo
-// en SIA, con sus movimientos, en una sola conversación: notes-html.js) y las
-// relacionadas. A la derecha, sus datos clave (un cuadro que se pliega
-// a una línea de resumen cuando arranca el chat) y debajo la resolución
-// asistida por IA (issue-chat.js), que vive mientras la issue esté abierta y
-// se puede ampliar a toda la pantalla de trabajo.
-// Las parecidas, por conectar: solo su hueco.
 import { esc, svg } from '../ui/html.js';
 import { STATUS_ES, SEVERITY_ES, when, whenIso, whenLabel, newestFirst, age, pendingSince, stillInfo, escalatedLabel, statusInfo } from './format.js';
 import { item } from './parts.js';
-import { waitHtml } from '../ui/wait.js';
 import { ACTIONS, actionsFor, CENTRE_ACTIONS } from './actions.js';
 import { notesPanelHtml, notesTab, notesCountOf, PHONE } from './notes-html.js';
 
@@ -42,16 +33,6 @@ const statusBox = (i) => {
 
 const CHEVRON = '<svg class="iss-keys-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 const EXPAND = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
-
-// El arranque de la resolución asistida: solo el botón; si no se puede, el
-// motivo debajo y el botón apagado.
-export const assistHtml = (error = null) => `<div class="ai-start">
-    <button class="lab-btn primary ai-start-go" data-assist ${error ? 'disabled' : ''}>Iniciar resolución asistida por IA</button>
-    ${error ? `<p class="ai-start-hint">${esc(error)}</p>` : ''}
-  </div>`;
-
-// …y, pulsado, el aviso de que el agente arranca (ui/wait.js), en su sitio
-export const assistWaitHtml = () => `<div class="ai-start">${waitHtml('Iniciando agente…', { hidden: false })}</div>`;
 
 // El cuerpo del diálogo de confirmación al devolver a la cola.
 export const releaseDialogHtml = (id, text) => `<div class="iss-dlg-issue"><span class="iss-dlg-code">${esc(id)}</span><span class="iss-dlg-text">${esc(text || '')}</span></div>

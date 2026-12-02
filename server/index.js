@@ -264,7 +264,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const seguirLosChats = crearSeguirLosChats({ abiertos, seguir: seguirConSesion });
   const atenderConexion = crearAtenderConexion({
     bloqueado: lock.locked, abiertos,
-    saludar: crearSaludar({ base: baseAsignada.actual, ponerAlDiaSkills, proyectosVisibles, instalado, skillsDe: skillsOf, abiertos }),
+    saludar: crearSaludar({ base: baseAsignada.actual, ponerAlDiaSkills, instalado, skillsDe: skillsOf, abiertos }),
     delSocket: new Map([
       ['start', empezarChat],
       ['attach', crearReengancharChat({ permiso: permisoDeChat, abiertos, ponerseAlDia })],

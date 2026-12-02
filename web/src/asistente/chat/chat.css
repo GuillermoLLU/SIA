@@ -1,0 +1,2 @@
+#view-chat { position: relative; }
+.chat-stack { flex: 1; min-height: 0; position: relative; overscroll-behavior: contain; }

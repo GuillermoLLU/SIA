@@ -7,3 +7,5 @@ export const ESPERA = { interval: 50, timeout: 15_000 };
 export const ACABADO = ['session.idle', {}];
 export const SALIR = 'salir';
 export const PARADA_MS = 600;
+export const SONDEO_MS = 50;
+export const SIN_ARRANCAR = { 'session.create': null };

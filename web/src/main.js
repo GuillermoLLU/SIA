@@ -20,16 +20,21 @@ import { crearPuerta } from './acceso/desbloquear/puerta.js';
 import { montarBloquear } from './acceso/bloquear/bloquear.js';
 import { montarCambiarPin } from './acceso/cambiar-pin/cambiar-pin.js';
 import { CORP_HTML } from './app/corp.js';
-import { mountChatView } from './chat/chat-view.js';
 import { crearAdjuntar } from './asistente/adjuntar/adjuntar.js';
 import { crearBusqueda } from './asistente/buscar-en-la-conversacion/buscar-en-la-conversacion.js';
+import { montarChat } from './asistente/chat/chat.js';
+import { montarChatDeIssue } from './asistente/chat-de-issue/chat-de-issue.js';
 import { crearCajaDeEscribir } from './asistente/caja-de-escribir/caja-de-escribir.js';
 import { crearContestar } from './asistente/contestar-a-copilot/contestar-a-copilot.js';
 import { crearMontarConversacion } from './asistente/conversacion/conversacion.js';
 import { crearElegirModelo } from './asistente/elegir-modelo/elegir-modelo.js';
 import { crearEnDirecto } from './asistente/en-directo/en-directo.js';
 import { esconderLaCaja } from './asistente/esconder-la-caja/esconder-la-caja.js';
+import { crearHablar } from './asistente/hablar-con-el-chat/hablar-con-el-chat.js';
 import { crearHilo } from './asistente/hilo/hilo.js';
+import { crearPanel } from './asistente/panel-de-chat/panel-de-chat.js';
+import { crearPortada } from './asistente/portada/portada.js';
+import { seguirLosChats } from './asistente/seguir-los-chats/seguir-los-chats.js';
 import { crearSinSesion } from './asistente/sin-sesion/sin-sesion.js';
 import { montarPaletaDeSkills } from './conocimiento/paleta-de-skills/paleta-de-skills.js';
 import { mountSettings } from './settings/settings-view.js';
@@ -42,7 +47,7 @@ import { montarGestionRoles } from './acceso/gestionar-roles/gestionar-roles.js'
 import { montarGestionPersonas } from './acceso/gestionar-personas/gestionar-personas.js';
 import { mountIssuesView } from './issues/issues-view.js';
 import { createIssuesApi } from './issues/issues-api.js';
-import { mountIssueChat } from './issues/issue-chat.js';
+import { originOf } from './issues/origin.js';
 import { mountBacklogView } from './backlog/backlog-view.js';
 import { mountRulesView } from './backlog/rules-view.js';
 import { createBacklogApi } from './backlog/backlog-api.js';
@@ -92,16 +97,17 @@ let palette = null;
 mountTheme({ toggleEl: $('theme-toggle') });
 // Copilot sin sesión iniciada (la tarjeta del chat): a Configuración → Proveedores IA
 const openProviders = () => settings.open('proveedores');
-const montarConversacion = crearMontarConversacion({ crearHilo, crearEnDirecto, crearContestar, crearSinSesion, crearCajaDeEscribir, crearBusqueda, esconderLaCaja, crearElegirModelo });
-chat = mountChatView({
-  api, apiBase, wsUrl, dialogs, montarConversacion, crearAdjuntar, me: user.name,
-  gate: gate.abrir, onSkills: (list) => palette.ponerSkills(list),
-  // la portada solo marca el arranque si es lo primero que se ve
-  onFirstScreen: (first) => { if (firstView(user) === 'chat') reveal(first); },
-  onLogin: openProviders,
-  onPalette: () => palette.alternar(),
+const montarConversacion = crearMontarConversacion({ apiBase, crearHilo, crearEnDirecto, crearContestar, crearSinSesion, crearCajaDeEscribir, crearBusqueda, esconderLaCaja, crearElegirModelo });
+const hablar = crearHablar({ direccion: wsUrl, dialogos: dialogs, montarConversacion });
+chat = montarChat({
+  casa: $('view-chat'), pila: $('chat-stack'), api, direccion: wsUrl, dialogos: dialogs, nombre: user.name,
+  hablar, crearPanel, crearPortada, crearAdjuntar, seguirLosChats,
+  alBloquear: gate.abrir, alTenerSkills: (list) => palette.ponerSkills(list),
+  alPintarPrimero: (first) => { if (firstView(user) === 'chat') reveal(first); },
+  alEntrar: openProviders,
+  alPedirSkills: () => palette.alternar(),
 });
-palette = montarPaletaDeSkills({ casa: document.querySelector('.app'), hayChat: chat.takesOrders, mandar: chat.sendOrder });
+palette = montarPaletaDeSkills({ casa: document.querySelector('.app'), hayChat: chat.admiteOrdenes, mandar: chat.ordenar });
 
 /* ── Configuración ─────────────────────────────────────────────── */
 const settings = mountSettings({ api });
@@ -154,7 +160,7 @@ settings.onPane((name) => { if (name === 'priorizacion') { settings.setFull(true
 const PANELS = [
   { name: 'issues', mount: (el) => mountIssuesView(el, {
     api: createIssuesApi(api), me: user, toast, dialogs,
-    openChat: (host, issue) => mountIssueChat(host, { issue, wsUrl, loadProjects: chat.loadProjects, api, dialogs, fileUrl: chat.fileUrl, onLogin: openProviders, montarConversacion, crearAdjuntar }),
+    openChat: (casa, issue) => montarChatDeIssue({ casa, issue: issue.id, origen: originOf(issue), api, dialogos: dialogs, hablar, crearAdjuntar, alEntrar: openProviders }),
   }) },
   { name: 'backlog', mount: (el) => mountBacklogView(el, { api: createBacklogApi(api), toast }) },
   // Métricas: Equipo soporte es una de sus pestañas, con su propio periodo y sus filtros
@@ -175,7 +181,7 @@ const views = createViews({
   views: { chat: $('view-chat'), lab: $('view-lab'), none: $('view-none'), ...Object.fromEntries(PANELS.map((p) => [p.name, p.view])) },
   dock, topbar,
   panels: Object.fromEntries(PANELS.map((p) => [p.name, p.ui])),
-  onShow: { chat: () => chat.focusActive() },
+  onShow: { chat: () => chat.enfocar() },
 });
 $('nav-chat').addEventListener('click', () => views.go('chat'));
 for (const btn of Object.values(dock)) btn.hidden = true;
@@ -198,6 +204,6 @@ perms.refresh();
 /* ── Candado ───────────────────────────────────────────────────── */
 montarBloquear({ api, dialogs, puerta: gate, boton: $('lock-btn'), alDesbloquear: () => {
   perms.refresh();
-  chat.focusActive();
+  chat.enfocar();
 } });
 montarCambiarPin({ api, toast, settings, panel: document.querySelector('.settings-pane[data-pane="seguridad"]') });

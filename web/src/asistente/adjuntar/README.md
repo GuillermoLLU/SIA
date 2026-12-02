@@ -6,7 +6,7 @@ Pegar texto o soltar lo que no son ficheros no lo toca. Solo se pega en el panel
 
 ## Cómo se invoca
 
-`crearAdjuntar({ api, destino, dialogos })`, que `web/src/main.js` pasa al Chat (`web/src/chat`) y al chat de una issue (`web/src/issues`). `destino()` da el chat que recibe los adjuntos, con su `adjuntar`, o `null` si no hay ninguno que los admita. Lo que se sube es de ese chat: si se cierra antes de acabar, se descarta. Devuelve `{ elegir, escuchar }`: `elegir()` abre el selector y `escuchar(panel)` atiende lo que se pega y se suelta, y da cómo dejar de hacerlo.
+`crearAdjuntar({ api, destino, dialogos })`, que `web/src/main.js` da a [chat](../chat/) y a [chat-de-issue](../chat-de-issue/). `destino()` da el chat que recibe los adjuntos, con su `adjuntar`, o `null` si no hay ninguno que los admita. Lo que se sube es de ese chat: si se cierra antes de acabar, se descarta. Devuelve `{ elegir, escuchar }`: `elegir()` abre el selector y `escuchar(panel)` atiende lo que se pega y se suelta, y da cómo dejar de hacerlo.
 
 ## De qué depende
 

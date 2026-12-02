@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { trama } from './ayudantes-tramas.js';
-import { ACABADO, CON_SESION, PARADA_MS, RECIBIDO, RESPUESTAS, SALIR } from './constantes.js';
+import { ACABADO, CON_SESION, PARADA_MS, RECIBIDO, RESPUESTAS, SALIR, SONDEO_MS } from './constantes.js';
 
 const enCasa = (nombre) => path.join(process.env.HOME, nombre);
 
@@ -28,12 +28,21 @@ const recibir = ({ sessionId, prompt, displayPrompt = prompt }) => {
   for (const paso of guionDe(prompt)) hacer(sessionId, paso);
 };
 
-const resultadoDe = (method) => ({ ...CON_SESION, ...JSON.parse(fs.readFileSync(enCasa(RESPUESTAS), 'utf8')) })[method] ?? {};
+const resultadoDe = (method) => ({ [method]: {}, ...CON_SESION, ...JSON.parse(fs.readFileSync(enCasa(RESPUESTAS), 'utf8')) })[method];
+
+const contestar = (id, method) => {
+  const resultado = resultadoDe(method);
+  if (resultado) mandar({ id, result: resultado });
+  else setTimeout(contestar, SONDEO_MS, id, method);
+};
+
+const apuntar = (mensaje) => fs.appendFileSync(enCasa(RECIBIDO), `${JSON.stringify(mensaje)}\n`);
+
+export const apuntarLanzado = () => apuntar({ method: 'lanzado', pid: process.pid });
 
 export const atender = ({ id, method, params, result, error }) => {
-  const contestacion = resultadoDe(method);
-  fs.appendFileSync(enCasa(RECIBIDO), `${JSON.stringify({ id, method, params, result, error })}\n`);
-  if (method) mandar({ id, result: contestacion });
+  apuntar({ id, method, params, result, error });
+  if (method) contestar(id, method);
   if (method === 'session.send') recibir(params);
   if (method === 'session.abort') setTimeout(avisar, PARADA_MS, params.sessionId, ACABADO);
 };

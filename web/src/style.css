@@ -93,7 +93,6 @@ body.in-chat .sidebar { transform: translate(-50%, calc(100% + 40px)); opacity: 
    cada vista deja su hueco. ── */
 body.brand-nav .app { padding-top: var(--topbar-h); }
 body.top-nav:not(.brand-nav) #view-chat { padding-top: var(--topbar-h); } /* el fondo del chat llega al borde; su contenido, no */
-body.top-nav:not(.brand-nav) .ai-hero { top: calc(-1 * var(--topbar-h)); padding: calc(var(--topbar-h) + 24px) 16px 24px; }
 /* Blanca y de cristal: lo que sube al hacer scroll pasa por debajo */
 .top-brand {
   position: fixed; inset: 0 0 auto; z-index: 18; height: var(--topbar-h); padding: 0 32px 0 80px; /* a la izquierda, la inicial (.top-user) */
@@ -558,97 +557,11 @@ body.top-nav #settings-modal[hidden] .settings-modal { transform: scale(.98); op
   overflow: hidden; background: var(--bg);
 }
 
-#view-chat, .iss-chat-body { position: relative; }
-
-/* Chat abierto en otro dispositivo: aviso centrado con el botón de traerlo */
-.handoff {
-  position: absolute; inset: 0;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 14px; text-align: center; padding: 24px;
-}
-.handoff p { margin: 0; font: 14px var(--font-ui); color: var(--text-low); }
-
-/* ── Los chats (chat-view.js): un panel por sesión, con la portada o la conversación ── */
-/* overscroll-behavior: al llegar al final del hilo, el gesto no se propaga a la página */
-.chat-stack { flex: 1; min-height: 0; position: relative; overscroll-behavior: contain; }
-.chat-pane { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg); }
-.chat-pane[hidden] { display: none; }
-
-.ai-hero-host { flex: 1; position: relative; }
-.ai-hero-host[hidden] { display: none; }
-.ai-hero-host.leaving { position: absolute; inset: 0; z-index: 2; pointer-events: none; animation: hero-out .4s ease both; }
-@keyframes hero-out { to { opacity: 0; } }
-/* mientras el agente arranca (.waiting): el saludo y lo escrito se difuminan y queda el aviso */
-.ai-hero-host.waiting :is(.ai-hero-hi, .ai-ask) { opacity: 0; filter: blur(8px); transition: opacity .45s ease, filter .45s ease; }
-.ai-hero-host.waiting .ai-ask { pointer-events: none; }
-/* …y el aviso ocupa el centro de la portada (la caja está centrada: su mitad es la de la pantalla) */
-.ai-hero-host.waiting .ai-wait { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); }
-@media (prefers-reduced-motion: reduce) { .ai-hero-host.leaving { animation: none; opacity: 0; } }
-
-/* ── Arranque del chat de una issue: un botón centrado y, debajo, por qué no
-   se puede ─────────────────────────────────────────────────────────────── */
-.ai-start { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px 16px; text-align: center; }
-.ai-start-go { padding: 12px 22px; font-size: 14px; }
-.ai-start-hint { margin: 0; max-width: 300px; font-size: 12.5px; line-height: 1.5; color: var(--text-low); }
-
-/* ── La portada del Chat: saludo, el campo de la pregunta y un fondo que
-   respira (tres manchas del color de acento, desenfocadas, a la deriva) ── */
-.ai-hero {
-  position: absolute; inset: 0; overflow: hidden;
-  display: flex; align-items: center; justify-content: center;
-  padding: 24px 16px;
-}
-.ai-hero-bg { position: absolute; inset: 0; pointer-events: none; }
-.ai-hero-bg i {
-  position: absolute; width: 46vmin; height: 46vmin; border-radius: 50%;
-  filter: blur(70px); opacity: 0.22; will-change: transform;
-  background: var(--accent);
-  animation: ai-drift 22s ease-in-out infinite alternate;
-}
-.ai-hero-bg i:nth-child(1) { left: 18%; top: 12%; }
-.ai-hero-bg i:nth-child(2) { right: 14%; top: 28%; background: color-mix(in srgb, var(--accent) 55%, #7c3aed); animation-duration: 27s; animation-delay: -9s; }
-.ai-hero-bg i:nth-child(3) { left: 36%; bottom: 6%; background: color-mix(in srgb, var(--accent) 55%, #06b6d4); animation-duration: 31s; animation-delay: -17s; }
-@keyframes ai-drift {
-  0% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(9vmin, -6vmin) scale(1.12); }
-  100% { transform: translate(-7vmin, 8vmin) scale(0.94); }
-}
-.ai-hero-box {
-  position: relative; width: min(680px, 100%);
-  display: flex; flex-direction: column; align-items: center; gap: 26px;
-}
-/* El saludo entra una sola vez, al arrancar: al volver al Chat ya está en su sitio, y lo que se mueve es el cruce entre vistas */
-body:not(.ready) .ai-hero-box { animation: ai-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-@keyframes ai-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-.ai-hero-hi { margin: 0; font: 600 34px/1.15 var(--font-ui); letter-spacing: -0.02em; color: var(--text); text-align: center; }
-/* El campo, sin caja: texto grande centrado sobre una línea fina que se
-   enciende con el foco. Se funde con la portada en vez de flotar encima. */
-.ai-ask { width: min(560px, 100%); display: flex; }
-.ai-ask textarea {
-  flex: 1; min-height: 40px; max-height: 180px; padding: 6px 4px 10px;
-  border: 0; border-bottom: 1px solid color-mix(in srgb, var(--text-low) 45%, transparent);
-  outline: none; background: transparent; resize: none;
-  font: 400 20px/1.5 var(--font-ui); color: var(--text); text-align: center;
-  transition: border-color 0.2s ease;
-}
-.ai-ask textarea:focus { border-bottom-color: var(--accent); }
-.ai-ask textarea::placeholder { color: var(--text-low); transition: opacity 0.2s ease; }
-.ai-ask textarea:focus::placeholder { opacity: 0.6; }
-.ai-ask textarea:disabled { opacity: 0.5; }
-.ai-hero-err { margin: 0; font-size: 12.5px; line-height: 1.5; color: #f25f5c; text-align: center; }
-
-/* ── El aviso de que el agente arranca (ui/wait.js): un giro negro fino y una línea sutil al lado.
-   En la portada del Chat va bajo el campo; en el chat de una issue, en el sitio del botón ── */
-.ai-wait { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; font: 500 13px/1 var(--font-ui); color: var(--text-low); letter-spacing: .04em; text-transform: uppercase; animation: ai-in .4s ease .2s both; }
-.ai-wait[hidden] { display: none; }
-/* el giro: un anillo negro fino con un cuarto abierto, que gira suave */
-.ai-wait-spin { flex: none; width: 44px; height: 44px; border: 3px solid var(--text); border-right-color: transparent; border-radius: 50%; animation: spin 1s cubic-bezier(.45, .05, .55, .95) infinite; }
-@media (prefers-reduced-motion: reduce) { .ai-wait { animation: none; } .ai-hero-host.waiting :is(.ai-hero-hi, .ai-ask) { transition: none; } }
-
 /* El arranque (app/intro.js), por fases: mientras `booting`, el dock espera abajo, fuera de la
    pantalla, y el campo de la portada no se ve; con `asking` aparece el campo; con `ready` el dock
    sube (con su transición). La barra de arriba baja y después aparece lo que lleva; una sola vez,
    porque sigue en pantalla al cambiar de vista. */
+@keyframes ai-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 body.booting .sidebar { transform: translate(-50%, calc(100% + 48px)); }
 body.booting :is(.topbar, .top-brand, .top-user) { opacity: 0; }
 body.ready .top-brand { animation: top-drop 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
@@ -659,10 +572,7 @@ body.ready :is(.topbar, .top-user, .top-brand > :not(.top-title)) { animation: t
 @media (prefers-reduced-motion: reduce) { .top-title.in { animation: none; } }
 @keyframes top-drop { from { opacity: 0; transform: translateY(-100%); } }
 @keyframes top-in { from { opacity: 0; transform: translateY(-8px); } }
-body.booting .ai-ask { opacity: 0; transition: opacity 0.6s ease; }
-body.booting.asking .ai-ask { opacity: 1; }
-body.ready .ai-ask { transition: opacity 0.6s ease; } /* si la barra se adelanta, el campo aparece con ella, no de golpe */
-@media (prefers-reduced-motion: reduce) { .ai-hero-bg i, .ai-hero-box { animation: none; } body.ready .sidebar, body.ready .ai-ask { transition: none; } body.ready :is(.top-brand, .topbar, .top-user, .top-brand > *) { animation: none; } }
+@media (prefers-reduced-motion: reduce) { body.ready .sidebar { transition: none; } body.ready :is(.top-brand, .topbar, .top-user, .top-brand > *) { animation: none; } }
 
 /* ── Aviso de actualización (banner superior) ── */
 

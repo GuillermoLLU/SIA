@@ -6,7 +6,12 @@
   position: absolute; width: 52vmin; height: 52vmin; border-radius: 50%;
   filter: blur(90px); opacity: .11; will-change: transform;
   background: var(--accent);
-  animation: ai-drift 34s ease-in-out infinite alternate;
+  animation: cv-drift 34s ease-in-out infinite alternate;
+}
+@keyframes cv-drift {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(9vmin, -6vmin) scale(1.12); }
+  100% { transform: translate(-7vmin, 8vmin) scale(0.94); }
 }
 .cv-bg i:nth-child(1) { left: 10%; top: 4%; }
 .cv-bg i:nth-child(2) { right: 8%; top: 22%; background: color-mix(in srgb, var(--accent) 55%, #7c3aed); animation-duration: 41s; animation-delay: -12s; }
