@@ -4,13 +4,15 @@ import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { E2E } from '../../../ui/pruebas/constantes.js';
 import { abrirChat } from '../../compartido/pruebas/ayudantes-e2e.js';
 
-test('Enter envía lo escrito una vez y vacía la caja; Shift+Enter salta de línea; en blanco no se envía', E2E, async (t) => {
+test('Enter envía lo escrito una vez y vacía la caja; Shift+Enter salta de línea; en blanco se rechaza', E2E, async (t) => {
   const { pagina, errores, dichos, hasta } = await abrirChat(t);
   const caja = pagina.locator(conMarca('caja-del-chat'));
   await caja.fill('   ');
   await caja.press('Enter');
   assert.equal(await pagina.isDisabled(conMarca('enviar')), true);
+  assert.equal(await pagina.innerText(conMarca('problema-de-la-caja')), 'Escribe un mensaje o adjunta un fichero antes de enviar.');
   await caja.fill('uno');
+  assert.equal(await pagina.isVisible(conMarca('problema-de-la-caja')), false);
   await caja.press('Shift+Enter');
   await caja.pressSequentially('dos 😀');
   await caja.press('Enter');

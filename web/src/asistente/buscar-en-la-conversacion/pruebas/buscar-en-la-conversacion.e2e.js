@@ -2,11 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { E2E } from '../../../ui/pruebas/constantes.js';
-import { abrirChat } from '../../compartido/pruebas/ayudantes-e2e.js';
+import { abrirChat, escribir } from '../../compartido/pruebas/ayudantes-e2e.js';
 import { CON_LO_BUSCADO } from './constantes.js';
 
 test('busca en la conversación, cuenta lo hallado, va de uno a otro y al cerrar vuelve a la caja', E2E, async (t) => {
-  const { pagina, errores, decir, hasta } = await abrirChat(t);
+  const { pagina, errores, decir, dichos, hasta } = await abrirChat(t);
   const campo = pagina.locator(conMarca('buscar-en-el-chat'));
   const cuenta = (texto) => hasta(async () => assert.equal(await pagina.innerText(conMarca('cuenta-de-la-busqueda')), texto));
   await decir(CON_LO_BUSCADO);
@@ -16,6 +16,10 @@ test('busca en la conversación, cuenta lo hallado, va de uno a otro y al cerrar
   await cuenta('1/2');
   await campo.fill('inexistente 😀 (');
   await cuenta('Nada');
+  await campo.fill('lorem ipsum '.repeat(10_000));
+  await cuenta('Nada');
+  await escribir(pagina, 'mientras busco');
+  await hasta(async () => assert.deepEqual([dichos().at(-1), await pagina.inputValue(conMarca('caja-del-chat'))], ['mientras busco', '']));
   await campo.fill('zapato ');
   await cuenta('1/4');
   await campo.press('Enter');

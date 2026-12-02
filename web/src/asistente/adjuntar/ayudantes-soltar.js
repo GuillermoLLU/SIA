@@ -33,7 +33,8 @@ export const alSalir = (s) => {
 };
 
 const subirSoltados = (s, ficheros) => {
-  if (s.destino()) subirTodos(s, ficheros);
+  const chat = s.destino();
+  if (chat) subirTodos(s, chat, ficheros);
   else s.dialogos.alert(...SIN_CHAT);
 };
 

@@ -33,3 +33,5 @@
 .cp-send:disabled { background: var(--border); color: var(--text-low); cursor: default; }
 .cp-stop { background: transparent; color: var(--text); border: 1px solid var(--border); }
 .cp-stop:hover { border-color: var(--danger); color: var(--danger); }
+.cp-problema { margin: 0; font: 12px/1.4 var(--font-ui); color: var(--danger); }
+.cp-problema[hidden] { display: none; }

@@ -14,6 +14,7 @@ export const piezas = ({ casa, ...dependencias }) => {
     clip: pieza('.cp-clip'),
     detener: pieza('.cp-stop'),
     enviar: pieza('.cp-send'),
+    problema: pieza('.cp-problema'),
     adjuntos: [],
     apagada: false,
     ocupada: false,

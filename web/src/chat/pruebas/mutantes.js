@@ -10,4 +10,10 @@ export const MUTANTES = [
   { fichero: '../protocol.js', busca: 'ws.send(JSON.stringify(m));', cambia: '', pruebas: ['./send-on.test.js'] },
   { fichero: '../protocol.js', busca: 'JSON.stringify(m)', cambia: 'm', pruebas: ['./send-on.test.js'] },
   { fichero: '../protocol.js', busca: 'return true;', cambia: 'return false;', pruebas: ['./send-on.test.js'] },
+  { fichero: '../ayudantes-destino.js', busca: 'takesOrders(s) ?', cambia: 'true ?', pruebas: ['./ayudantes-destino.test.js'] },
+  { fichero: '../ayudantes-destino.js', busca: 'takesOrders(s) ?', cambia: '!takesOrders(s) ?', pruebas: ['./ayudantes-destino.test.js'] },
+  { fichero: '../ayudantes-destino.js', busca: 'if (!s.dead) ', cambia: '', pruebas: ['./ayudantes-destino.test.js'] },
+  { fichero: '../ayudantes-destino.js', busca: 'if (!s.dead) ', cambia: 'if (s.dead) ', pruebas: ['./ayudantes-destino.test.js'] },
+  { fichero: '../ayudantes-destino.js', busca: 's.view?.', cambia: 's.view.', pruebas: ['./ayudantes-destino.test.js'] },
+  { fichero: '../ayudantes-destino.js', busca: 'adjuntarA(s, adjunto) }', cambia: 'adjuntarA(s, null) }', pruebas: ['./ayudantes-destino.test.js'] },
 ];

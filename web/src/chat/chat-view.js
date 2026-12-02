@@ -3,6 +3,7 @@ import { chatPlan } from './start.js';
 import { heroHtml } from './hero.js';
 import { MAX_MENSAJE, SIN_CONEXION } from './constantes.js';
 import { msg, parse, closeReason, sendOn, isOpen } from './protocol.js';
+import { destinoDe } from './ayudantes-destino.js';
 import { takesOrders } from './takes-orders.js';
 import { chatSessions, nextActive, uploadUrl, reconcile } from './sessions.js';
 
@@ -46,7 +47,7 @@ export const mountChatView = ({ api, apiBase, wsUrl, dialogs, montarConversacion
     if (s?.launched) requestAnimationFrame(() => { if (!typingElsewhere()) s.view?.enfocar(); });
   };
 
-  const adjuntos = crearAdjuntar({ api, destino: () => (takesOrders(active()) ? active().view : null), dialogos: dialogs });
+  const adjuntos = crearAdjuntar({ api, destino: () => destinoDe(active()), dialogos: dialogs });
   const enviar = (s, m) => {
     const enviado = sendOn(s.ws, m);
     if (!enviado) dialogs.alert(...SIN_CONEXION);

@@ -17,6 +17,7 @@ export const ajustar = (e) => {
 };
 
 const pintar = (e) => {
+  e.problema.hidden = true;
   e.fichas.hidden = !e.adjuntos.length;
   e.fichas.innerHTML = e.adjuntos.map(fichaHtml).join('');
   ajustar(e);
@@ -36,7 +37,8 @@ export const adjuntar = (e, adjunto) => {
 
 const mandar = (e) => {
   const mensaje = mensajeDe(e.caja.value, e.adjuntos);
-  if (!e.apagada && mensaje && e.alEnviar(mensaje)) poner(e, { texto: '', adjuntos: [] });
+  e.problema.hidden = Boolean(mensaje);
+  if (mensaje && e.alEnviar(mensaje)) poner(e, { texto: '', adjuntos: [] });
 };
 
 export const alMandar = (e, evento) => {
@@ -61,6 +63,11 @@ export const alQuitar = (e, evento) => {
   e.adjuntos = e.adjuntos.toSpliced(Number(boton.dataset.quita), 1);
   pintar(e);
   e.caja.focus();
+};
+
+export const alEscribir = (e) => {
+  e.problema.hidden = true;
+  ajustar(e);
 };
 
 export const alParar = (e) => {

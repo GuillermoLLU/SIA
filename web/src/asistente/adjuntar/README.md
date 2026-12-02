@@ -2,11 +2,11 @@
 
 Sube al bridge lo que se adjunta a un chat y lo pone en su caja: lo elegido en el selector del sistema, lo pegado (imágenes copiadas o ficheros) y lo arrastrado sobre su panel, que mientras tanto enseña «Suelta aquí para adjuntar». Pulsar varias veces el clip abre un solo selector.
 
-Pegar texto o soltar lo que no son ficheros no lo toca. Solo se pega en el panel que se ve. Si algo no se puede subir (vacío, ilegible o rechazado por el bridge), dice el motivo. Al soltar sin un chat abierto que admita mensajes, lo dice y no sube nada; al pegar, lo deja pasar.
+Pegar texto o soltar lo que no son ficheros no lo toca. Solo se pega en el panel que se ve. Si algo no se puede subir (vacío, ilegible o rechazado por el bridge), dice el motivo. Al elegir o soltar sin un chat abierto que admita mensajes, lo dice y no sube nada; al pegar, lo deja pasar.
 
 ## Cómo se invoca
 
-`crearAdjuntar({ api, destino, dialogos })`, que `web/src/main.js` pasa al Chat (`web/src/chat`) y al chat de una issue (`web/src/issues`). `destino()` da el chat que recibe los adjuntos, con su `adjuntar`, o `null`; se vuelve a preguntar al acabar de subir. Devuelve `{ elegir, escuchar }`: `elegir()` abre el selector y `escuchar(panel)` atiende lo que se pega y se suelta, y da cómo dejar de hacerlo.
+`crearAdjuntar({ api, destino, dialogos })`, que `web/src/main.js` pasa al Chat (`web/src/chat`) y al chat de una issue (`web/src/issues`). `destino()` da el chat que recibe los adjuntos, con su `adjuntar`, o `null` si no hay ninguno que los admita. Lo que se sube es de ese chat: si se cierra antes de acabar, se descarta. Devuelve `{ elegir, escuchar }`: `elegir()` abre el selector y `escuchar(panel)` atiende lo que se pega y se suelta, y da cómo dejar de hacerlo.
 
 ## De qué depende
 

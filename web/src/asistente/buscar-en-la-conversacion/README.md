@@ -12,7 +12,7 @@ No busca en lo que mandan ni en lo que devuelven las herramientas. Cuando la con
 
 - Del navegador: los resaltados de CSS (`CSS.highlights`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-marcas.js` (`conMarca`) y `ui/pruebas/constantes.js` (`E2E`), en el e2e.
-- Compartido del dominio, solo en las pruebas: `compartido/pruebas/ayudantes-e2e.js` (`abrirChat`) y `constantes.js` (`ACABADO`), en el e2e.
+- Compartido del dominio, solo en las pruebas: `compartido/pruebas/ayudantes-e2e.js` (`abrirChat` y `escribir`) y `constantes.js` (`ACABADO`), en el e2e.
 
 ## Estilos
 

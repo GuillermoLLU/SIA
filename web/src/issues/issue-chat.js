@@ -11,7 +11,7 @@ export const mountIssueChat = (host, { issue, wsUrl, loadProjects, api, dialogs,
   const chooser = host.querySelector('.iss-chat-start');
   const convHost = host.querySelector('.iss-chat-conv');
   let ws = null, view = null, disposed = false, launching = false; // launching: pedido al bridge, esperando «started»
-  const adjuntos = crearAdjuntar({ api, destino: () => view, dialogos: dialogs });
+  const adjuntos = crearAdjuntar({ api, destino: () => view && { adjuntar: (adjunto) => view?.adjuntar(adjunto) }, dialogos: dialogs });
   const unwire = adjuntos.escuchar(host);
   const enviar = (m) => {
     const enviado = sendOn(ws, m);

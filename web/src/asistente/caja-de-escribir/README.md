@@ -1,6 +1,6 @@
 # caja-de-escribir (web)
 
-La caja en la que se escribe a Copilot. Enter o su botón envían lo escrito, sin los espacios del final, y la vacían; Shift+Enter salta de línea, y mientras se compone un carácter Enter no envía. En blanco y sin adjuntos no se envía nada. Crece con lo escrito hasta 200 px. Si quien la usa dice que no se ha enviado, lo escrito se queda.
+La caja en la que se escribe a Copilot. Enter o su botón envían lo escrito, sin los espacios del final, y la vacían; Shift+Enter salta de línea, y mientras se compone un carácter Enter no envía. En blanco y sin adjuntos no se envía: lo dice debajo hasta que se escribe o se adjunta algo. Crece con lo escrito hasta 200 px. Si quien la usa dice que no se ha enviado, lo escrito se queda.
 
 Los adjuntos van como fichas encima del texto, con su miniatura si son imágenes o su extensión, y se quitan con su aspa. Al enviar, la ruta de cada uno va en su línea, detrás del texto; solo adjuntos también vale. Escape dos veces seguidas (600 ms) la vacía.
 

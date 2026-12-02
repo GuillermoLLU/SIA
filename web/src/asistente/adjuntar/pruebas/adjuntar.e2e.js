@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { E2E } from '../../../ui/pruebas/constantes.js';
 import { abrirChat, abrirPortada, escribir } from '../../compartido/pruebas/ayudantes-e2e.js';
-import { arrastrar, elegir, fichas, pegar } from './ayudantes-e2e.js';
+import { arrastrar, elegir, fichas, pegar, retenerSubidas, soltarSubidas } from './ayudantes-e2e.js';
 import { FOTO, NOTAS, RUTAS, VACIO } from './constantes.js';
 
 test('lo elegido con el clip entra en la caja y sus rutas van con el mensaje; uno vacío se rechaza', E2E, async (t) => {
@@ -36,6 +36,20 @@ test('lo que se arrastra o se pega entra en la caja; pulsar dos veces el clip pi
   await pagina.dblclick(conMarca('adjuntar'));
   await pagina.waitForTimeout(500);
   assert.equal(pedidas.length, 1);
+});
+
+test('lo que se sube cuando se cierra su chat no llega a otro', E2E, async (t) => {
+  const { pagina, hasta } = await abrirChat(t);
+  const subidas = await retenerSubidas(pagina);
+  await elegir(pagina, [NOTAS]);
+  await hasta(() => assert.equal(subidas.length, 1));
+  await pagina.click(conMarca('nuevo-chat'));
+  await pagina.click(conMarca('aceptar'));
+  await pagina.fill(conMarca('preguntar'), 'otro');
+  await pagina.press(conMarca('preguntar'), 'Enter');
+  await pagina.locator(conMarca('mensaje-mio')).waitFor();
+  await soltarSubidas(pagina, subidas);
+  assert.equal(await fichas(pagina).count(), 0);
 });
 
 test('sin un chat abierto no se adjunta, y lo dice', E2E, async (t) => {

@@ -4,15 +4,21 @@ import { aBuscar, abreLaBusqueda, cuentaDe, enCirculo, posicionesDe } from '../a
 
 for (const [texto, buscado, posiciones] of [
   ['Hola, hola y HOLA', 'hola', [[0, 4], [6, 10], [13, 17]]],
+  ['hola', 'HOLA', [[0, 4]]],
   ['aaaa', 'aa', [[0, 2], [2, 4]]],
   ['a.b a+b', '.', [[1, 2]]],
   ['f(x) [y] {z} a|b ^$ \\ *?', '(x) [y] {z} a|b ^$ \\ *?', [[1, 24]]],
-  ['İstanbul ABC', 'abc', [[9, 12]]],
+  ['İstanbul abc', 'abc', [[9, 12]]],
+  ['İstanbul ABC', 'abc', []],
+  ['abc İ', 'İ', [[4, 5]]],
+  ['ab', 'abİ', []],
   ['uno 😀 dos 😀', '😀', [[4, 6], [11, 13]]],
   ['nada', 'x', []],
+  ['nada', 'lorem ipsum '.repeat(30_000), []],
+  ['xx'.repeat(3), 'x', [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6]]],
   ['', 'x', []],
 ]) {
-  test(`«${buscado}» en «${texto}» está en ${JSON.stringify(posiciones)}`, () => assert.deepEqual(posicionesDe(texto, buscado).map(({ desde, hasta }) => [desde, hasta]), posiciones));
+  test(`«${buscado.slice(0, 30)}» en «${texto}» está en ${JSON.stringify(posiciones)}`, () => assert.deepEqual(posicionesDe(texto, buscado).map(({ desde, hasta }) => [desde, hasta]), posiciones));
 }
 
 for (const [indice, total, queda] of [[0, 3, 0], [2, 3, 2], [3, 3, 0], [-1, 3, 2], [0, 0, -1], [0, 1, 0], [1, 1, 0], [-1, 1, 0]]) {

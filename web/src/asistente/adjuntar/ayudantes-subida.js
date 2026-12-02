@@ -9,15 +9,15 @@ const leer = (fichero) => new Promise((listo, fallo) => {
   lector.readAsDataURL(fichero);
 });
 
-const subir = async (e, fichero) => {
+const subir = async ({ api, dialogos }, chat, fichero) => {
   try {
-    const { name: nombre, absPath: ruta } = await e.api('/upload', { method: 'POST', body: { name: fichero.name, data: await leer(fichero) } });
-    e.destino()?.adjuntar({ nombre, ruta, url: URL.createObjectURL(fichero), esImagen: esImagen(nombre) });
+    const { name: nombre, absPath: ruta } = await api('/upload', { method: 'POST', body: { name: fichero.name, data: await leer(fichero) } });
+    chat.adjuntar({ nombre, ruta, url: URL.createObjectURL(fichero), esImagen: esImagen(nombre) });
   } catch (error) {
-    e.dialogos.alert(NO_SE_PUDO, esc(error.message));
+    dialogos.alert(NO_SE_PUDO, esc(error.message));
   }
 };
 
-export const subirTodos = (e, ficheros) => {
-  for (const fichero of ficheros) subir(e, fichero);
+export const subirTodos = (e, chat, ficheros) => {
+  for (const fichero of ficheros) subir(e, chat, fichero);
 };
