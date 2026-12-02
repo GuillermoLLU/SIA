@@ -71,4 +71,5 @@ export const FICHAS = [
   ['---\n\n---\nname: x\n---', FICHA],
   ['---\nname: a\n-- nota\ncategory: b\n---', { ...FICHA, label: 'a', category: 'b' }],
   ['---\nname: ana\n---', { ...FICHA, label: 'ana' }],
+  ['---\nname: \'di "x"\'\ncategory: "x""\ndescription: "a\rb"\n---', { ...FICHA, label: 'di "x"', category: '"x""', description: '"a\rb"' }],
 ];

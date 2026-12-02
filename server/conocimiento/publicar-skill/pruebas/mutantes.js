@@ -56,4 +56,10 @@ export const MUTANTES = [
   { fichero: '../ayudantes-ficha.js', busca: '/^---\\r?\\n[\\s\\S]*?\\n---/', cambia: '/^---\\r?\\n[\\s\\S]*?\\n---?/', pruebas: ['./ficha.test.js'] },
   { fichero: '../ayudantes-ficha.js', busca: '/^---\\r?\\n[\\s\\S]*?\\n---/', cambia: '/[\\s\\S]*?\\n---/', pruebas: ['./ficha.test.js'] },
   { fichero: '../ayudantes-ficha.js', busca: '/^(["\'])((?:(?!\\1).)*)\\1$/', cambia: '/^(.)((?:(?!\\1).)*)\\1$/', pruebas: ['./ficha.test.js'] },
+  { fichero: '../ayudantes-ficha.js', busca: '/^(["\'])((?:(?!\\1).)*)\\1$/', cambia: '/^(["\'])((?:(?!\\1).)*)["\']$/', pruebas: ['./ficha.test.js'] },
+  { fichero: '../ayudantes-ficha.js', busca: '/^(["\'])((?:(?!\\1).)*)\\1$/', cambia: '/^(["\'])((?:(?!["\']).)*)\\1$/', pruebas: ['./ficha.test.js'] },
+  { fichero: '../ayudantes-ficha.js', busca: '/^(["\'])((?:(?!\\1).)*)\\1$/', cambia: '/^(["\'])((?:(?!").)*)\\1$/', pruebas: ['./ficha.test.js'] },
+  { fichero: '../ayudantes-ficha.js', busca: '/^(["\'])((?:(?!\\1).)*)\\1$/', cambia: '/^(["\'])((?:(?!\\1)[^"])*)\\1$/', pruebas: ['./ficha.test.js'] },
+  { fichero: '../ayudantes-ficha.js', busca: '/^(["\'])((?:(?!\\1).)*)\\1$/', cambia: '/^(["\'])((?:(?!\\1)[\\s\\S])*)\\1$/', pruebas: ['./ficha.test.js'] },
+  { fichero: '../ayudantes-ficha.js', busca: '/^(["\'])((?:(?!\\1).)*)\\1$/', cambia: '/^(["\'])((?:(?!\\1).)*)\\1+$/', pruebas: ['./ficha.test.js'] },
 ];

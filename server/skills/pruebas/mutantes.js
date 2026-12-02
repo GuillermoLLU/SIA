@@ -8,4 +8,10 @@ export const MUTANTES = [
   { fichero: '../skills.js', busca: '/^(["\'])((?:(?!\\1).)*)\\1$/', cambia: '/^(.)((?:(?!\\1).)*)\\1$/', pruebas: ['../skills.test.js'] },
   { fichero: '../skills.js', busca: '/^(["\'])((?:(?!\\1).)*)\\1$/', cambia: '/^(["\'])((?:(?!\\1)\\w)*)\\1$/', pruebas: ['../skills.test.js'] },
   { fichero: '../skills.js', busca: '/^(["\'])((?:(?!\\1).)*)\\1$/', cambia: '/^(["\'])((?:(?!\\1).)+)\\1$/', pruebas: ['../skills.test.js'] },
+  { fichero: '../skills.js', busca: '/^(["\'])((?:(?!\\1).)*)\\1$/', cambia: '/^(["\'])((?:(?!\\1).)*)["\']$/', pruebas: ['../skills.test.js'] },
+  { fichero: '../skills.js', busca: '/^(["\'])((?:(?!\\1).)*)\\1$/', cambia: '/^(["\'])((?:(?!["\']).)*)\\1$/', pruebas: ['../skills.test.js'] },
+  { fichero: '../skills.js', busca: '/^(["\'])((?:(?!\\1).)*)\\1$/', cambia: '/^(["\'])((?:(?!").)*)\\1$/', pruebas: ['../skills.test.js'] },
+  { fichero: '../skills.js', busca: '/^(["\'])((?:(?!\\1).)*)\\1$/', cambia: '/^(["\'])((?:(?!\\1)[^"])*)\\1$/', pruebas: ['../skills.test.js'] },
+  { fichero: '../skills.js', busca: '/^(["\'])((?:(?!\\1).)*)\\1$/', cambia: '/^(["\'])((?:(?!\\1)[\\s\\S])*)\\1$/', pruebas: ['../skills.test.js'] },
+  { fichero: '../skills.js', busca: '/^(["\'])((?:(?!\\1).)*)\\1$/', cambia: '/^(["\'])((?:(?!\\1).)*)\\1+$/', pruebas: ['../skills.test.js'] },
 ];
