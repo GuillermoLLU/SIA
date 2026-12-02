@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
-import { dejarReposar, relojDePrueba } from '../../../ui/pruebas/ayudantes-dialogo.js';
+import { dejarReposar, pieza as enDialogo, relojDePrueba } from '../../../ui/pruebas/ayudantes-dialogo.js';
 import { abrirFichaDe, conPortapapeles, elegir, encendidas, escribirEn, llamadasA, pulsar, respuestaDelBridge, textoDe, textosSueltos } from './ayudantes.js';
 import { ANA, CLAVES_NUEVAS, LUIS, YO } from './constantes.js';
 
@@ -220,26 +220,26 @@ test('volver sin cambios vuelve a la lista; con cambios o una contraseña nueva,
   pantallas.at(-1).back();
   await asentar();
   assert.equal(pantallas.at(-1), null);
-  await pulsar(raiz.querySelector('.pp-row[data-id="u-luis"]'));
+  await pulsar(raiz.querySelector('[data-id="u-luis"]'));
   await pulsar(ficha().querySelector('[data-access]'));
   const volver = pantallas.at(-1).back;
   volver();
   await asentar();
-  assert.deepEqual([document.getElementById('dialog-title').textContent, document.getElementById('dialog-body').innerHTML, document.getElementById('dialogo').hidden], ['Cambios sin guardar', '<p class="dlg-lead">Si vuelves al equipo se pierden los cambios de esta persona.</p>', false]);
-  await pulsar(document.querySelector('#dialog-actions .lab-btn:not(.primary)'));
+  assert.deepEqual([enDialogo('titulo-del-dialogo').textContent, enDialogo('cuerpo-del-dialogo').innerHTML, enDialogo('dialogo').hidden], ['Cambios sin guardar', '<p class="dlg-lead">Si vuelves al equipo se pierden los cambios de esta persona.</p>', false]);
+  await pulsar(enDialogo('cancelar'));
   assert.equal(ficha().hidden, false);
   await dejarReposar(t);
   volver();
   await asentar();
-  assert.equal(document.querySelector('#dialog-actions .primary').textContent, 'Descartar cambios');
-  await pulsar(document.querySelector('#dialog-actions .primary'));
+  assert.equal(enDialogo('aceptar').textContent, 'Descartar cambios');
+  await pulsar(enDialogo('aceptar'));
   assert.deepEqual([ficha().hidden, pantallas.at(-1), raiz.classList.contains('open')], [true, null, false]);
   await dejarReposar(t);
-  await pulsar(raiz.querySelector('.pp-row[data-id="u-luis"]'));
+  await pulsar(raiz.querySelector('[data-id="u-luis"]'));
   await pulsar(ficha().querySelector('[data-new-pw]'));
   pantallas.at(-1).back();
   await asentar();
-  assert.equal(document.getElementById('dialogo').hidden, false);
+  assert.equal(enDialogo('dialogo').hidden, false);
 });
 
 test('recargar con la ficha abierta la repinta con lo nuevo; si la persona ya no está, vuelve a la lista', async (t) => {
