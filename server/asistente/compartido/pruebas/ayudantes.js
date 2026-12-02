@@ -39,18 +39,3 @@ export const vivo = (pid) => {
     return false;
   }
 };
-
-export const conKill = (kill, accion) => {
-  const original = process.kill;
-  const llamadas = [];
-  process.kill = (...argumentos) => {
-    llamadas.push(argumentos);
-    return kill();
-  };
-  try {
-    accion();
-  } finally {
-    process.kill = original;
-  }
-  return llamadas;
-};
