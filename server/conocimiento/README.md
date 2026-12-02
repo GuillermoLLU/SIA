@@ -31,14 +31,14 @@ Lo usan las tres features de claves de poder:
 - `aplicar-plan.js`: `aplicarPlan(platform, jwt, persona, conexiones, actuales)`, que deja la clave de una persona como piden sus vistas y su acceso, con lo que hace cada paso en `ayudantes-plan.js`, y devuelve los problemas.
 - `claves-de-la-base.js`: crear, cambiar y quitar una clave en la tabla `power_keys` de la base, con la clave del dueño (`ayudantes-claves.js`: abrir la tabla y convertir un rechazo de la base en su motivo).
 - `problemas.js`: `problemasDe(pasos)`, que hace los pasos uno a uno y junta el motivo de los que fallan.
-- `constantes.js`: las vistas que son un permiso en la base (`lab` y `links`) y el prefijo de las claves de SIA (`SIA · `).
+- `constantes.js`: las vistas que son un permiso en la base (`lab` y `links`), el prefijo de las claves de SIA (`SIA · `) y las formas con las que se valida lo asignado: el nombre de la base, su dirección, su clave publicable, los tokens y la clave de poder (`NOMBRE_DE_BASE`, `URL_DE_BASE`, `CLAVE_PUBLICABLE`, `TOKEN_DE_GRUPO` y `CLAVE_DE_PODER`).
 
-En `pruebas/` están sus propias pruebas (la cola y las claves de la base) y lo que comparten las de las features:
+En `pruebas/` están sus propias pruebas (la cola, las claves de la base, la base en uso y cargar lo asignado, con su validación) y lo que comparten las de las features:
 
 - La instancia falsa (`plataformaFalsa`): da las personas, la base y su acceso y lo asignado a quien llama, guarda las claves de cada persona, anota cada llamada y falla donde se le pida. La usan las tres de claves, ver-base, fijar-proyectos y las tres de la base asignada.
 - Para las tres de la base asignada: las sesiones falsas de acceso (`autenticacionFalsa`) y lo que el bridge deja en su registro (`avisosDelRegistro`).
 - La tabla `power_keys` falsa de la base, que solo responde con la clave del dueño (`baseDeClavesFalsa`) o lo rechaza todo (`baseQueRechaza`), para las tres de claves.
-- Las constantes: la gestora y la base de los e2e (`GESTORA` y `BASE_E2E`), el proyecto de esa base (`PROYECTO_1`), las personas, conexiones y permisos de prueba, y lo asignado, las sesiones y la base que resulta.
+- Las constantes: la gestora y la base de los e2e (`GESTORA` y `BASE_E2E`), el proyecto de esa base (`PROYECTO_1`), las personas, conexiones y permisos de prueba, y lo asignado, las sesiones y la base que resulta. También están los datos de las pruebas de validación de lo asignado: respuestas que no dan base (`RESPUESTAS_SIN_BASE`), filas justo en el límite (`FILAS_EN_EL_LIMITE`), tokens mezclados y los que quedan (`TOKENS_MEZCLADOS` y `TOKENS_QUE_QUEDAN`) y claves de poder con la que queda (`CLAVES_DE_PODER`).
 
 El resto de ayudantes de prueba son del compartido global, en [server/shared/pruebas](../shared/pruebas/).
 
