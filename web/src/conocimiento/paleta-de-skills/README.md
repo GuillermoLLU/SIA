@@ -2,7 +2,7 @@
 
 La paleta de skills: se abre y se cierra con ⌘K o Ctrl+K desde cualquier sitio, o con el botón del Chat, y aplica una al chat activo. Enseña las skills de la base en uso con su nombre, su categoría y su descripción, y las filtra por esos textos o por su id, sin acentos ni mayúsculas. Las flechas o el ratón eligen una; Enter o un clic mandan al chat su orden («Ejecuta la skill <id>: lee skills/<id>/SKILL.md…») y la cierran. Si la orden no llega al chat, sigue abierta y dice por qué. Escape en sus campos o pulsar fuera la cierran; pulsar dentro y soltar fuera, no, ni pulsar fuera en el medio segundo siguiente a abrirla (el segundo clic de un doble clic en el botón).
 
-En lugar de la lista dice que no hay ningún chat que admita órdenes (tampoco mientras arranca o si ha terminado), que la base no tiene skills o que la búsqueda no da resultados.
+En lugar de la lista dice que no hay ningún chat que admita órdenes (tampoco mientras arranca desde la portada o si ha terminado), que la base no tiene skills o que la búsqueda no da resultados.
 
 «¿No sabes cuál?» manda al chat la orden de lanzar skill-finder con lo que se describa, tal como se escriba menos los espacios de alrededor. Sin chat, vacío o de más de 2000 caracteres se rechaza con su motivo y deja lo escrito.
 
