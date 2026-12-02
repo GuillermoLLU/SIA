@@ -13,7 +13,4 @@ export const RECHAZO = 'permission denied for table power_keys';
 export const SIN_PERMISO = `La base no deja gestionar claves de poder (${RECHAZO}): la instancia tiene que tener la clave del dueño.`;
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 export const BASE_DE_LA_INSTANCIA = { id: BASE_E2E.id, name: BASE_E2E.name };
-export const DUENO = { version: 2, owner: true, me: { name: 'Dueña', owner: true } };
-export const SIN_ADMINISTRACION = { version: 2, owner: false, me: { name: 'SIA · ana@sia.test', owner: false, perms: SOLO_LAB } };
-export const GRUPOS = [{ token: 'token-nube', name: 'Nube' }, { token: 'token-nandu', name: 'Ñandú' }, { token: 'token-alfa', name: 'Alfa' }];
 export const PROYECTO_1 = createHash('sha256').update('token-uno').digest('hex');

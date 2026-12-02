@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { crearFijarProyectos } from '../fijar-proyectos.js';
-import { baseDeProyectosFalsa, plataformaFalsa } from '../../compartido/pruebas/ayudantes.js';
-import { ACCESO, ANA, BASE_DE_LA_INSTANCIA, GRUPOS, JWT } from '../../compartido/pruebas/constantes.js';
-import { ALFA, DESCONOCIDO, NO_SE_LEEN, NUBE, SIN_LEER, YA_NO_EXISTE } from './constantes.js';
+import { plataformaFalsa } from '../../compartido/pruebas/ayudantes.js';
+import { ACCESO, ANA, BASE_DE_LA_INSTANCIA, JWT } from '../../compartido/pruebas/constantes.js';
+import { baseDeProyectosFalsa } from './ayudantes.js';
+import { ALFA, DESCONOCIDO, GRUPOS, NO_SE_LEEN, NUBE, SIN_LEER, YA_NO_EXISTE } from './constantes.js';
 
 test('guarda en la instancia los proyectos marcados, con su nombre y su token, una vez cada uno, con el JWT de quien actúa', async (t) => {
   const plataforma = plataformaFalsa();

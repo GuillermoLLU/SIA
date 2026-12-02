@@ -1,5 +1,5 @@
 import { MockAgent, getGlobalDispatcher, setGlobalDispatcher } from 'undici';
-import { ACCESO, BASE_DE_LA_INSTANCIA, DUENO, RECHAZO } from './constantes.js';
+import { ACCESO, BASE_DE_LA_INSTANCIA, RECHAZO } from './constantes.js';
 
 const guardada = (claves, { p_user: usuario, p_base: base, p_power_key: clave }) => [
   ...claves.filter((fila) => fila.user_id !== usuario || fila.base_id !== base),
@@ -28,14 +28,12 @@ const conLaClaveDelDueno = (cabeceras) => cabeceras['x-sia-power'] === ACCESO.po
 
 const deClaves = (ruta) => ruta.startsWith('/rest/v1/power_keys');
 
-const deGrupos = (ruta) => ruta.startsWith('/rest/v1/access_groups');
-
 const filtro = (ruta, campo) => new URLSearchParams(ruta.split('?')[1]).get(campo);
 
 const agenteFalso = (t) => {
   const anterior = getGlobalDispatcher();
   const agente = new MockAgent();
-  agente.enableNetConnect(/^127\.0\.0\.1:\d+$/);
+  agente.disableNetConnect();
   setGlobalDispatcher(agente);
   t.after(() => setGlobalDispatcher(anterior));
   return agente.get(ACCESO.url);
@@ -79,10 +77,4 @@ export const baseDeClavesFalsa = (t, claves = []) => {
 export const baseQueRechaza = (t) => {
   const base = agenteFalso(t);
   for (const metodo of ['GET', 'POST', 'PATCH', 'DELETE']) base.intercept({ path: deClaves, method: metodo }).reply(403, { message: RECHAZO }).persist();
-};
-
-export const baseDeProyectosFalsa = (t, { estado = [200, DUENO], grupos = [200, []] } = {}) => {
-  const base = agenteFalso(t);
-  base.intercept({ path: '/rest/v1/rpc/sia_status', method: 'POST', headers: conLaClaveDelDueno }).reply(...estado).persist();
-  base.intercept({ path: deGrupos, method: 'GET', headers: conLaClaveDelDueno }).reply(...grupos).persist();
 };

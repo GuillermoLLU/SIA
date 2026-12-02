@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { rutaVerBase } from '../rutas.js';
 import { pedir, servirConSesion } from '../../../shared/pruebas/ayudantes.js';
 import { QUIEN } from '../../../shared/pruebas/constantes.js';
-import { baseDeProyectosFalsa, plataformaFalsa } from '../../compartido/pruebas/ayudantes.js';
-import { ACCESO, BASE_DE_LA_INSTANCIA, GRUPOS } from '../../compartido/pruebas/constantes.js';
-import { NO_SE_LEEN, PROYECTOS, SIN_LEER } from './constantes.js';
+import { plataformaFalsa } from '../../compartido/pruebas/ayudantes.js';
+import { ACCESO, BASE_DE_LA_INSTANCIA } from '../../compartido/pruebas/constantes.js';
+import { baseDeProyectosFalsa } from './ayudantes.js';
+import { GRUPOS, NO_SE_LEEN, PROYECTOS, SIN_LEER } from './constantes.js';
 
 test('da la base de la instancia con sus proyectos por nombre, cada uno con la huella de su token y sin el token, leída con el JWT de quien llama', async (t) => {
   const plataforma = plataformaFalsa();

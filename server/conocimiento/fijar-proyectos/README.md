@@ -18,7 +18,7 @@ En cualquier fallo no guarda nada.
 
 - La base de la instancia (`platform_list_bases`, `platform_base_access` y `platform_set_knowledge`), por el cliente que le pasa la composición, y la base de conocimiento (`sia_status` y la tabla `access_groups`), con supabase-js y la clave del dueño.
 - Compartido global: `shared/credentials.js` (`siaHeaders`) y `shared/perms.js` (`permsFromRow`).
-- Compartido de conocimiento, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`plataformaFalsa` y `baseDeProyectosFalsa`) y `compartido/pruebas/constantes.js`.
+- Compartido de conocimiento, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`plataformaFalsa`) y `compartido/pruebas/constantes.js`.
 - Compartido global, solo en las pruebas: `shared/pruebas/constantes.js` (`E2E`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`: `abrirBridge`, con `supabase-falso.js`).
 
-Leer los proyectos de la base es lo mismo que hace [ver-base](../ver-base/), duplicado: solo lo usan las dos.
+Leer los proyectos de la base es lo mismo que hace [ver-base](../ver-base/), duplicado: solo lo usan las dos. También está duplicada en sus pruebas la base de conocimiento falsa (`pruebas/ayudantes.js`: `baseDeProyectosFalsa`).

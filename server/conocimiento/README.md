@@ -24,7 +24,13 @@ Lo usan las tres features de claves de poder:
 - `problemas.js`: `problemasDe(pasos)`, que hace los pasos uno a uno y junta el motivo de los que fallan.
 - `constantes.js`: las vistas que son un permiso en la base (`lab` y `links`) y el prefijo de las claves de SIA (`SIA · `).
 
-En `pruebas/` están sus propias pruebas (la cola y las claves de la base) y lo que comparten las de las features: para las tres de claves, la instancia falsa con sus claves guardadas (`plataformaFalsa`) y la tabla `power_keys` falsa de la base, que solo responde con la clave del dueño (`baseDeClavesFalsa`) o lo rechaza todo (`baseQueRechaza`); para ver-base y fijar-proyectos, la base que responde a su estado y a sus proyectos (`baseDeProyectosFalsa`); para todas, la gestora, la base y el proyecto de los e2e (`GESTORA`, `BASE_E2E` y `PROYECTO_1`), junto a las personas, los permisos y los proyectos de prueba. El resto de ayudantes de prueba son del compartido global, en [server/shared/pruebas](../shared/pruebas/).
+En `pruebas/` están sus propias pruebas (la cola y las claves de la base) y lo que comparten las de las features:
+
+- La instancia falsa (`plataformaFalsa`): da las personas, la base y su acceso, guarda las claves de cada persona, anota cada llamada y falla donde se le pida. La usan las tres de claves, ver-base y fijar-proyectos.
+- La tabla `power_keys` falsa de la base, que solo responde con la clave del dueño (`baseDeClavesFalsa`) o lo rechaza todo (`baseQueRechaza`), para las tres de claves.
+- Las constantes: la gestora y la base de los e2e (`GESTORA` y `BASE_E2E`), el proyecto de esa base (`PROYECTO_1`) y las personas, conexiones y permisos de prueba.
+
+El resto de ayudantes de prueba son del compartido global, en [server/shared/pruebas](../shared/pruebas/).
 
 ## Quién puede qué
 
