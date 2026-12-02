@@ -20,8 +20,8 @@ el [README](../README.md).
    SQL Editor: `select platform.grant_admin('email');`.
 4. Montar la base de conocimiento (otro proyecto Supabase): ejecutar en su
    SQL Editor el esquema con una clave de dueño nueva
-   (`node server/base/schema-sql.js <clave>` lo imprime, con las skills
-   comunes) y, en el SQL Editor de la instancia,
+   (`node scripts/conocimiento/sql-de-montaje/sql-de-montaje.js <clave>` lo
+   imprime, con las skills comunes) y, en el SQL Editor de la instancia,
    `select platform.set_knowledge_base('Nombre', 'https://<ref>.supabase.co', 'sb_publishable_…', '<clave>');`.
 5. Comprobar con **`scripts/platform-tests/verify.sql`** (todo en OK).
 
@@ -30,7 +30,7 @@ contraseñas de 6 caracteres o más, SSL obligatorio y claves legacy
 desactivadas. Las pruebas del SQL: `npm run test:platform` (Docker).
 
 Una base de conocimiento con un esquema anterior no deja ver nada hasta que
-se vuelve a ejecutar su SQL (`node server/base/schema-sql.js`).
+se vuelve a ejecutar su SQL (`scripts/conocimiento/sql-de-montaje`).
 
 ## Equipo, roles, vistas y reglas
 

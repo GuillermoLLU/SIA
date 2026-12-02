@@ -24,8 +24,8 @@ NAME="sia-rls-test-$$"
 trap 'docker rm -f "$NAME" >/dev/null 2>&1 || true; rm -rf "$WORK"' EXIT
 
 cp "$HERE"/*.sql "$WORK/"
-node "$ROOT/server/base/schema-sql.js" OWNER-KEY-TEST   > "$WORK/01-schema.sql"       # esquema + clave + skills comunes
-node "$ROOT/server/base/schema-sql.js" OWNER-KEY-TEST-2 > "$WORK/01-schema-rerun.sql"
+node "$ROOT/scripts/conocimiento/sql-de-montaje/sql-de-montaje.js" OWNER-KEY-TEST > "$WORK/01-schema.sql"
+node "$ROOT/scripts/conocimiento/sql-de-montaje/sql-de-montaje.js" OWNER-KEY-TEST-2 > "$WORK/01-schema-rerun.sql"
 cp "$ROOT/supabase-schema.sql" "$WORK/01-raw.sql"
 
 docker run -d --name "$NAME" -e POSTGRES_PASSWORD=test -v "$WORK":/sql pgvector/pgvector:pg16 >/dev/null

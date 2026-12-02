@@ -99,8 +99,8 @@ del mismo código.
   Function `supabase/functions/sia-users/`.
 - **Base de conocimiento** (otro proyecto Supabase): el RAG, las skills, los
   proyectos y los enlaces. Su SQL es `supabase-schema.sql`
-  (`node server/base/schema-sql.js <clave>` lo imprime con la clave de dueño y
-  las skills comunes de `skills/common/`). La instancia tiene **una sola** y
+  (`node scripts/conocimiento/sql-de-montaje/sql-de-montaje.js <clave>` lo
+  imprime con la clave de dueño y las skills comunes de `skills/common/`). La instancia tiene **una sola** y
   trabaja contra ella todo el mundo.
 
 Cómo se montan y se administran: [instancia.md](instancia.md).
