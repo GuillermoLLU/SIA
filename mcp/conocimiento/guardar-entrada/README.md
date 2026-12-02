@@ -8,9 +8,9 @@
 | `content` | El texto, de 50 a 50 000 caracteres sin contar los espacios de los lados, que se quitan |
 | `source_type` | De dónde sale, de 1 a 40 letras sin tilde, números, `_` o `-` (`conversation` si no se dice) |
 
-Trocea el texto de 500 en 500 caracteres con 75 de solape, cortando en el último párrafo, punto o espacio si pasa de la mitad y sin partir nunca un emoji, y vectoriza cada trozo antes de guardar nada. Ese troceado es fijo: los vectores de toda la base tienen que ser comparables.
+Trocea el texto de 500 en 500 caracteres con 75 de solape, cortando en el último párrafo, punto o espacio si pasa de la mitad, y vectoriza cada trozo antes de guardar nada. Ningún corte deja medio carácter (no cae dentro de un par sustituto), pero un emoji compuesto de varios, como una bandera o una familia, sí puede quedar repartido entre dos trozos. Ese troceado es fijo: los vectores de toda la base tienen que ser comparables.
 
-Las entradas se guardan de una en una, así que la misma enviada dos veces, aunque sea a la vez, se guarda una sola.
+En un mismo chat las entradas se guardan de una en una, así que la misma enviada dos veces, aunque sea a la vez, se guarda una sola. Cada chat tiene su servidor y no se coordinan: dos chats que la guarden en el mismo instante la dejan dos veces.
 
 | Qué pasa | Qué responde |
 |---|---|
