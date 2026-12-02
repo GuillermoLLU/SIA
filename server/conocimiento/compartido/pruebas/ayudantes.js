@@ -1,4 +1,7 @@
+import { createClient } from '@supabase/supabase-js';
 import { MockAgent, getGlobalDispatcher, setGlobalDispatcher } from 'undici';
+import { servir } from '../../../shared/pruebas/ayudantes.js';
+import { deTabla, postgrestFalso } from '../../../shared/pruebas/postgrest-falso.js';
 import { ACCESO, BASE_DE_LA_INSTANCIA, RECHAZO } from './constantes.js';
 
 const guardada = (claves, { p_user: usuario, p_base: base, p_power_key: clave }) => [
@@ -34,7 +37,7 @@ const filtro = (ruta, campo) => new URLSearchParams(ruta.split('?')[1]).get(camp
 const agenteFalso = (t) => {
   const anterior = getGlobalDispatcher();
   const agente = new MockAgent();
-  agente.disableNetConnect();
+  agente.enableNetConnect(/^127\.0\.0\.1:\d+$/);
   setGlobalDispatcher(agente);
   t.after(() => setGlobalDispatcher(anterior));
   return agente.get(ACCESO.url);
@@ -86,3 +89,16 @@ export const avisosDelRegistro = (t) => {
   t.mock.method(console, 'warn', () => {});
   return () => console.warn.mock.calls.map((llamada) => llamada.arguments[0]);
 };
+
+export const servirConContexto = (t, ruta, contexto) => servir(t, (req, res) => ruta(req, res, new URL(req.url, 'http://localhost').pathname.split('/').filter(Boolean), contexto));
+
+export const baseDeTablasFalsa = (t, tablas = {}, fallos = []) => {
+  const base = agenteFalso(t);
+  const falso = postgrestFalso(tablas);
+  for (const [metodo, tabla] of fallos) base.intercept({ path: (ruta) => ruta.startsWith(`/rest/v1/${tabla}`), method: metodo }).reply(400, { message: `${metodo} ${tabla}: la base no deja` }).persist();
+  base.intercept({ path: deTabla, method: 'GET' }).reply(falso.leer).persist();
+  base.intercept({ path: deTabla, method: 'POST' }).reply(falso.insertar).persist();
+  base.intercept({ path: deTabla, method: 'DELETE' }).reply(falso.borrar).persist();
+  return { tablas: falso.tablas, db: createClient(ACCESO.url, ACCESO.publishable_key) };
+};
+

@@ -17,6 +17,7 @@ En cualquier fallo no guarda nada.
 ## De qué depende
 
 - La base de la instancia (`platform_list_bases`, `platform_base_access` y `platform_set_knowledge`), por el cliente que le pasa la composición, y la base de conocimiento (`sia_status` y la tabla `access_groups`), con supabase-js y la clave del dueño.
+- Compartido de conocimiento: el error con estado (`compartido/errores.js`).
 - Compartido global: `shared/credentials.js` (`siaHeaders`) y `shared/perms.js` (`permsFromRow`).
 - Compartido de conocimiento, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`plataformaFalsa`) y `compartido/pruebas/constantes.js`.
 - Compartido global, solo en las pruebas: `shared/pruebas/constantes.js` (`E2E`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`: `abrirBridge`, con `supabase-falso.js`).

@@ -83,4 +83,9 @@ export const CLAVES_DE_PODER = [
   [null, ''],
   [5, ''],
 ];
+export const ADMINISTRADORA = { id: 'u-administradora', email: 'e2e@sia.test', name: 'Dueña', views: ['admin'] };
+export const CLAVE_DEL_DUENO = 'clave-del-dueno-e2e';
+export const ABRE_TODO = { name: 'Dueña', owner: true, lab: true, admin: true, links: true };
+export const SIN_ADMINISTRACION_EN_LA_CLAVE = { name: 'SIA · ana@sia.test', owner: false, lab: true, admin: false, links: true };
+export const NO_ABRE = 'Tu clave de poder no abre la Administración.';
 

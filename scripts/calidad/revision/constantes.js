@@ -30,11 +30,17 @@ export const ROLES_DE_SERIE = [
   { id: ROL_ADMIN, name: 'Administrador', views: TODAS_LAS_VISTAS, rule_id: null, builtin: 'admin' },
   { id: ROL_AGENTE, name: 'Agente', views: ['chat', 'issues'], rule_id: null, builtin: 'agent' },
 ];
-export const LISTAS_VACIAS = ['platform_person_keys', 'platform_my_knowledge'];
 export const BASE_DE_REVISION = { id: '00000000-0000-4000-8000-0000000000c1', name: 'Base de revisión' };
-export const ACCESO_DE_REVISION = { id: BASE_DE_REVISION.id, url: 'https://revisionsiaconocimie.supabase.co', publishable_key: 'publica-de-revision', power_key: 'del-dueno-de-revision' };
-export const PROYECTOS_DE_REVISION = [{ token: 'proyecto-sga', name: 'SGA' }, { token: 'proyecto-sisu', name: 'SISU' }];
-export const DUENO = { me: { name: 'Dueña', owner: true } };
+export const ACCESO_DE_REVISION = { id: BASE_DE_REVISION.id, url: 'https://revisionsiaconocimie.supabase.co', publishable_key: 'sb_publishable_revision0123456789', power_key: 'del-dueno-de-revision' };
+export const TABLAS_DE_REVISION = {
+  projects: [{ id: 1, name: 'SGA', description: 'Conocimiento de SGA' }, { id: 2, name: 'SISU', description: 'Conocimiento de SISU' }],
+  access_groups: [{ token: 'proyecto-sga', name: 'SGA' }, { token: 'proyecto-sisu', name: 'SISU' }],
+  access_grants: [{ token: 'proyecto-sga', project_id: 1 }, { token: 'proyecto-sisu', project_id: 2 }],
+  contexts: [{ id: 10, project_id: 1, name: 'SGA' }, { id: 20, project_id: 2, name: 'SISU' }],
+  context_entries: [{ id: 100, context_id: 10 }, { id: 101, context_id: 10 }, { id: 102, context_id: 20 }],
+};
+export const SIN_PROYECTOS_ASIGNADOS = [{ name: null, token: null }];
+export const DUENO = { version: 2, owner: false, me: { name: 'Dueña', owner: true } };
 export const REGLA_DE_SERIE = { id: '00000000-0000-4000-8000-0000000000b1', name: 'Regla básica', criteria: ['recent', 'prio', 'month', 'severity', 'age'], builtin: true };
 export const EMAIL_REPETIDO = { statusCode: 409, data: { error: 'Ya hay un usuario con ese email.' } };
 export const NO_TE_BORRES = { statusCode: 403, data: { error: 'No puedes borrar tu propio usuario.' } };
@@ -46,3 +52,4 @@ export const ROL_INEXISTENTE = { statusCode: 404, data: { code: 'P0002', message
 export const ADMIN_FIJO = { statusCode: 403, data: { code: '42501', message: 'Administrador tiene todas las vistas y no se cambia.' } };
 export const DE_SERIE_FIJOS = { statusCode: 403, data: { code: '42501', message: 'Administrador y Agente no se borran.' } };
 export const BORRADO = { statusCode: 204 };
+export const DEL_BRIDGE = new URL('../../../server/index.js', import.meta.url);

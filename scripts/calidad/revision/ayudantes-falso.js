@@ -3,7 +3,8 @@ import dns from 'node:dns';
 import fs from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
 import { MockAgent } from 'undici';
-import { ACCESO_DE_REVISION, ADMIN_FIJO, BASE_DE_REVISION, BORRADO, CREDENCIALES_MALAS, DE_SERIE_FIJOS, DUENO, EMAIL_REPETIDO, HECHO, INSTANCIA, IP_VPN, JWT_MALO, LISTAS_VACIAS, NO_TE_BORRES, NO_TE_CAMBIES, PERSONA_INEXISTENTE, PREFIJO_JWT, PROYECTOS_DE_REVISION, REFRESCO_MALO, REGLA_DE_SERIE, ROL_AGENTE, ROL_INEXISTENTE, ROL_REPETIDO, ROLES_DE_SERIE, VACIO, VIDA_JWT_S } from './constantes.js';
+import { deTabla, postgrestFalso } from '../../../server/shared/pruebas/postgrest-falso.js';
+import { ACCESO_DE_REVISION, ADMIN_FIJO, BASE_DE_REVISION, BORRADO, CREDENCIALES_MALAS, DE_SERIE_FIJOS, DUENO, EMAIL_REPETIDO, HECHO, INSTANCIA, IP_VPN, JWT_MALO, NO_TE_BORRES, NO_TE_CAMBIES, PERSONA_INEXISTENTE, PREFIJO_JWT, REFRESCO_MALO, REGLA_DE_SERIE, ROL_AGENTE, ROL_INEXISTENTE, ROL_REPETIDO, ROLES_DE_SERIE, SIN_PROYECTOS_ASIGNADOS, TABLAS_DE_REVISION, VACIO, VIDA_JWT_S } from './constantes.js';
 
 const autorizacion = (opciones) => Object.entries(opciones.headers).find(([clave]) => clave.toLowerCase() === 'authorization')?.[1];
 
@@ -151,15 +152,34 @@ const guardarConocimiento = (estado, opciones) => {
   const cuenta = cuentaDe(estado, id);
   if (!cuenta) return PERSONA_INEXISTENTE;
   cuenta.conocimiento = grupos.length ? [{ base_id: base, groups: grupos.map(({ token, name }) => ({ id: huella(token), name })) }] : [];
+  cuenta.asignados = grupos;
   return BORRADO;
+};
+
+const filaAsignada = (cuenta, grupo) => ({ base_id: BASE_DE_REVISION.id, base_name: BASE_DE_REVISION.name, url: ACCESO_DE_REVISION.url, publishable_key: ACCESO_DE_REVISION.publishable_key, group_name: grupo.name, group_token: grupo.token, power_key: cuenta.user.views.includes('admin') ? ACCESO_DE_REVISION.power_key : null });
+
+const loAsignado = (estado, opciones) => {
+  const cuenta = estado.cuentas.find((alguna) => alguna.email === emailDe(estado, opciones));
+  if (!cuenta) return JWT_MALO;
+  const grupos = cuenta.asignados?.length ? cuenta.asignados : SIN_PROYECTOS_ASIGNADOS;
+  return { statusCode: 200, data: grupos.map((grupo) => filaAsignada(cuenta, grupo)) };
 };
 
 const baseDeConocimiento = (agente) => {
   const conocimiento = agente.get(ACCESO_DE_REVISION.url);
   conocimiento.intercept({ path: '/rest/v1/rpc/sia_status', method: 'POST' }).reply(200, DUENO).persist();
-  conocimiento.intercept({ path: (ruta) => ruta.startsWith('/rest/v1/access_groups'), method: 'GET' }).reply(200, PROYECTOS_DE_REVISION).persist();
-  conocimiento.intercept({ path: (ruta) => ruta.startsWith('/rest/v1/power_keys'), method: 'GET' }).reply(200, []).persist();
-  conocimiento.intercept({ path: (ruta) => ruta.startsWith('/rest/v1/power_keys'), method: 'POST' }).reply(201).persist();
+  const tablas = postgrestFalso(structuredClone(TABLAS_DE_REVISION));
+  conocimiento.intercept({ path: deTabla, method: 'GET' }).reply(tablas.leer).persist();
+  conocimiento.intercept({ path: deTabla, method: 'POST' }).reply(tablas.insertar).persist();
+  conocimiento.intercept({ path: deTabla, method: 'DELETE' }).reply(tablas.borrar).persist();
+};
+
+export const desviarAgentes = (agente, interno, Agente) => {
+  const despachar = Agente.prototype.dispatch;
+  Agente.prototype.dispatch = function (opciones, manejador) {
+    return this === interno ? despachar.call(this, opciones, manejador) : agente.dispatch(opciones, manejador);
+  };
+  Object.defineProperty(Agente.prototype, 'isMockActive', { configurable: true, get: () => true });
 };
 
 export const vpnDentro = () => {
@@ -169,9 +189,9 @@ export const vpnDentro = () => {
   syncBuiltinESMExports();
 };
 
-export const baseFalsa = (url, cuentas) => {
+export const baseFalsa = (url, cuentas, interno) => {
   const estado = { cuentas, deToken: new Map(), deRefresco: new Map(), cambiadas: new Set(), roles: new Map(ROLES_DE_SERIE.map((rol) => [rol.id, rol])) };
-  const agente = new MockAgent();
+  const agente = new MockAgent({ agent: interno });
   agente.enableNetConnect(/^(127\.0\.0\.1|localhost)(:\d+)?$/);
   const base = agente.get(url);
   base.intercept({ path: '/auth/v1/health', method: 'GET' }).reply(200, {}).persist();
@@ -195,7 +215,8 @@ export const baseFalsa = (url, cuentas) => {
   base.intercept({ path: '/rest/v1/rpc/platform_set_knowledge', method: 'POST' }).reply((opciones) => guardarConocimiento(estado, opciones)).persist();
   base.intercept({ path: '/rest/v1/rpc/platform_set_person_key', method: 'POST' }).reply(204).persist();
   baseDeConocimiento(agente);
-  for (const lista of LISTAS_VACIAS) base.intercept({ path: `/rest/v1/rpc/${lista}`, method: 'POST' }).reply(200, []).persist();
+  base.intercept({ path: '/rest/v1/rpc/platform_person_keys', method: 'POST' }).reply(200, []).persist();
+  base.intercept({ path: '/rest/v1/rpc/platform_my_knowledge', method: 'POST' }).reply((opciones) => loAsignado(estado, opciones)).persist();
   return agente;
 };
 

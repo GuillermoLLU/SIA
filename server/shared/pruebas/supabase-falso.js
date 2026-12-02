@@ -1,10 +1,17 @@
 import { createHash, randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { MockAgent, setGlobalDispatcher } from 'undici';
+import { Agent, MockAgent, setGlobalDispatcher } from 'undici';
 import { BASE_LOCAL, ESTADO_FALSO } from './constantes.js';
+import { deTabla, postgrestFalso } from './postgrest-falso.js';
 
-const agente = new MockAgent();
+const interno = new Agent();
+const agente = new MockAgent({ agent: interno });
+const despachar = Agent.prototype.dispatch;
+Agent.prototype.dispatch = function (opciones, manejador) {
+  return this === interno ? despachar.call(this, opciones, manejador) : agente.dispatch(opciones, manejador);
+};
+Object.defineProperty(Agent.prototype, 'isMockActive', { get: () => true });
 agente.enableNetConnect(/^(127\.0\.0\.1|localhost)(:\d+)?$/);
 const supabase = agente.get(process.env.SIA_PLATFORM_URL);
 supabase.intercept({ path: '/auth/v1/token?grant_type=password', method: 'POST', body: (cuerpo) => JSON.parse(cuerpo).password === process.env.SIA_E2E_CLAVE }).reply(200, () => ({ access_token: randomUUID(), refresh_token: randomUUID(), expires_in: 3600 })).persist();
@@ -60,7 +67,7 @@ const guardarConocimiento = (opciones) => {
 const filasPropias = () => {
   if (!base) return [];
   const grupos = asignados.get(usuario.id) ?? [];
-  return (grupos.length ? grupos : [{ name: null, token: null }]).map((grupo) => ({ base_id: base.id, base_name: base.name, url: BASE_LOCAL, publishable_key: 'sb_publishable_e2e0123456789abcdef', group_name: grupo.name, group_token: grupo.token, power_key: null }));
+  return (grupos.length ? grupos : [{ name: null, token: null }]).map((grupo) => ({ base_id: base.id, base_name: base.name, url: BASE_LOCAL, publishable_key: 'sb_publishable_e2e0123456789abcdef', group_name: grupo.name, group_token: grupo.token, power_key: base.clave ?? null }));
 };
 const claves = new Map();
 const enLaBase = new Map((base?.claves ?? []).map((clave) => [clave.key, clave]));
@@ -115,4 +122,12 @@ if (base) {
   conocimiento.intercept({ path: deClaves, method: 'DELETE' }).reply(quitarDeLaBase).persist();
 }
 anotar();
+if (base) {
+  const enUso = agente.get(BASE_LOCAL);
+  const tablas = postgrestFalso(base.tablas ?? {});
+  enUso.intercept({ path: '/rest/v1/rpc/sia_status', method: 'POST' }).reply(200, { version: 2, owner: false, me: base.clave ? { name: 'Dueña', owner: true } : null }).persist();
+  enUso.intercept({ path: deTabla, method: 'GET' }).reply(tablas.leer).persist();
+  enUso.intercept({ path: deTabla, method: 'POST' }).reply(tablas.insertar).persist();
+  enUso.intercept({ path: deTabla, method: 'DELETE' }).reply(tablas.borrar).persist();
+}
 setGlobalDispatcher(agente);

@@ -1,4 +1,5 @@
-import { conEstado, gruposDeLaBase } from './ayudantes.js';
+import { conEstado } from '../compartido/errores.js';
+import { gruposDeLaBase } from './ayudantes.js';
 import { NO_SE_LEEN, YA_NO_EXISTE } from './constantes.js';
 
 export const crearFijarProyectos = (platform) => async (jwt, id, proyectos) => {

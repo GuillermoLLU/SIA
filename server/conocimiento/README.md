@@ -1,6 +1,6 @@
 # conocimiento (bridge)
 
-La mitad del bridge del dominio conocimiento: la base de conocimiento de la instancia, qué proyectos de ella ve cada persona, la clave de poder con la que cada persona la abre y la base asignada a quien inicia sesión, la que usa este bridge.
+La mitad del bridge del dominio conocimiento: la base de conocimiento de la instancia, qué proyectos de ella ve cada persona, la clave de poder con la que cada persona la abre, la base asignada a quien inicia sesión, la que usa este bridge, y su Administración: los proyectos de esa base.
 
 | Feature | Entrada |
 |---|---|
@@ -13,10 +13,16 @@ La mitad del bridge del dominio conocimiento: la base de conocimiento de la inst
 | [cargar-base-asignada](cargar-base-asignada/) | La base de quien entra, al iniciar sesión o abrir con la sesión guardada |
 | [recargar-base-asignada](recargar-base-asignada/) | La de quien llama, tras cambiar lo asignado |
 | [asegurar-base-asignada](asegurar-base-asignada/) | La de quien llama, cuando una petición la necesita y no está cargada |
+| [ver-permisos](ver-permisos/) | `GET /api/admin/check` |
+| [listar-proyectos](listar-proyectos/) | `GET /api/admin/projects` |
+| [crear-proyecto](crear-proyecto/) | `POST /api/admin/projects` |
+| [borrar-proyecto](borrar-proyecto/) | `DELETE /api/admin/projects/:id` |
 
-`server/index.js` reparte `/api/knowledge` por método y forma de la ruta a la de cada feature; lo que no es de ninguna da 404. Crea fijar-proyectos y las tres features de claves con el cliente de la instancia, y las tres de la base asignada con ese cliente, las sesiones de acceso y la base en uso, y se las pasa a quien las provoca: features de este dominio y de acceso, y el router. La base en uso la crea con lo que hacer cuando cambia (vaciar la caché de permisos, decirlo en el registro y resincronizar las skills), da su `actual` al cliente de la base, a los chats y a Administración, y su `olvidar` a cerrar-sesion.
+`server/index.js` reparte `/api/knowledge` y `/api/admin` por método y forma de la ruta a la de cada feature; lo que no es de ninguna da 404. A las de `/api/admin` el router les da el contexto de la base en uso: su cliente con la clave de quien llama (`db`) y lo que esa clave abre (`perms`). Crea fijar-proyectos y las tres features de claves con el cliente de la instancia, y las tres de la base asignada con ese cliente, las sesiones de acceso y la base en uso, y se las pasa a quien las provoca: features de este dominio y de acceso, y el router. La base en uso la crea con lo que hacer cuando cambia (vaciar la caché de permisos, decirlo en el registro y resincronizar las skills), da su `actual` al cliente de la base, a los chats y a Administración, y su `olvidar` a cerrar-sesion.
 
 ## Compartido
+
+Lo usan fijar-proyectos y las tres de proyectos de la Administración: `errores.js`, `conEstado(status, mensaje)`, el error con el estado HTTP con que responde la ruta.
 
 Lo usan las tres features de la base asignada:
 
@@ -31,21 +37,22 @@ Lo usan las tres features de claves de poder:
 - `aplicar-plan.js`: `aplicarPlan(platform, jwt, persona, conexiones, actuales)`, que deja la clave de una persona como piden sus vistas y su acceso, con lo que hace cada paso en `ayudantes-plan.js`, y devuelve los problemas.
 - `claves-de-la-base.js`: crear, cambiar y quitar una clave en la tabla `power_keys` de la base, con la clave del dueño (`ayudantes-claves.js`: abrir la tabla y convertir un rechazo de la base en su motivo).
 - `problemas.js`: `problemasDe(pasos)`, que hace los pasos uno a uno y junta el motivo de los que fallan.
-- `constantes.js`: las vistas que son un permiso en la base (`lab` y `links`), el prefijo de las claves de SIA (`SIA · `) y las formas con las que se valida lo asignado: el nombre de la base, su dirección, su clave publicable, los tokens y la clave de poder (`NOMBRE_DE_BASE`, `URL_DE_BASE`, `CLAVE_PUBLICABLE`, `TOKEN_DE_GRUPO` y `CLAVE_DE_PODER`).
+- `constantes.js`: las vistas que son un permiso en la base (`lab` y `links`), el prefijo de las claves de SIA (`SIA · `), el aviso de que la clave no abre la Administración (`NO_ABRE_LA_ADMINISTRACION`, de las tres de proyectos) y las formas con las que se valida lo asignado: el nombre de la base, su dirección, su clave publicable, los tokens y la clave de poder (`NOMBRE_DE_BASE`, `URL_DE_BASE`, `CLAVE_PUBLICABLE`, `TOKEN_DE_GRUPO` y `CLAVE_DE_PODER`).
 
 En `pruebas/` están sus propias pruebas (la cola, las claves de la base, la base en uso y cargar lo asignado, con su validación) y lo que comparten las de las features:
 
 - La instancia falsa (`plataformaFalsa`): da las personas, la base y su acceso y lo asignado a quien llama, guarda las claves de cada persona, anota cada llamada y falla donde se le pida. La usan las tres de claves, ver-base, fijar-proyectos y las tres de la base asignada.
 - Para las tres de la base asignada: las sesiones falsas de acceso (`autenticacionFalsa`) y lo que el bridge deja en su registro (`avisosDelRegistro`).
 - La tabla `power_keys` falsa de la base, que solo responde con la clave del dueño (`baseDeClavesFalsa`) o lo rechaza todo (`baseQueRechaza`), para las tres de claves.
-- Las constantes: la gestora y la base de los e2e (`GESTORA` y `BASE_E2E`), el proyecto de esa base (`PROYECTO_1`), las personas, conexiones y permisos de prueba, y lo asignado, las sesiones y la base que resulta. También están los datos de las pruebas de validación de lo asignado: respuestas que no dan base (`RESPUESTAS_SIN_BASE`), filas justo en el límite (`FILAS_EN_EL_LIMITE`), tokens mezclados y los que quedan (`TOKENS_MEZCLADOS` y `TOKENS_QUE_QUEDAN`) y claves de poder con la que queda (`CLAVES_DE_PODER`).
+- Para las cuatro de la Administración: servir la ruta con el contexto que da el router (`servirConContexto`); y para las tres de proyectos, la base de tablas falsa (`baseDeTablasFalsa`), con el PostgREST falso del compartido global y un cliente de supabase-js de verdad, que puede rechazar lo que se le pida.
+- Las constantes: la gestora y la base de los e2e (`GESTORA` y `BASE_E2E`), el proyecto de esa base (`PROYECTO_1`), las personas, conexiones y permisos de prueba, y lo asignado, las sesiones y la base que resulta; para la Administración, quien la tiene en los e2e (`ADMINISTRADORA`), la clave del dueño (`CLAVE_DEL_DUENO`), lo que abre (`ABRE_TODO`), una clave sin Administración (`SIN_ADMINISTRACION_EN_LA_CLAVE`) y su aviso (`NO_ABRE`). También están los datos de las pruebas de validación de lo asignado: respuestas que no dan base (`RESPUESTAS_SIN_BASE`), filas justo en el límite (`FILAS_EN_EL_LIMITE`), tokens mezclados y los que quedan (`TOKENS_MEZCLADOS` y `TOKENS_QUE_QUEDAN`) y claves de poder con la que queda (`CLAVES_DE_PODER`).
 
 El resto de ayudantes de prueba son del compartido global, en [server/shared/pruebas](../shared/pruebas/).
 
 ## Quién puede qué
 
-Las dos rutas piden sesión y la vista Personas (people), que aplica el router ([vista-exigida](../acceso/vista-exigida/)). Las claves de poder se tocan con el JWT de quien actúa, y la base de la instancia solo deja leer el acceso a la base y las claves guardadas a quien tiene Personas. En la base de conocimiento, solo la clave del dueño gestiona `power_keys`. La base asignada se carga para cualquiera con sesión, con su propio JWT: la instancia solo le da lo suyo.
+Las dos rutas piden sesión y la vista Personas (people), que aplica el router ([vista-exigida](../acceso/vista-exigida/)). Las claves de poder se tocan con el JWT de quien actúa, y la base de la instancia solo deja leer el acceso a la base y las claves guardadas a quien tiene Personas. En la base de conocimiento, solo la clave del dueño gestiona `power_keys`. La base asignada se carga para cualquiera con sesión, con su propio JWT: la instancia solo le da lo suyo. Las rutas de `/api/admin` piden la vista Administración (admin), salvo `/check`, que solo pide sesión; las de proyectos además piden que la clave de poder de quien llama abra la Administración de la base, y la base vuelve a comprobarlo.
 
 ## Datos
 
-Es dueño de las claves de poder de cada persona: la base de conocimiento las guarda en su tabla `power_keys` y la instancia guarda cuál es la de cada persona (`platform_person_keys` y `platform_set_person_key`). Lee de la base de la instancia la base de conocimiento y su acceso (`platform_list_bases`, `platform_base_access`) y guarda lo asignado a cada persona (`platform_set_knowledge`); de la base de conocimiento lee sus proyectos (la tabla `access_groups`) con la clave del dueño. De acceso lee las personas del equipo (`platform_list_users`). También es dueño de la base en uso de este bridge, que guarda solo en memoria, y lee lo asignado a quien inicia sesión (`platform_my_knowledge`).
+Es dueño de las claves de poder de cada persona: la base de conocimiento las guarda en su tabla `power_keys` y la instancia guarda cuál es la de cada persona (`platform_person_keys` y `platform_set_person_key`). Lee de la base de la instancia la base de conocimiento y su acceso (`platform_list_bases`, `platform_base_access`) y guarda lo asignado a cada persona (`platform_set_knowledge`); de la base de conocimiento lee sus proyectos (la tabla `access_groups`) con la clave del dueño. De acceso lee las personas del equipo (`platform_list_users`). También es dueño de la base en uso de este bridge, que guarda solo en memoria, y lee lo asignado a quien inicia sesión (`platform_my_knowledge`). En la base de conocimiento es dueño de los proyectos: los lee, crea y borra (`projects`, `contexts` y `context_entries`) con su token de acceso (`access_groups` y `access_grants`).

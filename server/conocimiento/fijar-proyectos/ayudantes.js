@@ -20,5 +20,3 @@ export const gruposDeLaBase = async (platform, jwt) => {
   const acceso = base && accesos.find((fila) => fila.id === base.id);
   return acceso && { baseId: base.id, grupos: await leerGrupos(acceso) };
 };
-
-export const conEstado = (status, mensaje) => Object.assign(new Error(mensaje), { status });

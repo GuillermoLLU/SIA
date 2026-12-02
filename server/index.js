@@ -17,7 +17,6 @@ import http from 'node:http';
 import tls from 'node:tls';
 import { lookup } from 'node:dns/promises';
 import { execFile } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { isLoopback, json, readBody, sendFile } from './shared/http.js';
 import { choosePair } from './shared/ports.js';
@@ -62,8 +61,10 @@ import { crearBaseAsignada } from './conocimiento/compartido/base-asignada.js';
 import { crearCargarBaseAsignada } from './conocimiento/cargar-base-asignada/cargar-base-asignada.js';
 import { crearRecargarBaseAsignada } from './conocimiento/recargar-base-asignada/recargar-base-asignada.js';
 import { crearAsegurarBaseAsignada } from './conocimiento/asegurar-base-asignada/asegurar-base-asignada.js';
-import { createProjects } from './projects/service.js';
-import { projectsRoutes } from './projects/routes.js';
+import { rutaVerPermisos } from './conocimiento/ver-permisos/rutas.js';
+import { rutaListarProyectos } from './conocimiento/listar-proyectos/rutas.js';
+import { rutaCrearProyecto } from './conocimiento/crear-proyecto/rutas.js';
+import { rutaBorrarProyecto } from './conocimiento/borrar-proyecto/rutas.js';
 import { createSkillSync } from './skills/sync.js';
 import { skillList, createDrafts } from './skills/catalog.js';
 import { createResolveDrafts } from './issues/drafts.js';
@@ -197,6 +198,12 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['GET base', rutaVerBase(platform)],
     ['PUT people/:id/projects', rutaAsignarProyectos(fijarProyectos, ponerAlDiaClaves, (who) => recargarBaseAsignada(who.token))],
   ]);
+  const rutasAdministracion = new Map([
+    ['GET check', rutaVerPermisos],
+    ['GET projects', rutaListarProyectos(fetchAll)],
+    ['POST projects', rutaCrearProyecto],
+    ['DELETE projects/:id', rutaBorrarProyecto(() => skillSync.sync(baseAsignada.actual()))],
+  ]);
   const rutasCandado = new Map([
     [undefined, rutaEstado(candado)],
     ['on', rutaBloquear(candado, quienLlama)],
@@ -225,7 +232,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
       fs,
       log: console.log,
     }), { json, readBody }),
-    projects: projectsRoutes(createProjects({ newId: randomUUID, fetchAll }), { ...http_, onProjectRemoved: () => skillSync.sync(baseAsignada.actual()) }),
+    projects: (req, res, partes, contexto) => (rutasAdministracion.get(`${req.method} ${partes[0]}${partes[1] === undefined ? '' : '/:id'}`) ?? noEncontrado)(req, res, partes, contexto),
     skills: skillsRoutes({ ...http_, sync: skillSync, drafts: createDrafts(workspace.draftsDir), workspace }),
     links: linksRoutes(http_),
     uploads: uploadsRoutes(workspace.uploadsDir, { ...http_, sendFile }),
