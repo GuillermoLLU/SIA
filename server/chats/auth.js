@@ -1,7 +1,7 @@
 // Un chat cuyo Copilot no tiene sesión iniciada (o no puede usarla): en vez
 // del error crudo del CLI («Please run /login», imposible sin terminal), en la
 // conversación va una tarjeta que lleva a Configuración → Proveedores IA, donde
-// se inicia la sesión (providers/copilot-auth.js). Aquí, sus piezas; quién las
+// se inicia la sesión. Aquí, sus piezas; quién las
 // pone y cuándo, session.js (wireNative). Dominio puro.
 //   { kind: 'auth', id, detail, retry }   falta la sesión. detail: lo que dijo
 //        el CLI, sin su «run /login»; retry: lo último que se le mandó y no llegó, o null

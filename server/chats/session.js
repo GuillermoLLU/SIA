@@ -12,7 +12,7 @@
 //   onMeta(patch)   → el modelo o el esfuerzo cambió: guardar y avisar
 //   firstSay        → el primer mensaje, { text, display? } (la pregunta de la portada; o los
 //                     datos de la issue para el modelo y la línea que se ve), o null
-//   authStatus()    → Promise de la cuenta de Copilot ({ ok, loggedIn }: providers/copilot-auth.js)
+//   authStatus()    → Promise de la cuenta de Copilot ({ ok, loggedIn })
 import { looksLikeAuth, authItem, authStateItem } from './auth.js';
 
 export const NATIVE_ITEMS_CAP = 4000; // piezas de conversación que se guardan por chat

@@ -16,7 +16,7 @@ import path from 'node:path';
 import http from 'node:http';
 import tls from 'node:tls';
 import { lookup } from 'node:dns/promises';
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { isLoopback, json, readBody } from './shared/http.js';
 import { choosePair } from './shared/ports.js';
@@ -108,8 +108,14 @@ import { metricsRoutes } from './metrics/routes.js';
 import { createSnowflake } from './metrics/snowflake.js';
 import { createJira } from './metrics/jira.js';
 import { createChatBridge } from './chats/bridge.js';
-import { createCopilotAuth } from './providers/copilot-auth.js';
-import { providersRoutes } from './providers/routes.js';
+import { crearLanzarCopilot } from './asistente/compartido/lanzar-copilot.js';
+import { crearEntrada } from './asistente/compartido/entrada.js';
+import { crearCuentaDeCopilot } from './asistente/cuenta-de-copilot/cuenta-de-copilot.js';
+import { rutaVerCuentaDeCopilot } from './asistente/ver-cuenta-de-copilot/rutas.js';
+import { rutaEntrarEnCopilot } from './asistente/entrar-en-copilot/rutas.js';
+import { rutaVerEntradaEnCopilot } from './asistente/ver-entrada-en-copilot/rutas.js';
+import { rutaCancelarEntradaEnCopilot } from './asistente/cancelar-entrada-en-copilot/rutas.js';
+import { rutaSalirDeCopilot } from './asistente/salir-de-copilot/rutas.js';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url))); // sia/
 
@@ -188,14 +194,16 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const wsAuth = createWsAuth({ auth, isLoopback });   // quién entra por el socket de los chats
   // la cuenta de Copilot (Configuración → Proveedores IA): la suya, sin ninguna clave de GitHub en el entorno;
   // al iniciarla, los chats que la esperaban siguen
-  const copilotAuth = createCopilotAuth({ spec: launchers.spec, env: () => cleanEnv({ ...env }), onLogin: () => bridge.authRestored() });
+  const lanzarCopilot = crearLanzarCopilot({ spec: launchers.spec, env: () => cleanEnv({ ...env }), spawn });
+  const cuentaDeCopilot = crearCuentaDeCopilot(lanzarCopilot);
+  const entradaEnCopilot = crearEntrada({ lanzar: lanzarCopilot, alEntrar: () => bridge.authRestored() });
   const bridge = createChatBridge({
     launchers, workspace, lock, ponerAlDiaSkills, issues, skillsOf, allowed: wsAuth.allowed,
     // cleanEnv poda el entorno heredado y userEnv pone encima las credenciales
     // personales, leídas frescas en cada sesión: ese orden importa.
     env: () => ({ ...cleanEnv({ ...env }), ...userEnv(config.read()) }),
     accessibleProjects: proyectosVisibles, currentBase: baseAsignada.actual,
-    copilotStatus: () => copilotAuth.status(),
+    copilotStatus: cuentaDeCopilot,
   });
 
   const http_ = { json, readBody };
@@ -231,6 +239,13 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['POST', rutaCrearEnlace],
     ['PUT :id', rutaEditarEnlace],
     ['DELETE :id', rutaBorrarEnlace],
+  ]);
+  const rutasCopilot = new Map([
+    ['GET copilot', rutaVerCuentaDeCopilot(cuentaDeCopilot)],
+    ['POST copilot/login', rutaEntrarEnCopilot(entradaEnCopilot)],
+    ['GET copilot/login', rutaVerEntradaEnCopilot(entradaEnCopilot)],
+    ['POST copilot/cancel', rutaCancelarEntradaEnCopilot(entradaEnCopilot)],
+    ['POST copilot/logout', rutaSalirDeCopilot(lanzarCopilot)],
   ]);
   const rutasAdjuntos = new Map([
     ['POST upload', rutaSubirAdjunto(workspace.uploadsDir)],
@@ -271,7 +286,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
     auth: (req, res, accion) => (rutasSesion.get(accion) ?? noEncontrado)(req, res),
     lock: (req, res, accion) => (rutasCandado.get(accion) ?? noEncontrado)(req, res),
     config: configRoutes(config, { ...http_, version }),
-    providers: providersRoutes(copilotAuth, http_),
+    providers: (req, res, [proveedor, accion]) => (rutasCopilot.get(`${req.method} ${proveedor}${accion === undefined ? '' : `/${accion}`}`) ?? noEncontrado)(req, res),
     users: (req, res, partes, who) => rutaDeEquipo(req, partes)(req, res, partes, who),
     knowledge: (req, res, partes, who) => (rutasConocimiento.get(`${req.method} ${partes.map((parte, i) => (i === 1 ? ':id' : parte)).join('/')}`) ?? noEncontrado)(req, res, partes, who),
     issues: issuesRoutes(issues, http_),

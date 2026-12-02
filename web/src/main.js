@@ -23,7 +23,7 @@ import { CORP_HTML } from './app/corp.js';
 import { mountChatView } from './chat/chat-view.js';
 import { montarPaletaDeSkills } from './conocimiento/paleta-de-skills/paleta-de-skills.js';
 import { mountSettings } from './settings/settings-view.js';
-import { mountProviders } from './settings/providers-view.js';
+import { montarCuentaDeCopilot } from './asistente/cuenta-de-copilot/cuenta-de-copilot.js';
 import { montarLaboratorio } from './conocimiento/laboratorio/laboratorio.js';
 import { montarGestionDeEnlaces } from './conocimiento/gestionar-enlaces/gestionar-enlaces.js';
 import { montarAdministracionDeProyectos } from './conocimiento/administrar-proyectos/administrar-proyectos.js';
@@ -94,7 +94,7 @@ palette = montarPaletaDeSkills({ casa: document.querySelector('.app'), hayChat: 
 
 /* ── Configuración ─────────────────────────────────────────────── */
 const settings = mountSettings({ api });
-mountProviders({ api, settings, toast, dialogs }); // la cuenta de Copilot
+montarCuentaDeCopilot({ api, settings, toast, dialogs });
 montarCerrarSesion({ apiBase, boton: $('logout-btn') });
 const linksDirectory = montarGestionDeEnlaces({ api, dialogs, settings });
 

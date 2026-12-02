@@ -48,7 +48,7 @@ export const userEnv = (cfg) => {
 // Limpia del entorno heredado los tokens de GitHub: quién manda ahí es la clave
 // activa (userEnv), no lo que llevara puesto el proceso que arrancó el bridge;
 // si no hay ninguna marcada, el chat va sin. COPILOT_GITHUB_TOKEN, además,
-// Copilot lo tomaría como su cuenta, y la suya es su login (providers/).
+// Copilot lo tomaría como su cuenta, y la suya es su login.
 export const cleanEnv = (env) => {
   const e = { ...env };
   for (const k of ['GH_TOKEN', 'GITHUB_TOKEN', 'COPILOT_GITHUB_TOKEN']) delete e[k];

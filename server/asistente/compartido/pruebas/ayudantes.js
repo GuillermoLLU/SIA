@@ -1,0 +1,30 @@
+import { EventEmitter } from 'node:events';
+
+export const procesoFalso = () => {
+  const proceso = new EventEmitter();
+  const escrito = [];
+  return Object.assign(proceso, {
+    escrito,
+    muertes: 0,
+    stdin: Object.assign(new EventEmitter(), { write: (texto) => escrito.push(texto) }),
+    stdout: new EventEmitter(),
+    stderr: new EventEmitter(),
+    kill: () => {
+      proceso.muertes += 1;
+    },
+  });
+};
+
+export const lanzadorFalso = () => {
+  const procesos = [];
+  const lanzar = (argumentos) => {
+    const proceso = Object.assign(procesoFalso(), { argumentos });
+    procesos.push(proceso);
+    return proceso;
+  };
+  return { lanzar, procesos };
+};
+
+export const asentar = () => new Promise((listo) => {
+  setImmediate(listo);
+});

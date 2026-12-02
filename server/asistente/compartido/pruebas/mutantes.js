@@ -1,0 +1,13 @@
+const motivo = { fichero: '../motivo.js', pruebas: ['./motivo.test.js'] };
+const entrada = { fichero: '../ayudantes-entrada.js', pruebas: ['./ayudantes-entrada.test.js'] };
+
+export const MUTANTES = [
+  { ...motivo, busca: "message.includes('ENOENT') ? NO_INSTALADO : ", cambia: '' },
+  { ...motivo, busca: '.slice(0, MAX_MOTIVO)', cambia: '' },
+  { ...entrada, busca: 'https:\\/\\/', cambia: 'https?:\\/\\/' },
+  { ...entrada, busca: '\\b[A-Z0-9]{4}-[A-Z0-9]{4}\\b', cambia: '[A-Z0-9]{4}-[A-Z0-9]{4}' },
+  { ...entrada, busca: 'findLast', cambia: 'find' },
+  { ...entrada, busca: 'invalid/i', cambia: 'invalid/' },
+  { ...entrada, busca: 'linea.trim()', cambia: 'linea' },
+  { ...entrada, busca: '.slice(0, MAX_MOTIVO)', cambia: '' },
+];

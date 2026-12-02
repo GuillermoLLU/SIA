@@ -1,0 +1,10 @@
+export const NO_INSTALADO = 'Copilot no está instalado en este ordenador.';
+export const CERRADO = 'Copilot se ha cerrado.';
+export const CANCELADA = 'Cancelado.';
+export const CADUCADA = 'Se acabó el tiempo para meter el código.';
+export const ENTRAR = ['login', '--device-code'];
+export const PLAZO_MS = 15 * 60_000;
+export const ESPERA_DEL_CODIGO_MS = 8000;
+export const MAX_DICHO = 20_000;
+export const MAX_MOTIVO = 300;
+export const SIN_ENTRADA = { running: false, ok: false, error: null, url: null, code: null };
