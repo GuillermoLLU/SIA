@@ -64,6 +64,7 @@ export const createChatBridge = ({ launchers, workspace, env, issues, accessible
     };
     sessions.set(id, s);
     s.listo = arrancar();
+    send(ws, { type: 'starting', sessionId: id });
     bind(s);
     return s.listo;
   };

@@ -66,6 +66,12 @@ export const cerrarDialogo = async (pagina) => {
   await pagina.locator(conMarca('dialogo')).waitFor({ state: 'hidden' });
 };
 
+export const enOtraPestana = async (pagina) => {
+  const otra = await pagina.context().newPage();
+  await otra.goto(pagina.url());
+  return otra;
+};
+
 export const cerrarChat = async (pagina) => {
   await pagina.click(conMarca('nuevo-chat'));
   await pagina.click(conMarca('aceptar'));

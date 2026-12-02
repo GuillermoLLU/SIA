@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { abrirSia } from '../../ui/pruebas/ayudantes-e2e.js';
 import { conMarca } from '../../ui/pruebas/ayudantes-marcas.js';
 import { E2E } from '../../ui/pruebas/constantes.js';
-import { abrirChat, conCopilot, cerrarChat, cerrarDialogo, escribir, esperarA, mensajes, ordenar, preguntar } from './ayudantes-e2e.js';
+import { abrirChat, conCopilot, cerrarChat, cerrarDialogo, enOtraPestana, escribir, esperarA, mensajes, ordenar, preguntar } from './ayudantes-e2e.js';
 import { ADIOS, DE_MAS, PLAN, QUIEN_CHATEA, QUIEN_CHATEA_Y_MIRA } from './constantes-copilot.js';
 
 test('un chat no recibe las órdenes que se le mandan mientras arranca; en marcha, sí; terminado, ya no', E2E, async (t) => {
@@ -112,4 +112,32 @@ test('cerrar un chat mientras arranca lo cancela: al recargar no vuelve, y a Cop
   await preguntar(pagina, 'segunda');
   await esperarA(() => copilot.recibidos().length === 1);
   assert.deepEqual([copilot.recibidos(), copilot.vivos()], [['segunda'], 1]);
+});
+
+test('si otra pestaña toma un chat que arranca y lo cierra, la primera vuelve a su portada', E2E, async (t) => {
+  const copilot = conCopilot();
+  const { pagina } = await abrirSia(t, { usuario: QUIEN_CHATEA, entorno: copilot.entorno });
+  await preguntar(pagina, 'primera');
+  await esperarA(() => copilot.lanzados() === 1);
+  const otra = await enOtraPestana(pagina);
+  await otra.click(conMarca('traer-el-chat'));
+  await pagina.locator(conMarca('traer-el-chat')).waitFor();
+  await cerrarChat(otra);
+  await pagina.locator(conMarca('traer-el-chat')).waitFor({ state: 'hidden' });
+  assert.deepEqual([await pagina.isEnabled(conMarca('preguntar')), await otra.isEnabled(conMarca('preguntar'))], [true, true]);
+});
+
+test('un chat que arranca se puede traer de vuelta desde la otra pestaña', E2E, async (t) => {
+  const copilot = conCopilot();
+  const { pagina } = await abrirSia(t, { usuario: QUIEN_CHATEA, entorno: copilot.entorno });
+  await preguntar(pagina, 'primera');
+  await esperarA(() => copilot.lanzados() === 1);
+  const otra = await enOtraPestana(pagina);
+  await otra.click(conMarca('traer-el-chat'));
+  await pagina.click(conMarca('traer-el-chat'));
+  await otra.locator(conMarca('traer-el-chat')).waitFor();
+  copilot.arrancar();
+  await escribir(pagina, 'segunda');
+  await esperarA(async () => (await mensajes(pagina, 'mio')).length === 2);
+  assert.deepEqual([await mensajes(pagina, 'mio'), await mensajes(pagina, 'sin-eco'), copilot.recibidos()], [['primera', 'segunda'], [], ['primera', 'segunda']]);
 });

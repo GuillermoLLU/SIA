@@ -206,6 +206,11 @@ export const mountChatView = ({ api, apiBase, wsUrl, dialogs, me = null, gate, o
             onFirstScreen(own.length ? 'chat' : 'hero');
           }
           break;
+        case 'starting':
+          s.remoteId = m.sessionId;
+          s.opening = true;
+          if (lastSessionsList) reconcileSessions(lastSessionsList);
+          break;
         case 'started':
           s.remoteId = m.sessionId;
           s.opening = false;
@@ -275,7 +280,7 @@ export const mountChatView = ({ api, apiBase, wsUrl, dialogs, me = null, gate, o
       s.handoffEl.className = 'handoff';
       s.handoffEl.innerHTML = `
         <p>Este chat está abierto en otro dispositivo.</p>
-        <button class="lab-btn primary">Usar el chat en este dispositivo</button>`;
+        <button class="lab-btn primary" data-marca="traer-el-chat">Usar el chat en este dispositivo</button>`;
       s.handoffEl.querySelector('button').addEventListener('click', claimHere);
       s.pane.appendChild(s.handoffEl);
     }
@@ -286,6 +291,7 @@ export const mountChatView = ({ api, apiBase, wsUrl, dialogs, me = null, gate, o
   const setPassive = (s) => {
     s.passive = true;
     s.launched = false;
+    s.pending = null;
     s.linkLost = false;
     teardown(s);
     s.ws = null;
@@ -339,6 +345,7 @@ export const mountChatView = ({ api, apiBase, wsUrl, dialogs, me = null, gate, o
     for (const a of actions) {
       const s = sessions.get(a.id);
       if (a.do === 'remove') removeSession(s.id);
+      else if (a.do === 'dead' && s.opening) removeSession(s.id);
       else if (a.do === 'dead') { s.linkLost = false; s.dead = true; }
       else if (a.do === 'passive') setPassive(s);
       else if (a.do === 'reattach') reattach(s);

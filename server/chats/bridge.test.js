@@ -75,7 +75,8 @@ test('start: la sesión con su carpeta, su MCP y la clave de repos aparte; el pr
   assert.deepEqual(chat.opts.env, { A: '1', SIA_GH_TOKEN: 'k' });
   assert.equal(chat.opts.mcp.knowledge.env.P, '2');
   assert.deepEqual(chat.sent, ['¿Qué hace la PDA?']);
-  assert.deepEqual(ws.types(), ['started', 'transcript', 'meta']);
+  assert.deepEqual(ws.types(), ['starting', 'started', 'transcript', 'meta']);
+  assert.deepEqual(ws.sent.find((m) => m.type === 'starting'), { type: 'starting', sessionId: 's1' });
   assert.deepEqual(ws.sent.find((m) => m.type === 'started'), { type: 'started', sessionId: 's1' });
   assert.deepEqual(ws.sent.find((m) => m.type === 'meta'), { type: 'meta', model: 'auto', effort: null, modelVia: null, models: chat.modelos });
   const listed = ws.sent.filter((m) => m.type === 'sessions').at(-1).sessions[0];
@@ -287,7 +288,7 @@ test('cerrar un chat que arranca lo cancela entero en el acto, sin mandarle nada
   ws.say({ type: 'kill' });
   assert.deepEqual(ws.sent.filter((m) => m.type === 'sessions').at(-1).sessions, []);
   await tick();
-  assert.deepEqual([x.copilot.spawned[0].killed, x.copilot.spawned[0].sent, ws.types()], [true, [], ['gone']]);
+  assert.deepEqual([x.copilot.spawned[0].killed, x.copilot.spawned[0].sent, ws.types()], [true, [], ['starting', 'gone']]);
   assert.deepEqual(ws.sent.filter((m) => m.type === 'sessions').at(-1).sessions, []);
   x.done();
 });

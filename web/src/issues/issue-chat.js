@@ -113,7 +113,11 @@ export const mountIssueChat = (host, { issue, wsUrl, loadProjects, api, dialogs,
         break;
     }
   };
-  ws.onclose = () => { if (!disposed) view?.feed({ items: [{ kind: 'text', id: 'offline', text: 'Sin conexión con SIA: vuelve a abrir la issue.' }] }); };
+  ws.onclose = () => {
+    if (disposed) return;
+    if (launching) ended('Sin conexión con SIA: vuelve a abrir la issue.');
+    else view?.feed({ items: [{ kind: 'text', id: 'offline', text: 'Sin conexión con SIA: vuelve a abrir la issue.' }] });
+  };
 
   const dispose = () => {
     disposed = true;
