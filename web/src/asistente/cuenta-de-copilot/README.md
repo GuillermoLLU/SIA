@@ -14,6 +14,6 @@ Configuración → Proveedores IA: la cuenta con la que corre Copilot en los cha
 
 - El bridge, por el cliente que le pasa la app: `GET /api/providers/copilot` ([ver-cuenta-de-copilot](../../../../server/asistente/ver-cuenta-de-copilot/)), `POST` y `GET /api/providers/copilot/login` ([entrar-en-copilot](../../../../server/asistente/entrar-en-copilot/) y [ver-entrada-en-copilot](../../../../server/asistente/ver-entrada-en-copilot/)), `POST …/cancel` ([cancelar-entrada-en-copilot](../../../../server/asistente/cancelar-entrada-en-copilot/)) y `POST …/logout` ([salir-de-copilot](../../../../server/asistente/salir-de-copilot/)).
 - Del navegador: el portapapeles.
-- Compartido global: `ui/sin-repetir.js` (`sinRepetir`); y, solo en las pruebas, `ui/api.js` (`createApi`), `ui/pruebas/ayudantes-marcas.js` (`conMarca`), `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-red.js` (el bridge falso por red) en las unitarias, y el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`) en el e2e.
+- Compartido global: `ui/sin-repetir.js` (`sinRepetir`); y, solo en las pruebas, `ui/api.js` (`createApi`), `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-red.js` (el bridge falso por red) en las unitarias; el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`) y `ui/pruebas/constantes.js` (`E2E`) en el e2e; y `ui/pruebas/ayudantes-marcas.js` (`conMarca`) en las dos.
 
 El e2e pone un Copilot falso al principio del `PATH` (`pruebas/copilot-falso.js`), que guarda su sesión en el HOME de la prueba.

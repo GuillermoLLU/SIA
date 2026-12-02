@@ -1,5 +1,4 @@
-import { CERRADO } from '../compartido/constantes.js';
-import { SIN_MOTIVO } from './constantes.js';
+import { CERRADO, SIN_MOTIVO } from './constantes.js';
 import { crearLector, trama } from './tramas.js';
 
 export const crearPeticiones = (proceso) => {

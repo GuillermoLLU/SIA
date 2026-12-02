@@ -13,6 +13,6 @@ Si se pide mientras ya se está preguntando, da la misma respuesta.
 ## De qué depende
 
 - El CLI de Copilot, por lo que le da la composición.
-- Compartido de asistente: el motivo de un fallo (`compartido/motivo.js`) y el aviso de que Copilot se ha cerrado (`compartido/constantes.js`); y, solo en las pruebas, el proceso falso (`compartido/pruebas/ayudantes.js`).
+- Compartido de asistente: el motivo de un fallo (`compartido/motivo.js`); y, solo en las pruebas, el proceso falso (`compartido/pruebas/ayudantes.js`).
 
 Cómo se le pide y se espera su respuesta (`peticiones.js` y `preguntar.js`) es parecido a lo de [salir-de-copilot](../salir-de-copilot/), con otro formato de mensajes: solo lo usan las dos, así que cada una lleva lo suyo. El formato (`tramas.js`) es como el de los chats (`server/chats/copilot.js`), aún sin migrar.

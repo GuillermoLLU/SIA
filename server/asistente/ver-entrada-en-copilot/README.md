@@ -8,5 +8,5 @@
 
 ## De qué depende
 
-- Compartido de asistente: la entrada en Copilot, que le pasa la composición; y, solo en las pruebas, `compartido/pruebas/ayudantes-e2e.js` (`abrirConCopilot` y `esperarA`) y `compartido/pruebas/constantes.js`.
+- Compartido de asistente: la entrada en Copilot, que le pasa la composición; y, solo en las pruebas, `compartido/pruebas/ayudantes-e2e.js` (`abrirConCopilot`) y `compartido/pruebas/constantes.js`.
 - Compartido global: `shared/http.js` (`json`) y, solo en las pruebas, `shared/pruebas/constantes.js` (`E2E`).

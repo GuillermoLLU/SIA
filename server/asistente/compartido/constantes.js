@@ -1,5 +1,4 @@
 export const NO_INSTALADO = 'Copilot no está instalado en este ordenador.';
-export const CERRADO = 'Copilot se ha cerrado.';
 export const CANCELADA = 'Cancelado.';
 export const SIN_CODIGO = 'No se pudo arrancar el login.';
 export const CADUCADA = 'Se acabó el tiempo para meter el código.';

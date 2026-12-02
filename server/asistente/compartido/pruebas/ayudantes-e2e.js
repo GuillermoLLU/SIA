@@ -1,8 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { setTimeout as dormir } from 'node:timers/promises';
 import { abrirBridge } from '../../../shared/pruebas/ayudantes-e2e.js';
-import { AUTORIZADO, CUENTA, ESPERA_MS, QUIEN_USA_COPILOT, SONDEO_MS } from './constantes.js';
+import { AUTORIZADO, CUENTA, QUIEN_USA_COPILOT } from './constantes.js';
 
 const ponerCopilot = (carpeta) => {
   fs.mkdirSync(carpeta);
@@ -23,12 +22,4 @@ export const abrirConCopilot = async (t, cuenta = null) => {
     autorizar: () => fs.writeFileSync(path.join(sitio.casa, AUTORIZADO), ''),
     hayCuenta: () => fs.existsSync(path.join(sitio.casa, CUENTA)),
   };
-};
-
-export const esperarA = async (condicion) => {
-  const limite = Date.now() + ESPERA_MS;
-  while (!await condicion()) {
-    if (Date.now() > limite) throw new Error('no ha pasado a tiempo');
-    await dormir(SONDEO_MS);
-  }
 };
