@@ -75,9 +75,15 @@ const compilarWeb = async (t) => {
 };
 
 const abrirNavegador = async (t) => {
-  const navegador = await chromium.launch({ channel: 'chrome', headless: true });
-  t.after(() => navegador.close());
-  return navegador;
+  const lanzado = chromium.launch({ channel: 'chrome', headless: true, handleSIGHUP: false });
+  let cierre = null;
+  const cerrar = () => {
+    cierre ??= lanzado.then((navegador) => navegador.close());
+    return cierre;
+  };
+  process.once('SIGHUP', cerrar);
+  t.after(cerrar);
+  return lanzado;
 };
 
 const iniciarSesion = async (api) => (await (await fetch(`${api}/auth/login`, { method: 'POST', body: JSON.stringify(CREDENCIALES) })).json()).token;

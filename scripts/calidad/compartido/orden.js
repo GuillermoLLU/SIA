@@ -1,8 +1,8 @@
-import { spawnSync } from 'node:child_process';
+import { ejecutar } from './ayudantes-orden.js';
 
-export const ejecutarOrden = (argv, cwd, construir) => {
+export const ejecutarOrden = async (argv, cwd, construir) => {
   try {
-    return spawnSync(process.execPath, construir(argv.slice(2), cwd), { cwd, stdio: 'inherit' }).status ?? 1;
+    return await ejecutar(construir(argv.slice(2), cwd), cwd);
   } catch (error) {
     console.error(error.message);
     return 2;
