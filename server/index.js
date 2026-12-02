@@ -84,7 +84,7 @@ import { crearEstadoDeLaBase } from './conocimiento/estado-de-la-base/estado-de-
 import { crearPermisosEnLaBase } from './conocimiento/permisos-en-la-base/permisos-en-la-base.js';
 import { crearNecesitaEsquema } from './conocimiento/esquema-de-la-base/esquema-de-la-base.js';
 import { crearProyectosVisibles } from './conocimiento/proyectos-visibles/proyectos-visibles.js';
-import { rutaProyectosVisibles } from './conocimiento/proyectos-visibles/rutas.js';
+import { rutaListarProyectosVisibles } from './conocimiento/listar-proyectos-visibles/rutas.js';
 import { leerPorTandas } from './conocimiento/leer-por-tandas/leer-por-tandas.js';
 import { rutaListarBorradores } from './conocimiento/listar-borradores/rutas.js';
 import { rutaVerBorrador } from './conocimiento/ver-borrador/rutas.js';
@@ -280,7 +280,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
       log: console.log,
     }), { json, readBody }),
     projects: (req, res, partes, contexto) => (rutasAdministracion.get(`${req.method} ${partes[0]}${partes[1] === undefined ? '' : '/:id'}`) ?? noEncontrado)(req, res, partes, contexto),
-    access: (req, res, partes, contexto) => (`${req.method} ${partes.join('/')}` === 'GET projects' ? rutaProyectosVisibles(proyectosVisibles) : noEncontrado)(req, res, partes, contexto),
+    access: (req, res, partes, contexto) => (`${req.method} ${partes.join('/')}` === 'GET projects' ? rutaListarProyectosVisibles(proyectosVisibles) : noEncontrado)(req, res, partes, contexto),
     skills: (req, res, partes, contexto) => (rutasSkills.get(`${req.method} ${partes[0]}${partes[1] === undefined ? '' : `/${req.method === 'POST' ? partes[1] : ':id'}`}`) ?? noEncontrado)(req, res, partes, contexto),
     drafts: (req, res, partes, contexto) => (rutasBorradores.get(`${req.method}${partes[0] === undefined ? '' : ' :id'}`) ?? noEncontrado)(req, res, partes, contexto),
     links: (req, res, partes, contexto) => (rutasEnlaces.get(`${req.method}${partes[0] === undefined ? '' : ' :id'}`) ?? noEncontrado)(req, res, partes, contexto),

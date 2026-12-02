@@ -2,11 +2,7 @@ import { json, isLoopback } from './shared/http.js';
 import { rutaPermitida } from './acceso/vista-exigida/vista-exigida.js';
 import { sesionExigida } from './acceso/sesion-exigida/sesion-exigida.js';
 import { candadoEchado } from './acceso/candado-echado/candado-echado.js';
-import { clienteSinBase } from './conocimiento/sin-base/sin-base.js';
-import { SIN_BASE } from './conocimiento/sin-base/constantes.js';
-
-// rutas que no tocan la base de conocimiento
-const DB_FREE = new Set(['version', 'config', 'providers', 'upload', 'uploads']);
+import { baseExigida } from './conocimiento/base-exigida/base-exigida.js';
 
 // ensureBase(token): sin la base de conocimiento cargada (p. ej. tras reiniciar el bridge con la web
 // abierta), cargar la de quien llama antes de seguir; si no, la web la daría por perdida.
@@ -50,8 +46,9 @@ export const createRouter = ({ ping, base, auth, lock, routes, ensureBase = asyn
       // clave de poder de quien ha iniciado sesión
       if (!base.current() && who) await ensureBase(who.token);
       const kb = base.current();
-      if (!kb && !DB_FREE.has(parts[1])) return json(res, 503, { error: SIN_BASE, noDb: true });
-      const ctx = { db: kb ? base.clientFor(kb) : clienteSinBase(), base: kb, perms: await base.permsFor(kb) };
+      const sinBase = baseExigida(kb, parts[1]);
+      if (sinBase) return json(res, sinBase.status, sinBase.body);
+      const ctx = { db: kb && base.clientFor(kb), base: kb, perms: await base.permsFor(kb) };
       if (parts[1] === 'version') return routes.updates(req, res, ctx.db);
       if (parts[1] === 'admin') return routes.projects(req, res, rest, ctx);
       if (parts[1] === 'access') return routes.access(req, res, rest, ctx);
