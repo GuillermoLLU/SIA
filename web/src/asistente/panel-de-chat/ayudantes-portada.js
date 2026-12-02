@@ -9,6 +9,7 @@ const lanzar = (p, pregunta) => {
 const noSeLanza = (p) => {
   p.dialogos.alert(...NO_ENVIADA);
   p.portada.volver();
+  enfocar(p.portada);
 };
 
 const preguntar = (p, pregunta) => {
@@ -17,7 +18,14 @@ const preguntar = (p, pregunta) => {
   else noSeLanza(p);
 };
 
-export const pintarPortada = (p) => {
+const portadaDe = (p) => {
   p.portada ??= p.crearPortada({ panel: p.raiz, nombre: p.nombre, dialogos: p.dialogos, alPreguntar: (pregunta) => preguntar(p, pregunta) });
+  return p.portada;
+};
+
+export const apagarPortada = (p, motivo) => portadaDe(p).apagar(motivo);
+
+export const pintarPortada = (p) => {
+  portadaDe(p).volver();
   enfocar(p.portada);
 };

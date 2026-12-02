@@ -72,8 +72,7 @@ test('si otra pestaña toma un chat que arranca y lo cierra, la primera vuelve a
   await otra.click(conMarca('traer-el-chat'));
   await pagina.locator(conMarca('traer-el-chat')).waitFor();
   await cerrarChat(otra);
-  await pagina.locator(conMarca('preguntar')).waitFor();
-  assert.deepEqual([await pagina.isEnabled(conMarca('preguntar')), await otra.isEnabled(conMarca('preguntar'))], [true, true]);
+  await hasta(async () => assert.deepEqual([await pagina.isEnabled(conMarca('preguntar')), await otra.isEnabled(conMarca('preguntar'))], [true, true]));
 });
 
 test('un chat que arranca se puede traer de vuelta desde la otra pestaña', E2E, async (t) => {
@@ -96,6 +95,39 @@ test('la portada que se queda sin conexión la recupera y deja preguntar', E2E, 
   await cortar();
   volver();
   await pagina.waitForTimeout(3500);
+  await preguntar(pagina, 'hola');
+  await hasta(() => assert.deepEqual(dichos(), ['hola']));
+});
+
+test('«Nuevo chat» sin conexión enseña la portada y dice que no la hay', E2E, async (t) => {
+  const { pagina, hasta } = await abrirChat(t);
+  const { cortar } = await conCortes(pagina);
+  await pagina.locator(conMarca('mensaje-mio')).waitFor();
+  await cortar();
+  await cerrarChat(pagina);
+  await hasta(async () => assert.equal(await pagina.innerText(conMarca('problema-de-la-portada')), 'Sin conexión con SIA: se vuelve a conectar sola.'));
+});
+
+test('el que se cierra sin conexión se cierra al volver: al recargar no sale', E2E, async (t) => {
+  const { pagina, lanzados, hasta } = await abrirChat(t);
+  const { cortar, volver } = await conCortes(pagina);
+  await pagina.locator(conMarca('mensaje-mio')).waitFor();
+  await cortar();
+  await cerrarChat(pagina);
+  volver();
+  await hasta(() => assert.deepEqual(vivos(lanzados()), []));
+  await pagina.reload();
+  await pagina.locator(conMarca('preguntar')).waitFor();
+});
+
+test('si al cargar no hay conexión lo dice, y al volver deja preguntar', E2E, async (t) => {
+  const { pagina, dichos, hasta } = await abrirPortada(t);
+  const { cortar, volver } = await conCortes(pagina);
+  await cortar();
+  await pagina.reload();
+  await pagina.locator(conMarca('problema-de-la-portada')).waitFor();
+  volver();
+  await pagina.locator(conMarca('problema-de-la-portada')).waitFor({ state: 'hidden', timeout: 15_000 });
   await preguntar(pagina, 'hola');
   await hasta(() => assert.deepEqual(dichos(), ['hola']));
 });

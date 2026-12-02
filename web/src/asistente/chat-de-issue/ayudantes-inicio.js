@@ -6,6 +6,11 @@ const apagar = ({ inicio }, problema) => {
   inicio.innerHTML = ofertaHtml(problema);
 };
 
+const pedirOtra = (i, boton) => {
+  boton.disabled = true;
+  i.empezar();
+};
+
 export const acabar = (i, texto) => {
   i.lanzando = false;
   i.conexion.soltar();
@@ -13,7 +18,8 @@ export const acabar = (i, texto) => {
   i.inicio.hidden = false;
   i.inicio.classList.remove('leaving');
   i.inicio.innerHTML = acabadoHtml(texto);
-  i.inicio.querySelector('button').addEventListener('click', i.empezar);
+  const otra = i.inicio.querySelector('button');
+  otra.addEventListener('click', () => pedirOtra(i, otra), { once: true });
 };
 
 const arrancar = (i, proyectos) => {

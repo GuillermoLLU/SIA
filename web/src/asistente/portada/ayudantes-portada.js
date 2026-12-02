@@ -41,7 +41,7 @@ export const apagar = (e, motivo) => {
 
 export const volver = (e) => {
   e.caja.disabled = false;
-  e.caja.focus();
+  decirProblema(e, '');
 };
 
 export const esperar = ({ casa, aviso }) => {

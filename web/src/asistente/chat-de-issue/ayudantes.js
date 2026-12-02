@@ -9,6 +9,7 @@ export const piezas = ({ casa, ...dependencias }) => {
 };
 
 export const empezar = (i) => {
+  i.conexion?.soltar();
   i.conexion = i.hablar({
     saludar: (saludo) => alSaludar(i, saludo),
     empezar: () => alEmpezar(i),

@@ -73,6 +73,7 @@ const repasar = (c) => {
   const locales = [...c.paneles].map(([id, panel]) => ({ id, ...panel.estado() }));
   const { acciones, nuevos, cerrados } = reconciliar(locales, c.lista, c.cerrados);
   c.cerrados = cerrados;
+  for (const remoto of cerrados) c.control.matar(remoto);
   for (const accion of acciones) hacerle(c, accion);
   if (nuevos.length) abrirPasivos(c, nuevos);
 };
@@ -81,10 +82,14 @@ const repasarLoSabido = (c) => {
   if (c.lista) repasar(c);
 };
 
+const reconectarCaidos = ({ paneles }) => {
+  for (const panel of paneles.values()) if (panel.estado().caido) panel.conectar();
+};
+
 export const alSaber = (c, lista) => {
-  if (!c.arrancado) return;
   c.lista = lista;
-  repasar(c);
+  if (c.arrancado) repasar(c);
+  else reconectarCaidos(c);
 };
 
 const alCaer = (c) => {
@@ -104,6 +109,6 @@ const queHaceConSuPanel = (c, id) => ({
 export const abrir = (c, { remoto = null, abriendo = false, pasivo = false }) => {
   c.turno += 1;
   const { turno: id, pila, nombre, dialogos, hablar, crearPortada, alBloquear, alEntrar, alPedirSkills, alAdjuntar } = c;
-  c.paneles.set(id, c.crearPanel({ pila, nombre, dialogos, hablar, crearPortada, alBloquear, alEntrar, alPedirSkills, alAdjuntar, remoto, abriendo, pasivo, ...queHaceConSuPanel(c, id) }));
+  c.paneles.set(id, c.crearPanel({ pila, nombre, dialogos, hablar, crearPortada, alBloquear, alEntrar, alPedirSkills, alAdjuntar, remoto, abriendo, pasivo, inicial: !c.arrancado, ...queHaceConSuPanel(c, id) }));
   activar(c, id);
 };

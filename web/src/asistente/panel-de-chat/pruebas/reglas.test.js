@@ -13,6 +13,7 @@ for (const [hayConversacion, muerto, abierta, si] of [[true, false, true, true],
 for (const [panel, codigo, queda] of [
   [{ lanzado: false, remoto: null, muerto: false }, 1006, 'caido'],
   [{ lanzado: false, remoto: null, muerto: false }, 4423, 'caido'],
+  [{ lanzado: false, remoto: 's1', muerto: false }, 1006, 'perdido'],
   [{ lanzado: true, remoto: null, muerto: false }, 1006, 'sin-arrancar'],
   [{ lanzado: true, remoto: 's1', muerto: false }, 1006, 'perdido'],
   [{ lanzado: true, remoto: 's1', muerto: false }, 4408, 'perdido'],

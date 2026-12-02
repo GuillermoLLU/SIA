@@ -3,13 +3,13 @@ import { pintarPortada } from './ayudantes-portada.js';
 import { ABRIENDO, SIGUE_SIN_SESION } from './constantes.js';
 
 const engancharse = (p) => {
+  p.portada?.esconder();
   mostrarConversacion(p);
   if (p.abriendo) vistaDe(p).contarEstado(ABRIENDO);
   p.conexion.mandar({ type: 'attach', sessionId: p.remoto });
 };
 
 export const alAbrir = (p) => {
-  p.caido = false;
   if (p.remoto) engancharse(p);
 };
 

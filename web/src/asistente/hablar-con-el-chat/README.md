@@ -8,7 +8,7 @@ Lo que hace la persona (decir, detener, contestar, decidir, comprobar la sesión
 
 `crearHablar({ direccion, dialogos, montarConversacion })`, desde `web/src/main.js`, da cómo abrir una conexión: `hablar(al)`, que usan [panel-de-chat](../panel-de-chat/) y [chat-de-issue](../chat-de-issue/), que la reciben de la composición. `direccion()` es la del socket, con la sesión. `al` lleva, los que hagan falta, `abrir`, `saludar`, `arrancar`, `empezar`, `terminar`, `faltar`, `fallar`, `comprobar` y `caer(código)`.
 
-Devuelve `{ mandar, mostrar, abierta, vista, soltar }`: `mandar(mensaje)` dice si se ha mandado; `mostrar(opciones)` monta la [conversacion](../conversacion/); `vista()` es la montada; `soltar()` la quita y cierra el socket sin avisar.
+Devuelve `{ mandar, mostrar, abierta, vista, soltar }`: `mandar(mensaje)` dice si se ha mandado; `mostrar(opciones)` monta la [conversacion](../conversacion/), una sola vez por conexión; `vista()` es la montada; `soltar()` la quita y cierra el socket sin avisar.
 
 ## De qué depende
 

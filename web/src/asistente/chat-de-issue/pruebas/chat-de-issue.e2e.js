@@ -77,3 +77,13 @@ test('si se corta con la conversación a la vista, lo dice en ella', E2E, async 
   await cortar();
   assert.equal(await pagina.innerText(conMarca('mensaje-de-copilot')), 'Sin conexión con SIA: vuelve a abrir la issue.');
 });
+
+test('pulsar dos veces «Iniciar otra» abre una sola conversación', E2E, async (t) => {
+  const { pagina } = await iniciar(t, SIN_ARRANCAR);
+  const otra = await issueEnOtraPestana(pagina);
+  await otra.locator(conMarca('caja-del-chat')).waitFor();
+  await pagina.dblclick(conMarca('iniciar-otra'));
+  await pagina.locator(conMarca('caja-del-chat')).waitFor();
+  await pagina.waitForTimeout(500);
+  assert.equal(await pagina.locator(conMarca('caja-del-chat')).count(), 1);
+});

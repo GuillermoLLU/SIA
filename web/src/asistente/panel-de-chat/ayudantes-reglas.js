@@ -5,7 +5,7 @@ export const seQuedaSinChat = ({ lanzado, remoto, abriendo }) => lanzado && (!re
 export const admiteOrdenes = ({ hayConversacion, muerto, abierta }) => hayConversacion && !muerto && abierta;
 
 const sinEnlace = ({ lanzado, remoto, muerto }) => {
-  if (!lanzado) return 'caido';
+  if (!lanzado) return remoto ? 'perdido' : 'caido';
   if (!remoto) return 'sin-arrancar';
   return muerto ? 'muerto' : 'perdido';
 };

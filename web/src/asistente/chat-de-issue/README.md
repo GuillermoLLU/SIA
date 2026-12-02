@@ -2,7 +2,7 @@
 
 La resolución asistida por IA de una issue: un chat ligado a ella, uno por issue. Si ya está abierto se reengancha con lo que lleva, aunque lo tenga otra ventana; si no, un botón lo abre con conocimiento autónomo y solo el proyecto del origen de la issue, una vez aunque se pulse varias. Si Copilot no está instalado, no se conoce ese proyecto o no cargan los proyectos, el botón se apaga y lo dice.
 
-Mientras arranca dice «Iniciando agente…» y, ya en pie, «Leyendo la issue…»: el bridge le manda sus datos como primer mensaje. La conversación es la del Chat, sin skills ni «Nuevo chat». Salir de la issue no lo cierra: solo suelta la conexión. Si termina, falla o se pierde antes de empezar, lo dice y ofrece iniciar otra; si se pierde con la conversación a la vista, lo dice en ella.
+Mientras arranca dice «Iniciando agente…» y, ya en pie, «Leyendo la issue…»: el bridge le manda sus datos como primer mensaje. La conversación es la del Chat, sin skills ni «Nuevo chat». Salir de la issue no lo cierra: solo suelta la conexión. Si termina, falla o se pierde antes de empezar, lo dice y ofrece iniciar otra, una vez aunque se pulse varias; si se pierde con la conversación a la vista, lo dice en ella.
 
 ## Cómo se invoca
 

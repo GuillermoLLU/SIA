@@ -2,13 +2,13 @@
 
 Un chat del Chat en esta ventana: su conexión, su portada y su conversación. La pregunta de la portada lo abre, con conocimiento autónomo y todos los proyectos de la persona; al estar listo, entra la conversación con la pregunta ya puesta. Si Copilot no está instalado, la portada lo dice; si no tiene sesión, un diálogo lleva a iniciarla, y si falla, lo dice. Si se queda sin chat, sobra.
 
-Uno que ya existe se reengancha y recibe lo que lleva. Si lo tiene otra ventana, queda pasivo: «Este chat está abierto en otro dispositivo», con el botón que lo trae. Lo escrito a medias en su caja sigue al traerlo o al reengancharse. Si cae la conexión queda perdido (o caído, si aún está en la portada) hasta que la lista de chats diga qué hacer. Terminado, la caja se apaga y se deja leer.
+Uno que ya existe se reengancha y recibe lo que lleva. Si lo tiene otra ventana, queda pasivo: «Este chat está abierto en otro dispositivo», con el botón que lo trae. Lo escrito a medias en su caja sigue al traerlo o al reengancharse. La portada de un chat nuevo sale en el acto y deja preguntar cuando el bridge saluda. Si cae la conexión queda perdido hasta que la lista de chats diga qué hacer; si aún está en la portada, dice que no hay conexión y se vuelve a conectar sola. Si se corta mientras arranca, al volver queda una sola conversación. Terminado, la caja se apaga y se deja leer.
 
 El foco no se quita a quien escribe en otro campo.
 
 ## Cómo se invoca
 
-`crearPanel(opciones)`, desde [chat](../chat/), que lo recibe de la composición. Lo pinta en `pila`; con `remoto` es uno que ya existe (`abriendo`, si aún arranca; `pasivo`, si lo tiene otra ventana). Avisa con `alSaludar`, `alCambiar`, `alCaer`, `alSobrar`, `alFaltar`, `alCerrar`, `alPedirTraer`, `alBloquear`, `alEntrar`, `alAdjuntar` y `alPedirSkills`.
+`crearPanel(opciones)`, desde [chat](../chat/), que lo recibe de la composición. Lo pinta en `pila`; `inicial` es el primero de la ventana, que espera al saludo para saber si hay chats que recuperar antes de enseñar la portada. Con `remoto` es uno que ya existe (`abriendo`, si aún arranca; `pasivo`, si lo tiene otra ventana). Avisa con `alSaludar`, `alCambiar`, `alCaer`, `alSobrar`, `alFaltar`, `alCerrar`, `alPedirTraer`, `alBloquear`, `alEntrar`, `alAdjuntar` y `alPedirSkills`.
 
 Devuelve `{ estado, mostrar, enfocar, conectar, reenganchar, pasarAPasivo, darPorMuerto, admiteOrdenes, ordenar, destino, matar, quitar }`: `ordenar(texto)` dice si se ha mandado, `destino()` es a quién van los adjuntos y `matar()` pide al bridge cerrarlo y dice si ha podido.
 

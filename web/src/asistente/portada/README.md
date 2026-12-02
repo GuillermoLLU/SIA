@@ -6,7 +6,7 @@ Mientras el agente arranca, el saludo y lo escrito se difuminan y queda «Inicia
 
 ## Cómo se invoca
 
-`crearPortada({ panel, nombre, dialogos, alPreguntar })`, desde [panel-de-chat](../panel-de-chat/), que la recibe de la composición. La pinta al final de `panel`. Devuelve `{ enfocar, apagar, esperar, volver, irse, esconder }`: `apagar(motivo)` la deja sin preguntar, `volver()` la deja otra vez y `esconder()` la quita de la vista al momento.
+`crearPortada({ panel, nombre, dialogos, alPreguntar })`, desde [panel-de-chat](../panel-de-chat/), que la recibe de la composición. La pinta al final de `panel`. Devuelve `{ enfocar, apagar, esperar, volver, irse, esconder }`: `apagar(motivo)` la deja sin preguntar, con el motivo debajo si lo hay; `volver()` la deja otra vez y quita el motivo; y `esconder()` la quita de la vista al momento.
 
 ## De qué depende
 

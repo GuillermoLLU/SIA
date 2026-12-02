@@ -15,7 +15,7 @@ const mandarOAvisar = (e, mensaje) => {
 };
 
 export const mostrar = (e, opciones) => {
-  e.vista = e.montarConversacion({
+  e.vista ??= e.montarConversacion({
     ...opciones,
     decir: (text) => mandarOAvisar(e, { type: 'say', text }),
     parar: () => mandarOAvisar(e, { type: 'stop' }),
