@@ -108,3 +108,10 @@ export const BASE_CON_ENLACES = {
     project_links: ENLACES.slice(0, 2),
   },
 };
+export const NO_LABORATORIO = 'Sin acceso al Laboratorio.';
+export const ID_MAL = 'id inválido';
+export const BORRADOR = [{ path: 'SKILL.md', content: '---\nname: faq\n---\n# FAQ 😀' }, { path: 'phases/01-captura.md', content: 'Paso uno' }];
+export const IDS_DE_SKILL_NO_VALIDOS = ['a', 'a'.repeat(65), '-faq', '_faq', 'con espacio', 'a.b', 'a%2Fb', '%E0%A4%A', 'ñandú', '😀faq'];
+export const IDS_DE_SKILL_EN_EL_LIMITE = ['ab', `a${'b'.repeat(63)}`, 'Faq_2-x', '%66aq'];
+export const QUIEN_PRUEBA_SKILLS = { id: 'u-laboratorio', email: 'e2e@sia.test', name: 'Lara', views: ['lab'] };
+export const BASE_DEL_LABORATORIO = { ...BASE_E2E, clave: CLAVE_DEL_DUENO };

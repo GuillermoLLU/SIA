@@ -33,11 +33,9 @@ const fakeDb = (tables) => {
 const setup = ({ perms = { lab: true, owner: false }, tokens = ['prj-1'] } = {}) => {
   const tables = { skills: [{ id: 'comun', scope: null }, { id: 'mia', scope: 'prj-1' }, { id: 'ajena', scope: 'prj-2' }], skill_files: [{ skill_id: 'mia', path: 'SKILL.md', content: 'x' }], access_groups: [{ token: 'prj-1', name: 'Uno' }, { token: 'prj-2', name: 'Dos' }] };
   const synced = [];
-  const store = {};
-  const drafts = { list: () => Object.keys(store), read: (id) => (store[id] ? { id, files: store[id] } : null), write: (id, f) => { store[id] = f; }, remove: (id) => { delete store[id]; } };
-  const route = skillsRoutes({ json: (res, status, body) => Object.assign(res, { status, body }), readBody: async (req) => req.body || {}, sync: { sync: async (b) => synced.push(b?.id) }, drafts, workspace: { skillsDirFor: () => '/no/existe/' + Math.random() } });
+  const route = skillsRoutes({ json: (res, status, body) => Object.assign(res, { status, body }), readBody: async (req) => req.body || {}, sync: { sync: async (b) => synced.push(b?.id) }, workspace: { skillsDirFor: () => '/no/existe/' + Math.random() } });
   const call = async (method, path, body) => { const res = {}; await route({ method, body }, res, path, { db: fakeDb(tables), base: { id: 'p-1', tokens }, perms }); return res; };
-  return { call, tables, synced, store };
+  return { call, tables, synced };
 };
 
 test('groups y skills: solo lo de mis proyectos; el dueño, todo con nombres', async () => {
@@ -73,18 +71,5 @@ test('borrar: id válido, las comunes solo el dueño; sin permiso lab, nada de e
   assert.equal(s.tables.skills.some((x) => x.id === 'mia'), false);
   const noLab = setup({ perms: { lab: false } });
   assert.equal((await noLab.call('DELETE', ['skills', 'mia'])).status, 403);
-  assert.equal((await noLab.call('GET', ['drafts'])).status, 403);
   assert.equal((await noLab.call('GET', ['skills'])).status, 200, 'leer sí');
-});
-
-test('borradores: listar, guardar, leer y borrar', async () => {
-  const s = setup();
-  assert.deepEqual((await s.call('GET', ['drafts'])).body, []);
-  assert.equal((await s.call('PUT', ['drafts', 'mal id'], { files: [] })).status, 400);
-  assert.equal((await s.call('PUT', ['drafts', 'b1'], { files: [] })).status, 400);
-  assert.deepEqual((await s.call('PUT', ['drafts', 'b1'], { files: [{ path: 'SKILL.md', content: 'x' }] })).body, { ok: true });
-  assert.deepEqual((await s.call('GET', ['drafts', 'b1'])).body, { id: 'b1', files: [{ path: 'SKILL.md', content: 'x' }] });
-  assert.equal((await s.call('GET', ['drafts', 'b2'])).status, 404);
-  await s.call('DELETE', ['drafts', 'b1']);
-  assert.deepEqual(s.store, {});
 });

@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 import { MockAgent, getGlobalDispatcher, setGlobalDispatcher } from 'undici';
 import { servir } from '../../../shared/pruebas/ayudantes.js';
@@ -103,3 +106,16 @@ export const baseDeTablasFalsa = (t, tablas = {}, fallos = []) => {
   return { tablas: falso.tablas, db: createClient(ACCESO.url, ACCESO.publishable_key) };
 };
 
+export const carpetaTemporal = (t) => {
+  const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'sia-borradores-'));
+  t.after(() => fs.rmSync(carpeta, { recursive: true, force: true }));
+  return carpeta;
+};
+
+export const ponerBorrador = (carpeta, id, ficheros) => {
+  for (const fichero of ficheros) {
+    const destino = path.join(carpeta, id, ...fichero.path.split('/'));
+    fs.mkdirSync(path.dirname(destino), { recursive: true });
+    fs.writeFileSync(destino, fichero.content);
+  }
+};

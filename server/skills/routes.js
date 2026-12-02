@@ -1,22 +1,9 @@
-// El Laboratorio: skills publicadas en la base, borradores locales y los
-// proyectos para la visibilidad. La vista la exige el bridge antes; aquí, el
-// permiso «lab» de la clave de poder para lo que escribe, y las comunes solo
-// para el dueño.
-//   GET    /groups              → [{ token, name }]  (solo los proyectos que la persona ve)
-//   GET    /skills              → [skill + scopeName]
-//   GET    /skills/:id          → { ...skill, files }
-//   POST   /skills/refresh      → { ok, skills }     (base → copia local)
-//   POST   /skills/publish      { id, files, scope? } → { ok, id, files }
-//   DELETE /skills/:id          → { ok, deleted }
-//   GET    /drafts  ·  GET|PUT|DELETE /drafts/:id
-// Cada petición llega con { db, base, perms }: el cliente de la base, la base
-// y lo que abre en ella la clave de poder de quien llama.
 import { validId, validFiles, safeRelPath, touchesCommon, parseFrontmatter, skillMeta, managed } from './skills.js';
 import { skillList, removeSkillDir } from './catalog.js';
 
-const isLabWrite = (area, sub, method) => area === 'drafts' || area === 'groups' || (area === 'skills' && (method === 'DELETE' || sub === 'publish'));
+const isLabWrite = (area, sub, method) => area === 'groups' || (area === 'skills' && (method === 'DELETE' || sub === 'publish'));
 
-export const skillsRoutes = ({ json, readBody, sync, drafts, workspace }) => async (req, res, [area, sub], { db, base, perms }) => {
+export const skillsRoutes = ({ json, readBody, sync, workspace }) => async (req, res, [area, sub], { db, base, perms }) => {
   if (isLabWrite(area, sub, req.method) && !perms?.lab) return json(res, 403, { error: 'Sin acceso al Laboratorio.' });
   const tokens = base ? base.tokens : [];
 
@@ -79,23 +66,5 @@ export const skillsRoutes = ({ json, readBody, sync, drafts, workspace }) => asy
     }
   }
 
-  if (area === 'drafts') {
-    if (req.method === 'GET' && !sub) return json(res, 200, drafts.list());
-    if (sub) {
-      const id = decodeURIComponent(sub);
-      if (!validId(id)) return json(res, 400, { error: 'id inválido' });
-      if (req.method === 'GET') {
-        const d = drafts.read(id);
-        return d ? json(res, 200, d) : json(res, 404, { error: 'borrador no encontrado' });
-      }
-      if (req.method === 'PUT') {
-        const { files } = await readBody(req);
-        if (!validFiles(files)) return json(res, 400, { error: 'payload inválido' });
-        drafts.write(id, files);
-        return json(res, 200, { ok: true });
-      }
-      if (req.method === 'DELETE') { drafts.remove(id); return json(res, 200, { ok: true }); }
-    }
-  }
   return json(res, 404, { error: 'no encontrado' });
 };

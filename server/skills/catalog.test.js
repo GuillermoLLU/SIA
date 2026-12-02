@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { skillList, walkDir, createDrafts } from './catalog.js';
+import { skillList, walkDir } from './catalog.js';
 
 test('skillList: una por carpeta con SKILL.md activo; sin carpeta, nada', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sia-skills-'));
@@ -15,16 +15,11 @@ test('skillList: una por carpeta con SKILL.md activo; sin carpeta, nada', () => 
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-test('borradores: escribir desde cero, leer con rutas de Unix, listar y borrar', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sia-drafts-'));
-  const drafts = createDrafts(path.join(dir, 'lab-drafts'));
-  assert.deepEqual(drafts.list(), []);
-  drafts.write('mia', [{ path: 'SKILL.md', content: 'a' }, { path: 'phases/01.md', content: 'b' }, { path: 'viejo.md', content: 'v' }]);
-  drafts.write('mia', [{ path: 'SKILL.md', content: 'a2' }, { path: 'phases\\01.md', content: 'b' }]);
-  assert.deepEqual(drafts.read('mia'), { id: 'mia', files: [{ path: 'SKILL.md', content: 'a2' }, { path: 'phases/01.md', content: 'b' }] });
-  assert.deepEqual(drafts.list(), ['mia']);
-  assert.equal(drafts.read('otra'), null);
-  drafts.remove('mia');
-  assert.deepEqual(walkDir(path.join(dir, 'lab-drafts')), []);
+test('walkDir: los ficheros de una carpeta, por nombre y con rutas de Unix', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sia-walk-'));
+  fs.mkdirSync(path.join(dir, 'phases'));
+  fs.writeFileSync(path.join(dir, 'SKILL.md'), 'a');
+  fs.writeFileSync(path.join(dir, 'phases', '01.md'), 'b');
+  assert.deepEqual(walkDir(dir), [{ path: 'SKILL.md', content: 'a' }, { path: 'phases/01.md', content: 'b' }]);
   fs.rmSync(dir, { recursive: true, force: true });
 });

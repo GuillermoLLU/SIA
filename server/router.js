@@ -56,7 +56,8 @@ export const createRouter = ({ ping, base, auth, lock, routes, ensureBase = asyn
       // los proyectos que ve la persona (el conocimiento con que abre un chat), siempre frescos
       if (parts[1] === 'access' && parts[2] === 'projects' && req.method === 'GET') return json(res, 200, await base.accessibleProjects(kb));
       if (parts[1] === 'links') return routes.links(req, res, rest, { ...ctx, projects: await base.accessibleProjects(kb) });
-      if (['skills', 'drafts', 'groups'].includes(parts[1])) return routes.skills(req, res, parts.slice(1), ctx);
+      if (parts[1] === 'drafts') return routes.drafts(req, res, rest, ctx);
+      if (['skills', 'groups'].includes(parts[1])) return routes.skills(req, res, parts.slice(1), ctx);
       return json(res, 404, { error: 'no encontrado' });
     } catch (err) {
       return json(res, 500, { error: err.message });
