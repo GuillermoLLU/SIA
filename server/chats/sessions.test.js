@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sessionList, metaOf, pickMode, pickProjects, isIssueId, firstPrompt, PROMPT_MAX } from './sessions.js';
+import { sessionList, metaOf, pickMode, pickProjects, isIssueId, firstPrompt } from './sessions.js';
 
 test('sessionList: lo que ve el cliente de cada sesión', () => {
   const sessions = new Map([['s1', { id: 's1', meta: { knowledge: 'auto', model: 'auto' }, ws: {} }], ['s2', { id: 's2', meta: { knowledge: 'auto', issue: 'INC1' }, ws: null }]]);
@@ -23,5 +23,5 @@ test('pickMode, pickProjects, isIssueId', () => {
   assert.equal(firstPrompt('  ¿Qué hace la PDA?  '), '¿Qué hace la PDA?');
   assert.equal(firstPrompt('   '), null);
   assert.equal(firstPrompt(7), null);
-  assert.equal(firstPrompt('a'.repeat(PROMPT_MAX + 5)).length, PROMPT_MAX);
+  assert.equal(firstPrompt('a'.repeat(5000)).length, 5000);
 });

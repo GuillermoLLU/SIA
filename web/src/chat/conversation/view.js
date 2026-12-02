@@ -21,7 +21,8 @@
 import { threadOf, localItem, settleLocal, rowSig } from './thread.js';
 import { renderMarkdown } from './markdown.js';
 import { createComposer } from './composer.js';
-import { isImageName } from './compose.js';
+import { isCommand, isImageName } from './compose.js';
+import { MAX_MENSAJE } from '../protocol.js';
 import { createFind } from './find.js';
 import { createDock } from './dock.js';
 import { answerable, instant, complete, answerMap } from './ask.js';
@@ -40,7 +41,7 @@ const userHtml = (row, fileUrl) => {
   const files = row.files.map((f) => (isImageName(f)
     ? `<a class="cv-file img" href="${esc(fileUrl(f))}" target="_blank" rel="noopener"><img src="${esc(fileUrl(f))}" alt="${esc(f)}" loading="lazy"></a>`
     : `<a class="cv-file" href="${esc(fileUrl(f))}" target="_blank" rel="noopener">${esc(f.replace(/^\d+-/, ''))}</a>`)).join('');
-  return `<div class="cv-user${row.local ? ' pending' : ''}"><div class="cv-bubble">${files ? `<div class="cv-files">${files}</div>` : ''}${row.text ? `<div class="cv-said">${esc(row.text)}</div>` : ''}</div></div>`;
+  return `<div class="cv-user${row.local ? ' pending' : ''}" data-marca="${row.local ? 'mensaje-sin-eco' : 'mensaje-mio'}"><div class="cv-bubble">${files ? `<div class="cv-files">${files}</div>` : ''}${row.text ? `<div class="cv-said">${esc(row.text)}</div>` : ''}</div></div>`;
 };
 
 const toolHtml = (t) => `<details class="cv-tool${t.error ? ' error' : ''}">
@@ -63,7 +64,7 @@ const rowHtml = (row, fileUrl, agent) => {
   return toolsHtml(row);
 };
 
-export const createConversationView = ({ host, fileUrl, onSend, onStop, onPick, onApprove, onLogin, onAuthCheck, onAttach = null, onSkills = null, onClose = null, agent = 'Copilot', greeting = '¿Por dónde empezamos?' }) => {
+export const createConversationView = ({ host, fileUrl, onSend, onStop, onPick, onApprove, onLogin, onAuthCheck, onAttach = null, onSkills = null, onClose = null, onTooLong, agent = 'Copilot', greeting = '¿Por dónde empezamos?' }) => {
   const wrap = document.createElement('div');
   wrap.className = 'conversation entering';
   wrap.innerHTML = '<div class="cv-bg" aria-hidden="true"><i></i><i></i><i></i></div>';
@@ -123,7 +124,15 @@ export const createConversationView = ({ host, fileUrl, onSend, onStop, onPick, 
   wrap.appendChild(dock);
   // lo enviado se pinta en el acto (thread.js localItem), sin esperar al eco de Copilot
   let locals = [];
-  const say = (text) => { onSend(text); locals = [...locals, localItem(text)]; paint(); sent(); };
+  const say = (text) => {
+    if (text.length > MAX_MENSAJE) { onTooLong(); return false; }
+    onSend(text);
+    if (isCommand(text)) return true;
+    locals = [...locals, localItem(text)];
+    paint();
+    sent();
+    return true;
+  };
   const composer = createComposer({ host: dock, onSend: say, onStop, onAttach, agent });
   // buscar en la conversación (⌘F / Ctrl+F, cuando esta vista se ve)
   const find = createFind({ host: wrap, scroller: el, onClose: () => composer.focus() });

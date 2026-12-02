@@ -45,6 +45,7 @@ export const mountIssueChat = (host, { issue, wsUrl, loadProjects, api, dialogs,
       onAuthCheck: () => sendOn(ws, msg.authCheck()),
       onLogin,
       onAttach: () => uploads.pick({ view }),
+      onTooLong: () => dialogs.alert('El mensaje es demasiado largo', '<p class="dlg-lead">Como mucho, 200.000 caracteres. Acórtalo y vuelve a enviarlo.</p>'),
       greeting: null, // arranca solo con los datos de la issue: nada que preguntar
     });
   };
@@ -86,7 +87,7 @@ export const mountIssueChat = (host, { issue, wsUrl, loadProjects, api, dialogs,
     switch (m.type) {
       case 'hello': {
         const open = (m.sessions || []).find((r) => r.issue === issueId);
-        if (open) { showConversation(); sendOn(ws, msg.attach(open.id)); return; }
+        if (open) { showConversation(); if (open.starting) view.status('Leyendo la issue…'); sendOn(ws, msg.attach(open.id)); return; }
         offerAssist(m.copilot);
         break;
       }
@@ -102,6 +103,7 @@ export const mountIssueChat = (host, { issue, wsUrl, loadProjects, api, dialogs,
       case 'turn': view?.turn(); break;
       case 'meta': view?.meta(m); break;
       case 'auth-check': if (!m.ok) view?.feed({ items: [{ kind: 'text', id: `auth-${Date.now()}`, text: 'Copilot sigue sin sesión iniciada: inicia sesión en Configuración → Proveedores IA y vuelve a probar.' }] }); break;
+      case 'notice': dialogs.alert(m.title, esc(m.message)); break;
       case 'exit':
       case 'gone':
         ended('El chat de esta incidencia se ha cerrado.');

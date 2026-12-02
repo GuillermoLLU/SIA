@@ -18,7 +18,12 @@ const respuestaA = ({ id, method }) => JSON.stringify({ jsonrpc: '2.0', id, resu
 
 const escribir = (mensaje) => process.stdout.write(`Content-Length: ${Buffer.byteLength(mensaje)}\r\n\r\n${mensaje}`);
 
-const apuntar = (cuerpo) => fs.appendFileSync(enCasa(RECIBIDO), `${cuerpo}\n`);
+const proceso = { conChat: false };
+
+const apuntar = (cuerpo, { method }) => {
+  proceso.conChat ||= method === 'session.create';
+  if (proceso.conChat) fs.appendFileSync(enCasa(RECIBIDO), `${cuerpo}\n`);
+};
 
 const atender = (mensaje) => {
   if (!mensaje.method) return;
@@ -28,8 +33,9 @@ const atender = (mensaje) => {
 
 export const atenderTramas = (trozo) => {
   for (const [, cuerpo] of trozo.toString().matchAll(/\r\n\r\n(\{.*?\})(?=Content-Length|$)/g)) {
-    apuntar(cuerpo);
-    atender(JSON.parse(cuerpo));
+    const mensaje = JSON.parse(cuerpo);
+    apuntar(cuerpo, mensaje);
+    atender(mensaje);
   }
 };
 

@@ -25,6 +25,8 @@ export const escTwice = (lastAt, now) => lastAt != null && now - lastAt <= ESC_T
 // texto, también vale.
 export const withFiles = (text, paths) => [text, ...paths].filter(Boolean).join('\n');
 
+export const isCommand = (text) => /^\/(?:model|effort)\s+\S+$/.test(text.trim());
+
 export const isImageName = (name) => /\.(png|jpe?g|gif|webp|bmp|svg|heic|avif)$/i.test(name || '');
 // la extensión de un fichero, para su ficha («PDF», «XLSX»)
 export const fileExt = (name) => (String(name || '').split('.').pop() || 'file').toUpperCase().slice(0, 5);

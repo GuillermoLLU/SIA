@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { createChatBridge } from './bridge.js';
 
-const fakeCopilot = ({ loggedIn = true } = {}) => {
+const fakeCopilot = ({ loggedIn = true, despierta = null } = {}) => {
   const spawned = [];
   const chats = {
     arrancar: async (opts) => {
       const chat = { opts, sent: [], replies: [], listo: [], pid: 7, piezas: [], modelos: [{ id: 'auto', label: 'Auto', hint: '', efforts: [], defaultEffort: null }], modelo: 'auto', esfuerzo: null, via: null, killed: false, cerrar: () => { chat.killed = true; opts.alCerrar(); }, emit: opts.mandar };
       spawned.push(chat);
+      await despierta;
       if (!loggedIn) throw Object.assign(new Error('Copilot no tiene sesión iniciada'), { sinSesion: true });
       return chat;
     },
@@ -82,6 +83,7 @@ test('start: la sesión con su carpeta, su MCP y la clave de repos aparte; el pr
   ws.say({ type: 'say', text: '  dime más  ' });
   ws.say({ type: 'stop' });
   ws.say({ type: 'answer', requestId: 'r1', answers: { q: 'sí' } });
+  await tick();
   assert.deepEqual(chat.sent, ['¿Qué hace la PDA?', 'dime más', '<esc>']);
   assert.deepEqual(chat.replies, [['r1', { answers: { q: 'sí' }, allow: undefined }]]);
   // el modelo cambia: a quien lo mira y a la lista de chats
@@ -120,6 +122,7 @@ test('kill: al morir el chat se limpia la sesión y se avisa a todos', async () 
   ws.say({ type: 'start' });
   await tick();
   ws.say({ type: 'kill' });
+  await tick();
   assert.equal(x.copilot.spawned[0].killed, true);
   assert.ok(ws.sent.some((m) => m.type === 'exit'));
   assert.deepEqual(ws.sent.filter((m) => m.type === 'sessions').at(-1).sessions, []);
@@ -178,6 +181,7 @@ test('Copilot sin sesión iniciada: el error lo dice (auth) y no queda chat; con
   await tick();
   assert.deepEqual(w.sent.at(-1), { type: 'auth-check', ok: false }); // sigue sin ella
   y.bridge.authRestored(); // iniciada en Configuración
+  await tick();
   assert.deepEqual(chat.listo, ['sesión']);
   y.done();
 });
@@ -244,5 +248,87 @@ test('un fallo al abrir el chat (no se puede escribir en el workspace) se cuenta
   ws.say({ type: 'start' });
   await tick();
   assert.equal(ws.sent.find((m) => m.type === 'error').message, 'No se pudo abrir el chat: ENOSPC: no queda espacio');
+  x.done();
+});
+
+test('mientras arranca, el chat ya está en la lista; quien recarga se engancha, y lo que escribe llega cuando está listo', async () => {
+  const { promise: despierta, resolve: despertar } = Promise.withResolvers();
+  const x = setup({ copilot: fakeCopilot({ despierta }) });
+  const ws = x.connect(fakeWs());
+  ws.say({ type: 'start', prompt: 'primera' });
+  await tick();
+  assert.deepEqual(ws.sent.filter((m) => m.type === 'sessions').at(-1).sessions.map(({ id, starting, attached }) => [id, starting, attached]), [['s1', true, true]]);
+  ws.readyState = 3;
+  ws.emit('close');
+  const otro = x.connect(fakeWs());
+  await tick();
+  assert.equal(otro.sent.find((m) => m.type === 'hello').sessions[0].attached, false);
+  otro.say({ type: 'attach', sessionId: 's1' });
+  await tick();
+  otro.say({ type: 'say', text: 'segunda' });
+  await tick();
+  assert.deepEqual([otro.types(), x.copilot.spawned[0].sent], [[], []]);
+  despertar();
+  await tick();
+  assert.deepEqual([otro.types(), x.copilot.spawned[0].sent, x.copilot.spawned.length], [['started', 'transcript', 'meta'], ['primera', 'segunda'], 1]);
+  assert.deepEqual(otro.sent.filter((m) => m.type === 'sessions').at(-1).sessions.map(({ id, starting, attached }) => [id, starting, attached]), [['s1', false, true]]);
+  x.done();
+});
+
+test('cerrar un chat que arranca lo cierra en cuanto está listo', async () => {
+  const { promise: despierta, resolve: despertar } = Promise.withResolvers();
+  const x = setup({ copilot: fakeCopilot({ despierta }) });
+  const ws = x.connect(fakeWs());
+  ws.say({ type: 'start' });
+  await tick();
+  ws.say({ type: 'kill' });
+  despertar();
+  await tick();
+  assert.equal(x.copilot.spawned[0].killed, true);
+  assert.deepEqual(ws.sent.filter((m) => m.type === 'sessions').at(-1).sessions, []);
+  x.done();
+});
+
+test('si el arranque falla después de recargar, lo sabe quien está enganchado y el chat sale de la lista', async () => {
+  const { promise: despierta, resolve: despertar } = Promise.withResolvers();
+  const x = setup({ copilot: fakeCopilot({ loggedIn: false, despierta }) });
+  const ws = x.connect(fakeWs());
+  ws.say({ type: 'start' });
+  await tick();
+  ws.readyState = 3;
+  ws.emit('close');
+  const otro = x.connect(fakeWs());
+  otro.say({ type: 'attach', sessionId: 's1' });
+  await tick();
+  despertar();
+  await tick();
+  assert.equal(otro.sent.find((m) => m.type === 'error').auth, 'copilot');
+  assert.deepEqual(otro.sent.filter((m) => m.type === 'sessions').at(-1).sessions, []);
+  x.done();
+});
+
+test('si quien lo pide se va antes de lanzarlo, no se lanza', async () => {
+  const x = setup();
+  const ws = x.connect(fakeWs());
+  ws.say({ type: 'start' });
+  ws.readyState = 3;
+  await tick();
+  assert.equal(x.copilot.spawned.length, 0);
+  x.done();
+});
+
+test('un mensaje de más se rechaza con su motivo, también el primero', async () => {
+  const x = setup();
+  const ws = x.connect(fakeWs());
+  ws.say({ type: 'start', prompt: 'a'.repeat(200_001) });
+  await tick();
+  assert.deepEqual([ws.sent.find((m) => m.type === 'error').message, x.copilot.spawned.length], ['El mensaje es demasiado largo: como mucho, 200.000 caracteres.', 0]);
+  ws.say({ type: 'start', prompt: 'a'.repeat(200_000) });
+  await tick();
+  ws.say({ type: 'say', text: 'b'.repeat(200_001) });
+  ws.say({ type: 'say', text: 'c'.repeat(200_000) });
+  await tick();
+  assert.deepEqual(x.copilot.spawned[0].sent.map((t) => [t[0], t.length]), [['a', 200_000], ['c', 200_000]]);
+  assert.deepEqual(ws.sent.filter((m) => m.type === 'notice'), [{ type: 'notice', title: 'No se ha enviado', message: 'El mensaje es demasiado largo: como mucho, 200.000 caracteres.' }]);
   x.done();
 });

@@ -2,7 +2,7 @@
 
 Cambia el modelo o el esfuerzo de un chat si lo escrito es `/model <id>` o `/effort <esfuerzo>`, que son lo que manda el menú del chat: no gasta un turno. Dice si lo era.
 
-Lo que no tenga la cuenta, o un esfuerzo que no admita el modelo, no cambia nada. Al cambiar de modelo, el esfuerzo se queda si el nuevo lo admite. Si Copilot no puede, se avisa en el registro.
+Un modelo que no tenga la cuenta, o un esfuerzo que no admita el modelo del chat, no cambia nada y se rechaza con su motivo (`notice`). Al cambiar de modelo, el esfuerzo se queda si el nuevo lo admite. Si Copilot no puede, se avisa en el registro.
 
 ## Cómo se invoca
 

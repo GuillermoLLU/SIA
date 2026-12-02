@@ -9,6 +9,8 @@ const ponerCopilot = (carpeta) => {
   fs.writeFileSync(path.join(carpeta, 'copilot'), `#!${process.execPath}\nimport(${JSON.stringify(new URL('./copilot-falso.js', import.meta.url).href)});\n`, { mode: 0o755 });
 };
 
+const lineas = (fichero) => (fs.existsSync(fichero) ? fs.readFileSync(fichero, 'utf8').trim().split('\n').map((linea) => JSON.parse(linea)) : []);
+
 export const abrirConCopilot = async (t, cuenta = null) => {
   const sitio = {};
   const entorno = (casa) => {
@@ -28,7 +30,7 @@ export const abrirConCopilot = async (t, cuenta = null) => {
       fs.writeFileSync(ruta, datos);
       return ruta;
     },
-    recibido: () => fs.readFileSync(path.join(sitio.casa, RECIBIDO), 'utf8').trim().split('\n').map((linea) => JSON.parse(linea)),
+    recibido: () => lineas(path.join(sitio.casa, RECIBIDO)),
     entradaViva: () => vivo(Number(fs.readFileSync(path.join(sitio.casa, DE_LA_ENTRADA), 'utf8'))),
     entradaSuelta: () => fs.existsSync(path.join(sitio.casa, SUELTA)),
     hayCuenta: () => fs.existsSync(path.join(sitio.casa, CUENTA)),

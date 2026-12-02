@@ -38,7 +38,7 @@ export const askHtml = (row, { agent = 'Copilot' } = {}) => {
   const none = live ? `<button type="button" class="cv-ask-deny" data-none title="Descartar las opciones: ${esc(agent)} espera a lo que escribas">Ninguna</button><span class="cv-ask-hint">o escribe abajo lo que prefieras</span>` : '';
   const foot = form ? `<div class="cv-ask-foot"><button type="button" class="cv-ask-send" data-send disabled>Enviar respuestas</button>${none}</div>`
     : live ? `<div class="cv-ask-foot">${none}</div>`
-      : row.pending ? '<div class="cv-ask-foot"><button type="button" class="cv-ask-send" data-approve>Aprobar</button><button type="button" class="cv-ask-deny" data-deny>Rechazar</button></div>' : '';
+      : row.pending ? '<div class="cv-ask-foot"><button type="button" class="cv-ask-send" data-marca="aprobar-el-plan" data-approve>Aprobar</button><button type="button" class="cv-ask-deny" data-deny>Rechazar</button></div>' : '';
   return `<div class="cv-ask"><div class="cv-ask-title">${esc(agent)} ${row.plan ? 'te propone un plan' : 'te pregunta'}</div>${questions}${plan}${foot}</div>`;
 };
 

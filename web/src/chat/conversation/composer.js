@@ -66,7 +66,7 @@ export const createComposer = ({ host, onSend, onStop, onAttach = null, agent = 
   const send = () => {
     const text = messageOf(box.value);
     if (off || (!text && !files.length)) return;
-    onSend(withFiles(text, files.map((f) => f.absPath)));
+    if (!onSend(withFiles(text, files.map((f) => f.absPath)))) return;
     box.value = '';
     files = [];
     paintFiles();

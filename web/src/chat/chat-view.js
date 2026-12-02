@@ -9,7 +9,7 @@
 import { esc } from '../ui/html.js';
 import { chatPlan } from './start.js';
 import { heroHtml } from './hero.js';
-import { msg, parse, closeReason, sendOn, isOpen } from './protocol.js';
+import { MAX_MENSAJE, msg, parse, closeReason, sendOn, isOpen } from './protocol.js';
 import { takesOrders } from './takes-orders.js';
 import { chatSessions, nextActive, uploadUrl, reconcile } from './sessions.js';
 import { createUploads } from './uploads.js';
@@ -34,6 +34,7 @@ export const mountChatView = ({ api, apiBase, wsUrl, dialogs, me = null, gate, o
   let killed = new Set(); // chats cerrados aquí que el bridge aún puede listar
   let accessProjects = []; // proyectos que ves en la base de conocimiento (del bridge)
   const fileUrl = (name) => uploadUrl(apiBase, name);
+  const tooLong = () => dialogs.alert('El mensaje es demasiado largo', '<p class="dlg-lead">Como mucho, 200.000 caracteres. Acórtalo y vuelve a enviarlo.</p>');
 
   const active = () => (activeId ? sessions.get(activeId) : null);
   const all = () => [...sessions.values()];
@@ -76,6 +77,7 @@ export const mountChatView = ({ api, apiBase, wsUrl, dialogs, me = null, gate, o
       e.preventDefault();
       const prompt = field.value.trim();
       if (!prompt || s.launched) return;
+      if (prompt.length > MAX_MENSAJE) { tooLong(); return; }
       field.disabled = true;
       const projects = await loadProjects();
       const plan = chatPlan({ copilot, projects });
@@ -113,6 +115,7 @@ export const mountChatView = ({ api, apiBase, wsUrl, dialogs, me = null, gate, o
       onAttach: () => uploads.pick(s),
       onSkills: onPalette,
       onClose: closeActive,
+      onTooLong: tooLong,
     });
     if (draft) s.view.restore(draft);
     requestAnimationFrame(() => { if (!typingElsewhere()) s.view.focus(); });
@@ -159,7 +162,7 @@ export const mountChatView = ({ api, apiBase, wsUrl, dialogs, me = null, gate, o
     const s = {
       id, pane, start,
       view: null, ws: null, passive,
-      launched: false, remoteId: attach?.id || null,
+      launched: false, remoteId: attach?.id || null, opening: !!attach?.starting,
       dead: false,      // el chat murió de verdad: no hay nada que recuperar
       linkLost: false,  // el socket cayó con el chat vivo: la reconciliación decide
       handoffEl: null,  // el aviso «abierto en otro dispositivo»
@@ -173,7 +176,7 @@ export const mountChatView = ({ api, apiBase, wsUrl, dialogs, me = null, gate, o
   // Copilot no tiene sesión iniciada: el aviso lleva a iniciarla; el chat, que se quedaba sin sesión, vuelve a la portada
   const noSession = (s, message) => {
     dialogs.open({ title: 'Copilot no tiene sesión iniciada', bodyHTML: `<p class="dlg-lead">${esc(message)}</p>`, okLabel: 'Ir a Proveedores IA', centered: true }).then((go) => { if (go) onLogin(); });
-    if (s.launched && !s.remoteId) removeSession(s.id);
+    if (s.launched && (!s.remoteId || s.opening)) removeSession(s.id);
   };
 
   /* Abre el socket de una sesión y cablea el protocolo. Se usa al crear la
@@ -185,6 +188,7 @@ export const mountChatView = ({ api, apiBase, wsUrl, dialogs, me = null, gate, o
     ws.onopen = () => {
       if (!attach) return;
       materialize(s);
+      if (s.opening) s.view.status('Abriendo el chat…');
       sendOn(ws, msg.attach(attach.id));
     };
     ws.onmessage = (e) => {
@@ -204,6 +208,7 @@ export const mountChatView = ({ api, apiBase, wsUrl, dialogs, me = null, gate, o
           break;
         case 'started':
           s.remoteId = m.sessionId;
+          s.opening = false;
           if (s.pending) open(s); // Copilot ya está en pie: de la portada a la conversación
           // ya sabemos qué chat es el nuestro: re-reconciliar quita cualquier
           // sesión fantasma de la carrera broadcast-vs-started y trae las
@@ -225,12 +230,13 @@ export const mountChatView = ({ api, apiBase, wsUrl, dialogs, me = null, gate, o
           s.dead = true;
           s.view?.ended();
           break;
+        case 'notice': dialogs.alert(m.title, esc(m.message)); break;
         case 'gone': // la sesión ya no existe en el bridge
           closeSession(s.id);
           break;
         case 'error': // solo llega con el chat lanzado (antes el bridge solo saluda)
           if (m.auth) noSession(s, m.message);
-          else { dialogs.alert('Error de sesión', esc(m.message)); if (s.launched && !s.remoteId) removeSession(s.id); } // no llegó a abrirse: de vuelta a la portada
+          else { dialogs.alert('Error de sesión', esc(m.message)); if (s.launched && (!s.remoteId || s.opening)) removeSession(s.id); } // no llegó a abrirse: de vuelta a la portada
           break;
       }
     };

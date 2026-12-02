@@ -57,12 +57,18 @@ export const rowSig = (row) => JSON.stringify(row);
 export const LOCAL_MAX_MS = 120_000;
 let localSeq = 0;
 export const localItem = (text, now = Date.now()) => ({ kind: 'user', id: `local:${++localSeq}`, text, local: true, at: now });
+const echoOf = (sent, echo) => {
+  for (let desde = 0; desde < sent.length; desde += 1) {
+    for (let hasta = desde + 1; hasta <= sent.length; hasta += 1) if (sent.slice(desde, hasta).join('\n') === echo) return { desde, hasta };
+  }
+  return { desde: 0, hasta: 0 };
+};
 export const settleLocal = (locals, incoming, now = Date.now()) => {
   let rest = locals.filter((l) => now - l.at < LOCAL_MAX_MS);
   for (const it of incoming) {
     if (it.kind !== 'user') continue;
-    const i = rest.findIndex((l) => l.text.trim() === String(it.text || '').trim());
-    if (i >= 0) rest = [...rest.slice(0, i), ...rest.slice(i + 1)];
+    const { desde, hasta } = echoOf(rest.map((l) => l.text.trim()), String(it.text || '').trim());
+    rest = [...rest.slice(0, desde), ...rest.slice(hasta)];
   }
   return rest;
 };

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { messageOf, sends, escapes, escTwice, ESC_TWICE_MS, withFiles, isImageName, fileExt } from './compose.js';
+import { isCommand, messageOf, sends, escapes, escTwice, ESC_TWICE_MS, withFiles, isImageName, fileExt } from './compose.js';
 
 test('se manda el texto tal cual, sin el final en blanco; vacío, nada', () => {
   assert.equal(messageOf('hola  \n'), 'hola');
@@ -38,3 +38,7 @@ test('Esc dos veces seguidas vacía la caja; una sola o separadas, no', () => {
   assert.equal(escTwice(1000, 1000 + ESC_TWICE_MS), true);
   assert.equal(escTwice(1000, 1000 + ESC_TWICE_MS + 1), false);
 });
+
+for (const [text, command] of [['/model sol', true], [' /effort  high ', true], ['/model', false], ['/model a b', false], ['/modelo x', false], ['di /model x', false], ['', false]]) {
+  test(`«${text}» ${command ? 'es' : 'no es'} un cambio de modelo o de esfuerzo`, () => assert.equal(isCommand(text), command));
+}

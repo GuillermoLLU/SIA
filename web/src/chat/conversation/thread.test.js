@@ -59,6 +59,12 @@ test('lo recién enviado se pinta ya y se quita cuando el bridge lo devuelve', (
   assert.deepEqual(settleLocal([a, b], [], 1000 + LOCAL_MAX_MS), []);
 });
 
+test('varios que el bridge devuelve juntos se quitan juntos', () => {
+  const [a, b, c] = ['uno', 'dos', 'tres'].map((text) => localItem(text, 1000));
+  assert.deepEqual(settleLocal([a, b, c], [{ kind: 'user', id: 'u1', text: 'dos\ntres' }], 2000), [a]);
+  assert.deepEqual(settleLocal([a, b, c], [{ kind: 'user', id: 'u1', text: 'uno\ntres' }], 2000), [a, b, c]);
+});
+
 test('sin sesión: su tarjeta, con lo que ha pasado después y viva solo si es lo último', () => {
   const auth = { kind: 'auth', id: 'a1', detail: 'Not logged in', retry: 'hola' };
   const row = (items) => threadOf(items).find((r) => r.kind === 'auth' && r.id === 'a1');

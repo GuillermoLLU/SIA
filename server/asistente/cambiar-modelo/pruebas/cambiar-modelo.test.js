@@ -32,10 +32,11 @@ test('si hay dos con el mismo id, el primero', () => {
   assert.equal(chat.pedidos[0][1].providerId, 'copilot');
 });
 
-test('un modelo que no está no cambia nada', () => {
+test('un modelo que no está no cambia nada, y se dice', () => {
   const chat = chatFalso({ modelos: MODELOS, modelo: 'sol', via: 'GPT Sol' });
   assert.equal(cambiarModelo(chat, '/model otro'), true);
-  assert.deepEqual([chat.modelo, chat.via, chat.pedidos, chat.cambios, chat.mandado.length], ['sol', 'GPT Sol', [], [], 1]);
+  assert.deepEqual([chat.modelo, chat.via, chat.pedidos, chat.cambios], ['sol', 'GPT Sol', [], []]);
+  assert.deepEqual(chat.mandado, [{ type: 'notice', title: 'No se ha cambiado', message: 'Ese modelo no está en tu cuenta de Copilot.' }, { type: 'turn', error: false, text: '' }]);
 });
 
 test('cambia el esfuerzo', () => {
@@ -45,10 +46,11 @@ test('cambia el esfuerzo', () => {
 });
 
 for (const [modelo, esfuerzo] of [['auto', 'high'], ['sol', 'medium'], [null, 'high']]) {
-  test(`con el modelo ${modelo}, el esfuerzo ${esfuerzo} no cambia nada`, () => {
+  test(`con el modelo ${modelo}, el esfuerzo ${esfuerzo} no cambia nada, y se dice`, () => {
     const chat = chatFalso({ modelos: MODELOS, modelo });
     cambiarModelo(chat, `/effort ${esfuerzo}`);
     assert.deepEqual([chat.esfuerzo, chat.pedidos, chat.cambios], [null, [], []]);
+    assert.deepEqual(chat.mandado[0], { type: 'notice', title: 'No se ha cambiado', message: 'El modelo de este chat no admite ese esfuerzo.' });
   });
 }
 

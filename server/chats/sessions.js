@@ -27,5 +27,4 @@ export const pickProjects = (ceiling, chosen) => (Array.isArray(chosen) && chose
 export const isIssueId = (id) => /^INC\d+$/.test(String(id ?? ''));
 
 // La pregunta con la que arranca un chat (su primer mensaje), o nada.
-export const PROMPT_MAX = 4000;
-export const firstPrompt = (prompt) => (typeof prompt === 'string' && prompt.trim() ? prompt.trim().slice(0, PROMPT_MAX) : null);
+export const firstPrompt = (prompt) => (typeof prompt === 'string' && prompt.trim() ? prompt.trim() : null);
