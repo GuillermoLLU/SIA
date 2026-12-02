@@ -154,7 +154,7 @@ El resto de carpetas de `web/src/` y `server/` todavía no está en un dominio: 
 | `npm run dist` / `dist:win` | Solo empaquetar la app (macOS / Windows); `dist:win` genera también `Desinstalar SIA.exe` |
 
 La app va empaquetada en `app.asar`, de solo lectura; las piezas nativas (motor
-de embeddings, imágenes) quedan fuera, en `app.asar.unpacked`. `build.files`
+de embeddings, imágenes y Snowflake) quedan fuera, en `app.asar.unpacked`. `build.files`
 en `package.json` deja fuera de las dependencias los mapas de código, TypeScript,
 las versiones de navegador del motor de embeddings y de Azure y los binarios de otras
 plataformas. Si una dependencia nueva falla solo en la app instalada, mira primero
