@@ -17,7 +17,7 @@ El CI (`.github/workflows/test.yml`) ejecuta siempre `npm test` y la compilació
 
 Las pruebas de cada feature viven en su carpeta `pruebas/`: unitarias en `*.test.js` y de extremo a extremo en `*.e2e.js`. Las carpetas del producto que aún no se han migrado llevan su `*.test.js` al lado del código, salvo las que ya tienen su `pruebas/` (`server/config` y `server/skills`), y las órdenes las recogen igual.
 
-Cada e2e prueba solo lo suyo: lo que ya prueba otro (entrar, crear lo que necesita) lo da por bueno. Las carreras, los límites y los errores poco comunes van en las unitarias.
+Cada e2e prueba solo lo suyo: lo que ya prueba otro (entrar, crear lo que necesita) lo da por bueno. Las carreras, los límites y los errores poco comunes van en las unitarias. Se lanzan solo las carpetas que se tocan y, si lo tocado es compartido, las de quien lo usa.
 
 ## Compartido
 
