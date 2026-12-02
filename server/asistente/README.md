@@ -19,4 +19,4 @@ Subir pide sesión. Ver un adjunto no, porque una imagen en la página no lleva 
 
 ## Datos
 
-Es dueño de los adjuntos de los chats: ficheros en el workspace de este equipo (`uploads/`), que solo puede leer quien lo usa y que duran lo que el bridge en marcha. No van a ninguna base.
+Es dueño de los adjuntos de los chats: ficheros en el workspace de este equipo (`uploads/`), que solo puede leer quien lo usa y que duran hasta el siguiente arranque del bridge, que vacía la carpeta. No van a ninguna base.
