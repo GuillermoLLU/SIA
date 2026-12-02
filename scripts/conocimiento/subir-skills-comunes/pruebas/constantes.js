@@ -8,3 +8,4 @@ export const URL_E2E = 'https://base.e2e.test';
 export const CLAVE_E2E = randomUUID();
 export const DEMO = { id: 'demo', ficheros: [{ path: 'SKILL.md', content: '---\ncommandLabel: Demo\nversion: 1.2.3\n---\n' }, { path: 'phases/01.md', content: 'fase 1' }] };
 export const SKILLS = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+export const ENTORNO = { SIA_SUPABASE_URL: 'https://abc.supabase.co', SIA_SUPABASE_KEY: 'clave-de-prueba' };

@@ -99,8 +99,8 @@ del mismo código.
 - **Base de conocimiento** (otro proyecto Supabase): el RAG, las skills, los
   proyectos y los enlaces. Su SQL es `supabase-schema.sql`
   (`node scripts/conocimiento/sql-de-montaje/sql-de-montaje.js <clave>` lo
-  imprime con la clave de dueño y las skills comunes de `skills/common/`). La instancia tiene **una sola** y
-  trabaja contra ella todo el mundo.
+  imprime con la clave de dueño y las skills comunes de `skills/common/`). La
+  instancia tiene **una sola** y trabaja contra ella todo el mundo.
 
 Cómo se montan y se administran: [instancia.md](instancia.md).
 
@@ -123,8 +123,8 @@ Lo decide **la base**, no la aplicación.
   dueño (skills comunes incluidas). Nadie reparte claves a mano.
 - La clave **secret** del proyecto no entra en SIA: solo la tiene quien
   administra el proyecto en Supabase. Los scripts de mantenimiento
-  (`scripts/copy-knowledge.mjs`, `mcp/seed-skills.mjs`) la reciben por entorno
-  en el momento y no la guardan.
+  (`scripts/conocimiento`: `copiar-conocimiento` y `subir-skills-comunes`) la
+  reciben por entorno en el momento y no la guardan.
 - En SIA, el bridge guarda la sesión de Supabase (el JWT en memoria; el
   refresh token en `~/.sia/config.json` si se marcó «Mantener la sesión») y da
   a la web un token propio. Toda la API y los chats exigen sesión, y cada ruta

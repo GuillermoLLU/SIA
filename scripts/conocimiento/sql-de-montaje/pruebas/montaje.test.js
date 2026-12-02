@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { sqlDeMontaje } from '../montaje.js';
+import { conFicha } from './ayudantes.js';
 import { CABECERA, CLAVES_QUE_NO_VALEN, CLAVES_QUE_VALEN, DEMO, ESQUEMA, SQL_DE_DEMO } from './constantes.js';
 
 test('el SQL lleva la clave en todas sus marcas y las skills antes del aviso final', () => {
@@ -20,7 +21,7 @@ test('un esquema vacío se queda vacío', () => {
 });
 
 test('un texto con «$&» en una skill va tal cual', () => {
-  assert.ok(sqlDeMontaje(['CLAVE'], ESQUEMA, [{ id: 'demo', ficheros: [{ path: 'SKILL.md', content: 'a$&b' }] }]).includes('$sia_sql$a$&b$sia_sql$'));
+  assert.ok(sqlDeMontaje(['CLAVE'], ESQUEMA, [conFicha('a$&b')]).includes('$sia_sql$a$&b$sia_sql$'));
 });
 
 for (const clave of CLAVES_QUE_VALEN) {

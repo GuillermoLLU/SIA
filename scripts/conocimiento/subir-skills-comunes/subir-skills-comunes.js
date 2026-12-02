@@ -1,14 +1,10 @@
 import { createClient } from '@supabase/supabase-js';
 import { skillsDe } from './ayudantes-ficheros.js';
+import { fallo } from './ayudantes-salida.js';
 import { conexionDe } from './conexion.js';
 import { SKILLS_COMUNES } from './constantes.js';
 import { elegidas } from './elegidas.js';
 import { subirSkill } from './subir.js';
-
-const fallo = (mensaje) => {
-  console.error(`✗ ${mensaje}`);
-  process.exitCode = 1;
-};
 
 try {
   const { url, clave } = conexionDe(process.env);

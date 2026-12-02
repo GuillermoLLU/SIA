@@ -1,9 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { E2E, ORDEN } from './constantes.js';
-
-const lanzar = (...argumentos) => spawnSync(process.execPath, [ORDEN, ...argumentos], { encoding: 'utf8' });
+import { lanzar } from './ayudantes.js';
+import { E2E } from './constantes.js';
 
 test('imprime el SQL completo con la clave y las skills comunes', E2E, () => {
   const { status, stdout, stderr } = lanzar('OWNER-KEY-E2E');

@@ -1,9 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { sqlDeSkills } from '../ayudantes.js';
+import { conFicha } from './ayudantes.js';
 import { APAGADA, CABECERA, DEMO, SQL_DE_DEMO } from './constantes.js';
-
-const conFicha = (content) => ({ id: 'mala', ficheros: [{ path: 'SKILL.md', content }] });
 
 test('una skill: su alta o cambio y sus ficheros de cero', () => {
   assert.equal(sqlDeSkills([DEMO]), `${CABECERA}${SQL_DE_DEMO}`);
