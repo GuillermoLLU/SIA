@@ -1,9 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { estadoDe } from '../reglas.js';
+import { usoDe } from './ayudantes.js';
 import { AHORA, ANA, CHAT, CUPOS, SIN_SESION, USO } from './constantes.js';
-
-const usoDe = (chat, premium) => estadoDe(ANA, { quotaSnapshots: { chat, premium_interactions: premium } }, AHORA).usage;
 
 test('con sesión: quién, y lo gastado del cupo que tenga tope', () => {
   assert.deepEqual(estadoDe(ANA, CUPOS, AHORA), { ok: true, loggedIn: true, login: 'ana', via: null, usage: USO });

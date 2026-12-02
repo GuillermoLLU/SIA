@@ -1,5 +1,7 @@
 import { lanzadorFalso } from '../../compartido/pruebas/ayudantes.js';
+import { estadoDe } from '../reglas.js';
 import { crearLector, trama } from '../tramas.js';
+import { AHORA, ANA } from './constantes.js';
 
 export const leer = (trozos) => {
   const llegados = [];
@@ -27,3 +29,5 @@ export const copilotQueContesta = (respuestas) => {
     },
   };
 };
+
+export const usoDe = (chat, premium) => estadoDe(ANA, { quotaSnapshots: { chat, premium_interactions: premium } }, AHORA).usage;

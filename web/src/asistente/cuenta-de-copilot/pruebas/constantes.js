@@ -18,3 +18,4 @@ export const AUTORIZADO = 'copilot-autorizado';
 export const SONDEO_MS = 50;
 export const QUIEN_USA_COPILOT = { id: 'u-e2e', email: 'e2e@sia.test', name: 'Lola', views: ['chat'] };
 export const CABECERA = /\r\n\r\n(\{.*?\})(?=Content-Length|$)/g;
+export const AHORA = Date.parse('2026-11-16T10:00:00Z');

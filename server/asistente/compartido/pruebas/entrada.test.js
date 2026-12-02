@@ -2,16 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { setImmediate as asentar } from 'node:timers/promises';
 import { crearEntrada } from '../entrada.js';
-import { lanzadorFalso } from './ayudantes.js';
-import { DICHO, EN_MARCHA } from './constantes.js';
-
-const SIN_ENTRADA = { running: false, ok: false, error: null, url: null, code: null };
-
-const conEntrada = () => {
-  const { lanzar, procesos } = lanzadorFalso();
-  const entradas = [];
-  return { entrada: crearEntrada({ lanzar, alEntrar: () => entradas.push('dentro') }), procesos, entradas };
-};
+import { conEntrada } from './ayudantes.js';
+import { DICHO, EN_MARCHA, SIN_ENTRADA } from './constantes.js';
 
 test('sin ninguna, no hay nada en marcha', () => {
   const { entrada } = conEntrada();

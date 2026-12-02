@@ -1,4 +1,5 @@
 import { EventEmitter } from 'node:events';
+import { crearEntrada } from '../entrada.js';
 
 export const procesoFalso = () => {
   const proceso = new EventEmitter();
@@ -23,4 +24,10 @@ export const lanzadorFalso = () => {
     return proceso;
   };
   return { lanzar, procesos };
+};
+
+export const conEntrada = () => {
+  const { lanzar, procesos } = lanzadorFalso();
+  const entradas = [];
+  return { entrada: crearEntrada({ lanzar, alEntrar: () => entradas.push('dentro') }), procesos, entradas };
 };
