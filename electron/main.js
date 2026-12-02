@@ -36,6 +36,9 @@ const createWindow = () => {
     backgroundColor: '#f5f6f8',
     webPreferences: { contextIsolation: true, preload: path.join(HERE, 'preload.cjs') },
   });
+  // en Windows y Linux, sin el menú por defecto de Electron (Archivo, Editar, Ver…); en macOS va en la barra del
+  // sistema y hace falta para copiar y pegar
+  if (process.platform !== 'darwin') win.removeMenu();
   win.loadFile(path.join(ROOT, 'web', 'dist', 'index.html'), { query: { ws: String(ports.ws), api: String(ports.api) } });
   // los enlaces externos (p. ej. abrir un adjunto) van al navegador del sistema
   win.webContents.setWindowOpenHandler(({ url }) => {
