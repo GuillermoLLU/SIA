@@ -9,6 +9,6 @@ export const problemaDelAdjunto = ({ name: nombre = '', data: contenido }) => {
 
 export const nombreDeAdjunto = (nombre, turno) => {
   const extension = path.extname(nombre);
-  const base = path.basename(nombre, extension).replace(/[^a-zA-Z0-9-]/g, '_').slice(0, MAX_BASE) || 'imagen';
-  return `${turno}-${base}.${extension.toLowerCase().replace(/[^a-z0-9]/g, '') || 'png'}`;
+  const base = path.basename(nombre, extension).replace(/[^a-zA-Z0-9-]/g, '_').slice(0, MAX_BASE) || 'adjunto';
+  return `${turno}-${base}.${extension.toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin'}`;
 };

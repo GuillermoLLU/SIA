@@ -10,8 +10,8 @@ export const MUTANTES = [
   { ...reglas, busca: 'path.basename(nombre, extension)', cambia: 'path.basename(nombre)' },
   { ...reglas, busca: '/[^a-zA-Z0-9-]/g', cambia: '/[^a-zA-Z0-9-]/' },
   { ...reglas, busca: '.slice(0, MAX_BASE)', cambia: '' },
-  { ...reglas, busca: " || 'imagen'", cambia: '' },
+  { ...reglas, busca: " || 'adjunto'", cambia: '' },
   { ...reglas, busca: 'extension.toLowerCase()', cambia: 'extension' },
-  { ...reglas, busca: " || 'png'", cambia: '' },
+  { ...reglas, busca: " || 'bin'", cambia: '' },
   { ...reglas, busca: '${turno}-', cambia: '' },
 ];

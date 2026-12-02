@@ -2,7 +2,7 @@
 
 `POST /api/upload { name, data }`: guarda en este equipo un fichero para un chat, que llega en base64, y responde con su nombre y su ruta. La ruta es la que va con el mensaje para que Copilot, que corre en esta misma máquina, lo lea.
 
-El nombre con el que se guarda es `<n>-<base>.<extensión>`: un número por cada subida desde que arrancó el bridge, el nombre sin carpetas con lo que no sea letra sin tilde, número, `_` o `-` cambiado por `_` y hasta 40 caracteres, y la extensión en minúsculas. Sin nombre es `imagen`; sin extensión, `png`. Nunca pisa otro fichero, y solo lo puede leer quien usa el equipo.
+El nombre con el que se guarda es `<n>-<base>.<extensión>`: un número por cada subida desde que arrancó el bridge, el nombre sin carpetas con lo que no sea letra sin tilde, número, `_` o `-` cambiado por `_` y hasta 40 caracteres, y la extensión en minúsculas. Sin nombre es `adjunto`; sin extensión, `bin`, para que no pase por una imagen. Nunca pisa otro fichero, y solo lo puede leer quien usa el equipo.
 
 | Respuesta | Cuándo |
 |---|---|

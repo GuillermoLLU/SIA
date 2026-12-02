@@ -21,9 +21,9 @@ test('el mismo fichero dos veces son dos adjuntos', async (t) => {
   assert.deepEqual(subidos.map(({ body }) => body.name).sort(), ['1-a.txt', '2-a.txt']);
 });
 
-test('sin nombre es una imagen', async (t) => {
+test('sin nombre ni extensión es un binario', async (t) => {
   const url = await servirConSesion(t, rutaSubirAdjunto(carpetaTemporal(t)));
-  assert.equal((await pedir(url, 'POST', { data: HOLA })).body.name, '1-imagen.png');
+  assert.equal((await pedir(url, 'POST', { data: HOLA })).body.name, '1-adjunto.bin');
 });
 
 for (const [caso, cuerpo, error] of [['vacío', { name: 'a.txt', data: '' }, 'El fichero está vacío.'], ['sin cuerpo', undefined, 'El fichero está vacío.'], ['con null', 'null', 'El fichero está vacío.'], ['roto', '{', 'Lo enviado no es JSON válido.']]) {
