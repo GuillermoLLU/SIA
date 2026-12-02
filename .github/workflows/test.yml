@@ -22,5 +22,9 @@ jobs:
           (cd mcp && npm ci --no-audit --no-fund)
       - name: Pruebas
         run: npm test
+      - name: Mutación
+        run: npm run test:mutation
+      - name: Extremo a extremo
+        run: npm run test:e2e
       - name: Web
         run: cd web && npx vite build

@@ -9,6 +9,7 @@
 import { checkColumns, DataError, GROUP, TEAM_PROJECT } from './dataset.js';
 import { rangeOf, buildQuery, firstLoadRange } from './query.js';
 import { createPublisher } from './publish.js';
+import { download } from './store-helpers.js';
 import { csvReader } from '../shared/csv.js';
 
 const SOURCE = 'Snowflake';
@@ -28,7 +29,6 @@ export const createMetricsStore = (dir, { repo, source, jira = null, fs, now = (
   // Lo que se puede cancelar: la descarga de Snowflake o la lectura de un CSV, hasta que lo nuevo entra en la base.
   // Después, ya no se deshace: lo guardado se queda y solo falta recalcular.
   let abort = null;
-  const ABORTED = Symbol('cancelado');
   const cancelled = () => Object.assign(new Error('Cancelado: no ha entrado nada nuevo.'), { status: 409, cancelled: true });
   const cancel = () => { if (!abort) return { cancelled: false }; abort.abort(); return { cancelled: true }; };
 
@@ -91,26 +91,12 @@ export const createMetricsStore = (dir, { repo, source, jira = null, fs, now = (
       const empty = repo.extremes().first === null;
       const { sql, binds } = buildQuery(empty && range?.from ? firstLoadRange(range) : rangeOf(repo.extremes()));
       const run = repo.begin();
-      let counts;
+      let counts, rows = 0;
+      const onConnect = () => { if (!signal.aborted) { t.connect = ms(); progress = { phase: 'connect', done: 0, total: 0 }; } };
+      const onTotal = (total) => { if (!signal.aborted) { t.query = ms(); progress = { phase: 'download', done: 0, total }; } };
+      const onRow = (row) => { if (!rows++) checkColumns(row); keep(run, row); progress.done++; };
       try {
-        let rows = 0;
-        const onConnect = () => { t.connect = ms(); progress = { phase: 'connect', done: 0, total: 0 }; };
-        const onTotal = (total) => { t.query = ms(); progress = { phase: 'download', done: 0, total }; };
-        // Cada fila, con la cancelación a la vista: si se cancela mientras Snowflake sigue, no hay que esperar a la siguiente fila.
-        const stop = new Promise((ok) => signal.addEventListener('abort', () => ok(ABORTED), { once: true }));
-        const it = source.rows(sql, binds, { onConnect, onTotal })[Symbol.asyncIterator]();
-        for (;;) {
-          const step = await Promise.race([it.next(), stop]);
-          if (step === ABORTED) {
-            await it.return?.().catch(() => {});   // cierra el iterador: así el conector suelta la conexión de Snowflake
-            throw cancelled();
-          }
-          if (step.done) break;
-          const row = step.value;
-          if (!rows++) checkColumns(row);
-          keep(run, row);
-          progress.done++;
-        }
+        if (!(await download(source.rows(sql, binds, { onConnect, onTotal }), signal, onRow))) throw cancelled();
         counts = run.commit();
         abort = null;   // lo guardado ya está en la base: a partir de aquí no se cancela
         t.saved = ms();
