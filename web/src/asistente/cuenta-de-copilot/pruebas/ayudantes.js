@@ -9,6 +9,11 @@ export const bien = (body) => () => ({ status: 200, body });
 
 export const mal = (error) => () => ({ status: 500, body: { error } });
 
+export const aLaEspera = () => {
+  const respuesta = Promise.withResolvers();
+  return { ruta: () => respuesta.promise, dar: (body) => respuesta.resolve({ status: 200, body }) };
+};
+
 export const pieza = (marca) => document.querySelector(conMarca(marca));
 
 export const asentar = async () => {

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { asentar, bien, conPortapapeles, estado, mal, montar, pieza, pulsar } from './ayudantes.js';
+import { aLaEspera, asentar, bien, conPortapapeles, estado, mal, montar, pieza, pulsar } from './ayudantes.js';
 import { ANA, CANCELAR, COMO_VA, CUENTA, ENTRAR, EN_MARCHA, SALIR, SIN_ENTRADA, SIN_SESION, USO } from './constantes.js';
 
 test('al entrar en Proveedores IA enseña la cuenta y lo gastado', async (t) => {
@@ -11,7 +11,7 @@ test('al entrar en Proveedores IA enseña la cuenta y lo gastado', async (t) => 
   assert.match(pieza('uso-de-copilot').textContent, /30 de 200 peticiones \(89 %\)/);
   const barra = pieza('uso-de-copilot').querySelector('.conn-bar');
   assert.deepEqual([barra.style.getPropertyValue('--used'), barra.classList.contains('high')], ['89%', false]);
-  assert.deepEqual(claves(), [CUENTA, COMO_VA]);
+  assert.deepEqual(claves(), [COMO_VA, CUENTA]);
 });
 
 test('desde el 90 % lo gastado se señala', async (t) => {
@@ -57,28 +57,56 @@ test('sin dirección lleva a la de GitHub', async (t) => {
 });
 
 test('mientras pide el código lo dice', async (t) => {
-  let dar;
-  const { abrir } = montar(t, { rutas: { [ENTRAR]: () => new Promise((listo) => { dar = listo; }) } });
+  const pedido = aLaEspera();
+  const { abrir } = montar(t, { rutas: { [ENTRAR]: pedido.ruta } });
   await abrir();
   await pulsar('entrar-en-copilot');
   assert.deepEqual([estado()[0], pieza('entrar-en-copilot').disabled], ['Pidiendo el código a GitHub…', true]);
-  dar({ status: 200, body: EN_MARCHA });
+  pedido.dar(EN_MARCHA);
   await asentar();
 });
 
-for (const [caso, entrada, motivo, deja] of [
-  ['falla con motivo', { ...SIN_ENTRADA, error: 'No está.' }, 'No está.', false],
-  ['falla sin motivo', SIN_ENTRADA, 'No se pudo arrancar el login.', false],
-  ['sigue sin código', { ...EN_MARCHA, code: null }, 'No se pudo arrancar el login.', true],
-]) {
-  test(`si el login ${caso} lo dice y se puede volver a pulsar`, async (t) => {
-    const { abrir, claves } = montar(t, { rutas: { [ENTRAR]: bien(entrada), [CANCELAR]: bien(SIN_ENTRADA) } });
-    await abrir();
-    await pulsar('entrar-en-copilot');
-    assert.deepEqual([estado().slice(0, 2), pieza('entrar-en-copilot').disabled, pieza('pasos-de-entrada').hidden], [[motivo, 'conn-sub bad'], false, true]);
-    assert.equal(claves().includes(CANCELAR), deja);
-  });
-}
+test('si el login falla dice el motivo y se puede volver a pulsar', async (t) => {
+  const { abrir } = montar(t, { rutas: { [ENTRAR]: bien({ ...SIN_ENTRADA, error: 'No está.' }) } });
+  await abrir();
+  await pulsar('entrar-en-copilot');
+  assert.deepEqual([estado().slice(0, 2), pieza('entrar-en-copilot').disabled, pieza('pasos-de-entrada').hidden], [['No está.', 'conn-sub bad'], false, true]);
+});
+
+test('si falla mientras aún se comprueba la cuenta, el motivo se queda', async (t) => {
+  const cuenta = aLaEspera();
+  const { abrir, red } = montar(t, { rutas: { [CUENTA]: cuenta.ruta, [ENTRAR]: bien({ ...SIN_ENTRADA, error: 'No está.' }) } });
+  await abrir();
+  red[CUENTA] = bien(ANA);
+  await pulsar('entrar-en-copilot');
+  cuenta.dar(SIN_SESION);
+  await asentar();
+  assert.deepEqual(estado(), ['No está.', 'conn-sub bad', 'Conectado', 'conn-badge ok']);
+});
+
+test('si se pide mientras aún se comprueba la cuenta, los pasos siguen dichos', async (t) => {
+  const cuenta = aLaEspera();
+  const { abrir } = montar(t, { rutas: { [CUENTA]: cuenta.ruta, [ENTRAR]: bien(EN_MARCHA) } });
+  await abrir();
+  await pulsar('entrar-en-copilot');
+  cuenta.dar(ANA);
+  await asentar();
+  assert.deepEqual([estado()[0], estado()[2], pieza('pasos-de-entrada').hidden], ['Mete el código en GitHub para terminar.', 'Conectado', false]);
+});
+
+test('una comprobación vieja no tapa a una nueva', async (t) => {
+  const vieja = aLaEspera();
+  const { abrir, red, esperar } = montar(t, { rutas: { [ENTRAR]: bien(EN_MARCHA) } });
+  await abrir();
+  await pulsar('entrar-en-copilot');
+  red[CUENTA] = vieja.ruta;
+  await abrir();
+  Object.assign(red, { [CUENTA]: bien(ANA), [COMO_VA]: bien({ ...EN_MARCHA, running: false, ok: true }) });
+  await esperar(2000);
+  vieja.dar(SIN_SESION);
+  await asentar();
+  assert.deepEqual([estado()[0], estado()[2]], ['ana', 'Conectado']);
+});
 
 test('si no se puede pedir el código lo dice', async (t) => {
   const { abrir } = montar(t, { rutas: { [ENTRAR]: mal('Error interno.') } });
@@ -133,10 +161,49 @@ test('al volver con la entrada a medias sigue por donde iba', async (t) => {
   assert.equal(estado()[0], 'ana');
 });
 
-test('al volver con una que aún no tiene código no enseña los pasos', async (t) => {
-  const { abrir } = montar(t, { rutas: { [COMO_VA]: bien({ ...EN_MARCHA, code: null }) } });
+test('al volver con una que aún no tiene código lo dice, y al llegar lo enseña', async (t) => {
+  const { abrir, esperar, red } = montar(t, { rutas: { [COMO_VA]: bien({ ...EN_MARCHA, code: null }) } });
   await abrir();
-  assert.equal(pieza('pasos-de-entrada').hidden, true);
+  assert.deepEqual([estado()[0], pieza('entrar-en-copilot').disabled, pieza('pasos-de-entrada').hidden], ['Pidiendo el código a GitHub…', true, true]);
+  red[COMO_VA] = bien(EN_MARCHA);
+  await esperar(2000);
+  assert.deepEqual([pieza('codigo-de-entrada').textContent, pieza('pasos-de-entrada').hidden], ['AB12-CD34', false]);
+});
+
+test('reabrir la sección mientras se pide el código no tapa que se está pidiendo', async (t) => {
+  const pedido = aLaEspera();
+  const { abrir } = montar(t, { rutas: { [ENTRAR]: pedido.ruta } });
+  await abrir();
+  await pulsar('entrar-en-copilot');
+  await abrir();
+  assert.deepEqual([estado()[0], pieza('entrar-en-copilot').disabled], ['Pidiendo el código a GitHub…', true]);
+  pedido.dar(EN_MARCHA);
+  await asentar();
+  assert.equal(pieza('pasos-de-entrada').hidden, false);
+});
+
+test('reabrir la sección con los pasos a la vista los deja y sigue mirando', async (t) => {
+  const { abrir, red, esperar } = montar(t, { rutas: { [ENTRAR]: bien(EN_MARCHA) } });
+  await abrir();
+  await pulsar('entrar-en-copilot');
+  await abrir();
+  assert.deepEqual([estado()[0], pieza('pasos-de-entrada').hidden], ['Mete el código en GitHub para terminar.', false]);
+  red[COMO_VA] = bien({ ...EN_MARCHA, running: false, error: 'El código ha caducado.' });
+  await esperar(2000);
+  assert.equal(estado()[0], 'El código ha caducado.');
+});
+
+test('lo que se miraba al cancelar no vuelve a enseñar los pasos', async (t) => {
+  const mirada = aLaEspera();
+  const { abrir, red, esperar } = montar(t, { rutas: { [ENTRAR]: bien(EN_MARCHA), [CANCELAR]: bien(SIN_ENTRADA) } });
+  await abrir();
+  await pulsar('entrar-en-copilot');
+  red[COMO_VA] = mirada.ruta;
+  await esperar(2000);
+  await pulsar('cancelar-entrada');
+  mirada.dar(EN_MARCHA);
+  await asentar();
+  assert.deepEqual([pieza('pasos-de-entrada').hidden, pieza('entrar-en-copilot').disabled], [true, false]);
 });
 
 for (const [caso, ruta] of [['se cancela', bien({ ...EN_MARCHA, running: false, error: 'Cancelado.' })], ['ya no corría', mal('x')]]) {

@@ -3,6 +3,11 @@ import { USO_ALTO } from './constantes.js';
 
 const conClase = (base, clase) => [base, clase].filter(Boolean).join(' ');
 
+const escribir = (vista, texto, clase) => {
+  vista.estado.textContent = texto;
+  vista.estado.className = conClase('conn-sub', clase);
+};
+
 const pintarUso = (vista, uso) => {
   vista.uso.hidden = !uso;
   if (!uso) return;
@@ -31,13 +36,13 @@ export const piezas = () => {
 };
 
 export const decir = (vista, texto, clase = '') => {
-  vista.estado.textContent = texto;
-  vista.estado.className = conClase('conn-sub', clase);
+  vista.dichos += 1;
+  escribir(vista, texto, clase);
 };
 
-export const pintarCuenta = (vista, cuenta) => {
+export const pintarCuenta = (vista, cuenta, dichos) => {
   const tarjeta = tarjetaDe(cuenta);
-  decir(vista, tarjeta.texto, tarjeta.clase);
+  if (dichos === vista.dichos && !vista.entrar.disabled) escribir(vista, tarjeta.texto, tarjeta.clase);
   vista.insignia.textContent = tarjeta.insignia;
   vista.insignia.className = conClase('conn-badge', tarjeta.deInsignia);
   vista.entrar.textContent = tarjeta.boton;

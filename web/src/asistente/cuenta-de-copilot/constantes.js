@@ -9,7 +9,6 @@ export const GITHUB = 'https://github.com/login/device';
 export const CANCELADA = 'Cancelado.';
 export const SIN_BRIDGE = { ok: false, error: 'No se pudo comprobar (bridge sin arrancar).' };
 export const PIDIENDO = 'Pidiendo el código a GitHub…';
-export const SIN_CODIGO = 'No se pudo arrancar el login.';
 export const METELO = 'Mete el código en GitHub para terminar.';
 export const DENTRO = 'Sesión iniciada en Copilot';
 export const COPIADO = 'Código copiado';

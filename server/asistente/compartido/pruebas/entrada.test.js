@@ -87,15 +87,16 @@ test('tras una que acabó se puede arrancar otra', async () => {
   assert.deepEqual(await otra, EN_MARCHA);
 });
 
-test('si Copilot no dice el código en 8 segundos, responde sin él', async (t) => {
+test('si Copilot no dice el código en 8 segundos, la deja y lo dice', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
-  const { entrada } = conEntrada();
+  const { entrada, procesos } = conEntrada();
   const arranque = entrada.arrancar();
   await asentar();
   t.mock.timers.tick(7999);
   assert.equal(await Promise.race([arranque, asentar()]), undefined);
   t.mock.timers.tick(1);
-  assert.deepEqual(await arranque, { ...SIN_ENTRADA, running: true });
+  const sinCodigo = { ...SIN_ENTRADA, error: 'No se pudo arrancar el login.' };
+  assert.deepEqual([await arranque, entrada.comoVa(), procesos[0].muertes], [sinCodigo, sinCodigo, 1]);
 });
 
 test('a los 15 minutos caduca', async (t) => {

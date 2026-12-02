@@ -2,7 +2,7 @@
 
 Configuración → Proveedores IA: la cuenta con la que corre Copilot en los chats. Es aparte de la clave de GitHub de Conexiones, que es para los repositorios. Al entrar en la sección pide la cuenta y enseña si hay sesión, con qué usuario y por qué vía, y lo gastado del cupo, señalado desde el 90 %; si no se puede comprobar, dice el motivo.
 
-«Iniciar sesión» (o «Cambiar de cuenta») pide el código, una sola vez aunque se pulse varias, y enseña los pasos: copiarlo, pegarlo en GitHub y volver. Mira cada 2 segundos si ya está; al autorizar lo avisa, y si acaba mal dice por qué. «Cancelar» lo deja. Si se vuelve a la sección con la entrada a medias, sigue por donde iba. Sin código, o si falla, dice el motivo y se puede volver a pulsar.
+«Iniciar sesión» (o «Cambiar de cuenta») pide el código, una sola vez aunque se pulse varias, y enseña los pasos: copiarlo, pegarlo en GitHub y volver. Mira cada 2 segundos si ya está; al autorizar lo avisa, y si acaba mal dice por qué. «Cancelar» lo deja. Si falla, dice el motivo y se puede volver a pulsar; una comprobación de la cuenta que acabe después no lo tapa. Si se vuelve a la sección, también tras recargar la página, con la entrada a medias, sigue por donde iba: pidiendo el código o con los pasos.
 
 «Cerrar sesión» pide confirmarlo y cierra una sola vez aunque se pulse varias; si Copilot no deja, dice por qué.
 

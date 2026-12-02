@@ -1,46 +1,54 @@
 import { sinRepetir } from '../../ui/sin-repetir.js';
 import { recargar } from './ayudantes-cuenta.js';
 import { decir } from './ayudantes-vista.js';
-import { CANCELADA, CANCELAR, DENTRO, ENTRADA, GITHUB, METELO, PIDIENDO, SIN_CODIGO, SONDEO_MS } from './constantes.js';
+import { CANCELADA, CANCELAR, DENTRO, ENTRADA, GITHUB, METELO, PIDIENDO, SONDEO_MS } from './constantes.js';
 
-const cerrarPasos = (vista) => {
+const dejarDeSeguir = (vista) => {
   clearInterval(vista.sondeo);
+  vista.sondeo = null;
   vista.pasos.hidden = true;
   vista.entrar.disabled = false;
 };
 
 const acabar = async (vista, { ok, error }) => {
-  cerrarPasos(vista);
+  dejarDeSeguir(vista);
   if (ok) vista.toast(DENTRO);
-  await recargar(vista);
+  const recarga = recargar(vista);
   if (error && error !== CANCELADA) decir(vista, error, 'bad');
+  await recarga;
+};
+
+const ensenarPasos = (vista, { code, url }) => {
+  if (!vista.pasos.hidden) return;
+  vista.codigo.textContent = code;
+  vista.github.href = url ?? GITHUB;
+  vista.pasos.hidden = false;
+  decir(vista, METELO);
 };
 
 const mirar = async (vista) => {
   const entrada = await vista.api(ENTRADA).catch(() => null);
-  if (entrada && !entrada.running) await acabar(vista, entrada);
+  if (!entrada || !vista.sondeo) return;
+  if (!entrada.running) await acabar(vista, entrada);
+  else if (entrada.code) ensenarPasos(vista, entrada);
 };
 
-const ensenarPasos = (vista, { code, url }) => {
-  vista.codigo.textContent = code;
-  vista.github.href = url ?? GITHUB;
-  vista.pasos.hidden = false;
+const seguir = (vista, entrada) => {
   vista.entrar.disabled = true;
-  decir(vista, METELO);
-  clearInterval(vista.sondeo);
-  vista.sondeo = setInterval(sinRepetir(() => mirar(vista)), SONDEO_MS);
+  vista.sondeo ??= setInterval(sinRepetir(() => mirar(vista)), SONDEO_MS);
+  if (entrada.code) ensenarPasos(vista, entrada);
+  else decir(vista, PIDIENDO);
 };
 
-const sinCodigo = async (vista, { running, error }) => {
-  decir(vista, error ?? SIN_CODIGO, 'bad');
-  if (running) await vista.api(CANCELAR, { method: 'POST' });
+const seguirLaQueHaya = async (vista) => {
+  if (vista.sondeo) return;
+  const entrada = await vista.api(ENTRADA).catch(() => null);
+  if (entrada?.running) seguir(vista, entrada);
 };
 
 export const abrir = async (vista) => {
-  cerrarPasos(vista);
+  await seguirLaQueHaya(vista);
   await recargar(vista);
-  const entrada = await vista.api(ENTRADA).catch(() => ({}));
-  if (entrada.running && entrada.code) ensenarPasos(vista, entrada);
 };
 
 export const entrar = async (vista) => {
@@ -48,16 +56,16 @@ export const entrar = async (vista) => {
   decir(vista, PIDIENDO);
   try {
     const entrada = await vista.api(ENTRADA, { method: 'POST' });
-    if (entrada.running && entrada.code) return ensenarPasos(vista, entrada);
-    await sinCodigo(vista, entrada);
+    if (entrada.running) return seguir(vista, entrada);
+    await acabar(vista, entrada);
   } catch (error) {
+    vista.entrar.disabled = false;
     decir(vista, error.message, 'bad');
   }
-  vista.entrar.disabled = false;
 };
 
 export const cancelar = async (vista) => {
   await vista.api(CANCELAR, { method: 'POST' }).catch(() => null);
-  cerrarPasos(vista);
+  dejarDeSeguir(vista);
   await recargar(vista);
 };
