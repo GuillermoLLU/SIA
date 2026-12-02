@@ -15,7 +15,7 @@ Se monta con `{ casa, saludo, urlDe, decir, parar, elegir, decidir, alComprobar,
 - El bridge cuenta la conversación ([contar-lo-que-dice](../../../../server/asistente/contar-lo-que-dice/), [seguir-el-turno](../../../../server/asistente/seguir-el-turno/), [preguntar-a-la-persona](../../../../server/asistente/preguntar-a-la-persona/) y [ponerse-al-dia](../../../../server/asistente/ponerse-al-dia/)) por el socket de quien la monta.
 - Compartido global: `ui/html.js` (`esc`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-marcas.js` (`conMarca`) y `ui/pruebas/constantes.js` (`E2E`), en el e2e.
-- Compartido del dominio, solo en las pruebas: `compartido/pruebas/ayudantes-e2e.js` (`abrirChat` y `escribir`) y `constantes.js` (`ADIOS`), en el e2e.
+- Compartido del dominio, solo en las pruebas: `compartido/pruebas/ayudantes-e2e.js` (`abrirChat` y `escribir`), en el e2e.
 
 ## Estilos
 

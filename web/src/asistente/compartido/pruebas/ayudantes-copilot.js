@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { trama } from './ayudantes-tramas.js';
-import { ACABADO, ADIOS, DE_LA_CUENTA, MODELOS, PARADA_MS, RECIBIDO, SIN_CUENTA } from './constantes.js';
+import { ACABADO, CON_SESION, DE_LA_CUENTA, PARADA_MS, RECIBIDO, RESPUESTAS, SALIR } from './constantes.js';
 
 const enCasa = (nombre) => path.join(process.env.HOME, nombre);
 
@@ -17,18 +17,18 @@ const guionDe = (texto) => {
   }
 };
 
-const hacer = (sessionId, paso) => (Array.isArray(paso) ? avisar(sessionId, paso) : mandar({ ...paso, params: { sessionId, ...paso.params } }));
+const hacer = (sessionId, paso) => {
+  if (paso === SALIR) process.exit();
+  if (Array.isArray(paso)) avisar(sessionId, paso);
+  else mandar({ ...paso, params: { sessionId, ...paso.params } });
+};
 
 const recibir = ({ sessionId, prompt, displayPrompt = prompt }) => {
   avisar(sessionId, ['user.message', { content: displayPrompt }]);
   for (const paso of guionDe(prompt)) hacer(sessionId, paso);
-  if (prompt === ADIOS) process.exit();
 };
 
-const resultadoDe = (method) => {
-  if (method === 'auth.getStatus') return { isAuthenticated: !fs.existsSync(enCasa(SIN_CUENTA)), login: 'lola' };
-  return method === 'session.model.list' ? MODELOS : {};
-};
+const resultadoDe = (method) => ({ ...CON_SESION, ...JSON.parse(fs.readFileSync(enCasa(RESPUESTAS), 'utf8')) })[method] ?? {};
 
 export const atender = ({ id, method, params, result, error }) => {
   if (!DE_LA_CUENTA.includes(method)) fs.appendFileSync(enCasa(RECIBIDO), `${JSON.stringify({ id, method, params, result, error })}\n`);

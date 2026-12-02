@@ -9,3 +9,4 @@ export const VACIA = { model: null, effort: null, models: [], modelVia: null };
 export const DE_VARIOS = { ...META, models: [{ ...AUTO, provider: DE_GITHUB }, { ...SOL, id: 'llama', provider: DE_ACME }, { ...SOL, provider: DE_GITHUB }] };
 export const DE_UNO = { ...META, models: [{ ...AUTO, provider: DE_ACME }] };
 export const CON_UNO_SIN = { ...META, models: [AUTO, { ...SOL, provider: DE_ACME }] };
+export const DE_LA_CUENTA = { 'session.model.list': { list: [{ id: 'auto', name: 'Auto' }, { id: 'sol', name: 'GPT Sol', supportedReasoningEfforts: ['low', 'high'], defaultReasoningEffort: 'low' }] } };

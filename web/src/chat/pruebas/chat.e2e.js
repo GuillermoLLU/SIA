@@ -48,6 +48,15 @@ test('una pregunta de más no se envía: se dice y se queda escrita', E2E, async
   assert.deepEqual([(await pagina.inputValue(conMarca('preguntar'))).length, copilot.lanzados()], [DE_MAS.length, 0]);
 });
 
+test('una pregunta larga llega entera', E2E, async (t) => {
+  const copilot = conCopilot();
+  const { pagina } = await abrirSia(t, { usuario: QUIEN_CHATEA, entorno: copilot.entorno });
+  copilot.arrancar();
+  await preguntar(pagina, 'c'.repeat(5000));
+  await esperarA(async () => (await mensajes(pagina, 'mio')).length === 1);
+  assert.deepEqual([await mensajes(pagina, 'sin-eco'), copilot.recibidos().map(({ length }) => length)], [[], [5000]]);
+});
+
 test('recargar mientras arranca deja el chat abierto, sin abrir otro', E2E, async (t) => {
   const copilot = conCopilot();
   const { pagina } = await abrirSia(t, { usuario: QUIEN_CHATEA, entorno: copilot.entorno });

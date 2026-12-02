@@ -1,10 +1,10 @@
 export const CABECERA = /^Content-Length: (\d+)\r\n\r\n/;
 export const RECIBIDO = 'copilot-falso.jsonl';
-export const SIN_CUENTA = 'copilot-falso-sin-cuenta';
-export const ADIOS = 'adiós';
+export const RESPUESTAS = 'copilot-falso-respuestas.json';
 export const DE_LA_CUENTA = ['connect', 'auth.getStatus', 'account.getQuota'];
-export const MODELOS = { list: [{ id: 'auto', name: 'Auto' }, { id: 'sol', name: 'GPT Sol', supportedReasoningEfforts: ['low', 'high'], defaultReasoningEffort: 'low' }] };
+export const CON_SESION = { 'auth.getStatus': { isAuthenticated: true, login: 'lola' } };
 export const QUIEN_CHATEA = { id: 'u-e2e', email: 'e2e@sia.test', name: 'Lola', views: ['chat'] };
 export const ESPERA = { interval: 50, timeout: 15_000 };
 export const ACABADO = ['session.idle', {}];
+export const SALIR = 'salir';
 export const PARADA_MS = 600;

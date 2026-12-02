@@ -14,7 +14,7 @@ Se contesta una vez aunque se pulse varias: al contestar, los botones se apagan,
 - Compartido del dominio: `compartido/markdown.js` (`MARKDOWN`) y `markdown.css`.
 - Compartido global: `ui/html.js` (`esc`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-marcas.js` (`conMarca`) y `ui/pruebas/constantes.js` (`E2E`), en el e2e.
-- Compartido del dominio, solo en las pruebas: `compartido/pruebas/ayudantes-e2e.js` (`abrirChat`) y `constantes.js` (`ESPERA`), en el e2e.
+- Compartido del dominio, solo en las pruebas: `compartido/pruebas/ayudantes-e2e.js` (`abrirChat`), en el e2e.
 
 ## Estilos
 
