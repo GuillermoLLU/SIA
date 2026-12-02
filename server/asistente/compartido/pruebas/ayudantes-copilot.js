@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { AUTORIZADO, CUENTA, CUPOS, DICHO, SONDEO_MS } from './constantes.js';
+import { AUTORIZADO, CUENTA, CUPOS, DE_LA_ENTRADA, DICHO, SONDEO_MS, SUELTA } from './constantes.js';
 
 const enCasa = (nombre) => path.join(process.env.HOME, nombre);
 
@@ -25,6 +25,10 @@ export const atenderTramas = (trozo) => {
 export const atenderLineas = (trozo) => {
   for (const linea of trozo.toString().trim().split('\n')) process.stdout.write(`${respuestaA(JSON.parse(linea))}\n`);
 };
+
+export const apuntarEntrada = () => fs.writeFileSync(enCasa(DE_LA_ENTRADA), `${process.pid}`);
+
+export const apuntarSuelta = () => fs.writeFileSync(enCasa(SUELTA), '');
 
 export const decirCodigo = () => process.stdout.write(DICHO);
 

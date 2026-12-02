@@ -152,7 +152,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const fotos = path.join(workspace, 'issues');
   const metricas = path.join(workspace, 'metrics');
   const bases = path.join(workspace, 'bases');
-  fs.rmSync(adjuntos, { recursive: true, force: true }); // los adjuntos son por arranque
+  fs.rmSync(adjuntos, { recursive: true, force: true });
   fs.mkdirSync(adjuntos, { recursive: true });
   const rinconDeLaBase = crearRinconDeLaBase({ workspace, bases });
   const carpetaDeSkills = (b) => path.join(rinconDeLaBase(b), 'skills');
@@ -203,7 +203,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
   let drafts = null;
   try { drafts = createResolveDrafts({ DatabaseSync, file: path.join(fotos, 'borradores.sqlite'), fs }); }
   catch (e) { console.warn(`[sia] no se pudo abrir la BBDD de borradores de Resolver: ${e.message}`); }
-  const issuesSource = createIssuesSource(fotos); // la foto, una sola para Issues y Backlog
+  const issuesSource = createIssuesSource(fotos);
   // los Jira de los escalados del equipo, cada media hora (de momento, un Jira de prueba)
   const jiraWatch = createJiraWatch({ source: issuesSource, jira: createJiraMock({ file: path.join(fotos, 'jira-prueba.json'), fs }), log: console.warn });
   jiraWatch.start();
@@ -215,6 +215,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const lanzarCopilot = crearLanzarCopilot({ spec: ordenDeCopilot, env: () => cleanEnv({ ...env }), spawn, isWin });
   const cuentaDeCopilot = crearCuentaDeCopilot(lanzarCopilot);
   const entradaEnCopilot = crearEntrada({ lanzar: lanzarCopilot, alEntrar: () => bridge.authRestored() });
+  process.once('exit', entradaEnCopilot.cancelar);
   const bridge = createChatBridge({
     launchers: {
       installed: () => encontrarCopilot() !== null,
@@ -350,4 +351,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
   return ports;
 };
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await startBridge();
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  for (const senal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(senal, () => process.exit());
+  await startBridge();
+}

@@ -1,6 +1,6 @@
 # entrar-en-copilot (bridge)
 
-`POST /api/providers/copilot/login`: arranca la entrada en Copilot por código de dispositivo, o sigue con la que haya en marcha, y da cómo va: `{ running, ok, error, url, code }`, siempre con 200. Sin sesión de SIA, 401 (router).
+`POST /api/providers/copilot/login`: arranca la entrada en Copilot por código de dispositivo, o sigue con la que haya en marcha, y da cómo va: `{ running, ok, error, url, code }`, siempre con 200. Sin sesión de SIA, 401 (router). Si se cierra SIA con la entrada a medias, se cancela (la composición).
 
 ## Cómo se invoca
 

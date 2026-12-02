@@ -21,7 +21,7 @@ La mitad del bridge del dominio asistente: los chats con Copilot y lo que necesi
 | [carpeta-del-chat](carpeta-del-chat/) | La carpeta en la que corre un chat, para los chats |
 | [quitar-otras-bases](quitar-otras-bases/) | Quita del equipo las demás bases, cuando cambia la que se usa |
 
-`server/index.js` reparte `/api/upload`, `/api/uploads` y `/api/providers` por método y forma de la ruta a la de cada feature; lo que no es de ninguna da 404. Las de adjuntos las crea con la carpeta de adjuntos del workspace, que vacía al arrancar. Para la cuenta crea cómo se lanza Copilot (con orden-de-copilot y el entorno sin claves de GitHub), que da a cuenta-de-copilot, a salir-de-copilot y a la entrada; la cuenta se la da a su ruta y a los chats, y la entrada, a sus tres rutas. Cuando una entrada acaba bien, avisa a los chats que esperaban sesión.
+`server/index.js` reparte `/api/upload`, `/api/uploads` y `/api/providers` por método y forma de la ruta a la de cada feature; lo que no es de ninguna da 404. Las de adjuntos las crea con la carpeta de adjuntos del workspace, que vacía al arrancar. Para la cuenta crea cómo se lanza Copilot (con orden-de-copilot y el entorno sin claves de GitHub), que da a cuenta-de-copilot, a salir-de-copilot y a la entrada; la cuenta se la da a su ruta y a los chats, y la entrada, a sus tres rutas. Cuando una entrada acaba bien, avisa a los chats que esperaban sesión; al cerrar SIA, cancela la que haya a medias (no si se mata el proceso a la fuerza).
 
 De las carpetas del workspace, crea la de las bases con rincon-de-la-base, y de ella la de las skills de cada una, que da a carpeta-del-chat y a las skills de conocimiento. A los chats les da si Copilot está (encontrar-copilot), cómo se lanza (orden-de-copilot con los argumentos de su modo programable, y servidor-de-conocimiento), su entorno (clave-de-los-repos) y su carpeta (carpeta-del-chat); a carpeta-del-chat y a sincronizar-skills, renombrar-servidor. A quitar-otras-bases la llama cuando cambia la base en uso.
 
@@ -37,7 +37,7 @@ Lo usan entrar-en-copilot, ver-entrada-en-copilot y cancelar-entrada-en-copilot:
 En `pruebas/` están sus propias pruebas, con sus mutantes y lo que solo usan ellas (en `ayudantes.js`, la entrada de prueba, `conEntrada`), y lo que comparten las de las features:
 
 - El proceso falso y quien lo lanza (`procesoFalso` y `lanzadorFalso`, en `ayudantes.js`), para cuenta-de-copilot y salir-de-copilot.
-- Un Copilot falso (`copilot-falso.js`, con `ayudantes-copilot.js`) que el arnés pone al principio del `PATH` (`ayudantes-e2e.js`: `abrirConCopilot`), para los e2e de las rutas de la cuenta.
+- Un Copilot falso (`copilot-falso.js`, con `ayudantes-copilot.js`) que el arnés pone al principio del `PATH` (`ayudantes-e2e.js`: `abrirConCopilot`, que dice además si la entrada sigue viva o se quedó suelta al cerrar el bridge), para los e2e de las rutas de la cuenta.
 - La carpeta temporal (`carpetaTemporal`, en `ayudantes-carpetas.js`), para las features que tocan el disco.
 - En `constantes.js`, la entrada en marcha que esperan los e2e de entrar, ver y cancelar la entrada (`EN_MARCHA`).
 

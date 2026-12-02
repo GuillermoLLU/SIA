@@ -68,7 +68,7 @@ const pedirA = (api) => async (ruta, { token, metodo = 'GET', cuerpo } = {}) => 
 export const abrirBridge = async (t, usuario, base = {}) => {
   for (let intento = 1; intento <= INTENTOS_BRIDGE; intento += 1) {
     const bridge = await lanzarBridge(t, usuario, base);
-    if (bridge.vivo) return { pedir: pedirA(bridge.api), token: await entrar(bridge.api), estado: estadoDe(bridge.casa), salida: salidaDe(bridge.proceso) };
+    if (bridge.vivo) return { pedir: pedirA(bridge.api), token: await entrar(bridge.api), estado: estadoDe(bridge.casa), salida: salidaDe(bridge.proceso), cerrar: () => bridge.proceso.kill() };
     bridge.proceso.kill();
   }
   throw new Error(`El bridge de prueba no arrancó tras ${INTENTOS_BRIDGE} intentos.`);
