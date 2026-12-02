@@ -1,13 +1,13 @@
-import { execFile, spawn } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { randomInt, randomUUID } from 'node:crypto';
 import fs from 'node:fs';
-import http from 'node:http';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { setTimeout as dormir } from 'node:timers/promises';
-import { promisify } from 'node:util';
-import { BRIDGE_FALSO, ESPERA_BRIDGE_MS, INTENTOS_BRIDGE, PLATAFORMA, PUERTOS, RAIZ, SONDEO_MS, TIPOS, USUARIO_SNOWFLAKE, VITE, WEB } from './constantes.js';
+import { BRIDGE_FALSO, ESPERA_BRIDGE_MS, INTENTOS_BRIDGE, PLATAFORMA, PUERTOS, RAIZ, SONDEO_MS, SOCKET, USUARIO_SNOWFLAKE, VITE, WEB } from './constantes.js';
+
+const { build, preview } = await import(VITE);
 
 const libre = async (puerto) => {
   const sonda = net.createServer();
@@ -62,47 +62,16 @@ const lanzarBridge = async (casa, clave) => {
   throw new Error(`el bridge no arrancó tras ${INTENTOS_BRIDGE} intentos`);
 };
 
-const compilarWeb = (destino) => promisify(execFile)(process.execPath, [VITE, 'build', '--outDir', destino, '--emptyOutDir', '--logLevel', 'error'], { cwd: WEB, windowsHide: true });
-
-const fichero = (dir, url) => {
-  const ruta = new URL(url, 'http://localhost').pathname;
-  if (ruta === '/') return path.join(dir, 'index.html');
-  const pedido = path.resolve(dir, `.${ruta}`);
-  return pedido.startsWith(dir + path.sep) && fs.statSync(pedido, { throwIfNoEntry: false })?.isFile() ? pedido : null;
-};
-
-const servirEstatico = (dir, req, res) => {
-  const ruta = fichero(dir, req.url);
-  if (!ruta) return res.writeHead(404).end();
-  res.writeHead(200, { 'Content-Type': TIPOS[path.extname(ruta)] ?? 'application/octet-stream' });
-  return fs.createReadStream(ruta).pipe(res);
-};
-
-const reenviar = (api, req, res) => {
-  const ida = http.request({ host: '127.0.0.1', port: api, method: req.method, path: req.url, headers: req.headers }, (vuelta) => {
-    res.writeHead(vuelta.statusCode, vuelta.headers);
-    vuelta.pipe(res);
-  });
-  ida.on('error', () => (res.headersSent ? res.destroy() : res.writeHead(502).end()));
-  req.pipe(ida);
-};
-
-const tunel = (ws) => (req, socket, head) => {
-  const otro = net.connect(ws, '127.0.0.1');
-  const cabeceras = [];
-  for (let i = 0; i < req.rawHeaders.length; i += 2) cabeceras.push(`${req.rawHeaders[i]}: ${req.rawHeaders[i + 1]}`);
-  otro.write(`${req.method} ${req.url} HTTP/1.1\r\n${cabeceras.join('\r\n')}\r\n\r\n`);
-  otro.write(head);
-  socket.pipe(otro).pipe(socket);
-  otro.on('error', () => socket.destroy());
-  socket.on('error', () => otro.destroy());
-};
-
-const escuchar = (manejador, alSubir, puerto) => new Promise((listo, falla) => {
-  const servidor = http.createServer(manejador);
-  servidor.on('upgrade', alSubir);
-  servidor.once('error', falla);
-  servidor.listen(puerto, '127.0.0.1', () => listo(servidor));
+const servir = (web, bridge, puerto) => preview({
+  root: WEB,
+  logLevel: 'silent',
+  build: { outDir: web },
+  preview: {
+    host: '127.0.0.1',
+    port: puerto,
+    strictPort: true,
+    proxy: { '/api': `http://127.0.0.1:${bridge.api}`, [SOCKET]: { target: `ws://127.0.0.1:${bridge.ws}`, ws: true } },
+  },
 });
 
 export const abrirRevision = async (escenario, puerto) => {
@@ -110,8 +79,7 @@ export const abrirRevision = async (escenario, puerto) => {
   const web = path.join(casa, 'web'), datos = path.join(casa, 'snowflake.json'), clave = randomUUID();
   let bridge = null, servidor = null;
   const cerrar = async () => {
-    servidor?.closeAllConnections();
-    servidor?.close();
+    await servidor?.close();
     if (bridge) await parar(bridge.proceso);
     fs.rmSync(casa, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   };
@@ -119,9 +87,9 @@ export const abrirRevision = async (escenario, puerto) => {
     fs.writeFileSync(datos, JSON.stringify(escenario));
     fs.mkdirSync(path.join(casa, '.sia'));
     fs.writeFileSync(path.join(casa, '.sia', 'config.json'), JSON.stringify({ snowflake: { user: USUARIO_SNOWFLAKE } }));
-    await compilarWeb(web);
+    await build({ root: WEB, logLevel: 'silent', build: { outDir: web, emptyOutDir: true } });
     bridge = await lanzarBridge(casa, clave);
-    servidor = await escuchar((req, res) => (req.url.startsWith('/api/') ? reenviar(bridge.api, req, res) : servirEstatico(web, req, res)), tunel(bridge.ws), puerto);
+    servidor = await servir(web, bridge, puerto);
   } catch (e) {
     await cerrar();
     throw e;

@@ -7,7 +7,7 @@ import { E2E, SONDEO_MS } from './constantes.js';
 test('cancelar mientras Snowflake aún conecta: se corta al momento y la siguiente actualización trae los datos', E2E, async (t) => {
   const { pedir, url } = await abrirBridge(t, { esperas: [30000], filas: [fila({ INCIDENTNUMBER: 'INC000000000001', REPORTEDDATE: '2026-02-01 10:00:00.000', LASTMODIFIEDDATE: '2026-02-01 12:00:00.000' })] });
   const pagina = await fetch(url);
-  assert.equal(pagina.headers.get('content-type'), 'text/html; charset=utf-8');
+  assert.match(pagina.headers.get('content-type'), /^text\/html/);
   assert.match(await pagina.text(), /<title>SIA<\/title>/);
 
   const corriendo = pedir('/metrics/update', { metodo: 'POST' });

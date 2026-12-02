@@ -2,7 +2,8 @@ import { fileURLToPath } from 'node:url';
 
 export const RAIZ = fileURLToPath(new URL('../../../', import.meta.url));
 export const WEB = fileURLToPath(new URL('../../../web/', import.meta.url));
-export const VITE = fileURLToPath(new URL('../../../web/node_modules/vite/bin/vite.js', import.meta.url));
+export const VITE = new URL('../../../web/node_modules/vite/dist/node/index.js', import.meta.url).href;
+export const SOCKET = '^/\\?a=';
 export const BRIDGE_FALSO = new URL('./bridge-falso.mjs', import.meta.url).href;
 export const SNOWFLAKE_FALSO = new URL('./snowflake-falso.js', import.meta.url).href;
 export const PLATAFORMA = { SIA_PLATFORM_URL: 'https://e2e.supabase.co', SIA_PLATFORM_KEY: 'sb_publishable_e2e' };
@@ -16,7 +17,6 @@ export const ESPERA_BRIDGE_MS = 15000;
 export const SONDEO_MS = 100;
 export const INTENTOS_BRIDGE = 3;
 export const E2E = { timeout: 90000 };
-export const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.json': 'application/json', '.woff2': 'font/woff2' };
 export const ESPERA_REVISION_MS = 8000;
 export const FILAS_REVISION = [
   { INCIDENTNUMBER: 'INC000000100001', ASSIGNEE: 'ANA LOPEZ', SUMMARY: 'No imprime etiquetas en la línea 3', PRIORITY: 'High', STATUS: 'CLOSED', SERVICETYPE: 'User Service Restoration', REPORTEDDATE: '2026-11-03 08:10:00.000', LASTRESOLUTIONDATE: '2026-11-03 11:40:00.000', LASTMODIFIEDDATE: '2026-11-03 12:00:00.000' },

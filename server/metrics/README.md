@@ -36,7 +36,7 @@ Del compartido global del bridge, `server/shared`:
 - `remedy-entries.js`: `entries`, que abre las notas y el historial de Remedy en entradas con fecha, autor y texto (`incidents.js` y `remedy.js`).
 - `jira.js`: `jiraKey`, que saca la clave de Jira del ticket de proveedor de Remedy (`remedy.js`).
 
-Además, de `snowflake-sdk` (el conector) y de `node:sqlite` (el repositorio local). Las pruebas usan `undici` (`MockAgent`, para simular Supabase) y el Vite de `web/` (para compilar la web en la revisión).
+Además, de `snowflake-sdk` (el conector) y de `node:sqlite` (el repositorio local). Las pruebas usan `undici` (`MockAgent`, para simular Supabase) y el Vite de `web/` (para compilar la web y servirla, con su proxy, en la revisión).
 
 ## Datos
 
@@ -55,7 +55,7 @@ Además, de `snowflake-sdk` (el conector) y de `node:sqlite` (el repositorio loc
 npm run revision -- <puerto>
 ```
 
-Arranca SIA con el código del árbol para probar Métricas en un navegador, todo por ese puerto (de 1024 a 65535). Compila la web y la sirve, y reenvía la API y el socket de los chats a un bridge propio, con un HOME temporal y en dos puertos libres internos, al azar entre 20000 y 29999. Escribe la dirección y la cuenta, `elena@sia.test`, con una contraseña aleatoria nueva en cada arranque.
+Arranca SIA con el código del árbol para probar Métricas en un navegador, todo por ese puerto (de 1024 a 65535). Compila la web y la sirve con la vista previa de Vite, que reenvía la API (`/api`) y el socket de los chats (`/?a=`) a un bridge propio, con un HOME temporal y en dos puertos libres internos, al azar entre 20000 y 29999. Escribe la dirección y la cuenta, `elena@sia.test`, con una contraseña aleatoria nueva en cada arranque.
 
 - **Snowflake:** es simulado y trae cinco incidencias del grupo. Cada conexión tarda 8 s, para que dé tiempo a pulsar «Cancelar», y no abre el SSO.
 - **Configuración:** el usuario de Snowflake ya viene puesto.

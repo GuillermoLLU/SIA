@@ -4,8 +4,8 @@ import { GROUP, REQUIRED } from '../dataset.js';
 
 export const fila = (datos) => ({ ...Object.fromEntries(REQUIRED.map((c) => [c, ''])), ASSIGNEDGROUP: GROUP, ...datos });
 
-const pedirCon = (api, token) => async (ruta, { metodo = 'GET', cuerpo } = {}) => {
-  const respuesta = await fetch(`${api}${ruta}`, { method: metodo, headers: { 'X-SIA-Auth': token }, ...(cuerpo === undefined ? {} : { body: JSON.stringify(cuerpo) }) });
+const pedirCon = (api, token) => async (ruta, { metodo = 'GET' } = {}) => {
+  const respuesta = await fetch(`${api}${ruta}`, { method: metodo, headers: { 'X-SIA-Auth': token } });
   return { status: respuesta.status, body: await respuesta.json() };
 };
 
