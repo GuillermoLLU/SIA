@@ -125,16 +125,17 @@ El código se pasa a VSA + dominio feature a feature (épica #192). Dónde vive 
 | Feature | `<raíz>/<dominio>/<feature>/`, con sus pruebas en `pruebas/` |
 | Compartido de un dominio | `<raíz>/<dominio>/compartido/` |
 | Compartido global | `web/src/ui/` y `server/shared/`; sus ayudantes de prueba, en su `pruebas/` |
-| Composición | `web/src/main.js`, `server/index.js` y `server/router.js` |
+| Composición | `web/src/main.js`, `server/index.js`, `server/router.js` y `mcp/index.js` |
 
-Las raíces son `web/src/` y `server/` para el producto, donde las dos mitades de una feature llevan el mismo dominio y el mismo nombre, y `scripts/` para las herramientas del proyecto.
+Las raíces son `web/src/`, `server/` y `mcp/` para el producto, donde las dos mitades de una feature llevan el mismo dominio y el mismo nombre, y `scripts/` para las herramientas del proyecto.
 
 | Dominio | Qué cubre |
 |---|---|
 | [`scripts/calidad/`](scripts/calidad/) | Las órdenes de prueba: unitarias, e2e, cobertura y mutación; `afectadas`, que lista las features que toca un cambio, y `revision`, que arranca SIA por un solo puerto para revisarlo en vivo |
 | [`scripts/conocimiento/`](scripts/conocimiento/) | Las órdenes que montan y mantienen una base de conocimiento: el SQL de montaje, subir las skills comunes y copiar el conocimiento de otra base |
 | [`web/src/acceso/`](web/src/acceso/) y [`server/acceso/`](server/acceso/) | Quién entra y quién ve la pantalla: iniciar sesión, elegir la contraseña, cerrar sesión, la sesión y la vista que exige cada ruta del bridge, las personas del equipo (listarlas, darlas de alta, editarlas y borrarlas), los roles (listarlos, crearlos, editarlos y borrarlos) y el candado (bloquear, cambiar el PIN, desbloquear y el 423 de la API mientras está echado) |
-| [`web/src/conocimiento/`](web/src/conocimiento/) y [`server/conocimiento/`](server/conocimiento/) | La base de conocimiento de la instancia, qué proyectos ve cada persona y su clave de poder (en el bridge: abrir la base, su estado, sus permisos y los proyectos que se ven, ver la de la instancia, asignar y fijar proyectos, poner al día, quitar y revisar las claves, cargar la base asignada a quien inicia sesión, la Administración de proyectos, los enlaces rápidos, las skills publicadas, su copia en este equipo y el catálogo de la paleta, y los borradores del Laboratorio; en la web: la Administración de proyectos, los enlaces rápidos, el Laboratorio y la paleta de skills); el servidor MCP (`mcp/`) aún no está migrado |
+| [`web/src/conocimiento/`](web/src/conocimiento/) y [`server/conocimiento/`](server/conocimiento/) | La base de conocimiento de la instancia, qué proyectos ve cada persona y su clave de poder (en el bridge: abrir la base, su estado, sus permisos y los proyectos que se ven, ver la de la instancia, asignar y fijar proyectos, poner al día, quitar y revisar las claves, cargar la base asignada a quien inicia sesión, la Administración de proyectos, los enlaces rápidos, las skills publicadas, su copia en este equipo y el catálogo de la paleta, y los borradores del Laboratorio; en la web: la Administración de proyectos, los enlaces rápidos, el Laboratorio y la paleta de skills) |
+| [`mcp/conocimiento/`](mcp/conocimiento/) | Las herramientas del servidor MCP `knowledge` con las que los chats buscan, guardan, listan y borran en la base de conocimiento |
 
 El resto de carpetas de `web/src/` y `server/` todavía no está en un dominio: cada una es una feature suelta hasta que se migre.
 

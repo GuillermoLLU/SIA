@@ -77,7 +77,9 @@ El RAG que usan los chats (`search_knowledge`, `ingest_knowledge`,
 `list_contexts`, `list_entries`, `delete_entry`): embeddings en local (Xenova
 multilingual-e5-small, 384 dims) y búsqueda `match_chunks` en la base
 conectada. La conexión le llega del bridge por entorno en cada chat. La
-primera búsqueda descarga el modelo (~120 MB) una única vez.
+primera búsqueda descarga el modelo (~120 MB) una única vez. `index.js` es la
+composición y cada herramienta es una feature del dominio conocimiento; ver su
+[README](../mcp/conocimiento/README.md).
 
 ### `workspace/`
 

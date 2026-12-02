@@ -1,0 +1,35 @@
+const guardar = { fichero: '../guardar-entrada.js', pruebas: ['./guardar-entrada.test.js'] };
+const trocear = { fichero: '../trocear.js', pruebas: ['./trocear.test.js'] };
+const ayudantes = { fichero: '../ayudantes.js', pruebas: ['./trocear.test.js'] };
+
+export const MUTANTES = [
+  { ...guardar, busca: 'conAcceso({ base, proyectos }, ', cambia: '((hacer) => hacer)(' },
+  { ...guardar, busca: 'if (!(await contextosPermitidos()).has(contexto)) return', cambia: 'if (false) return' },
+  { ...guardar, busca: 'chunk_index: trozos.length', cambia: 'chunk_index: 0' },
+  { ...guardar, busca: 'vectorizar(PREFIJO, trozo)', cambia: 'vectorizar(PREFIJO, content)' },
+  { ...guardar, busca: ', ...AUTOR', cambia: '' },
+  { ...guardar, busca: 'source_type: origen, ', cambia: '' },
+  { ...guardar, busca: "select('id')", cambia: "select('zz')" },
+  { ...guardar, busca: 'if (error) return', cambia: 'if (false) return' },
+  { ...guardar, busca: 'entry_id: entrada.id, ', cambia: '' },
+  { ...guardar, busca: 'if (sinTrozos) {', cambia: 'if (false) {' },
+  { ...guardar, busca: "      await base.from('context_entries').delete().eq('id', entrada.id);\n", cambia: '' },
+  { ...guardar, busca: ".delete().eq('id', entrada.id)", cambia: '.delete()' },
+  { ...guardar, busca: ".eq('context_id', contexto)", cambia: '' },
+  { ...guardar, busca: 'head: true', cambia: 'head: false' },
+  { ...guardar, busca: 'chunks: trozos.length', cambia: 'chunks: 1' },
+  { ...trocear, busca: 'contenido.trim()', cambia: 'contenido' },
+  { ...trocear, busca: '.filter(Boolean)', cambia: '' },
+  { ...ayudantes, busca: 'hasta < texto.length', cambia: 'hasta <= texto.length' },
+  { ...ayudantes, busca: 'hasta < texto.length', cambia: 'hasta < texto.length - 1' },
+  { ...ayudantes, busca: 'hasta - SOLAPE', cambia: 'hasta' },
+  { ...ayudantes, busca: '.slice(desde, hasta).trim()', cambia: '.slice(desde, hasta)' },
+  { ...ayudantes, busca: '.slice(desde, hasta).trim()', cambia: '.slice(desde, hasta).trimEnd()' },
+  { ...ayudantes, busca: 'corte > LARGO * 0.5', cambia: 'true' },
+  { ...ayudantes, busca: 'limite >= texto.length', cambia: 'limite > texto.length' },
+  { ...ayudantes, busca: 'Math.max', cambia: 'Math.min' },
+  { ...ayudantes, busca: 'lastIndexOf', cambia: 'indexOf' },
+  { ...ayudantes, busca: 'corte > LARGO * 0.5', cambia: 'corte >= LARGO * 0.5' },
+  { ...ayudantes, busca: 'corte > LARGO * 0.5', cambia: 'corte > LARGO * 0.6' },
+  { ...ayudantes, busca: 'desde + corte + 1', cambia: 'desde + corte' },
+];
