@@ -15,5 +15,6 @@ export const QUIEN = { user: { id: '66666666-6666-4666-8666-666666666666', views
 export const ESTADO_FALSO = 'supabase-falso.json';
 export const BASE_LOCAL = 'https://127.0.0.1:2';
 export const RESERVADOS = new Set(['select', 'order', 'offset', 'limit', 'columns']);
-export const ID_ENTERO = /^eq\.-?\d+$/;
+export const ID_ENTERO = /^(eq\.|in\.\()-?\d+(,-?\d+)*\)?$/;
+export const CON_ID_DE_TEXTO = new Set(['skills']);
 export const NO_ES_ENTERO = { statusCode: 400, data: { message: 'invalid input syntax for type bigint' } };

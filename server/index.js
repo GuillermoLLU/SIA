@@ -68,11 +68,16 @@ import { rutaBorrarProyecto } from './conocimiento/borrar-proyecto/rutas.js';
 import { createSkillSync } from './skills/sync.js';
 import { skillList } from './skills/catalog.js';
 import { createResolveDrafts } from './issues/drafts.js';
-import { skillsRoutes } from './skills/routes.js';
 import { rutaListarEnlaces } from './conocimiento/listar-enlaces/rutas.js';
 import { rutaCrearEnlace } from './conocimiento/crear-enlace/rutas.js';
 import { rutaEditarEnlace } from './conocimiento/editar-enlace/rutas.js';
 import { rutaBorrarEnlace } from './conocimiento/borrar-enlace/rutas.js';
+import { rutaListarVisibilidades } from './conocimiento/listar-visibilidades/rutas.js';
+import { rutaListarSkills } from './conocimiento/listar-skills/rutas.js';
+import { rutaVerSkill } from './conocimiento/ver-skill/rutas.js';
+import { rutaPublicarSkill } from './conocimiento/publicar-skill/rutas.js';
+import { rutaRefrescarSkills } from './conocimiento/refrescar-skills/rutas.js';
+import { rutaBorrarSkill } from './conocimiento/borrar-skill/rutas.js';
 import { rutaListarBorradores } from './conocimiento/listar-borradores/rutas.js';
 import { rutaVerBorrador } from './conocimiento/ver-borrador/rutas.js';
 import { rutaGuardarBorrador } from './conocimiento/guardar-borrador/rutas.js';
@@ -217,6 +222,14 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['PUT :id', rutaGuardarBorrador(workspace.draftsDir)],
     ['DELETE :id', rutaBorrarBorrador(workspace.draftsDir)],
   ]);
+  const rutasSkills = new Map([
+    ['GET groups', rutaListarVisibilidades],
+    ['GET skills', rutaListarSkills],
+    ['GET skills/:id', rutaVerSkill],
+    ['POST skills/publish', rutaPublicarSkill(skillSync.sync)],
+    ['POST skills/refresh', rutaRefrescarSkills(skillSync.sync, skillsOf)],
+    ['DELETE skills/:id', rutaBorrarSkill(workspace.skillsDirFor, skillSync.sync)],
+  ]);
   const rutasAdministracion = new Map([
     ['GET check', rutaVerPermisos],
     ['GET projects', rutaListarProyectos(fetchAll)],
@@ -252,7 +265,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
       log: console.log,
     }), { json, readBody }),
     projects: (req, res, partes, contexto) => (rutasAdministracion.get(`${req.method} ${partes[0]}${partes[1] === undefined ? '' : '/:id'}`) ?? noEncontrado)(req, res, partes, contexto),
-    skills: skillsRoutes({ ...http_, sync: skillSync, workspace }),
+    skills: (req, res, partes, contexto) => (rutasSkills.get(`${req.method} ${partes[0]}${partes[1] === undefined ? '' : `/${req.method === 'POST' ? partes[1] : ':id'}`}`) ?? noEncontrado)(req, res, partes, contexto),
     drafts: (req, res, partes, contexto) => (rutasBorradores.get(`${req.method}${partes[0] === undefined ? '' : ' :id'}`) ?? noEncontrado)(req, res, partes, contexto),
     links: (req, res, partes, contexto) => (rutasEnlaces.get(`${req.method}${partes[0] === undefined ? '' : ' :id'}`) ?? noEncontrado)(req, res, partes, contexto),
     uploads: uploadsRoutes(workspace.uploadsDir, { ...http_, sendFile }),

@@ -1,10 +1,12 @@
-import { ID_ENTERO, RESERVADOS } from './constantes.js';
+import { CON_ID_DE_TEXTO, ID_ENTERO, RESERVADOS } from './constantes.js';
 
 const valores = (condicion) => (condicion.startsWith('in.(') ? condicion.slice('in.('.length, -1).split(',') : [condicion.slice('eq.'.length)]);
 
 export const cumple = (fila, consulta) => [...consulta].filter(([clave]) => !RESERVADOS.has(clave)).every(([columna, condicion]) => valores(condicion).includes(String(fila[columna])));
 
-export const idNoValido = (consulta) => consulta.has('id') && !ID_ENTERO.test(consulta.get('id'));
+export const idNoValido = (nombre, consulta) => !CON_ID_DE_TEXTO.has(nombre) && consulta.has('id') && !ID_ENTERO.test(consulta.get('id'));
+
+export const claveDeConflicto = (opciones, consulta) => (opciones.headers.prefer?.includes('resolution=merge-duplicates') ? (consulta.get('on_conflict') ?? 'id').split(',') : null);
 
 const comparar = (columna, signo) => (a, b) => signo * String(a[columna]).localeCompare(String(b[columna]), 'es', { numeric: true });
 

@@ -26,5 +26,3 @@ const byName = (a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
 export const walkDir = (dir, base = '') => fs.readdirSync(dir, { withFileTypes: true }).sort(byName).flatMap((e) =>
   e.isDirectory() ? walkDir(path.join(dir, e.name), path.posix.join(base, e.name))
     : [{ path: path.posix.join(base, e.name), content: fs.readFileSync(path.join(dir, e.name), 'utf8') }]);
-
-export const removeSkillDir = (dir, id) => fs.rmSync(path.join(dir, id), { recursive: true, force: true });

@@ -115,3 +115,23 @@ export const IDS_DE_SKILL_NO_VALIDOS = ['a', 'a'.repeat(65), '-faq', '_faq', 'co
 export const IDS_DE_SKILL_EN_EL_LIMITE = ['ab', `a${'b'.repeat(63)}`, 'Faq_2-x', '%66aq'];
 export const QUIEN_PRUEBA_SKILLS = { id: 'u-laboratorio', email: 'e2e@sia.test', name: 'Lara', views: ['lab'] };
 export const BASE_DEL_LABORATORIO = { ...BASE_E2E, clave: CLAVE_DEL_DUENO };
+const TOKEN_SGA = 'prj-sga-e2e';
+export const HUELLA_SGA = createHash('sha256').update(TOKEN_SGA).digest('hex');
+export const BASE_DE_QUIEN_LLAMA = { id: 'p-1', name: 'Base SIA', tokens: ['prj-sisu-e2e', TOKEN_SGA] };
+const GRUPOS = [{ token: 'prj-sisu-e2e', name: 'SISU' }, { token: 'prj-otro-e2e', name: 'Otro' }, { token: TOKEN_SGA, name: 'SGA' }];
+export const SKILLS = [
+  { id: 'jira', label: 'Jira', description: '', category: 'data', version: '1.0.0', enabled: true, scope: null },
+  { id: 'faq', label: 'FAQ', description: 'Preguntas', category: 'data', version: '1.0.0', enabled: true, scope: TOKEN_SGA },
+  { id: 'ajena', label: 'Ajena', description: '', category: 'data', version: '1.0.0', enabled: true, scope: 'prj-otro-e2e' },
+];
+const FICHEROS_DE_SKILLS = [
+  { id: 1, skill_id: 'faq', path: 'phases/01.md', content: 'Paso uno' },
+  { id: 2, skill_id: 'faq', path: 'SKILL.md', content: '---\ncommandLabel: FAQ\n---\n😀' },
+  { id: 3, skill_id: 'jira', path: 'SKILL.md', content: '---\ncommandLabel: Jira\n---' },
+];
+export const BASE_CON_SKILLS = {
+  ...BASE_E2E,
+  clave: CLAVE_DEL_DUENO,
+  asignados: [{ name: 'SGA', token: TOKEN_SGA }],
+  tablas: { access_groups: GRUPOS, skills: SKILLS, skill_files: FICHEROS_DE_SKILLS },
+};

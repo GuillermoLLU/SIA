@@ -15,8 +15,8 @@ test('la plantilla lleva el id como name y como título', () => {
   assert.match(t, /\n# mi-skill\n/);
 });
 
-test('groupName: nunca el token; sin nombre conocido, «otro proyecto»', () => {
-  const groups = [{ token: 't1', name: 'SGA' }];
+test('groupName: el nombre del proyecto; sin nombre conocido, «otro proyecto»', () => {
+  const groups = [{ id: 't1', name: 'SGA' }];
   assert.equal(groupName(groups, 't1'), 'SGA');
   assert.equal(groupName(groups, 't9', 'Viejo'), 'Viejo');
   assert.equal(groupName(groups, 't9'), 'otro proyecto');
@@ -25,9 +25,9 @@ test('groupName: nunca el token; sin nombre conocido, «otro proyecto»', () => 
 });
 
 test('scopeOptions: Común solo para el dueño; sin valor válido, el primer proyecto', () => {
-  const groups = [{ token: 't1', name: 'SGA' }, { token: 't2', name: 'SISU' }];
+  const groups = [{ id: 't1', name: 'SGA' }, { id: 't2', name: 'SISU' }];
   const owner = scopeOptions(groups, null, true);
-  assert.equal(owner.options[0].disabled, false);
+  assert.deepEqual(owner.options, [{ value: '', label: 'Común (todos)', disabled: false }, { value: 't1', label: 'SGA' }, { value: 't2', label: 'SISU' }]);
   assert.equal(owner.value, '');
   const agent = scopeOptions(groups, null, false);
   assert.equal(agent.options[0].disabled, true);

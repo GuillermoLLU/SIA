@@ -1,12 +1,12 @@
-import { createHash } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { siaHeaders } from '../../shared/credentials.js';
 import { permsFromRow } from '../../shared/perms.js';
+import { huella } from '../compartido/huella.js';
 import { NO_SE_LEEN_PROYECTOS } from './constantes.js';
 
 const abrirBase = (acceso) => createClient(acceso.url, acceso.publishable_key, { global: { headers: siaHeaders(undefined, acceso.power_key) } });
 
-const proyecto = (grupo) => ({ id: createHash('sha256').update(grupo.token).digest('hex'), name: grupo.name });
+const proyecto = (grupo) => ({ id: huella(grupo.token), name: grupo.name });
 
 const leerProyectos = async (acceso) => {
   const base = abrirBase(acceso);

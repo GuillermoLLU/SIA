@@ -1,7 +1,3 @@
-// El Laboratorio de skills, sus reglas (sin DOM): la plantilla de una skill
-// nueva, qué identificador vale, cómo se llama un proyecto a partir de su
-// token, qué puede elegir cada uno como visibilidad y qué se puede editar.
-
 export const SKILL_TEMPLATE = (id) => `---
 name: ${id}
 description: "Describe cuándo debe activarse esta skill y qué hace."
@@ -32,16 +28,16 @@ export const cleanSkillId = (id) => {
   return /^[a-z0-9][a-z0-9_-]{1,63}$/.test(clean) ? clean : null;
 };
 
-export const groupName = (groups, token, known = null) => groups.find((g) => g.token === token)?.name || known || 'otro proyecto';
+export const groupName = (groups, id, known = null) => groups.find((g) => g.id === id)?.name || known || 'otro proyecto';
 
 // El desplegable de Visibilidad: Común (solo lo puede elegir el dueño) y los
 // proyectos; el valor que queda (si no puede poner Común y no hay valor
 // válido, el primer proyecto).
 export const scopeOptions = (groups, scope, isOwner) => {
-  const options = [{ value: '', label: 'Común (todos)', disabled: !isOwner }, ...groups.map((g) => ({ value: g.token, label: g.name }))];
+  const options = [{ value: '', label: 'Común (todos)', disabled: !isOwner }, ...groups.map((g) => ({ value: g.id, label: g.name }))];
   const wanted = scope || '';
   const valid = options.some((o) => o.value === wanted && !o.disabled);
-  return { options, value: valid ? wanted : (!isOwner && groups.length ? groups[0].token : '') };
+  return { options, value: valid ? wanted : (!isOwner && groups.length ? groups[0].id : '') };
 };
 
 // Solo el dueño edita/publica/borra una skill COMÚN ya publicada.

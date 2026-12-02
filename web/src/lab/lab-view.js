@@ -21,7 +21,7 @@ export const mountLabView = ({ api, dialogs, perms, onSkills, onEditor, onCatalo
   const saveBtn = $('lab-save'), publishBtn = $('lab-publish'), deleteBtn = $('lab-delete'), refreshBtn = $('lab-refresh');
   const fileTabs = $('lab-file-tabs'), textarea = $('lab-textarea'), scopeSel = $('lab-scope');
   let cur = null;   // la skill abierta en el editor: { id, files: Map(path → content), active, dirty, isDraft, scope, readOnly }
-  let groups = [];  // proyectos para la visibilidad: [{ token, name }]
+  let groups = [];
 
   work.addEventListener('click', (e) => pickClick(work, e.target));
 

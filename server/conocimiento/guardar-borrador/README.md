@@ -31,4 +31,6 @@ Valida en la entrada, antes de escribir nada:
 - Compartido de conocimiento, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`servirConContexto`, `carpetaTemporal` y `ponerBorrador`) y `compartido/pruebas/constantes.js` (el borrador de prueba, los ids que valen y los que no, las claves que abren o no el Laboratorio y quien lo usa en los e2e con su base).
 - Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`pedir`), `shared/pruebas/constantes.js` (`E2E`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`: `abrirBridge`).
 
+La validación de los ficheros (`ayudantes-ficheros.js` y sus constantes) está duplicada en [publicar-skill](../publicar-skill/): solo la usan las dos.
+
 En las pruebas, `pruebas/ayudantes.js` lee lo que queda en disco para comprobarlo y simula un disco que se llena al escribir el segundo fichero y otro que no deja renombrar.
