@@ -7,10 +7,11 @@ import { pedir } from '../../../shared/pruebas/ayudantes.js';
 import { carpetaTemporal, ponerBorrador, servirConContexto } from '../../compartido/pruebas/ayudantes.js';
 import { ABRE_TODO, BORRADOR, NO_LABORATORIO, SOLO_LAB, SOLO_LECTURA } from '../../compartido/pruebas/constantes.js';
 
-test('da el id de cada borrador guardado, sin los ficheros sueltos', async (t) => {
+test('da el id de cada borrador guardado, sin los ficheros sueltos ni lo que dejó un guardado cortado', async (t) => {
   const carpeta = carpetaTemporal(t);
   ponerBorrador(carpeta, 'faq', BORRADOR);
   ponerBorrador(carpeta, 'otra', BORRADOR);
+  ponerBorrador(carpeta, '.faq', BORRADOR);
   fs.writeFileSync(path.join(carpeta, 'suelto.md'), 'x');
   const url = await servirConContexto(t, rutaListarBorradores(carpeta), { perms: SOLO_LAB });
   const { status, body } = await pedir(url, 'GET');

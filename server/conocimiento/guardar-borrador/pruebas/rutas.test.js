@@ -6,8 +6,8 @@ import { rutaGuardarBorrador } from '../rutas.js';
 import { pedir } from '../../../shared/pruebas/ayudantes.js';
 import { carpetaTemporal, ponerBorrador, servirConContexto } from '../../compartido/pruebas/ayudantes.js';
 import { ABRE_TODO, BORRADOR, ID_MAL, IDS_DE_SKILL_EN_EL_LIMITE, IDS_DE_SKILL_NO_VALIDOS, NO_LABORATORIO, SOLO_LAB, SOLO_LECTURA } from '../../compartido/pruebas/constantes.js';
-import { enDisco } from './ayudantes.js';
-import { CUERPOS_SIN_FICHEROS, EN_EL_LIMITE, FICHERO_MAL, FICHEROS_MAL, FUERA_DEL_LIMITE, RUTA_MAL, RUTAS_QUE_NO_VALEN, RUTAS_QUE_SE_LIMPIAN, RUTAS_QUE_VALEN, SIN_FICHEROS } from './constantes.js';
+import { discoQueSeLlena, enDisco } from './ayudantes.js';
+import { CUERPOS_SIN_FICHEROS, EN_EL_LIMITE, FICHERO_MAL, FICHEROS_MAL, FUERA_DEL_LIMITE, PARECIDAS, RESTO_DE_UN_CORTE, RUTA_MAL, RUTAS_QUE_NO_VALEN, RUTAS_QUE_VALEN, SIN_FICHEROS } from './constantes.js';
 
 test('guarda el borrador con sus ficheros en sus carpetas, y lo que tenía antes se va', async (t) => {
   const carpeta = carpetaTemporal(t);
@@ -26,14 +26,30 @@ for (const ruta of RUTAS_QUE_VALEN) {
   });
 }
 
-for (const [ruta, limpia] of RUTAS_QUE_SE_LIMPIAN) {
-  test(`una ruta con \\ o con ./ se guarda limpia: ${ruta}`, async (t) => {
-    const carpeta = carpetaTemporal(t);
-    const url = await servirConContexto(t, rutaGuardarBorrador(carpeta), { perms: ABRE_TODO });
-    await pedir(`${url}/faq`, 'PUT', { files: [{ path: ruta, content: 'x' }] });
-    assert.deepEqual(enDisco(path.join(carpeta, 'faq')), [{ path: limpia, content: 'x' }]);
-  });
-}
+test('rutas que se parecen sin ser la misma ni una carpeta de otra se guardan todas', async (t) => {
+  const carpeta = carpetaTemporal(t);
+  const url = await servirConContexto(t, rutaGuardarBorrador(carpeta), { perms: ABRE_TODO });
+  assert.deepEqual(await pedir(`${url}/faq`, 'PUT', { files: PARECIDAS }), { status: 200, body: { ok: true } });
+  assert.deepEqual(enDisco(path.join(carpeta, 'faq')), PARECIDAS);
+});
+
+test('lo que dejó un guardado cortado por un cierre no entra en el siguiente', async (t) => {
+  const carpeta = carpetaTemporal(t);
+  ponerBorrador(carpeta, '.faq', RESTO_DE_UN_CORTE);
+  const url = await servirConContexto(t, rutaGuardarBorrador(carpeta), { perms: ABRE_TODO });
+  await pedir(`${url}/faq`, 'PUT', { files: BORRADOR });
+  assert.deepEqual([enDisco(path.join(carpeta, 'faq')), fs.readdirSync(carpeta)], [BORRADOR, ['faq']]);
+});
+
+test('si el disco falla a mitad, el borrador de antes se queda como estaba y no queda nada a medias', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const carpeta = carpetaTemporal(t);
+  ponerBorrador(carpeta, 'faq', RESTO_DE_UN_CORTE);
+  discoQueSeLlena(t);
+  const url = await servirConContexto(t, rutaGuardarBorrador(carpeta), { perms: ABRE_TODO });
+  assert.deepEqual(await pedir(`${url}/faq`, 'PUT', { files: BORRADOR }), { status: 500, body: { error: 'Error interno.' } });
+  assert.deepEqual([enDisco(path.join(carpeta, 'faq')), fs.readdirSync(carpeta)], [RESTO_DE_UN_CORTE, ['faq']]);
+});
 
 for (const [i, ficheros] of EN_EL_LIMITE.entries()) {
   test(`en el límite se guarda: ${i}`, async (t) => {
@@ -53,7 +69,7 @@ for (const [cuerpo, motivo] of [
   test(`no guarda nada y dice por qué: ${JSON.stringify(cuerpo).slice(0, 80)} → ${motivo}`, async (t) => {
     const carpeta = carpetaTemporal(t);
     ponerBorrador(carpeta, 'faq', BORRADOR);
-    const url = await servirConContexto(t, rutaGuardarBorrador(path.join(carpeta)), { perms: ABRE_TODO });
+    const url = await servirConContexto(t, rutaGuardarBorrador(carpeta), { perms: ABRE_TODO });
     assert.deepEqual(await pedir(`${url}/faq`, 'PUT', cuerpo), { status: 400, body: { error: motivo } });
     assert.deepEqual([enDisco(path.join(carpeta, 'faq')), fs.readdirSync(carpeta)], [BORRADOR, ['faq']]);
   });

@@ -1,4 +1,3 @@
-import path from 'node:path';
 import { failed, json, readBody } from '../../shared/http.js';
 import { ID_NO_VALIDO, SIN_LABORATORIO } from '../compartido/constantes.js';
 import { idDeSkill } from '../compartido/id-de-skill.js';
@@ -13,7 +12,7 @@ export const rutaGuardarBorrador = (carpeta) => async (req, res, [parte], { perm
     const { files } = await readBody(req);
     const problema = problemaDeLosFicheros(files);
     if (problema) return json(res, 400, { error: problema });
-    escribirBorrador(path.join(carpeta, id), files);
+    escribirBorrador(carpeta, id, files);
     return json(res, 200, { ok: true });
   } catch (error) {
     return failed(json, res, error);

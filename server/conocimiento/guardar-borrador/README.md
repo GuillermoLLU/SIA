@@ -1,15 +1,14 @@
 # guardar-borrador (bridge)
 
-`PUT /api/drafts/:id { files: [{ path, content }] }`: guarda un borrador del Laboratorio en este equipo, desde cero: lo que tuviera antes se va. Pide que la clave de poder de quien llama abra el Laboratorio (`lab`). El id es el de una skill, como en [ver-borrador](../ver-borrador/).
+`PUT /api/drafts/:id { files: [{ path, content }] }`: guarda un borrador del Laboratorio en este equipo, desde cero: lo que tuviera antes se va. Lo escribe entero aparte, en `.<id>`, y lo cambia de una vez: si el disco falla, se queda el de antes y no queda nada a medias. Pide que la clave de poder de quien llama abra el Laboratorio (`lab`). El id es el de una skill, como en [ver-borrador](../ver-borrador/).
 
 Valida en la entrada, antes de escribir nada:
 
 - Entre 1 y 200 ficheros, cada uno con su ruta y su contenido como texto.
-- Una ruta relativa de hasta 200 caracteres, con carpetas y nombres de letras (también con tilde), números, espacios, puntos, guiones, guiones bajos o paréntesis. Cada tramo empieza por letra, número o guion bajo y no acaba en punto ni en espacio. Así no sale de la carpeta del borrador ni crea nombres que Windows no admite.
+- Una ruta relativa de hasta 200 caracteres, con carpetas y nombre separados por `/`, de letras (también con tilde), números, espacios, puntos, guiones, guiones bajos o paréntesis. Cada tramo empieza por letra, número o guion bajo, no acaba en punto ni en espacio y no pasa de 255 bytes. Así no sale de la carpeta del borrador. Se guarda tal como llega o se rechaza: no se corrige una barra invertida, una barra doble ni un `./`.
 - Un contenido de hasta 1.000.000 de caracteres, contados como se ven (un emoji es uno).
-- Ninguna ruta repetida, aunque cambien las mayúsculas, que en Windows y macOS serían el mismo fichero.
-
-Las barras invertidas, las barras dobles y los `./` se limpian: `phases\01.md` se guarda como `phases/01.md`.
+- Ninguna ruta repetida, aunque cambien las mayúsculas o se escriba con letras que el disco de macOS trata como la misma (la K de kelvin y la k, la ß y ss).
+- Ninguna ruta que sea a la vez un fichero y la carpeta de otro (`phases` y `phases/01.md`).
 
 | Respuesta | Cuándo |
 |---|---|
@@ -32,4 +31,4 @@ Las barras invertidas, las barras dobles y los `./` se limpian: `phases\01.md` s
 - Compartido de conocimiento, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`servirConContexto`, `carpetaTemporal` y `ponerBorrador`) y `compartido/pruebas/constantes.js` (el borrador de prueba, los ids que valen y los que no, las claves que abren o no el Laboratorio y quien lo usa en los e2e con su base).
 - Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`pedir`), `shared/pruebas/constantes.js` (`E2E`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`: `abrirBridge`).
 
-En las pruebas, `pruebas/ayudantes.js` lee lo que queda en disco para comprobarlo.
+En las pruebas, `pruebas/ayudantes.js` lee lo que queda en disco para comprobarlo y simula un disco que se llena al escribir el segundo fichero.

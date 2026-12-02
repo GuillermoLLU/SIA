@@ -1,12 +1,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { rutaLimpia } from './ayudantes-ficheros.js';
 
-export const escribirBorrador = (carpeta, ficheros) => {
-  fs.rmSync(carpeta, { recursive: true, force: true });
-  for (const fichero of ficheros) {
-    const destino = path.join(carpeta, ...rutaLimpia(fichero.path).split('/'));
-    fs.mkdirSync(path.dirname(destino), { recursive: true });
-    fs.writeFileSync(destino, fichero.content);
+export const escribirBorrador = (carpeta, id, ficheros) => {
+  const nuevo = path.join(carpeta, `.${id}`);
+  fs.rmSync(nuevo, { recursive: true, force: true });
+  try {
+    for (const fichero of ficheros) {
+      const destino = path.join(nuevo, ...fichero.path.split('/'));
+      fs.mkdirSync(path.dirname(destino), { recursive: true });
+      fs.writeFileSync(destino, fichero.content);
+    }
+    fs.rmSync(path.join(carpeta, id), { recursive: true, force: true });
+    fs.renameSync(nuevo, path.join(carpeta, id));
+  } finally {
+    fs.rmSync(nuevo, { recursive: true, force: true });
   }
 };
