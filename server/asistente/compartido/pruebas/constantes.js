@@ -8,5 +8,5 @@ export const QUIEN_USA_COPILOT = { id: '99999999-9999-4999-8999-999999999999', e
 export const CUPOS = { quotaSnapshots: { chat: { isUnlimitedEntitlement: false, entitlementRequests: 200, usedRequests: 30, remainingPercentage: 85 } } };
 export const ESPERA = { interval: 50, timeout: 5000 };
 export const SIN_COBERTURA = { ...process.env, NODE_V8_COVERAGE: undefined };
-export const MIENTRAS_VIVA = 'setInterval(() => { try { process.kill(Number(process.argv[1]), 0); } catch { process.exit(); } }, 50);';
+const MIENTRAS_VIVA = 'setInterval(() => { try { process.kill(Number(process.argv[1]), 0); } catch { process.exit(); } }, 50);';
 export const LANZADOR_CON_HIJO = `const hijo = require('node:child_process').spawn(process.execPath, ['-e', ${JSON.stringify(MIENTRAS_VIVA)}, process.argv[1]], { stdio: 'ignore' }); console.log(hijo.pid); ${MIENTRAS_VIVA}`;
