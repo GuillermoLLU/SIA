@@ -9,6 +9,14 @@ for (const ficheros of [[MD], ...EN_EL_LIMITE.map((otros) => [MD, ...otros])]) {
   });
 }
 
+test('un fichero con el nombre de una carpeta interior de otra ruta vale', () => {
+  assert.equal(problemaDeLosFicheros([MD, { path: 'b', content: 'x' }, { path: 'a/b/c.md', content: 'x' }]), null);
+});
+
+test('con varios problemas, dice el del primer fichero', () => {
+  assert.equal(problemaDeLosFicheros([{ path: 'a*b.md', content: 'x' }, { path: 'otro.md' }]), RUTA_MAL);
+});
+
 for (const ruta of RUTAS_QUE_VALEN) {
   test(`una ruta que vale: ${ruta}`, () => {
     assert.equal(problemaDeLosFicheros([{ path: ruta, content: 'x' }]), null);

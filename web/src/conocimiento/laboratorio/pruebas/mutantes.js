@@ -21,4 +21,9 @@ export const MUTANTES = [
   { fichero: '../ayudantes-turnos.js', busca: '  e.enEspera = false;\n', cambia: '', pruebas: ['./turnos.test.js'] },
   { fichero: '../ayudantes-turnos.js', busca: '.finally(() => { e.turno = null; })', cambia: '', pruebas: ['./turnos.test.js'] },
   { fichero: '../ayudantes-turnos.js', busca: 'e.turno = accion()', cambia: 'accion()', pruebas: ['./turnos.test.js'] },
+  { fichero: '../ayudantes-reglas.js', busca: 'visibilidades.find(', cambia: 'visibilidades.findLast(', pruebas: ['./reglas.test.js'] },
+  { fichero: '../ayudantes-reglas.js', busca: "?? conocido ?? 'otro proyecto'", cambia: "|| conocido || 'otro proyecto'", pruebas: ['./reglas.test.js'] },
+  { fichero: '../ayudantes-reglas.js', busca: "skill.scopeName ?? 'proyecto eliminado'", cambia: "skill.scopeName || 'proyecto eliminado'", pruebas: ['./reglas.test.js'] },
+  { fichero: '../ayudantes-turnos.js', busca: 'e.enEspera = false;\n  await conTurno', cambia: 'e.enEspera = false;\n  conTurno', pruebas: ['./turnos.test.js'] },
+  { fichero: '../ayudantes-turnos.js', busca: 'if (e.turno || e.enEspera) return;\n  await conTurno', cambia: 'if (e.turno || e.enEspera) return;\n  conTurno', pruebas: ['./turnos.test.js'] },
 ];

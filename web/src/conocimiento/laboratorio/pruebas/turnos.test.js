@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { enSuTurno, siEstaLibre } from '../ayudantes-turnos.js';
+import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
 import { accionRetenida, libre } from './ayudantes-turnos.js';
 
 test('libre, la acción empieza en el momento y al acabar deja el turno libre', async () => {
@@ -73,6 +74,19 @@ test('mientras un gesto está en marcha, otra acción no empieza', async () => {
   await esperado;
   assert.equal(tarde.veces(), 0);
 });
+
+for (const empezar of [siEstaLibre, enSuTurno]) {
+  test(`no da por hecha la acción hasta que acaba: ${empezar.name}`, async () => {
+    const accion = accionRetenida();
+    const pasos = [];
+    const hecha = empezar(libre(), accion.hacer).then(() => pasos.push('hecha'));
+    await asentar();
+    assert.deepEqual(pasos, []);
+    accion.acabar();
+    await hecha;
+    assert.deepEqual(pasos, ['hecha']);
+  });
+}
 
 test('si la acción falla, el turno queda libre', async () => {
   const e = libre();

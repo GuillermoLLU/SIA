@@ -28,6 +28,14 @@ test('el nombre de un proyecto: el que se ve, el que ya se conocía o «otro pro
   assert.deepEqual([nombreDelProyecto(VISIBILIDADES, 'h-sisu', 'Viejo'), nombreDelProyecto(VISIBILIDADES, 'h-9', 'Viejo'), nombreDelProyecto(VISIBILIDADES, 'h-9')], ['SISU', 'Viejo', 'otro proyecto']);
 });
 
+test('un nombre vacío, del proyecto o ya conocido, se queda vacío', () => {
+  assert.deepEqual([nombreDelProyecto([{ id: 'h-sga', name: '' }], 'h-sga', 'Viejo'), nombreDelProyecto([], 'h-sga', ''), etiqueta([], { scope: 'h-9', scopeName: '' })], ['', '', '']);
+});
+
+test('si dos proyectos comparten id, el nombre es el del primero', () => {
+  assert.equal(nombreDelProyecto([{ id: 'h-sga', name: 'Uno' }, { id: 'h-sga', name: 'Dos' }], 'h-sga'), 'Uno');
+});
+
 test('la etiqueta de una skill: su proyecto, «proyecto eliminado» o «Común»', () => {
   assert.deepEqual([{ scope: 'h-sga', scopeName: null }, { scope: 'h-9', scopeName: 'Viejo' }, { scope: 'h-9', scopeName: null }, { scope: null, scopeName: null }].map((skill) => etiqueta(VISIBILIDADES, skill)), ['SGA', 'Viejo', 'proyecto eliminado', 'Común']);
 });

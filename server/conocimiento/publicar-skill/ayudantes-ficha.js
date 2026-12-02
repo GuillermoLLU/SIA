@@ -6,8 +6,8 @@ const lineaDe = (linea) => {
 };
 
 const cabecera = (texto) => {
-  const encontrada = texto.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-  return encontrada ? Object.fromEntries(encontrada[1].split('\n').flatMap(lineaDe)) : {};
+  const encontrada = texto.match(/^---\r?\n[\s\S]*?\n---/);
+  return encontrada ? Object.fromEntries(encontrada[0].split('\n').flatMap(lineaDe)) : {};
 };
 
 export const fichaDe = (id, texto) => {

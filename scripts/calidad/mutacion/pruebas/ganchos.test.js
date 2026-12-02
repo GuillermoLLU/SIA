@@ -16,7 +16,7 @@ test('la marca de quien importa pasa a lo que importa del proyecto', () => {
   assert.deepEqual(ganchosConM1().resolve('./a.js', { parentURL: `file:///p/t.js?${MARCA_M1}` }, siguienteResuelve('file:///p/a.js')), { url: `file:///p/a.js?${MARCA_M1}`, format: 'module' });
 });
 
-for (const url of ['node:fs', 'file:///p/node_modules/x/a.js']) {
+for (const url of ['node:fs', 'data:text/javascript,file:', 'file:///p/node_modules/x/a.js']) {
   test(`lo que no es del proyecto no lleva marca: ${url}`, () => {
     assert.deepEqual(ganchosConM1().resolve('x', { parentURL: `file:///p/t.js?${MARCA_M1}` }, siguienteResuelve(url)), { url, format: 'module' });
   });

@@ -15,6 +15,10 @@ test('si su proyecto ya no está, sin nombre', () => {
   assert.deepEqual(conSuProyecto([AJENA], []), [{ id: 'ajena', scope: HUELLA_AJENA, scopeName: null }]);
 });
 
+test('un proyecto con el nombre vacío lo lleva vacío', () => {
+  assert.equal(conSuProyecto([AJENA], [{ ...GRUPO, name: '' }])[0].scopeName, '');
+});
+
 test('sin skills, nada', () => {
   assert.deepEqual(conSuProyecto([], [GRUPO]), []);
 });
