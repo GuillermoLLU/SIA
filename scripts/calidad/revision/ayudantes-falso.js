@@ -150,7 +150,7 @@ const huella = (token) => createHash('sha256').update(token).digest('hex');
 const conocimientoDe = (cuenta) => (cuenta.asignados?.length ? [{ base_id: BASE_DE_REVISION.id, groups: cuenta.asignados.map(({ token, name }) => ({ id: huella(token), name })) }] : []);
 
 const guardarConocimiento = (estado, opciones) => {
-  const { p_user: id, p_base: base, p_groups: grupos } = JSON.parse(opciones.body);
+  const { p_user: id, p_groups: grupos } = JSON.parse(opciones.body);
   const cuenta = cuentaDe(estado, id);
   if (!cuenta) return PERSONA_INEXISTENTE;
   cuenta.asignados = grupos;
