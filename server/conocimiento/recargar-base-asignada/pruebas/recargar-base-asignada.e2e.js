@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { abrirBridge } from '../../../shared/pruebas/ayudantes-e2e.js';
 import { E2E } from '../../../shared/pruebas/constantes.js';
 import { BASE_E2E, PROYECTO_1 } from '../../compartido/pruebas/constantes.js';
-import { esperarA } from './ayudantes.js';
+import { esperarA } from '../../compartido/pruebas/ayudantes.js';
 import { EN_USO, GESTORA_CON_ID } from './constantes.js';
 
 test('al cambiar los proyectos de quien llama, el bridge vuelve a cargar su base con ellos', E2E, async (t) => {

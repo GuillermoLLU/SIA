@@ -41,3 +41,4 @@ export const BASE_CON_SKILLS = {
     skill_files: [{ id: 1, skill_id: 'faq', path: 'SKILL.md', content: '# FAQ' }, { id: 2, skill_id: 'jira', path: 'SKILL.md', content: '# Jira' }],
   },
 };
+export const SALUDO_CON_UN_CHAT = { type: 'hello', copilot: { available: true }, skills: [], sessions: [{ id: 'c1', attached: false }], accessProjects: [] };

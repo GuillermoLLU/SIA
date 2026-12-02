@@ -135,3 +135,5 @@ export const BASE_CON_SKILLS = {
   asignados: [{ name: 'SGA', token: TOKEN_SGA }],
   tablas: { access_groups: GRUPOS, skills: SKILLS, skill_files: FICHEROS_DE_SKILLS },
 };
+export const ESPERA_MS = 5_000;
+export const SONDEO_MS = 50;

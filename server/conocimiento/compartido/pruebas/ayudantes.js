@@ -1,11 +1,12 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { setTimeout as dormir } from 'node:timers/promises';
 import { createClient } from '@supabase/supabase-js';
 import { MockAgent, getGlobalDispatcher, setGlobalDispatcher } from 'undici';
 import { servir } from '../../../shared/pruebas/ayudantes.js';
 import { deTabla, postgrestFalso } from '../../../shared/pruebas/postgrest-falso.js';
-import { ACCESO, BASE_DE_LA_INSTANCIA, RECHAZO } from './constantes.js';
+import { ACCESO, BASE_DE_LA_INSTANCIA, ESPERA_MS, RECHAZO, SONDEO_MS } from './constantes.js';
 
 const guardada = (claves, { p_user: usuario, p_base: base, p_power_key: clave }) => [
   ...claves.filter((fila) => fila.user_id !== usuario || fila.base_id !== base),
@@ -117,5 +118,13 @@ export const ponerBorrador = (carpeta, id, ficheros) => {
     const destino = path.join(carpeta, id, ...fichero.path.split('/'));
     fs.mkdirSync(path.dirname(destino), { recursive: true });
     fs.writeFileSync(destino, fichero.content);
+  }
+};
+
+export const esperarA = async (condicion) => {
+  const limite = Date.now() + ESPERA_MS;
+  while (!condicion()) {
+    if (Date.now() > limite) throw new Error('No llegó a pasar a tiempo.');
+    await dormir(SONDEO_MS);
   }
 };

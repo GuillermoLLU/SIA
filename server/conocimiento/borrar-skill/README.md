@@ -22,7 +22,7 @@
 - La copia de las skills en disco, en la carpeta que le da la composición.
 - Compartido de conocimiento: el id de una skill (`compartido/id-de-skill.js`), los avisos de id inválido y de sin Laboratorio (`compartido/constantes.js`) y el resultado de una consulta a la base (`compartido/resultado.js`).
 - Compartido global: `shared/http.js` (`json` y `failed`).
-- Compartido de conocimiento, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`servirConContexto`, `baseDeTablasFalsa`, `carpetaTemporal` y `ponerBorrador`) y `compartido/pruebas/constantes.js` (las skills de prueba, la base con ellas de los e2e, la base de quien llama, un borrador de prueba, los ids que valen y los que no, las claves del dueño y las que abren o no el Laboratorio, y quien lo usa en los e2e).
+- Compartido de conocimiento, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`esperarA`, `servirConContexto`, `baseDeTablasFalsa`, `carpetaTemporal` y `ponerBorrador`) y `compartido/pruebas/constantes.js` (las skills de prueba, la base con ellas de los e2e, la base de quien llama, un borrador de prueba, los ids que valen y los que no, las claves del dueño y las que abren o no el Laboratorio, y quien lo usa en los e2e).
 - Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`pedir`), `shared/pruebas/constantes.js` (`E2E`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`: `abrirBridge`, con `supabase-falso.js`, que sirve la base en uso con sus tablas).
 
 Saber si una skill es común está duplicado en [publicar-skill](../publicar-skill/): solo lo usan las dos.

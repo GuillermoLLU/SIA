@@ -14,7 +14,7 @@ Sin una sesión válida no hace nada. Si no se puede cargar, lo deja en el regis
 
 - El cliente de la base de la instancia y las sesiones de acceso (`autenticacion.context(token)`), que le pasa la composición, y la revisión de las claves ([revisar-claves](../revisar-claves/)).
 - Compartido de conocimiento: la base en uso (`compartido/base-asignada.js`), su carga (`compartido/cargar-asignada.js`) y la sesión de quien llama, con los fallos al registro (`compartido/con-sesion.js`).
-- Compartido de conocimiento, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`plataformaFalsa`, `autenticacionFalsa` y `avisosDelRegistro`) y `compartido/pruebas/constantes.js`.
+- Compartido de conocimiento, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`plataformaFalsa`, `autenticacionFalsa`, `avisosDelRegistro` y `esperarA`) y `compartido/pruebas/constantes.js`.
 - Compartido global, solo en las pruebas: `shared/pruebas/constantes.js` (`E2E`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`: `abrirBridge`, con `supabase-falso.js`).
 
-Esperar a que algo pase en el bridge del e2e (`pruebas/ayudantes.js`: `esperarA`) y lo asignado sin proyectos ni clave (`pruebas/constantes.js`: `FILA_SIN_PROYECTOS`) están duplicados en [recargar-base-asignada](../recargar-base-asignada/): solo los usan las dos.
+Lo asignado sin proyectos ni clave (`pruebas/constantes.js`: `FILA_SIN_PROYECTOS`) está duplicado en [recargar-base-asignada](../recargar-base-asignada/): solo lo usan las dos.

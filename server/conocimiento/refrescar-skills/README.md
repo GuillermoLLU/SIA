@@ -14,5 +14,5 @@
 ## De qué depende
 
 - Compartido global: `shared/http.js` (`json`).
-- Compartido de conocimiento, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`servirConContexto`) y `compartido/pruebas/constantes.js` (la base de quien llama, la base con skills de los e2e y quien lo usa en ellos).
+- Compartido de conocimiento, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`esperarA` y `servirConContexto`) y `compartido/pruebas/constantes.js` (la base de quien llama, la base con skills de los e2e y quien lo usa en ellos).
 - Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`pedir`), `shared/pruebas/constantes.js` (`E2E`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`: `abrirBridge`, con `supabase-falso.js`, que sirve la base en uso con sus tablas).
