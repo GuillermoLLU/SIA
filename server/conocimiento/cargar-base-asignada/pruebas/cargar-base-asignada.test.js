@@ -4,8 +4,9 @@ import { setImmediate as otraVuelta } from 'node:timers/promises';
 import { crearCargarBaseAsignada } from '../cargar-base-asignada.js';
 import { crearBaseAsignada } from '../../compartido/base-asignada.js';
 import { autenticacionFalsa, avisosDelRegistro, plataformaFalsa } from '../../compartido/pruebas/ayudantes.js';
-import { BASE_ASIGNADA, BASE_SIN_PROYECTOS, FILA_SIN_PROYECTOS, FILAS_ASIGNADAS, SESION_AGENTE, SESION_GESTORA, SESIONES } from '../../compartido/pruebas/constantes.js';
+import { BASE_ASIGNADA, BASE_SIN_PROYECTOS, FILAS_ASIGNADAS, SESION_AGENTE, SESION_GESTORA, SESIONES } from '../../compartido/pruebas/constantes.js';
 import { sinRevisar } from './ayudantes.js';
+import { FILA_SIN_PROYECTOS } from './constantes.js';
 
 test('al entrar carga la base asignada a quien entra, con sus proyectos y su clave, leída con su JWT, y solo avisa si cambia', async (t) => {
   avisosDelRegistro(t);

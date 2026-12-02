@@ -13,4 +13,4 @@ Vuelve a cargar la base de conocimiento asignada a quien llama, con su JWT, desp
 - Compartido de conocimiento, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`plataformaFalsa`, `autenticacionFalsa` y `avisosDelRegistro`) y `compartido/pruebas/constantes.js` (entre ellas `PROYECTO_1`, `BASE_E2E` y `GESTORA`).
 - Compartido global, solo en las pruebas: `shared/pruebas/constantes.js` (`E2E`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`: `abrirBridge`, con `supabase-falso.js`).
 
-Esperar a que algo pase en el bridge del e2e (`pruebas/ayudantes.js`: `esperarA`) está duplicado en [cargar-base-asignada](../cargar-base-asignada/): solo lo usan las dos.
+Esperar a que algo pase en el bridge del e2e (`pruebas/ayudantes.js`: `esperarA`) y lo asignado sin proyectos ni clave (`pruebas/constantes.js`: `FILA_SIN_PROYECTOS`) están duplicados en [cargar-base-asignada](../cargar-base-asignada/): solo los usan las dos.

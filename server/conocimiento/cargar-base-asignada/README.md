@@ -17,4 +17,4 @@ Sin una sesión válida no hace nada. Si no se puede cargar, lo deja en el regis
 - Compartido de conocimiento, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`plataformaFalsa`, `autenticacionFalsa` y `avisosDelRegistro`) y `compartido/pruebas/constantes.js`.
 - Compartido global, solo en las pruebas: `shared/pruebas/constantes.js` (`E2E`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`: `abrirBridge`, con `supabase-falso.js`).
 
-Esperar a que algo pase en el bridge del e2e (`pruebas/ayudantes.js`: `esperarA`) está duplicado en [recargar-base-asignada](../recargar-base-asignada/): solo lo usan las dos.
+Esperar a que algo pase en el bridge del e2e (`pruebas/ayudantes.js`: `esperarA`) y lo asignado sin proyectos ni clave (`pruebas/constantes.js`: `FILA_SIN_PROYECTOS`) están duplicados en [recargar-base-asignada](../recargar-base-asignada/): solo los usan las dos.

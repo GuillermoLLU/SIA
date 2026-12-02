@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { crearRecargarBaseAsignada } from '../recargar-base-asignada.js';
 import { crearBaseAsignada } from '../../compartido/base-asignada.js';
 import { autenticacionFalsa, avisosDelRegistro, plataformaFalsa } from '../../compartido/pruebas/ayudantes.js';
-import { BASE_ASIGNADA, BASE_SIN_PROYECTOS, FILA_SIN_PROYECTOS, FILAS_ASIGNADAS, SESION_AGENTE, SESION_GESTORA, SESIONES } from '../../compartido/pruebas/constantes.js';
+import { BASE_ASIGNADA, BASE_SIN_PROYECTOS, FILAS_ASIGNADAS, SESION_AGENTE, SESION_GESTORA, SESIONES } from '../../compartido/pruebas/constantes.js';
+import { FILA_SIN_PROYECTOS } from './constantes.js';
 
 test('vuelve a leer la base asignada a quien llama, con su JWT, cada vez, y solo avisa si ha cambiado', async (t) => {
   avisosDelRegistro(t);

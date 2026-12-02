@@ -19,7 +19,6 @@ export const FILAS_ASIGNADAS = [
   { base_id: BASE_E2E.id, base_name: 'Base SIA', url: BASE_E2E.url, publishable_key: 'sb_publishable_base', group_name: 'SISU', group_token: 'token-sisu', power_key: 'clave-de-ana' },
 ];
 export const BASE_ASIGNADA = { id: `p-${BASE_E2E.id}`, name: 'Base SIA', url: BASE_E2E.url, key: 'sb_publishable_base', tokens: ['token-sga', 'token-sisu'], powerKey: 'clave-de-ana' };
-export const FILA_SIN_PROYECTOS = { ...FILAS_ASIGNADAS[0], group_name: null, group_token: null, power_key: null };
 export const BASE_SIN_PROYECTOS = { ...BASE_ASIGNADA, tokens: [], powerKey: '' };
 export const SESION_AGENTE = { user: { id: ANA.id, views: ['chat', 'links'] }, accessToken: 'jwt-de-ana', token: 'token-de-ana' };
 export const SESION_GESTORA = { user: { id: 'u-gestora', views: ['people'] }, accessToken: 'jwt-de-la-gestora', token: 'token-de-la-gestora' };
