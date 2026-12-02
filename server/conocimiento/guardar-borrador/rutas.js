@@ -9,7 +9,7 @@ export const rutaGuardarBorrador = (carpeta) => async (req, res, [parte], { perm
   const id = idDeSkill(parte);
   if (id === null) return json(res, 400, { error: ID_NO_VALIDO });
   try {
-    const { files } = await readBody(req);
+    const { files } = (await readBody(req)) ?? {};
     const problema = problemaDeLosFicheros(files);
     if (problema) return json(res, 400, { error: problema });
     escribirBorrador(carpeta, id, files);
