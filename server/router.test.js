@@ -96,9 +96,10 @@ for (const [url, llegadas] of [
   ['/api/groups', [['skills', ['groups']]]],
   ['/api/drafts', [['drafts', []]]],
   ['/api/drafts/faq', [['drafts', ['faq']]]],
+  ['/api/access/projects', [['access', ['projects']]]],
   ['/api/nada', []],
 ]) {
-  test(`skills, groups y drafts llegan a su ruta con su parte, y lo que no es de nadie da 404: ${url}`, async () => {
+  test(`skills, groups, drafts y access llegan a su ruta con su parte, y lo que no es de nadie da 404: ${url}`, async () => {
     const seen = [];
     const router = createRouter({
       ping: () => ({ sia: true }),
@@ -108,6 +109,7 @@ for (const [url, llegadas] of [
       routes: {
         skills: (req, res, partes) => { seen.push(['skills', partes]); res.writeHead(200); res.end('{}'); },
         drafts: (req, res, partes) => { seen.push(['drafts', partes]); res.writeHead(200); res.end('{}'); },
+        access: (req, res, partes) => { seen.push(['access', partes]); res.writeHead(200); res.end('{}'); },
       },
     });
     const res = { status: 0, setHeader() {}, writeHead(s) { this.status = s; }, end() {} };

@@ -51,7 +51,6 @@ import { rutaCrearRol } from './acceso/crear-rol/rutas.js';
 import { rutaEditarRol } from './acceso/editar-rol/rutas.js';
 import { rutaBorrarRol } from './acceso/borrar-rol/rutas.js';
 import { rutaListarReglas } from './acceso/listar-reglas/rutas.js';
-import { createBaseAccess, fetchAll } from './base/client.js';
 import { rutaVerBase } from './conocimiento/ver-base/rutas.js';
 import { rutaAsignarProyectos } from './conocimiento/asignar-proyectos/rutas.js';
 import { crearFijarProyectos } from './conocimiento/fijar-proyectos/fijar-proyectos.js';
@@ -80,6 +79,13 @@ import { rutaBorrarSkill } from './conocimiento/borrar-skill/rutas.js';
 import { crearSincronizarSkills } from './conocimiento/sincronizar-skills/sincronizar-skills.js';
 import { crearPonerAlDiaSkills } from './conocimiento/poner-al-dia-skills/poner-al-dia-skills.js';
 import { catalogoDeSkills } from './conocimiento/catalogo-de-skills/catalogo-de-skills.js';
+import { crearAbrirBase } from './conocimiento/abrir-base/abrir-base.js';
+import { crearEstadoDeLaBase } from './conocimiento/estado-de-la-base/estado-de-la-base.js';
+import { crearPermisosEnLaBase } from './conocimiento/permisos-en-la-base/permisos-en-la-base.js';
+import { crearNecesitaEsquema } from './conocimiento/esquema-de-la-base/esquema-de-la-base.js';
+import { crearProyectosVisibles } from './conocimiento/proyectos-visibles/proyectos-visibles.js';
+import { rutaProyectosVisibles } from './conocimiento/proyectos-visibles/rutas.js';
+import { leerPorTandas } from './conocimiento/leer-por-tandas/leer-por-tandas.js';
 import { rutaListarBorradores } from './conocimiento/listar-borradores/rutas.js';
 import { rutaVerBorrador } from './conocimiento/ver-borrador/rutas.js';
 import { rutaGuardarBorrador } from './conocimiento/guardar-borrador/rutas.js';
@@ -150,15 +156,19 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const cargarBaseAsignada = crearCargarBaseAsignada(platform, auth, baseAsignada, revisarClaves);
   const recargarBaseAsignada = crearRecargarBaseAsignada(platform, auth, baseAsignada);
   const asegurarBaseAsignada = crearAsegurarBaseAsignada(platform, auth, baseAsignada);
-  const baseAccess = createBaseAccess({ createClient, fetch: supaFetch });
-  const base = { ...baseAccess, current: baseAsignada.actual };
+  const abrirBase = crearAbrirBase({ createClient, fetch: supaFetch });
+  const estadosDeLaBase = new Map();
+  const estadoDeLaBase = crearEstadoDeLaBase(abrirBase, estadosDeLaBase);
+  const necesitaEsquema = crearNecesitaEsquema(estadoDeLaBase);
+  const proyectosVisibles = crearProyectosVisibles({ abrirBase, necesitaEsquema });
+  const base = { current: baseAsignada.actual, clientFor: abrirBase, permsFor: crearPermisosEnLaBase(estadoDeLaBase), accessibleProjects: proyectosVisibles };
   const ultimasDeSkills = new Map();
-  const sincronizarSkills = crearSincronizarSkills({ clientePara: base.clientFor, necesitaEsquema: base.needsSchema, leerTodo: fetchAll, renombrar: mcpRename, carpetaDe: workspace.skillsDirFor, ultimas: ultimasDeSkills });
+  const sincronizarSkills = crearSincronizarSkills({ clientePara: abrirBase, necesitaEsquema, leerTodo: leerPorTandas, renombrar: mcpRename, carpetaDe: workspace.skillsDirFor, ultimas: ultimasDeSkills });
   const ponerAlDiaSkills = crearPonerAlDiaSkills(sincronizarSkills, ultimasDeSkills);
   const skillsOf = (b) => catalogoDeSkills(b ? workspace.skillsDirFor(b) : workspace.skillsDir);
   // otra base (o ninguna): fuera lo cacheado de la anterior y la copia local de skills se rehace
   const applyBase = async (b) => {
-    base.clearStatus();
+    estadosDeLaBase.clear();
     console.log(b ? `[sia] base de conocimiento en uso: ${b.name}` : '[sia] sin base de conocimiento en uso');
     workspace.keepOnlyBase(b);
     await sincronizarSkills(b);
@@ -183,7 +193,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
     // cleanEnv poda el entorno heredado y userEnv pone encima las credenciales
     // personales, leídas frescas en cada sesión: ese orden importa.
     env: () => ({ ...cleanEnv({ ...env }), ...userEnv(config.read()) }),
-    accessibleProjects: base.accessibleProjects, currentBase: base.current,
+    accessibleProjects: proyectosVisibles, currentBase: baseAsignada.actual,
     copilotStatus: () => copilotAuth.status(),
   });
 
@@ -237,7 +247,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
   ]);
   const rutasAdministracion = new Map([
     ['GET check', rutaVerPermisos],
-    ['GET projects', rutaListarProyectos(fetchAll)],
+    ['GET projects', rutaListarProyectos(leerPorTandas)],
     ['POST projects', rutaCrearProyecto],
     ['DELETE projects/:id', rutaBorrarProyecto(() => sincronizarSkills(baseAsignada.actual()))],
   ]);
@@ -270,6 +280,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
       log: console.log,
     }), { json, readBody }),
     projects: (req, res, partes, contexto) => (rutasAdministracion.get(`${req.method} ${partes[0]}${partes[1] === undefined ? '' : '/:id'}`) ?? noEncontrado)(req, res, partes, contexto),
+    access: (req, res, partes, contexto) => (`${req.method} ${partes.join('/')}` === 'GET projects' ? rutaProyectosVisibles(proyectosVisibles) : noEncontrado)(req, res, partes, contexto),
     skills: (req, res, partes, contexto) => (rutasSkills.get(`${req.method} ${partes[0]}${partes[1] === undefined ? '' : `/${req.method === 'POST' ? partes[1] : ':id'}`}`) ?? noEncontrado)(req, res, partes, contexto),
     drafts: (req, res, partes, contexto) => (rutasBorradores.get(`${req.method}${partes[0] === undefined ? '' : ' :id'}`) ?? noEncontrado)(req, res, partes, contexto),
     links: (req, res, partes, contexto) => (rutasEnlaces.get(`${req.method}${partes[0] === undefined ? '' : ' :id'}`) ?? noEncontrado)(req, res, partes, contexto),

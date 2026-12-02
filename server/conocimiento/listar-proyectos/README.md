@@ -11,7 +11,7 @@
 
 ## Cómo se invoca
 
-`rutaListarProyectos(fetchAll)`, desde `server/index.js`, que le pasa `GET /api/admin/projects` y la lectura a páginas del cliente de la base (`fetchAll` de `server/base/client.js`). El router le da el contexto: el cliente de la base de quien llama (`db`) y sus permisos (`perms`).
+`rutaListarProyectos(leerTodo)`, desde `server/index.js`, que le pasa `GET /api/admin/projects` y la lectura por tandas ([leer-por-tandas](../leer-por-tandas/)). El router le da el contexto: el cliente de la base de quien llama (`db`) y sus permisos (`perms`).
 
 ## De qué depende
 

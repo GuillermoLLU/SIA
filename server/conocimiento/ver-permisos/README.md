@@ -4,7 +4,7 @@
 
 ## Cómo se invoca
 
-`rutaVerPermisos(req, res, partes, contexto)`, desde `server/index.js`, que le pasa `GET /api/admin/check` con el contexto que arma el router: los permisos de la clave (`contexto.perms`, que el cliente de la base pide a `sia_status` y guarda 15 s).
+`rutaVerPermisos(req, res, partes, contexto)`, desde `server/index.js`, que le pasa `GET /api/admin/check` con el contexto que arma el router: los permisos de la clave (`contexto.perms`, que da [permisos-en-la-base](../permisos-en-la-base/)).
 
 ## De qué depende
 

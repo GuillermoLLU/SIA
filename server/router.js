@@ -2,7 +2,8 @@ import { json, isLoopback } from './shared/http.js';
 import { rutaPermitida } from './acceso/vista-exigida/vista-exigida.js';
 import { sesionExigida } from './acceso/sesion-exigida/sesion-exigida.js';
 import { candadoEchado } from './acceso/candado-echado/candado-echado.js';
-import { NO_DB_MSG, noDbClient } from './base/client.js';
+import { clienteSinBase } from './conocimiento/sin-base/sin-base.js';
+import { SIN_BASE } from './conocimiento/sin-base/constantes.js';
 
 // rutas que no tocan la base de conocimiento
 const DB_FREE = new Set(['version', 'config', 'providers', 'upload', 'uploads']);
@@ -49,12 +50,11 @@ export const createRouter = ({ ping, base, auth, lock, routes, ensureBase = asyn
       // clave de poder de quien ha iniciado sesión
       if (!base.current() && who) await ensureBase(who.token);
       const kb = base.current();
-      if (!kb && !DB_FREE.has(parts[1])) return json(res, 503, { error: NO_DB_MSG, noDb: true });
-      const ctx = { db: kb ? base.clientFor(kb) : noDbClient, base: kb, perms: await base.permsFor(kb) };
+      if (!kb && !DB_FREE.has(parts[1])) return json(res, 503, { error: SIN_BASE, noDb: true });
+      const ctx = { db: kb ? base.clientFor(kb) : clienteSinBase(), base: kb, perms: await base.permsFor(kb) };
       if (parts[1] === 'version') return routes.updates(req, res, ctx.db);
       if (parts[1] === 'admin') return routes.projects(req, res, rest, ctx);
-      // los proyectos que ve la persona (el conocimiento con que abre un chat), siempre frescos
-      if (parts[1] === 'access' && parts[2] === 'projects' && req.method === 'GET') return json(res, 200, await base.accessibleProjects(kb));
+      if (parts[1] === 'access') return routes.access(req, res, rest, ctx);
       if (parts[1] === 'links') return routes.links(req, res, rest, { ...ctx, projects: await base.accessibleProjects(kb) });
       if (parts[1] === 'drafts') return routes.drafts(req, res, rest, ctx);
       if (['skills', 'groups'].includes(parts[1])) return routes.skills(req, res, parts.slice(1), ctx);

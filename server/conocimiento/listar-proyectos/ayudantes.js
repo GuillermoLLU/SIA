@@ -1,10 +1,10 @@
 import { conEstado } from '../compartido/errores.js';
 
-export const listarProyectos = async (db, fetchAll) => {
+export const listarProyectos = async (db, leerTodo) => {
   const respuestas = await Promise.all([
     db.from('projects').select().order('name'),
     db.from('contexts').select(),
-    fetchAll(() => db.from('context_entries').select().order('id')),
+    leerTodo(() => db.from('context_entries').select().order('id')),
   ]);
   const fallo = respuestas.find((respuesta) => respuesta.error);
   if (fallo) throw conEstado(500, fallo.error.message);
