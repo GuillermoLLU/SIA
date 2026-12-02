@@ -28,7 +28,7 @@ En `pruebas/` están sus propias pruebas, con sus mutantes y lo que solo usan el
 
 - El proceso falso y quien lo lanza (`procesoFalso` y `lanzadorFalso`, en `ayudantes.js`), para cuenta-de-copilot y salir-de-copilot.
 - Un Copilot falso (`copilot-falso.js`, con `ayudantes-copilot.js`) que el arnés pone al principio del `PATH` (`ayudantes-e2e.js`: `abrirConCopilot`), para los e2e de las rutas de la cuenta.
-- Las constantes de los dos.
+- En `constantes.js`, la entrada en marcha que esperan los e2e de entrar, ver y cancelar la entrada (`EN_MARCHA`).
 
 ## Quién puede qué
 
