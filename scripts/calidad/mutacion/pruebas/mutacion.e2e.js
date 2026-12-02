@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { lanzar, proyectoCon } from '../../compartido/pruebas/ayudantes.js';
 import { proyectoConMutantes } from './ayudantes.js';
-import { DETECTA, FALLA, MUTANTE_SIN_SITIO, MUTANTES, NO_DETECTA, ORDEN, PAQUETE } from './constantes.js';
+import { DETECTA, ESPERA, FALLA, MUTANTE_SIN_SITIO, MUTANTES, NO_DETECTA, ORDEN, PAQUETE } from './constantes.js';
 
 test('si las unitarias cazan todos los mutantes, la orden pasa', (t) => {
   const salida = lanzar(ORDEN, proyectoCon(t, proyectoConMutantes(DETECTA, MUTANTES)), ['f']);
@@ -15,6 +15,12 @@ test('si sobrevive un mutante, la orden falla y dice cuál', (t) => {
   const salida = lanzar(ORDEN, proyectoCon(t, proyectoConMutantes(NO_DETECTA, MUTANTES)), ['f']);
   assert.equal(salida.status, 1);
   assert.equal(salida.stdout, 'f: 0 de 1 mutantes cazados\n  vivo: ../doble.js: x * 2 → x / 2\n');
+});
+
+test('un mutante con el que una unitaria no termina está cazado', (t) => {
+  const salida = lanzar(ORDEN, proyectoCon(t, proyectoConMutantes(ESPERA, MUTANTES)), ['f']);
+  assert.equal(salida.status, 0);
+  assert.equal(salida.stdout, 'f: 1 de 1 mutantes cazados\n');
 });
 
 test('una carpeta sin mutantes no tiene nada que mutar', (t) => {

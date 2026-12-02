@@ -6,6 +6,7 @@ export const MODULO = 'export const doble = (x) => x * 2;\n';
 export const DETECTA = "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { doble } from '../doble.js';\ntest('doble', () => { assert.equal(doble(3), 6); });\n";
 export const NO_DETECTA = "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { doble } from '../doble.js';\ntest('doble de cero', () => { assert.equal(doble(0), 0); });\n";
 export const FALLA = "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\ntest('falla', () => { assert.equal(1, 2); });\n";
+export const ESPERA = "import { test } from 'node:test';\nimport { doble } from '../doble.js';\ntest('espera', () => new Promise((listo) => { if (doble(3) === 6) listo(); }));\n";
 export const MUTANTES = "export const MUTANTES = [{ fichero: '../doble.js', busca: 'x * 2', cambia: 'x / 2', pruebas: ['./doble.test.js'] }];\n";
 export const MUTANTE_SIN_SITIO = "export const MUTANTES = [{ fichero: '../doble.js', busca: 'x * 3', cambia: 'x / 2', pruebas: ['./doble.test.js'] }];\n";
 export const MARCA_M1 = 'mutante=m1';

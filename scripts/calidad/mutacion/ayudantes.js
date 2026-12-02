@@ -2,16 +2,31 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { FICHERO_DE_MUTANTES, MARCA, REGISTRO } from './constantes.js';
+import { setTimeout as dormir } from 'node:timers/promises';
+import { FICHERO_DE_MUTANTES, LIMITE_DE_UN_CASO_MS, MARCA, REGISTRO } from './constantes.js';
 import { aplicar, resumen } from './mutante.js';
 
 const ficherosDe = (carpeta, cwd) => fs.globSync(`${carpeta}/**/${FICHERO_DE_MUTANTES}`, { cwd }).sort().map((relativo) => path.join(cwd, relativo));
+
+const agotar = async (signal) => {
+  await dormir(LIMITE_DE_UN_CASO_MS, undefined, { signal });
+  throw new Error('no termina');
+};
+
+const hacer = async (caso) => {
+  const cierre = new AbortController();
+  try {
+    await Promise.race([caso(), agotar(cierre.signal)]);
+  } finally {
+    cierre.abort();
+  }
+};
 
 const fallan = async (marca, pruebas) => {
   for (const prueba of pruebas) await import(`${prueba}?${MARCA}=${marca}`);
   const { casos } = await import(`${REGISTRO}?${MARCA}=${marca}`);
   try {
-    for (const caso of casos) await caso();
+    for (const caso of casos) await hacer(caso);
     return false;
   } catch {
     return true;

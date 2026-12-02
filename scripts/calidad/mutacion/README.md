@@ -1,6 +1,6 @@
 # mutacion
 
-Prueba que las unitarias de una feature detectan los cambios en su lógica pura (módulos sin interfaz, red, ficheros ni temporizadores). Busca en las carpetas indicadas los ficheros de mutantes (`pruebas/mutantes.js`) y, por cada mutante, vuelve a cargar el módulo con su cambio y ejecuta las unitarias a las que apunta: si alguna falla, está cazado; si pasan todas, sobrevive. Los e2e no se ejecutan.
+Prueba que las unitarias de una feature detectan los cambios en su lógica pura (módulos sin interfaz, red, ficheros ni temporizadores). Busca en las carpetas indicadas los ficheros de mutantes (`pruebas/mutantes.js`) y, por cada mutante, vuelve a cargar el módulo con su cambio y ejecuta las unitarias a las que apunta: si alguna falla o no termina en 2 segundos, está cazado; si pasan todas, sobrevive. Los e2e no se ejecutan.
 
 Va en un solo proceso, sin arrancar el producto ni otros procesos, y no escribe nada en el repositorio: el cambio se hace al cargar el módulo.
 
