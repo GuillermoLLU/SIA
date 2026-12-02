@@ -9,6 +9,8 @@ export const BASE = {
   'web/src/acceso/desbloquear/puerta.js': 'a',
   'server/acceso/README.md': '# acceso',
   'server/acceso/bloquear/rutas.js': 'a',
+  'mcp/conocimiento/README.md': '# conocimiento',
+  'mcp/conocimiento/borrar-entrada/borrar-entrada.js': 'a',
   'scripts/calidad/README.md': '# calidad',
   'scripts/calidad/unitarias/unitarias.js': 'a',
   'web/src/issues/issues-view.js': 'a',

@@ -55,6 +55,7 @@
       "server/**",
       "!server/**/*.test.js",
       "mcp/**",
+      "!mcp/**/pruebas/**",
       "web/dist/**",
       "sia-instance.json",
       "workspace/modes/auto/AGENTS.md",

@@ -5,7 +5,7 @@ import { SIN_ESTILOS } from '../constantes.js';
 import { carpetasNumeradas, noExiste, proyectoCon } from '../../compartido/pruebas/ayudantes.js';
 
 test('sin carpetas, las unitarias de todo el código', (t) => {
-  assert.deepEqual(argumentosUnitarias([], proyectoCon(t)), ['--import', SIN_ESTILOS, '--test', 'build/**/*.test.js', 'scripts/**/*.test.js', 'server/**/*.test.js', 'web/src/**/*.test.js']);
+  assert.deepEqual(argumentosUnitarias([], proyectoCon(t)), ['--import', SIN_ESTILOS, '--test', 'build/**/*.test.js', 'mcp/**/*.test.js', 'scripts/**/*.test.js', 'server/**/*.test.js', 'web/src/**/*.test.js']);
 });
 
 test('mínimo: una carpeta, solo sus unitarias', (t) => {

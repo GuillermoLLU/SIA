@@ -5,8 +5,8 @@ import { proyectoCon } from '../../compartido/pruebas/ayudantes.js';
 import { proyectoBase as proyecto } from './ayudantes.js';
 import { BASE } from './constantes.js';
 
-test('un fichero de una feature migrada da su carpeta, en cualquiera de las tres raíces', (t) => {
-  assert.deepEqual(carpetasAfectadas(['web/src/acceso/bloquear/bloquear.js', 'server/acceso/bloquear/rutas.js', 'scripts/calidad/unitarias/unitarias.js'], proyecto(t)), ['scripts/calidad/unitarias', 'server/acceso/bloquear', 'web/src/acceso/bloquear']);
+test('un fichero de una feature migrada da su carpeta, en cualquiera de las raíces', (t) => {
+  assert.deepEqual(carpetasAfectadas(['web/src/acceso/bloquear/bloquear.js', 'server/acceso/bloquear/rutas.js', 'scripts/calidad/unitarias/unitarias.js', 'mcp/conocimiento/borrar-entrada/borrar-entrada.js'], proyecto(t)), ['mcp/conocimiento/borrar-entrada', 'scripts/calidad/unitarias', 'server/acceso/bloquear', 'web/src/acceso/bloquear']);
 });
 
 test('varios ficheros de la misma feature, una sola vez y en orden', (t) => {

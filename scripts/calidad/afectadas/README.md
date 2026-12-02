@@ -1,6 +1,6 @@
 # afectadas
 
-Lista las carpetas de feature que toca un cambio respecto a una rama o un commit base, para lanzar solo sus pruebas. Compara `base...HEAD` con git y, de cada fichero cambiado, se queda con la carpeta de su feature cuando está dentro de un dominio ya migrado (`<raíz>/<dominio>/<feature>/`, con README en el dominio) y sigue existiendo. Las raíces son `scripts`, `server` y `web/src`; el compartido de un dominio cuenta como una carpeta más. Lo que aún no se ha migrado no sale: sus pruebas corren con `npm test`.
+Lista las carpetas de feature que toca un cambio respecto a una rama o un commit base, para lanzar solo sus pruebas. Compara `base...HEAD` con git y, de cada fichero cambiado, se queda con la carpeta de su feature cuando está dentro de un dominio ya migrado (`<raíz>/<dominio>/<feature>/`, con README en el dominio) y sigue existiendo. Las raíces son `mcp`, `scripts`, `server` y `web/src`; el compartido de un dominio cuenta como una carpeta más. Lo que aún no se ha migrado no sale: sus pruebas corren con `npm test`.
 
 ## Cómo se invoca
 

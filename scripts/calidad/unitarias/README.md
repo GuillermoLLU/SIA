@@ -1,6 +1,6 @@
 # unitarias
 
-Ejecuta las pruebas unitarias (`*.test.js`) con `node --test`: las de todo el código (`build/`, `scripts/`, `server/` y `web/src/`) o solo las de las carpetas indicadas.
+Ejecuta las pruebas unitarias (`*.test.js`) con `node --test`: las de todo el código (`build/`, `mcp/`, `scripts/`, `server/` y `web/src/`) o solo las de las carpetas indicadas.
 
 ## Cómo se invoca
 

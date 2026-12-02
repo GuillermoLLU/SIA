@@ -4,7 +4,7 @@ import { argumentosE2e } from '../argumentos.js';
 import { carpetasNumeradas, noExiste, proyectoCon } from '../../compartido/pruebas/ayudantes.js';
 
 test('sin carpetas, los e2e de todo el código', (t) => {
-  assert.deepEqual(argumentosE2e([], proyectoCon(t)), ['--test', 'build/**/*.e2e.js', 'scripts/**/*.e2e.js', 'server/**/*.e2e.js', 'web/src/**/*.e2e.js']);
+  assert.deepEqual(argumentosE2e([], proyectoCon(t)), ['--test', 'build/**/*.e2e.js', 'mcp/**/*.e2e.js', 'scripts/**/*.e2e.js', 'server/**/*.e2e.js', 'web/src/**/*.e2e.js']);
 });
 
 test('mínimo: una carpeta, solo sus e2e', (t) => {

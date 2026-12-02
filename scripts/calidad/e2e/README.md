@@ -1,6 +1,6 @@
 # e2e
 
-Ejecuta las pruebas de extremo a extremo (`*.e2e.js`) con `node --test`: las de todo el código (`build/`, `scripts/`, `server/` y `web/src/`) o solo las de las carpetas indicadas.
+Ejecuta las pruebas de extremo a extremo (`*.e2e.js`) con `node --test`: las de todo el código (`build/`, `mcp/`, `scripts/`, `server/` y `web/src/`) o solo las de las carpetas indicadas.
 
 ## Cómo se invoca
 
