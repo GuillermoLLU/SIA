@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { MockAgent, setGlobalDispatcher } from 'undici';
-import { ESTADO_FALSO } from './constantes.js';
+import { BASE_LOCAL, ESTADO_FALSO } from './constantes.js';
 
 const agente = new MockAgent();
 agente.enableNetConnect(/^(127\.0\.0\.1|localhost)(:\d+)?$/);
@@ -50,10 +50,17 @@ supabase.intercept({ path: '/functions/v1/sia-users', method: 'POST', body: acci
 supabase.intercept({ path: '/rest/v1/rpc/platform_update_user', method: 'POST' }).reply(cambiarPersona).persist();
 const base = JSON.parse(process.env.SIA_E2E_BASE ?? 'null');
 const huella = (token) => createHash('sha256').update(token).digest('hex');
+const asignados = new Map();
 const guardarConocimiento = (opciones) => {
   const { p_user: id, p_base: baseId, p_groups: grupos } = JSON.parse(opciones.body);
   personas.set(id, { ...personas.get(id), knowledge: [{ base_id: baseId, groups: grupos.map(({ name, token }) => ({ id: huella(token), name })) }] });
+  asignados.set(id, grupos);
   return { statusCode: 204, data: '' };
+};
+const filasPropias = () => {
+  if (!base) return [];
+  const grupos = asignados.get(usuario.id) ?? [];
+  return (grupos.length ? grupos : [{ name: null, token: null }]).map((grupo) => ({ base_id: base.id, base_name: base.name, url: BASE_LOCAL, publishable_key: 'sb_publishable_e2e', group_name: grupo.name, group_token: grupo.token, power_key: null }));
 };
 const claves = new Map();
 const enLaBase = new Map((base?.claves ?? []).map((clave) => [clave.key, clave]));
@@ -96,6 +103,8 @@ supabase.intercept({ path: '/rest/v1/rpc/platform_base_access', method: 'POST' }
 supabase.intercept({ path: '/rest/v1/rpc/platform_person_keys', method: 'POST' }).reply(clavesDePersonas).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_set_person_key', method: 'POST' }).reply(guardarClaveDePersona).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_set_knowledge', method: 'POST' }).reply(guardarConocimiento).persist();
+if (base?.falloAlEntrar) supabase.intercept({ path: '/rest/v1/rpc/platform_my_knowledge', method: 'POST' }).reply(503, { message: 'La instancia no responde.' });
+supabase.intercept({ path: '/rest/v1/rpc/platform_my_knowledge', method: 'POST' }).reply(200, filasPropias).persist();
 if (base) {
   const conocimiento = agente.get(base.url);
   conocimiento.intercept({ path: '/rest/v1/rpc/sia_status', method: 'POST' }).reply(200, { me: { name: 'Dueña', owner: true } }).persist();

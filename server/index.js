@@ -52,14 +52,16 @@ import { rutaEditarRol } from './acceso/editar-rol/rutas.js';
 import { rutaBorrarRol } from './acceso/borrar-rol/rutas.js';
 import { rutaListarReglas } from './acceso/listar-reglas/rutas.js';
 import { createBaseAccess, fetchAll } from './base/client.js';
-import { createAssignedBase } from './knowledge/assigned-base.js';
-import { createKnowledge } from './knowledge/service.js';
 import { rutaVerBase } from './conocimiento/ver-base/rutas.js';
 import { rutaAsignarProyectos } from './conocimiento/asignar-proyectos/rutas.js';
 import { crearFijarProyectos } from './conocimiento/fijar-proyectos/fijar-proyectos.js';
 import { crearPonerAlDiaClaves } from './conocimiento/poner-al-dia-claves/poner-al-dia-claves.js';
 import { crearQuitarClaves } from './conocimiento/quitar-claves/quitar-claves.js';
 import { crearRevisarClaves } from './conocimiento/revisar-claves/revisar-claves.js';
+import { crearBaseAsignada } from './conocimiento/compartido/base-asignada.js';
+import { crearCargarBaseAsignada } from './conocimiento/cargar-base-asignada/cargar-base-asignada.js';
+import { crearRecargarBaseAsignada } from './conocimiento/recargar-base-asignada/recargar-base-asignada.js';
+import { crearAsegurarBaseAsignada } from './conocimiento/asegurar-base-asignada/asegurar-base-asignada.js';
 import { createProjects } from './projects/service.js';
 import { projectsRoutes } from './projects/routes.js';
 import { createSkillSync } from './skills/sync.js';
@@ -124,16 +126,17 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const auth = crearAutenticacion({ platform, readConfig: config.read, writeConfig: config.write });
   // la S, «Reintentar» y Snowflake: los certificados recién instalados valen sin reiniciar SIA
   const refreshCerts = async () => trustSystemCerts(tls, await readSystemCerts(execFile, process.execPath).catch(() => undefined));
-  const knowledge = createKnowledge({ platform });
   const fijarProyectos = crearFijarProyectos(platform);
   const ponerAlDiaClaves = crearPonerAlDiaClaves(platform);
   const quitarClaves = crearQuitarClaves(platform);
   const revisarClaves = crearRevisarClaves(platform);
 
-  // La base de conocimiento en uso: la que la plataforma asigna a quien inicia sesión (knowledge/assigned-base.js)
-  const assigned = createAssignedBase({ auth, knowledge: { mine: knowledge.mine, syncPeople: revisarClaves }, onSwitch: (b) => applyBase(b) });
+  const baseAsignada = crearBaseAsignada((b) => applyBase(b));
+  const cargarBaseAsignada = crearCargarBaseAsignada(platform, auth, baseAsignada, revisarClaves);
+  const recargarBaseAsignada = crearRecargarBaseAsignada(platform, auth, baseAsignada);
+  const asegurarBaseAsignada = crearAsegurarBaseAsignada(platform, auth, baseAsignada);
   const baseAccess = createBaseAccess({ createClient, fetch: supaFetch });
-  const base = { ...baseAccess, current: assigned.current };
+  const base = { ...baseAccess, current: baseAsignada.actual };
   const skillSync = createSkillSync({ clientFor: base.clientFor, needsSchema: base.needsSchema, workspace });
   const skillsOf = (b) => skillList(b ? workspace.skillsDirFor(b) : workspace.skillsDir);
   // otra base (o ninguna): fuera lo cacheado de la anterior y la copia local de skills se rehace
@@ -170,11 +173,11 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const quienLlama = (req) => auth.context(req.headers['x-sia-auth']);
   const noEncontrado = (_, res) => json(res, 404, { error: 'no encontrado' });
   const rutasSesion = new Map([
-    ['me', rutaSesionGuardada(auth, assigned.login)],
-    ['login', rutaEntrar(auth, assigned.login)],
+    ['me', rutaSesionGuardada(auth, cargarBaseAsignada)],
+    ['login', rutaEntrar(auth, cargarBaseAsignada)],
     ['check', rutaComprobarEquipo({ platform, refreshCerts, onVpn: (host) => onVpn(lookup, host), vpnHost: vpnCfg.probeHost })],
     ['password', rutaElegirContrasena(auth, platform)],
-    ['logout', rutaCerrarSesion(auth, assigned.clear)],
+    ['logout', rutaCerrarSesion(auth, baseAsignada.olvidar)],
   ]);
   const rutasRoles = new Map([
     ['GET roles', rutaListarRoles(platform)],
@@ -192,7 +195,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const rutaDeEquipo = (req, partes) => rutasRoles.get(`${req.method} ${partes[0]}${partes[1] === undefined ? '' : '/:id'}`) ?? rutasPersonas.get(`${req.method}${partes[0] === undefined ? '' : ' :id'}`) ?? noEncontrado;
   const rutasConocimiento = new Map([
     ['GET base', rutaVerBase(platform)],
-    ['PUT people/:id/projects', rutaAsignarProyectos(fijarProyectos, ponerAlDiaClaves, (who) => assigned.reload(who.token))],
+    ['PUT people/:id/projects', rutaAsignarProyectos(fijarProyectos, ponerAlDiaClaves, (who) => recargarBaseAsignada(who.token))],
   ]);
   const rutasCandado = new Map([
     [undefined, rutaEstado(candado)],
@@ -222,7 +225,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
       fs,
       log: console.log,
     }), { json, readBody }),
-    projects: projectsRoutes(createProjects({ newId: randomUUID, fetchAll }), { ...http_, onProjectRemoved: () => skillSync.sync(assigned.current()) }),
+    projects: projectsRoutes(createProjects({ newId: randomUUID, fetchAll }), { ...http_, onProjectRemoved: () => skillSync.sync(baseAsignada.actual()) }),
     skills: skillsRoutes({ ...http_, sync: skillSync, drafts: createDrafts(workspace.draftsDir), workspace }),
     links: linksRoutes(http_),
     uploads: uploadsRoutes(workspace.uploadsDir, { ...http_, sendFile }),
@@ -233,7 +236,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
 
   // Solo escucha en esta máquina: la web llega por file:// (app) o por Vite (dev).
   const HOST = '127.0.0.1';
-  const apiServer = http.createServer(createRouter({ ping, base, auth, lock, routes, ensureBase: assigned.ensure }));
+  const apiServer = http.createServer(createRouter({ ping, base, auth, lock, routes, ensureBase: asegurarBaseAsignada }));
   // puerto ocupado por otro SIA: no es fatal, la UI hablará con el que ya escucha
   const inUse = (port) => (err) => { if (err.code === 'EADDRINUSE') console.warn(`[sia] puerto ${port} en uso — usando la instancia existente`); else throw err; };
   apiServer.on('error', inUse(ports.api));

@@ -6,12 +6,13 @@ const guardada = (claves, { p_user: usuario, p_base: base, p_power_key: clave })
   ...(clave ? [{ user_id: usuario, base_id: base, power_key: clave }] : []),
 ];
 
-export const plataformaFalsa = ({ personas = [], bases = [BASE_DE_LA_INSTANCIA], conexiones = [ACCESO], claves = [], falla = {} } = {}) => {
+export const plataformaFalsa = ({ personas = [], bases = [BASE_DE_LA_INSTANCIA], conexiones = [ACCESO], claves = [], asignado = [], falla = {} } = {}) => {
   const plataforma = { claves, llamadas: [] };
   const respuestas = {
     platform_list_users: () => personas,
     platform_list_bases: () => bases,
     platform_set_knowledge: () => null,
+    platform_my_knowledge: () => asignado,
     platform_base_access: () => conexiones,
     platform_person_keys: ({ p_user: usuario }) => plataforma.claves.filter((fila) => usuario === undefined || fila.user_id === usuario),
     platform_set_person_key: (argumentos) => { plataforma.claves = guardada(plataforma.claves, argumentos); },
@@ -77,4 +78,11 @@ export const baseDeClavesFalsa = (t, claves = []) => {
 export const baseQueRechaza = (t) => {
   const base = agenteFalso(t);
   for (const metodo of ['GET', 'POST', 'PATCH', 'DELETE']) base.intercept({ path: deClaves, method: metodo }).reply(403, { message: RECHAZO }).persist();
+};
+
+export const autenticacionFalsa = (sesiones) => ({ context: async (token) => sesiones[token] ?? null });
+
+export const avisosDelRegistro = (t) => {
+  t.mock.method(console, 'warn', () => {});
+  return () => console.warn.mock.calls.map((llamada) => llamada.arguments[0]);
 };

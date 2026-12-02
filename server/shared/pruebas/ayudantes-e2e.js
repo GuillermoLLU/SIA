@@ -56,6 +56,8 @@ const lanzarBridge = async (t, usuario, base) => {
 
 const estadoDe = (casa) => () => JSON.parse(fs.readFileSync(path.join(casa, ESTADO_FALSO), 'utf8'));
 
+const salidaDe = (proceso) => () => Buffer.concat(proceso.salida).toString();
+
 const entrar = async (api) => (await (await fetch(`${api}/auth/login`, { method: 'POST', body: JSON.stringify(CREDENCIALES) })).json()).token;
 
 const pedirA = (api) => async (ruta, { token, metodo = 'GET', cuerpo } = {}) => {
@@ -66,7 +68,7 @@ const pedirA = (api) => async (ruta, { token, metodo = 'GET', cuerpo } = {}) => 
 export const abrirBridge = async (t, usuario, base = {}) => {
   for (let intento = 1; intento <= INTENTOS_BRIDGE; intento += 1) {
     const bridge = await lanzarBridge(t, usuario, base);
-    if (bridge.vivo) return { pedir: pedirA(bridge.api), token: await entrar(bridge.api), estado: estadoDe(bridge.casa) };
+    if (bridge.vivo) return { pedir: pedirA(bridge.api), token: await entrar(bridge.api), estado: estadoDe(bridge.casa), salida: salidaDe(bridge.proceso) };
     bridge.proceso.kill();
   }
   throw new Error(`El bridge de prueba no arrancó tras ${INTENTOS_BRIDGE} intentos.`);

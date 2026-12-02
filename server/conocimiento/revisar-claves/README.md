@@ -6,7 +6,7 @@ Se lanza al cambiar un rol, porque cambia las vistas de quien lo tiene, y cuando
 
 ## Cómo se invoca
 
-`crearRevisarClaves(platform)` → `(jwt)` → problemas, desde `server/index.js`, que se la pasa a [editar-rol](../../acceso/editar-rol/), que avisa con el primero, y al conocimiento asignado de la sesión (`server/knowledge/assigned-base.js`, como `syncPeople`), que al entrar quien gestiona Personas la lanza sin esperarla y deja los problemas en el registro del bridge. Todo va con el JWT de quien actúa.
+`crearRevisarClaves(platform)` → `(jwt)` → problemas, desde `server/index.js`, que se la pasa a [editar-rol](../../acceso/editar-rol/), que avisa con el primero, y a [cargar-base-asignada](../cargar-base-asignada/), que al entrar quien gestiona Personas la lanza sin esperarla y deja los problemas en el registro del bridge. Todo va con el JWT de quien actúa.
 
 ## De qué depende
 
