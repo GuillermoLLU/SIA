@@ -47,8 +47,8 @@ test('avisar: un solo botón; abrir con opciones: centrado, sus textos y el foco
   pieza('.primary').click();
   await aviso;
   await dejarReposar(t);
-  const otro = dialogs.open({ title: 'PIN', bodyHTML: '<input id="uno"><input id="dos">', okLabel: 'Guardar', cancelLabel: 'No', centered: true });
-  assert.deepEqual([document.activeElement.id, botones(), pieza('#dialog-overlay').classList.contains('centered')], ['uno', [['lab-btn', 'No'], ['lab-btn primary', 'Guardar']], true]);
+  const otro = dialogs.open({ title: 'PIN', bodyHTML: '<input id="uno"><input id="dos">', okLabel: 'Guardar', centered: true });
+  assert.deepEqual([document.activeElement.id, botones(), pieza('#dialog-overlay').classList.contains('centered')], ['uno', [['lab-btn', 'Cancelar'], ['lab-btn primary', 'Guardar']], true]);
   tecla(pieza('#uno'), 'Enter');
   assert.equal(await otro, true);
   await dejarReposar(t);

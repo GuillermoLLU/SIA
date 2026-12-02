@@ -20,7 +20,7 @@ const dialogosFalsos = (respuestas) => {
 };
 
 export const montar = (t, { rutas = ABRIR, permisos = DUENO, respuestas = [], copia } = {}) => {
-  const ventana = conDom(t, fragmentos());
+  conDom(t, fragmentos());
   const guardado = new Map(copia === undefined ? [] : [['sia-lab-cache', copia]]);
   const antes = globalThis.localStorage;
   globalThis.localStorage = { getItem: (clave) => guardado.get(clave) ?? null, setItem: (clave, valor) => guardado.set(clave, valor) };
@@ -37,7 +37,7 @@ export const montar = (t, { rutas = ABRIR, permisos = DUENO, respuestas = [], co
     alAbrir: () => avisos.push('abrir'),
     alVolver: () => avisos.push('volver'),
   });
-  return { ventana, llamadas, vistos, respuestas, avisos, laboratorio, guardado };
+  return { llamadas, vistos, avisos, laboratorio, guardado };
 };
 
 export const pieza = (selector) => document.querySelector(selector);
