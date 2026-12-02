@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { abrirSia } from '../../../ui/pruebas/ayudantes-e2e.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { E2E } from '../../../ui/pruebas/constantes.js';
-import { abrirLaboratorio, abrirSkill, botonDeVisibilidad, tarjetas } from './ayudantes-e2e.js';
-import { BASE_CON_SKILLS, HUELLA_SGA, QUIEN_LLEVA_SKILLS } from './constantes.js';
+import { abrirLaboratorio, abrirSkill, tarjetas } from './ayudantes-e2e.js';
+import { BASE_CON_SKILLS, BOTON_DE_VISIBILIDAD, HUELLA_SGA, QUIEN_LLEVA_SKILLS } from './constantes.js';
 
 test('el Laboratorio enseña cada skill con su proyecto, la abre con su visibilidad y la publica en otro proyecto, sin que la pantalla reciba ningún token', E2E, async (t) => {
   const { pagina, pedir, errores } = await abrirSia(t, { usuario: QUIEN_LLEVA_SKILLS, base: BASE_CON_SKILLS });
@@ -13,8 +13,8 @@ test('el Laboratorio enseña cada skill con su proyecto, la abre con su visibili
   await abrirLaboratorio(pagina);
   assert.deepEqual(await tarjetas(pagina), [['faq', 'dataSISU'], ['jira', 'dataComún']]);
   await abrirSkill(pagina, 'faq');
-  assert.equal(await pagina.textContent(botonDeVisibilidad), 'SISU');
-  await pagina.click(botonDeVisibilidad);
+  assert.equal(await pagina.textContent(BOTON_DE_VISIBILIDAD), 'SISU');
+  await pagina.click(BOTON_DE_VISIBILIDAD);
   await pagina.click(`${conMarca('visibilidad')} [data-pick-opt="${HUELLA_SGA}"]`);
   await pagina.click(conMarca('publicar-skill'));
   const publicada = pagina.waitForResponse('**/api/skills/publish');

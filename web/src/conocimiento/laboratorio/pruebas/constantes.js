@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 
 export const INDEX = fileURLToPath(new URL('../../../../index.html', import.meta.url));
 export const API_BASE = 'http://bridge.test/api';
@@ -44,3 +45,4 @@ export const BASE_CON_SKILLS = {
   },
 };
 export const HUELLA_SGA = createHash('sha256').update('prj-sga-e2e').digest('hex');
+export const BOTON_DE_VISIBILIDAD = `${conMarca('visibilidad')} [data-pick-btn]`;
