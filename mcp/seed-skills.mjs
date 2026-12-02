@@ -4,8 +4,8 @@ import { createClient } from '@supabase/supabase-js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseFrontmatter, skillMeta } from '../server/skills/skills.js';
-import { walkDir } from '../server/skills/catalog.js';
+import { ficherosDe } from '../server/base/schema-sql.js';
+import { fichaDe } from '../server/shared/ficha-de-skill.js';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const SKILLS_DIR = path.join(ROOT, 'skills', 'common');
@@ -21,10 +21,10 @@ const targets = process.argv.slice(2).length
 
 for (const id of targets) {
   const dir = path.join(SKILLS_DIR, id);
-  const files = walkDir(dir);
+  const files = ficherosDe(dir);
   const skillMd = files.find((f) => f.path === 'SKILL.md');
   if (!skillMd) { console.error(`✗ ${id}: sin SKILL.md, omitida`); continue; }
-  const { error: e1 } = await supabase.from('skills').upsert({ ...skillMeta(id, parseFrontmatter(skillMd.content)), updated_at: new Date().toISOString() });
+  const { error: e1 } = await supabase.from('skills').upsert({ ...fichaDe(id, skillMd.content), updated_at: new Date().toISOString() });
   if (e1) { console.error(`✗ ${id}: ${e1.message}`); continue; }
 
   // los ficheros, de cero: la skill queda exactamente como la carpeta

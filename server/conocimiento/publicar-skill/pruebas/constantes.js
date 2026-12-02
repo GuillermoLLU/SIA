@@ -47,29 +47,3 @@ export const IDS_QUE_NO_VALEN = [undefined, null, 42, ['faq'], '', 'a', 'a'.repe
 export const IDS_QUE_VALEN = ['ab', `a${'b'.repeat(63)}`, 'Faq_2-x'];
 export const COMUNES = [undefined, null, ''];
 export const VISIBILIDADES_QUE_NO_VALEN = ['prj-sga-e2e', 'x', 5, true, ['x'], {}];
-export const FICHA = { id: 'nueva', label: 'nueva', description: '', category: '', version: '1.0.0', enabled: true };
-export const FICHAS = [
-  ['# sin cabecera', FICHA],
-  ['x\n---\nname: no\n---', FICHA],
-  ['---\nname: no', FICHA],
-  ['---\n---', FICHA],
-  ['---\nname: Nombre\n---', { ...FICHA, label: 'Nombre' }],
-  ['---\nname: Nombre\nname\n---', { ...FICHA, label: 'Nombre' }],
-  ['---\r\nname: Nombre\r\ncategory: data\r\n---\r\n# T', { ...FICHA, label: 'Nombre', category: 'data' }],
-  ['---\nname: Nombre\ncommandLabel: "Etiqueta: dos"\ndescription: Larga\ncommandDescription: \'Corta\'\n---\nversion: 9', { ...FICHA, label: 'Etiqueta: dos', description: 'Corta' }],
-  ['---\ndescription: d\'or "x" fin\nversion: 2.1.0\nenabled: false\n---', { ...FICHA, description: 'd\'or "x" fin', version: '2.1.0', enabled: false }],
-  ['---\ndescription: Usa "hola"\ncommandLabel: "Di" algo\ncategory: \'a" \n---', { ...FICHA, label: '"Di" algo', description: 'Usa "hola"', category: '\'a"' }],
-  ['---\ndescription: "a" y "b"\ncategory: ""\nversion: "it\'s"\n---', { ...FICHA, description: '"a" y "b"', version: 'it\'s' }],
-  ['---\nname: "\n---', { ...FICHA, label: '"' }],
-  ['---\nenabled: true\n: sin clave\nsin dos puntos\n  category :  ops  \n---', { ...FICHA, category: 'ops' }],
-  ['---\nversion: 1.1.0\n---\n---\nversion: 2\n---', { ...FICHA, version: '1.1.0' }],
-  ['---\ndescription: uno---dos\nenabled: false\n---', { ...FICHA, description: 'uno---dos', enabled: false }],
-  ['---x\nname: a\n---', FICHA],
-  ['--\nname: a\n---', FICHA],
-  ['---\r\r\nname: a\n---', FICHA],
-  ['name: a\n---', FICHA],
-  ['---\n\n---\nname: x\n---', FICHA],
-  ['---\nname: a\n-- nota\ncategory: b\n---', { ...FICHA, label: 'a', category: 'b' }],
-  ['---\nname: ana\n---', { ...FICHA, label: 'ana' }],
-  ['---\nname: \'di "x"\'\ncategory: "x""\ndescription: "a\rb"\n---', { ...FICHA, label: 'di "x"', category: '"x""', description: '"a\rb"' }],
-];

@@ -1,5 +1,5 @@
+import { fichaDe } from '../../shared/ficha-de-skill.js';
 import { resultado } from '../compartido/resultado.js';
-import { fichaDe } from './ayudantes-ficha.js';
 import { SKILL_MD } from './constantes.js';
 
 export const esComun = async (db, id) => {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { pedir } from '../../../shared/pruebas/ayudantes.js';
 import { ABRE_TODO, BASE_CON_SKILLS, BASE_DE_QUIEN_LLAMA, HUELLA_SGA, ID_MAL, NO_LABORATORIO, SKILLS, SOLO_LAB, SOLO_LECTURA } from '../../compartido/pruebas/constantes.js';
 import { ficherosDe, laSkill, montar } from './ayudantes.js';
-import { COMUN_SIN_PERMISO, COMUNES, CUERPOS_SIN_FICHEROS, EN_EL_LIMITE, FICHAS, FICHERO_MAL, FICHEROS_MAL, FUERA_DEL_LIMITE, HUELLA_AJENA, IDS_QUE_NO_VALEN, IDS_QUE_VALEN, MD, RUTA_MAL, RUTAS_QUE_NO_VALEN, RUTAS_QUE_VALEN, SIN_FICHEROS, SIN_SKILL_MD, SKILL_MD_VACIO, TOKEN_SGA, VACIOS, VISIBILIDAD_NO_VALIDA, VISIBILIDADES_QUE_NO_VALEN } from './constantes.js';
+import { COMUN_SIN_PERMISO, COMUNES, CUERPOS_SIN_FICHEROS, EN_EL_LIMITE, FICHERO_MAL, FICHEROS_MAL, FUERA_DEL_LIMITE, HUELLA_AJENA, IDS_QUE_NO_VALEN, IDS_QUE_VALEN, MD, RUTA_MAL, RUTAS_QUE_NO_VALEN, RUTAS_QUE_VALEN, SIN_FICHEROS, SIN_SKILL_MD, SKILL_MD_VACIO, TOKEN_SGA, VACIOS, VISIBILIDAD_NO_VALIDA, VISIBILIDADES_QUE_NO_VALEN } from './constantes.js';
 
 test('publica una nueva en uno de sus proyectos, con el token que da su huella, y sincroniza', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-02T10:00:00.000Z') });
@@ -63,14 +63,12 @@ for (const perms of [SOLO_LAB, ABRE_TODO]) {
   }
 }
 
-for (const [i, [texto, ficha]] of FICHAS.entries()) {
-  test(`la ficha sale de la cabecera de SKILL.md: ${i}`, async (t) => {
-    const { url, tablas } = await montar(t, SOLO_LAB);
-    await pedir(url, 'POST', { id: 'nueva', files: [{ path: 'a.md', content: '---\nname: no\n---' }, { path: 'SKILL.md', content: texto }], scope: HUELLA_SGA });
-    const { scope, updated_at: cuando, ...publicada } = laSkill(tablas, 'nueva');
-    assert.deepEqual([publicada, scope, typeof cuando], [ficha, TOKEN_SGA, 'string']);
-  });
-}
+test('la ficha sale de la cabecera de SKILL.md, no de la de otro fichero', async (t) => {
+  const { url, tablas } = await montar(t, SOLO_LAB);
+  await pedir(url, 'POST', { id: 'nueva', files: [{ path: 'a.md', content: '---\nname: no\n---' }, { path: 'SKILL.md', content: '---\nname: Nombre\ncategory: data\nenabled: false\n---' }], scope: HUELLA_SGA });
+  const { label, category, enabled, scope, updated_at: cuando } = laSkill(tablas, 'nueva');
+  assert.deepEqual([label, category, enabled, scope, typeof cuando], ['Nombre', 'data', false, TOKEN_SGA, 'string']);
+});
 
 for (const id of IDS_QUE_VALEN) {
   test(`un id en el límite vale: ${id}`, async (t) => {

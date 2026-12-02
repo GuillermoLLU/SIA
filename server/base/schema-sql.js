@@ -7,8 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseFrontmatter, skillMeta } from '../skills/skills.js';
-import { walkDir } from '../skills/catalog.js';
+import { fichaDe } from '../shared/ficha-de-skill.js';
 
 const ROOT = path.dirname(path.dirname(path.dirname(fileURLToPath(import.meta.url))));
 const SCHEMA_SQL = path.join(ROOT, 'supabase-schema.sql');
@@ -24,6 +23,12 @@ const lit = (s) => {
   return `${TAG}${s}${TAG}`;
 };
 
+const porNombre = (a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+
+export const ficherosDe = (carpeta, ruta = '') => fs.readdirSync(carpeta, { withFileTypes: true }).sort(porNombre).flatMap((entrada) => (entrada.isDirectory()
+  ? ficherosDe(path.join(carpeta, entrada.name), path.posix.join(ruta, entrada.name))
+  : [{ path: path.posix.join(ruta, entrada.name), content: fs.readFileSync(path.join(carpeta, entrada.name), 'utf8') }]));
+
 // Skills comunes de la app → SQL idempotente. Se dejan al día en cada
 // ejecución: la versión de la app manda (una edición hecha en el Laboratorio
 // sobre una de estas se vuelve a la de la app al re-ejecutar el SQL).
@@ -33,10 +38,10 @@ export const commonSkillsSql = (dir = COMMON_SKILLS_DIR) => {
     '-- Vienen con la app (skills/common/). Comunes = scope nulo: las ve todo el',
     '-- mundo. Se actualizan en cada ejecución; las demás skills no se tocan.'];
   for (const id of fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort()) {
-    const files = walkDir(path.join(dir, id));
+    const files = ficherosDe(path.join(dir, id));
     const skillMd = files.find((f) => f.path === 'SKILL.md');
     if (!skillMd) continue;
-    const m = skillMeta(id, parseFrontmatter(skillMd.content));
+    const m = fichaDe(id, skillMd.content);
     out.push('',
       `insert into public.skills (id, label, description, category, version, enabled, scope, updated_at)`,
       `values (${lit(id)}, ${lit(m.label)}, ${lit(m.description)}, ${lit(m.category)}, ${lit(m.version)}, ${m.enabled}, null, now())`,

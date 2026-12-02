@@ -24,14 +24,14 @@ Primero guarda la ficha y los ficheros y al final quita los que sobran: si la ba
 
 ## Cómo se invoca
 
-`rutaPublicarSkill(sincronizar)(req, res, partes, contexto)`, desde `server/index.js`, que la crea con la sincronización de skills (`server/skills/sync.js`) y le pasa `POST /api/skills/publish`. Del contexto que da el router usa el cliente de la base con la clave de quien llama (`db`), la base en uso con los tokens de sus proyectos (`base`) y lo que abre esa clave (`perms`).
+`rutaPublicarSkill(sincronizar)(req, res, partes, contexto)`, desde `server/index.js`, que la crea con la bajada de skills ([sincronizar-skills](../sincronizar-skills/)) y le pasa `POST /api/skills/publish`. Del contexto que da el router usa el cliente de la base con la clave de quien llama (`db`), la base en uso con los tokens de sus proyectos (`base`) y lo que abre esa clave (`perms`).
 
 ## De qué depende
 
 - La base de conocimiento en uso (tablas `skills` y `skill_files`), por el cliente que le pasa el router.
 - Compartido de conocimiento: la forma del id de una skill, su aviso y el de sin Laboratorio (`compartido/constantes.js`), la huella de un token (`compartido/huella.js`) y el resultado de una consulta a la base (`compartido/resultado.js`).
-- Compartido global: `shared/http.js` (`json`, `readBody` y `failed`).
+- Compartido global: `shared/http.js` (`json`, `readBody` y `failed`) y `shared/ficha-de-skill.js` (`fichaDe`, la ficha que sale de la cabecera de `SKILL.md`).
 - Compartido de conocimiento, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`esperarA`, `servirConContexto` y `baseDeTablasFalsa`) y `compartido/pruebas/constantes.js` (las skills de prueba, la base con ellas de los e2e y sus tablas, la base de quien llama, la huella de su proyecto, las claves del dueño y las que abren o no el Laboratorio, y quien lo usa en los e2e).
 - Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`pedir`), `shared/pruebas/constantes.js` (`E2E`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`: `abrirBridge`, con `supabase-falso.js`, que sirve la base en uso con sus tablas).
 
-La validación de los ficheros (`ayudantes-ficheros.js` y sus constantes) está duplicada en [guardar-borrador](../guardar-borrador/), y saber si una skill es común, en [borrar-skill](../borrar-skill/): solo las usan las dos. Leer la cabecera de `SKILL.md` está también en `server/skills/skills.js`, que aún no se ha migrado.
+La validación de los ficheros (`ayudantes-ficheros.js` y sus constantes) está duplicada en [guardar-borrador](../guardar-borrador/), y saber si una skill es común, en [borrar-skill](../borrar-skill/): solo las usan las dos.

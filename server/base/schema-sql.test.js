@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { buildSchemaSql, commonSkillsSql } from './schema-sql.js';
+import { buildSchemaSql, commonSkillsSql, ficherosDe } from './schema-sql.js';
 
 test('el SQL completo lleva la clave de dueño (dos veces) y ningún marcador', () => {
   const sql = buildSchemaSql('11111111-2222-3333-4444-555555555555');
@@ -39,4 +39,13 @@ test('un fichero con la etiqueta de dólar no se incrusta a ciegas', () => {
   fs.mkdirSync(path.join(dir, 'mala'));
   fs.writeFileSync(path.join(dir, 'mala', 'SKILL.md'), '---\nname: mala\n---\nrompe $sia_sql$ aquí');
   assert.throws(() => commonSkillsSql(dir), /sia_sql/);
+});
+
+test('ficherosDe: los ficheros de una carpeta, por nombre y con rutas de Unix', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sia-skills-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(dir, 'phases'));
+  fs.writeFileSync(path.join(dir, 'SKILL.md'), 'a');
+  fs.writeFileSync(path.join(dir, 'phases', '01.md'), 'b');
+  assert.deepEqual(ficherosDe(dir), [{ path: 'SKILL.md', content: 'a' }, { path: 'phases/01.md', content: 'b' }]);
 });
