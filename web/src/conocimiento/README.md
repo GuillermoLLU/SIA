@@ -5,8 +5,9 @@ La mitad web del dominio conocimiento: lo que se ve y se hace en la web sobre la
 | Feature | Qué hace | Dónde |
 |---|---|---|
 | [administrar-proyectos](administrar-proyectos/) | Lista los proyectos de la base con sus entradas, los crea y los borra | Configuración → Administración |
+| [gestionar-enlaces](gestionar-enlaces/) | Lista los enlaces rápidos de los proyectos que se ven, abre cada uno y sus notas, y con permiso los añade, edita y borra | Configuración → Enlaces |
 
-`web/src/main.js` monta cada feature con lo que necesita de la app (el cliente del bridge, los diálogos, los avisos y Configuración).
+`web/src/main.js` monta cada feature con lo que necesita de la app (el cliente del bridge, los diálogos, los avisos y Configuración) y, en la de enlaces, le dice cuándo se ve y si se puede editar según los permisos.
 
 ## Compartido
 
@@ -14,4 +15,4 @@ Aún no tiene: lo que usa con otros dominios es del compartido global de la web,
 
 ## Datos
 
-No guarda nada en el navegador: los proyectos son de la base de conocimiento en uso, y los lee, crea y borra el bridge ([server/conocimiento](../../../server/conocimiento/)).
+No guarda nada en el navegador: los proyectos y sus enlaces son de la base de conocimiento en uso, y los lee, crea, cambia y borra el bridge ([server/conocimiento](../../../server/conocimiento/)). La imagen de un enlace viaja como data URI, ya encogida en el navegador.

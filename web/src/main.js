@@ -25,7 +25,7 @@ import { mountPalette } from './skills/palette-view.js';
 import { mountSettings } from './settings/settings-view.js';
 import { mountProviders } from './settings/providers-view.js';
 import { mountLabView } from './lab/lab-view.js';
-import { mountLinksDirectory } from './links/links-directory.js';
+import { montarGestionDeEnlaces } from './conocimiento/gestionar-enlaces/gestionar-enlaces.js';
 import { montarAdministracionDeProyectos } from './conocimiento/administrar-proyectos/administrar-proyectos.js';
 import { VIEWS } from './users/views.js';
 import { montarGestionRoles } from './acceso/gestionar-roles/gestionar-roles.js';
@@ -96,7 +96,7 @@ palette = mountPalette({ chat });
 const settings = mountSettings({ api });
 mountProviders({ api, settings, toast, dialogs }); // la cuenta de Copilot
 montarCerrarSesion({ apiBase, boton: $('logout-btn') });
-const linksDirectory = mountLinksDirectory({ api, dialogs, settings });
+const linksDirectory = montarGestionDeEnlaces({ api, dialogs, settings });
 
 /* ── Vistas: una a la vista cada vez (app/views.js, más abajo) ─── */
 const perms = createPermsWatch({
