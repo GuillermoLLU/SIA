@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pedir, servirConSesion } from '../../../shared/pruebas/ayudantes.js';
 import { rutaVerAdjunto } from '../rutas.js';
-import { carpetaTemporal } from './ayudantes.js';
+import { carpetaTemporal } from '../../compartido/pruebas/ayudantes-carpetas.js';
 import { NO_ESTA } from './constantes.js';
 
 for (const nombre of ['1-a.txt', `1234567-${'Z'.repeat(40)}.md`, '9-_-0.c9']) {

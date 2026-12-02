@@ -14,7 +14,7 @@ El conocimiento de los chats: las herramientas del servidor MCP `knowledge` con 
 
 `mcp/index.js` es la composición: lee la conexión del chat, abre con ella la base, crea vectorizar con el modelo de `~/.sia/models` y los contextos permitidos, y registra las cinco herramientas en el servidor MCP, que habla por stdio. `stdout` es el canal del protocolo: lo que se escriba en el registro va a `stderr`. Su `fetch` tolera el proxy de la red corporativa.
 
-Lo lanza Copilot en cada chat, con la conexión por entorno (`server/launchers/mcp.js`); sin base, el bridge no lo registra.
+Lo lanza Copilot en cada chat, con la conexión por entorno ([servidor-de-conocimiento](../../server/asistente/servidor-de-conocimiento/)); sin base, el bridge no lo registra.
 
 ## Compartido
 

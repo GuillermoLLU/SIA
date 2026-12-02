@@ -31,9 +31,6 @@ import { rutaEstado } from './acceso/compartido/estado.js';
 import { rutaBloquear } from './acceso/bloquear/rutas.js';
 import { rutaCambiarPin } from './acceso/cambiar-pin/rutas.js';
 import { rutaDesbloquear } from './acceso/desbloquear/rutas.js';
-import { createWorkspace } from './workspace/workspace.js';
-import { createLaunchers } from './launchers/service.js';
-import { mcpRename } from './launchers/mcp.js';
 import { loadPlatformConfig, loadCertsConfig, loadVpnConfig } from './platform/config.js';
 import { createPlatformClient } from './platform/client.js';
 import { crearAutenticacion } from './acceso/compartido/autenticacion.js';
@@ -108,6 +105,15 @@ import { metricsRoutes } from './metrics/routes.js';
 import { createSnowflake } from './metrics/snowflake.js';
 import { createJira } from './metrics/jira.js';
 import { createChatBridge } from './chats/bridge.js';
+import { RUNTIME_ARGS } from './chats/copilot.js';
+import { crearEncontrarCopilot } from './asistente/encontrar-copilot/encontrar-copilot.js';
+import { crearOrdenDeCopilot } from './asistente/orden-de-copilot/orden-de-copilot.js';
+import { crearServidorDeConocimiento } from './asistente/servidor-de-conocimiento/servidor-de-conocimiento.js';
+import { renombrarServidor } from './asistente/renombrar-servidor/renombrar-servidor.js';
+import { crearClaveDeLosRepos } from './asistente/clave-de-los-repos/clave-de-los-repos.js';
+import { crearRinconDeLaBase } from './asistente/rincon-de-la-base/rincon-de-la-base.js';
+import { crearCarpetaDelChat } from './asistente/carpeta-del-chat/carpeta-del-chat.js';
+import { crearQuitarOtrasBases } from './asistente/quitar-otras-bases/quitar-otras-bases.js';
 import { crearLanzarCopilot } from './asistente/compartido/lanzar-copilot.js';
 import { crearEntrada } from './asistente/compartido/entrada.js';
 import { crearCuentaDeCopilot } from './asistente/cuenta-de-copilot/cuenta-de-copilot.js';
@@ -140,10 +146,22 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const supaFetch = (url, opts = {}) => undiciFetch(url, { ...opts, dispatcher: insecureAgent });
 
   // lo escribible: en dev, ~/.sia/workspace; empaquetado, userData (SIA_WORKSPACE)
-  const workspace = createWorkspace({ root: ROOT, dir: env.SIA_WORKSPACE || path.join(home, '.sia', 'workspace') });
-  fs.rmSync(workspace.uploadsDir, { recursive: true, force: true }); // los adjuntos son por arranque
-  fs.mkdirSync(workspace.uploadsDir, { recursive: true });
-  const launchers = createLaunchers({ workspace: workspace.dir, mcpServer: path.join(ROOT, 'mcp', 'index.js'), isWin, env });
+  const workspace = env.SIA_WORKSPACE || path.join(home, '.sia', 'workspace');
+  const adjuntos = path.join(workspace, 'uploads');
+  const borradores = path.join(workspace, 'lab-drafts');
+  const fotos = path.join(workspace, 'issues');
+  const metricas = path.join(workspace, 'metrics');
+  const bases = path.join(workspace, 'bases');
+  fs.rmSync(adjuntos, { recursive: true, force: true }); // los adjuntos son por arranque
+  fs.mkdirSync(adjuntos, { recursive: true });
+  const rinconDeLaBase = crearRinconDeLaBase({ workspace, bases });
+  const carpetaDeSkills = (b) => path.join(rinconDeLaBase(b), 'skills');
+  const carpetaDelChat = crearCarpetaDelChat({ rinconDe: rinconDeLaBase, skillsDe: carpetaDeSkills, plantillas: path.join(ROOT, 'workspace', 'modes'), renombrar: renombrarServidor });
+  const quitarOtrasBases = crearQuitarOtrasBases(bases);
+  const encontrarCopilot = crearEncontrarCopilot({ isWin, env });
+  const ordenDeCopilot = crearOrdenDeCopilot({ encontrar: encontrarCopilot, isWin, comspec: env.COMSPEC });
+  const servidorDeConocimiento = crearServidorDeConocimiento({ execPath: process.execPath, servidor: path.join(ROOT, 'mcp', 'index.js') });
+  const claveDeLosRepos = crearClaveDeLosRepos({ carpeta: workspace, isWin });
   const config = createConfigStore(path.join(home, '.sia', 'config.json'));
   const candado = crearCandado(config);
   const lock = { locked: candado.echado };
@@ -170,35 +188,40 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const proyectosVisibles = crearProyectosVisibles({ abrirBase, necesitaEsquema });
   const base = { current: baseAsignada.actual, clientFor: abrirBase, permsFor: crearPermisosEnLaBase(estadoDeLaBase), accessibleProjects: proyectosVisibles };
   const ultimasDeSkills = new Map();
-  const sincronizarSkills = crearSincronizarSkills({ clientePara: abrirBase, necesitaEsquema, leerTodo: leerPorTandas, renombrar: mcpRename, carpetaDe: workspace.skillsDirFor, ultimas: ultimasDeSkills });
+  const sincronizarSkills = crearSincronizarSkills({ clientePara: abrirBase, necesitaEsquema, leerTodo: leerPorTandas, renombrar: renombrarServidor, carpetaDe: carpetaDeSkills, ultimas: ultimasDeSkills });
   const ponerAlDiaSkills = crearPonerAlDiaSkills(sincronizarSkills, ultimasDeSkills);
-  const skillsOf = (b) => catalogoDeSkills(b ? workspace.skillsDirFor(b) : workspace.skillsDir);
+  const skillsOf = (b) => catalogoDeSkills(carpetaDeSkills(b));
   // otra base (o ninguna): fuera lo cacheado de la anterior y la copia local de skills se rehace
   const applyBase = async (b) => {
     estadosDeLaBase.clear();
     console.log(b ? `[sia] base de conocimiento en uso: ${b.name}` : '[sia] sin base de conocimiento en uso');
-    workspace.keepOnlyBase(b);
+    quitarOtrasBases(b);
     await sincronizarSkills(b);
   };
 
   // Sin la BBDD de borradores el bridge arranca igual: Resolver va sin borrador.
   let drafts = null;
-  try { drafts = createResolveDrafts({ DatabaseSync, file: path.join(workspace.issuesDir, 'borradores.sqlite'), fs }); }
+  try { drafts = createResolveDrafts({ DatabaseSync, file: path.join(fotos, 'borradores.sqlite'), fs }); }
   catch (e) { console.warn(`[sia] no se pudo abrir la BBDD de borradores de Resolver: ${e.message}`); }
-  const issuesSource = createIssuesSource(workspace.issuesDir); // la foto, una sola para Issues y Backlog
+  const issuesSource = createIssuesSource(fotos); // la foto, una sola para Issues y Backlog
   // los Jira de los escalados del equipo, cada media hora (de momento, un Jira de prueba)
-  const jiraWatch = createJiraWatch({ source: issuesSource, jira: createJiraMock({ file: path.join(workspace.issuesDir, 'jira-prueba.json'), fs }), log: console.warn });
+  const jiraWatch = createJiraWatch({ source: issuesSource, jira: createJiraMock({ file: path.join(fotos, 'jira-prueba.json'), fs }), log: console.warn });
   jiraWatch.start();
   const issues = createIssuesService({ source: issuesSource, platform, drafts, jira: jiraWatch, jiraUrl: () => config.read().jira?.baseUrl || '' });
   const backlog = createBacklogService({ source: issuesSource, platform });
   const wsAuth = createWsAuth({ auth, isLoopback });   // quién entra por el socket de los chats
   // la cuenta de Copilot (Configuración → Proveedores IA): la suya, sin ninguna clave de GitHub en el entorno;
   // al iniciarla, los chats que la esperaban siguen
-  const lanzarCopilot = crearLanzarCopilot({ spec: launchers.spec, env: () => cleanEnv({ ...env }), spawn, isWin });
+  const lanzarCopilot = crearLanzarCopilot({ spec: ordenDeCopilot, env: () => cleanEnv({ ...env }), spawn, isWin });
   const cuentaDeCopilot = crearCuentaDeCopilot(lanzarCopilot);
   const entradaEnCopilot = crearEntrada({ lanzar: lanzarCopilot, alEntrar: () => bridge.authRestored() });
   const bridge = createChatBridge({
-    launchers, workspace, lock, ponerAlDiaSkills, issues, skillsOf, allowed: wsAuth.allowed,
+    launchers: {
+      installed: () => encontrarCopilot() !== null,
+      prepare: (proyectos, b) => ({ ...ordenDeCopilot(RUNTIME_ARGS), mcp: servidorDeConocimiento(proyectos, b) }),
+      envFor: claveDeLosRepos,
+    },
+    workspace: { modeDirFor: carpetaDelChat }, lock, ponerAlDiaSkills, issues, skillsOf, allowed: wsAuth.allowed,
     // cleanEnv poda el entorno heredado y userEnv pone encima las credenciales
     // personales, leídas frescas en cada sesión: ese orden importa.
     env: () => ({ ...cleanEnv({ ...env }), ...userEnv(config.read()) }),
@@ -248,14 +271,14 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['POST copilot/logout', rutaSalirDeCopilot(lanzarCopilot)],
   ]);
   const rutasAdjuntos = new Map([
-    ['POST upload', rutaSubirAdjunto(workspace.uploadsDir)],
-    ['GET uploads', rutaVerAdjunto(workspace.uploadsDir)],
+    ['POST upload', rutaSubirAdjunto(adjuntos)],
+    ['GET uploads', rutaVerAdjunto(adjuntos)],
   ]);
   const rutasBorradores = new Map([
-    ['GET', rutaListarBorradores(workspace.draftsDir)],
-    ['GET :id', rutaVerBorrador(workspace.draftsDir)],
-    ['PUT :id', rutaGuardarBorrador(workspace.draftsDir)],
-    ['DELETE :id', rutaBorrarBorrador(workspace.draftsDir)],
+    ['GET', rutaListarBorradores(borradores)],
+    ['GET :id', rutaVerBorrador(borradores)],
+    ['PUT :id', rutaGuardarBorrador(borradores)],
+    ['DELETE :id', rutaBorrarBorrador(borradores)],
   ]);
   const rutasSkills = new Map([
     ['GET groups', rutaListarVisibilidades],
@@ -263,7 +286,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['GET skills/:id', rutaVerSkill],
     ['POST skills/publish', rutaPublicarSkill(sincronizarSkills)],
     ['POST skills/refresh', rutaRefrescarSkills(sincronizarSkills, skillsOf)],
-    ['DELETE skills/:id', rutaBorrarSkill(workspace.skillsDirFor, sincronizarSkills)],
+    ['DELETE skills/:id', rutaBorrarSkill(carpetaDeSkills, sincronizarSkills)],
   ]);
   const rutasAdministracion = new Map([
     ['GET check', rutaVerPermisos],
@@ -291,8 +314,8 @@ export const startBridge = async ({ env = process.env } = {}) => {
     knowledge: (req, res, partes, who) => (rutasConocimiento.get(`${req.method} ${partes.map((parte, i) => (i === 1 ? ':id' : parte)).join('/')}`) ?? noEncontrado)(req, res, partes, who),
     issues: issuesRoutes(issues, http_),
     backlog: backlogRoutes(backlog, http_),
-    metrics: metricsRoutes(createMetricsStore(workspace.metricsDir, {
-      repo: createRepository({ DatabaseSync, file: path.join(workspace.metricsDir, 'incidencias.sqlite'), fs }),
+    metrics: metricsRoutes(createMetricsStore(metricas, {
+      repo: createRepository({ DatabaseSync, file: path.join(metricas, 'incidencias.sqlite'), fs }),
       source: createSnowflake({ loadSdk, config: () => cleanSnowflake(config.read().snowflake), certsHelpUrl: certsCfg.helpUrl, refreshCerts,
         onVpn: async () => !vpnCfg.probeHost || onVpn(lookup, vpnCfg.probeHost) }),
       jira: createJira({ config: () => cleanJira(config.read().jira) }),

@@ -16,6 +16,5 @@
 
 - La carpeta de adjuntos.
 - Compartido global: `shared/http.js` (`json` y `failed`).
+- Compartido de asistente, solo en las pruebas: `compartido/pruebas/ayudantes-carpetas.js` (`carpetaTemporal`).
 - Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`servirConSesion` y `pedir`), `shared/pruebas/constantes.js` (`E2E`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`: `abrirBridge`).
-
-La carpeta temporal de sus pruebas (`pruebas/ayudantes.js`) es igual que la de [subir-adjunto](../subir-adjunto/): solo la usan las dos.

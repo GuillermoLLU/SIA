@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pedir, servirConSesion } from '../../../shared/pruebas/ayudantes.js';
 import { rutaSubirAdjunto } from '../rutas.js';
-import { carpetaTemporal } from './ayudantes.js';
+import { carpetaTemporal } from '../../compartido/pruebas/ayudantes-carpetas.js';
 import { HOLA } from './constantes.js';
 
 test('guarda el fichero con su nombre saneado y dice dónde', async (t) => {
