@@ -1,13 +1,8 @@
-export const strykerQueDevuelve = (resultados) => {
-  const creados = [];
-  class Stryker {
-    constructor(opciones) { creados.push(opciones); }
+import { FUENTE_M1, MODULO, PAQUETE, URL_M1 } from './constantes.js';
+import { crearGanchos } from '../ganchos.js';
 
-    async runMutationTest() { return resultados; }
-  }
-  return { Stryker, creados };
-};
+export const proyectoConMutantes = (unitaria, mutantes) => ({ ficheros: { 'package.json': PAQUETE, 'f/doble.js': MODULO, 'f/pruebas/doble.test.js': unitaria, 'f/pruebas/mutantes.js': mutantes } });
 
-export const strykerQueFalla = (mensaje) => class {
-  async runMutationTest() { throw new Error(mensaje); }
-};
+export const ganchosConM1 = () => crearGanchos(new Map([['m1', { url: URL_M1, fuente: FUENTE_M1 }]]));
+
+export const siguienteResuelve = (url) => () => ({ url, format: 'module' });

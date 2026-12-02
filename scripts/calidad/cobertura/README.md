@@ -1,6 +1,6 @@
 # cobertura
 
-Mide la cobertura de las carpetas indicadas con la de `node --test`, ejecutando sus unitarias y sus e2e. Solo cuenta el código: deja fuera `pruebas/`, `*.test.js` y `*.e2e.js`. Falla si las líneas, las ramas o las funciones no llegan al 100 %.
+Mide la cobertura de las carpetas indicadas con la de `node --test`, ejecutando solo sus unitarias. Solo cuenta el código: deja fuera `pruebas/`, `*.test.js` y `*.e2e.js`. Falla si las líneas, las ramas o las funciones no llegan al 100 %.
 
 ## Cómo se invoca
 
@@ -12,4 +12,4 @@ Sin carpetas no mide nada: la cobertura se mide por feature. Sale con 0 si llega
 
 ## De qué depende
 
-Del compartido de `calidad`: `validarCarpetas`, `globs`, `ejecutarOrden`, `PATRON_UNITARIAS` y `SIN_ESTILOS` (las hojas `.css` que importa el código se cargan vacías).
+Del compartido de `calidad`: `validarCarpetas`, `globs` y `ejecutarOrden`. Su gancho (`sin-estilos.js`) carga vacías las hojas `.css` que importa el código; unitarias lleva uno igual.

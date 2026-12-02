@@ -145,7 +145,7 @@ El resto de carpetas de `web/src/` y `server/` todavía no está en un dominio: 
 | `npm test [-- carpeta…]` | Las unitarias (`*.test.js`): todas, en segundos, o solo las de esas carpetas |
 | `npm run test:e2e [-- carpeta…]` | Las de extremo a extremo (`*.e2e.js`): todas o solo las de esas carpetas. Las de pantalla usan el Google Chrome del equipo, sin ventana |
 | `npm run test:coverage -- carpeta…` | La cobertura de esas carpetas; falla por debajo del 100 % de líneas, ramas o funciones |
-| `npm run test:mutation -- carpeta…` | La mutación de esas carpetas con Stryker; falla si sobrevive algún mutante |
+| `npm run test:mutation -- carpeta…` | Los mutantes de la lógica pura de esas carpetas (`pruebas/mutantes.js`); falla si sobrevive alguno |
 | `npm run revision -- <puerto>` | Arranca SIA con el código del árbol por un solo puerto, con una base falsa y dos cuentas (una con la contraseña por elegir), para revisarlo en vivo en el navegador |
 | `cd web && npx vite build` | Compila la web |
 | `npm run test:platform` / `test:rls` | Pruebas de la base en Docker (cuando se toca SQL) |

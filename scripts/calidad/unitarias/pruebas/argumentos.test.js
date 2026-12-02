@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { argumentosUnitarias } from '../argumentos.js';
-import { SIN_ESTILOS } from '../../compartido/constantes.js';
+import { SIN_ESTILOS } from '../constantes.js';
 import { carpetasNumeradas, noExiste, proyectoCon } from '../../compartido/pruebas/ayudantes.js';
 
 test('sin carpetas, las unitarias de todo el código', (t) => {

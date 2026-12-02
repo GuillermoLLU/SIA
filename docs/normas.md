@@ -71,8 +71,9 @@ sus reglas, sus pruebas y su pantalla, sin tener que entender el resto.
   ([scripts/calidad](../scripts/calidad/)): `npm test -- carpeta…` y
   `npm run test:e2e -- carpeta…` para sus pruebas, `npm run test:coverage --
   carpeta…` para su cobertura (100 % de líneas, ramas y funciones) y
-  `npm run test:mutation -- carpeta…` para su mutación (ningún mutante vivo).
-  La cobertura y la mutación nunca se lanzan sobre todo el repositorio.
+  `npm run test:mutation -- carpeta…` para su mutación (ningún mutante vivo de
+  los de su `pruebas/mutantes.js`). La cobertura y la mutación ejecutan solo
+  unitarias y nunca se lanzan sobre todo el repositorio.
 - Antes de subir: `npm test` en verde (en segundos) y `cd web && npx vite build`
   sin errores. El CI (`.github/workflows/test.yml`) repite las dos cosas en
   cada PR y en cada push a `develop` y `main` y, de las features que toca el

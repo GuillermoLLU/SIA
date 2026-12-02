@@ -12,10 +12,6 @@ workspace/modes/*/skills
 workspace/.claude-mcp.json
 workspace/.copilot-mcp.json
 
-# pruebas: lo que guarda la mutación entre ejecuciones y su copia temporal
-reports/
-.stryker-tmp/
-
 # sistema y logs
 .DS_Store
 *.log

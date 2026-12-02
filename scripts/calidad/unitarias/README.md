@@ -13,4 +13,4 @@ Sale con el código de `node --test`: 0 si pasan y 1 si alguna falla. Si una car
 
 ## De qué depende
 
-Del compartido de `calidad`: `validarCarpetas`, `globs`, `ejecutarOrden`, `PATRON_UNITARIAS` y `SIN_ESTILOS` (las hojas `.css` que importa el código se cargan vacías).
+Del compartido de `calidad`: `validarCarpetas`, `globs` y `ejecutarOrden`. Su gancho (`sin-estilos.js`) carga vacías las hojas `.css` que importa el código; la cobertura lleva uno igual.

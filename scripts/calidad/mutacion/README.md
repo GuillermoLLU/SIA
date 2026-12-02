@@ -1,20 +1,24 @@
 # mutacion
 
-Lanza la mutación de las carpetas indicadas con Stryker y su runner TAP sobre `node --test`. Muta el código de esas carpetas (sin `pruebas/`, `*.test.js` ni `*.e2e.js`) y, por cada mutante, ejecuta solo las unitarias que pasan por él. Los e2e no se ejecutan.
+Prueba que las unitarias de una feature detectan los cambios en su lógica pura (módulos sin interfaz, red, ficheros ni temporizadores). Busca en las carpetas indicadas los ficheros de mutantes (`pruebas/mutantes.js`) y, por cada mutante, vuelve a cargar el módulo con su cambio y ejecuta las unitarias a las que apunta: si alguna falla, está cazado; si pasan todas, sobrevive. Los e2e no se ejecutan.
 
-Es incremental: guarda lo hecho en `reports/mutacion/<huella>.json`, una huella por conjunto de carpetas, y la próxima vez solo vuelve a probar lo que ha cambiado.
+Va en un solo proceso, sin arrancar el producto ni otros procesos, y no escribe nada en el repositorio: el cambio se hace al cargar el módulo.
 
 ## Cómo se invoca
 
 ```bash
-npm run test:mutation -- web/src/lock server/lock
+npm run test:mutation -- web/src/acceso/bloquear server/conocimiento/publicar-skill
 ```
 
-Sin carpetas no muta nada: la mutación se lanza por feature. Sale con 0 si las unitarias detectan todos los mutantes y con 1 si alguno sobrevive o no lo cubre ninguna; Stryker enseña cuáles y deja el informe en `reports/mutation/`. Si falta la carpeta, no vale o Stryker no puede empezar, lo dice y sale con 2.
+Sin carpetas no muta nada: la mutación se lanza por feature. Dice de cada fichero de mutantes cuántos se cazan y cuáles siguen vivos. Sale con 0 si se cazan todos o si no hay mutantes y con 1 si alguno sobrevive. Si falta la carpeta, no vale, las unitarias fallan sin mutar nada o un mutante busca algo que no sale una sola vez en su fichero, lo dice y sale con 2.
 
-Solo se muta lo que las unitarias ejecutan en su propio proceso: la entrada de cada orden se queda en una línea sin nada que mutar.
+## El fichero de mutantes
+
+`pruebas/mutantes.js` de cada feature exporta `MUTANTES`, una lista de `{ fichero, busca, cambia, pruebas }`: el módulo que se cambia, el texto que se busca, por qué se cambia y las unitarias que lo tienen que cazar, con las rutas relativas al propio fichero.
+
+Las unitarias a las que apuntan los mutantes usan `test` con un nombre y una función sin parámetros: se ejecutan sin el contexto de `node:test`.
 
 ## De qué depende
 
-- Del compartido de `calidad`: `validarCarpetas`, `globs`, `PATRON_UNITARIAS` y `SIN_ESTILOS` (cada unitaria corre con las hojas `.css` vacías).
-- De `@stryker-mutator/core` y `@stryker-mutator/tap-runner`, con la versión fijada. En `overrides` de `package.json`, Stryker usa minimatch, glob y qs en versiones sin avisos de seguridad.
+- Del compartido de `calidad`: `validarCarpetas`.
+- De `node:module` (`registerHooks`), con el que se marca lo que importa cada unitaria (`ganchos.js`), se recogen sus casos (`registro.js`) y se carga el módulo cambiado.
