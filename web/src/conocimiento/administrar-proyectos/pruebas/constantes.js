@@ -9,6 +9,7 @@ export const PANEL = `<button type="button" class="settings-box" data-pane="admi
 export const PROYECTOS = [{ id: 2, name: 'SGA', entries: 1 }, { id: 1, name: 'SISU <b>', entries: 2 }, { id: 3, name: 'Vacío', entries: 0 }];
 export const FILAS = ['SGA1 entrada', 'SISU <b>2 entradas', 'Vacío0 entradas'];
 export const SIN_NOMBRE = 'El nombre del proyecto necesita de 1 a 80 caracteres.';
+export const YA_EXISTE = 'Ya hay un proyecto con ese nombre.';
 export const NOMBRES = ['SGA', '  SGA  ', 'x'.repeat(80), 'x'.repeat(81), '', '   ', '😀 Emoji', '<b>negrita</b>'];
 export const ADMINISTRADORA = { id: 'u-e2e', email: 'e2e@sia.test', name: 'Elena', views: ['admin'] };
 export const BASE_E2E = {

@@ -9,3 +9,8 @@ export const VALIDOS = [
 ];
 export const NO_VALIDOS = [{}, { name: '' }, { name: '   ' }, { name: 'x'.repeat(81) }, { name: '😀'.repeat(81) }, { name: 5 }, { name: null }, { name: ['SGA'] }, { name: { es: 'SGA' } }, null, '"SGA"', 7];
 export const PASOS = ['access_groups', 'access_grants', 'contexts'];
+export const YA_EXISTE = 'Ya hay un proyecto con ese nombre.';
+export const CON_SGA = { projects: [{ id: 1, name: 'SGA', description: 'Conocimiento de SGA' }] };
+export const REPETIDOS = ['SGA', 'sga', '  SGA  ', 'SgA'];
+export const PARECIDOS = ['SGA 2', 'SG', 'SGÁ'];
+

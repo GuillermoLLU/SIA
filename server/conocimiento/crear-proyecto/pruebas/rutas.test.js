@@ -4,7 +4,7 @@ import { rutaCrearProyecto } from '../rutas.js';
 import { pedir } from '../../../shared/pruebas/ayudantes.js';
 import { baseDeTablasFalsa, servirConContexto } from '../../compartido/pruebas/ayudantes.js';
 import { ABRE_TODO, NO_ABRE, SIN_ADMINISTRACION_EN_LA_CLAVE } from '../../compartido/pruebas/constantes.js';
-import { NO_VALIDOS, PASOS, SIN_NOMBRE, TOKEN, VALIDOS } from './constantes.js';
+import { CON_SGA, NO_VALIDOS, PARECIDOS, PASOS, REPETIDOS, SIN_NOMBRE, TOKEN, VALIDOS, YA_EXISTE } from './constantes.js';
 
 for (const [nombre, guardado] of VALIDOS) {
   test(`crea el proyecto con su token, su acceso y su contexto inicial, sin espacios alrededor: ${nombre.length} caracteres`, async (t) => {
@@ -28,7 +28,7 @@ test('cada proyecto lleva un token distinto', async (t) => {
   const { db, tablas } = baseDeTablasFalsa(t);
   const url = await servirConContexto(t, rutaCrearProyecto, { db, perms: ABRE_TODO });
   await pedir(`${url}/projects`, 'POST', { name: 'SGA' });
-  await pedir(`${url}/projects`, 'POST', { name: 'SGA' });
+  await pedir(`${url}/projects`, 'POST', { name: 'SISU' });
   assert.notEqual(tablas.access_groups[0].token, tablas.access_groups[1].token);
 });
 
@@ -56,11 +56,36 @@ for (const perms of [SIN_ADMINISTRACION_EN_LA_CLAVE, null]) {
   });
 }
 
+for (const nombre of REPETIDOS) {
+  test(`un nombre que ya tiene otro proyecto, aunque cambien las mayúsculas, 409 sin crear nada: ${JSON.stringify(nombre)}`, async (t) => {
+    const { db, tablas } = baseDeTablasFalsa(t, structuredClone(CON_SGA));
+    const url = await servirConContexto(t, rutaCrearProyecto, { db, perms: ABRE_TODO });
+    assert.deepEqual(await pedir(`${url}/projects`, 'POST', { name: nombre }), { status: 409, body: { error: YA_EXISTE } });
+    assert.deepEqual(tablas, CON_SGA);
+  });
+}
+
+for (const nombre of PARECIDOS) {
+  test(`un nombre parecido pero distinto se crea: ${nombre}`, async (t) => {
+    const { db, tablas } = baseDeTablasFalsa(t, structuredClone(CON_SGA));
+    const url = await servirConContexto(t, rutaCrearProyecto, { db, perms: ABRE_TODO });
+    assert.equal((await pedir(`${url}/projects`, 'POST', { name: nombre })).status, 200);
+    assert.deepEqual(tablas.projects.map(({ name }) => name), ['SGA', nombre]);
+  });
+}
+
+test('si la base no deja leer los proyectos que hay, 503 con su motivo y nada creado', async (t) => {
+  const { db, tablas } = baseDeTablasFalsa(t, structuredClone(CON_SGA), [['GET', 'projects']]);
+  const url = await servirConContexto(t, rutaCrearProyecto, { db, perms: ABRE_TODO });
+  assert.deepEqual(await pedir(`${url}/projects`, 'POST', { name: 'SISU' }), { status: 503, body: { error: 'GET projects: la base no deja' } });
+  assert.deepEqual(tablas, CON_SGA);
+});
+
 test('si la base no deja crear el proyecto, 503 con su motivo y nada creado', async (t) => {
   const { db, tablas } = baseDeTablasFalsa(t, {}, [['POST', 'projects']]);
   const url = await servirConContexto(t, rutaCrearProyecto, { db, perms: ABRE_TODO });
   assert.deepEqual(await pedir(`${url}/projects`, 'POST', { name: 'SGA' }), { status: 503, body: { error: 'POST projects: la base no deja' } });
-  assert.deepEqual(tablas, {});
+  assert.deepEqual(tablas, { projects: [] });
 });
 
 for (const paso of PASOS) {

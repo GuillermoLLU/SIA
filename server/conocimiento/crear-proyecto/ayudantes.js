@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { conEstado } from '../compartido/errores.js';
-import { MAX_NOMBRE, PREFIJO_DEL_TOKEN } from './constantes.js';
+import { MAX_NOMBRE, PREFIJO_DEL_TOKEN, YA_EXISTE } from './constantes.js';
 
 const largo = (texto) => [...texto.trim()].length;
 
@@ -14,12 +14,19 @@ const primerFallo = async (pasos) => {
   return null;
 };
 
+const yaExiste = async (db, nombre) => {
+  const { data, error } = await db.from('projects').select();
+  if (error) throw conEstado(500, error.message);
+  return data.some((proyecto) => proyecto.name.toLowerCase() === nombre.toLowerCase());
+};
+
 const deshacer = async (db, token, id) => {
   await db.from('access_groups').delete().eq('token', token);
   await db.from('projects').delete().eq('id', id);
 };
 
 export const crearProyecto = async (db, nombre) => {
+  if (await yaExiste(db, nombre)) throw conEstado(409, YA_EXISTE);
   const { data: proyecto, error } = await db.from('projects').insert({ name: nombre, description: `Conocimiento de ${nombre}` }).select().single();
   if (error) throw conEstado(500, error.message);
   const token = `${PREFIJO_DEL_TOKEN}${randomUUID()}`;
