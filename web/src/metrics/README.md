@@ -21,4 +21,4 @@ No guarda nada en el navegador: todo lo lee del bridge, que guarda el repositori
 ## Pruebas
 
 - Los unitarios que ya había van junto al código (`*.test.js`). Los nuevos van en `pruebas/`, con sus mutantes en `pruebas/mutantes.js`.
-- `pruebas/fase-jira.e2e.js` abre SIA entero por un solo puerto con el mismo mundo simulado que `npm run revision` (`server/metrics/pruebas`), con un Jira lento. Lo recorre en el Chrome del sistema, sin ventana y sin proxy, con playwright-core.
+- `pruebas/fase-jira.e2e.js` lanza la orden `revision` del `package.json` de la raíz como un proceso aparte, en un puerto libre: SIA entero por un solo puerto, con Snowflake y un Jira lento simulados. Lee de su salida la dirección y la cuenta, y la cierra por su canal IPC, con lo que borra lo temporal. Lo recorre en el Chrome del sistema, sin ventana y sin proxy, con playwright-core. No importa nada del bridge.

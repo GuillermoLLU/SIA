@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildId } from '../build-id.js';
+import { buildId } from '../ports.js';
 import { VERSION } from './constantes.js';
 
 test('buildId: la app se identifica por su versión y el modo desarrollo, además, por serlo', () => {

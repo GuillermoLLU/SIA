@@ -1,14 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
-import { abrirRevision, puertoLibre } from '../../../../server/metrics/pruebas/ayudantes-revision.js';
-import { fila } from '../../../../server/metrics/pruebas/ayudantes.js';
-import { EMAIL } from '../../../../server/metrics/pruebas/constantes.js';
-import { CHROME, E2E, ESPERA_FASE_MS, FASE_CONECTAR, FASE_JIRA, INCIDENCIA } from './constantes.js';
+import { abrirRevision } from './ayudantes-e2e.js';
+import { CHROME, E2E, ESPERA_FASE_MS, FASE_CONECTAR, FASE_JIRA } from './constantes.js';
 
 test('al actualizar, «Cancelar» se ofrece mientras se conecta y no en la fase de Jira, con los datos ya guardados', E2E, async (t) => {
-  const revision = await abrirRevision({ esperas: [2000], jira: 2000, filas: [fila(INCIDENCIA)] }, await puertoLibre());
-  t.after(revision.cerrar);
+  const revision = await abrirRevision(t);
   const navegador = await chromium.launch(CHROME);
   t.after(() => navegador.close());
   const pagina = await navegador.newPage();
@@ -18,7 +15,7 @@ test('al actualizar, «Cancelar» se ofrece mientras se conecta y no en la fase 
   await pagina.goto(revision.url);
   await pagina.click('.login-open');
   await pagina.waitForSelector('form.login-card:not([inert])');
-  await pagina.fill('input[name=email]', EMAIL);
+  await pagina.fill('input[name=email]', revision.email);
   await pagina.fill('input[name=password]', revision.clave);
   await pagina.click('form.login-card button:has-text("Iniciar sesión")');
   await pagina.click('[data-update]');

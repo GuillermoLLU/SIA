@@ -60,5 +60,5 @@ Arranca SIA con el código del árbol para probar Métricas en un navegador, tod
 - **Snowflake:** es simulado y trae cinco incidencias del grupo. Cada conexión tarda 8 s, para que dé tiempo a pulsar «Cancelar», y no abre el SSO.
 - **Jira:** también es simulado. Cada consulta tarda 5 s, para ver su fase, en la que ya no se ofrece «Cancelar».
 - **Configuración:** el usuario de Snowflake y Jira ya vienen puestos, con un token aleatorio.
-- **Al cerrar:** Ctrl+C para el bridge y borra lo temporal.
+- **Al cerrar:** Ctrl+C para el bridge y borra lo temporal. Lo mismo al cortarse el canal IPC de quien la lanzó, como hacen las pruebas de la web.
 - **Errores de arranque:** con el puerto ocupado o mal escrito, lo dice y sale con 2.

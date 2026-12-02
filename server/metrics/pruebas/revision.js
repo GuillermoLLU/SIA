@@ -23,3 +23,4 @@ Ctrl+C para cerrar.`);
 const salir = salirCon(revision);
 process.once('SIGINT', salir);
 process.once('SIGTERM', salir);
+if (process.connected) process.once('disconnect', salir);

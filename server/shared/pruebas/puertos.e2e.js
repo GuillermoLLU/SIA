@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { choosePair } from '../ports.js';
-import { buildId } from '../build-id.js';
+import { buildId, choosePair } from '../ports.js';
 import { callado, puertoLibre, siaFalso } from './ayudantes.js';
 import { E2E, VERSION } from './constantes.js';
 

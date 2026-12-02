@@ -6,9 +6,10 @@
 // app nueva con su código y su número de versión antiguos, y desde fuera
 // parecería que la actualización no se ha instalado.
 import net from 'node:net';
-import { buildId } from './build-id.js';
 
 export const PORT_PAIRS = [[57413, 57414], [58527, 58528], [59641, 59642]];
+
+export const buildId = (version, dev) => (dev ? `${version}-dev` : version);
 
 export const isFree = (port) => new Promise((resolve) => {
   const probe = net.createServer()
