@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import dns from 'node:dns';
 import fs from 'node:fs';
-import { syncBuiltinESMExports } from 'node:module';
+import { createRequire, syncBuiltinESMExports } from 'node:module';
 import path from 'node:path';
 import { MockAgent, setGlobalDispatcher } from 'undici';
-import { REGLA_DE_SERIE } from './constantes.js';
+import { deTabla, postgrestFalso } from '../../../../server/shared/pruebas/postgrest-falso.js';
+import { BASE_LOCAL, DEL_BRIDGE, REGLA_DE_SERIE } from './constantes.js';
 
 const { vpn } = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'sia-instance.json'), 'utf8'));
 const resolver = dns.promises.lookup;
@@ -65,4 +66,20 @@ supabase.intercept({ path: '/functions/v1/sia-users', method: 'POST', body: acci
 supabase.intercept({ path: '/rest/v1/rpc/platform_update_user', method: 'POST' }).reply(cambiarPersona).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_list_rules', method: 'POST' }).reply(200, [REGLA_DE_SERIE]).persist();
 for (const lista of ['platform_list_bases', 'platform_base_access', 'platform_person_keys']) supabase.intercept({ path: `/rest/v1/rpc/${lista}`, method: 'POST' }).reply(200, []).persist();
+const base = JSON.parse(process.env.SIA_E2E_BASE ?? 'null');
+const loAsignado = () => (base ? [{ base_id: base.id, base_name: base.name, url: BASE_LOCAL, publishable_key: 'sb_publishable_e2e0123456789abcdef', group_name: null, group_token: null, power_key: base.clave ?? null }] : []);
+supabase.intercept({ path: '/rest/v1/rpc/platform_my_knowledge', method: 'POST' }).reply(200, loAsignado).persist();
+if (base) {
+  const enUso = agente.get(BASE_LOCAL);
+  const tablas = postgrestFalso(base.tablas ?? {});
+  enUso.intercept({ path: '/rest/v1/rpc/sia_status', method: 'POST' }).reply(200, { version: 2, owner: false, me: base.clave ? { name: 'Dueña', owner: true } : null }).persist();
+  enUso.intercept({ path: deTabla, method: 'GET' }).reply(tablas.leer).persist();
+  enUso.intercept({ path: deTabla, method: 'POST' }).reply(tablas.insertar).persist();
+  enUso.intercept({ path: deTabla, method: 'DELETE' }).reply(tablas.borrar).persist();
+}
+const { Agent: AgenteDelBridge } = createRequire(DEL_BRIDGE)('undici');
+AgenteDelBridge.prototype.dispatch = function (opciones, manejador) {
+  return agente.dispatch(opciones, manejador);
+};
+Object.defineProperty(AgenteDelBridge.prototype, 'isMockActive', { get: () => true });
 setGlobalDispatcher(agente);

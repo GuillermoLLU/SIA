@@ -17,9 +17,10 @@ Sus estilos están en `iniciar-sesion.css`.
 ## De qué depende
 
 - Bridge: `GET /api/auth/me` ([server/acceso/sesion-guardada](../../../../server/acceso/sesion-guardada/)), `POST /api/auth/check` ([server/acceso/comprobar-equipo](../../../../server/acceso/comprobar-equipo/)) y `POST /api/auth/login` ([server/acceso/iniciar-sesion](../../../../server/acceso/iniciar-sesion/)).
-- Compartido de acceso: `sesion-guardada.js`, `tapar.js` y `sin-repetir.js`.
+- Compartido de acceso: `sesion-guardada.js` y `tapar.js`.
+- Compartido global: `ui/sin-repetir.js` (`sinRepetir`).
 - Compartido global: `ui/api.js` (`createApi`), `ui/html.js` (`esc`), `ui/dom.js` (`pressStartedIn`, `prefersReducedMotion`) y `ui/net-warning-view.js` (el aviso y la sacudida).
-- Compartido de acceso, solo en las pruebas: `compartido/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-red.js` (el bridge falso por red) en las unitarias, y el arnés de e2e de pantalla (`compartido/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) en el e2e.
+- Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-red.js` (el bridge falso por red) en las unitarias, y el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) en el e2e.
 
 ## Datos
 

@@ -1,5 +1,5 @@
 import { montarCambiarPin } from '../cambiar-pin.js';
-import { conDom, escribir, vaciarColas } from '../../compartido/pruebas/ayudantes-dom.js';
+import { conDom, escribir, vaciarColas } from '../../../ui/pruebas/ayudantes-dom.js';
 import { PANEL } from './constantes.js';
 
 export const apiFalsa = (estadoInicial, { fallaEstado = null, fallaGuardar = null } = {}) => {

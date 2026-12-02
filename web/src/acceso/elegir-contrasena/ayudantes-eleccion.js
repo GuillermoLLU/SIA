@@ -1,4 +1,4 @@
-import { sinRepetir } from '../compartido/sin-repetir.js';
+import { sinRepetir } from '../../ui/sin-repetir.js';
 import { guardar, montarEleccion } from './ayudantes.js';
 
 export const abrirEleccion = ({ api, logoHtml, corpHtml }) => new Promise((resolver) => {

@@ -9,6 +9,6 @@ Echa el candado de la pantalla. Si aún no hay PIN, antes pide elegirlo dos vece
 ## De qué depende
 
 - Bridge: `GET /api/lock` y `POST /api/lock/on` ([server/acceso/bloquear](../../../../server/acceso/bloquear/)).
-- Compartido de acceso: `sin-repetir.js`.
+- Compartido global: `ui/sin-repetir.js` (`sinRepetir`).
 - Compartido global: `ui/html.js` (`esc`).
-- Compartido de acceso, solo en las pruebas: `compartido/pruebas/ayudantes-dom.js` (el DOM simulado) en las unitarias y el arnés de e2e de pantalla (`compartido/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) en el e2e.
+- Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado) en las unitarias y el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) en el e2e.

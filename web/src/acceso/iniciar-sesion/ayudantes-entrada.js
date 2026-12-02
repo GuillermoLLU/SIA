@@ -1,6 +1,6 @@
 import { pressStartedIn } from '../../ui/dom.js';
 import { destaparPantalla } from '../compartido/tapar.js';
-import { sinRepetir } from '../compartido/sin-repetir.js';
+import { sinRepetir } from '../../ui/sin-repetir.js';
 import { comprobarEquipo, entrar, queFalta } from './ayudantes.js';
 import { bienvenida } from './ayudantes-bienvenida.js';
 import { abrirFormulario, activarDev, alternarRecordar, cerrarSiFuera, fallar, montarPantalla, mostrarAviso } from './ayudantes-pantalla.js';

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { asentar } from '../../compartido/pruebas/ayudantes-dom.js';
+import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
 import { abrirFichaDe, conPortapapeles, elegir, encendidas, escribirEn, llamadasA, pulsar, respuestaDelBridge, textoDe, textosSueltos } from './ayudantes.js';
 import { ANA, CLAVES_NUEVAS, LUIS, YO } from './constantes.js';
 

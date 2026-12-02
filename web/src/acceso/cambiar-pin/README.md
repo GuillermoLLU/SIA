@@ -9,6 +9,6 @@ La sección Seguridad de Configuración: poner el PIN del candado o cambiarlo. C
 ## De qué depende
 
 - Bridge: `GET /api/lock` y `PUT /api/lock/key` ([server/acceso/cambiar-pin](../../../../server/acceso/cambiar-pin/)).
-- Compartido de acceso: `sin-repetir.js`.
+- Compartido global: `ui/sin-repetir.js` (`sinRepetir`).
 - Compartido global: `ui/dom.js` (`setStatus`).
-- Compartido de acceso, solo en las pruebas: `compartido/pruebas/ayudantes-dom.js` (el DOM simulado) en las unitarias y el arnés de e2e de pantalla (`compartido/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) en el e2e.
+- Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado) en las unitarias y el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) en el e2e.

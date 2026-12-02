@@ -1,6 +1,3 @@
-// El arranque de la web: dónde está el bridge, quién eres y el cableado de las
-// vistas. Cada funcionalidad vive en su carpeta (chat/, lock/, skills/, settings/,
-// lab/, links/, issues/, backlog/, users/, projects/, work/, metrics/).
 import './style.css';
 import './ui/loader.css';
 import logoUrl from './logo.png';
@@ -29,7 +26,7 @@ import { mountSettings } from './settings/settings-view.js';
 import { mountProviders } from './settings/providers-view.js';
 import { mountLabView } from './lab/lab-view.js';
 import { mountLinksDirectory } from './links/links-directory.js';
-import { mountProjectsPanel } from './projects/projects-panel.js';
+import { montarAdministracionDeProyectos } from './conocimiento/administrar-proyectos/administrar-proyectos.js';
 import { VIEWS } from './users/views.js';
 import { montarGestionRoles } from './acceso/gestionar-roles/gestionar-roles.js';
 import { montarGestionPersonas } from './acceso/gestionar-personas/gestionar-personas.js';
@@ -129,7 +126,7 @@ const lab = mountLabView({
   onCatalog: () => { views.go(beforeLab); settings.open('skills'); },
 });
 settings.onPane((name) => { if (name === 'skills') lab.refresh(); });
-mountProjectsPanel({ api, dialogs, toast, settings });
+montarAdministracionDeProyectos({ api, dialogs, toast, settings });
 // Gestión del equipo (users/): la caja Equipo de Configuración; «Métricas equipo» cierra el modal y
 // abre las métricas del equipo si también tiene esa vista.
 settings.showBox('equipo', canView(user, 'people'));

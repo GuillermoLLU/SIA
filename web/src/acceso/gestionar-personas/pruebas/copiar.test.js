@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { copiar } from '../ayudantes-copiar.js';
-import { conDom } from '../../compartido/pruebas/ayudantes-dom.js';
+import { conDom } from '../../../ui/pruebas/ayudantes-dom.js';
 import { conPortapapeles } from './ayudantes.js';
 
 test('copiar al portapapeles lo dice', async (t) => {

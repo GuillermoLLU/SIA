@@ -2,8 +2,8 @@ import { montarGestionPersonas } from '../gestionar-personas.js';
 import { createApi } from '../../../ui/api.js';
 import { createDialogs } from '../../../ui/dialog.js';
 import { filasDeLista } from '../ayudantes-equipo.js';
-import { asentar, conDom } from '../../compartido/pruebas/ayudantes-dom.js';
-import { redFalsa } from '../../compartido/pruebas/ayudantes-red.js';
+import { asentar, conDom } from '../../../ui/pruebas/ayudantes-dom.js';
+import { redFalsa } from '../../../ui/pruebas/ayudantes-red.js';
 import { API_BASE, CARGA, HTML, YO } from './constantes.js';
 
 const rolesDePrueba = (roles) => (host, dependencias) => {

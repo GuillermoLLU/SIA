@@ -32,10 +32,6 @@ export const cleanSkillId = (id) => {
   return /^[a-z0-9][a-z0-9_-]{1,63}$/.test(clean) ? clean : null;
 };
 
-// Proyectos para la visibilidad: [{ token, name }]. Cada proyecto tiene su
-// token de acceso (server/projects/), y una skill es común o de un proyecto.
-// Si no se conoce el nombre (no tienes ese proyecto, o ya no existe) NUNCA se
-// devuelve el token: es una credencial.
 export const groupName = (groups, token, known = null) => groups.find((g) => g.token === token)?.name || known || 'otro proyecto';
 
 // El desplegable de Visibilidad: Común (solo lo puede elegir el dueño) y los

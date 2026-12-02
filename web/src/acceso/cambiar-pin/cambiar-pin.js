@@ -1,5 +1,5 @@
 import { LARGO_PIN, MARCADO } from './constantes.js';
-import { sinRepetir } from '../compartido/sin-repetir.js';
+import { sinRepetir } from '../../ui/sin-repetir.js';
 import { alPulsarIntro, camposDe, guardarPin, refrescar } from './ayudantes.js';
 
 export const montarCambiarPin = ({ api, toast, settings, panel }) => {

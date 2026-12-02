@@ -1,4 +1,4 @@
-import { sinRepetir } from '../compartido/sin-repetir.js';
+import { sinRepetir } from '../../ui/sin-repetir.js';
 import { bloquear } from './ayudantes.js';
 
 export const montarBloquear = ({ api, dialogs, puerta, boton, alDesbloquear }) => {

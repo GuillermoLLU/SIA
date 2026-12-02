@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pulsar, tecla, vaciarColas } from '../../compartido/pruebas/ayudantes-dom.js';
+import { pulsar, tecla, vaciarColas } from '../../../ui/pruebas/ayudantes-dom.js';
 import { abrirPuerta, apiQueResponde, teclearPin } from './ayudantes.js';
 import { CORP, LOGO } from './constantes.js';
 

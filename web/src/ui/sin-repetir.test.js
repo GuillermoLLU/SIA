@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sinRepetir } from '../sin-repetir.js';
-import { vaciarColas } from './ayudantes-dom.js';
+import { sinRepetir } from './sin-repetir.js';
+import { vaciarColas } from './pruebas/ayudantes-dom.js';
 
 test('mientras la acción está en curso, pulsar otra vez no la repite; al acabar, sí', async () => {
   const pendientes = [];
