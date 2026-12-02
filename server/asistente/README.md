@@ -1,6 +1,6 @@
 # asistente (bridge)
 
-La mitad del bridge del dominio asistente: los chats con Copilot y lo que necesitan. Se migra feature a feature desde las carpetas sueltas de `server/` (ya solo queda `chats/`); de momento, los adjuntos de los chats, la cuenta de Copilot y cómo se lanza en cada chat. La mitad de la web está en [web/src/asistente](../../web/src/asistente/).
+La mitad del bridge del dominio asistente: los chats con Copilot y lo que necesitan. Se migra feature a feature desde las carpetas sueltas de `server/` (ya solo queda `chats/`); de momento, los adjuntos de los chats, la cuenta de Copilot, cómo se lanza en cada chat y la carpeta en la que corre. La mitad de la web está en [web/src/asistente](../../web/src/asistente/).
 
 | Feature | Entrada |
 |---|---|
