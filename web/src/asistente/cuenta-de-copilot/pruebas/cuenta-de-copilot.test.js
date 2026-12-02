@@ -84,6 +84,36 @@ test('si falla mientras aún se comprueba la cuenta, el motivo se queda', async 
   assert.deepEqual(estado(), ['No está.', 'conn-sub bad', 'Conectado', 'conn-badge ok']);
 });
 
+test('tras fallar se puede volver a pulsar aunque aún se compruebe la cuenta', async (t) => {
+  const cuenta = aLaEspera();
+  const { abrir, red, claves } = montar(t, { rutas: { [ENTRAR]: bien({ ...SIN_ENTRADA, error: 'No está.' }) } });
+  await abrir();
+  red[CUENTA] = cuenta.ruta;
+  await pulsar('entrar-en-copilot');
+  red[ENTRAR] = bien(EN_MARCHA);
+  await pulsar('entrar-en-copilot');
+  assert.deepEqual([claves().filter((clave) => clave === ENTRAR).length, pieza('pasos-de-entrada').hidden], [2, false]);
+});
+
+test('tras cancelar se puede pedir otro y cancelarlo aunque aún se compruebe la cuenta', async (t) => {
+  const cuenta = aLaEspera();
+  const { abrir, red, claves } = montar(t, { rutas: { [ENTRAR]: bien(EN_MARCHA), [CANCELAR]: bien(SIN_ENTRADA) } });
+  await abrir();
+  red[CUENTA] = cuenta.ruta;
+  for (const marca of ['entrar-en-copilot', 'cancelar-entrada', 'entrar-en-copilot', 'cancelar-entrada']) await pulsar(marca);
+  assert.deepEqual([claves().filter((clave) => clave === CANCELAR).length, pieza('pasos-de-entrada').hidden], [2, true]);
+});
+
+test('tras no poder salir se puede volver a pulsar aunque aún se compruebe la cuenta', async (t) => {
+  const cuenta = aLaEspera();
+  const { abrir, red, claves } = montar(t, { rutas: { [CUENTA]: bien(ANA), [SALIR]: bien({ ok: false }) } });
+  await abrir();
+  red[CUENTA] = cuenta.ruta;
+  await pulsar('salir-de-copilot');
+  await pulsar('salir-de-copilot');
+  assert.equal(claves().filter((clave) => clave === SALIR).length, 2);
+});
+
 test('si se pide mientras aún se comprueba la cuenta, los pasos siguen dichos', async (t) => {
   const cuenta = aLaEspera();
   const { abrir } = montar(t, { rutas: { [CUENTA]: cuenta.ruta, [ENTRAR]: bien(EN_MARCHA) } });

@@ -13,9 +13,8 @@ export const salir = async (vista) => {
   vista.salir.disabled = true;
   const { ok, error } = await vista.api(SALIR, { method: 'POST' }).catch(({ message }) => ({ ok: false, error: message }));
   vista.salir.disabled = false;
-  const recarga = recargar(vista);
+  recargar(vista);
   if (!ok) decir(vista, error || SIN_SALIR, 'bad');
-  await recarga;
 };
 
 export const copiarCodigo = async (vista) => {

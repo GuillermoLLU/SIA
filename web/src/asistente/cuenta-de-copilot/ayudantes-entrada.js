@@ -10,12 +10,11 @@ const dejarDeSeguir = (vista) => {
   vista.entrar.disabled = false;
 };
 
-const acabar = async (vista, { ok, error }) => {
+const acabar = (vista, { ok, error }) => {
   dejarDeSeguir(vista);
   if (ok) vista.toast(DENTRO);
-  const recarga = recargar(vista);
+  recargar(vista);
   if (error && error !== CANCELADA) decir(vista, error, 'bad');
-  await recarga;
 };
 
 const ensenarPasos = (vista, { code, url }) => {
@@ -29,7 +28,7 @@ const ensenarPasos = (vista, { code, url }) => {
 const mirar = async (vista) => {
   const entrada = await vista.api(ENTRADA).catch(() => null);
   if (!entrada || !vista.sondeo) return;
-  if (!entrada.running) await acabar(vista, entrada);
+  if (!entrada.running) acabar(vista, entrada);
   else if (entrada.code) ensenarPasos(vista, entrada);
 };
 
@@ -48,7 +47,7 @@ const seguirLaQueHaya = async (vista) => {
 
 export const abrir = async (vista) => {
   await seguirLaQueHaya(vista);
-  await recargar(vista);
+  recargar(vista);
 };
 
 export const entrar = async (vista) => {
@@ -56,8 +55,8 @@ export const entrar = async (vista) => {
   decir(vista, PIDIENDO);
   try {
     const entrada = await vista.api(ENTRADA, { method: 'POST' });
-    if (entrada.running) return seguir(vista, entrada);
-    await acabar(vista, entrada);
+    if (entrada.running) seguir(vista, entrada);
+    else acabar(vista, entrada);
   } catch (error) {
     vista.entrar.disabled = false;
     decir(vista, error.message, 'bad');
@@ -67,5 +66,5 @@ export const entrar = async (vista) => {
 export const cancelar = async (vista) => {
   await vista.api(CANCELAR, { method: 'POST' }).catch(() => null);
   dejarDeSeguir(vista);
-  await recargar(vista);
+  recargar(vista);
 };
