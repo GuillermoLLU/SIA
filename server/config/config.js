@@ -1,8 +1,8 @@
 // La config personal (dominio, sin E/S): lo que guarda ~/.sia/config.json por
 // máquina y fuera del proyecto. Credenciales de Jira y de GitHub (varias
 // claves, solo una activa, que viaja a los chats que se abran a partir de
-// entonces), el usuario de Snowflake de las Métricas, las sesiones guardadas (auth/) y el
-// candado (lock/). Aquí, cómo se sanea lo que llega de la web y qué entorno
+// entonces), el usuario de Snowflake de las Métricas, las sesiones guardadas y el
+// candado. Aquí, cómo se sanea lo que llega de la web y qué entorno
 // reciben los CLIs.
 
 // Claves de GitHub: entradas completas y acotadas, y la activa tiene que

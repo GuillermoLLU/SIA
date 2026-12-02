@@ -1,6 +1,6 @@
 // SIA: el bridge local. Sirve la API y, por WebSocket, los chats: cada
 // conexión es una sesión y el bridge lanza Copilot por el protocolo de su SDK
-// (chats/) y le vuelca la conversación al navegador. Aquí solo se montan
+// y le vuelca la conversación al navegador. Aquí solo se montan
 // las piezas (cada funcionalidad vive en su carpeta) y se arrancan los
 // servidores; nada ocurre al importar: startBridge() lo pone todo en marcha.
 //
