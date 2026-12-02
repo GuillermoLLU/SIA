@@ -13,4 +13,5 @@ export const PREFIJO = 'passage';
 export const AUTOR = { source_agent: 'sia', created_by: 'sia' };
 export const LARGO = 500;
 export const SOLAPE = 75;
+export const MAX_SIN_PAREJA = 0xffff;
 export const CORTES = ['\n\n', '. ', ' '];

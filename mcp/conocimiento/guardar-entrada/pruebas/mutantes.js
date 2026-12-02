@@ -1,4 +1,6 @@
 const guardar = { fichero: '../guardar-entrada.js', pruebas: ['./guardar-entrada.test.js'] };
+const turno = { fichero: '../turno.js', pruebas: ['./turno.test.js'] };
+const igual = { fichero: '../entrada-igual.js', pruebas: ['./entrada-igual.test.js'] };
 const trocear = { fichero: '../trocear.js', pruebas: ['./trocear.test.js'] };
 const ayudantes = { fichero: '../ayudantes.js', pruebas: ['./trocear.test.js'] };
 
@@ -18,6 +20,20 @@ export const MUTANTES = [
   { ...guardar, busca: ".eq('context_id', contexto)", cambia: '' },
   { ...guardar, busca: 'head: true', cambia: 'head: false' },
   { ...guardar, busca: 'chunks: trozos.length', cambia: 'chunks: 1' },
+  { ...guardar, busca: 'if (igual) return', cambia: 'if (!igual) return' },
+  { ...guardar, busca: '    if (igual) return texto(JSON.stringify({ ok: true, ya_estaba: true, ref_interna: igual }));\n', cambia: '' },
+  { ...guardar, busca: 'enTurno(() => hacer(argumentos))', cambia: 'hacer(argumentos)' },
+  { ...guardar, busca: 'content, textos[0]', cambia: 'content, textos.at(-1)' },
+  { ...turno, busca: 'anterior.then(tarea)', cambia: 'tarea()' },
+  { ...turno, busca: 'anterior = hecha.catch(() => {});', cambia: '' },
+  { ...turno, busca: 'hecha.catch(() => {})', cambia: 'hecha' },
+  { ...igual, busca: ".eq('chunk_index', 0)", cambia: '' },
+  { ...igual, busca: ".eq('chunk_text', primerTrozo)", cambia: '' },
+  { ...igual, busca: '  if (!trozos.length) return null;\n', cambia: '' },
+  { ...igual, busca: ".eq('context_id', contexto)", cambia: '' },
+  { ...igual, busca: ".in('id', trozos.map(({ entry_id: id }) => id))", cambia: '' },
+  { ...igual, busca: 'content === contenido', cambia: 'content.startsWith(contenido)' },
+  { ...igual, busca: ' ?? null', cambia: '' },
   { ...trocear, busca: 'contenido.trim()', cambia: 'contenido' },
   { ...trocear, busca: '.filter(Boolean)', cambia: '' },
   { ...ayudantes, busca: 'hasta < texto.length', cambia: 'hasta <= texto.length' },
@@ -26,6 +42,11 @@ export const MUTANTES = [
   { ...ayudantes, busca: '.slice(desde, hasta).trim()', cambia: '.slice(desde, hasta)' },
   { ...ayudantes, busca: '.slice(desde, hasta).trim()', cambia: '.slice(desde, hasta).trimEnd()' },
   { ...ayudantes, busca: 'corte > LARGO * 0.5', cambia: 'true' },
+  { ...ayudantes, busca: 'texto.codePointAt(i - 1)', cambia: 'texto.codePointAt(i)' },
+  { ...ayudantes, busca: '> MAX_SIN_PAREJA ? i - 1 : i', cambia: '>= MAX_SIN_PAREJA ? i - 1 : i' },
+  { ...ayudantes, busca: '? i - 1 : i', cambia: '? i + 1 : i' },
+  { ...ayudantes, busca: ': sinPartir(texto, limite)', cambia: ': limite' },
+  { ...ayudantes, busca: 'sinPartir(texto, hasta - SOLAPE)', cambia: 'hasta - SOLAPE' },
   { ...ayudantes, busca: 'limite >= texto.length', cambia: 'limite > texto.length' },
   { ...ayudantes, busca: 'Math.max', cambia: 'Math.min' },
   { ...ayudantes, busca: 'lastIndexOf', cambia: 'indexOf' },

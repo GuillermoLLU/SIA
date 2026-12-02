@@ -22,6 +22,12 @@ for (const [caso, texto, trozos] of [
   ['con un trozo que empieza en un espacio', `${a(425)} ${a(73)} ${a(300)}`, [`${a(425)} ${a(73)}`, `${a(73)} ${a(300)}`]],
   ['con un hueco más largo que un trozo', `${a(10)}${' '.repeat(1500)}${a(10)}`, [a(10), a(10)]],
   ['con punto al final de una frase y sin más espacios', `${a(300)}. ${a(300)}`, [`${a(300)}.`, `${a(73)}. ${a(300)}`]],
+  ['con un emoji en el límite', `${a(499)}😀${a(100)}`, [a(499), `${a(75)}😀${a(100)}`]],
+  ['con un emoji justo antes del límite', `${a(498)}😀${a(100)}`, [`${a(498)}😀`, `${a(73)}😀${a(100)}`]],
+  ['con un emoji donde empieza el solape', `${a(424)}😀${a(175)}`, [`${a(424)}😀${a(74)}`, `😀${a(175)}`]],
+  ['con un emoji que acaba donde empieza el solape', `${a(423)}😀${a(175)}`, [`${a(423)}😀${a(75)}`, a(175)]],
+  ['de emojis seguidos', '😀'.repeat(400), ['😀'.repeat(250), '😀'.repeat(188)]],
+  ['con un signo del final del plano básico en el límite', `${a(499)}\uffff${a(100)}`, [`${a(499)}\uffff`, `${a(74)}\uffff${a(100)}`]],
 ]) {
   test(`un texto ${caso}`, () => assert.deepEqual(trocear(texto), trozos));
 }

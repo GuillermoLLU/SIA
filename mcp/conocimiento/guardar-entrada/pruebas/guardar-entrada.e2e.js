@@ -20,3 +20,11 @@ test('en un contexto que no es del chat no guarda nada', E2E, async (t) => {
   const { texto, error } = await mcp.llamar('ingest_knowledge', { context_id: 90, content: 'x'.repeat(50) });
   assert.deepEqual([error, texto, mcp.tablas()], [true, 'Sin acceso al contexto 90: no puedes guardar ahí en este chat.', antes]);
 });
+
+test('la misma entrada enviada dos veces a la vez se guarda una sola vez', E2E, async (t) => {
+  const mcp = await abrirMcp(t);
+  const entrada = { context_id: 70, content: `Doble envío 😀 ${'x'.repeat(50)}` };
+  const respuestas = await Promise.all([mcp.llamar('ingest_knowledge', entrada), mcp.llamar('ingest_knowledge', entrada)]);
+  assert.equal(new Set(respuestas.map(({ texto }) => JSON.parse(texto).ref_interna)).size, 1);
+  assert.equal(mcp.tablas().context_entries.filter(({ content }) => content === entrada.content).length, 1);
+});

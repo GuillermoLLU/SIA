@@ -8,13 +8,16 @@
 | `content` | El texto, de 50 a 50 000 caracteres sin contar los espacios de los lados, que se quitan |
 | `source_type` | De dónde sale, de 1 a 40 letras sin tilde, números, `_` o `-` (`conversation` si no se dice) |
 
-Trocea el texto de 500 en 500 caracteres con 75 de solape, cortando en el último párrafo, punto o espacio si pasa de la mitad, y vectoriza cada trozo antes de guardar nada. Ese troceado es fijo: los vectores de toda la base tienen que ser comparables.
+Trocea el texto de 500 en 500 caracteres con 75 de solape, cortando en el último párrafo, punto o espacio si pasa de la mitad y sin partir nunca un emoji, y vectoriza cada trozo antes de guardar nada. Ese troceado es fijo: los vectores de toda la base tienen que ser comparables.
+
+Las entradas se guardan de una en una, así que la misma enviada dos veces, aunque sea a la vez, se guarda una sola.
 
 | Qué pasa | Qué responde |
 |---|---|
 | Se guarda | `{ ok, posicion_en_contexto, chunks, ref_interna }` |
+| El contexto ya tiene una entrada con ese texto | `{ ok, ya_estaba, ref_interna }`, la que hay; no guarda nada |
 | El contexto no es del chat | Un error; no guarda nada |
-| El modelo no se puede cargar, o la base no da los contextos o no deja crear la entrada | Un error con su motivo; no guarda nada |
+| El modelo no se puede cargar, o la base no da los contextos, no deja mirar si ya estaba o no deja crear la entrada | Un error con su motivo; no guarda nada |
 | La base no deja guardar los trozos | Un error con su motivo; quita la entrada |
 | El chat no tiene base o proyectos | Que no hay base o acceso |
 
