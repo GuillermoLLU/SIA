@@ -31,7 +31,7 @@ test('lo que se arrastra o se pega entra en la caja; pulsar dos veces el clip pi
   await arrastrar(pagina, 'drop', conMarca('conversacion'));
   await pagina.locator(conMarca('soltar-para-adjuntar')).waitFor({ state: 'hidden' });
   await fichas(pagina).nth(0).waitFor();
-  await pegar(pagina, conMarca('caja-del-chat'));
+  await pegar(pagina);
   await fichas(pagina).nth(1).waitFor();
   await pagina.dblclick(conMarca('adjuntar'));
   await pagina.waitForTimeout(500);

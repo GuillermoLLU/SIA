@@ -1,9 +1,8 @@
 import { esfuerzoALaVista, esfuerzosDe, modeloALaVista } from './ayudantes-reglas.js';
-import { menuHtml } from './ayudantes-vista.js';
 import { HUECO_PX, MARGEN_PX } from './constantes.js';
 
 const pintarMenu = (e) => {
-  if (e.abierta) e.menu.innerHTML = menuHtml(e.abierta.dataset.elige, e.meta);
+  if (e.abierta) e.menu.innerHTML = e.menus.get(e.abierta)(e.meta);
 };
 
 const escribirFicha = (ficha, { texto, sinNada }) => {

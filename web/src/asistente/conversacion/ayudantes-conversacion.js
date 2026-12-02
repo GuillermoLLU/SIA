@@ -1,6 +1,5 @@
 import { conElFinal } from './ayudantes-final.js';
 import { esOrden, esperaRespuesta, localDe, sePasa, sinEco, soloElAviso } from './ayudantes-reglas.js';
-import { TERMINADO } from './constantes.js';
 
 const pintar = (e) => {
   const filas = e.hilo.pintar([...e.piezas, ...e.locales], e.pedidos);
@@ -60,7 +59,7 @@ export const acabarTurno = (e) => conElFinal(e, () => {
 
 export const terminar = (e) => {
   e.directo.soltar();
-  e.caja.apagar(TERMINADO);
+  e.caja.apagar();
 };
 
 export const quitar = (e) => {

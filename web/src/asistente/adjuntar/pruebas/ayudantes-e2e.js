@@ -13,7 +13,7 @@ const conFichero = (pagina) => pagina.evaluateHandle(() => {
 
 export const arrastrar = async (pagina, evento, donde) => pagina.locator(donde).dispatchEvent(evento, { dataTransfer: await conFichero(pagina) });
 
-export const pegar = async (pagina, donde) => pagina.locator(donde).evaluate((caja, clipboardData) => caja.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true })), await conFichero(pagina));
+export const pegar = async (pagina) => pagina.locator(conMarca('caja-del-chat')).evaluate((caja, clipboardData) => caja.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true })), await conFichero(pagina));
 
 export const fichas = (pagina) => pagina.locator(conMarca('adjunto-en-la-caja'));
 

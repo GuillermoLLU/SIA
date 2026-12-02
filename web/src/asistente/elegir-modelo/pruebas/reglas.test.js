@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { apartadosDe, esfuerzoALaVista, esfuerzosDe, loQueVa, modeloALaVista } from '../ayudantes-reglas.js';
+import { esfuerzoALaVista, esfuerzoQueVa, esfuerzosDe, modeloALaVista, nombreDelModelo, opcionesDelEsfuerzo, opcionesDelModelo } from '../ayudantes-reglas.js';
 import { CON_UNO_SIN, DE_UNO, DE_VARIOS, META, REPETIDO, VACIA } from './constantes.js';
 
 for (const [meta, nombre] of [[META, 'GPT <Sol>'], [{ ...META, model: 'auto' }, 'Auto'], [{ ...META, model: 'otro' }, ''], [REPETIDO, 'GPT <Sol>'], [VACIA, '']]) {
-  test(`el modelo ${meta.model} se llama «${nombre}»`, () => assert.equal(loQueVa('model', meta), nombre));
+  test(`el modelo ${meta.model} se llama «${nombre}»`, () => assert.equal(nombreDelModelo(meta), nombre));
 }
 
 for (const [modelVia, texto] of [[null, 'GPT <Sol>'], ['', 'GPT <Sol>'], ['GPT <Sol>', 'GPT <Sol>'], ['sol', 'GPT <Sol>'], ['Luna', 'GPT <Sol> · Luna']]) {
@@ -30,17 +30,17 @@ for (const [cuales, meta, grupos] of [
   ['de uno y sin decir', CON_UNO_SIN, [['', ['/model auto']], ['Acme <i>', ['/model sol']]]],
   ['ninguno', VACIA, []],
 ]) {
-  test(`los modelos ${cuales} van en ${grupos.length} grupos`, () => assert.deepEqual(apartadosDe('model', meta).map(({ etiqueta, opciones }) => [etiqueta, opciones.map(({ orden }) => orden)]), grupos));
+  test(`los modelos ${cuales} van en ${grupos.length} grupos`, () => assert.deepEqual(opcionesDelModelo(meta).map(({ etiqueta, opciones }) => [etiqueta, opciones.map(({ orden }) => orden)]), grupos));
 }
 
 test('el menú del modelo los da todos, con el que va elegido y lo que se le dice al chat', () => {
-  assert.deepEqual(apartadosDe('model', META), [{ etiqueta: '', opciones: [{ etiqueta: 'Auto', pista: 'elige Copilot por ti', elegida: false, orden: '/model auto' }, { etiqueta: 'GPT <Sol>', pista: '×3 <i>', elegida: true, orden: '/model sol' }] }]);
+  assert.deepEqual(opcionesDelModelo(META), [{ etiqueta: '', opciones: [{ etiqueta: 'Auto', pista: 'elige Copilot por ti', elegida: false, orden: '/model auto' }, { etiqueta: 'GPT <Sol>', pista: '×3 <i>', elegida: true, orden: '/model sol' }] }]);
 });
 
 test('el menú del esfuerzo da los del modelo, con el que va elegido y lo que se le dice al chat', () => {
-  assert.deepEqual(apartadosDe('effort', { ...META, effort: 'medium' }), [{ etiqueta: '', opciones: [{ etiqueta: 'Bajo', pista: 'rápido, directo', elegida: false, orden: '/effort low' }, { etiqueta: 'Medio', pista: 'el de serie', elegida: true, orden: '/effort medium' }, { etiqueta: 'raro', pista: '', elegida: false, orden: '/effort raro' }] }]);
+  assert.deepEqual(opcionesDelEsfuerzo({ ...META, effort: 'medium' }), [{ etiqueta: '', opciones: [{ etiqueta: 'Bajo', pista: 'rápido, directo', elegida: false, orden: '/effort low' }, { etiqueta: 'Medio', pista: 'el de serie', elegida: true, orden: '/effort medium' }, { etiqueta: 'raro', pista: '', elegida: false, orden: '/effort raro' }] }]);
 });
 
-for (const [que, effort, texto] of [['model', 'low', 'GPT <Sol>'], ['effort', 'low', 'low'], ['effort', null, 'de serie']]) {
-  test(`la cabecera de ${que} con esfuerzo ${effort} dice «${texto}»`, () => assert.equal(loQueVa(que, { ...META, effort }), texto));
+for (const [effort, texto] of [['low', 'low'], ['raro', 'raro'], [null, 'de serie']]) {
+  test(`con esfuerzo ${effort}, en la cabecera dice «${texto}»`, () => assert.equal(esfuerzoQueVa({ effort }), texto));
 }

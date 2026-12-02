@@ -4,7 +4,7 @@ La caja en la que se escribe a Copilot. Enter o su botón envían lo escrito, si
 
 Los adjuntos van como fichas encima del texto, con su miniatura si son imágenes o su extensión, y se quitan con su aspa. Al enviar, la ruta de cada uno va en su línea, detrás del texto; solo adjuntos también vale. Escape dos veces seguidas (600 ms) la vacía.
 
-Mientras Copilot trabaja sale Detener, que se pulsa una vez, en lugar de Enviar, o junto a él si hay algo escrito. Cuando Copilot pregunta, invita a contestar. Apagada, dice por qué y no deja escribir ni adjuntar.
+Mientras Copilot trabaja sale Detener, que se pulsa una vez, en lugar de Enviar, o junto a él si hay algo escrito. Cuando Copilot pregunta, invita a contestar. Apagada, dice que el chat ha terminado y no deja escribir ni adjuntar.
 
 ## Cómo se invoca
 

@@ -1,6 +1,6 @@
 import { botonesDe, esEscape, envia, mensajeDe, seguidos } from './ayudantes-reglas.js';
 import { fichaHtml } from './ayudantes-vista.js';
-import { MAX_ALTO_PX } from './constantes.js';
+import { MAX_ALTO_PX, TERMINADO } from './constantes.js';
 
 const ajustarAlto = ({ caja }) => {
   if (caja.value && !caja.offsetWidth) return;
@@ -81,10 +81,10 @@ export const ocupar = (e, ocupada) => {
   ajustar(e);
 };
 
-export const apagar = (e, motivo) => {
+export const apagar = (e) => {
   e.apagada = true;
   e.caja.disabled = true;
-  e.caja.placeholder = motivo;
+  e.caja.placeholder = TERMINADO;
   e.clip.disabled = true;
   e.forma.classList.add('off');
   ajustar(e);

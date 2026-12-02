@@ -12,6 +12,5 @@ export const ESFUERZOS = new Map([
   ['max', { etiqueta: 'Máximo', pista: 'acertar antes que tardar' }],
 ]);
 const ABAJO = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
-export const FICHAS = `<button type="button" class="cv-foot-pick" data-marca="elegir-modelo" data-elige="model" title="Cambiar el modelo de este chat"><span>Modelo</span><b data-marca="modelo-elegido"></b>${ABAJO}</button>
-      <button type="button" class="cv-foot-pick" data-marca="elegir-esfuerzo" data-elige="effort" title="Cuánto piensa antes de responder"><span>Esfuerzo</span><b data-marca="esfuerzo-elegido"></b>${ABAJO}</button>`;
-export const TITULOS = { model: 'Modelo del chat', effort: 'Esfuerzo al pensar' };
+export const FICHAS = `<button type="button" class="cv-foot-pick" data-marca="elegir-modelo" title="Cambiar el modelo de este chat"><span>Modelo</span><b data-marca="modelo-elegido"></b>${ABAJO}</button>
+      <button type="button" class="cv-foot-pick" data-marca="elegir-esfuerzo" title="Cuánto piensa antes de responder"><span>Esfuerzo</span><b data-marca="esfuerzo-elegido"></b>${ABAJO}</button>`;

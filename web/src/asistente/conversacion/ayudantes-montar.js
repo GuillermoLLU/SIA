@@ -3,12 +3,11 @@ import { estaAlFinal } from './ayudantes-reglas.js';
 import { pieHtml } from './ayudantes-vista.js';
 
 const tarjetasDe = (e, { crearContestar, crearSinSesion }) => {
-  const contestar = crearContestar({ pedidos: e.pedidos, alElegir: e.elegir, alDecidir: e.decidir, alDescartar: e.parar, alContestar: () => e.directo.trabajar() });
+  const contestar = crearContestar({ pedidos: e.pedidos, alElegir: e.elegir, alDecidir: e.decidir, alDescartar: e.parar, alContestar: e.directo.trabajar });
   return { pregunta: contestar, plan: contestar, 'sin-sesion': crearSinSesion({ alEntrar: e.alEntrar, alComprobar: e.alComprobar, alReenviar: (texto) => decir(e, texto) }) };
 };
 
 const montarHilo = (e, crear) => {
-  e.hilo = crear.crearHilo({ casa: e.raiz.querySelector('.cv-thread'), urlDe: e.urlDe, tarjetas: tarjetasDe(e, crear) });
   e.directo = crear.crearEnDirecto({
     casa: e.cv,
     alPintar: ({ sePuedeParar, preguntando }) => {
@@ -16,6 +15,7 @@ const montarHilo = (e, crear) => {
       e.caja.preguntar(preguntando);
     },
   });
+  e.hilo = crear.crearHilo({ casa: e.raiz.querySelector('.cv-thread'), urlDe: e.urlDe, tarjetas: tarjetasDe(e, crear) });
 };
 
 const montarMuelle = (e, crear) => {

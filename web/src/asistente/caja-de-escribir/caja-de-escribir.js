@@ -21,7 +21,7 @@ export const crearCajaDeEscribir = ({ casa, alEnviar, alDetener, alAdjuntar }) =
     preguntar: (pregunta) => {
       if (!e.apagada) e.caja.placeholder = pregunta ? CONTESTA : ESCRIBE;
     },
-    apagar: (motivo) => apagar(e, motivo),
+    apagar: () => apagar(e),
     enfocar: () => e.caja.focus(),
   };
 };
