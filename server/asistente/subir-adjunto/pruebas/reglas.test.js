@@ -8,6 +8,8 @@ for (const [nombre, turno, esperado] of [
   ['informe ñ 😀.pdf', 1, '1-informe_____.pdf'],
   ['../../etc/passwd', 1, '1-passwd.bin'],
   ['a;b@c.txt', 1, '1-a_b_c.txt'],
+  ['aAzZ09-_.a0Z9', 1, '1-aAzZ09-_.a0z9'],
+  ['`{@[:;a.`{@[:', 1, '1-______a.bin'],
   ['', 2, '2-adjunto.bin'],
   ['.gitignore', 2, '2-_gitignore.bin'],
   ['sin-extension', 4, '4-sin-extension.bin'],
@@ -30,6 +32,7 @@ for (const [caso, cuerpo] of [
   ['con un relleno', { data: 'YWE=' }],
   ['sin relleno', { data: 'AZaz' }],
   ['con símbolos', { data: '09+/' }],
+  ['con los extremos del alfabeto', { data: 'AZazAZaz' }],
 ]) {
   test(`un adjunto ${caso} vale`, () => assert.equal(problemaDelAdjunto(cuerpo), null));
 }
@@ -42,6 +45,6 @@ for (const contenido of ['', undefined, null, 0, false]) {
   test(`con ${JSON.stringify(contenido)} el fichero está vacío`, () => assert.equal(problemaDelAdjunto({ data: contenido }), 'El fichero está vacío.'));
 }
 
-for (const contenido of ['YQ=', 'YQ', 'Y===', 'YQ==YQ==', 'a b=', 'ñaaa', 'aa-_', '=YWE', 'YWE=\n', '\nYWE', 7, ['YQ=='], { length: 4 }]) {
+for (const contenido of ['YQ=', 'YQ', 'aa`a', 'aa{a', 'aa@a', 'aa[a', 'aa:a', 'aa.a', 'Y===', 'YQ==YQ==', 'a b=', 'ñaaa', 'aa-_', '=YWE', 'YWE=\n', '\nYWE', 7, ['YQ=='], { length: 4 }]) {
   test(`el contenido ${JSON.stringify(contenido)} no ha llegado bien`, () => assert.equal(problemaDelAdjunto({ data: contenido }), 'El fichero no ha llegado bien.'));
 }
