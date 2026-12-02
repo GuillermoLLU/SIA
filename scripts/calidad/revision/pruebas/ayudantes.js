@@ -153,3 +153,14 @@ export const silenciar = (t) => {
 };
 
 export const entrarEnLaBase = async (preguntar, { email, password }) => (await preguntar('/auth/v1/token?grant_type=password', { cuerpo: { email, password } })).cuerpo.access_token;
+
+export const copilotDeLaRevision = async (puerto, email, password) => {
+  const url = `http://localhost:${puerto}/api/providers/copilot`;
+  const token = await entrarPor(puerto, email, password);
+  const cuerpo = async (ruta, metodo) => JSON.parse((await pedir(`${url}${ruta}`, { metodo, token })).texto);
+  const { loggedIn } = await cuerpo('', 'GET');
+  const { code, url: direccion } = await cuerpo('/login', 'POST');
+  const { error } = await cuerpo('/cancel', 'POST');
+  const { ok } = await cuerpo('/logout', 'POST');
+  return { loggedIn, code, direccion, error, ok };
+};

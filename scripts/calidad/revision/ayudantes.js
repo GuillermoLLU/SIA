@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
-import { AUN_NO, FORMA_PUERTO, PLATAFORMA, PROYECTOS_DE_ELENA, PUERTOS_BRIDGE, PUERTO_MAXIMO, PUERTO_MINIMO, RAIZ, ROL_ADMIN, SENALES, SIN_BRIDGE, SONDEOS_BRIDGE, SONDEO_MS, SUPABASE_FALSO, TODAS_LAS_VISTAS, USO, VITE, WEB } from './constantes.js';
+import { AUN_NO, COPILOT_FALSO, FORMA_PUERTO, PLATAFORMA, PROYECTOS_DE_ELENA, PUERTOS_BRIDGE, PUERTO_MAXIMO, PUERTO_MINIMO, RAIZ, ROL_ADMIN, SENALES, SIN_BRIDGE, SONDEOS_BRIDGE, SONDEO_MS, SUPABASE_FALSO, TODAS_LAS_VISTAS, USO, VITE, WEB } from './constantes.js';
 
 const clave = () => crypto.randomBytes(9).toString('base64url');
 
@@ -38,11 +38,19 @@ const carpetaTemporal = (prefijo, limpiezas) => {
   return carpeta;
 };
 
+const ponerCopilotFalso = (casa) => {
+  const carpeta = path.join(casa, 'bin');
+  fs.mkdirSync(carpeta);
+  fs.writeFileSync(path.join(carpeta, 'copilot'), `#!${process.execPath}\nimport(${JSON.stringify(COPILOT_FALSO)});\n`, { mode: 0o755 });
+  return carpeta;
+};
+
 export const arrancarBridge = (ws, cuentas, limpiezas) => {
   const casa = carpetaTemporal('sia-revision-', limpiezas);
+  const copilotFalso = ponerCopilotFalso(casa);
   const bridge = procesos.spawn(process.execPath, ['--import', SUPABASE_FALSO, 'server/index.js'], {
     cwd: RAIZ,
-    env: { ...process.env, HOME: casa, USERPROFILE: casa, SIA_WORKSPACE: casa, SIA_PORT: String(ws), SIA_PLATFORM_URL: PLATAFORMA, SIA_REVISION_CUENTAS: JSON.stringify(cuentas) },
+    env: { ...process.env, PATH: `${copilotFalso}${path.delimiter}${process.env.PATH}`, HOME: casa, USERPROFILE: casa, SIA_WORKSPACE: casa, SIA_PORT: String(ws), SIA_PLATFORM_URL: PLATAFORMA, SIA_REVISION_CUENTAS: JSON.stringify(cuentas) },
     stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
   });
   limpiezas.push(() => bridge.kill());

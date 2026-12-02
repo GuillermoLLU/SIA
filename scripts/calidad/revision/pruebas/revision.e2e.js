@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { comprobarRevision, cuentasDe, hastaQueDiga, lanzarRevision, libreOtraVez, puertoLibre, terminado } from './ayudantes.js';
-import { ESPERA_MS, LENTA, ORDEN, REVISION_BUENA, USO } from './constantes.js';
+import { comprobarRevision, copilotDeLaRevision, cuentasDe, hastaQueDiga, lanzarRevision, libreOtraVez, puertoLibre, terminado } from './ayudantes.js';
+import { COPILOT_FALSO, ESPERA_MS, LENTA, ORDEN, REVISION_BUENA, USO } from './constantes.js';
 
 test('npm run revision -- <puerto> sirve SIA por ese puerto con las dos cuentas y SIGTERM lo cierra todo', LENTA, async (t) => {
   const puerto = await puertoLibre();
@@ -14,6 +14,13 @@ test('npm run revision -- <puerto> sirve SIA por ese puerto con las dos cuentas 
   proceso.kill('SIGTERM');
   assert.equal(await terminado(proceso), 0);
   assert.equal(await libreOtraVez(puerto), true);
+});
+
+test('el Copilot de la revisión es falso: ni entrar ni salir llegan a GitHub', LENTA, async (t) => {
+  const puerto = await puertoLibre();
+  const proceso = lanzarRevision(t, ORDEN, puerto);
+  const cuentas = cuentasDe(await hastaQueDiga(proceso, /luis@sia\.test/, ESPERA_MS));
+  assert.deepEqual(await copilotDeLaRevision(puerto, 'elena@sia.test', cuentas['elena@sia.test']), COPILOT_FALSO);
 });
 
 test('sin puerto, dice el uso y sale con 2', async (t) => {

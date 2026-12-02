@@ -44,3 +44,4 @@ export const TABLAS_INICIALES = {
 };
 
 export const SERVIDOR = new URL('../../../../server/index.js', import.meta.url);
+export const COPILOT_FALSO = { loggedIn: false, code: 'REVI-SION', direccion: 'https://revision.invalid/copilot', error: 'Cancelado.', ok: true };
