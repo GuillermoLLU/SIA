@@ -46,12 +46,9 @@ const arrancar = async (casa, clave) => {
   const proceso = spawn(process.execPath, ['--import', BRIDGE_FALSO, 'server/index.js'], {
     cwd: RAIZ,
     env: { ...process.env, ...PLATAFORMA, HOME: casa, USERPROFILE: casa, SIA_WORKSPACE: path.join(casa, 'workspace'), SIA_PORT: String(ws), SIA_E2E_SNOWFLAKE: path.join(casa, 'snowflake.json'), SIA_E2E_CLAVE: clave },
-    stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
+    stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
     windowsHide: true,
   });
-  proceso.salida = [];
-  proceso.stdout.on('data', (trozo) => proceso.salida.push(trozo));
-  proceso.stderr.on('data', (trozo) => proceso.salida.push(trozo));
   if (await esperarBridge(`http://127.0.0.1:${ws + 1}/api`, proceso)) return { ws, api: ws + 1, proceso };
   await parar(proceso);
   return null;
@@ -134,7 +131,6 @@ export const abrirRevision = async (escenario, puerto) => {
     api: `http://localhost:${puerto}/api`,
     clave,
     cambiar: (nuevo) => fs.writeFileSync(datos, JSON.stringify(nuevo)),
-    salida: () => Buffer.concat(bridge.proceso.salida).toString(),
     cerrar,
   };
 };
