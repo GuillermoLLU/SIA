@@ -25,6 +25,19 @@ La mitad del bridge de Métricas: trae de Snowflake las incidencias de Remedy de
 - `query.js` arma la consulta: las incidencias de `SGA.SIGLO.REMEDY` abiertas desde un límite inferior y cambiadas desde la última modificación guardada menos 6 horas, con sus notas (`REMEDY_WORKLOG`), sus hijas (`REMEDY_ASSOCIATION`) y su historial (`REMEDY_AUDIT_FIELD`). Las fechas van por binds. El límite inferior es el inicio de la primera carga (el 1 de enero de 2025, o el del periodo elegido), que se guarda con ella; en una base que aún no lo tiene guardado, se guarda la apertura más antigua en la siguiente actualización. Si lo guardado es más antiguo, manda lo guardado. No avanza aunque la incidencia más antigua salga del grupo: así llega una incidencia antigua que entra después en el grupo.
 - `store.js` la ejecuta en una sola transacción: o entra todo o nada. Guarda solo las del grupo y quita las que salen de él. Al cancelar, la conexión con Snowflake se suelta en cuanto responde al paso en curso, sin bloquear la siguiente actualización.
 
+## De qué depende
+
+Del compartido global del bridge, `server/shared`:
+
+- `csv.js`: `csvReader`, que lee por trozos el CSV cargado a mano (`store.js`), e `isCsvName`, que rechaza un fichero que no es `.csv` (`routes.js`).
+- `http.js`: `failed`, el cierre de errores de cada ruta, que responde con el `status` y el texto del error (`routes.js`).
+- `certs.js`: `isCertError`, que reconoce un fallo de Snowflake por faltar los certificados del cliente (`snowflake.js`).
+- `client-network.js`: `clientNetworkError`, el error de la red del cliente (sin VPN o sin certificados) que la web sabe explicar (`snowflake.js`).
+- `remedy-entries.js`: `entries`, que abre las notas y el historial de Remedy en entradas con fecha, autor y texto (`incidents.js` y `remedy.js`).
+- `jira.js`: `jiraKey`, que saca la clave de Jira del ticket de proveedor de Remedy (`remedy.js`).
+
+Además, de `snowflake-sdk` (el conector) y de `node:sqlite` (el repositorio local). Las pruebas usan `undici` (`MockAgent`, para simular Supabase) y el Vite de `web/` (para compilar la web en la revisión).
+
 ## Datos
 
 - Lee de Snowflake (base `SGA`, esquema `SIGLO`) las tablas de Remedy de arriba, y de Jira los tickets escalados, con el token personal de Jira.
