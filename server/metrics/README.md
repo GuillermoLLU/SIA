@@ -23,7 +23,7 @@ La mitad del bridge de Métricas: trae de Snowflake las incidencias de Remedy de
 - Solo responde dentro de la red del cliente: fuera de la VPN no se carga el conector ni se abre el navegador. Si faltan los certificados, los relee del sistema sin reiniciar SIA.
 - El conector, `snowflake-sdk`, va con la versión fijada en `package.json` y en `server/package.json`. Se carga en segundo plano al arrancar el bridge.
 - `query.js` arma la consulta: las incidencias de `SGA.SIGLO.REMEDY` abiertas desde un límite inferior y cambiadas desde la última modificación guardada menos 6 horas, con sus notas (`REMEDY_WORKLOG`), sus hijas (`REMEDY_ASSOCIATION`) y su historial (`REMEDY_AUDIT_FIELD`). Las fechas van por binds. El límite inferior es el inicio de la primera carga (el 1 de enero de 2025, o el del periodo elegido), que se guarda con ella; en una base que aún no lo tiene guardado, se guarda la apertura más antigua en la siguiente actualización. Si lo guardado es más antiguo, manda lo guardado. No avanza aunque la incidencia más antigua salga del grupo: así llega una incidencia antigua que entra después en el grupo.
-- `store.js` la ejecuta en una sola transacción: o entra todo o nada. Guarda solo las del grupo y quita las que salen de él. Al cancelar, la conexión con Snowflake se suelta en cuanto responde al paso en curso, sin bloquear la siguiente actualización.
+- `store.js` la ejecuta en una sola transacción: o entra todo o nada. Guarda solo las del grupo y quita las que salen de él. Al cancelar, la conexión con Snowflake se suelta en cuanto responde al paso en curso, sin bloquear la siguiente actualización. Si se cancela mientras se prepara el conector, ya no se conecta, así que tampoco se abre el navegador del SSO.
 
 ## De qué depende
 
@@ -42,7 +42,7 @@ Además, de `snowflake-sdk` (el conector) y de `node:sqlite` (el repositorio loc
 
 - Lee de Snowflake (base `SGA`, esquema `SIGLO`) las tablas de Remedy de arriba, y de Jira los tickets escalados, con el token personal de Jira.
 - Lee de la configuración personal (`~/.sia/config.json`) el usuario de Snowflake y las credenciales de Jira, con el store que le pasa la composición.
-- Es dueña del repositorio local, `incidencias.sqlite` en el workspace: `incidents`, `audit_events`, `worklog_entries`, `jira_tickets` y `load_floor` (el límite inferior de la consulta). Los datos no salen de este ordenador.
+- Es dueña del repositorio local, `incidencias.sqlite` en el workspace: `incidents`, `audit_events`, `worklog_entries`, `jira_tickets` y `load_floor` (el límite inferior de la consulta). La apertura y la última modificación llevan índice, también en una base de antes, que lo recibe al abrirse: así leer el rango no recorre la tabla. Los datos no salen de este ordenador.
 
 ## Pruebas
 

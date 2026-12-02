@@ -22,4 +22,6 @@ export default [
   { file: './revision-helpers.js', find: 'puerto >= PUERTO_VALIDO.desde', replace: 'puerto > PUERTO_VALIDO.desde', tests: ['./revision-helpers.test.js'] },
   { file: './revision-helpers.js', find: 'puerto <= PUERTO_VALIDO.hasta', replace: 'puerto < PUERTO_VALIDO.hasta', tests: ['./revision-helpers.test.js'] },
   { file: './revision-helpers.js', find: '? puerto : null', replace: '? puerto : 0', tests: ['./revision-helpers.test.js'] },
+  { file: '../snowflake.js', find: 'if (signal.aborted) return;', replace: '', tests: ['./conector.test.js'] },
+  { file: '../store.js', find: '{ onConnect, onTotal, signal }', replace: '{ onConnect, onTotal }', tests: ['./cancelar.test.js'] },
 ];

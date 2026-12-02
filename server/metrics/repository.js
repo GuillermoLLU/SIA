@@ -32,7 +32,7 @@ const SCHEMA = `
   PRAGMA user_version = 1;`;
 
 // Las columnas que se consultan por rango o por grupo llevan índice.
-const INDEXED = ['REPORTEDDATE', 'LASTRESOLUTIONDATE', 'ASSIGNEDGROUP'];
+const INDEXED = ['REPORTEDDATE', 'LASTRESOLUTIONDATE', 'LASTMODIFIEDDATE', 'ASSIGNEDGROUP'];
 
 // DatabaseSync: la clase de node:sqlite (se inyecta, como el resto de dependencias).
 export const createRepository = ({ DatabaseSync, file, fs, now = () => new Date() }) => {
@@ -50,6 +50,8 @@ export const createRepository = ({ DatabaseSync, file, fs, now = () => new Date(
   if (!jiraCols.includes('hops')) db.exec('ALTER TABLE jira_tickets ADD COLUMN hops TEXT');
 
   const columns = () => db.prepare('PRAGMA table_info(incidents)').all().map((c) => c.name);
+  const index = (name) => db.exec(`CREATE INDEX IF NOT EXISTS ${q(`incidents_${name}`)} ON incidents (${q(name)})`);
+  columns().filter((c) => INDEXED.includes(c)).forEach(index);
 
   // Las columnas que no estaban (una consulta con campos nuevos) se añaden, sin tocar lo guardado.
   const ensureColumns = (names) => {
@@ -57,7 +59,7 @@ export const createRepository = ({ DatabaseSync, file, fs, now = () => new Date(
     for (const name of names) {
       if (known.has(name)) continue;
       db.exec(`ALTER TABLE incidents ADD COLUMN ${q(name)} TEXT`);
-      if (INDEXED.includes(name)) db.exec(`CREATE INDEX IF NOT EXISTS ${q(`incidents_${name}`)} ON incidents (${q(name)})`);
+      if (INDEXED.includes(name)) index(name);
     }
   };
 
@@ -144,8 +146,8 @@ export const createRepository = ({ DatabaseSync, file, fs, now = () => new Date(
   // última modificación guardadas, de todos los grupos (null: aún no hay nada).
   const extremes = () => {
     if (!['REPORTEDDATE', 'LASTMODIFIEDDATE'].every((c) => columns().includes(c))) return { first: null, last: null };
-    const date = (c) => `CASE WHEN ${c} GLOB '[0-9][0-9][0-9][0-9]-*' THEN ${c} END`;
-    const r = db.prepare(`SELECT MIN(${date('REPORTEDDATE')}) AS first, MAX(${date('LASTMODIFIEDDATE')}) AS last FROM incidents`).get();
+    const dated = (fn, c) => `(SELECT ${fn}(${c}) FROM incidents WHERE ${c} GLOB '[0-9][0-9][0-9][0-9]-*')`;
+    const r = db.prepare(`SELECT ${dated('MIN', 'REPORTEDDATE')} AS first, ${dated('MAX', 'LASTMODIFIEDDATE')} AS last`).get();
     return { first: r.first ?? null, last: r.last ?? null };
   };
   const savedFloor = () => db.prepare('SELECT value FROM load_floor').get()?.value ?? null;

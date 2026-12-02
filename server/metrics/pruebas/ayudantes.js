@@ -4,6 +4,7 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { createRepository } from '../repository.js';
 import { GROUP, REQUIRED } from '../dataset.js';
+import { Readable } from 'node:stream';
 import { INC_LENTA } from './constantes.js';
 
 export const fila = (datos) => ({ ...Object.fromEntries(REQUIRED.map((c) => [c, ''])), ASSIGNEDGROUP: GROUP, ...datos });
@@ -24,10 +25,11 @@ export const gate = () => { let open; const shut = new Promise((ok) => { open = 
 
 export const tick = () => new Promise((ok) => setTimeout(ok, 5));
 
-export const slowSource = (gates, released) => {
+export const slowSource = (gates, released, signals) => {
   let call = 0;
   return {
-    async *rows(sql, binds, { onConnect, onTotal }) {
+    async *rows(sql, binds, { onConnect, onTotal, signal }) {
+      signals.push(signal);
       const mine = gates[call++];
       try {
         await mine.shut;
@@ -55,3 +57,27 @@ export const never = (closed = []) => ({
   next: () => new Promise(() => {}),
   return: async () => { closed.push(true); return { done: true }; },
 });
+
+export const sdkContado = (abiertas) => ({
+  configure: () => {},
+  createConnection: () => {
+    abiertas.push(true);
+    return {
+      connectAsync: async () => {},
+      execute: ({ complete }) => { complete(null, { getNumRows: () => 0 }); return { streamRows: () => Readable.from([]) }; },
+      destroy: (hecho) => hecho(),
+    };
+  },
+});
+
+export const baseAntigua = (t, filas) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sia-rango-'));
+  const file = path.join(dir, 'incidencias.sqlite');
+  const db = new DatabaseSync(file);
+  db.exec('CREATE TABLE incidents (INCIDENTNUMBER TEXT PRIMARY KEY, LASTUPDATE_BBDD TEXT, REPORTEDDATE TEXT, LASTMODIFIEDDATE TEXT)');
+  const put = db.prepare('INSERT INTO incidents VALUES (?, NULL, ?, ?)');
+  filas.forEach((f) => put.run(...f));
+  db.close();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  return file;
+};

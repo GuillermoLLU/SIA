@@ -54,7 +54,7 @@ export const createSnowflake = ({ loadSdk, config, certsHelpUrl = '', refreshCer
   // Las filas de la consulta, una a una y como texto, con '' donde no hay valor:
   // para que decide (incidents.js) no vea cambios que no hay. onConnect(): el conector ya
   // está cargado y empieza la conexión; onTotal(n): cuántas van a llegar, en cuanto Snowflake acaba la consulta.
-  async function* rows(sql, binds, { onConnect = () => {}, onTotal = () => {} } = {}) {
+  async function* rows(sql, binds, { onConnect = () => {}, onTotal = () => {}, signal = new AbortController().signal } = {}) {
     const { user, role, warehouse } = config();
     if (!user) throw fail('Configura tu usuario de Snowflake en Configuración → Snowflake.', 400);
     await ready();
@@ -64,6 +64,7 @@ export const createSnowflake = ({ loadSdk, config, certsHelpUrl = '', refreshCer
     } catch (e) {
       throw connectorError(e);
     }
+    if (signal.aborted) return;
     onConnect();
     sdk.configure({ logLevel: 'ERROR' });
     const conn = sdk.createConnection({ account: ACCOUNT, username: user, role, warehouse,

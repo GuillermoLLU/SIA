@@ -4,13 +4,14 @@ import { createMetricsStore } from '../store.js';
 import { fakeRepo, gate, slowSource, tick } from './ayudantes.js';
 
 test('cancelar mientras Snowflake aún no responde: la actualización acaba al momento y se puede lanzar otra', async () => {
-  const gates = [gate(), gate()], released = [], added = [];
-  const store = createMetricsStore('.', { repo: fakeRepo(added), source: slowSource(gates, released), fs: {} });
+  const gates = [gate(), gate()], released = [], added = [], signals = [];
+  const store = createMetricsStore('.', { repo: fakeRepo(added), source: slowSource(gates, released, signals), fs: {} });
 
   const first = store.update();
   await tick();
   assert.deepEqual(store.cancel(), { cancelled: true });
   await assert.rejects(first, (e) => e.cancelled === true && e.status === 409);
+  assert.equal(signals[0].aborted, true, 'el conector se entera de la cancelación');
 
   const second = store.update();
   await tick();

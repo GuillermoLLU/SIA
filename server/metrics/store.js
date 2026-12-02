@@ -88,8 +88,8 @@ export const createMetricsStore = (dir, { repo, source, jira = null, fs, now = (
     progress = { phase: 'prepare', done: 0, total: 0 };
     const t = { start: ms() };
     try {
-      const empty = repo.extremes().first === null;
-      const asked = empty && range?.from ? firstLoadRange(range) : rangeOf({ ...repo.extremes(), floor: repo.savedFloor() });
+      const extremes = repo.extremes();
+      const asked = extremes.first === null && range?.from ? firstLoadRange(range) : rangeOf({ ...extremes, floor: repo.savedFloor() });
       const { sql, binds } = buildQuery(asked);
       const run = repo.begin();
       let counts, rows = 0;
@@ -98,7 +98,7 @@ export const createMetricsStore = (dir, { repo, source, jira = null, fs, now = (
       const onRow = (row) => { if (!rows++) checkColumns(row); keep(run, row); progress.done++; };
       try {
         run.floor(asked.floor);
-        if (!(await download(source.rows(sql, binds, { onConnect, onTotal }), signal, onRow))) throw cancelled();
+        if (!(await download(source.rows(sql, binds, { onConnect, onTotal, signal }), signal, onRow))) throw cancelled();
         counts = run.commit();
         abort = null;   // lo guardado ya está en la base: a partir de aquí no se cancela
         t.saved = ms();
