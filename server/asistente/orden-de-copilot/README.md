@@ -4,7 +4,7 @@ Qué se lanza para ejecutar el CLI de Copilot con unos argumentos: `{ cmd, args 
 
 ## Cómo se invoca
 
-`crearOrdenDeCopilot({ encontrar, isWin, comspec })` → `(argumentos)`, desde `server/index.js`, con [encontrar-copilot](../encontrar-copilot/) y el intérprete del equipo (`COMSPEC`; si no está puesto, `cmd.exe`). La usan los chats y quien lanza Copilot para la cuenta, por la composición.
+`crearOrdenDeCopilot({ encontrar, isWin, comspec })` → `(argumentos)`, desde `server/index.js`, con [encontrar-copilot](../encontrar-copilot/) y el intérprete del equipo (`COMSPEC`; si no está puesto, `cmd.exe`). La usan [arrancar-chat](../arrancar-chat/) y quien lanza Copilot para la cuenta, por la composición.
 
 ## De qué depende
 

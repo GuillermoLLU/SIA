@@ -14,5 +14,5 @@ Lo que se ve en la conversación puede ser otra cosa (`visible`): los datos de u
 
 - El disco.
 - Compartido de asistente: `compartido/motivo.js` (`motivoDe`); y, solo en las pruebas, `compartido/pruebas/ayudantes-carpetas.js` (`carpetaTemporal`).
-- Compartido de asistente, solo en las pruebas: `compartido/pruebas/ayudantes-chat.js` (el chat falso y sus eventos) y `compartido/pruebas/ayudantes-e2e-chat.js` (`abrirChat`).
+- Compartido de asistente, solo en las pruebas: `compartido/pruebas/ayudantes-chat.js` (`chatFalso`) y `compartido/pruebas/ayudantes-e2e-chat.js` (`abrirChat`).
 - Compartido global, solo en las pruebas: `shared/pruebas/constantes.js` (`E2E`).

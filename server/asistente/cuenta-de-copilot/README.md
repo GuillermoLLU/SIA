@@ -8,11 +8,11 @@ Si se pide mientras ya se está preguntando, da la misma respuesta.
 
 ## Cómo se invoca
 
-`crearCuentaDeCopilot(lanzar)` → `()`, desde `server/index.js`, con cómo se lanza Copilot. La usan [ver-cuenta-de-copilot](../ver-cuenta-de-copilot/) y los chats, por la composición.
+`crearCuentaDeCopilot(lanzar)` → `()`, desde `server/index.js`, con cómo se lanza Copilot. La usan [ver-cuenta-de-copilot](../ver-cuenta-de-copilot/), [avisar-del-fallo](../avisar-del-fallo/) y los chats, por la composición.
 
 ## De qué depende
 
 - El CLI de Copilot, por lo que le da la composición.
 - Compartido de asistente: el motivo de un fallo (`compartido/motivo.js`); y, solo en las pruebas, el proceso falso (`compartido/pruebas/ayudantes.js`).
 
-Cómo se le pide y se espera su respuesta (`peticiones.js` y `preguntar.js`) es parecido a lo de [salir-de-copilot](../salir-de-copilot/), con otro formato de mensajes: solo lo usan las dos, así que cada una lleva lo suyo. El formato (`tramas.js`) es el de [arrancar-chat](../arrancar-chat/): solo lo usan las dos, así que cada una lleva lo suyo.
+Cómo se le pide y se espera su respuesta (`peticiones.js` y `preguntar.js`) es parecido a lo de [salir-de-copilot](../salir-de-copilot/), con otro formato de mensajes: solo lo usan las dos, así que cada una lleva lo suyo. El formato (`tramas.js`) y los argumentos del modo programable (`constantes.js`) son los de [arrancar-chat](../arrancar-chat/): solo los usan las dos, así que cada una lleva lo suyo.

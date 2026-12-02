@@ -14,5 +14,5 @@ Lo que se escriba después deja la tarjeta atrás, y entonces ya no se toca.
 ## De qué depende
 
 - Compartido de asistente: `compartido/anotar.js` (`anotar`).
-- Compartido de asistente, solo en las pruebas: `compartido/pruebas/ayudantes-chat.js` (el chat falso y sus eventos) y `compartido/pruebas/ayudantes-e2e-chat.js` (`abrirChat`).
+- Compartido de asistente, solo en las pruebas: `compartido/pruebas/ayudantes-chat.js` (`chatFalso`) y `compartido/pruebas/ayudantes-e2e-chat.js` (`abrirChat`).
 - Compartido global, solo en las pruebas: `shared/pruebas/constantes.js` (`E2E`).

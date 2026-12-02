@@ -6,14 +6,14 @@ La mitad del bridge del dominio asistente: los chats con Copilot y lo que necesi
 |---|---|
 | [subir-adjunto](subir-adjunto/) | `POST /api/upload` |
 | [ver-adjunto](ver-adjunto/) | `GET /api/uploads/:nombre` |
-| [cuenta-de-copilot](cuenta-de-copilot/) | La cuenta con la que corre Copilot y lo gastado, para su ruta y para los chats |
+| [cuenta-de-copilot](cuenta-de-copilot/) | La cuenta con la que corre Copilot y lo gastado, para su ruta, para avisar-del-fallo y para los chats |
 | [ver-cuenta-de-copilot](ver-cuenta-de-copilot/) | `GET /api/providers/copilot` |
 | [entrar-en-copilot](entrar-en-copilot/) | `POST /api/providers/copilot/login` |
 | [ver-entrada-en-copilot](ver-entrada-en-copilot/) | `GET /api/providers/copilot/login` |
 | [cancelar-entrada-en-copilot](cancelar-entrada-en-copilot/) | `POST /api/providers/copilot/cancel` |
 | [salir-de-copilot](salir-de-copilot/) | `POST /api/providers/copilot/logout` |
 | [encontrar-copilot](encontrar-copilot/) | Dónde está el CLI de Copilot, para lanzarlo y para los chats |
-| [orden-de-copilot](orden-de-copilot/) | Qué se ejecuta para lanzarlo, para los chats y para la cuenta |
+| [orden-de-copilot](orden-de-copilot/) | Qué se ejecuta para lanzarlo, para arrancar-chat y para la cuenta |
 | [servidor-de-conocimiento](servidor-de-conocimiento/) | El servidor MCP de un chat, para los chats |
 | [renombrar-servidor](renombrar-servidor/) | Un texto con el nombre vigente de ese servidor, para la carpeta de un chat y las skills que se bajan |
 | [clave-de-los-repos](clave-de-los-repos/) | El entorno de Copilot sin la clave de GitHub de los repos, para los chats |
@@ -36,7 +36,7 @@ La mitad del bridge del dominio asistente: los chats con Copilot y lo que necesi
 | [contestar-al-chat](contestar-al-chat/) | Contesta a lo que pregunta, para los chats |
 | [ponerse-al-dia](ponerse-al-dia/) | Lo que recibe quien se engancha a un chat |
 
-`server/index.js` reparte `/api/upload`, `/api/uploads` y `/api/providers` por método y forma de la ruta a la de cada feature; lo que no es de ninguna da 404. Las de adjuntos las crea con la carpeta de adjuntos del workspace, que vacía al arrancar. Para la cuenta crea cómo se lanza Copilot (con orden-de-copilot y el entorno sin claves de GitHub), que da a cuenta-de-copilot, a salir-de-copilot y a la entrada; la cuenta se la da a su ruta y a los chats, y la entrada, a sus tres rutas. Cuando una entrada acaba bien, avisa a los chats que esperaban sesión; al cerrar SIA, cancela la que haya a medias (no si se mata el proceso a la fuerza).
+`server/index.js` reparte `/api/upload`, `/api/uploads` y `/api/providers` por método y forma de la ruta a la de cada feature; lo que no es de ninguna da 404. Las de adjuntos las crea con la carpeta de adjuntos del workspace, que vacía al arrancar. Para la cuenta crea cómo se lanza Copilot (con orden-de-copilot y el entorno sin claves de GitHub), que da a cuenta-de-copilot, a salir-de-copilot y a la entrada; la cuenta se la da a su ruta, a avisar-del-fallo y a los chats, y la entrada, a sus tres rutas. Cuando una entrada acaba bien, avisa a los chats que esperaban sesión; al cerrar SIA, cancela la que haya a medias (no si se mata el proceso a la fuerza).
 
 De las carpetas del workspace, crea la de las bases con rincon-de-la-base, y de ella la de las skills de cada una, que da a carpeta-del-chat y a las skills de conocimiento. A los chats les da si Copilot está (encontrar-copilot), su servidor de conocimiento (servidor-de-conocimiento), su entorno (clave-de-los-repos) y su carpeta (carpeta-del-chat); a carpeta-del-chat y a sincronizar-skills, renombrar-servidor. A quitar-otras-bases la llama cuando cambia la base en uso.
 
@@ -60,7 +60,7 @@ Lo usan entrar-en-copilot, ver-entrada-en-copilot y cancelar-entrada-en-copilot:
 En `pruebas/` están sus propias pruebas, con sus mutantes y lo que solo usan ellas (en `ayudantes.js`, la entrada de prueba, `conEntrada`), y lo que comparten las de las features:
 
 - El proceso falso (`procesoFalso`, en `ayudantes.js`), para cuenta-de-copilot, salir-de-copilot y arrancar-chat, y quien lo lanza (`lanzadorFalso`), para las dos primeras.
-- El chat falso y los eventos de Copilot (`chatFalso` y `eventoDeCopilot`, en `ayudantes-chat.js`), para las features de la conversación.
+- El chat falso (`chatFalso`, en `ayudantes-chat.js`), para las features de la conversación, y los eventos de Copilot (`eventoDeCopilot`), para aceptar-sin-preguntar, contar-lo-que-dice, preguntar-a-la-persona y seguir-el-turno.
 - Un Copilot falso (`copilot-falso.js`, con `ayudantes-copilot.js`) que el arnés pone al principio del `PATH` (`ayudantes-e2e.js`: `abrirConCopilot`, que dice además si la entrada sigue viva o se quedó suelta al cerrar el bridge), para los e2e de las rutas de la cuenta; y, sobre él, un chat abierto por el socket (`ayudantes-e2e-chat.js`: `abrirChat`), para los de la conversación. Lo que se le dice con forma de guion (`ayudantes-guion.js`) es lo que ese Copilot manda.
 - La carpeta temporal (`carpetaTemporal`, en `ayudantes-carpetas.js`), para las features que tocan el disco.
 - En `constantes.js`, la entrada en marcha que esperan los e2e de entrar, ver y cancelar la entrada (`EN_MARCHA`).

@@ -9,5 +9,5 @@ Lo que Copilot pide en un chat y se acepta sin preguntar, porque los chats van s
 ## De qué depende
 
 - Compartido de asistente: `compartido/evento.js` (`eventoDe`) y `compartido/motivo.js` (`motivoDe`).
-- Compartido de asistente, solo en las pruebas: `compartido/pruebas/ayudantes-chat.js` (el chat falso y sus eventos) y `compartido/pruebas/ayudantes-e2e-chat.js` (`abrirChat`).
+- Compartido de asistente, solo en las pruebas: `compartido/pruebas/ayudantes-chat.js` (`chatFalso` y `eventoDeCopilot`) y `compartido/pruebas/ayudantes-e2e-chat.js` (`abrirChat`).
 - Compartido global, solo en las pruebas: `shared/pruebas/constantes.js` (`E2E`).

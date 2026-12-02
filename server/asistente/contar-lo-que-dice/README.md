@@ -14,7 +14,7 @@ Lo que pasa en un chat, en piezas de la conversación, de los eventos que manda 
 ## De qué depende
 
 - Compartido de asistente: `compartido/evento.js` (`eventoDe`) y `compartido/anotar.js` (`anotar`).
-- Compartido de asistente, solo en las pruebas: `compartido/pruebas/ayudantes-chat.js` (el chat falso y sus eventos) y `compartido/pruebas/ayudantes-e2e-chat.js` (`abrirChat`).
+- Compartido de asistente, solo en las pruebas: `compartido/pruebas/ayudantes-chat.js` (`chatFalso` y `eventoDeCopilot`) y `compartido/pruebas/ayudantes-e2e-chat.js` (`abrirChat`).
 - Compartido global, solo en las pruebas: `shared/pruebas/constantes.js` (`E2E`).
 
 El texto de una pregunta descartada (`constantes.js`) está también en [parar-chat](../parar-chat/), y la tarjeta de una pregunta, en [preguntar-a-la-persona](../preguntar-a-la-persona/), que la pone cuando Copilot no dice de qué herramienta es. Qué es de un subagente está también en [seguir-el-turno](../seguir-el-turno/). Cada cosa la usan solo las dos.
