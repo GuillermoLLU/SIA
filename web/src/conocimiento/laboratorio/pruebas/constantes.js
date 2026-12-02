@@ -26,7 +26,6 @@ export const NO_DEJA = { status: 503, body: { error: 'La base <no> deja' } };
 export const SIN_VISTA = { status: 403, body: { error: 'Sin acceso al Laboratorio.' } };
 export const COPIA = { skills: [SKILLS[1]], drafts: ['vieja'] };
 export const CLAVE = 'sia-lab-cache';
-export const SKILL_MD_VACIO = 'SKILL.md está vacío';
 export const QUIEN_LLEVA_SKILLS = { id: 'u-e2e', email: 'e2e@sia.test', name: 'Lara', views: ['lab'] };
 export const BASE_CON_SKILLS = {
   id: '88888888-8888-4888-8888-888888888888',
@@ -40,14 +39,5 @@ export const BASE_CON_SKILLS = {
       { id: 'jira', label: 'Jira', description: '', category: 'data', version: '1.0.0', enabled: true, scope: null },
     ],
     skill_files: [{ id: 1, skill_id: 'faq', path: 'SKILL.md', content: '# FAQ' }, { id: 2, skill_id: 'jira', path: 'SKILL.md', content: '# Jira' }],
-  },
-};
-export const BASE_CON_ENLACE = {
-  ...BASE_CON_SKILLS,
-  tablas: {
-    ...BASE_CON_SKILLS.tablas,
-    projects: [{ id: 1, name: 'SGA' }],
-    access_grants: [{ token: 'prj-sga-e2e', project_id: 1 }],
-    project_links: [{ id: 1, project_id: 1, title: 'Confluence', url: 'https://confluence.test', image: null, notes: null }],
   },
 };

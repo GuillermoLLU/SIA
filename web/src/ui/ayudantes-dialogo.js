@@ -1,6 +1,18 @@
 import { PAUSA_ENTRE_DIALOGOS_MS } from './constantes-dialogo.js';
 
-export const pausa = () => new Promise((listo) => { setTimeout(listo, PAUSA_ENTRE_DIALOGOS_MS); });
+export const taparDuranteLaPausa = (overlay, onEscape) => {
+  const caja = overlay.firstElementChild;
+  const soltarEscape = onEscape(() => {});
+  caja.hidden = true;
+  overlay.hidden = false;
+  return new Promise((listo) => {
+    setTimeout(() => {
+      soltarEscape();
+      caja.hidden = false;
+      listo();
+    }, PAUSA_ENTRE_DIALOGOS_MS);
+  });
+};
 
 const campoDe = (body, { placeholder }) => {
   const campo = document.createElement('input');

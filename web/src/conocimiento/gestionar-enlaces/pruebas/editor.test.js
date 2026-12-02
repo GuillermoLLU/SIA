@@ -73,6 +73,16 @@ test('Eliminar pide confirmarlo con su título y, si se confirma, lo borra, cier
   assert.deepEqual([llamadas.map(({ clave }) => clave), lados], [['DELETE /api/links/2', 'GET /api/access/projects', 'GET /api/links'], [true, false]]);
 });
 
+test('pulsar Eliminar varias veces pregunta y borra una sola vez', async (t) => {
+  const { enlaces, llamadas, confirmaciones } = montar(t, { rutas: { ...LISTAS, 'DELETE /api/links/2': () => ({ status: 200, body: { ok: true } }) } });
+  await mostrar(enlaces, true);
+  await pulsar('[data-act="edit"][data-i="1"]');
+  pieza('#link-f-delete').click();
+  pieza('#link-f-delete').click();
+  await asentar();
+  assert.deepEqual([confirmaciones.length, llamadas.filter(({ clave }) => clave.startsWith('DELETE')).length], [1, 1]);
+});
+
 test('si no se confirma, no borra nada', async (t) => {
   const { enlaces, llamadas } = montar(t, { rutas: LISTAS, confirmar: false });
   await mostrar(enlaces, true);

@@ -1,4 +1,4 @@
-import { abrirDialogo, pausa } from './ayudantes-dialogo.js';
+import { abrirDialogo, taparDuranteLaPausa } from './ayudantes-dialogo.js';
 import { enFila } from './en-fila.js';
 
 const stack = [];
@@ -18,7 +18,7 @@ export const onEscape = (close) => {
 };
 
 export const createDialogs = (overlay) => {
-  const open = enFila((opciones) => abrirDialogo(overlay, onEscape, opciones), pausa);
+  const open = enFila((opciones) => abrirDialogo(overlay, onEscape, opciones), () => taparDuranteLaPausa(overlay, onEscape));
   return {
     open,
     prompt: (text, placeholder, bodyHTML = '') => open({ title: text, bodyHTML, input: { placeholder } }),

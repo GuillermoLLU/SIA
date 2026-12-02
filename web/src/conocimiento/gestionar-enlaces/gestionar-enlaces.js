@@ -18,7 +18,7 @@ export const montarGestionDeEnlaces = ({ api, dialogs, settings }) => {
   e.cancelar.addEventListener('click', () => settings.showSide(false));
   e.formulario.addEventListener('click', (evento) => pickClick(e.formulario, evento.target));
   e.guardar.addEventListener('click', sinRepetir(() => e.alGuardar()));
-  e.eliminar.addEventListener('click', () => borrar(e));
+  e.eliminar.addEventListener('click', sinRepetir(() => borrar(e)));
   settings.onOpen(() => alAbrir(e));
   return { show: (visible, puedeEditar = false) => mostrar(e, visible, puedeEditar) };
 };

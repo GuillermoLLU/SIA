@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createDialogs } from './dialog.js';
 import { asentar, conDom, tecla } from './pruebas/ayudantes-dom.js';
-import { abierto, botones, pieza } from './pruebas/ayudantes-dialogo.js';
+import { abierto, botones, pieza, tapado } from './pruebas/ayudantes-dialogo.js';
 import { DIALOGO } from './pruebas/constantes-dialogo.js';
 
 test('confirmar: título, cuerpo y botones; aceptar da true y cancelar, false', async (t) => {
@@ -55,7 +55,7 @@ test('avisar: un solo botón; abrir con opciones: centrado, sus textos y el foco
   await sinCuerpo;
 });
 
-test('con uno abierto, otro no lo pisa: espera a que se responda y medio segundo, y un Enter solo responde al que se ve', async (t) => {
+test('con uno abierto, otro no lo pisa: espera a que se responda y medio segundo, con la pantalla tapada, y un Enter solo responde al que se ve', async (t) => {
   conDom(t, DIALOGO);
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const dialogs = createDialogs(pieza('#dialog-overlay'));
@@ -67,10 +67,10 @@ test('con uno abierto, otro no lo pisa: espera a que se responda y medio segundo
   await asentar();
   t.mock.timers.tick(499);
   await asentar();
-  assert.equal(abierto(), false);
+  assert.deepEqual([tapado(), pieza('#dialog-title').textContent], [true, 'Eliminar enlace']);
   t.mock.timers.tick(1);
   await asentar();
-  assert.deepEqual([abierto(), pieza('#dialog-title').textContent], [true, 'Cambios sin guardar']);
+  assert.deepEqual([abierto(), tapado(), pieza('#dialog-title').textContent], [true, false, 'Cambios sin guardar']);
   tecla(pieza('.primary'), 'Enter');
   assert.deepEqual([await segunda, abierto()], [true, false]);
 });

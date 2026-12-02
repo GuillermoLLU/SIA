@@ -17,6 +17,8 @@ El CI (`.github/workflows/test.yml`) ejecuta siempre `npm test` y la compilació
 
 Las pruebas de cada feature viven en su carpeta `pruebas/`: unitarias en `*.test.js` y de extremo a extremo en `*.e2e.js`. Las carpetas del producto que aún no se han migrado llevan su `*.test.js` al lado del código, salvo las que ya tienen su `pruebas/` (`server/config` y `server/skills`), y las órdenes las recogen igual.
 
+Cada e2e prueba solo lo suyo: lo que ya prueba otro (entrar, crear lo que necesita) lo da por bueno. Las carreras, los límites y los errores poco comunes van en las unitarias.
+
 ## Compartido
 
 `compartido/` lo usan las cuatro órdenes de prueba y `afectadas`: valida las carpetas que llegan por la línea de órdenes (`validarCarpetas`), arma un patrón por carpeta (`globs`), lanza `node --test` en la carpeta de trabajo y devuelve su código de salida (`ejecutarOrden`), fija el patrón de las unitarias (`PATRON_UNITARIAS`) y los caracteres que admite una carpeta (`CARACTERES`), con los que `afectadas` deja fuera las que las órdenes no admitirían.
