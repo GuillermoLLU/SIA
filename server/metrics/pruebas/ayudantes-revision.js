@@ -5,7 +5,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { setTimeout as dormir } from 'node:timers/promises';
-import { BRIDGE_FALSO, ESPERA_BRIDGE_MS, INTENTOS_BRIDGE, PLATAFORMA, PUERTOS, RAIZ, SONDEO_MS, SOCKET, USUARIO_SNOWFLAKE, VITE, WEB } from './constantes.js';
+import { BRIDGE_FALSO, ESPERA_BRIDGE_MS, INTENTOS_BRIDGE, JIRA_FALSO, PLATAFORMA, PUERTOS, RAIZ, SONDEO_MS, SOCKET, USUARIO_SNOWFLAKE, VITE, WEB } from './constantes.js';
 
 const { build, preview } = await import(VITE);
 
@@ -45,7 +45,7 @@ const arrancar = async (casa, clave) => {
   const ws = await puertoLibre();
   const proceso = spawn(process.execPath, ['--import', BRIDGE_FALSO, 'server/index.js'], {
     cwd: RAIZ,
-    env: { ...process.env, ...PLATAFORMA, HOME: casa, USERPROFILE: casa, SIA_WORKSPACE: path.join(casa, 'workspace'), SIA_PORT: String(ws), SIA_E2E_SNOWFLAKE: path.join(casa, 'snowflake.json'), SIA_E2E_CLAVE: clave },
+    env: { ...process.env, ...PLATAFORMA, HOME: casa, USERPROFILE: casa, SIA_WORKSPACE: path.join(casa, 'workspace'), SIA_PORT: String(ws), SIA_E2E_ESCENARIO: path.join(casa, 'escenario.json'), SIA_E2E_CLAVE: clave },
     stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
     windowsHide: true,
   });
@@ -81,7 +81,7 @@ export const salirCon = (revision) => async () => {
 
 export const abrirRevision = async (escenario, puerto) => {
   const casa = fs.mkdtempSync(path.join(os.tmpdir(), 'sia-revision-'));
-  const web = path.join(casa, 'web'), datos = path.join(casa, 'snowflake.json'), clave = randomUUID();
+  const web = path.join(casa, 'web'), datos = path.join(casa, 'escenario.json'), clave = randomUUID();
   let bridge = null, servidor = null;
   const cerrar = async () => {
     await servidor?.close();
@@ -91,7 +91,7 @@ export const abrirRevision = async (escenario, puerto) => {
   try {
     fs.writeFileSync(datos, JSON.stringify(escenario));
     fs.mkdirSync(path.join(casa, '.sia'));
-    fs.writeFileSync(path.join(casa, '.sia', 'config.json'), JSON.stringify({ snowflake: { user: USUARIO_SNOWFLAKE } }));
+    fs.writeFileSync(path.join(casa, '.sia', 'config.json'), JSON.stringify({ snowflake: { user: USUARIO_SNOWFLAKE }, jira: { baseUrl: JIRA_FALSO, token: randomUUID() } }));
     await build({ root: WEB, logLevel: 'silent', build: { outDir: web, emptyOutDir: true } });
     bridge = await lanzarBridge(casa, clave);
     servidor = await servir(web, bridge, puerto);

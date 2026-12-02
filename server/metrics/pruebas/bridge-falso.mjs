@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { registerHooks, syncBuiltinESMExports } from 'node:module';
 import { MockAgent, setGlobalDispatcher } from 'undici';
-import { sesion } from './bridge-falso-helpers.mjs';
-import { IP_PRIVADA, RAIZ, SNOWFLAKE_FALSO, USUARIO } from './constantes.js';
+import { respuestaJira, sesion } from './bridge-falso-helpers.mjs';
+import { IP_PRIVADA, JIRA_FALSO, RAIZ, SNOWFLAKE_FALSO, USUARIO } from './constantes.js';
 
 if (process.connected) process.on('disconnect', () => process.exit(0));
 
@@ -16,6 +16,8 @@ supabase.intercept({ path: '/auth/v1/token?grant_type=password', method: 'POST',
 supabase.intercept({ path: '/auth/v1/token?grant_type=refresh_token', method: 'POST' }).reply(200, sesion).persist();
 supabase.intercept({ path: '/auth/v1/logout?scope=local', method: 'POST' }).reply(204, '').persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_whoami', method: 'POST' }).reply(200, USUARIO).persist();
+const { jira = 1 } = JSON.parse(fs.readFileSync(process.env.SIA_E2E_ESCENARIO, 'utf8'));
+agente.get(JIRA_FALSO).intercept({ path: (ruta) => ruta.startsWith('/rest/api/2/'), method: 'GET' }).reply(respuestaJira).delay(jira).persist();
 setGlobalDispatcher(agente);
 
 const vpn = JSON.parse(fs.readFileSync(path.join(RAIZ, 'sia-instance.json'), 'utf8')).vpn.probeHost;

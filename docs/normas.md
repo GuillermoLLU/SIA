@@ -81,7 +81,8 @@ sus reglas, sus pruebas y su pantalla, sin tener que entender el resto.
     repositorio, y falla si algún mutante sobrevive a sus unitarios.
   - `npm run test:e2e`: las mesas de extremo a extremo (`*.e2e.js`, en el `pruebas/` de cada feature). Las del
     bridge lo arrancan entero con un HOME temporal y en dos puertos libres, con Supabase, la VPN y Snowflake
-    simulados (`server/metrics/pruebas/bridge-falso.mjs`), y lo cierran al acabar.
+    simulados (`server/metrics/pruebas/bridge-falso.mjs`), y lo cierran al acabar. Las de la web lo recorren con
+    playwright-core en el Chrome del sistema, sin ventana y sin proxy.
 - `npm run revision -- <puerto>` abre SIA entero por ese único puerto para probar Métricas en vivo, con Supabase,
   la VPN y Snowflake simulados y sin abrir el SSO (ver `server/metrics/README.md`).
 - Las pruebas de SQL (`npm run test:platform`, `npm run test:rls`) necesitan

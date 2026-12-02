@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 
 let conexiones = 0;
-const escenario = () => JSON.parse(fs.readFileSync(process.env.SIA_E2E_SNOWFLAKE, 'utf8'));
+const escenario = () => JSON.parse(fs.readFileSync(process.env.SIA_E2E_ESCENARIO, 'utf8'));
 const cuando = (fila) => fila.LASTMODIFIEDDATE || fila.REPORTEDDATE;
 
 const visibles = (filas, sql, [suelo, segundo, tercero]) => {

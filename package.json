@@ -11,7 +11,7 @@
     "test": "node --test \"server/**/*.test.js\" \"web/src/**/*.test.js\" \"build/**/*.test.js\"",
     "test:coverage": "node --test --experimental-test-coverage --test-coverage-exclude=\"**/*.test.js\" --test-coverage-exclude=\"**/pruebas/**\" --test-coverage-exclude=\"**/node_modules/**\" \"server/**/*.test.js\" \"web/src/**/*.test.js\"",
     "test:mutation": "node scripts/mutantes.mjs",
-    "test:e2e": "node --test --test-concurrency=1 \"server/**/*.e2e.js\"",
+    "test:e2e": "node --test --test-concurrency=1 \"server/**/*.e2e.js\" \"web/src/**/*.e2e.js\"",
     "revision": "node server/metrics/pruebas/revision.js",
     "test:rls": "scripts/rls-tests/run.sh",
     "test:platform": "scripts/platform-tests/run.sh",
