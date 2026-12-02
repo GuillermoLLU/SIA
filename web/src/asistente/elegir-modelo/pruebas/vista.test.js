@@ -15,4 +15,6 @@ test('con varios proveedores, cada grupo lleva su nombre', () => {
   assert.equal(menuDelModeloHtml(DE_VARIOS).match(/cv-menu-group">[^<]+/g).join(), 'cv-menu-group">GitHub Copilot,cv-menu-group">Acme &lt;i&gt;');
 });
 
+test('los grupos van seguidos', () => assert.match(menuDelModeloHtml(DE_VARIOS), /<\/button><\/div><div class="cv-menu-section">/));
+
 test('lo que se le dice al chat va escapado', () => assert.match(menuDelModeloHtml(DE_ID_RARO), /data-orden="\/model a&quot;b"/));

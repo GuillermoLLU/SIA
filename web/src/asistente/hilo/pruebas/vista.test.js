@@ -35,6 +35,11 @@ for (const [hechas, todas] of [[[true, true], true], [[true, false], false]]) {
   });
 }
 
+test('varias van seguidas', () => {
+  const una = { resumen: 'r', detalle: 'd', resultado: '', fallo: false, hecha: true };
+  assert.match(filaHtml({ urlDe }, { tipo: 'herramientas', herramientas: [una, una] }), /<\/details><details class="cv-tool"/);
+});
+
 test('lo que no es suyo lo pinta su tarjeta', () => {
   assert.equal(filaHtml({ urlDe, tarjetas: { plan: { html: planDe } } }, { tipo: 'plan', plan: 'p' }), '<i>p</i>');
 });

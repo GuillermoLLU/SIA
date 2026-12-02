@@ -45,6 +45,10 @@ for (const [ahora, quedan] of [[1000, 1], [120_999, 1], [121_000, 0]]) {
 
 test('de dos iguales, el eco quita el primero', () => assert.deepEqual(sinEco([localDe('uno', 1, 0), localDe('uno', 2, 0)], [{ kind: 'user', text: 'uno' }], 1).map(({ id }) => id), ['local:2']));
 
+test('los ecos se quitan en el orden en que llegan', () => {
+  assert.deepEqual(sinEco(['a', 'b', 'a'].map((texto, turno) => localDe(texto, turno, 0)), [{ kind: 'user', text: 'a' }, { kind: 'user', text: 'a\nb' }], 1).map(({ text }) => text), ['b', 'a']);
+});
+
 test('cada eco quita lo suyo', () => {
   assert.deepEqual(sinEco(['uno', 'dos', 'tres'].map((texto, turno) => localDe(texto, turno, 0)), [{ kind: 'user', text: 'tres' }, { kind: 'user', text: 'uno' }], 1).map(({ text }) => text), ['dos']);
 });
