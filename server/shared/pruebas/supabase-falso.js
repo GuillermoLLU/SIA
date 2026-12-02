@@ -1,5 +1,8 @@
 import { createHash, randomUUID } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import { MockAgent, setGlobalDispatcher } from 'undici';
+import { ESTADO_FALSO } from './constantes.js';
 
 const agente = new MockAgent();
 agente.enableNetConnect(/^(127\.0\.0\.1|localhost)(:\d+)?$/);
@@ -36,8 +39,8 @@ const borrarPersona = (opciones) => {
 };
 const accion = (nombre) => (cuerpo) => JSON.parse(cuerpo).action === nombre;
 const cambiarPersona = (opciones) => {
-  const { p_user: id, p_name: nombre, p_active: activa } = JSON.parse(opciones.body);
-  personas.set(id, { ...personas.get(id), ...(nombre === undefined ? {} : { name: nombre }), ...(activa === undefined ? {} : { active: activa }) });
+  const { p_user: id, p_name: nombre, p_views: vistas, p_active: activa } = JSON.parse(opciones.body);
+  personas.set(id, { ...personas.get(id), ...(nombre === undefined ? {} : { name: nombre }), ...(vistas === undefined ? {} : { views: vistas }), ...(activa === undefined ? {} : { active: activa }) });
   return { statusCode: 204, data: '' };
 };
 supabase.intercept({ path: '/rest/v1/rpc/platform_list_users', method: 'POST' }).reply(200, () => [...personas.values()]).persist();
@@ -52,15 +55,55 @@ const guardarConocimiento = (opciones) => {
   personas.set(id, { ...personas.get(id), knowledge: [{ base_id: baseId, groups: grupos.map(({ name, token }) => ({ id: huella(token), name })) }] });
   return { statusCode: 204, data: '' };
 };
+const claves = new Map();
+const enLaBase = new Map((base?.claves ?? []).map((clave) => [clave.key, clave]));
+const anotar = () => fs.writeFileSync(path.join(process.env.HOME, ESTADO_FALSO), JSON.stringify({ personas: [...claves.values()], base: [...enLaBase.values()] }));
+const clavesDePersonas = (opciones) => {
+  const { p_user: usuario } = JSON.parse(opciones.body);
+  return { statusCode: 200, data: [...claves.values()].filter((fila) => usuario === undefined || fila.user_id === usuario) };
+};
+const guardarClaveDePersona = (opciones) => {
+  const { p_user: usuario, p_base: baseId, p_power_key: clave } = JSON.parse(opciones.body);
+  claves.delete(`${usuario} ${baseId}`);
+  if (clave) claves.set(`${usuario} ${baseId}`, { user_id: usuario, base_id: baseId, power_key: clave });
+  anotar();
+  return { statusCode: 204, data: '' };
+};
+const filtro = (ruta, campo) => new URLSearchParams(ruta.split('?')[1]).get(campo);
+const claveDeLaRuta = (ruta) => filtro(ruta, 'key').slice('eq.'.length);
+const listarDeLaBase = (opciones) => ({ statusCode: 200, data: [...enLaBase.values()].filter((clave) => filtro(opciones.path, 'owner') === null || `eq.${clave.owner}` === filtro(opciones.path, 'owner')) });
+const crearEnLaBase = (opciones) => {
+  const clave = JSON.parse(opciones.body);
+  enLaBase.set(clave.key, clave);
+  anotar();
+  return { statusCode: 201, data: '' };
+};
+const cambiarEnLaBase = (opciones) => {
+  const key = claveDeLaRuta(opciones.path);
+  if (!enLaBase.has(key)) return { statusCode: 200, data: [] };
+  enLaBase.set(key, { ...enLaBase.get(key), ...JSON.parse(opciones.body) });
+  anotar();
+  return { statusCode: 200, data: [{ key }] };
+};
+const quitarDeLaBase = (opciones) => {
+  enLaBase.delete(claveDeLaRuta(opciones.path));
+  anotar();
+  return { statusCode: 204, data: '' };
+};
+const deClaves = (ruta) => ruta.startsWith('/rest/v1/power_keys');
 supabase.intercept({ path: '/rest/v1/rpc/platform_list_bases', method: 'POST' }).reply(200, base ? [{ id: base.id, name: base.name }] : []).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_base_access', method: 'POST' }).reply(200, base ? [{ id: base.id, url: base.url, publishable_key: 'publica', power_key: 'del-dueno' }] : []).persist();
-supabase.intercept({ path: '/rest/v1/rpc/platform_person_keys', method: 'POST' }).reply(200, []).persist();
-supabase.intercept({ path: '/rest/v1/rpc/platform_set_person_key', method: 'POST' }).reply(204, '').persist();
+supabase.intercept({ path: '/rest/v1/rpc/platform_person_keys', method: 'POST' }).reply(clavesDePersonas).persist();
+supabase.intercept({ path: '/rest/v1/rpc/platform_set_person_key', method: 'POST' }).reply(guardarClaveDePersona).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_set_knowledge', method: 'POST' }).reply(guardarConocimiento).persist();
 if (base) {
   const conocimiento = agente.get(base.url);
   conocimiento.intercept({ path: '/rest/v1/rpc/sia_status', method: 'POST' }).reply(200, { me: { name: 'Dueña', owner: true } }).persist();
   conocimiento.intercept({ path: (ruta) => ruta.startsWith('/rest/v1/access_groups'), method: 'GET' }).reply(200, base.grupos).persist();
-  conocimiento.intercept({ path: (ruta) => ruta.startsWith('/rest/v1/power_keys'), method: 'POST' }).reply(201, '').persist();
+  conocimiento.intercept({ path: deClaves, method: 'GET' }).reply(listarDeLaBase).persist();
+  conocimiento.intercept({ path: deClaves, method: 'POST' }).reply(crearEnLaBase).persist();
+  conocimiento.intercept({ path: deClaves, method: 'PATCH' }).reply(cambiarEnLaBase).persist();
+  conocimiento.intercept({ path: deClaves, method: 'DELETE' }).reply(quitarDeLaBase).persist();
 }
+anotar();
 setGlobalDispatcher(agente);

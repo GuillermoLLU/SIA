@@ -4,10 +4,10 @@ import { baseFalsa } from '../../compartido/pruebas/ayudantes.js';
 
 export const montarBorrado = async (t, respuestas = {}) => {
   const base = baseFalsa(respuestas);
-  const sincronizarClaves = async (...argumentos) => {
+  const quitarClaves = async (...argumentos) => {
     base.llamadas.push(['claves', ...argumentos]);
     return [];
   };
-  const url = await servirConSesion(t, rutaBorrarPersona(base, sincronizarClaves));
+  const url = await servirConSesion(t, rutaBorrarPersona(base, quitarClaves));
   return { url, llamadas: base.llamadas };
 };

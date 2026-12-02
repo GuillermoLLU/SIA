@@ -14,7 +14,7 @@ Valida en la entrada, cada campo solo si llega: un nombre de 1 a 80 caracteres s
 
 ## Cómo se invoca
 
-`rutaEditarPersona(platform, sincronizarClaves, refrescarPerfil)`, desde `server/index.js`, que le pasa `PUT /api/users/:id`, la puesta al día de las claves (`knowledge.syncPeople` para esa persona) y el refresco del perfil de una sesión (`refreshProfile` de las sesiones de acceso).
+`rutaEditarPersona(platform, sincronizarClaves, refrescarPerfil)`, desde `server/index.js`, que le pasa `PUT /api/users/:id`, la puesta al día de las claves de esa persona ([poner-al-dia-claves](../../conocimiento/poner-al-dia-claves/)) y el refresco del perfil de una sesión (`refreshProfile` de las sesiones de acceso).
 
 ## De qué depende
 

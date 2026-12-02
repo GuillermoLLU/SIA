@@ -9,7 +9,7 @@ import { ID } from './constantes.js';
 test('quita primero sus claves de las bases y después borra a la persona', async (t) => {
   const { url, llamadas } = await montarBorrado(t);
   assert.deepEqual(await pedir(`${url}/${ID}`, 'DELETE'), { status: 200, body: { ok: true } });
-  assert.deepEqual(llamadas, [['claves', QUIEN.accessToken, ID, { drop: true }], [QUIEN.accessToken, 'sia-users delete', { action: 'delete', id: ID }]]);
+  assert.deepEqual(llamadas, [['claves', QUIEN.accessToken, ID], [QUIEN.accessToken, 'sia-users delete', { action: 'delete', id: ID }]]);
 });
 
 for (const id of ['x', '1234', `${ID}x`]) {

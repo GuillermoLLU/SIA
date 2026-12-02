@@ -12,7 +12,7 @@
 
 ## Cómo se invoca
 
-`rutaEditarRol(platform, sincronizarClaves)`, desde `server/index.js`, que le pasa `PUT /api/users/roles/:id` y la sincronización de claves del conocimiento (`knowledge.syncPeople`, que devuelve la lista de problemas).
+`rutaEditarRol(platform, revisarClaves)`, desde `server/index.js`, que le pasa `PUT /api/users/roles/:id` y la revisión de las claves de todo el equipo del conocimiento ([revisar-claves](../../conocimiento/revisar-claves/), que devuelve la lista de problemas).
 
 ## De qué depende
 

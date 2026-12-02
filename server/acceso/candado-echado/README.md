@@ -21,4 +21,4 @@ Con `locked: true`, la web abre la puerta del candado ([desbloquear](../../../we
 ## Pruebas
 
 - `pruebas/candado-echado.test.js`: con el candado echado y quitado.
-- `pruebas/candado-echado.e2e.js`: por la API real, con el arnés de e2e del bridge del compartido de acceso. Echa el candado con un PIN, comprueba el 423 y que el ping y el candado siguen respondiendo, y que al quitarlo todo vuelve.
+- `pruebas/candado-echado.e2e.js`: por la API real, con el arnés de e2e del bridge del compartido global. Echa el candado con un PIN, comprueba el 423 y que el ping y el candado siguen respondiendo, y que al quitarlo todo vuelve.

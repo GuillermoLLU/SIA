@@ -11,7 +11,7 @@
 
 ## Cómo se invoca
 
-`rutaBorrarPersona(platform, sincronizarClaves)`, desde `server/index.js`, que le pasa `DELETE /api/users/:id` y la puesta al día de las claves (`knowledge.syncPeople`), a la que pide quitárselas todas (`{ drop: true }`).
+`rutaBorrarPersona(platform, quitarClaves)`, desde `server/index.js`, que le pasa `DELETE /api/users/:id` y la retirada de las claves de esa persona ([quitar-claves](../../conocimiento/quitar-claves/)).
 
 ## De qué depende
 

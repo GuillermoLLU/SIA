@@ -8,10 +8,10 @@ import { NO_VALIDOS, ROL, VALIDOS } from './constantes.js';
 
 for (const [rol, esperado] of VALIDOS) {
   test(`guarda el rol con lo que llega y pone al día las claves de todos: ${JSON.stringify(rol).slice(0, 50)}`, async (t) => {
-    const { url, base, sincronizadas } = await montarEdicion(t);
+    const { url, base, revisadas } = await montarEdicion(t);
     assert.deepEqual(await pedir(`${url}/roles/${ROL}`, 'PUT', rol), { status: 200, body: { ok: true } });
     assert.deepEqual(base.llamadas, [[QUIEN.accessToken, 'platform_save_role', { p_role: ROL, ...esperado }]]);
-    assert.deepEqual(sincronizadas, [[QUIEN.accessToken, null]]);
+    assert.deepEqual(revisadas, [[QUIEN.accessToken]]);
   });
 }
 
@@ -22,9 +22,9 @@ test('si alguna clave no se pudo poner al día, lo dice con el primer motivo', a
 
 for (const [rol, error] of NO_VALIDOS) {
   test(`lo que no es un rol se rechaza con su motivo sin ir a la base: ${JSON.stringify(rol)?.slice(0, 50)}`, async (t) => {
-    const { url, base, sincronizadas } = await montarEdicion(t);
+    const { url, base, revisadas } = await montarEdicion(t);
     assert.deepEqual(await pedir(`${url}/roles/${ROL}`, 'PUT', JSON.stringify(rol)), { status: 400, body: { error } });
-    assert.deepEqual([base.llamadas, sincronizadas], [[], []]);
+    assert.deepEqual([base.llamadas, revisadas], [[], []]);
   });
 }
 
@@ -43,9 +43,9 @@ test('lo enviado que no es JSON se rechaza', async (t) => {
 
 test('lo que rechaza la base llega con su estado y su motivo, sin tocar las claves; si no responde, 503', async (t) => {
   const propio = Object.assign(new Error('No puedes cambiar el rol que tienes tú.'), { status: 403 });
-  const { url, sincronizadas } = await montarEdicion(t, { respuestas: { platform_save_role: propio } });
+  const { url, revisadas } = await montarEdicion(t, { respuestas: { platform_save_role: propio } });
   assert.deepEqual(await pedir(`${url}/roles/${ROL}`, 'PUT', { name: 'Agente', views: [] }), { status: 403, body: { error: 'No puedes cambiar el rol que tienes tú.' } });
-  assert.deepEqual(sincronizadas, []);
+  assert.deepEqual(revisadas, []);
   const caida = await montarEdicion(t, { respuestas: { platform_save_role: caidaDeLaBase() } });
   assert.equal((await pedir(`${caida.url}/roles/${ROL}`, 'PUT', { name: 'Agente', views: [] })).status, 503);
 });

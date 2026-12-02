@@ -4,11 +4,11 @@ import { baseFalsa } from '../../compartido/pruebas/ayudantes.js';
 
 export const montarEdicion = async (t, { respuestas = {}, problemas = [] } = {}) => {
   const base = baseFalsa(respuestas);
-  const sincronizadas = [];
-  const sincronizarClaves = async (...argumentos) => {
-    sincronizadas.push(argumentos);
+  const revisadas = [];
+  const revisarClaves = async (...argumentos) => {
+    revisadas.push(argumentos);
     return problemas;
   };
-  const url = await servirConSesion(t, rutaEditarRol(base, sincronizarClaves));
-  return { url, base, sincronizadas };
+  const url = await servirConSesion(t, rutaEditarRol(base, revisarClaves));
+  return { url, base, revisadas };
 };

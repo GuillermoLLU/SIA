@@ -5,7 +5,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { setTimeout as dormir } from 'node:timers/promises';
-import { CREDENCIALES, ESPERA_BRIDGE_MS, INTENTOS_BRIDGE, PLATAFORMA, PUERTO_OCUPADO, PUERTOS, RAIZ, SONDEO_MS, SUPABASE_FALSO } from './constantes.js';
+import { CREDENCIALES, ESPERA_BRIDGE_MS, ESTADO_FALSO, INTENTOS_BRIDGE, PLATAFORMA, PUERTO_OCUPADO, PUERTOS, RAIZ, SONDEO_MS, SUPABASE_FALSO } from './constantes.js';
 
 const libre = async (puerto) => {
   const sonda = net.createServer();
@@ -51,8 +51,10 @@ const lanzarBridge = async (t, usuario, base) => {
     fs.rmSync(casa, { recursive: true, force: true });
   });
   const api = `http://127.0.0.1:${ws + 1}/api`;
-  return { api, proceso, vivo: await esperarBridge(api, proceso) };
+  return { api, casa, proceso, vivo: await esperarBridge(api, proceso) };
 };
+
+const estadoDe = (casa) => () => JSON.parse(fs.readFileSync(path.join(casa, ESTADO_FALSO), 'utf8'));
 
 const entrar = async (api) => (await (await fetch(`${api}/auth/login`, { method: 'POST', body: JSON.stringify(CREDENCIALES) })).json()).token;
 
@@ -64,7 +66,7 @@ const pedirA = (api) => async (ruta, { token, metodo = 'GET', cuerpo } = {}) => 
 export const abrirBridge = async (t, usuario, base = {}) => {
   for (let intento = 1; intento <= INTENTOS_BRIDGE; intento += 1) {
     const bridge = await lanzarBridge(t, usuario, base);
-    if (bridge.vivo) return { pedir: pedirA(bridge.api), token: await entrar(bridge.api) };
+    if (bridge.vivo) return { pedir: pedirA(bridge.api), token: await entrar(bridge.api), estado: estadoDe(bridge.casa) };
     bridge.proceso.kill();
   }
   throw new Error(`El bridge de prueba no arrancó tras ${INTENTOS_BRIDGE} intentos.`);

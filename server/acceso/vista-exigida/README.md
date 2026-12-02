@@ -26,4 +26,4 @@ Lo demás solo pide sesión. Sin una lista de vistas en el perfil, una ruta que 
 ## Pruebas
 
 - `pruebas/vista-exigida.test.js`: cada ruta con su vista y sin ella, las que solo piden sesión y los perfiles sin lista de vistas.
-- `pruebas/vista-exigida.e2e.js`: por la API real, con el arnés de e2e del bridge del compartido de acceso.
+- `pruebas/vista-exigida.e2e.js`: por la API real, con el arnés de e2e del bridge del compartido global.

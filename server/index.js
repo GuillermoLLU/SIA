@@ -57,6 +57,9 @@ import { createAssignedBase } from './knowledge/assigned-base.js';
 import { createKnowledge } from './knowledge/service.js';
 import { rutaVerBase } from './conocimiento/ver-base/rutas.js';
 import { rutaAsignarProyectos } from './conocimiento/asignar-proyectos/rutas.js';
+import { crearPonerAlDiaClaves } from './conocimiento/poner-al-dia-claves/poner-al-dia-claves.js';
+import { crearQuitarClaves } from './conocimiento/quitar-claves/quitar-claves.js';
+import { crearRevisarClaves } from './conocimiento/revisar-claves/revisar-claves.js';
 import { createProjects } from './projects/service.js';
 import { projectsRoutes } from './projects/routes.js';
 import { createSkillSync } from './skills/sync.js';
@@ -121,10 +124,13 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const auth = crearAutenticacion({ platform, readConfig: config.read, writeConfig: config.write });
   // la S, «Reintentar» y Snowflake: los certificados recién instalados valen sin reiniciar SIA
   const refreshCerts = async () => trustSystemCerts(tls, await readSystemCerts(execFile, process.execPath).catch(() => undefined));
-  const knowledge = createKnowledge({ platform, ...createKnowledgeBaseAccess({ createClient, fetch, newId: randomUUID }) });
+  const knowledge = createKnowledge({ platform, ...createKnowledgeBaseAccess({ createClient, fetch }) });
+  const ponerAlDiaClaves = crearPonerAlDiaClaves(platform);
+  const quitarClaves = crearQuitarClaves(platform);
+  const revisarClaves = crearRevisarClaves(platform);
 
   // La base de conocimiento en uso: la que la plataforma asigna a quien inicia sesión (knowledge/assigned-base.js)
-  const assigned = createAssignedBase({ auth, knowledge, onSwitch: (b) => applyBase(b) });
+  const assigned = createAssignedBase({ auth, knowledge: { mine: knowledge.mine, syncPeople: revisarClaves }, onSwitch: (b) => applyBase(b) });
   const baseAccess = createBaseAccess({ createClient, fetch: supaFetch });
   const base = { ...baseAccess, current: assigned.current };
   const skillSync = createSkillSync({ clientFor: base.clientFor, needsSchema: base.needsSchema, workspace });
@@ -135,7 +141,6 @@ export const startBridge = async ({ env = process.env } = {}) => {
     console.log(b ? `[sia] base de conocimiento en uso: ${b.name}` : '[sia] sin base de conocimiento en uso');
     await skillSync.switchTo(b);
   };
-  const syncKeys = (jwt, userId, opts) => knowledge.syncPeople(jwt, userId ? [userId] : null, opts);
 
   // Sin la BBDD de borradores el bridge arranca igual: Resolver va sin borrador.
   let drafts = null;
@@ -173,20 +178,20 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const rutasRoles = new Map([
     ['GET roles', rutaListarRoles(platform)],
     ['POST roles', rutaCrearRol(platform)],
-    ['PUT roles/:id', rutaEditarRol(platform, syncKeys)],
+    ['PUT roles/:id', rutaEditarRol(platform, revisarClaves)],
     ['DELETE roles/:id', rutaBorrarRol(platform)],
     ['GET rules', rutaListarReglas(platform)],
   ]);
   const rutasPersonas = new Map([
     ['GET', rutaListarPersonas(platform)],
-    ['POST', rutaDarDeAlta(platform, knowledge.setProjects, syncKeys)],
-    ['PUT :id', rutaEditarPersona(platform, syncKeys, auth.refreshProfile)],
-    ['DELETE :id', rutaBorrarPersona(platform, syncKeys)],
+    ['POST', rutaDarDeAlta(platform, knowledge.setProjects, ponerAlDiaClaves)],
+    ['PUT :id', rutaEditarPersona(platform, ponerAlDiaClaves, auth.refreshProfile)],
+    ['DELETE :id', rutaBorrarPersona(platform, quitarClaves)],
   ]);
   const rutaDeEquipo = (req, partes) => rutasRoles.get(`${req.method} ${partes[0]}${partes[1] === undefined ? '' : '/:id'}`) ?? rutasPersonas.get(`${req.method}${partes[0] === undefined ? '' : ' :id'}`) ?? noEncontrado;
   const rutasConocimiento = new Map([
     ['GET base', rutaVerBase(knowledge.base)],
-    ['PUT people/:id/projects', rutaAsignarProyectos(knowledge.setProjects, syncKeys, (who) => assigned.reload(who.token))],
+    ['PUT people/:id/projects', rutaAsignarProyectos(knowledge.setProjects, ponerAlDiaClaves, (who) => assigned.reload(who.token))],
   ]);
   const rutasCandado = new Map([
     [undefined, rutaEstado(candado)],

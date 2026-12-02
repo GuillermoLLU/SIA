@@ -14,12 +14,13 @@ Valida en la entrada una lista de hasta 1000 ids de proyecto (la huella sha256 d
 
 ## Cómo se invoca
 
-`rutaAsignarProyectos(asignarProyectos, sincronizarClaves, alCambiar)`, desde `server/index.js`, que le pasa `PUT /api/knowledge/people/:id/projects`, la asignación del servicio de conocimiento (`knowledge.setProjects`), la puesta al día de las claves de esa persona (`knowledge.syncPeople`) y qué hacer cuando cambia lo asignado (volver a leer lo de la sesión de quien llama).
+`rutaAsignarProyectos(asignarProyectos, sincronizarClaves, alCambiar)`, desde `server/index.js`, que le pasa `PUT /api/knowledge/people/:id/projects`, la asignación del servicio de conocimiento (`knowledge.setProjects`), la puesta al día de las claves de esa persona ([poner-al-dia-claves](../poner-al-dia-claves/)) y qué hacer cuando cambia lo asignado (volver a leer lo de la sesión de quien llama).
 
 ## De qué depende
 
-- El servicio de conocimiento (`server/knowledge/`) y la sesión de quien llama, por las funciones que le pasa la composición.
+- El servicio de conocimiento (`server/knowledge/`), las claves de poder ([poner-al-dia-claves](../poner-al-dia-claves/)) y la sesión de quien llama, por las funciones que le pasa la composición.
 - Compartido global: `shared/http.js` (`json`, `readBody` y `failed`), `shared/ids.js` (`isUuid`) y `shared/aviso-de-claves.js` (`avisoDeClaves`).
 - Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`pedir` y `servirConSesion`), `shared/pruebas/constantes.js` (`E2E` y `QUIEN`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`: `abrirBridge`, con `supabase-falso.js`).
+- Compartido de conocimiento, solo en las pruebas: `compartido/pruebas/constantes.js` (`GESTORA` y `BASE_E2E`).
 
 La validación de los proyectos es la misma que la del alta de una persona ([dar-de-alta](../../acceso/dar-de-alta/)), duplicada: es de otro dominio.

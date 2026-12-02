@@ -17,3 +17,4 @@
 - El servicio de conocimiento (`server/knowledge/`), por la función que le pasa la composición.
 - Compartido global: `shared/http.js` (`json` y `failed`).
 - Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`pedir` y `servirConSesion`), `shared/pruebas/constantes.js` (`E2E` y `QUIEN`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`: `abrirBridge`, con `supabase-falso.js`).
+- Compartido de conocimiento, solo en las pruebas: `compartido/pruebas/constantes.js` (`GESTORA` y `BASE_E2E`).
