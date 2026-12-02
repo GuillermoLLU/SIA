@@ -19,7 +19,7 @@ La composición encadena la entrada: `iniciarSesion` da el usuario a `elegirCont
 
 - `sesion-guardada.js`: `sesionGuardada`, dónde vive la sesión en el navegador. `token()`, `cabeceras()` (`X-SIA-Auth`), `guardar(token, recordar)` (en el almacén del equipo con «Mantener la sesión»; si no, en el de la ventana; y olvida la anterior) y `olvidar()`. Lo usan iniciar-sesion, elegir-contrasena y cerrar-sesion, y la composición para sus peticiones y el socket.
 - `tapar.js`: `taparPantalla(html)` pone la puerta (`.lock-gate`) sobre la app, que queda inerte y oculta, y `destaparPantalla` la quita. Trae `puerta.css`, sus estilos (`.lock-gate`, `.lock-card`, `body.locked .app` y la entrada `lock-in`). La usan iniciar-sesion, elegir-contrasena y desbloquear.
-Sus propias pruebas, en `compartido/pruebas/`. El resto de lo que comparten sus features con otros dominios es del compartido global de la web: `ui/sin-repetir.js` (`sinRepetir`, que usan iniciar-sesion, elegir-contrasena, cerrar-sesion, bloquear y cambiar-pin) y los ayudantes de prueba de `ui/pruebas/` (el DOM simulado, el bridge falso por red y el arnés de e2e de pantalla), descritos en su [README](../ui/pruebas/README.md).
+Sus propias pruebas, en `compartido/pruebas/`. El resto de lo que comparten sus features con otros dominios es del compartido global de la web: `ui/sin-repetir.js` (`sinRepetir`, que usan iniciar-sesion, elegir-contrasena, cerrar-sesion, bloquear y cambiar-pin) y los ayudantes de prueba de `ui/pruebas/` (el DOM simulado, el bridge falso por red, el arnés de e2e de pantalla, las marcas `data-marca`, que usan bloquear y cambiar-pin, y los de los diálogos, que usa gestionar-personas), descritos en su [README](../ui/pruebas/README.md).
 
 ## Datos
 

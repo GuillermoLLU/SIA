@@ -11,13 +11,13 @@ Las órdenes con las que se prueba y se revisa SIA. Cada feature prueba solo lo 
 | [afectadas](afectadas/) | `node scripts/calidad/afectadas/afectadas.js <base>` | Lista las carpetas de feature que toca un cambio respecto a la base |
 | [revision](revision/) | `npm run revision -- <puerto>` | Arranca SIA con el código del árbol por un solo puerto, con una base falsa y dos cuentas, para revisarlo en vivo |
 
-La cobertura y la mutación se lanzan siempre por feature: sin carpetas no hacen nada. Las dos ejecutan solo unitarias y miran la lógica pura: los módulos sin interfaz, red, ficheros ni temporizadores. La interfaz y las rutas las prueban los e2e.
+La cobertura y la mutación se lanzan siempre por feature: sin carpetas no hacen nada. Las dos ejecutan solo unitarias. La cobertura mide todo el código de la carpeta que esas unitarias cargan, rutas e interfaz incluidas; la mutación, solo la lógica pura (los módulos sin interfaz, red, ficheros ni temporizadores) que digan sus mutantes. Las rutas y la interfaz llevan unitarias y e2e.
 
-Una prueba localiza los elementos de la pantalla por su marca `data-*`, nombrada por lo que hace. El texto de un elemento solo lo comprueba la prueba de la pieza que lo pinta.
+Una prueba localiza los elementos de la pantalla por su marca `data-*`, nombrada por lo que hace. El texto de un elemento solo lo comprueba la prueba de la pieza que lo pinta. Lo cumplen las pruebas de laboratorio, gestionar-enlaces, bloquear, cambiar-pin y los diálogos; las demás de pantalla aún buscan también por clase, id o texto y se pasan al tocar su feature.
 
 El CI (`.github/workflows/test.yml`) ejecuta siempre `npm test` y la compilación de la web, y la cobertura, la mutación y los e2e solo de las carpetas que lista `afectadas`.
 
-Las pruebas de cada feature viven en su carpeta `pruebas/`: unitarias en `*.test.js` y de extremo a extremo en `*.e2e.js`. Las carpetas del producto que aún no se han migrado llevan su `*.test.js` al lado del código, salvo las que ya tienen su `pruebas/` (`server/config`, `server/skills` y los diálogos de `web/src/ui`), y las órdenes las recogen igual.
+Las pruebas de cada feature viven en su carpeta `pruebas/`: unitarias en `*.test.js`, mutantes en `mutantes.js` y de extremo a extremo en `*.e2e.js`. Las carpetas del producto que aún no se han migrado llevan su `*.test.js` al lado del código, salvo las que ya tienen su `pruebas/` (`server/config`, `server/skills` y los diálogos de `web/src/ui`), y las órdenes las recogen igual.
 
 Cada e2e prueba solo lo suyo: lo que ya prueba otro (entrar, crear lo que necesita) lo da por bueno. Las carreras, los límites y los errores poco comunes van en las unitarias. Se lanzan solo las carpetas que se tocan y, si lo tocado es compartido, las de quien lo usa.
 
