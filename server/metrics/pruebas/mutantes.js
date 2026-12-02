@@ -26,4 +26,6 @@ export default [
   { file: '../store.js', find: '{ onConnect, onTotal, signal }', replace: '{ onConnect, onTotal }', tests: ['./cancelar.test.js'] },
   { file: '../repository-helpers.js', find: "GLOB '[0-9][0-9][0-9][0-9]-*'", replace: "GLOB '*'", tests: ['./repository-helpers.test.js', './rango.test.js'] },
   { file: '../repository-helpers.js', find: 'FROM incidents WHERE ${c}', replace: 'FROM incidents WHERE 1', tests: ['./repository-helpers.test.js', './rango.test.js'] },
+  { file: '../repository-helpers.js', find: "name.replaceAll('\"', '\"\"')", replace: 'name', tests: ['./repository-helpers.test.js'] },
+  { file: '../repository-helpers.js', find: "name.replaceAll(", replace: 'String(name).replaceAll(', tests: ['./repository-helpers.test.js'] },
 ];
