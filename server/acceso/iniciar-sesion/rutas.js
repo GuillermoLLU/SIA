@@ -4,7 +4,7 @@ import { problemaCredenciales } from './ayudantes.js';
 export const rutaEntrar = (autenticacion, alEntrar) => async (req, res) => {
   if (req.method !== 'POST') return json(res, 404, { error: 'no encontrado' });
   try {
-    const credenciales = await readBody(req);
+    const credenciales = (await readBody(req)) ?? {};
     const problema = problemaCredenciales(credenciales);
     if (problema) return json(res, 400, { error: problema });
     const entrada = await autenticacion.login(credenciales.email, credenciales.password, credenciales.remember === true);

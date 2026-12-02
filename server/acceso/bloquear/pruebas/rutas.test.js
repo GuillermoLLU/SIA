@@ -27,11 +27,13 @@ test('con PIN, lo que llegue como PIN nuevo no cambia el que hay', async (t) => 
   assert.deepEqual(candado.probar('1234'), { ok: true });
 });
 
-test('sin PIN y sin elegirlo, no se puede bloquear', async (t) => {
-  const candado = crearCandado(configFalsa());
-  assert.deepEqual(await pedir(await montar(t, candado), 'POST'), { status: 409, body: { error: 'Aún no hay PIN de bloqueo.', hasKey: false } });
-  assert.equal(candado.echado(), false);
-});
+for (const cuerpo of [undefined, 'null']) {
+  test(`sin PIN y sin elegirlo, no se puede bloquear: ${cuerpo}`, async (t) => {
+    const candado = crearCandado(configFalsa());
+    assert.deepEqual(await pedir(await montar(t, candado), 'POST', cuerpo), { status: 409, body: { error: 'Aún no hay PIN de bloqueo.', hasKey: false } });
+    assert.equal(candado.echado(), false);
+  });
+}
 
 for (const valor of NO_PINES.filter((v) => v !== undefined)) {
   test(`sin PIN, uno que no vale no se guarda ni bloquea: ${JSON.stringify(valor)}`, async (t) => {

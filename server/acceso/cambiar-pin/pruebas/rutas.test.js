@@ -24,6 +24,12 @@ for (const valor of NO_PINES) {
   });
 }
 
+test('un cuerpo nulo no pone ningún PIN', async (t) => {
+  const candado = crearCandado(configFalsa());
+  assert.deepEqual(await pedir(await montar(t, candado), 'PUT', 'null'), { status: 400, body: { error: 'El PIN son 4 dígitos.' } });
+  assert.equal(candado.tienePin(), false);
+});
+
 test('con PIN, cambiarlo con el actual lo sustituye', async (t) => {
   const { candado } = candadoConPin('1234');
   assert.deepEqual(await pedir(await montar(t, candado), 'PUT', { key: '5678', current: '1234' }), GUARDADO);

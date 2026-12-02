@@ -20,7 +20,7 @@ for (const password of ['123456', 'x'.repeat(1024)]) {
   });
 }
 
-for (const [cuerpo, error] of [[{}, 'Escribe la contraseña nueva.'], [{ password: '      ' }, 'Escribe la contraseña nueva.'], [{ password: '12345' }, 'La contraseña necesita 6 caracteres o más.'], [{ password: 123456 }, 'Escribe la contraseña nueva.'], [{ password: 'x'.repeat(1025) }, 'La contraseña admite como mucho 1024 caracteres.']]) {
+for (const [cuerpo, error] of [['null', 'Escribe la contraseña nueva.'], [{}, 'Escribe la contraseña nueva.'], [{ password: '      ' }, 'Escribe la contraseña nueva.'], [{ password: '12345' }, 'La contraseña necesita 6 caracteres o más.'], [{ password: 123456 }, 'Escribe la contraseña nueva.'], [{ password: 'x'.repeat(1025) }, 'La contraseña admite como mucho 1024 caracteres.']]) {
   test(`una contraseña que no vale no llega a la base: ${JSON.stringify(cuerpo).slice(0, 40)}`, async (t) => {
     const { url, token, plataforma } = await montarContrasena(t);
     assert.deepEqual(await pedir(url, 'POST', cuerpo, conToken(token)), { status: 400, body: { error } });

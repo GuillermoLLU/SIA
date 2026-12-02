@@ -5,7 +5,7 @@ export const rutaCambiarPin = (candado, quienLlama) => async (req, res) => {
   try {
     if (!(await quienLlama(req))) return json(res, 401, { error: 'Inicia sesión.', auth: true });
     if (candado.echado()) return json(res, 423, { error: 'pantalla bloqueada', locked: true });
-    const { key, current } = await readBody(req);
+    const { key, current } = (await readBody(req)) ?? {};
     const intento = candado.tienePin() ? candado.probar(current) : { ok: true };
     if (intento.wait) return json(res, 429, { error: `Demasiados intentos. Espera ${intento.wait} s.`, wait: intento.wait });
     if (!intento.ok) return json(res, 403, { error: 'El PIN actual no es correcto.' });

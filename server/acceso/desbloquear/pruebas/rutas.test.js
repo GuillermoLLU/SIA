@@ -21,6 +21,12 @@ for (const valor of ['4321', ...NO_PINES]) {
   });
 }
 
+test('un cuerpo nulo no quita el candado', async (t) => {
+  const { candado } = candadoConPin('1234', { echado: true });
+  assert.deepEqual(await pedir(await montar(t, candado), 'POST', 'null'), { status: 403, body: { error: 'PIN incorrecto.' } });
+  assert.equal(candado.echado(), true);
+});
+
 test('sin candado echado no hay nada que quitar', async (t) => {
   const { candado } = candadoConPin('1234');
   assert.deepEqual(await pedir(await montar(t, candado), 'POST'), { status: 200, body: { locked: false } });

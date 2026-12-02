@@ -1,5 +1,6 @@
 export const EMAIL_MAXIMO = `${'a'.repeat(310)}@empresa.c`;
 export const MALOS = [
+  ['null', 'Escribe email y contraseña.'],
   [{}, 'Escribe email y contraseña.'],
   [{ email: ' ', password: '  ' }, 'Escribe email y contraseña.'],
   [{ email: '', password: 'x' }, 'Escribe el email.'],

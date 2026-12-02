@@ -7,7 +7,7 @@ export const rutaElegirContrasena = (autenticacion, platform) => async (req, res
     const token = req.headers['x-sia-auth'];
     const contexto = await autenticacion.context(token);
     if (!contexto) return json(res, 401, { error: 'Inicia sesión.' });
-    const { password } = await readBody(req);
+    const { password } = (await readBody(req)) ?? {};
     const problema = problemaContrasena(password);
     if (problema) return json(res, 400, { error: problema });
     await platform.updateOwnPassword(contexto.accessToken, password);
