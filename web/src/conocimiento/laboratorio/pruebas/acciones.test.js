@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
-import { abrir, claves, enElCampo, entrar, escribir, estado, montar, pieza, pulsar, retenida } from './ayudantes.js';
+import { abrir, claves, enElCampo, entrar, escribir, estado, montar, pieza, pulsar, pulsarPestana, quitarPestana, retenida } from './ayudantes.js';
 import { ABRIR, FICHEROS, HECHO, NO_DEJA } from './constantes.js';
 
 test('guardar manda todos los ficheros como borrador, una sola vez aunque se pulse varias', async (t) => {
@@ -101,6 +101,46 @@ test('volver mientras se publica espera a que acabe, con su borrador quitado, y 
   assert.deepEqual([pieza('#lab-work').hidden, montado.avisos], [false, ['abrir']]);
   await lenta.soltar();
   assert.deepEqual([claves(montado.llamadas).slice(-2), pieza('#lab-work').hidden, montado.avisos, montado.vistos.length], [['POST /api/skills/publish', 'DELETE /api/drafts/prisa'], true, ['abrir', 'volver'], 1]);
+});
+
+test('mientras se publica, volver espera y lo que se pulse después no empieza: un solo diálogo, y volver sigue respondiendo', async (t) => {
+  const lenta = retenida(HECHO);
+  const montado = montar(t, { rutas: { ...ABRIR, 'POST /api/skills/publish': lenta.ruta }, respuestas: [true, false, true] });
+  await entrar(montado, 1);
+  await pulsar('#lab-publish');
+  escribir('nuevo texto');
+  await pulsar('#lab-back');
+  await pulsar('#lab-back');
+  await pulsarPestana('+ fichero');
+  await quitarPestana('phases/01.md');
+  await quitarPestana('phases/01.md');
+  await abrir(2);
+  await pulsar('#lab-save');
+  await lenta.soltar();
+  assert.deepEqual([montado.vistos.map(([, titulo]) => titulo), pieza('#lab-work').hidden, claves(montado.llamadas).at(-1)], [['Publicar «faq»', 'Cambios sin guardar'], false, 'POST /api/skills/publish']);
+  await pulsar('#lab-back');
+  assert.deepEqual([montado.vistos.length, pieza('#lab-work').hidden, montado.avisos], [3, true, ['abrir', 'volver']]);
+});
+
+test('mientras volver espera, guardar no empieza', async (t) => {
+  const pregunta = Promise.withResolvers();
+  const montado = montar(t, { respuestas: [pregunta.promise] });
+  await entrar(montado, 1);
+  escribir('# Otra');
+  await pulsar('#lab-back');
+  await pulsar('#lab-save');
+  pregunta.resolve(false);
+  await asentar();
+  assert.equal(claves(montado.llamadas).some((clave) => clave.startsWith('PUT')), false);
+});
+
+test('tras fallar una acción, las demás vuelven a empezar', async (t) => {
+  const salidas = [NO_DEJA, HECHO];
+  const montado = montar(t, { rutas: { ...ABRIR, 'PUT /api/drafts/faq': () => salidas.shift() } });
+  await entrar(montado, 1);
+  await pulsar('#lab-save');
+  await pulsar('#lab-save');
+  assert.equal(estado()[0], 'borrador guardado');
 });
 
 test('mientras algo está en marcha, las otras acciones de esa skill no empiezan', async (t) => {

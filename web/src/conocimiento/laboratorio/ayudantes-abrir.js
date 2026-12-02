@@ -2,22 +2,24 @@ import { esc } from '../../ui/html.js';
 import { sinPendientes } from './ayudantes-acciones.js';
 import { abrirEditor } from './ayudantes-editor.js';
 import { idLimpio, plantilla } from './ayudantes-reglas.js';
+import { enSuTurno } from './ayudantes-turnos.js';
 import { ID_NO_VALIDO, SKILL_MD } from './constantes.js';
+
+const sustituir = async (e, nueva) => {
+  if (await sinPendientes(e, `<strong>${esc(e.abierta?.id)}</strong> tiene cambios sin guardar y los perderás. ¿Abrir otra igualmente?`, 'Abrir sin guardar')) abrirEditor(e, nueva);
+  else e.alAbrir();
+};
 
 const deUnaEnUna = async (e, abrir) => {
   if (e.abriendo) return;
   e.abriendo = true;
-  try {
-    const libre = await sinPendientes(e, `<strong>${esc(e.abierta?.id)}</strong> tiene cambios sin guardar y los perderás. ¿Abrir otra igualmente?`, 'Abrir sin guardar');
-    await (libre ? abrir() : e.alAbrir());
-  } finally {
-    e.abriendo = false;
-  }
+  await enSuTurno(e, abrir);
+  e.abriendo = false;
 };
 
 const pedirYAbrir = async (e, pedir, alFallar) => {
   try {
-    abrirEditor(e, await pedir());
+    await sustituir(e, await pedir());
   } catch (error) {
     await e.dialogs.alert(alFallar, esc(error.message));
   }
@@ -39,5 +41,5 @@ export const crearSkill = (e) => deUnaEnUna(e, async () => {
   const id = idLimpio(escrito);
   if (!id) await e.dialogs.alert('Identificador inválido', ID_NO_VALIDO);
   else if (e.ids.has(id)) await e.dialogs.alert('Ya existe', `Ya hay una skill o un borrador <code>${esc(id)}</code>.`);
-  else abrirEditor(e, { id, ficheros: [{ path: SKILL_MD, content: plantilla(id) }], esBorrador: true, scope: null, sucia: true, estado: 'borrador nuevo (sin guardar)' });
+  else await sustituir(e, { id, ficheros: [{ path: SKILL_MD, content: plantilla(id) }], esBorrador: true, scope: null, sucia: true, estado: 'borrador nuevo (sin guardar)' });
 });

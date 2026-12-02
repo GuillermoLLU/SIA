@@ -63,3 +63,31 @@ test('abrir otra skill mientras se borra una no cierra su editor ni pierde lo es
   await pagina.fill('#lab-textarea', 'cambio mío');
   assert.deepEqual([await pagina.inputValue('#lab-textarea'), (await pedir('/skills')).map(({ id }) => id), errores], ['cambio mío', ['jira'], []]);
 });
+
+test('lo escrito mientras carga otra skill o mientras se publica no se pierde, y los diálogos salen de uno en uno', E2E, async (t) => {
+  const { pagina, errores } = await abrirSia(t, { usuario: QUIEN_LLEVA_SKILLS, base: BASE_CON_SKILLS });
+  await abrirLaboratorio(pagina);
+  await pagina.locator('#lab-cards .lab-card', { hasText: 'Jira' }).click();
+  await pagina.locator('#lab-skill-id', { hasText: 'jira' }).waitFor();
+  await lento(pagina, '**/api/skills/faq');
+  await abrirLaboratorio(pagina);
+  await pagina.locator('#lab-cards .lab-card', { hasText: 'FAQ' }).click();
+  await pagina.click('#settings-close');
+  await pagina.fill('#lab-textarea', 'TEXTO MIO');
+  await pagina.locator('#dialog-title', { hasText: 'Cambios sin guardar' }).waitFor();
+  await pagina.click('#dialog-actions .lab-btn:not(.primary)');
+  assert.deepEqual([await pagina.textContent('#lab-skill-id'), await pagina.inputValue('#lab-textarea')], ['jira', 'TEXTO MIO']);
+  await lento(pagina, '**/api/skills/publish');
+  await pagina.click('#lab-publish');
+  await aceptar(pagina);
+  await pagina.fill('#lab-textarea', 'nuevo texto');
+  await pagina.click('#lab-back');
+  await pagina.locator('#lab-file-tabs button', { hasText: '+ fichero' }).click();
+  await pagina.locator('#dialog-title', { hasText: 'Cambios sin guardar' }).waitFor();
+  await pagina.click('#dialog-actions .lab-btn:not(.primary)');
+  assert.deepEqual([await pagina.isVisible('#dialog-overlay'), await pagina.inputValue('#lab-textarea')], [false, 'nuevo texto']);
+  await pagina.click('#lab-back');
+  await aceptar(pagina);
+  await pagina.locator('#lab-cards .lab-card', { hasText: 'Jira' }).waitFor();
+  assert.deepEqual(errores, []);
+});

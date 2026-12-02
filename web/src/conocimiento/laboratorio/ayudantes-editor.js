@@ -1,6 +1,7 @@
 import { esc } from '../../ui/html.js';
 import { pickerHtml } from '../../ui/picker.js';
 import { opcionesDeVisibilidad } from './ayudantes-reglas.js';
+import { siEstaLibre } from './ayudantes-turnos.js';
 import { SIN_GUARDAR, SKILL_MD, SOLO_LECTURA } from './constantes.js';
 
 export const pintarEstado = (e, texto) => {
@@ -20,11 +21,10 @@ const ensenar = (e, ruta) => {
 };
 
 const quitarFichero = async (e, ruta) => {
-  const { abierta } = e;
   if (!await e.dialogs.confirm('Eliminar fichero', `Se eliminará <code>${esc(ruta)}</code> de la skill (al publicar desaparecerá también del catálogo).`, 'Eliminar')) return;
-  abierta.ficheros.delete(ruta);
+  e.abierta.ficheros.delete(ruta);
   ensuciar(e);
-  ensenar(e, abierta.activo === ruta ? SKILL_MD : abierta.activo);
+  ensenar(e, e.abierta.activo === ruta ? SKILL_MD : e.abierta.activo);
 };
 
 const anadirFichero = async (e) => {
@@ -40,16 +40,11 @@ const anadirFichero = async (e) => {
   ensenar(e, ruta);
 };
 
-const trasLaAccion = async (e, hacer) => {
-  await e.enCurso.get(e.abierta.id);
-  if (e.abierta) await hacer();
-};
-
 const pestana = (e, ruta) => {
   const boton = document.createElement('button');
   boton.className = `lab-file-tab ${ruta === e.abierta.activo ? 'active' : ''}`;
   boton.innerHTML = `<span>${esc(ruta)}</span>${ruta === SKILL_MD ? '' : '<span class="rm" title="Eliminar fichero">×</span>'}`;
-  boton.addEventListener('click', (evento) => (evento.target.classList.contains('rm') ? trasLaAccion(e, () => quitarFichero(e, ruta)) : ensenar(e, ruta)));
+  boton.addEventListener('click', (evento) => (evento.target.classList.contains('rm') ? siEstaLibre(e, () => quitarFichero(e, ruta)) : ensenar(e, ruta)));
   return boton;
 };
 
@@ -57,7 +52,7 @@ const pestanaDeAnadir = (e) => {
   const boton = document.createElement('button');
   boton.className = 'lab-file-tab';
   boton.textContent = '+ fichero';
-  boton.addEventListener('click', () => trasLaAccion(e, () => anadirFichero(e)));
+  boton.addEventListener('click', () => siEstaLibre(e, () => anadirFichero(e)));
   return boton;
 };
 

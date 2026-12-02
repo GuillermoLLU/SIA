@@ -1,6 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
 import { abrir, claves, enElCampo, entrar, escribir, estado, montar, pestanas, pieza, pulsar, pulsarPestana, quitarPestana, retenida, tarjetas } from './ayudantes.js';
 import { ABRIR, AGENTE, COPIA, FICHEROS, HECHO, NO_DEJA, SKILLS } from './constantes.js';
 
@@ -72,6 +71,19 @@ test('pulsar dos tarjetas seguidas abre solo la primera, una vez', async (t) => 
   assert.deepEqual([claves(montado.llamadas).slice(3), pieza('#lab-skill-id').textContent], [['GET /api/skills/faq'], 'faq']);
 });
 
+test('mientras se abre una, pulsar otra o «Nueva skill» no hace nada; después, sí', async (t) => {
+  const lenta = retenida({ status: 200, body: { ...SKILLS[0], files: FICHEROS } });
+  const montado = montar(t, { rutas: { ...ABRIR, 'GET /api/skills/faq': lenta.ruta } });
+  await entrar(montado, 1);
+  await abrir(1);
+  await abrir(2);
+  await pulsar('#lab-cards .new');
+  await lenta.soltar();
+  assert.deepEqual([claves(montado.llamadas).slice(3), pieza('#lab-skill-id').textContent, montado.vistos], [['GET /api/skills/faq'], 'faq', []]);
+  await abrir(2);
+  assert.equal(pieza('#lab-skill-id').textContent, 'jira');
+});
+
 test('escribir marca los cambios; cambiar de fichero conserva lo escrito en cada uno', async (t) => {
   const montado = montar(t);
   await entrar(montado, 1);
@@ -135,6 +147,14 @@ test('el selector de visibilidad se abre y elige', async (t) => {
   await pulsar('#lab-scope-btn');
   await pulsar('#lab-scope [data-pick-opt="h-sga"]');
   assert.equal(pieza('#lab-scope [name="scope"]').value, 'h-sga');
+});
+
+test('«Nueva skill» con cambios sin guardar en otra lo pregunta después de pedir el id', async (t) => {
+  const montado = montar(t, { respuestas: ['nueva', false] });
+  await entrar(montado, 1);
+  escribir('# Otra');
+  await pulsar('#lab-cards .new');
+  assert.deepEqual([montado.vistos.map(([tipo]) => tipo), pieza('#lab-skill-id').textContent, pieza('#lab-textarea').value], [['prompt', 'confirm'], 'faq', '# Otra']);
 });
 
 test('«Nueva skill» abre un borrador con la plantilla, sin guardar', async (t) => {
@@ -201,7 +221,7 @@ test('abrir otra con cambios sin guardar lo pregunta: si no se confirma, vuelve 
   assert.equal(pieza('#lab-skill-id').textContent, 'jira');
 });
 
-test('mientras hay algo en marcha, «+ fichero» y quitar esperan a que acabe', async (t) => {
+test('mientras hay algo en marcha, «+ fichero» y quitar no empiezan', async (t) => {
   const lenta = retenida(HECHO);
   const montado = montar(t, { rutas: { ...ABRIR, 'PUT /api/drafts/faq': lenta.ruta }, respuestas: ['z.md', true] });
   await entrar(montado, 1);
@@ -210,18 +230,30 @@ test('mientras hay algo en marcha, «+ fichero» y quitar esperan a que acabe', 
   await quitarPestana('phases/01.md');
   assert.deepEqual(montado.vistos, []);
   await lenta.soltar();
+  assert.deepEqual([montado.vistos, pestanas().length], [[], 3]);
+  await pulsarPestana('+ fichero');
+  await quitarPestana('phases/01.md');
   assert.deepEqual(montado.vistos.map(([tipo]) => tipo), ['prompt', 'confirm']);
 });
 
-test('si lo que estaba en marcha era borrarla, «+ fichero» ya no hace nada', async (t) => {
-  const lenta = retenida(HECHO);
-  const montado = montar(t, { rutas: { ...ABRIR, 'DELETE /api/skills/faq': lenta.ruta }, respuestas: [true] });
+test('lo escrito mientras carga otra skill se pregunta antes de sustituirlo: si no se confirma, sigue ahí', async (t) => {
+  const lenta = retenida({ status: 200, body: { ...SKILLS[1], files: [{ path: 'SKILL.md', content: '# Jira' }] } });
+  const montado = montar(t, { rutas: { ...ABRIR, 'GET /api/skills/jira': lenta.ruta }, respuestas: [false] });
   await entrar(montado, 1);
-  await pulsar('#lab-delete');
-  await pulsarPestana('+ fichero');
+  await abrir(2);
+  escribir('TEXTO MIO');
   await lenta.soltar();
-  await asentar();
-  assert.deepEqual([montado.vistos.length, montado.avisos.at(-1)], [1, 'volver']);
+  assert.deepEqual([montado.vistos.map(([, titulo]) => titulo), pieza('#lab-skill-id').textContent, pieza('#lab-textarea').value, estado()[0]], [['Cambios sin guardar'], 'faq', 'TEXTO MIO', 'cambios sin guardar']);
+});
+
+test('volver mientras carga otra no hace nada: se abre la que se pidió', async (t) => {
+  const lenta = retenida({ status: 200, body: { ...SKILLS[1], files: [{ path: 'SKILL.md', content: '# Jira' }] } });
+  const montado = montar(t, { rutas: { ...ABRIR, 'GET /api/skills/jira': lenta.ruta } });
+  await entrar(montado, 1);
+  await abrir(2);
+  await pulsar('#lab-back');
+  await lenta.soltar();
+  assert.deepEqual([pieza('#lab-skill-id').textContent, pieza('#lab-work').hidden, montado.avisos], ['jira', false, ['abrir', 'abrir']]);
 });
 
 test('la visibilidad elegida es la que se publica', async (t) => {

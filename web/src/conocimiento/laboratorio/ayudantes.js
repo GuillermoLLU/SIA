@@ -20,6 +20,7 @@ export const piezas = (dependencias) => {
     ids: new Set(),
     abierta: null,
     abriendo: false,
-    enCurso: new Map(),
+    turno: null,
+    enEspera: false,
   };
 };

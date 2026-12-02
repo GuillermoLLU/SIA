@@ -2,16 +2,7 @@ import { esc } from '../../ui/html.js';
 import { listaDeFicheros, nombreDelProyecto } from './ayudantes-reglas.js';
 import { pintarEstado } from './ayudantes-editor.js';
 
-export const enExclusiva = (e, accion) => {
-  const { abierta } = e;
-  if (e.enCurso.has(abierta.id)) return;
-  e.enCurso.set(abierta.id, accion(e, abierta).finally(() => e.enCurso.delete(abierta.id)));
-};
-
-export const sinPendientes = async (e, aviso, boton) => {
-  await e.enCurso.get(e.abierta?.id);
-  return !e.abierta?.sucia || e.dialogs.confirm('Cambios sin guardar', aviso, boton);
-};
+export const sinPendientes = async (e, aviso, boton) => !e.abierta?.sucia || e.dialogs.confirm('Cambios sin guardar', aviso, boton);
 
 const cerrar = (e) => {
   e.abierta = null;
@@ -80,7 +71,7 @@ export const eliminar = async (e, abierta) => {
   }
 };
 
-export const volver = async (e) => {
-  if (!await sinPendientes(e, 'Si vuelves al catálogo perderás los cambios no guardados. ¿Salir igualmente?', 'Salir sin guardar')) return;
-  if (e.abierta) cerrar(e);
+export const volver = async (e, abierta) => {
+  if (e.abierta !== abierta) return;
+  if (await sinPendientes(e, 'Si vuelves al catálogo perderás los cambios no guardados. ¿Salir igualmente?', 'Salir sin guardar')) cerrar(e);
 };
