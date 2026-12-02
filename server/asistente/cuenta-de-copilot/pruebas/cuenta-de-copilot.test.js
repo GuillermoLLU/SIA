@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { asentar } from '../../compartido/pruebas/ayudantes.js';
+import { setImmediate as asentar } from 'node:timers/promises';
 import { crearCuentaDeCopilot } from '../cuenta-de-copilot.js';
 import { copilotQueContesta } from './ayudantes.js';
 import { ANA, CUPOS, SIN_SESION } from './constantes.js';

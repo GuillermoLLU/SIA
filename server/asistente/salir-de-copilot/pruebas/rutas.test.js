@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { asentar } from '../../compartido/pruebas/ayudantes.js';
+import { setImmediate as asentar } from 'node:timers/promises';
 import { pedir, servirConSesion } from '../../../shared/pruebas/ayudantes.js';
 import { salirDeCopilot } from '../ayudantes.js';
 import { rutaSalirDeCopilot } from '../rutas.js';

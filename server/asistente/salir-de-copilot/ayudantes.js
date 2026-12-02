@@ -1,10 +1,12 @@
+import timers from 'node:timers/promises';
 import { motivoDe } from '../compartido/motivo.js';
 import { A_DESTIEMPO, ARGUMENTOS, ESPERA_MS, SALUDO } from './constantes.js';
 import { crearPeticiones } from './peticiones.js';
 
-const sinRespuesta = () => new Promise((_, rechazar) => {
-  setTimeout(() => rechazar(new Error(A_DESTIEMPO)), ESPERA_MS).unref();
-});
+const sinRespuesta = async () => {
+  await timers.setTimeout(ESPERA_MS, undefined, { ref: false });
+  throw new Error(A_DESTIEMPO);
+};
 
 const aTiempo = (respuesta) => Promise.race([respuesta, sinRespuesta()]);
 

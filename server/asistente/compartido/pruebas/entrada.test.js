@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { setImmediate as asentar } from 'node:timers/promises';
 import { crearEntrada } from '../entrada.js';
-import { asentar, lanzadorFalso } from './ayudantes.js';
+import { lanzadorFalso } from './ayudantes.js';
 import { DICHO, EN_MARCHA } from './constantes.js';
 
 const SIN_ENTRADA = { running: false, ok: false, error: null, url: null, code: null };

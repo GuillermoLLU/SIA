@@ -24,7 +24,3 @@ export const lanzadorFalso = () => {
   };
   return { lanzar, procesos };
 };
-
-export const asentar = () => new Promise((listo) => {
-  setImmediate(listo);
-});
