@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { AUN_NO, COPILOT_FALSO, FORMA_PUERTO, PLATAFORMA, PROYECTOS_DE_ELENA, PUERTOS_BRIDGE, PUERTO_MAXIMO, PUERTO_MINIMO, RAIZ, ROL_ADMIN, SENALES, SIN_BRIDGE, SONDEOS_BRIDGE, SONDEO_MS, SUPABASE_FALSO, TODAS_LAS_VISTAS, USO, VITE, WEB } from './constantes.js';
 
 const clave = () => crypto.randomBytes(9).toString('base64url');
@@ -41,7 +42,8 @@ const carpetaTemporal = (prefijo, limpiezas) => {
 const ponerCopilotFalso = (casa) => {
   const carpeta = path.join(casa, 'bin');
   fs.mkdirSync(carpeta);
-  fs.writeFileSync(path.join(carpeta, 'copilot'), `#!${process.execPath}\nimport(${JSON.stringify(COPILOT_FALSO)});\n`, { mode: 0o755 });
+  fs.writeFileSync(path.join(carpeta, 'copilot'), `#!${process.execPath}\nimport(${JSON.stringify(COPILOT_FALSO.href)});\n`, { mode: 0o755 });
+  fs.writeFileSync(path.join(carpeta, 'copilot.cmd'), `@"${process.execPath}" "${fileURLToPath(COPILOT_FALSO)}" %*\r\n`);
   return carpeta;
 };
 

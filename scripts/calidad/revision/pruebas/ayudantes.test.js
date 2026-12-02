@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import procesos from 'node:child_process';
 import crypto from 'node:crypto';
-import { anunciarCuentas, anunciarUrl, esperarBridge, nuevasCuentas, parLibre, puertoDe, salirConSenales } from '../ayudantes.js';
-import { nuevos, puertoLibre, redConOcupados, servirPing, vaciarColas } from './ayudantes.js';
+import { anunciarCuentas, anunciarUrl, arrancarBridge, esperarBridge, nuevasCuentas, parLibre, puertoDe, salirConSenales } from '../ayudantes.js';
+import { bridgeLanzado, nuevos, puertoLibre, redConOcupados, servirPing, vaciarColas } from './ayudantes.js';
 import { NO_VALIDOS, PARES, RANGO_BRIDGE, SONDEO_MS, SONDEOS, USO, VALIDOS } from './constantes.js';
 
 for (const [texto, puerto] of VALIDOS) {
@@ -27,6 +27,13 @@ test('dos cuentas de prueba, con claves aleatorias nuevas cada vez: Elena con to
   assert.deepEqual([elena.email, luis.email], ['elena@sia.test', 'luis@sia.test']);
   for (const cuenta of [elena, luis]) assert.match(cuenta.password, /^[\w-]{12}$/);
   assert.equal(new Set([elena.password, luis.password, otraElena.password, otroLuis.password]).size, 4);
+});
+
+test('el bridge encuentra primero el Copilot falso, también como orden de Windows', async (t) => {
+  const { primera, limpiar } = bridgeLanzado(t, arrancarBridge);
+  t.after(limpiar);
+  assert.match(primera('copilot'), /^#!.+\nimport\("file:.+\/copilot-falso\.js"\);\n$/);
+  assert.match(primera('copilot.cmd'), /^@".+" ".+copilot-falso\.js" %\*\r\n$/);
 });
 
 test('el par del bridge sale de su rango y se salta el que tiene ocupado uno de sus dos puertos', async (t) => {

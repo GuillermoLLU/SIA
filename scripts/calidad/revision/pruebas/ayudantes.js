@@ -1,7 +1,9 @@
-import { spawn } from 'node:child_process';
+import procesos, { spawn } from 'node:child_process';
 import { EventEmitter } from 'node:events';
+import fs from 'node:fs';
 import http from 'node:http';
 import net from 'node:net';
+import path from 'node:path';
 import { fetch as fetchUndici } from 'undici';
 import { BASE, OCUPADOS } from './constantes.js';
 
@@ -163,4 +165,13 @@ export const copilotDeLaRevision = async (puerto, email, password) => {
   const { error } = await cuerpo('/cancel', 'POST');
   const { ok } = await cuerpo('/logout', 'POST');
   return { loggedIn, code, direccion, error, ok };
+};
+
+export const bridgeLanzado = (t, arrancar) => {
+  const limpiezas = [];
+  const lanzamiento = t.mock.method(procesos, 'spawn', () => ({ kill: () => {} }));
+  arrancar(1, [], limpiezas);
+  const [, , { env }] = lanzamiento.mock.calls[0].arguments;
+  const carpeta = env.PATH.split(path.delimiter)[0];
+  return { primera: (orden) => fs.readFileSync(path.join(carpeta, orden), 'utf8'), limpiar: () => limpiezas.forEach((limpieza) => limpieza()) };
 };
