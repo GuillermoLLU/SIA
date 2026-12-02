@@ -24,7 +24,7 @@ Lo usan cuenta-de-copilot, salir-de-copilot y la entrada:
 
 Lo usan entrar-en-copilot, ver-entrada-en-copilot y cancelar-entrada-en-copilot: `entrada.js`, `crearEntrada({ lanzar, alEntrar })` → `{ arrancar, comoVa, cancelar }`, la entrada por código de dispositivo, una como mucho a la vez. `arrancar` lanza `copilot login --device-code` (o sigue con la que haya en marcha), espera hasta 8 segundos a que diga el código (si no, la deja y lo dice) y da cómo va: `{ running, ok, error, url, code }`. Caduca a los 15 minutos. Cada entrada (`entrada-nueva.js`) lee el código de lo que dice Copilot, del que guarda los últimos 20 000 caracteres (`ayudantes-entrada.js`), y acaba cuando Copilot se cierra, se cancela o caduca. `alEntrar` se llama si ha acabado bien.
 
-En `pruebas/` están sus propias pruebas, con sus mutantes, y lo que comparten las de las features: el proceso falso y quien lo lanza (`ayudantes.js`), y, para los e2e de las rutas de la cuenta, un Copilot falso (`copilot-falso.js`, con `ayudantes-copilot.js`) que el arnés pone al principio del `PATH` (`ayudantes-e2e.js`: `abrirConCopilot`), con sus constantes.
+En `pruebas/` están sus propias pruebas, con sus mutantes, y lo que comparten las de las features: el proceso falso y quien lo lanza, la entrada de prueba y cómo se mira y se cierra un proceso (`ayudantes.js`), y, para los e2e de las rutas de la cuenta, un Copilot falso (`copilot-falso.js`, con `ayudantes-copilot.js`) que el arnés pone al principio del `PATH` (`ayudantes-e2e.js`: `abrirConCopilot`), con sus constantes.
 
 ## Quién puede qué
 
