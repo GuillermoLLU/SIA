@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { asentar } from './pruebas/ayudantes-dom.js';
-import { filaDePrueba } from './pruebas/ayudantes-dialogo.js';
+import { asentar } from './ayudantes-dom.js';
+import { filaDePrueba } from './ayudantes-dialogo.js';
 
 test('libre, abre en el momento; con uno abierto, el siguiente espera a que se cierre y repose, con todo tapado, y cada uno recibe lo suyo', async () => {
   const fila = filaDePrueba();

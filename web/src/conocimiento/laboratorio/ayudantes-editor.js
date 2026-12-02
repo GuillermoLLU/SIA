@@ -47,7 +47,8 @@ const anadirFichero = async (e) => {
 const pestana = (e, ruta) => {
   const boton = document.createElement('button');
   boton.className = `lab-file-tab ${ruta === e.abierta.activo ? 'active' : ''}`;
-  boton.innerHTML = `<span>${esc(ruta)}</span>${ruta === SKILL_MD ? '' : '<span class="rm" title="Eliminar fichero">×</span>'}`;
+  boton.dataset.fichero = ruta;
+  boton.innerHTML = `<span>${esc(ruta)}</span>${ruta === SKILL_MD ? '' : '<span class="rm" data-marca="quitar-fichero" title="Eliminar fichero">×</span>'}`;
   boton.addEventListener('click', (evento) => (evento.target.classList.contains('rm') ? siEstaLibre(e, () => quitarFichero(e, ruta)) : ensenar(e, ruta)));
   return boton;
 };
@@ -55,6 +56,7 @@ const pestana = (e, ruta) => {
 const pestanaDeAnadir = (e) => {
   const boton = document.createElement('button');
   boton.className = 'lab-file-tab';
+  boton.dataset.marca = 'anadir-fichero';
   boton.textContent = '+ fichero';
   boton.addEventListener('click', () => siEstaLibre(e, () => anadirFichero(e)));
   return boton;

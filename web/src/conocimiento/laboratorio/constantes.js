@@ -3,7 +3,7 @@ import { svg } from '../../ui/html.js';
 export const ICONO_SKILLS = svg('<path d="M10 2v6.5L4.8 17a3 3 0 0 0 2.6 4.5h9.2a3 3 0 0 0 2.6-4.5L14 8.5V2"/><path d="M8.5 2h7"/><path d="M7 15h10"/>', { width: 1.5, size: 38 });
 const ICONO_CANDADO = svg('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>', { width: 1.6, size: 34 });
 export const SIN_ACCESO = `
-      <div class="lab-locked">
+      <div class="lab-locked" data-marca="sin-laboratorio">
         ${ICONO_CANDADO}
         <h3>Sin acceso al Laboratorio</h3>
         <p>

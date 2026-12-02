@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import { montarLaboratorio } from '../laboratorio.js';
 import { createApi } from '../../../ui/api.js';
 import { asentar, conDom } from '../../../ui/pruebas/ayudantes-dom.js';
+import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { redFalsa } from '../../../ui/pruebas/ayudantes-red.js';
 import { ABRIR, API_BASE, DUENO, INDEX } from './constantes.js';
 
@@ -25,7 +26,7 @@ export const montar = (t, { rutas = ABRIR, permisos = DUENO, respuestas = [], co
   const antes = globalThis.localStorage;
   globalThis.localStorage = { getItem: (clave) => guardado.get(clave) ?? null, setItem: (clave, valor) => guardado.set(clave, valor) };
   t.after(() => { globalThis.localStorage = antes; });
-  document.getElementById('view-lab').hidden = false;
+  pieza('laboratorio').hidden = false;
   const llamadas = redFalsa(t, rutas);
   const { vistos, dialogs } = dialogosFalsos(respuestas);
   const avisos = [];
@@ -40,14 +41,18 @@ export const montar = (t, { rutas = ABRIR, permisos = DUENO, respuestas = [], co
   return { llamadas, vistos, avisos, laboratorio, guardado };
 };
 
-export const pieza = (selector) => document.querySelector(selector);
+export const pieza = (nombre) => document.querySelector(conMarca(nombre));
 
-export const pulsar = async (selector) => {
-  pieza(selector).click();
+export const pulsar = async (nombre) => {
+  pieza(nombre).click();
   await asentar();
 };
 
-export const tarjetas = () => [...document.querySelectorAll('#lab-cards .lab-card:not(.new)')];
+export const tarjetas = () => [...document.querySelectorAll('[data-borrador], [data-skill]')];
+
+const textoDe = (tarjeta, nombre) => tarjeta.querySelector(conMarca(nombre)).textContent;
+
+export const fichaDe = (tarjeta) => [textoDe(tarjeta, 'titulo-de-skill'), [...tarjeta.querySelectorAll(conMarca('etiqueta'))].map((etiqueta) => etiqueta.textContent), textoDe(tarjeta, 'descripcion-de-skill'), textoDe(tarjeta, 'pie-de-skill')];
 
 export const abrir = async (indice) => {
   tarjetas()[indice].click();
@@ -60,21 +65,21 @@ export const entrar = async (montado, indice) => {
 };
 
 export const escribir = (texto) => {
-  pieza('#lab-textarea').value = texto;
-  pieza('#lab-textarea').dispatchEvent(new window.Event('input'));
+  pieza('contenido-del-fichero').value = texto;
+  pieza('contenido-del-fichero').dispatchEvent(new window.Event('input'));
 };
 
-export const pestanas = () => [...document.querySelectorAll('#lab-file-tabs .lab-file-tab')].map((boton) => [boton.textContent, boton.className.trim()]);
+export const pestanas = () => [...document.querySelectorAll(`[data-fichero], ${conMarca('anadir-fichero')}`)].map((boton) => [boton.dataset.fichero, boton.textContent, boton.classList.contains('active')]);
 
-const pestana = (texto) => [...document.querySelectorAll('#lab-file-tabs .lab-file-tab')].find((boton) => boton.textContent.startsWith(texto));
+const pestana = (ruta) => document.querySelector(`[data-fichero="${ruta}"]`);
 
-export const quitarPestana = async (texto) => {
-  pestana(texto).querySelector('.rm').click();
+export const quitarPestana = async (ruta) => {
+  pestana(ruta).querySelector(conMarca('quitar-fichero')).click();
   await asentar();
 };
 
-export const pulsarPestana = async (texto) => {
-  pestana(texto).click();
+export const pulsarPestana = async (ruta) => {
+  pestana(ruta).click();
   await asentar();
 };
 
@@ -85,8 +90,22 @@ export const retenida = (respuesta) => {
   return { ruta: () => retencion.promise, soltar: async () => { retencion.resolve(respuesta); await asentar(); } };
 };
 
-export const enElCampo = (valor) => {
-  pieza('#lab-scope [name="scope"]').value = valor;
+const opciones = () => [...pieza('visibilidad').querySelectorAll('[data-pick-opt]')];
+
+export const opcionesDeVisibilidad = () => opciones().map((opcion) => opcion.dataset.pickOpt);
+
+export const visibilidadElegida = () => opciones().find((opcion) => opcion.getAttribute('aria-selected') === 'true').dataset.pickOpt;
+
+export const botonDeVisibilidad = () => pieza('visibilidad').querySelector('[data-pick-btn]');
+
+export const abrirVisibilidad = async () => {
+  botonDeVisibilidad().click();
+  await asentar();
 };
 
-export const estado = () => [pieza('#lab-state').textContent, pieza('#lab-state').className.trim()];
+export const elegirVisibilidad = async (valor) => {
+  opciones().find((opcion) => opcion.dataset.pickOpt === valor).click();
+  await asentar();
+};
+
+export const estado = () => [pieza('estado-de-la-skill').textContent, pieza('estado-de-la-skill').classList.contains('dirty')];

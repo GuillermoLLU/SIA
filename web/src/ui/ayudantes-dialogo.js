@@ -17,12 +17,14 @@ const campoDe = (body, { placeholder }) => {
   campo.className = 'settings-input';
   campo.placeholder = placeholder;
   campo.spellcheck = false;
+  campo.dataset.marca = 'respuesta';
   body.appendChild(campo);
   return campo;
 };
 
-const boton = (clase, texto, alPulsar) => {
+const boton = (marca, clase, texto, alPulsar) => {
   const elemento = document.createElement('button');
+  elemento.dataset.marca = marca;
   elemento.className = clase;
   elemento.textContent = texto;
   elemento.addEventListener('click', alPulsar);
@@ -52,8 +54,8 @@ export const abrirDialogo = (overlay, onEscape, { title, bodyHTML, input = null,
     };
     const dejarDeEscucharEscape = onEscape(cancelar);
     overlay.addEventListener('keydown', alTeclear);
-    const ok = boton('lab-btn primary', okLabel, aceptar);
-    overlay.querySelector('#dialog-actions').replaceChildren(...(alertOnly ? [] : [boton('lab-btn', 'Cancelar', cancelar)]), ok);
+    const ok = boton('aceptar', 'lab-btn primary', okLabel, aceptar);
+    overlay.querySelector('#dialog-actions').replaceChildren(...(alertOnly ? [] : [boton('cancelar', 'lab-btn', 'Cancelar', cancelar)]), ok);
     overlay.hidden = false;
     (body.querySelector('input') ?? ok).focus();
   });

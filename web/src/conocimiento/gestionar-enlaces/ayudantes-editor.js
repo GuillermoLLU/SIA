@@ -5,7 +5,7 @@ import { encogerImagen } from './ayudantes-imagen.js';
 import { AJUSTANDO } from './constantes.js';
 
 export const pintarImagen = (e) => {
-  e.vistaPrevia.innerHTML = e.imagen ? `<img src="${esc(e.imagen)}" alt="" />` : '';
+  e.vistaPrevia.innerHTML = e.imagen ? `<img data-marca="vista-previa" src="${esc(e.imagen)}" alt="" />` : '';
   e.quitar.hidden = !e.imagen;
   e.infoDeImagen.textContent = e.imagen ? `${kbDe(e.imagen)} KB` : '';
 };

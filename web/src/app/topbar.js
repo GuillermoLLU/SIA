@@ -30,7 +30,8 @@ export const mountTopbar = (host, { name, chat, settings, lock, hasChat = true }
   // La inicial va aparte de la marca: al arrastrarla se queda fuera del difuminado, y la marca deja sitio a su recorrido
   const user = document.createElement('div');
   user.className = 'top-user';
-  user.innerHTML = `<span class="top-arrows" aria-hidden="true">${ARROW.repeat(3)}</span><span class="top-lockmark" aria-hidden="true">${lock.innerHTML}</span><button class="top-ini"></button>`;
+  user.dataset.marca = 'recorrido-del-candado';
+  user.innerHTML = `<span class="top-arrows" aria-hidden="true">${ARROW.repeat(3)}</span><span class="top-lockmark" aria-hidden="true">${lock.innerHTML}</span><button class="top-ini" data-marca="abrir-configuracion"></button>`;
   const veil = document.createElement('div'); // lo que difumina la pantalla al arrastrar
   veil.className = 'lock-veil';
   host.append(veil, user);

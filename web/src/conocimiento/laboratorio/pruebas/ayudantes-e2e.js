@@ -1,16 +1,17 @@
+import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
+
 export const abrirLaboratorio = async (pagina) => {
-  await pagina.click('.top-ini');
-  await pagina.click('button.settings-box[data-pane="skills"]');
-  await pagina.locator('#lab-cards .lab-card', { hasText: 'FAQ' }).waitFor();
+  await pagina.click(conMarca('abrir-configuracion'));
+  await pagina.click(conMarca('abrir-skills'));
+  await pagina.locator('[data-skill="faq"]').waitFor();
 };
 
-export const tarjetas = (pagina) => pagina.$$eval('#lab-cards .lab-card:not(.new)', (lista) => lista.map((tarjeta) => [tarjeta.querySelector('.lab-card-title').textContent, tarjeta.querySelector('.badge.scope').textContent]));
+export const tarjetas = (pagina) => pagina.$$eval('[data-skill]', (lista, marca) => lista.map((tarjeta) => [tarjeta.dataset.skill, tarjeta.querySelector(marca).textContent]), conMarca('etiquetas-de-skill'));
 
-export const visibilidad = (pagina) => pagina.textContent('#lab-scope-btn');
+export const botonDeVisibilidad = `${conMarca('visibilidad')} [data-pick-btn]`;
 
-export const aceptar = (pagina) => pagina.click('#dialog-actions .lab-btn.primary');
-
-export const abrirSkill = async (pagina, titulo, id) => {
-  await pagina.locator('#lab-cards .lab-card', { hasText: titulo }).click();
-  await pagina.locator('#lab-skill-id', { hasText: id }).waitFor();
+export const abrirSkill = async (pagina, id) => {
+  const abierta = pagina.waitForResponse(`**/api/skills/${id}`);
+  await pagina.click(`[data-skill="${id}"]`);
+  await abierta;
 };

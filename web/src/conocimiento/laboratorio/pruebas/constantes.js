@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 export const INDEX = fileURLToPath(new URL('../../../../index.html', import.meta.url));
@@ -42,4 +43,4 @@ export const BASE_CON_SKILLS = {
     skill_files: [{ id: 1, skill_id: 'faq', path: 'SKILL.md', content: '# FAQ' }, { id: 2, skill_id: 'jira', path: 'SKILL.md', content: '# Jira' }],
   },
 };
-export const SALUDO_CON_UN_CHAT = { type: 'hello', copilot: { available: true }, skills: [], sessions: [{ id: 'c1', attached: false }], accessProjects: [] };
+export const HUELLA_SGA = createHash('sha256').update('prj-sga-e2e').digest('hex');

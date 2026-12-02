@@ -1,5 +1,6 @@
 import { enFila } from '../en-fila.js';
 import { asentar } from './ayudantes-dom.js';
+import { conMarca } from './ayudantes-marcas.js';
 
 export const relojDePrueba = (t) => t.mock.timers.enable({ apis: ['setTimeout'] });
 
@@ -9,13 +10,13 @@ export const dejarReposar = async (t) => {
   await asentar();
 };
 
-export const pieza = (selector) => document.querySelector(selector);
+export const pieza = (nombre) => document.querySelector(conMarca(nombre));
 
-export const abierto = () => !pieza('#dialog-overlay').hidden;
+export const abierto = () => !pieza('dialogo').hidden;
 
-export const tapado = () => abierto() && pieza('.modal').hidden;
+export const tapado = () => abierto() && pieza('caja-del-dialogo').hidden;
 
-export const botones = () => [...document.querySelectorAll('#dialog-actions button')].map((boton) => [boton.className, boton.textContent]);
+export const botones = () => [...pieza('botones-del-dialogo').querySelectorAll('[data-marca]')].map((boton) => [boton.className, boton.textContent]);
 
 export const filaDePrueba = () => {
   const pasos = [];

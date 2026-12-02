@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import { montarGestionDeEnlaces } from '../gestionar-enlaces.js';
 import { createApi } from '../../../ui/api.js';
 import { asentar, conDom } from '../../../ui/pruebas/ayudantes-dom.js';
+import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { redFalsa } from '../../../ui/pruebas/ayudantes-red.js';
 import { API_BASE, INDEX } from './constantes.js';
 
@@ -24,12 +25,19 @@ export const montar = (t, { rutas = {}, confirmar = true } = {}) => {
   return { ventana, llamadas, lados, confirmaciones, enlaces, abrirConfiguracion: () => alAbrir.forEach((accion) => accion()) };
 };
 
-export const pieza = (selector) => document.querySelector(selector);
+export const pieza = (nombre) => document.querySelector(conMarca(nombre));
 
-export const filas = () => [...document.querySelectorAll('#settings-links .dir-item')].map((fila) => fila.textContent.replace(/\s+/g, ' ').trim());
+export const filas = () => [...document.querySelectorAll('[data-enlace]')].map((fila) => fila.textContent.replace(/\s+/g, ' ').trim());
 
-export const pulsar = async (selector) => {
-  pieza(selector).click();
+export const pulsar = async (nombre) => {
+  pieza(nombre).click();
+  await asentar();
+};
+
+export const accionesDe = (accion) => [...document.querySelectorAll(`[data-act="${accion}"]`)];
+
+export const pulsarAccion = async (accion, indice = 0) => {
+  accionesDe(accion)[indice].click();
   await asentar();
 };
 
@@ -38,8 +46,20 @@ export const mostrar = async (enlaces, puedeEditar) => {
   await asentar();
 };
 
-export const elegirProyecto = (valor) => {
-  pieza('#link-f-project [name="project"]').value = valor;
+const opciones = () => [...pieza('proyecto-del-enlace').querySelectorAll('[data-pick-opt]')];
+
+export const proyectoElegido = () => opciones().find((opcion) => opcion.getAttribute('aria-selected') === 'true').dataset.pickOpt;
+
+export const botonDeProyecto = () => pieza('proyecto-del-enlace').querySelector('[data-pick-btn]');
+
+export const abrirProyectos = async () => {
+  botonDeProyecto().click();
+  await asentar();
+};
+
+export const elegirProyecto = async (valor) => {
+  opciones().find((opcion) => opcion.dataset.pickOpt === valor).click();
+  await asentar();
 };
 
 export const llamadasA = (llamadas) => llamadas.map(({ clave, cuerpo }) => [clave, cuerpo]);
@@ -81,10 +101,10 @@ export const lienzoFalso = (t, encogida) => {
 };
 
 export const elegirFichero = async (ventana, contenido) => {
-  const entrada = pieza('#link-f-image');
+  const entrada = pieza('fichero-de-imagen');
   Object.defineProperty(entrada, 'files', { configurable: true, value: contenido === undefined ? [] : [new ventana.File([contenido], 'logo.png', { type: 'image/png' })] });
   entrada.dispatchEvent(new window.Event('change'));
-  const mientras = pieza('#link-f-image-info').textContent;
+  const mientras = pieza('aviso-de-imagen').textContent;
   await ventana.happyDOM.waitUntilComplete();
   await asentar();
   return mientras;

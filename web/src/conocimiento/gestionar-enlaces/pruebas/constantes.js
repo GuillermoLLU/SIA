@@ -24,6 +24,4 @@ export const BASE_CON_ENLACES = {
     project_links: [{ id: 1, project_id: 1, title: 'Jira', url: 'https://jira.test', image: null, notes: '**Entrar** con la cuenta' }],
   },
 };
-export const TITULO_REPETIDO = 'Ya hay un enlace con ese título en ese conocimiento.';
-export const TITULO_LARGO = 'el título no puede pasar de 120 caracteres';
 export const PNG_DE_VERDAD = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
