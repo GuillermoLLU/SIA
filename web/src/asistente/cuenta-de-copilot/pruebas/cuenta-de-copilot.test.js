@@ -9,7 +9,7 @@ test('al entrar en Proveedores IA enseña la cuenta y lo gastado', async (t) => 
   assert.deepEqual(estado(), ['ana', 'conn-sub', 'Conectado', 'conn-badge ok']);
   assert.deepEqual([pieza('entrar-en-copilot').textContent, pieza('salir-de-copilot').hidden, pieza('uso-de-copilot').hidden], ['Cambiar de cuenta', false, false]);
   assert.match(pieza('uso-de-copilot').textContent, /30 de 200 peticiones \(89 %\)/);
-  const barra = pieza('uso-de-copilot').querySelector('.conn-bar');
+  const barra = pieza('barra-de-uso');
   assert.deepEqual([barra.style.getPropertyValue('--used'), barra.classList.contains('high')], ['89%', false]);
   assert.deepEqual(claves(), [COMO_VA, CUENTA]);
 });
@@ -17,7 +17,7 @@ test('al entrar en Proveedores IA enseña la cuenta y lo gastado', async (t) => 
 test('desde el 90 % lo gastado se señala', async (t) => {
   const { abrir } = montar(t, { rutas: { [CUENTA]: bien({ ...ANA, usage: { ...USO, usedPercent: 90 } }) } });
   await abrir();
-  assert.equal(pieza('uso-de-copilot').querySelector('.conn-bar').classList.contains('high'), true);
+  assert.equal(pieza('barra-de-uso').classList.contains('high'), true);
 });
 
 test('en otra sección no pide nada', async (t) => {

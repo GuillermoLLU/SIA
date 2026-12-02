@@ -1,4 +1,4 @@
-const conTope = (cupo) => Boolean(cupo) && !cupo.isUnlimitedEntitlement && cupo.entitlementRequests > 0;
+const conTope = (cupo) => cupo && !cupo.isUnlimitedEntitlement && cupo.entitlementRequests > 0;
 
 const enPorcentaje = (valor) => Math.max(0, Math.min(100, Math.round(valor)));
 

@@ -32,13 +32,17 @@ for (const cupo of [null, { ...CHAT, isUnlimitedEntitlement: true }, { ...CHAT, 
   test(`un cupo sin tope (${JSON.stringify(cupo)}) no se enseña`, () => assert.equal(usoDe(cupo), null));
 }
 
+test('un tope que llega como texto es un número', () => assert.equal(usoDe({ ...CHAT, entitlementRequests: '200' }).total, 200));
+
+test('un tope que no es un número no se enseña', () => assert.equal(usoDe({ ...CHAT, entitlementRequests: 'x' }), null));
+
 test('un tope de una petición se enseña', () => assert.equal(usoDe({ ...CHAT, entitlementRequests: 1 }).total, 1));
 
-for (const [queda, gastado] of [[100, 0], [0, 100], [85.4, 15], [84.5, 16], [-10, 100], [150, 0], [undefined, 100], ['50', 50]]) {
+for (const [queda, gastado] of [[100, 0], [0, 100], [85.4, 15], [85.6, 14], [84.5, 16], ['x', 100], [-10, 100], [150, 0], [undefined, 100], ['50', 50]]) {
   test(`si queda el ${queda} % se ha gastado el ${gastado} %`, () => assert.equal(usoDe({ ...CHAT, remainingPercentage: queda }).usedPercent, gastado));
 }
 
-for (const [usadas, dichas] of [[0, 0], [undefined, 0], ['7', 7]]) {
+for (const [usadas, dichas] of [[0, 0], [undefined, 0], ['7', 7], ['x', 0]]) {
   test(`${JSON.stringify(usadas)} peticiones usadas son ${dichas}`, () => assert.equal(usoDe({ ...CHAT, usedRequests: usadas }).used, dichas));
 }
 
