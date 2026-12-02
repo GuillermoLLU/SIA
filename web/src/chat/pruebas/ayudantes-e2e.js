@@ -10,6 +10,14 @@ const ponerCopilot = (carpeta) => {
   fs.writeFileSync(path.join(carpeta, 'copilot'), `#!${process.execPath}\nimport(${JSON.stringify(new URL('./copilot-falso.js', import.meta.url).href)});\n`, { mode: 0o755 });
 };
 
+const vivo = (pid) => {
+  try {
+    return process.kill(pid, 0);
+  } catch {
+    return false;
+  }
+};
+
 const lineas = (fichero) => (fs.existsSync(fichero) ? fs.readFileSync(fichero, 'utf8').trim().split('\n').map((linea) => JSON.parse(linea)) : []);
 
 export const conCopilot = () => {
@@ -23,6 +31,7 @@ export const conCopilot = () => {
     arrancar: () => fs.writeFileSync(path.join(sitio.casa, ADELANTE), ''),
     recibidos: () => lineas(path.join(sitio.casa, RECIBIDO)),
     modelos: () => lineas(path.join(sitio.casa, PUESTOS)),
+    vivos: () => lineas(path.join(sitio.casa, LANZADOS)).filter(vivo).length,
     lanzados: () => lineas(path.join(sitio.casa, LANZADOS)).length,
   };
 };
@@ -55,6 +64,11 @@ export const cerrarDialogo = async (pagina) => {
   await pagina.locator(conMarca('caja-del-dialogo')).waitFor();
   await pagina.keyboard.press('Escape');
   await pagina.locator(conMarca('dialogo')).waitFor({ state: 'hidden' });
+};
+
+export const cerrarChat = async (pagina) => {
+  await pagina.click(conMarca('nuevo-chat'));
+  await pagina.click(conMarca('aceptar'));
 };
 
 export const mensajes = (pagina, cuales) => pagina.locator(conMarca(`mensaje-${cuales}`)).allInnerTexts();

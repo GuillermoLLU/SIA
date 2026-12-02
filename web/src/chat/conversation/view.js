@@ -76,7 +76,7 @@ export const createConversationView = ({ host, fileUrl, onSend, onStop, onPick, 
   if (onClose) {
     const top = document.createElement('div');
     top.className = 'cv-top';
-    top.innerHTML = '<button type="button" class="cv-close" title="Cerrar este chat y empezar otro">Nuevo chat</button>';
+    top.innerHTML = '<button type="button" class="cv-close" data-marca="nuevo-chat" title="Cerrar este chat y empezar otro">Nuevo chat</button>';
     top.querySelector('button').addEventListener('click', onClose);
     wrap.appendChild(top);
   }

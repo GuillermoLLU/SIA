@@ -5,16 +5,17 @@ import { ARGUMENTOS } from './constantes.js';
 import { preparar } from './preparar.js';
 import { repartir } from './repartir.js';
 
-export const crearArrancarChat = ({ orden, spawn, atienden }) => async ({ argumentos, cwd, env, sessionId, mcp, mandar, alCambiar, alCerrar }) => {
+export const crearArrancarChat = ({ orden, spawn, atienden }) => async ({ argumentos, cwd, env, sessionId, mcp, senal, mandar, alCambiar, alCerrar }) => {
   const { cmd, args } = orden([...ARGUMENTOS, ...argumentos]);
   const proceso = spawn(cmd, args, { cwd, env, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
   const chat = chatNuevo({ sessionId, mandar, alCambiar });
   vigilar(proceso);
-  Object.assign(chat, crearConexion(proceso, (mensaje) => repartir(chat, mensaje, atienden)), { cerrar: () => cerrar(proceso), pid: proceso.pid });
+  Object.assign(chat, crearConexion(proceso, (mensaje) => repartir(chat, mensaje, atienden)), { pid: proceso.pid });
+  senal.addEventListener('abort', () => cerrar(proceso));
   try {
     await aTiempo(preparar(chat, { cwd, mcp }));
   } catch (error) {
-    chat.cerrar();
+    cerrar(proceso);
     throw error;
   }
   chat.cerrado.then(alCerrar);

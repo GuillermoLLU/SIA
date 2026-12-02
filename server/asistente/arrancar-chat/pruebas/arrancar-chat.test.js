@@ -105,9 +105,20 @@ test('lo que llega va a quien lo atiende', async () => {
   assert.deepEqual(llegados, [['S1', 'session.event']]);
 });
 
-test('cerrarlo cierra el proceso; al cerrarse lo avisa una vez', async () => {
-  const { proceso, cerrados, chat } = arrancar();
-  (await chat).cerrar();
+test('cortarlo mientras arranca cierra el proceso y no arranca', async () => {
+  const { proceso, cerrados, chat, cortar } = arrancar({ 'session.create': null });
+  await asentar();
+  cortar();
+  assert.deepEqual([proceso.muertes, proceso.sinEntrada], [1, true]);
+  proceso.emit('exit', 0);
+  await assert.rejects(chat, { message: 'Copilot se ha cerrado' });
+  assert.deepEqual(cerrados, []);
+});
+
+test('cortarlo cierra el proceso; al cerrarse lo avisa una vez', async () => {
+  const { proceso, cerrados, chat, cortar } = arrancar();
+  await chat;
+  cortar();
   assert.deepEqual([proceso.muertes, proceso.sinEntrada], [1, true]);
   proceso.emit('exit', 0);
   proceso.emit('exit', 0);

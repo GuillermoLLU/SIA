@@ -7,10 +7,13 @@ const fakeCopilot = ({ loggedIn = true, despierta = null } = {}) => {
   const spawned = [];
   const chats = {
     arrancar: async (opts) => {
-      const chat = { opts, sent: [], replies: [], listo: [], pid: 7, piezas: [], modelos: [{ id: 'auto', label: 'Auto', hint: '', efforts: [], defaultEffort: null }], modelo: 'auto', esfuerzo: null, via: null, killed: false, cerrar: () => { chat.killed = true; opts.alCerrar(); }, emit: opts.mandar };
+      const { promise: cortado, reject: cortar } = Promise.withResolvers();
+      const chat = { opts, sent: [], replies: [], listo: [], pid: 7, piezas: [], modelos: [{ id: 'auto', label: 'Auto', hint: '', efforts: [], defaultEffort: null }], modelo: 'auto', esfuerzo: null, via: null, killed: false, arrancado: false, emit: opts.mandar };
+      opts.senal.addEventListener('abort', () => { chat.killed = true; if (chat.arrancado) opts.alCerrar(); else cortar(new Error('Copilot se ha cerrado')); });
       spawned.push(chat);
-      await despierta;
+      await Promise.race([despierta, cortado]);
       if (!loggedIn) throw Object.assign(new Error('Copilot no tiene sesión iniciada'), { sinSesion: true });
+      chat.arrancado = true;
       return chat;
     },
     enviar: (chat, text) => chat.sent.push(text),
@@ -275,16 +278,16 @@ test('mientras arranca, el chat ya está en la lista; quien recarga se engancha,
   x.done();
 });
 
-test('cerrar un chat que arranca lo cierra en cuanto está listo, sin mandarle nada', async () => {
-  const { promise: despierta, resolve: despertar } = Promise.withResolvers();
+test('cerrar un chat que arranca lo cancela entero en el acto, sin mandarle nada', async () => {
+  const { promise: despierta } = Promise.withResolvers();
   const x = setup({ copilot: fakeCopilot({ despierta }) });
   const ws = x.connect(fakeWs());
   ws.say({ type: 'start', prompt: 'hola' });
   await tick();
   ws.say({ type: 'kill' });
-  despertar();
+  assert.deepEqual(ws.sent.filter((m) => m.type === 'sessions').at(-1).sessions, []);
   await tick();
-  assert.deepEqual([x.copilot.spawned[0].killed, x.copilot.spawned[0].sent], [true, []]);
+  assert.deepEqual([x.copilot.spawned[0].killed, x.copilot.spawned[0].sent, ws.types()], [true, [], ['gone']]);
   assert.deepEqual(ws.sent.filter((m) => m.type === 'sessions').at(-1).sessions, []);
   x.done();
 });

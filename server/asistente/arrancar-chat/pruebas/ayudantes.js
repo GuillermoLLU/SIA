@@ -48,7 +48,8 @@ export const arrancar = (contesta = {}, { atienden = [], ...opciones } = {}) => 
     lanzados.push(todo);
     return copilot.proceso;
   };
+  const corte = new AbortController();
   const arrancarChat = crearArrancarChat({ orden: (args) => ({ cmd: 'copilot', args }), spawn, atienden });
-  const chat = arrancarChat({ argumentos: ['--bash-env', 'on'], cwd: '/ws', env: { A: '1' }, sessionId: 'S1', mcp: null, mandar: () => {}, alCambiar: () => {}, alCerrar: () => cerrados.push('cerrado'), ...opciones });
-  return { ...copilot, lanzados, cerrados, chat };
+  const chat = arrancarChat({ argumentos: ['--bash-env', 'on'], cwd: '/ws', env: { A: '1' }, sessionId: 'S1', mcp: null, senal: corte.signal, mandar: () => {}, alCambiar: () => {}, alCerrar: () => cerrados.push('cerrado'), ...opciones });
+  return { ...copilot, lanzados, cerrados, chat, cortar: () => corte.abort() };
 };

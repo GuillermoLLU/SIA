@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { abrirSia } from '../../ui/pruebas/ayudantes-e2e.js';
 import { conMarca } from '../../ui/pruebas/ayudantes-marcas.js';
 import { E2E } from '../../ui/pruebas/constantes.js';
-import { abrirChat, conCopilot, cerrarDialogo, escribir, esperarA, mensajes, ordenar, preguntar } from './ayudantes-e2e.js';
+import { abrirChat, conCopilot, cerrarChat, cerrarDialogo, escribir, esperarA, mensajes, ordenar, preguntar } from './ayudantes-e2e.js';
 import { ADIOS, DE_MAS, PLAN, QUIEN_CHATEA, QUIEN_CHATEA_Y_MIRA } from './constantes-copilot.js';
 
 test('un chat no recibe las órdenes que se le mandan mientras arranca; en marcha, sí; terminado, ya no', E2E, async (t) => {
@@ -95,4 +95,21 @@ test('recargar mientras arranca deja el chat abierto, sin abrir otro', E2E, asyn
   copilot.arrancar();
   await esperarA(() => copilot.recibidos().length === 2);
   assert.deepEqual([copilot.recibidos(), copilot.lanzados(), await pagina.locator(conMarca('preguntar')).isVisible()], [['primera', 'segunda'], 1, false]);
+});
+
+test('cerrar un chat mientras arranca lo cancela: al recargar no vuelve, y a Copilot no le llega nada', E2E, async (t) => {
+  const copilot = conCopilot();
+  const { pagina } = await abrirSia(t, { usuario: QUIEN_CHATEA, entorno: copilot.entorno });
+  await preguntar(pagina, 'primera');
+  await esperarA(() => copilot.lanzados() === 1);
+  await pagina.reload();
+  await pagina.locator(conMarca('caja-del-chat')).waitFor();
+  await cerrarChat(pagina);
+  await pagina.locator(conMarca('preguntar')).waitFor();
+  await pagina.reload();
+  await pagina.locator(conMarca('preguntar')).waitFor();
+  copilot.arrancar();
+  await preguntar(pagina, 'segunda');
+  await esperarA(() => copilot.recibidos().length === 1);
+  assert.deepEqual([copilot.recibidos(), copilot.vivos()], [['segunda'], 1]);
 });

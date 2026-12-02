@@ -36,7 +36,7 @@ export const createChatBridge = ({ launchers, workspace, env, issues, accessible
     const { env: chatEnv, args } = launchers.envFor(env());
     const cwd = workspace.modeDirFor(mode, base);
     const id = `s${++seq}`;
-    const s = { id, chat: null, listo: null, descartado: false, meta: { knowledge: mode, starting: true, ...(issue ? { issue: issue.id } : {}) }, ws: null };
+    const s = { id, chat: null, listo: null, corte: new AbortController(), meta: { knowledge: mode, starting: true, ...(issue ? { issue: issue.id } : {}) }, ws: null };
     const onMeta = (patch) => { Object.assign(s.meta, patch); send(s.ws, { type: 'meta', ...metaOf(s.meta) }); broadcastSessions(); };
     const onExit = () => {
       console.log(`[sia] chat cerrado (id ${id})`);
@@ -46,14 +46,14 @@ export const createChatBridge = ({ launchers, workspace, env, issues, accessible
       broadcastSessions();
     };
     const noArranca = (err) => {
+      if (s.corte.signal.aborted) return send(s.ws, { type: 'gone' });
       sessions.delete(id);
       broadcastSessions();
       if (err.sinSesion) return send(s.ws, { type: 'error', message: 'Copilot no tiene sesión iniciada. Entra con tu cuenta en Configuración → Proveedores IA.', auth: 'copilot' });
       return send(s.ws, { type: 'error', message: `Copilot no arrancó: ${err.message}. Comprueba su sesión en Configuración → Proveedores IA y, si es una versión antigua, actualízalo con «copilot update».` });
     };
     const arrancar = async () => {
-      try { s.chat = await chats.arrancar({ argumentos: args, cwd, env: chatEnv, sessionId: newId(), mcp, mandar: (m) => send(s.ws, m), alCambiar: onMeta, alCerrar: onExit }); } catch (err) { noArranca(err); return null; }
-      if (s.descartado) { s.chat.cerrar(); return null; }
+      try { s.chat = await chats.arrancar({ argumentos: args, cwd, env: chatEnv, sessionId: newId(), mcp, senal: s.corte.signal, mandar: (m) => send(s.ws, m), alCambiar: onMeta, alCerrar: onExit }); } catch (err) { noArranca(err); return null; }
       Object.assign(s.meta, { starting: false, model: s.chat.modelo, effort: s.chat.esfuerzo, modelVia: s.chat.via, models: s.chat.modelos });
       console.log(`[sia] chat abierto (${issue ? `issue ${issue.id}, ` : ''}conocimiento ${mode}, base ${base?.name || '-'}, proyectos [${picked.join(',')}], id ${id}, pid ${s.chat.pid})`);
       if (first) chats.enviar(s.chat, first.text, first.display);
@@ -148,8 +148,9 @@ export const createChatBridge = ({ launchers, workspace, env, issues, accessible
         // («Cerrar chat» sobre una sesión pasiva); sin él, el enganchado a este socket
         const target = sess || sessions.get(msg.sessionId);
         if (target) {
-          target.descartado = true;
-          con(target, (chat) => chat.cerrar());
+          sessions.delete(target.id);
+          target.corte.abort();
+          broadcastSessions();
         }
       }
     });
