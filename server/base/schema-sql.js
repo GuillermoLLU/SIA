@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fichaDe } from '../shared/ficha-de-skill.js';
+import { ficherosDe } from './ayudantes-ficheros.js';
 
 const ROOT = path.dirname(path.dirname(path.dirname(fileURLToPath(import.meta.url))));
 const SCHEMA_SQL = path.join(ROOT, 'supabase-schema.sql');
@@ -22,12 +23,6 @@ const lit = (s) => {
   if (String(s).includes(TAG)) throw new Error(`una skill común contiene «${TAG}» y no se puede incrustar en el SQL`);
   return `${TAG}${s}${TAG}`;
 };
-
-const porNombre = (a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
-
-export const ficherosDe = (carpeta, ruta = '') => fs.readdirSync(carpeta, { withFileTypes: true }).sort(porNombre).flatMap((entrada) => (entrada.isDirectory()
-  ? ficherosDe(path.join(carpeta, entrada.name), path.posix.join(ruta, entrada.name))
-  : [{ path: path.posix.join(ruta, entrada.name), content: fs.readFileSync(path.join(carpeta, entrada.name), 'utf8') }]));
 
 // Skills comunes de la app → SQL idempotente. Se dejan al día en cada
 // ejecución: la versión de la app manda (una edición hecha en el Laboratorio

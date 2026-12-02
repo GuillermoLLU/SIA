@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ficherosDe } from '../server/base/schema-sql.js';
+import { ficherosDe } from '../server/base/ayudantes-ficheros.js';
 import { fichaDe } from '../server/shared/ficha-de-skill.js';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
