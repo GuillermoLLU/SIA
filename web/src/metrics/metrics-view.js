@@ -35,7 +35,7 @@ import { sheetOf, sheetCsv, sheetFile } from './sheet.js';
 import { downloadText } from './download.js';
 import { pressStartedIn } from '../ui/dom.js';
 
-const LOAD = 'Actualizar y generar informe';
+const LOAD = 'Actualizar métricas';
 const FIRST_LOAD = 'Cargar datos';   // la primera vez, con la base local vacía
 const POLL_MS = 400;     // cada cuánto se pregunta al bridge por el avance de la actualización
 const TICK_MS = 200;     // y cada cuánto se repinta (el porcentaje es de tiempo: se mueve aunque no haya cifras nuevas)

@@ -45,7 +45,7 @@ const whyBad = (m, i) => [m.C.fl[i] & JIRA_DISCARDED && 'Descartado en Jira', m.
 const badCols = (base, now) => [
   shared('Incidencia'),
   ['Motivo', whyBad],
-  // sin dato si aún no se ha pedido su historial a Jira (lo trae «Actualizar y generar informe»)
+  // sin dato si aún no se ha pedido su historial a Jira (lo trae «Actualizar métricas»)
   ['Equipo original → final', (m, i) => m.DI.vhops?.[m.C.vh?.[i]] || (m.C.fl[i] & JIRA_MOVED ? 'Pendiente de actualizar' : '')],
   ['Proyecto Jira', (m, i) => (m.C.vp[i] ? m.DIMS.vp.label(m.C.vp[i]) : '')],
   shared('Vendor Ticket Number'), shared('Título'), shared('Estado'), shared('Responsable'), shared('Centro'), shared('Módulo'),

@@ -8,3 +8,4 @@ export const ESPERA_FASE_MS = 60000;
 export const FASE_CONECTAR = 'Conectar con Snowflake';
 export const FASE_JIRA = 'Traer los tickets de Jira';
 export const CHROME = { channel: 'chrome', headless: true, args: ['--no-proxy-server'] };
+export const BOTON = 'Actualizar métricas';

@@ -152,7 +152,7 @@ export const phasesChart = (rows, { jiraAt = null, now = false } = {}) => {
       const left = k === 'esc' ? OUT.filter(([r]) => p.out[r]).map(([r, l]) => `${num(p.out[r])} ${l}`) : [];
       const done = now ? 'abiertas' : 'resueltas';
       const count = k === 'esc' ? `${num(p.n)} escaladas ${done}${left.length ? `\nFuera: ${left.join(', ')}` : ''}` : `${num(p.n)} ${done}`;
-      const empty = k === 'esc' && !jiraAt ? 'aún no se ha traído nada de Jira: pulsa «Actualizar y generar informe»'
+      const empty = k === 'esc' && !jiraAt ? 'aún no se ha traído nada de Jira: pulsa «Actualizar métricas»'
         : left.length ? 'sin escaladas con sus tres tiempos de Jira' : 'sin datos';
       const bar = t == null ? `<em>${empty}</em>`
         : `<span class="mt-svc-stack" style="--mt-at:${(t / max).toFixed(4)}">${p.seg.map((v, j) => `<i class="mt-svc-${segs[j][2]}" style="flex-grow:${v.toFixed(1)}" data-tip="${esc(`${title} · ${who}\n${segs[j][0]}: ${dur(v)} (${pct(v / t)})\n${count}`)}">${v / max >= 0.08 ? dur(v) : ''}</i>`).join('')}</span><b>${dur(t)}</b>`;
