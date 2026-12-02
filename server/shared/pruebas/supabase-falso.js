@@ -16,7 +16,13 @@ agente.enableNetConnect(/^(127\.0\.0\.1|localhost)(:\d+)?$/);
 const supabase = agente.get(process.env.SIA_PLATFORM_URL);
 supabase.intercept({ path: '/auth/v1/token?grant_type=password', method: 'POST', body: (cuerpo) => JSON.parse(cuerpo).password === process.env.SIA_E2E_CLAVE }).reply(200, () => ({ access_token: randomUUID(), refresh_token: randomUUID(), expires_in: 3600 })).persist();
 const usuario = JSON.parse(process.env.SIA_E2E_USUARIO);
-supabase.intercept({ path: '/rest/v1/rpc/platform_whoami', method: 'POST' }).reply(200, usuario).persist();
+const cuenta = { cambiada: false };
+supabase.intercept({ path: '/rest/v1/rpc/platform_whoami', method: 'POST' }).reply(200, () => ({ ...usuario, must_change_password: Boolean(usuario.must_change_password) && !cuenta.cambiada })).persist();
+supabase.intercept({ path: '/auth/v1/user', method: 'PUT' }).reply(200, {}).persist();
+supabase.intercept({ path: '/rest/v1/rpc/platform_password_changed', method: 'POST' }).reply(200, () => {
+  cuenta.cambiada = true;
+  return {};
+}).persist();
 const roles = new Map(JSON.parse(process.env.SIA_E2E_ROLES ?? '[]').map((rol) => [rol.id, rol]));
 const guardarRol = (opciones) => {
   const { p_role: id, p_name: nombre, p_views: vistas, p_rule: regla } = JSON.parse(opciones.body);

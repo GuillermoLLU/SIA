@@ -20,4 +20,4 @@
 - La base de la instancia: `platform.updateOwnPassword` y `platform_password_changed`.
 - Compartido global: `shared/http.js` (`json`, `readBody` y `failed`).
 - Compartido de acceso, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`autenticacionCon` y `conToken`) y `compartido/pruebas/constantes.js` (`ADMIN` y `CLAVE`).
-- Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`pedir` y `servir`).
+- Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`pedir` y `servir`) en las unitarias, y `shared/pruebas/constantes.js` (`E2E`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`: `abrirBridge`, con `supabase-falso.js`) en el e2e.
