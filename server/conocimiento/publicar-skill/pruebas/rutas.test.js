@@ -28,23 +28,29 @@ test('publicar dos veces lo mismo deja lo mismo', async (t) => {
 });
 
 for (const scope of COMUNES) {
-  test(`una común solo la crea o edita el dueño: ${JSON.stringify(scope)}`, async (t) => {
-    const suya = await montar(t, SOLO_LAB);
-    assert.deepEqual(await pedir(suya.url, 'POST', { id: 'nueva', files: [MD], scope }), { status: 403, body: { error: COMUN_SIN_PERMISO } });
-    assert.deepEqual([suya.tablas.skills, suya.sincronizadas], [SKILLS, []]);
-    const dueno = await montar(t, ABRE_TODO);
-    assert.equal((await pedir(dueno.url, 'POST', { id: 'nueva', files: [MD], scope })).status, 200);
-    assert.equal(laSkill(dueno.tablas, 'nueva').scope, null);
+  test(`una común no la publica quien no es el dueño: ${JSON.stringify(scope)}`, async (t) => {
+    const { url, tablas, sincronizadas } = await montar(t, SOLO_LAB);
+    assert.deepEqual(await pedir(url, 'POST', { id: 'nueva', files: [MD], scope }), { status: 403, body: { error: COMUN_SIN_PERMISO } });
+    assert.deepEqual([tablas.skills, sincronizadas], [SKILLS, []]);
+  });
+
+  test(`el dueño publica una común: ${JSON.stringify(scope)}`, async (t) => {
+    const { url, tablas } = await montar(t, ABRE_TODO);
+    assert.equal((await pedir(url, 'POST', { id: 'nueva', files: [MD], scope })).status, 200);
+    assert.equal(laSkill(tablas, 'nueva').scope, null);
   });
 }
 
-test('quien no es el dueño no se queda con una común poniéndole su proyecto; el dueño sí', async (t) => {
-  const suya = await montar(t, SOLO_LAB);
-  assert.deepEqual(await pedir(suya.url, 'POST', { id: 'jira', files: [MD], scope: HUELLA_SGA }), { status: 403, body: { error: COMUN_SIN_PERMISO } });
-  assert.deepEqual(suya.tablas.skills, SKILLS);
-  const dueno = await montar(t, ABRE_TODO);
-  assert.equal((await pedir(dueno.url, 'POST', { id: 'jira', files: [MD], scope: HUELLA_SGA })).status, 200);
-  assert.equal(laSkill(dueno.tablas, 'jira').scope, TOKEN_SGA);
+test('quien no es el dueño no se queda con una común poniéndole su proyecto', async (t) => {
+  const { url, tablas } = await montar(t, SOLO_LAB);
+  assert.deepEqual(await pedir(url, 'POST', { id: 'jira', files: [MD], scope: HUELLA_SGA }), { status: 403, body: { error: COMUN_SIN_PERMISO } });
+  assert.deepEqual(tablas.skills, SKILLS);
+});
+
+test('el dueño sí puede poner una común en un proyecto', async (t) => {
+  const { url, tablas } = await montar(t, ABRE_TODO);
+  assert.equal((await pedir(url, 'POST', { id: 'jira', files: [MD], scope: HUELLA_SGA })).status, 200);
+  assert.equal(laSkill(tablas, 'jira').scope, TOKEN_SGA);
 });
 
 for (const perms of [SOLO_LAB, ABRE_TODO]) {

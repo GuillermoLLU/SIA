@@ -8,8 +8,11 @@ test('la plantilla lleva el id como nombre y como título, con su cabecera', () 
   assert.match(texto, /^---\nname: mi-skill\ndescription: ".+"\n[\s\S]*\nenabled: true\n---\n\n# mi-skill\n/);
 });
 
-test('el id, en minúsculas y con su forma; si no la tiene, nada', () => {
+test('el id, en minúsculas y con su forma', () => {
   assert.deepEqual(['Knowledge-FAQ', 'ab', `a${'b'.repeat(63)}`, 'f_2-x'].map(idLimpio), ['knowledge-faq', 'ab', `a${'b'.repeat(63)}`, 'f_2-x']);
+});
+
+test('un id sin su forma no vale', () => {
   assert.deepEqual(['a', 'a'.repeat(65), 'con espacios', '-empieza', 'x/ab', 'ab!', 'ñandú', '😀faq'].map(idLimpio), Array(8).fill(null));
 });
 
@@ -21,10 +24,19 @@ test('la etiqueta de una skill: su proyecto, «proyecto eliminado» o «Común»
   assert.deepEqual([{ scope: 'h-sga', scopeName: null }, { scope: 'h-9', scopeName: 'Viejo' }, { scope: 'h-9', scopeName: null }, { scope: null, scopeName: null }].map((skill) => etiqueta(VISIBILIDADES, skill)), ['SGA', 'Viejo', 'proyecto eliminado', 'Común']);
 });
 
-test('la visibilidad: Común solo la elige el dueño; sin valor que valga, la primera que se puede', () => {
+test('la visibilidad que se ofrece al dueño: Común y los proyectos', () => {
   assert.deepEqual(opcionesDeVisibilidad(VISIBILIDADES, null, true), { opciones: [{ value: '', label: 'Común (todos)', disabled: false }, { value: 'h-sga', label: 'SGA' }, { value: 'h-sisu', label: 'SISU' }], elegida: '' });
+});
+
+test('quien no es el dueño no puede elegir Común', () => {
   assert.equal(opcionesDeVisibilidad(VISIBILIDADES, null, false).opciones[0].disabled, true);
+});
+
+test('la visibilidad elegida es la de la skill o, si no vale, la primera que se puede', () => {
   assert.deepEqual([[null, false], ['h-sisu', false], ['h-9', false], ['h-9', true], ['h-sisu', true]].map(([actual, dueno]) => opcionesDeVisibilidad(VISIBILIDADES, actual, dueno).elegida), ['h-sga', 'h-sisu', 'h-sga', '', 'h-sisu']);
+});
+
+test('sin proyectos y sin ser el dueño, no hay ninguna que elegir', () => {
   assert.equal(opcionesDeVisibilidad([], null, false).elegida, '');
 });
 

@@ -21,18 +21,23 @@ test('guardar manda todos los ficheros como borrador, una sola vez aunque se pul
   assert.equal(montado.vistos.at(-1)[1], 'Eliminar borrador');
 });
 
-test('lo escrito mientras se guarda o se publica sigue siendo un cambio sin guardar', async (t) => {
-  const guardado = retenida(HECHO);
-  const publicado = retenida(HECHO);
-  const montado = montar(t, { rutas: { ...ABRIR, 'PUT /api/drafts/faq': guardado.ruta, 'POST /api/skills/publish': publicado.ruta, 'DELETE /api/drafts/faq': () => HECHO }, respuestas: [true, true] });
+test('lo escrito mientras se guarda sigue siendo un cambio sin guardar', async (t) => {
+  const lenta = retenida(HECHO);
+  const montado = montar(t, { rutas: { ...ABRIR, 'PUT /api/drafts/faq': lenta.ruta } });
   await entrar(montado, 1);
   pieza('#lab-save').click();
   escribir('uno');
-  await guardado.soltar();
-  assert.deepEqual(estado(), ['cambios sin guardar', 'lab-state dirty']);
+  await lenta.soltar();
+  assert.deepEqual([estado(), pieza('#lab-textarea').value], [['cambios sin guardar', 'lab-state dirty'], 'uno']);
+});
+
+test('lo escrito mientras se publica sigue siendo un cambio sin guardar, y volver lo pregunta', async (t) => {
+  const lenta = retenida(HECHO);
+  const montado = montar(t, { rutas: { ...ABRIR, 'POST /api/skills/publish': lenta.ruta }, respuestas: [true, false] });
+  await entrar(montado, 1);
   await pulsar('#lab-publish');
   escribir('uno DOS');
-  await publicado.soltar();
+  await lenta.soltar();
   assert.deepEqual([estado(), pieza('#lab-textarea').value], [['cambios sin guardar', 'lab-state dirty'], 'uno DOS']);
   await pulsar('#lab-back');
   assert.equal(montado.vistos.at(-1)[1], 'Cambios sin guardar');
@@ -81,12 +86,17 @@ test('si se publica pero no se puede quitar su borrador, lo dice: sigue siendo u
   assert.equal(montado.vistos.at(-1)[1], 'Eliminar borrador');
 });
 
-test('si no se confirma, no publica; si no se puede, dice por qué y deja lo escrito', async (t) => {
-  const montado = montar(t, { rutas: { ...ABRIR, 'POST /api/skills/publish': () => NO_DEJA }, respuestas: [false, true] });
+test('si no se confirma, no publica', async (t) => {
+  const montado = montar(t, { respuestas: [false] });
   await entrar(montado, 0);
-  escribir('# Otra');
   await pulsar('#lab-publish');
   assert.equal(claves(montado.llamadas).includes('POST /api/skills/publish'), false);
+});
+
+test('si no se puede publicar, dice por qué, deja lo escrito y no quita el borrador', async (t) => {
+  const montado = montar(t, { rutas: { ...ABRIR, 'POST /api/skills/publish': () => NO_DEJA }, respuestas: [true] });
+  await entrar(montado, 0);
+  escribir('# Otra');
   await pulsar('#lab-publish');
   assert.deepEqual([montado.vistos.at(-1), estado(), claves(montado.llamadas).includes('DELETE /api/drafts/prisa')], [['alert', 'No se pudo publicar', 'La base &lt;no&gt; deja'], ['cambios sin guardar', 'lab-state dirty'], false]);
 });
@@ -158,16 +168,25 @@ for (const [indice, ruta, titulo, aviso, boton] of [
   [0, 'DELETE /api/drafts/prisa', 'Eliminar borrador', 'Se eliminará el borrador <code>prisa</code>. Es solo local: no afecta al catálogo publicado del equipo.', 'Eliminar'],
   [1, 'DELETE /api/skills/faq', 'Eliminar skill publicada', '<strong>faq</strong> desaparecerá del catálogo de <strong>todo el equipo</strong> (paleta incluida) y se borrará de la base central. Esta acción es irreversible.', 'Eliminar para todos'],
 ]) {
-  test(`${titulo} pide confirmarlo, lo borra y vuelve al catálogo; si no se confirma, nada; si no se puede, dice por qué`, async (t) => {
-    const salidas = [NO_DEJA, HECHO];
-    const montado = montar(t, { rutas: { ...ABRIR, [ruta]: () => salidas.shift() }, respuestas: [false, true, true] });
+  test(`${titulo} pide confirmarlo y, si no se confirma, no borra nada`, async (t) => {
+    const montado = montar(t, { respuestas: [false] });
     await entrar(montado, indice);
     await pulsar('#lab-delete');
     assert.deepEqual([montado.vistos, claves(montado.llamadas).includes(ruta)], [[['confirm', titulo, aviso, boton]], false]);
-    await pulsar('#lab-delete');
-    assert.deepEqual([montado.vistos.at(-1), pieza('#lab-work').hidden], [['alert', 'No se pudo eliminar', 'La base &lt;no&gt; deja'], false]);
+  });
+
+  test(`${titulo}, confirmado, lo borra y vuelve al catálogo`, async (t) => {
+    const montado = montar(t, { rutas: { ...ABRIR, [ruta]: () => HECHO }, respuestas: [true] });
+    await entrar(montado, indice);
     await pulsar('#lab-delete');
     assert.deepEqual([claves(montado.llamadas).at(-1), pieza('#lab-work').hidden, montado.avisos], [ruta, true, ['abrir', 'volver']]);
+  });
+
+  test(`${titulo}: si no se puede, dice por qué y se queda en el editor`, async (t) => {
+    const montado = montar(t, { rutas: { ...ABRIR, [ruta]: () => NO_DEJA }, respuestas: [true] });
+    await entrar(montado, indice);
+    await pulsar('#lab-delete');
+    assert.deepEqual([montado.vistos.at(-1), pieza('#lab-work').hidden], [['alert', 'No se pudo eliminar', 'La base &lt;no&gt; deja'], false]);
   });
 }
 

@@ -21,15 +21,22 @@ test('sin ninguna skill ni borrador, lo dice y deja crear la primera', async (t)
   assert.deepEqual([pieza('#lab-cards p').textContent, pieza('#lab-cards .empty-state .lab-card.new') !== null, pieza('#lab-cards svg').getAttribute('width'), pieza('#lab-cards svg').getAttribute('stroke-width'), pieza('#lab-cards svg').children.length], ['No tienes aún ninguna skill definida.', true, '38', '1.5', 3]);
 });
 
-test('mientras carga enseña la última copia y que está actualizando; refrescar no la enseña', async (t) => {
+test('mientras carga enseña la última copia y que está actualizando', async (t) => {
+  const lenta = retenida({ status: 200, body: SKILLS });
+  const montado = montar(t, { rutas: { ...LECTURAS, 'GET /api/skills': lenta.ruta }, copia: JSON.stringify(COPIA) });
+  montado.laboratorio.mostrar();
+  assert.deepEqual([tarjetas().length, pieza('#lab-status').textContent], [2, 'actualizando skills…']);
+  await lenta.soltar();
+  assert.deepEqual([tarjetas().length, pieza('#lab-status').textContent], [3, '']);
+});
+
+test('refrescar no enseña la copia: deja lo que hubiera hasta lo leído', async (t) => {
   const lenta = retenida({ status: 200, body: SKILLS });
   const montado = montar(t, { rutas: { ...LECTURAS, 'GET /api/skills': lenta.ruta }, copia: JSON.stringify(COPIA) });
   montado.laboratorio.refrescar();
   assert.deepEqual([tarjetas().length, pieza('#lab-status').textContent], [0, 'actualizando skills…']);
-  montado.laboratorio.mostrar();
-  assert.equal(tarjetas().length, 2);
   await lenta.soltar();
-  assert.deepEqual([tarjetas().length, pieza('#lab-status').textContent], [3, '']);
+  assert.equal(tarjetas().length, 3);
 });
 
 for (const copia of ['{roto', 'null', undefined]) {
@@ -50,7 +57,7 @@ test('una copia sin borradores o sin skills también se enseña', async (t) => {
   await lenta.soltar();
 });
 
-test('si no se puede leer: con copia, la deja y lo dice; sin ella, el motivo escapado', async (t) => {
+test('si no se puede leer y hay copia, la deja y lo dice', async (t) => {
   const con = montar(t, { rutas: { ...LECTURAS, 'GET /api/groups': () => NO_DEJA }, copia: JSON.stringify(COPIA) });
   await entrar(con);
   assert.deepEqual([tarjetas().length, pieza('#lab-status').textContent], [2, 'sin conexión — mostrando la última copia']);
