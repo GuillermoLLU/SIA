@@ -388,7 +388,6 @@ export const mountChatView = ({ api, apiBase, wsUrl, dialogs, me = null, gate, o
   createSession(); // arranque: la portada
 
   return {
-    active,
     takesOrders: () => takesOrders(active()),
     focusActive,
     loadProjects,
