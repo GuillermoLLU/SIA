@@ -90,3 +90,28 @@ test('cada ruta de gestión solo para quien tiene su vista: sin ella, 403 y no l
     assert.deepEqual(llegadas, seen);
   }
 });
+
+for (const [url, llegadas] of [
+  ['/api/skills/faq', [['skills', ['skills', 'faq']]]],
+  ['/api/groups', [['skills', ['groups']]]],
+  ['/api/drafts', [['drafts', []]]],
+  ['/api/drafts/faq', [['drafts', ['faq']]]],
+  ['/api/nada', []],
+]) {
+  test(`skills, groups y drafts llegan a su ruta con su parte, y lo que no es de nadie da 404: ${url}`, async () => {
+    const seen = [];
+    const router = createRouter({
+      ping: () => ({ sia: true }),
+      base: { current: () => ({ id: 'b1' }), clientFor: () => ({}), permsFor: async () => ({ lab: true }) },
+      auth: { context: async () => ({ user: { id: 'u1', views: ['lab'] }, accessToken: 'jwt' }) },
+      lock: { locked: () => false },
+      routes: {
+        skills: (req, res, partes) => { seen.push(['skills', partes]); res.writeHead(200); res.end('{}'); },
+        drafts: (req, res, partes) => { seen.push(['drafts', partes]); res.writeHead(200); res.end('{}'); },
+      },
+    });
+    const res = { status: 0, setHeader() {}, writeHead(s) { this.status = s; }, end() {} };
+    await router({ method: 'GET', url, headers: { 'x-sia-auth': 't' }, socket: { remoteAddress: '127.0.0.1' } }, res);
+    assert.deepEqual([res.status, seen], [llegadas.length ? 200 : 404, llegadas]);
+  });
+}

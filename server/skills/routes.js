@@ -1,7 +1,7 @@
 import { validId, validFiles, safeRelPath, touchesCommon, parseFrontmatter, skillMeta, managed } from './skills.js';
 import { skillList, removeSkillDir } from './catalog.js';
 
-const isLabWrite = (area, sub, method) => area === 'groups' || (area === 'skills' && (method === 'DELETE' || sub === 'publish'));
+const isLabWrite = (area, sub, method) => area === 'groups' || method === 'DELETE' || sub === 'publish';
 
 export const skillsRoutes = ({ json, readBody, sync, workspace }) => async (req, res, [area, sub], { db, base, perms }) => {
   if (isLabWrite(area, sub, req.method) && !perms?.lab) return json(res, 403, { error: 'Sin acceso al Laboratorio.' });

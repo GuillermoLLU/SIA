@@ -71,5 +71,8 @@ test('borrar: id válido, las comunes solo el dueño; sin permiso lab, nada de e
   assert.equal(s.tables.skills.some((x) => x.id === 'mia'), false);
   const noLab = setup({ perms: { lab: false } });
   assert.equal((await noLab.call('DELETE', ['skills', 'mia'])).status, 403);
+  assert.equal((await noLab.call('GET', ['groups'])).status, 403);
+  assert.equal((await noLab.call('POST', ['skills', 'publish'], { id: 'mia', scope: 'prj-1', files: [{ path: 'SKILL.md', content: 'otra' }] })).status, 403);
+  assert.deepEqual([noLab.tables.skills.length, noLab.tables.skill_files, noLab.synced], [3, [{ skill_id: 'mia', path: 'SKILL.md', content: 'x' }], []]);
   assert.equal((await noLab.call('GET', ['skills'])).status, 200, 'leer sí');
 });
