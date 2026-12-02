@@ -26,7 +26,7 @@ const slowSource = (gates, released) => {
 };
 const fakeRepo = (added) => ({
   extremes: () => ({ first: null, last: null }),
-  begin: () => ({ add: (r) => added.push(r.INCIDENTNUMBER), remove() {}, commit: () => ({}), rollback() {}, removed: 0 }),
+  begin: () => ({ add: (r) => added.push(r.INCIDENTNUMBER), remove() {}, floor() {}, commit: () => ({}), rollback() {}, removed: 0 }),
 });
 
 test('cancelar mientras Snowflake aún no responde: la actualización acaba al momento y se puede lanzar otra', async () => {

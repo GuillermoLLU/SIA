@@ -8,4 +8,9 @@ export default [
   { file: '../store.js', find: 'if (!signal.aborted) { t.connect', replace: 'if (signal.aborted) { t.connect', tests: ['./cancelar.test.js'] },
   { file: '../store.js', find: 'if (!signal.aborted) { t.query', replace: 'if (signal.aborted) { t.query', tests: ['./cancelar.test.js'] },
   { file: '../store.js', find: 'signal, onRow))) throw cancelled();', replace: 'signal, onRow))) {}', tests: ['./cancelar.test.js'] },
+  { file: '../query.js', find: 'saved && saved < oldest ? saved : oldest', replace: 'saved < oldest ? saved : oldest', tests: ['./suelo.test.js'] },
+  { file: '../query.js', find: 'saved && saved < oldest ? saved : oldest', replace: 'saved && saved > oldest ? saved : oldest', tests: ['./suelo.test.js'] },
+  { file: '../query.js', find: 'saved && saved < oldest ? saved : oldest', replace: 'oldest', tests: ['./suelo.test.js'] },
+  { file: '../query.js', find: 'saved && saved < oldest ? saved : oldest', replace: 'saved || oldest', tests: ['./suelo.test.js'] },
+  { file: '../store.js', find: 'run.floor(asked.floor);', replace: '', tests: ['./suelo.test.js'] },
 ];

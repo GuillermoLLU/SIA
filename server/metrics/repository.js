@@ -28,6 +28,7 @@ const SCHEMA = `
   CREATE TABLE IF NOT EXISTS worklog_entries (incident TEXT NOT NULL, seq INTEGER NOT NULL, at TEXT, who TEXT, text TEXT, PRIMARY KEY (incident, seq));
   CREATE INDEX IF NOT EXISTS worklog_at ON worklog_entries (at);
   CREATE TABLE IF NOT EXISTS jira_tickets (key TEXT PRIMARY KEY, created TEXT, resolved TEXT, status TEXT, found INTEGER NOT NULL, fetched TEXT, moves INTEGER);
+  CREATE TABLE IF NOT EXISTS load_floor (id INTEGER PRIMARY KEY CHECK (id = 1), value TEXT NOT NULL);
   PRAGMA user_version = 1;`;
 
 // Las columnas que se consultan por rango o por grupo llevan índice.
@@ -109,6 +110,7 @@ export const createRepository = ({ DatabaseSync, file, fs, now = () => new Date(
         if (db.prepare(`DELETE FROM incidents WHERE ${ID} = ?`).run(id).changes) removed++;
       },
       get removed() { return removed; },
+      floor: (value) => db.prepare('INSERT INTO load_floor (id, value) VALUES (1, ?) ON CONFLICT (id) DO UPDATE SET value = excluded.value').run(value),
       commit: () => { db.exec('COMMIT'); return counts; },
       rollback: () => db.exec('ROLLBACK'),
     };
@@ -144,7 +146,7 @@ export const createRepository = ({ DatabaseSync, file, fs, now = () => new Date(
     if (!['REPORTEDDATE', 'LASTMODIFIEDDATE'].every((c) => columns().includes(c))) return { first: null, last: null };
     const date = (c) => `CASE WHEN ${c} GLOB '[0-9][0-9][0-9][0-9]-*' THEN ${c} END`;
     const r = db.prepare(`SELECT MIN(${date('REPORTEDDATE')}) AS first, MAX(${date('LASTMODIFIEDDATE')}) AS last FROM incidents`).get();
-    return { first: r.first ?? null, last: r.last ?? null };
+    return { first: r.first ?? null, last: r.last ?? null, floor: db.prepare('SELECT value FROM load_floor').get()?.value ?? null };
   };
 
   // Los tickets Jira guardados: Map clave → { created, resolved, status, found }.

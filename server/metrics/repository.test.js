@@ -123,7 +123,7 @@ test('extremes: la apertura más antigua y la última modificación, de todos lo
   assert.deepEqual(repo.extremes(), { first: null, last: null });
   run(repo, inc(), inc({ INCIDENTNUMBER: 'INC2', REPORTEDDATE: '2025-12-31 23:00:00.000', LASTMODIFIEDDATE: '2026-04-02 08:00:00.000', ASSIGNEDGROUP: 'OTRO' }),
     inc({ INCIDENTNUMBER: 'INC3', REPORTEDDATE: '', LASTMODIFIEDDATE: '' }));
-  assert.deepEqual(repo.extremes(), { first: '2025-12-31 23:00:00.000', last: '2026-04-02 08:00:00.000' });
+  assert.deepEqual(repo.extremes(), { first: '2025-12-31 23:00:00.000', last: '2026-04-02 08:00:00.000', floor: null });
   s.done();
 });
 
