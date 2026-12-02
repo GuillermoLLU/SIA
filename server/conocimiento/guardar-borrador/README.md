@@ -1,6 +1,6 @@
 # guardar-borrador (bridge)
 
-`PUT /api/drafts/:id { files: [{ path, content }] }`: guarda un borrador del Laboratorio en este equipo, desde cero: lo que tuviera antes se va. Lo escribe entero aparte, en `.<id>`, y lo cambia de una vez: si el disco falla, se queda el de antes y no queda nada a medias. Pide que la clave de poder de quien llama abra el Laboratorio (`lab`). El id es el de una skill, como en [ver-borrador](../ver-borrador/).
+`PUT /api/drafts/:id { files: [{ path, content }] }`: guarda un borrador del Laboratorio en este equipo, desde cero: lo que tuviera antes se va. Lo escribe entero aparte, en `.<id>`; después aparta el de antes en `.<id>.anterior`, pone el nuevo en su sitio y, al final, borra el apartado. Si el disco falla al escribir, al apartar o al poner el nuevo, el de antes sigue en su sitio (o en `.<id>.anterior`, si tampoco deja devolverlo). Si solo falla borrar el apartado, el nuevo ya está guardado aunque responda 500. Lo que quede aparte por un fallo o un cierre no sale en la lista y lo quita el siguiente guardado que acabe bien. Pide que la clave de poder de quien llama abra el Laboratorio (`lab`). El id es el de una skill, como en [ver-borrador](../ver-borrador/).
 
 Valida en la entrada, antes de escribir nada:
 
@@ -31,4 +31,4 @@ Valida en la entrada, antes de escribir nada:
 - Compartido de conocimiento, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`servirConContexto`, `carpetaTemporal` y `ponerBorrador`) y `compartido/pruebas/constantes.js` (el borrador de prueba, los ids que valen y los que no, las claves que abren o no el Laboratorio y quien lo usa en los e2e con su base).
 - Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`pedir`), `shared/pruebas/constantes.js` (`E2E`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`: `abrirBridge`).
 
-En las pruebas, `pruebas/ayudantes.js` lee lo que queda en disco para comprobarlo y simula un disco que se llena al escribir el segundo fichero.
+En las pruebas, `pruebas/ayudantes.js` lee lo que queda en disco para comprobarlo y simula un disco que se llena al escribir el segundo fichero y otro que no deja renombrar.

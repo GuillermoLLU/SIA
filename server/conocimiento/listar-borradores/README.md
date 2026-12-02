@@ -1,6 +1,6 @@
 # listar-borradores (bridge)
 
-`GET /api/drafts`: los borradores del Laboratorio guardados en este equipo, el id de cada uno (el nombre de su carpeta). Solo cuentan las carpetas con forma de id de skill: lo que deje a medias un guardado cortado por un cierre (`.<id>`) no sale. Sin ninguno guardado todavía, la lista vacía. Pide que la clave de poder de quien llama abra el Laboratorio (`lab`).
+`GET /api/drafts`: los borradores del Laboratorio guardados en este equipo, el id de cada uno (el nombre de su carpeta). Solo cuentan las carpetas con forma de id de skill: lo que deje aparte un guardado cortado (`.<id>` y `.<id>.anterior`) no sale. Sin ninguno guardado todavía, la lista vacía. Pide que la clave de poder de quien llama abra el Laboratorio (`lab`).
 
 | Respuesta | Cuándo |
 |---|---|

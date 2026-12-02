@@ -6,7 +6,7 @@ import { rutaGuardarBorrador } from '../rutas.js';
 import { pedir } from '../../../shared/pruebas/ayudantes.js';
 import { carpetaTemporal, ponerBorrador, servirConContexto } from '../../compartido/pruebas/ayudantes.js';
 import { ABRE_TODO, BORRADOR, ID_MAL, IDS_DE_SKILL_EN_EL_LIMITE, IDS_DE_SKILL_NO_VALIDOS, NO_LABORATORIO, SOLO_LAB, SOLO_LECTURA } from '../../compartido/pruebas/constantes.js';
-import { discoQueSeLlena, enDisco } from './ayudantes.js';
+import { discoQueNoRenombra, discoQueSeLlena, enDisco } from './ayudantes.js';
 import { CUERPOS_SIN_FICHEROS, EN_EL_LIMITE, FICHERO_MAL, FICHEROS_MAL, FUERA_DEL_LIMITE, PARECIDAS, RESTO_DE_UN_CORTE, RUTA_MAL, RUTAS_QUE_NO_VALEN, RUTAS_QUE_VALEN, SIN_FICHEROS } from './constantes.js';
 
 test('guarda el borrador con sus ficheros en sus carpetas, y lo que tenía antes se va', async (t) => {
@@ -50,6 +50,49 @@ test('si el disco falla a mitad, el borrador de antes se queda como estaba y no 
   assert.deepEqual(await pedir(`${url}/faq`, 'PUT', { files: BORRADOR }), { status: 500, body: { error: 'Error interno.' } });
   assert.deepEqual([enDisco(path.join(carpeta, 'faq')), fs.readdirSync(carpeta)], [RESTO_DE_UN_CORTE, ['faq']]);
 });
+
+for (const nombre of ['faq', '.faq']) {
+  test(`si el disco no deja renombrar ${nombre}, el borrador de antes se queda como estaba y no queda nada más`, async (t) => {
+    t.mock.method(console, 'error', () => {});
+    const carpeta = carpetaTemporal(t);
+    ponerBorrador(carpeta, 'faq', RESTO_DE_UN_CORTE);
+    discoQueNoRenombra(t, nombre);
+    const url = await servirConContexto(t, rutaGuardarBorrador(carpeta), { perms: ABRE_TODO });
+    assert.deepEqual(await pedir(`${url}/faq`, 'PUT', { files: BORRADOR }), { status: 500, body: { error: 'Error interno.' } });
+    assert.deepEqual([enDisco(path.join(carpeta, 'faq')), fs.readdirSync(carpeta)], [RESTO_DE_UN_CORTE, ['faq']]);
+  });
+}
+
+test('si el disco no deja renombrar uno que aún no existía, no queda nada y el registro dice ese motivo', async (t) => {
+  const registro = t.mock.method(console, 'error', () => {});
+  const carpeta = carpetaTemporal(t);
+  discoQueNoRenombra(t, '.faq');
+  const url = await servirConContexto(t, rutaGuardarBorrador(carpeta), { perms: ABRE_TODO });
+  assert.equal((await pedir(`${url}/faq`, 'PUT', { files: BORRADOR })).status, 500);
+  assert.deepEqual(fs.readdirSync(carpeta), []);
+  assert.match(registro.mock.calls[0].arguments[0], /EPERM/);
+});
+
+test('si un cierre dejó apartado el de antes y el siguiente guardado falla, vuelve a su sitio', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const carpeta = carpetaTemporal(t);
+  ponerBorrador(carpeta, '.faq.anterior', RESTO_DE_UN_CORTE);
+  discoQueNoRenombra(t, '.faq');
+  const url = await servirConContexto(t, rutaGuardarBorrador(carpeta), { perms: ABRE_TODO });
+  assert.equal((await pedir(`${url}/faq`, 'PUT', { files: BORRADOR })).status, 500);
+  assert.deepEqual([enDisco(path.join(carpeta, 'faq')), fs.readdirSync(carpeta)], [RESTO_DE_UN_CORTE, ['faq']]);
+});
+
+for (const habia of [[], BORRADOR.slice(0, 1)]) {
+  test(`si un cierre dejó apartado el de antes, el siguiente guardado lo quita: con ${habia.length} ficheros guardados`, async (t) => {
+    const carpeta = carpetaTemporal(t);
+    ponerBorrador(carpeta, 'faq', habia);
+    ponerBorrador(carpeta, '.faq.anterior', RESTO_DE_UN_CORTE);
+    const url = await servirConContexto(t, rutaGuardarBorrador(carpeta), { perms: ABRE_TODO });
+    assert.deepEqual(await pedir(`${url}/faq`, 'PUT', { files: BORRADOR }), { status: 200, body: { ok: true } });
+    assert.deepEqual([enDisco(path.join(carpeta, 'faq')), fs.readdirSync(carpeta)], [BORRADOR, ['faq']]);
+  });
+}
 
 for (const [i, ficheros] of EN_EL_LIMITE.entries()) {
   test(`en el límite se guarda: ${i}`, async (t) => {
