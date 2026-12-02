@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
+import { dejarReposar, relojDePrueba } from '../../../ui/pruebas/ayudantes-dialogo.js';
 import { abrirFichaDe, conPortapapeles, elegir, encendidas, escribirEn, llamadasA, pulsar, respuestaDelBridge, textoDe, textosSueltos } from './ayudantes.js';
 import { ANA, CLAVES_NUEVAS, LUIS, YO } from './constantes.js';
 
@@ -214,6 +215,7 @@ test('borrar: el aviso del bridge, si lo hay; si no la borra, su motivo y el bot
 });
 
 test('volver sin cambios vuelve a la lista; con cambios o una contraseña nueva, pregunta y solo descarta si se confirma', async (t) => {
+  relojDePrueba(t);
   const { raiz, ficha, pantallas } = await abrirFichaDe(t, LUIS.id);
   pantallas.at(-1).back();
   await asentar();
@@ -226,11 +228,13 @@ test('volver sin cambios vuelve a la lista; con cambios o una contraseña nueva,
   assert.deepEqual([document.getElementById('dialog-title').textContent, document.getElementById('dialog-body').innerHTML, document.getElementById('dialogo').hidden], ['Cambios sin guardar', '<p class="dlg-lead">Si vuelves al equipo se pierden los cambios de esta persona.</p>', false]);
   await pulsar(document.querySelector('#dialog-actions .lab-btn:not(.primary)'));
   assert.equal(ficha().hidden, false);
+  await dejarReposar(t);
   volver();
   await asentar();
   assert.equal(document.querySelector('#dialog-actions .primary').textContent, 'Descartar cambios');
   await pulsar(document.querySelector('#dialog-actions .primary'));
   assert.deepEqual([ficha().hidden, pantallas.at(-1), raiz.classList.contains('open')], [true, null, false]);
+  await dejarReposar(t);
   await pulsar(raiz.querySelector('.pp-row[data-id="u-luis"]'));
   await pulsar(ficha().querySelector('[data-new-pw]'));
   pantallas.at(-1).back();

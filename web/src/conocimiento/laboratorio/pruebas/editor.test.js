@@ -105,14 +105,16 @@ for (const escrita of ['//phases/02.md', 'phases/02.md']) {
   });
 }
 
-for (const escrita of [null, '', '/']) {
-  test(`«+ fichero» sin ruta no añade nada: ${JSON.stringify(escrita)}`, async (t) => {
-    const montado = montar(t, { respuestas: [escrita] });
-    await entrar(montado, 1);
-    await pulsarPestana('+ fichero');
-    assert.deepEqual([pestanas().length, estado()[0], montado.vistos.length], [3, 'publicada', 1]);
-  });
-}
+test('«+ fichero» cancelado no añade nada; sin ruta, lo dice', async (t) => {
+  const montado = montar(t, { respuestas: [null, '', '/'] });
+  await entrar(montado, 1);
+  await pulsarPestana('+ fichero');
+  assert.equal(montado.vistos.length, 1);
+  await pulsarPestana('+ fichero');
+  await pulsarPestana('+ fichero');
+  const falta = ['alert', 'Falta la ruta', 'Escribe la ruta del fichero.'];
+  assert.deepEqual([montado.vistos[2], montado.vistos[4], pestanas().length, estado()[0]], [falta, falta, 3, 'publicada']);
+});
 
 test('«+ fichero» con una ruta que ya está lo dice, escapado, y no toca el que había', async (t) => {
   const montado = montar(t, { respuestas: ['a<b>.md', 'a<b>.md'] });
@@ -166,7 +168,7 @@ test('«Nueva skill» abre un borrador con la plantilla, sin guardar', async (t)
 
 for (const [escrito, aviso] of [
   [null, undefined],
-  ['', undefined],
+  ['', ['alert', 'Falta el identificador', 'Escribe un identificador para la skill.']],
   ['con espacios', ['alert', 'Identificador inválido', 'Usa solo letras, números y guiones (p. ej. <code>knowledge-faq</code>).']],
   ['FAQ', ['alert', 'Ya existe', 'Ya hay una skill o un borrador <code>faq</code>.']],
   ['prisa', ['alert', 'Ya existe', 'Ya hay una skill o un borrador <code>prisa</code>.']],

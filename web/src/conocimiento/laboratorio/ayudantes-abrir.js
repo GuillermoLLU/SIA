@@ -3,7 +3,7 @@ import { sinPendientes } from './ayudantes-acciones.js';
 import { abrirEditor } from './ayudantes-editor.js';
 import { idLimpio, listaDeFicheros, plantilla } from './ayudantes-reglas.js';
 import { enSuTurno } from './ayudantes-turnos.js';
-import { ID_NO_VALIDO, SKILL_MD } from './constantes.js';
+import { FALTA_EL_ID, ID_NO_VALIDO, SKILL_MD } from './constantes.js';
 
 const sePuedeSustituir = async (e) => {
   const libre = await sinPendientes(e, `<strong>${esc(e.abierta?.id)}</strong> tiene cambios sin guardar y los perderás. ¿Abrir otra igualmente?`, 'Abrir sin guardar');
@@ -43,9 +43,10 @@ export const abrirPublicada = (e, id) => deUnaEnUna(e, () => pedirYAbrir(e, asyn
 
 export const crearSkill = (e) => deUnaEnUna(e, async () => {
   const escrito = await e.dialogs.prompt('Nueva skill', 'knowledge-faq', 'Identificador en kebab-case (será la carpeta y el nombre técnico):');
-  if (!escrito) return;
+  if (escrito === null) return;
   const id = idLimpio(escrito);
-  if (!id) await e.dialogs.alert('Identificador inválido', ID_NO_VALIDO);
+  if (!escrito) await e.dialogs.alert('Falta el identificador', FALTA_EL_ID);
+  else if (!id) await e.dialogs.alert('Identificador inválido', ID_NO_VALIDO);
   else if (e.ids.has(id)) await e.dialogs.alert('Ya existe', `Ya hay una skill o un borrador <code>${esc(id)}</code>.`);
   else if (await sePuedeSustituir(e)) abrirEditor(e, { id, ficheros: [{ path: SKILL_MD, content: plantilla(id) }], esBorrador: true, scope: null, sucia: true, estado: 'borrador nuevo (sin guardar)' });
 });

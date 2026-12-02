@@ -1,17 +1,15 @@
 import { PAUSA_ENTRE_DIALOGOS_MS } from './constantes-dialogo.js';
 
-export const taparDuranteLaPausa = (overlay, onEscape) => {
+export const reposar = () => new Promise((listo) => { setTimeout(listo, PAUSA_ENTRE_DIALOGOS_MS); });
+
+export const taparHasta = async (overlay, onEscape, fin) => {
   const caja = overlay.firstElementChild;
   const soltarEscape = onEscape(() => {});
   caja.hidden = true;
   overlay.hidden = false;
-  return new Promise((listo) => {
-    setTimeout(() => {
-      soltarEscape();
-      caja.hidden = false;
-      listo();
-    }, PAUSA_ENTRE_DIALOGOS_MS);
-  });
+  await fin;
+  soltarEscape();
+  caja.hidden = false;
 };
 
 const campoDe = (body, { placeholder }) => {
@@ -50,7 +48,7 @@ export const abrirDialogo = (overlay, onEscape, { title, bodyHTML, input = null,
       if (evento.key !== 'Enter') return;
       evento.preventDefault();
       evento.stopPropagation();
-      aceptar();
+      if (!evento.repeat) aceptar();
     };
     const dejarDeEscucharEscape = onEscape(cancelar);
     overlay.addEventListener('keydown', alTeclear);

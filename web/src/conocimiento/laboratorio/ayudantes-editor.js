@@ -2,7 +2,7 @@ import { esc } from '../../ui/html.js';
 import { pickerHtml } from '../../ui/picker.js';
 import { opcionesDeVisibilidad } from './ayudantes-reglas.js';
 import { siEstaLibre } from './ayudantes-turnos.js';
-import { SIN_GUARDAR, SKILL_MD, SOLO_LECTURA } from './constantes.js';
+import { FALTA_LA_RUTA, SIN_GUARDAR, SKILL_MD, SOLO_LECTURA } from './constantes.js';
 
 export const pintarEstado = (e, texto) => {
   e.estado.textContent = texto;
@@ -29,8 +29,12 @@ const quitarFichero = async (e, ruta) => {
 
 const anadirFichero = async (e) => {
   const escrita = await e.dialogs.prompt('Nuevo fichero', 'phases/01-captura.md', 'Ruta relativa dentro de la skill:');
-  const ruta = escrita?.replace(/^\/+/, '');
-  if (!ruta) return;
+  if (escrita === null) return;
+  const ruta = escrita.replace(/^\/+/, '');
+  if (!ruta) {
+    await e.dialogs.alert('Falta la ruta', FALTA_LA_RUTA);
+    return;
+  }
   if (e.abierta.ficheros.has(ruta)) {
     await e.dialogs.alert('Ya existe', `La skill ya tiene un fichero <code>${esc(ruta)}</code>.`);
     return;

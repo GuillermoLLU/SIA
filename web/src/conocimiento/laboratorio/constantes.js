@@ -26,4 +26,6 @@ export const COMUN = 'Común';
 export const COMUN_PARA_TODOS = 'Común (todos)';
 export const SIN_GUARDAR = 'cambios sin guardar';
 export const SOLO_LECTURA = 'común · solo lectura (la edita quien tiene Administración)';
+export const FALTA_EL_ID = 'Escribe un identificador para la skill.';
+export const FALTA_LA_RUTA = 'Escribe la ruta del fichero.';
 export const ID_NO_VALIDO = 'Usa solo letras, números y guiones (p. ej. <code>knowledge-faq</code>).';

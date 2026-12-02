@@ -1,11 +1,13 @@
-export const enFila = (abrir, pausa) => {
+export const enFila = (abrir, { reposar, tapar }) => {
   let ultimo = null;
   return (opciones) => {
-    const turno = ultimo ? ultimo.then(pausa).then(() => abrir(opciones)) : abrir(opciones);
-    ultimo = turno;
-    turno.then(() => {
-      if (ultimo === turno) ultimo = null;
+    const previo = ultimo;
+    const cerrado = previo ? previo.cerrado.then(() => tapar(previo.reposado)).then(() => abrir(opciones)) : abrir(opciones);
+    const este = { cerrado, reposado: cerrado.then(reposar) };
+    ultimo = este;
+    este.reposado.then(() => {
+      if (ultimo === este) ultimo = null;
     });
-    return turno;
+    return cerrado;
   };
 };

@@ -1,48 +1,47 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { enFila } from './en-fila.js';
 import { asentar } from './pruebas/ayudantes-dom.js';
+import { filaDePrueba } from './pruebas/ayudantes-dialogo.js';
 
-test('libre, abre en el momento; con uno abierto, el siguiente espera a que se cierre y a la pausa, y cada uno recibe lo suyo', async () => {
-  const pasos = [];
-  const cierres = [];
-  const pausas = [];
-  const abrir = enFila((opciones) => {
-    pasos.push(opciones);
-    return new Promise((cerrar) => cierres.push(cerrar));
-  }, () => new Promise((listo) => pausas.push(listo)));
-  const primero = abrir('uno');
-  const segundo = abrir('dos');
-  const tercero = abrir('tres');
-  assert.deepEqual(pasos, ['uno']);
-  cierres[0]('A');
-  await asentar();
-  assert.deepEqual([await primero, pasos, pausas.length], ['A', ['uno'], 1]);
-  pausas[0]();
-  await asentar();
-  assert.deepEqual(pasos, ['uno', 'dos']);
-  cierres[1]('B');
-  await asentar();
-  pausas[1]();
-  await asentar();
-  cierres[2]('C');
-  assert.deepEqual([await segundo, await tercero, pasos], ['B', 'C', ['uno', 'dos', 'tres']]);
-  await asentar();
-  abrir('cuatro');
-  assert.deepEqual([pasos.at(-1), pausas.length], ['cuatro', 2]);
+test('libre, abre en el momento; con uno abierto, el siguiente espera a que se cierre y repose, con todo tapado, y cada uno recibe lo suyo', async () => {
+  const fila = filaDePrueba();
+  const primero = fila.abrir('uno');
+  const segundo = fila.abrir('dos');
+  const tercero = fila.abrir('tres');
+  assert.deepEqual([fila.pasos, fila.tapados()], [['uno'], 0]);
+  await fila.cerrar('A');
+  assert.deepEqual([await primero, fila.pasos, fila.tapados()], ['A', ['uno'], 1]);
+  await fila.reposar();
+  assert.deepEqual([fila.pasos, fila.tapados()], [['uno', 'dos'], 0]);
+  await fila.cerrar('B');
+  await fila.reposar();
+  await fila.cerrar('C');
+  assert.deepEqual([await segundo, await tercero, fila.pasos], ['B', 'C', ['uno', 'dos', 'tres']]);
 });
 
-test('al cerrarse uno con otro esperando, el que llega después sigue detrás', async () => {
-  const pasos = [];
-  const cierres = [];
-  const abrir = enFila((opciones) => {
-    pasos.push(opciones);
-    return new Promise((cerrar) => cierres.push(cerrar));
-  }, async () => {});
-  abrir('uno');
-  abrir('dos');
-  cierres[0]();
+test('el que se abre nada más cerrarse otro también espera a que repose; después, abre en el momento', async () => {
+  const fila = filaDePrueba();
+  fila.abrir('uno');
+  await fila.cerrar();
+  fila.abrir('dos');
   await asentar();
-  abrir('tres');
-  assert.deepEqual(pasos, ['uno', 'dos']);
+  assert.deepEqual([fila.pasos, fila.tapados()], [['uno'], 1]);
+  await fila.reposar();
+  assert.deepEqual([fila.pasos, fila.tapados()], [['uno', 'dos'], 0]);
+  await fila.cerrar();
+  assert.equal(fila.tapados(), 0);
+  await fila.reposar();
+  fila.abrir('tres');
+  assert.deepEqual(fila.pasos, ['uno', 'dos', 'tres']);
+});
+
+test('cuando reposa uno con otro ya detrás, el que llega después sigue en la fila', async () => {
+  const fila = filaDePrueba();
+  fila.abrir('uno');
+  fila.abrir('dos');
+  await fila.cerrar();
+  await fila.reposar();
+  fila.abrir('tres');
+  await asentar();
+  assert.deepEqual(fila.pasos, ['uno', 'dos']);
 });
