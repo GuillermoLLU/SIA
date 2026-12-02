@@ -392,7 +392,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
   await applyBase(null); // sin sesión aún: sin base (llega al iniciar sesión)
 
   // El socket de los chats: solo desde esta máquina y con sesión iniciada, comprobada al aceptar la conexión
-  const wss = new WebSocketServer({ host: HOST, port: ports.ws, verifyClient: (info, cb) => { aceptarConexion(info.req).then((ok) => cb(ok, 401, 'Inicia sesión.')); } });
+  const wss = new WebSocketServer({ host: HOST, port: ports.ws, maxPayload: 2 ** 21, verifyClient: (info, cb) => { aceptarConexion(info.req).then((ok) => cb(ok, 401, 'Inicia sesión.')); } });
   wss.on('error', inUse(ports.ws));
   wss.on('connection', atenderConexion);
   console.log(`[sia] chats en ws://localhost:${ports.ws}`);
