@@ -13,6 +13,7 @@ export default [
   { file: '../query.js', find: 'saved && saved < oldest ? saved : oldest', replace: 'oldest', tests: ['./suelo.test.js'] },
   { file: '../query.js', find: 'saved && saved < oldest ? saved : oldest', replace: 'saved || oldest', tests: ['./suelo.test.js'] },
   { file: '../store.js', find: 'run.floor(asked.floor);', replace: '', tests: ['./suelo.test.js'] },
+  { file: '../store.js', find: 'floor: repo.savedFloor()', replace: 'floor: null', tests: ['./suelo.test.js'] },
   { file: './revision-helpers.js', find: '/^\\d{1,5}$/', replace: '/\\d{1,5}/', tests: ['./revision-helpers.test.js'] },
   { file: './revision-helpers.js', find: '? Number(texto) : NaN', replace: '? Number(texto) : 2000', tests: ['./revision-helpers.test.js'] },
   { file: './revision-helpers.js', find: 'puerto >= PUERTO_VALIDO.desde', replace: 'puerto > PUERTO_VALIDO.desde', tests: ['./revision-helpers.test.js'] },

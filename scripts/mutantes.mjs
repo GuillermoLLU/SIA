@@ -1,18 +1,11 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-
-const ROOT = path.resolve(import.meta.dirname, '..');
-const HOOK = pathToFileURL(path.join(ROOT, 'scripts/mutantes-hook.mjs')).href;
-const files = ['web/src', 'server'].flatMap((dir) => readdirSync(path.join(ROOT, dir), { recursive: true })
-  .filter((f) => /(^|[\\/])pruebas[\\/]mutantes\.js$/.test(f)).map((f) => path.join(ROOT, dir, f)));
-
-const run = (tests, mutant) => spawnSync(process.execPath, ['--import', HOOK, '--test', '--test-isolation=none', ...tests],
-  { cwd: ROOT, env: { ...process.env, SIA_MUTANT: JSON.stringify(mutant) }, encoding: 'utf8', timeout: 120000 });
+import { ROOT } from './mutantes-constantes.mjs';
+import { ficheros, run } from './mutantes-helpers.mjs';
 
 let survived = 0, total = 0;
-for (const file of files) {
+for (const file of ficheros()) {
   const dir = path.dirname(file);
   for (const m of (await import(pathToFileURL(file).href)).default) {
     const target = path.resolve(dir, m.file), tests = m.tests.map((t) => path.resolve(dir, t));

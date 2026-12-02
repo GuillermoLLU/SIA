@@ -46,7 +46,7 @@ Además, de `snowflake-sdk` (el conector) y de `node:sqlite` (el repositorio loc
 
 ## Pruebas
 
-- Los unitarios que ya había van junto al código (`*.test.js`). Los nuevos van en `pruebas/`, con sus mutantes en `pruebas/mutantes.js`.
+- Los unitarios que ya había van junto al código (`*.test.js`). Los nuevos van en `pruebas/`, con sus mutantes en `pruebas/mutantes.js`. Sus ayudas (fuentes y repositorio simulados, filas) están en `pruebas/ayudantes.js`, y sus datos fijos, en `pruebas/constantes.js`.
 - `pruebas/cancelar.e2e.js` y `pruebas/suelo.e2e.js` abren SIA entero por un solo puerto con `pruebas/ayudantes-revision.js`, lo mismo que `npm run revision`, y le piden por ese puerto. `pruebas/bridge-falso.mjs` simula en el bridge Supabase, la VPN y Snowflake (`pruebas/snowflake-falso.js`): ni abre el navegador ni sale de la máquina.
 
 ## Revisión en vivo

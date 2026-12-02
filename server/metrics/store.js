@@ -89,7 +89,7 @@ export const createMetricsStore = (dir, { repo, source, jira = null, fs, now = (
     const t = { start: ms() };
     try {
       const empty = repo.extremes().first === null;
-      const asked = empty && range?.from ? firstLoadRange(range) : rangeOf(repo.extremes());
+      const asked = empty && range?.from ? firstLoadRange(range) : rangeOf({ ...repo.extremes(), floor: repo.savedFloor() });
       const { sql, binds } = buildQuery(asked);
       const run = repo.begin();
       let counts, rows = 0;

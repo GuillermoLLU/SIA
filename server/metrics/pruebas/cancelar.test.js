@@ -1,33 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createMetricsStore } from '../store.js';
-import { REQUIRED, GROUP } from '../dataset.js';
-
-const ROW = { ...Object.fromEntries(REQUIRED.map((c) => [c, ''])), INCIDENTNUMBER: 'INC000000000001', ASSIGNEDGROUP: GROUP, REPORTEDDATE: '2026-02-01 10:00:00.000' };
-const gate = () => { let open; const shut = new Promise((ok) => { open = ok; }); return { shut, open }; };
-const tick = () => new Promise((ok) => setTimeout(ok, 5));
-
-const slowSource = (gates, released) => {
-  let call = 0;
-  return {
-    async *rows(sql, binds, { onConnect, onTotal }) {
-      const mine = gates[call++];
-      try {
-        await mine.shut;
-        onConnect();
-        onTotal(5);
-        yield ROW;
-        await new Promise(() => {});
-      } finally {
-        released.push(gates.indexOf(mine));
-      }
-    },
-  };
-};
-const fakeRepo = (added) => ({
-  extremes: () => ({ first: null, last: null }),
-  begin: () => ({ add: (r) => added.push(r.INCIDENTNUMBER), remove() {}, floor() {}, commit: () => ({}), rollback() {}, removed: 0 }),
-});
+import { fakeRepo, gate, slowSource, tick } from './ayudantes.js';
 
 test('cancelar mientras Snowflake aún no responde: la actualización acaba al momento y se puede lanzar otra', async () => {
   const gates = [gate(), gate()], released = [], added = [];

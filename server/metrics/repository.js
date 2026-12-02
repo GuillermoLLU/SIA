@@ -146,8 +146,9 @@ export const createRepository = ({ DatabaseSync, file, fs, now = () => new Date(
     if (!['REPORTEDDATE', 'LASTMODIFIEDDATE'].every((c) => columns().includes(c))) return { first: null, last: null };
     const date = (c) => `CASE WHEN ${c} GLOB '[0-9][0-9][0-9][0-9]-*' THEN ${c} END`;
     const r = db.prepare(`SELECT MIN(${date('REPORTEDDATE')}) AS first, MAX(${date('LASTMODIFIEDDATE')}) AS last FROM incidents`).get();
-    return { first: r.first ?? null, last: r.last ?? null, floor: db.prepare('SELECT value FROM load_floor').get()?.value ?? null };
+    return { first: r.first ?? null, last: r.last ?? null };
   };
+  const savedFloor = () => db.prepare('SELECT value FROM load_floor').get()?.value ?? null;
 
   // Los tickets Jira guardados: Map clave → { created, resolved, status, found }.
   const jiraTickets = () => new Map(db.prepare('SELECT * FROM jira_tickets').all().map((t) => [t.key, t]));
@@ -201,5 +202,5 @@ export const createRepository = ({ DatabaseSync, file, fs, now = () => new Date(
     db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
   };
 
-  return { begin, incidents, count, reportCount, firstYear, extremes, jiraTickets, saveJira, jiraFetched, clearAll, close: () => db.close() };
+  return { begin, incidents, count, reportCount, firstYear, extremes, savedFloor, jiraTickets, saveJira, jiraFetched, clearAll, close: () => db.close() };
 };

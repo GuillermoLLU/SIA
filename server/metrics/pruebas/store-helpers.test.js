@@ -1,13 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { download } from '../store-helpers.js';
-
-const rowsOf = (...items) => ({ async *[Symbol.asyncIterator]() { for (const r of items) { if (r instanceof Error) throw r; yield r; } } });
-const never = (closed = []) => ({
-  [Symbol.asyncIterator]() { return this; },
-  next: () => new Promise(() => {}),
-  return: async () => { closed.push(true); return { done: true }; },
-});
+import { never, rowsOf } from './ayudantes.js';
 
 test('download: entrega cada fila en orden y, al acabar la fuente, da true', async () => {
   const seen = [];

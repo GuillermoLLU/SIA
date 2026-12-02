@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { abrirBridge, fila } from './ayudantes-e2e.js';
+import { abrirBridge } from './ayudantes-e2e.js';
+import { fila } from './ayudantes.js';
 import { E2E } from './constantes.js';
 
 const A = fila({ INCIDENTNUMBER: 'INC000000000001', REPORTEDDATE: '2025-01-02 09:00:00.000', LASTMODIFIEDDATE: '2025-01-02 10:00:00.000' });

@@ -74,6 +74,11 @@ const servir = (web, bridge, puerto) => preview({
   },
 });
 
+export const salirCon = (revision) => async () => {
+  await revision.cerrar();
+  process.exit(0);
+};
+
 export const abrirRevision = async (escenario, puerto) => {
   const casa = fs.mkdtempSync(path.join(os.tmpdir(), 'sia-revision-'));
   const web = path.join(casa, 'web'), datos = path.join(casa, 'snowflake.json'), clave = randomUUID();

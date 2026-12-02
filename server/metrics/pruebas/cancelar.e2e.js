@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { setTimeout as dormir } from 'node:timers/promises';
-import { abrirBridge, fila } from './ayudantes-e2e.js';
+import { abrirBridge } from './ayudantes-e2e.js';
+import { fila } from './ayudantes.js';
 import { E2E, SONDEO_MS } from './constantes.js';
 
 test('cancelar mientras Snowflake aún conecta: se corta al momento y la siguiente actualización trae los datos', E2E, async (t) => {

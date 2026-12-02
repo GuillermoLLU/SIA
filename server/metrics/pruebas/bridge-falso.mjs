@@ -1,14 +1,13 @@
-import { randomUUID } from 'node:crypto';
 import dns from 'node:dns';
 import fs from 'node:fs';
 import path from 'node:path';
 import { registerHooks, syncBuiltinESMExports } from 'node:module';
 import { MockAgent, setGlobalDispatcher } from 'undici';
+import { sesion } from './bridge-falso-helpers.mjs';
 import { IP_PRIVADA, RAIZ, SNOWFLAKE_FALSO, USUARIO } from './constantes.js';
 
 if (process.connected) process.on('disconnect', () => process.exit(0));
 
-const sesion = () => ({ access_token: randomUUID(), refresh_token: randomUUID(), expires_in: 3600 });
 const agente = new MockAgent();
 agente.enableNetConnect(/^(127\.0\.0\.1|localhost)(:\d+)?$/);
 const supabase = agente.get(process.env.SIA_PLATFORM_URL);

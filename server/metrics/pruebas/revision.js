@@ -1,5 +1,5 @@
-import { abrirRevision } from './ayudantes-revision.js';
-import { fila } from './ayudantes-e2e.js';
+import { abrirRevision, salirCon } from './ayudantes-revision.js';
+import { fila } from './ayudantes.js';
 import { puertoDe } from './revision-helpers.js';
 import { EMAIL, ESPERA_REVISION_MS, FILAS_REVISION, PUERTO_VALIDO } from './constantes.js';
 
@@ -19,9 +19,6 @@ Cuenta: ${EMAIL} · contraseña: ${revision.clave}
 Métricas trae de un Snowflake simulado ${FILAS_REVISION.length} incidencias; cada conexión tarda ${ESPERA_REVISION_MS / 1000} s, sin abrir el SSO.
 Ctrl+C para cerrar.`);
 
-const salir = async () => {
-  await revision.cerrar();
-  process.exit(0);
-};
+const salir = salirCon(revision);
 process.once('SIGINT', salir);
 process.once('SIGTERM', salir);
