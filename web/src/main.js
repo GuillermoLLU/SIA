@@ -90,7 +90,7 @@ chat = mountChatView({
   onLogin: openProviders,
   onPalette: () => palette.alternar(),
 });
-palette = montarPaletaDeSkills({ hayChat: chat.takesOrders, mandar: chat.sendOrder });
+palette = montarPaletaDeSkills({ casa: document.querySelector('.app'), hayChat: chat.takesOrders, mandar: chat.sendOrder });
 
 /* ── Configuración ─────────────────────────────────────────────── */
 const settings = mountSettings({ api });

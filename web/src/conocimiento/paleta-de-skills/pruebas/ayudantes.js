@@ -1,15 +1,12 @@
-import fs from 'node:fs';
 import { conDom } from '../../../ui/pruebas/ayudantes-dom.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { montarPaletaDeSkills } from '../paleta-de-skills.js';
-import { INDEX, SKILLS } from './constantes.js';
-
-const fragmento = () => fs.readFileSync(INDEX, 'utf8').match(/<div class="palette-overlay"[\s\S]*?<\/footer>\s*<\/div>\s*<\/div>/)[0];
+import { SKILLS } from './constantes.js';
 
 export const montar = (t, { chat = { hay: true }, llega = true, skills = SKILLS } = {}) => {
-  conDom(t, fragmento());
+  conDom(t);
   const mandadas = [];
-  const paleta = montarPaletaDeSkills({ hayChat: () => chat.hay, mandar: (texto) => { mandadas.push(texto); return llega; } });
+  const paleta = montarPaletaDeSkills({ casa: document.querySelector('.app'), hayChat: () => chat.hay, mandar: (texto) => { mandadas.push(texto); return llega; } });
   paleta.ponerSkills(skills);
   return { paleta, mandadas };
 };

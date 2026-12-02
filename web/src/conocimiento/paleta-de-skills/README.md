@@ -10,7 +10,7 @@ Cada vez que se abre empieza de cero, con la primera elegida.
 
 ## Cómo se invoca
 
-`montarPaletaDeSkills({ hayChat, mandar })`, desde `web/src/main.js`, sobre la paleta de `index.html` (`#skills-palette`). `hayChat()` dice si el chat activo admite órdenes y `mandar(texto)` le manda un mensaje y devuelve si ha llegado: los da el Chat. Devuelve `{ alternar, ponerSkills }`: `alternar` la abre o la cierra, desde el botón del Chat; `ponerSkills(skills)` le da las de la base, al conectarse los chats y al actualizar el Laboratorio.
+`montarPaletaDeSkills({ casa, hayChat, mandar })`, desde `web/src/main.js`. Pinta su marcado, cerrado, al final de `casa`, que es `.app` de `index.html`. `hayChat()` dice si el chat activo admite órdenes y `mandar(texto)` le manda un mensaje y devuelve si ha llegado: los da el Chat. Devuelve `{ alternar, ponerSkills }`: `alternar` la abre o la cierra, desde el botón del Chat; `ponerSkills(skills)` le da las de la base, al conectarse los chats y al actualizar el Laboratorio.
 
 ## De qué depende
 

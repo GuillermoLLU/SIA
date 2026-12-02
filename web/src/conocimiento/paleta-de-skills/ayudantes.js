@@ -1,8 +1,12 @@
-export const piezas = (dependencias) => {
-  const pieza = (id) => document.getElementById(id);
+import { MARCADO } from './constantes.js';
+
+export const piezas = ({ casa, ...dependencias }) => {
+  casa.insertAdjacentHTML('beforeend', MARCADO);
+  const paleta = casa.querySelector('#skills-palette');
+  const pieza = (id) => paleta.querySelector(`#${id}`);
   return {
     ...dependencias,
-    paleta: pieza('skills-palette'),
+    paleta,
     busqueda: pieza('palette-input'),
     lista: pieza('palette-list'),
     descripcion: pieza('palette-finder'),

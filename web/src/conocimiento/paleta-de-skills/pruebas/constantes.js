@@ -1,6 +1,3 @@
-import { fileURLToPath } from 'node:url';
-
-export const INDEX = fileURLToPath(new URL('../../../../index.html', import.meta.url));
 export const SKILLS = [
   { id: 'knowledge-add', label: 'Nutrir <b>', description: 'Guarda entradas', category: 'data' },
   { id: 'jira-access', label: 'Jira', description: 'Petición', category: '' },
