@@ -13,7 +13,15 @@ test('el id, en minúsculas y con su forma', () => {
 });
 
 test('un id sin su forma no vale', () => {
-  assert.deepEqual(['a', 'a'.repeat(65), 'con espacios', '-empieza', 'x/ab', 'ab!', 'ñandú', '😀faq'].map(idLimpio), Array(8).fill(null));
+  assert.deepEqual(['', 'a', 'a'.repeat(65), 'con espacios', '-empieza', 'x/ab', 'ab!', 'ñandú', '😀faq'].map(idLimpio), Array(9).fill(null));
+});
+
+test('la plantilla de un id vacío se queda sin nombre', () => {
+  assert.match(plantilla(''), /^---\nname: \ndescription/);
+});
+
+test('sin proyectos que se vean, el nombre es el conocido o «otro proyecto»', () => {
+  assert.deepEqual([nombreDelProyecto([], 'h-sga', 'Viejo'), nombreDelProyecto([], 'h-sga', null)], ['Viejo', 'otro proyecto']);
 });
 
 test('el nombre de un proyecto: el que se ve, el que ya se conocía o «otro proyecto»', () => {
@@ -38,6 +46,10 @@ test('la visibilidad elegida es la de la skill o, si no vale, la primera que se 
 
 test('sin proyectos y sin ser el dueño, no hay ninguna que elegir', () => {
   assert.equal(opcionesDeVisibilidad([], null, false).elegida, '');
+});
+
+test('sin ficheros, la lista va vacía', () => {
+  assert.deepEqual(listaDeFicheros(new Map()), []);
 });
 
 test('los ficheros, en la lista que se manda', () => {

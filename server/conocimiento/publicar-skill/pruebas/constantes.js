@@ -47,7 +47,7 @@ export const IDS_QUE_NO_VALEN = [undefined, null, 42, ['faq'], '', 'a', 'a'.repe
 export const IDS_QUE_VALEN = ['ab', `a${'b'.repeat(63)}`, 'Faq_2-x'];
 export const COMUNES = [undefined, null, ''];
 export const VISIBILIDADES_QUE_NO_VALEN = ['prj-sga-e2e', 'x', 5, true, ['x'], {}];
-const FICHA = { id: 'nueva', label: 'nueva', description: '', category: '', version: '1.0.0', enabled: true };
+export const FICHA = { id: 'nueva', label: 'nueva', description: '', category: '', version: '1.0.0', enabled: true };
 export const FICHAS = [
   ['# sin cabecera', FICHA],
   ['x\n---\nname: no\n---', FICHA],

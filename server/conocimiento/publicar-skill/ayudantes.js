@@ -1,9 +1,6 @@
-import { huella } from '../compartido/huella.js';
 import { resultado } from '../compartido/resultado.js';
 import { fichaDe } from './ayudantes-ficha.js';
 import { SKILL_MD } from './constantes.js';
-
-export const tokenDe = (tokens, visibilidad) => (visibilidad ? tokens.find((token) => huella(token) === visibilidad) : null);
 
 export const esComun = async (db, id) => {
   const publicada = await resultado(db.from('skills').select().eq('id', id).maybeSingle());

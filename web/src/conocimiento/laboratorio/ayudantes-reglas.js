@@ -33,7 +33,7 @@ export const nombreDelProyecto = (visibilidades, id, conocido) => visibilidades.
 
 export const opcionesDeVisibilidad = (visibilidades, actual, esDueno) => {
   const opciones = [{ value: '', label: COMUN_PARA_TODOS, disabled: !esDueno }, ...visibilidades.map((visibilidad) => ({ value: visibilidad.id, label: visibilidad.name }))];
-  const elegida = opciones.find((opcion) => opcion.value === actual && !opcion.disabled) ?? opciones.find((opcion) => !opcion.disabled);
+  const elegida = opciones.find((opcion) => opcion.value === actual) ?? opciones.find((opcion) => !opcion.disabled);
   return { opciones, elegida: elegida?.value ?? '' };
 };
 
