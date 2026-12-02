@@ -2,6 +2,8 @@
 // JSON, servir un fichero y el cierre de errores de cada ruta. Un error con `status` sale con su
 // texto (los de la base, de 5xx, como 503: la instancia no responde); uno sin
 // estado es un fallo nuestro y sale como 500 sin detalles.
+import { StringDecoder } from 'node:string_decoder';
+
 export const json = (res, code, obj) => {
   res.writeHead(code, { 'Content-Type': 'application/json' });
   res.end(JSON.stringify(obj));
@@ -13,10 +15,11 @@ export const json = (res, code, obj) => {
 const BODY_MAX = 40_000_000;
 const bad = (message, status) => Object.assign(new Error(message), { status });
 export const readBody = (req) => new Promise((resolve, reject) => {
+  const decoder = new StringDecoder();
   let b = '', over = false;
   req.on('data', (c) => {
     if (over) return;
-    b += c;
+    b += decoder.write(c);
     if (b.length > BODY_MAX) { over = true; b = ''; reject(bad('Lo enviado es demasiado grande.', 413)); }
   });
   req.on('end', () => { if (over) return; try { resolve(b ? JSON.parse(b) : {}); } catch { reject(bad('Lo enviado no es JSON válido.', 400)); } });

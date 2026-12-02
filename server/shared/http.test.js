@@ -23,6 +23,13 @@ test('readBody: el JSON del cuerpo; vacío, {}; roto, 400; demasiado grande, 413
   await assert.rejects(body(['"', 'x'.repeat(40_000_001)]), { status: 413 });
 });
 
+test('readBody: un carácter de varios bytes partido entre dos trozos llega entero', async () => {
+  const bytes = Buffer.from('{"t":"😀ñ"}');
+  const req = new EventEmitter();
+  setImmediate(() => { [bytes.subarray(0, 7), bytes.subarray(7, 11), bytes.subarray(11)].forEach((c) => req.emit('data', c)); req.emit('end'); });
+  assert.deepEqual(await readBody(req), { t: '😀ñ' });
+});
+
 test('failed: con estado, su texto (5xx como 503); sin estado, 500 sin detalles', () => {
   const { res, j } = capture();
   failed(j, res, Object.assign(new Error('Ya existe.'), { status: 409 }));
