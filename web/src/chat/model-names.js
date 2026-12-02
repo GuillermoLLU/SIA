@@ -1,7 +1,6 @@
 // Los modelos y esfuerzos de un chat de Copilot y cómo se enseñan. Dominio
 // puro (model-menu.js lo pinta). Cada chat trae los modelos que ofrece su
-// cuenta (el bridge se los pregunta al arrancar: server/chats/copilot.js,
-// modelsOf), cada uno con los esfuerzos que admite.
+// cuenta, cada uno con los esfuerzos que admite.
 
 // los esfuerzos, con su nombre
 const EFFORTS = [

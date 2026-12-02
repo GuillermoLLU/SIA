@@ -1,17 +1,15 @@
 // El bridge de los chats: cada WebSocket es un cliente, cada sesión un chat de
-// Copilot (copilot-session.js, cableado por session.js), y las sesiones
+// Copilot, y las sesiones
 // sobreviven a las conexiones (sessions.js): si la ventana se recarga o el
 // chat se abre desde otro dispositivo, sigue en el bridge y la vista recibe lo
 // que lleva. Todo lo demás llega inyectado.
 import { randomUUID } from 'node:crypto';
 import { CLOSE, sessionList, pickMode, pickProjects, isIssueId, firstPrompt, metaOf } from './sessions.js';
 import { issueContext, issueBrief } from '../issues/context.js';
-import { spawnCopilot, NOT_LOGGED } from './copilot-session.js';
-import { wireNative, nativeSnapshot } from './session.js';
 
 const SAY_MAX = 200_000; // lo que se le dice a un chat por el socket: con tope
 
-export const createChatBridge = ({ launchers, workspace, env, issues, accessibleProjects, currentBase, skillsOf, ponerAlDiaSkills, lock, allowed, copilotStatus = async () => null, spawnChat = spawnCopilot, newId = randomUUID }) => {
+export const createChatBridge = ({ launchers, workspace, env, issues, accessibleProjects, currentBase, skillsOf, ponerAlDiaSkills, lock, allowed, copilotStatus = async () => null, chats, newId = randomUUID }) => {
   const sessions = new Map(); // id → { id, chat, meta, ws }
   const servers = [];         // los WebSocketServer que entran por aquí
   let seq = 0;
@@ -23,7 +21,7 @@ export const createChatBridge = ({ launchers, workspace, env, issues, accessible
   const broadcastSessions = () => broadcast({ type: 'sessions', sessions: sessionList(sessions) });
   const closeQuietly = (ws, code, reason) => { try { ws.close(code, reason); } catch { /* ya cerrado */ } };
   // engancharse a un chat: la conversación que lleva, lo que pregunta y su modelo
-  const catchUp = (ws, s) => { nativeSnapshot(s.chat, (m) => send(ws, m)); send(ws, { type: 'meta', ...metaOf(s.meta) }); };
+  const catchUp = (ws, s) => { chats.ponerseAlDia(s.chat, (m) => send(ws, m)); send(ws, { type: 'meta', ...metaOf(s.meta) }); };
 
   // issue: el chat de una issue arranca con sus datos; prompt: el Chat, con la pregunta escrita
   const open = async (ws, { knowledge, projects, issue, prompt }) => {
@@ -33,35 +31,26 @@ export const createChatBridge = ({ launchers, workspace, env, issues, accessible
     const base = currentBase();
     const picked = pickProjects((await accessibleProjects(base)).map((p) => p.id), projects);
     const first = issue ? { text: issueContext(issue), display: issueBrief(issue) } : (prompt ? { text: prompt } : null); // los datos de la issue van al modelo; en la conversación, una línea
-    const { cmd, args, mcp } = launchers.prepare(picked, base);
-    const { env: chatEnv, args: more } = launchers.envFor(env());
-    const chat = spawnChat({ cmd, args: [...args, ...more], cwd: workspace.modeDirFor(mode, base), env: chatEnv, sessionId: newId(), mcp });
-    // la sesión, lista antes de seguir (su cuenta, sus modelos); sin sesión de
-    // Copilot, el error lo dice (auth) para llevar a iniciarla
-    try { await chat.ready; } catch (err) {
-      chat.kill();
-      if (err.message === NOT_LOGGED) return send(ws, { type: 'error', message: 'Copilot no tiene sesión iniciada. Entra con tu cuenta en Configuración → Proveedores IA.', auth: 'copilot' });
-      return send(ws, { type: 'error', message: `Copilot no arrancó: ${err.message}. Comprueba su sesión en Configuración → Proveedores IA y, si es una versión antigua, actualízalo con «copilot update».` });
-    }
-    const s = { id, chat, meta: { knowledge: mode, ...(issue ? { issue: issue.id } : {}), model: chat.model, effort: chat.effort, modelVia: null, models: chat.models }, ws: null };
-    sessions.set(id, s);
-    console.log(`[sia] chat abierto (${issue ? `issue ${issue.id}, ` : ''}conocimiento ${mode}, base ${base?.name || '-'}, proyectos [${picked.join(',')}], id ${id}, pid ${chat.pid})`);
-    chat.onExit(() => {
+    const mcp = launchers.prepare(picked, base);
+    const { env: chatEnv, args } = launchers.envFor(env());
+    const cwd = workspace.modeDirFor(mode, base);
+    const s = { id, chat: null, meta: { knowledge: mode, ...(issue ? { issue: issue.id } : {}) }, ws: null };
+    const onMeta = (patch) => { Object.assign(s.meta, patch); send(s.ws, { type: 'meta', ...metaOf(s.meta) }); broadcastSessions(); };
+    const onExit = () => {
       console.log(`[sia] chat cerrado (id ${id})`);
       sessions.delete(id);
       send(s.ws, { type: 'exit' });
       if (s.ws) closeQuietly(s.ws);
-      broadcastSessions(); // el chat desaparece en todos los dispositivos
-    });
-    // lo que dice va a quien tenga el chat; el modelo y el esfuerzo, a la
-    // sesión (y a la lista de chats, para quien se enganche)
-    wireNative(chat, {
-      out: (m) => send(s.ws, m),
-      meta: s.meta,
-      onMeta: (patch) => { Object.assign(s.meta, patch); send(s.ws, { type: 'meta', ...metaOf(s.meta) }); broadcastSessions(); },
-      firstSay: first,
-      authStatus: copilotStatus,
-    });
+      broadcastSessions();
+    };
+    try { s.chat = await chats.arrancar({ argumentos: args, cwd, env: chatEnv, sessionId: newId(), mcp, mandar: (m) => send(s.ws, m), alCambiar: onMeta, alCerrar: onExit }); } catch (err) {
+      if (err.sinSesion) return send(ws, { type: 'error', message: 'Copilot no tiene sesión iniciada. Entra con tu cuenta en Configuración → Proveedores IA.', auth: 'copilot' });
+      return send(ws, { type: 'error', message: `Copilot no arrancó: ${err.message}. Comprueba su sesión en Configuración → Proveedores IA y, si es una versión antigua, actualízalo con «copilot update».` });
+    }
+    Object.assign(s.meta, { model: s.chat.modelo, effort: s.chat.esfuerzo, modelVia: s.chat.via, models: s.chat.modelos });
+    sessions.set(id, s);
+    console.log(`[sia] chat abierto (${issue ? `issue ${issue.id}, ` : ''}conocimiento ${mode}, base ${base?.name || '-'}, proyectos [${picked.join(',')}], id ${id}, pid ${s.chat.pid})`);
+    if (first) chats.enviar(s.chat, first.text, first.display);
     return s;
   };
 
@@ -131,19 +120,19 @@ export const createChatBridge = ({ launchers, workspace, env, issues, accessible
       if (msg.type === 'start') start(msg).catch(failed);
       else if (msg.type === 'attach') reattach(msg.sessionId).catch(failed);
       // lo escrito, parar, contestar a lo que pregunta y «ya he iniciado sesión»
-      else if (msg.type === 'say' && sess && typeof msg.text === 'string' && msg.text.trim() && msg.text.length <= SAY_MAX) sess.chat.say(msg.text.trim());
-      else if (msg.type === 'stop' && sess) sess.chat.interrupt();
-      else if (msg.type === 'answer' && sess && typeof msg.requestId === 'string') sess.chat.answer(msg.requestId, msg);
+      else if (msg.type === 'say' && sess && typeof msg.text === 'string' && msg.text.trim() && msg.text.length <= SAY_MAX) chats.decir(sess.chat, msg.text.trim());
+      else if (msg.type === 'stop' && sess) chats.parar(sess.chat);
+      else if (msg.type === 'answer' && sess && typeof msg.requestId === 'string') chats.contestar(sess.chat, msg.requestId, msg);
       else if (msg.type === 'auth-check' && sess) {
         // «Ya la he iniciado» en la tarjeta de «sin sesión» (iniciada fuera de SIA): se le pregunta a su CLI
         const cur = sess;
-        Promise.resolve(copilotStatus()).then((st) => { if (st?.loggedIn) cur.chat.authReady(); else send(ws, { type: 'auth-check', ok: false }); }, () => send(ws, { type: 'auth-check', ok: false }));
+        Promise.resolve(copilotStatus()).then((st) => { if (st?.loggedIn) chats.seguir(cur.chat); else send(ws, { type: 'auth-check', ok: false }); }, () => send(ws, { type: 'auth-check', ok: false }));
       }
       else if (msg.type === 'kill') {
         // con sessionId se puede matar un chat aunque lo tenga otro dispositivo
         // («Cerrar chat» sobre una sesión pasiva); sin él, el enganchado a este socket
         const target = sess || sessions.get(msg.sessionId);
-        if (target) target.chat.kill(); // onExit limpia y notifica
+        if (target) target.chat.cerrar();
       }
     });
 
@@ -159,6 +148,6 @@ export const createChatBridge = ({ launchers, workspace, env, issues, accessible
     // un WebSocketServer más por el que entran clientes
     attach(server) { servers.push(server); server.on('connection', handleConnection); },
     // la sesión de Copilot se ha iniciado (Configuración → Proveedores IA): los chats que la esperaban pueden seguir
-    authRestored() { for (const s of sessions.values()) s.chat.authReady(); },
+    authRestored() { for (const s of sessions.values()) chats.seguir(s.chat); },
   };
 };

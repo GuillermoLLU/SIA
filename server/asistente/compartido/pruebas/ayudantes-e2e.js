@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { abrirBridge } from '../../../shared/pruebas/ayudantes-e2e.js';
 import { vivo } from './ayudantes.js';
-import { AUTORIZADO, CUENTA, DE_LA_ENTRADA, QUIEN_USA_COPILOT, SUELTA } from './constantes.js';
+import { AUTORIZADO, CUENTA, DE_LA_ENTRADA, QUIEN_USA_COPILOT, RECIBIDO, SUELTA } from './constantes.js';
 
 const ponerCopilot = (carpeta) => {
   fs.mkdirSync(carpeta);
@@ -17,11 +17,18 @@ export const abrirConCopilot = async (t, cuenta = null) => {
     if (cuenta) fs.writeFileSync(path.join(casa, CUENTA), JSON.stringify(cuenta));
     return { PATH: `${path.join(casa, 'bin')}${path.delimiter}${process.env.PATH}` };
   };
-  const { pedir, token, cerrar } = await abrirBridge(t, QUIEN_USA_COPILOT, { entorno });
+  const { pedir, socket, token, cerrar } = await abrirBridge(t, QUIEN_USA_COPILOT, { entorno });
   return {
     pedir: (ruta, metodo) => pedir(`/providers/copilot${ruta}`, { token, metodo }),
     autorizar: () => fs.writeFileSync(path.join(sitio.casa, AUTORIZADO), ''),
     cerrar,
+    direccionDelSocket: `${socket}/?a=${token}`,
+    ponerFichero: (nombre, datos) => {
+      const ruta = path.join(sitio.casa, nombre);
+      fs.writeFileSync(ruta, datos);
+      return ruta;
+    },
+    recibido: () => fs.readFileSync(path.join(sitio.casa, RECIBIDO), 'utf8').trim().split('\n').map((linea) => JSON.parse(linea)),
     entradaViva: () => vivo(Number(fs.readFileSync(path.join(sitio.casa, DE_LA_ENTRADA), 'utf8'))),
     entradaSuelta: () => fs.existsSync(path.join(sitio.casa, SUELTA)),
     hayCuenta: () => fs.existsSync(path.join(sitio.casa, CUENTA)),

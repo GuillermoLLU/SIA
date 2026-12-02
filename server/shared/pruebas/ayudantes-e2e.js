@@ -51,7 +51,7 @@ const lanzarBridge = async (t, usuario, base) => {
     fs.rmSync(casa, { recursive: true, force: true });
   });
   const api = `http://127.0.0.1:${ws + 1}/api`;
-  return { api, casa, proceso, vivo: await esperarBridge(api, proceso) };
+  return { api, puerto: ws, casa, proceso, vivo: await esperarBridge(api, proceso) };
 };
 
 const estadoDe = (casa) => () => JSON.parse(fs.readFileSync(path.join(casa, ESTADO_FALSO), 'utf8'));
@@ -68,7 +68,7 @@ const pedirA = (api) => async (ruta, { token, metodo = 'GET', cuerpo } = {}) => 
 export const abrirBridge = async (t, usuario, base = {}) => {
   for (let intento = 1; intento <= INTENTOS_BRIDGE; intento += 1) {
     const bridge = await lanzarBridge(t, usuario, base);
-    if (bridge.vivo) return { pedir: pedirA(bridge.api), token: await entrar(bridge.api), estado: estadoDe(bridge.casa), salida: salidaDe(bridge.proceso), cerrar: () => bridge.proceso.kill() };
+    if (bridge.vivo) return { pedir: pedirA(bridge.api), socket: `ws://127.0.0.1:${bridge.puerto}`, token: await entrar(bridge.api), estado: estadoDe(bridge.casa), salida: salidaDe(bridge.proceso), cerrar: () => bridge.proceso.kill() };
     bridge.proceso.kill();
   }
   throw new Error(`El bridge de prueba no arrancó tras ${INTENTOS_BRIDGE} intentos.`);

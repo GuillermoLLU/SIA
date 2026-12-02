@@ -3,26 +3,23 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { createChatBridge } from './bridge.js';
 
-// Una sesión de Copilot de mentira (copilot-session.js): lo que se le dice y lo que avisa
 const fakeCopilot = ({ loggedIn = true } = {}) => {
   const spawned = [];
-  const spawnChat = (opts) => {
-    const sent = [];
-    const replies = [];
-    const exits = [];
-    const chat = {
-      opts, sent, replies, pid: 7, busy: false, items: [], asks: new Map(), listeners: new Set(), say: null, answer: null,
-      models: [{ id: 'auto', label: 'Auto', hint: '', efforts: [], defaultEffort: null }], model: 'auto', effort: null,
-      ready: loggedIn ? Promise.resolve({ model: 'auto' }) : Promise.reject(new Error('Copilot no tiene sesión iniciada')),
-      sendText: (t) => sent.push(t), interrupt: () => sent.push('<esc>'), reply: (ask, r) => replies.push([ask.requestId, r]), replyText: (ask, t) => replies.push([ask.requestId, t]), command: () => null,
-      kill: () => { chat.killed = true; for (const f of exits) f({ exitCode: 0 }); }, onExit: (f) => exits.push(f), killed: false,
-      emit: (m) => { for (const cb of chat.listeners) cb(m); },
-    };
-    chat.ready.catch(() => {});
-    spawned.push(chat);
-    return chat;
+  const chats = {
+    arrancar: async (opts) => {
+      const chat = { opts, sent: [], replies: [], listo: [], pid: 7, piezas: [], modelos: [{ id: 'auto', label: 'Auto', hint: '', efforts: [], defaultEffort: null }], modelo: 'auto', esfuerzo: null, via: null, killed: false, cerrar: () => { chat.killed = true; opts.alCerrar(); }, emit: opts.mandar };
+      spawned.push(chat);
+      if (!loggedIn) throw Object.assign(new Error('Copilot no tiene sesión iniciada'), { sinSesion: true });
+      return chat;
+    },
+    enviar: (chat, text) => chat.sent.push(text),
+    decir: (chat, text) => chat.sent.push(text),
+    parar: (chat) => chat.sent.push('<esc>'),
+    contestar: (chat, requestId, { answers, allow }) => chat.replies.push([requestId, { answers, allow }]),
+    seguir: (chat) => chat.listo.push('sesión'),
+    ponerseAlDia: (chat, mandar) => mandar({ type: 'transcript', reset: true, items: chat.piezas }),
   };
-  return { spawned, spawnChat };
+  return { spawned, chats };
 };
 const fakeWs = (url = '/', remote = '127.0.0.1') => {
   const ws = new EventEmitter();
@@ -38,10 +35,10 @@ const setup = ({ locked = false, allowed = async () => true, installed = true, c
   const bridge = createChatBridge({
     launchers: {
       installed: () => installed,
-      prepare: (picked, base) => { if (diskFull) throw new Error('ENOSPC: no queda espacio'); return { cmd: 'copilot', args: ['--headless'], mcp: base ? { knowledge: { command: 'node', args: ['mcp'], env: { P: picked.join(',') } } } : null }; },
+      prepare: (picked, base) => { if (diskFull) throw new Error('ENOSPC: no queda espacio'); return base ? { knowledge: { command: 'node', args: ['mcp'], env: { P: picked.join(',') } } } : null; },
       envFor: (e) => ({ env: { ...e, SIA_GH_TOKEN: 'k' }, args: ['--bash-env', 'on'] }),
     },
-    spawnChat: copilot.spawnChat,
+    chats: copilot.chats,
     newId: () => 'U-1',
     copilotStatus,
     workspace: { modeDirFor: (mode) => `/ws/${mode}` },
@@ -70,13 +67,13 @@ test('start: la sesión con su carpeta, su MCP y la clave de repos aparte; el pr
   ws.say({ type: 'start', knowledge: 'demand', projects: [2], prompt: '  ¿Qué hace la PDA?  ' });
   await tick();
   const chat = x.copilot.spawned[0];
-  assert.deepEqual([chat.opts.cmd, chat.opts.args, chat.opts.cwd, chat.opts.sessionId], ['copilot', ['--headless', '--bash-env', 'on'], '/ws/demand', 'U-1']);
+  assert.deepEqual([chat.opts.argumentos, chat.opts.cwd, chat.opts.sessionId], [['--bash-env', 'on'], '/ws/demand', 'U-1']);
   assert.deepEqual(chat.opts.env, { A: '1', SIA_GH_TOKEN: 'k' });
   assert.equal(chat.opts.mcp.knowledge.env.P, '2');
   assert.deepEqual(chat.sent, ['¿Qué hace la PDA?']);
   assert.deepEqual(ws.types(), ['started', 'transcript', 'meta']);
   assert.deepEqual(ws.sent.find((m) => m.type === 'started'), { type: 'started', sessionId: 's1' });
-  assert.deepEqual(ws.sent.find((m) => m.type === 'meta'), { type: 'meta', model: 'auto', effort: null, modelVia: null, models: chat.models });
+  assert.deepEqual(ws.sent.find((m) => m.type === 'meta'), { type: 'meta', model: 'auto', effort: null, modelVia: null, models: chat.modelos });
   const listed = ws.sent.filter((m) => m.type === 'sessions').at(-1).sessions[0];
   assert.deepEqual([listed.id, listed.knowledge, listed.model, listed.attached], ['s1', 'demand', 'auto', true]);
   // lo que dice llega a quien tiene el chat; lo escrito, parar y contestar van a la sesión
@@ -84,12 +81,11 @@ test('start: la sesión con su carpeta, su MCP y la clave de repos aparte; el pr
   assert.deepEqual(ws.sent.at(-1), { type: 'transcript', items: [{ kind: 'text', id: 't1', text: 'Hola' }] });
   ws.say({ type: 'say', text: '  dime más  ' });
   ws.say({ type: 'stop' });
-  chat.emit({ type: 'ask', requestId: 'r1', toolUseId: 'q1', input: {}, freeform: false });
   ws.say({ type: 'answer', requestId: 'r1', answers: { q: 'sí' } });
   assert.deepEqual(chat.sent, ['¿Qué hace la PDA?', 'dime más', '<esc>']);
   assert.deepEqual(chat.replies, [['r1', { answers: { q: 'sí' }, allow: undefined }]]);
   // el modelo cambia: a quien lo mira y a la lista de chats
-  chat.emit({ type: 'model-via', name: 'GPT-6 Luna' });
+  chat.opts.alCambiar({ modelVia: 'GPT-6 Luna' });
   assert.equal(ws.sent.at(-2).type, 'meta');
   assert.equal(ws.sent.at(-2).modelVia, 'GPT-6 Luna');
   assert.equal(ws.sent.at(-1).sessions[0].modelVia, 'GPT-6 Luna');
@@ -98,7 +94,7 @@ test('start: la sesión con su carpeta, su MCP y la clave de repos aparte; el pr
   ws2.say({ type: 'attach', sessionId: 's1' });
   await tick();   // engancharse espera a comprobar que puede abrir ese chat
   assert.deepEqual(ws.closed, [4409, 'handoff']);
-  assert.deepEqual(ws2.sent.find((m) => m.type === 'transcript'), { type: 'transcript', reset: true, items: chat.items });
+  assert.deepEqual(ws2.sent.find((m) => m.type === 'transcript'), { type: 'transcript', reset: true, items: chat.piezas });
   assert.equal(ws2.sent.some((m) => m.type === 'meta'), true);
   ws2.say({ type: 'attach', sessionId: 'nope' });
   assert.ok(ws2.sent.some((m) => m.type === 'gone'));
@@ -172,20 +168,17 @@ test('Copilot sin sesión iniciada: el error lo dice (auth) y no queda chat; con
   assert.equal(err.auth, 'copilot');
   assert.match(err.message, /Proveedores IA/);
   assert.equal(ws.sent.some((m) => m.type === 'started'), false);
-  assert.equal(x.copilot.spawned[0].killed, true);
   x.done();
   const y = setup({ copilotStatus: async () => ({ ok: true, loggedIn: false }) });
   const w = y.connect(fakeWs());
   w.say({ type: 'start' });
   await tick();
   const chat = y.copilot.spawned[0];
-  chat.emit({ type: 'turn', error: true, text: 'Not logged in · Please run /login' }); // la tarjeta de «sin sesión»
-  assert.equal(chat.items.at(-1).kind, 'auth');
   w.say({ type: 'auth-check' });
   await tick();
   assert.deepEqual(w.sent.at(-1), { type: 'auth-check', ok: false }); // sigue sin ella
   y.bridge.authRestored(); // iniciada en Configuración
-  assert.equal(chat.items.at(-1).state, 'ready');
+  assert.deepEqual(chat.listo, ['sesión']);
   y.done();
 });
 

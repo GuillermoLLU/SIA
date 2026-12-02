@@ -3,11 +3,15 @@ export const SIN_ENTRADA = { running: false, ok: false, error: null, url: null, 
 export const EN_MARCHA = { running: true, ok: false, error: null, url: 'https://github.com/login/device', code: 'AB12-CD34' };
 export const CUENTA = 'copilot-cuenta.json';
 export const AUTORIZADO = 'copilot-autorizado';
+export const CON_CUENTA = { login: 'ana' };
+export const MODELOS = { list: [{ id: 'auto', name: 'Auto' }, { id: 'sol', name: 'GPT Sol', supportedReasoningEfforts: ['low', 'high'] }] };
+export const RECIBIDO = 'copilot-recibido.jsonl';
 export const DE_LA_ENTRADA = 'copilot-entrada-pid';
 export const SUELTA = 'copilot-entrada-suelta';
 export const SONDEO_MS = 50;
 export const QUIEN_USA_COPILOT = { id: '99999999-9999-4999-8999-999999999999', email: 'copilot@sia.test', name: 'Cora', role: 'user', views: ['chat'] };
 export const CUPOS = { quotaSnapshots: { chat: { isUnlimitedEntitlement: false, entitlementRequests: 200, usedRequests: 30, remainingPercentage: 85 } } };
+export const DE_MAS = Array.from({ length: 4001 }, (_, i) => i);
 export const ESPERA = { interval: 50, timeout: 5000 };
 export const SIN_COBERTURA = { ...process.env, NODE_V8_COVERAGE: undefined };
 const MIENTRAS_VIVA = 'setInterval(() => { try { process.kill(Number(process.argv[1]), 0); } catch { process.exit(); } }, 50);';

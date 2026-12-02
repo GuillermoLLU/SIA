@@ -1,7 +1,7 @@
 // Adjuntos de un chat: una imagen o un fichero pegado, arrastrado o elegido
 // con «Adjuntar» se sube al bridge y entra en la caja de escribir como una
 // ficha con su miniatura (conversation/composer.js); al enviar, su ruta va con
-// el mensaje y Copilot ve la imagen (server/chats/copilot.js: sendParams). El
+// el mensaje y Copilot ve la imagen. El
 // bridge sirve los adjuntos (/uploads), así la burbuja los enseña desde
 // cualquier dispositivo.
 //

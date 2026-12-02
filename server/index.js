@@ -105,7 +105,21 @@ import { metricsRoutes } from './metrics/routes.js';
 import { createSnowflake } from './metrics/snowflake.js';
 import { createJira } from './metrics/jira.js';
 import { createChatBridge } from './chats/bridge.js';
-import { RUNTIME_ARGS } from './chats/copilot.js';
+import { crearArrancarChat } from './asistente/arrancar-chat/arrancar-chat.js';
+import { contarLoQueDice } from './asistente/contar-lo-que-dice/contar-lo-que-dice.js';
+import { preguntarALaPersona } from './asistente/preguntar-a-la-persona/preguntar-a-la-persona.js';
+import { aceptarSinPreguntar } from './asistente/aceptar-sin-preguntar/aceptar-sin-preguntar.js';
+import { crearSeguirElTurno } from './asistente/seguir-el-turno/seguir-el-turno.js';
+import { crearAcabarTurno } from './asistente/acabar-turno/acabar-turno.js';
+import { crearAvisarDelFallo } from './asistente/avisar-del-fallo/avisar-del-fallo.js';
+import { seguirConSesion } from './asistente/seguir-con-sesion/seguir-con-sesion.js';
+import { crearEnviarACopilot } from './asistente/enviar-a-copilot/enviar-a-copilot.js';
+import { crearEnviarLoPendiente } from './asistente/enviar-lo-pendiente/enviar-lo-pendiente.js';
+import { crearDecirAlChat } from './asistente/decir-al-chat/decir-al-chat.js';
+import { cambiarModelo } from './asistente/cambiar-modelo/cambiar-modelo.js';
+import { pararChat } from './asistente/parar-chat/parar-chat.js';
+import { contestarAlChat } from './asistente/contestar-al-chat/contestar-al-chat.js';
+import { ponerseAlDia } from './asistente/ponerse-al-dia/ponerse-al-dia.js';
 import { crearEncontrarCopilot } from './asistente/encontrar-copilot/encontrar-copilot.js';
 import { crearOrdenDeCopilot } from './asistente/orden-de-copilot/orden-de-copilot.js';
 import { crearServidorDeConocimiento } from './asistente/servidor-de-conocimiento/servidor-de-conocimiento.js';
@@ -216,10 +230,16 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const cuentaDeCopilot = crearCuentaDeCopilot(lanzarCopilot);
   const entradaEnCopilot = crearEntrada({ lanzar: lanzarCopilot, alEntrar: () => bridge.authRestored() });
   process.once('exit', entradaEnCopilot.cancelar);
+  const enviarACopilot = crearEnviarACopilot((chat, fin) => acabarTurno(chat, fin));
+  const enviarLoPendiente = crearEnviarLoPendiente(enviarACopilot);
+  const acabarTurno = crearAcabarTurno({ avisarDelFallo: crearAvisarDelFallo(cuentaDeCopilot), enviarLoPendiente });
+  const arrancarChat = crearArrancarChat({ orden: ordenDeCopilot, spawn, atienden: [contarLoQueDice, preguntarALaPersona, aceptarSinPreguntar, crearSeguirElTurno(acabarTurno)] });
+  const decirAlChat = crearDecirAlChat({ cambiarModelo, parar: pararChat, enviar: enviarACopilot, enviarLoPendiente });
   const bridge = createChatBridge({
+    chats: { arrancar: arrancarChat, enviar: enviarACopilot, decir: decirAlChat, parar: pararChat, contestar: contestarAlChat, seguir: seguirConSesion, ponerseAlDia },
     launchers: {
       installed: () => encontrarCopilot() !== null,
-      prepare: (proyectos, b) => ({ ...ordenDeCopilot(RUNTIME_ARGS), mcp: servidorDeConocimiento(proyectos, b) }),
+      prepare: servidorDeConocimiento,
       envFor: claveDeLosRepos,
     },
     workspace: { modeDirFor: carpetaDelChat }, lock, ponerAlDiaSkills, issues, skillsOf, allowed: wsAuth.allowed,

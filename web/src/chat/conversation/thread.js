@@ -1,5 +1,5 @@
 // La conversación de un chat como hilo (view.js): de las piezas que manda el
-// bridge (server/chats/copilot.js) salen las filas que se pintan. Cada
+// bridge salen las filas que se pintan. Cada
 // herramienta se junta con su resultado y las que van seguidas se agrupan en
 // un solo bloque plegable, para que las respuestas no se pierdan entre
 // «Leyó…», «Editó…». De lo que escribe la persona se sacan los adjuntos (las
@@ -11,7 +11,7 @@
 //   { kind: 'ask', id, ask?, plan?, result, done }   lo que pregunta (opciones o
 //     un plan que aprobar), en su propia tarjeta (ask.js)
 //   { kind: 'auth', id, detail, retry, state, live }   Copilot no tiene sesión
-//     iniciada (server/chats/auth.js). state: 'needed' (falta) | 'logged' (en el
+//     iniciada. state: 'needed' (falta) | 'logged' (en el
 //     equipo sí hay: el chat no la ha podido usar) | 'ready' (ya está: se puede
 //     seguir). live: es lo último que ha pasado (nada se ha escrito después):
 //     solo entonces lleva sus botones

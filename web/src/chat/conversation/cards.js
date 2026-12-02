@@ -45,7 +45,7 @@ export const askHtml = (row, { agent = 'Copilot' } = {}) => {
 // lo elegido en una tarjeta: por pregunta, los índices marcados
 export const picksOf = (card) => [...card.querySelectorAll('.cv-q')].map((qe) => [...qe.querySelectorAll('.cv-opt.picked')].map((b) => Number(b.dataset.opt)));
 
-// Copilot no tiene sesión iniciada (fila 'auth': thread.js, server/chats/auth.js):
+// Copilot no tiene sesión iniciada (fila 'auth': thread.js):
 // en vez del error de su CLI («run /login», imposible sin terminal), qué pasa y
 // a dónde ir. Centrada y sin marco de aviso: su icono, lo que pasa en una
 // frase, el botón debajo y, si hay otra salida, un enlace discreto. Lo que se

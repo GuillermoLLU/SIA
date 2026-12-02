@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { AUTORIZADO, CUENTA, CUPOS, DE_LA_ENTRADA, DICHO, SONDEO_MS, SUELTA } from './constantes.js';
+import { hacerGuion } from './ayudantes-guion.js';
+import { AUTORIZADO, CUENTA, CUPOS, DE_LA_ENTRADA, DICHO, MODELOS, RECIBIDO, SONDEO_MS, SUELTA } from './constantes.js';
 
 const enCasa = (nombre) => path.join(process.env.HOME, nombre);
 
@@ -11,14 +12,24 @@ const cuenta = () => {
 
 const salir = () => fs.rmSync(enCasa(CUENTA), { force: true });
 
-const RESPUESTAS = { connect: () => ({}), 'auth.getStatus': cuenta, 'account.getQuota': () => CUPOS, initialize: () => ({}), logout: salir };
+const RESPUESTAS = { connect: () => ({}), 'auth.getStatus': cuenta, 'account.getQuota': () => CUPOS, initialize: () => ({}), logout: salir, 'session.model.list': () => MODELOS };
 
-const respuestaA = ({ id, method }) => JSON.stringify({ jsonrpc: '2.0', id, result: RESPUESTAS[method]() ?? {} });
+const respuestaA = ({ id, method }) => JSON.stringify({ jsonrpc: '2.0', id, result: RESPUESTAS[method]?.() ?? {} });
+
+const escribir = (mensaje) => process.stdout.write(`Content-Length: ${Buffer.byteLength(mensaje)}\r\n\r\n${mensaje}`);
+
+const apuntar = (cuerpo) => fs.appendFileSync(enCasa(RECIBIDO), `${cuerpo}\n`);
+
+const atender = (mensaje) => {
+  if (!mensaje.method) return;
+  escribir(respuestaA(mensaje));
+  hacerGuion(mensaje, escribir);
+};
 
 export const atenderTramas = (trozo) => {
   for (const [, cuerpo] of trozo.toString().matchAll(/\r\n\r\n(\{.*?\})(?=Content-Length|$)/g)) {
-    const respuesta = respuestaA(JSON.parse(cuerpo));
-    process.stdout.write(`Content-Length: ${Buffer.byteLength(respuesta)}\r\n\r\n${respuesta}`);
+    apuntar(cuerpo);
+    atender(JSON.parse(cuerpo));
   }
 };
 

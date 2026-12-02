@@ -3,7 +3,7 @@
 // con cuál va y, al pulsar uno de sus chips, aquí se abre el panel para
 // cambiarlo, encima del chip. Cada elección se le dice al chat como un comando
 // («/model gpt-6-sol», «/effort high»), que el bridge aplica en caliente sin
-// gastar un turno (server/chats/copilot-session.js).
+// gastar un turno.
 //
 // deps: host (el panel del chat, position: relative) · getMeta() → { model,
 //   effort, models, modelVia } · onCommand(text) (mandarlo al chat)

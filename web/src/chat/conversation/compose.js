@@ -20,7 +20,7 @@ export const escapes = ({ key, isComposing }) => key === 'Escape' && !isComposin
 export const escTwice = (lastAt, now) => lastAt != null && now - lastAt <= ESC_TWICE_MS;
 
 // Los adjuntos van con el mensaje como sus rutas, cada una en su línea detrás
-// del texto: así Copilot ve las imágenes (server/chats/copilot.js: sendParams)
+// del texto: así Copilot ve las imágenes
 // y la burbuja las enseña aparte (thread.js: uploadsOf). Solo adjuntos, sin
 // texto, también vale.
 export const withFiles = (text, paths) => [text, ...paths].filter(Boolean).join('\n');
