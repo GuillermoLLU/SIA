@@ -41,8 +41,8 @@ for (const clave of ['', 'a b', ' a', 'a ', 'ñ', 'a\n', '\u007f', 'x'.repeat(10
   });
 }
 
-for (const [tokens, headers] of [['', {}], [',', {}], ['uno', { 'x-sia-tokens': 'uno' }], [' uno , dos ', { 'x-sia-tokens': 'uno,dos' }], ['uno,,dos', { 'x-sia-tokens': 'uno,dos' }], ['uno,d os,ñ', { 'x-sia-tokens': 'uno' }], ['!,~', { 'x-sia-tokens': '!,~' }], ['\u007f', {}], ['x'.repeat(1001), {}]]) {
-  test(`los tokens ${JSON.stringify(tokens.slice(0, 20))} (${tokens.length}) dan ${JSON.stringify(headers)}`, () => {
+for (const [tokens, headers] of [['', {}], [',', {}], ['uno', { 'x-sia-tokens': 'uno' }], [' uno , dos ', { 'x-sia-tokens': 'uno,dos' }], ['uno,,dos', { 'x-sia-tokens': 'uno,dos' }], ['uno,d os,ñ', { 'x-sia-tokens': 'uno' }], ['!,~', { 'x-sia-tokens': '!,~' }], ['\u007f', {}], ['x'.repeat(1000), { 'x-sia-tokens': 'x'.repeat(1000) }], ['x'.repeat(1001), {}]]) {
+  test(`los tokens ${JSON.stringify(tokens.slice(0, 20))} (${tokens.length}) dan ${JSON.stringify(headers).slice(0, 40)}`, () => {
     assert.deepEqual(conexionDelChat({ ...ENTORNO, SIA_ACCESS_TOKENS: tokens }).acceso.headers, headers);
   });
 }

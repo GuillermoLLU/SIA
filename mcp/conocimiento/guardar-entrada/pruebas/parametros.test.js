@@ -21,6 +21,6 @@ for (const origen of ['', 'con espacio', 'a;b', 'ñ', 'x'.repeat(41), 'a\n', nul
   test(`el origen ${JSON.stringify(origen)} no vale`, () => assert.equal(valida(PARAMETROS, { source_type: origen }), false));
 }
 
-for (const [id, vale] of [[1, true], [70, true], [0, false], ['70', false], [undefined, false]]) {
+for (const [id, vale] of [[1, true], [70, true], [Number.MAX_SAFE_INTEGER, true], [Number.MAX_SAFE_INTEGER + 1, false], [0, false], [1.5, false], ['70', false], [null, false], [undefined, false]]) {
   test(`el contexto ${JSON.stringify(id)} ${vale ? 'vale' : 'no vale'}`, () => assert.equal(valida(PARAMETROS, { context_id: id }), vale));
 }
