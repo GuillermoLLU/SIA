@@ -11,7 +11,7 @@ for (const content of ['', ' '.repeat(60), 'x'.repeat(49), ` ${'x'.repeat(49)} `
   test(`el texto ${JSON.stringify(content)?.slice(0, 10)} (${content?.length}) no vale`, () => assert.equal(valida(PARAMETROS, { content }), false));
 }
 
-for (const origen of ['a', 'conversation', 'file', 'audit', 'A_1-b9', 'x'.repeat(40)]) {
+for (const origen of ['a', 'conversation', 'file', 'audit', 'AMZ_1-bz9', 'x'.repeat(40)]) {
   test(`el origen ${origen} vale`, () => assert.equal(PARAMETROS.source_type.parse(origen), origen));
 }
 
