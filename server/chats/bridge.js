@@ -36,7 +36,7 @@ export const createChatBridge = ({ launchers, workspace, env, issues, accessible
     const { env: chatEnv, args } = launchers.envFor(env());
     const cwd = workspace.modeDirFor(mode, base);
     const id = `s${++seq}`;
-    const s = { id, chat: null, listo: null, meta: { knowledge: mode, starting: true, ...(issue ? { issue: issue.id } : {}) }, ws: null };
+    const s = { id, chat: null, listo: null, descartado: false, meta: { knowledge: mode, starting: true, ...(issue ? { issue: issue.id } : {}) }, ws: null };
     const onMeta = (patch) => { Object.assign(s.meta, patch); send(s.ws, { type: 'meta', ...metaOf(s.meta) }); broadcastSessions(); };
     const onExit = () => {
       console.log(`[sia] chat cerrado (id ${id})`);
@@ -53,6 +53,7 @@ export const createChatBridge = ({ launchers, workspace, env, issues, accessible
     };
     const arrancar = async () => {
       try { s.chat = await chats.arrancar({ argumentos: args, cwd, env: chatEnv, sessionId: newId(), mcp, mandar: (m) => send(s.ws, m), alCambiar: onMeta, alCerrar: onExit }); } catch (err) { noArranca(err); return null; }
+      if (s.descartado) { s.chat.cerrar(); return null; }
       Object.assign(s.meta, { starting: false, model: s.chat.modelo, effort: s.chat.esfuerzo, modelVia: s.chat.via, models: s.chat.modelos });
       console.log(`[sia] chat abierto (${issue ? `issue ${issue.id}, ` : ''}conocimiento ${mode}, base ${base?.name || '-'}, proyectos [${picked.join(',')}], id ${id}, pid ${s.chat.pid})`);
       if (first) chats.enviar(s.chat, first.text, first.display);
@@ -146,7 +147,10 @@ export const createChatBridge = ({ launchers, workspace, env, issues, accessible
         // con sessionId se puede matar un chat aunque lo tenga otro dispositivo
         // («Cerrar chat» sobre una sesión pasiva); sin él, el enganchado a este socket
         const target = sess || sessions.get(msg.sessionId);
-        if (target) con(target, (chat) => chat.cerrar());
+        if (target) {
+          target.descartado = true;
+          con(target, (chat) => chat.cerrar());
+        }
       }
     });
 

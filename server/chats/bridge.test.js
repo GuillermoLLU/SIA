@@ -275,16 +275,16 @@ test('mientras arranca, el chat ya está en la lista; quien recarga se engancha,
   x.done();
 });
 
-test('cerrar un chat que arranca lo cierra en cuanto está listo', async () => {
+test('cerrar un chat que arranca lo cierra en cuanto está listo, sin mandarle nada', async () => {
   const { promise: despierta, resolve: despertar } = Promise.withResolvers();
   const x = setup({ copilot: fakeCopilot({ despierta }) });
   const ws = x.connect(fakeWs());
-  ws.say({ type: 'start' });
+  ws.say({ type: 'start', prompt: 'hola' });
   await tick();
   ws.say({ type: 'kill' });
   despertar();
   await tick();
-  assert.equal(x.copilot.spawned[0].killed, true);
+  assert.deepEqual([x.copilot.spawned[0].killed, x.copilot.spawned[0].sent], [true, []]);
   assert.deepEqual(ws.sent.filter((m) => m.type === 'sessions').at(-1).sessions, []);
   x.done();
 });
