@@ -46,7 +46,6 @@ las rutas de cada slice.
 |---|---|
 | `platform/` | Cliente de la base de la instancia y `sia-instance.json` |
 | `auth/` | Si una persona tiene una vista (`views.js`: `can` y `canChat`, para los chats y el conocimiento) |
-| `base/` | El SQL de montaje de la base de conocimiento (`schema-sql.js`) |
 | `issues/`, `backlog/`, `metrics/` | Issues (cola por criterios `queue.js`, reglas `rules.js`, mesa, estadísticas, buscar por número `search.js` y los escalados del equipo `escalations.js`, con el vigía que mira sus Jira cada media hora, `jira-watch.js`, de momento sobre un Jira de prueba, `jira-mock.js`), Backlog (la cola entera, asignar y las reglas de priorización, sobre el dominio de Issues) y Métricas (cada actualización pide a Snowflake, con `snowflake-sdk` y el SSO de cada persona, solo las incidencias de Remedy nuevas o cambiadas desde la última, y las suma a un repositorio SQLite local con `node:sqlite`, `incidencias.sqlite`, que no sale del equipo; de él salen los datos por columnas; el periodo se elige por fechas) |
 | `uploads/` | Adjuntos |
 | `config/` | Configuración personal (`~/.sia/config.json`: Jira, GitHub) |

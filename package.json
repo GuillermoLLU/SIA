@@ -59,7 +59,6 @@
       "sia-instance.json",
       "workspace/modes/auto/AGENTS.md",
       "workspace/modes/demand/AGENTS.md",
-      "!mcp/seed-skills.mjs",
       "!**/node_modules/**/*.map",
       "!**/node_modules/**/*.{ts,mts,cts}",
       "!**/node_modules/@xenova/transformers/dist/**",
