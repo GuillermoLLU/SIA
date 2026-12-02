@@ -6,10 +6,10 @@ import { INDEX, SKILLS } from './constantes.js';
 
 const fragmento = () => fs.readFileSync(INDEX, 'utf8').match(/<div class="palette-overlay"[\s\S]*?<\/footer>\s*<\/div>\s*<\/div>/)[0];
 
-export const montar = (t, { hayChat = true, llega = true, skills = SKILLS } = {}) => {
+export const montar = (t, { chat = { hay: true }, llega = true, skills = SKILLS } = {}) => {
   conDom(t, fragmento());
   const mandadas = [];
-  const paleta = montarPaletaDeSkills({ hayChat: () => hayChat, mandar: (texto) => { mandadas.push(texto); return llega; } });
+  const paleta = montarPaletaDeSkills({ hayChat: () => chat.hay, mandar: (texto) => { mandadas.push(texto); return llega; } });
   paleta.ponerSkills(skills);
   return { paleta, mandadas };
 };

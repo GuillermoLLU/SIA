@@ -10,6 +10,7 @@ import { esc } from '../ui/html.js';
 import { chatPlan } from './start.js';
 import { heroHtml } from './hero.js';
 import { msg, parse, closeReason, sendOn, isOpen } from './protocol.js';
+import { takesOrders } from './takes-orders.js';
 import { chatSessions, nextActive, uploadUrl, reconcile } from './sessions.js';
 import { createUploads } from './uploads.js';
 import { createConversationView } from './conversation/view.js';
@@ -388,13 +389,14 @@ export const mountChatView = ({ api, apiBase, wsUrl, dialogs, me = null, gate, o
 
   return {
     active,
+    takesOrders: () => takesOrders(active()),
     focusActive,
     loadProjects,
     fileUrl,
     // mandar una orden al chat activo (la paleta de skills), como si se escribiera en su caja
     sendOrder: (text) => {
       const s = active();
-      if (!s?.launched || !isOpen(s.ws)) return false;
+      if (!takesOrders(s)) return false;
       s.view.send(text);
       s.view.focus();
       return true;

@@ -10,5 +10,6 @@ export const piezas = (dependencias) => {
     skills: [],
     casan: [],
     indice: 0,
+    abiertaEn: 0,
   };
 };

@@ -1,5 +1,5 @@
-import { aplicar, buscarla, cerrar, decirProblema } from './ayudantes-aplicar.js';
-import { mover, pintar } from './ayudantes-lista.js';
+import { aplicar, buscarla, cerrar, decirProblema, mover, pintar } from './ayudantes-paleta.js';
+import { recienAbierta } from './ayudantes-reglas.js';
 
 const abrir = (e) => {
   e.indice = 0;
@@ -8,6 +8,7 @@ const abrir = (e) => {
   decirProblema(e, '');
   pintar(e);
   e.paleta.hidden = false;
+  e.abiertaEn = Date.now();
   e.busqueda.focus();
 };
 
@@ -25,7 +26,7 @@ const aplicarElegida = (e) => {
 };
 
 export const alPulsar = (e, evento) => {
-  if (evento.target === e.paleta) cerrar(e);
+  if (evento.target === e.paleta && !recienAbierta(e.abiertaEn, Date.now())) cerrar(e);
 };
 
 export const alEscribir = (e) => {

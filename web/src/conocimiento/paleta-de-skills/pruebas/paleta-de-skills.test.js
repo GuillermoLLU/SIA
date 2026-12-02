@@ -97,7 +97,7 @@ test('sin resultados, lo dice y Enter no manda nada', (t) => {
   assert.deepEqual([aviso(), enLista(), mandadas, abierta()], ['Sin resultados para «nada <b>»', [], [], true]);
 });
 
-for (const [opciones, texto] of [[{ hayChat: false, llega: false }, SIN_CHAT], [{ skills: [] }, SIN_SKILLS]]) {
+for (const [opciones, texto] of [[{ chat: { hay: false }, llega: false }, SIN_CHAT], [{ skills: [] }, SIN_SKILLS]]) {
   test(`lo dice en la lista y las flechas no fallan: ${texto}`, (t) => {
     const { paleta } = montar(t, opciones);
     paleta.alternar();
@@ -111,7 +111,7 @@ test('describir lo que se busca manda la orden de buscarla y cierra', (t) => {
   paleta.alternar();
   pieza('describir-skill').value = ' ver "mis" tickets ';
   tecla(pieza('describir-skill'), 'Enter');
-  assert.deepEqual([mandadas.length, /busca esta funcionalidad: "ver 'mis' tickets"\.$/.test(mandadas[0]), abierta()], [1, true, false]);
+  assert.deepEqual([mandadas.length, mandadas[0].endsWith('El usuario busca esta funcionalidad: ver "mis" tickets'), abierta()], [1, true, false]);
 });
 
 for (const [escrito, motivo] of [['   ', FALTA], ['x'.repeat(2001), LARGA]]) {
@@ -126,6 +126,23 @@ for (const [escrito, motivo] of [['   ', FALTA], ['x'.repeat(2001), LARGA]]) {
     assert.equal(pieza('problema-al-describir').hidden, true);
   });
 }
+
+test('sin chat, describir lo dice y no manda nada', (t) => {
+  const { paleta, mandadas } = montar(t, { chat: { hay: false } });
+  paleta.alternar();
+  pieza('describir-skill').value = 'algo';
+  tecla(pieza('describir-skill'), 'Enter');
+  assert.deepEqual([pieza('problema-al-describir').textContent, mandadas, abierta()], [SIN_CHAT, [], true]);
+});
+
+test('si el chat deja de estar mientras está abierta, al aplicar lo dice y sigue abierta', (t) => {
+  const chat = { hay: true };
+  const { paleta } = montar(t, { chat, llega: false });
+  paleta.alternar();
+  chat.hay = false;
+  fila('jira-access').click();
+  assert.deepEqual([aviso(), abierta()], [SIN_CHAT, true]);
+});
 
 test('si lo descrito no llega al chat, sigue abierta con lo escrito', (t) => {
   const { paleta, mandadas } = montar(t, { llega: false });
@@ -146,14 +163,25 @@ for (const campo of ['buscar-skill', 'describir-skill']) {
 }
 
 test('pulsar fuera la cierra; pulsar dentro, aunque se suelte fuera, no', (t) => {
+  t.mock.timers.enable({ apis: ['Date'] });
   const { paleta } = montar(t);
   paleta.alternar();
   pulsar(pieza('buscar-skill'));
   pulsar(pieza('paleta'), 'mouseup');
   pulsar(pieza('paleta'), 'click');
   assert.equal(abierta(), true);
+  t.mock.timers.tick(500);
   pulsar(pieza('paleta'));
   assert.equal(abierta(), false);
+});
+
+test('el segundo clic de un doble clic, que cae fuera, no la cierra', (t) => {
+  t.mock.timers.enable({ apis: ['Date'] });
+  const { paleta } = montar(t);
+  paleta.alternar();
+  t.mock.timers.tick(499);
+  pulsar(pieza('paleta'));
+  assert.equal(abierta(), true);
 });
 
 test('las skills que se le ponen son las que enseña al abrirla', (t) => {

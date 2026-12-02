@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { avisoDeLaLista, dentro, filtrar, ordenDe, ordenDeBuscar, problemaDeLaDescripcion } from '../ayudantes-reglas.js';
+import { avisoDeLaLista, dentro, filtrar, ordenDe, ordenDeBuscar, problemaDeLaDescripcion, recienAbierta } from '../ayudantes-reglas.js';
 import { FALTA, LARGA, ORDEN_JIRA, SIN_CHAT, SIN_SKILLS, SKILLS } from './constantes.js';
 
 for (const [texto, ids] of [
@@ -34,9 +34,9 @@ test('la orden de una skill', () => {
   assert.equal(ordenDe('jira-access'), ORDEN_JIRA);
 });
 
-for (const [descripcion, escrita] of [['  busca "esto" y "eso" ', "busca 'esto' y 'eso'"], ['😀 ñ', '😀 ñ'], ['$& <b>', '$& <b>']]) {
-  test(`la orden de buscar lleva la descripción sin espacios alrededor y con comillas simples: ${JSON.stringify(descripcion)}`, () => {
-    assert.equal(ordenDeBuscar(descripcion), `Ejecuta la skill skill-finder: lee skills/skill-finder/SKILL.md y sigue sus instrucciones. El usuario busca esta funcionalidad: "${escrita}".`);
+for (const [descripcion, escrita] of [['  busca "esto" y \'eso\' ', 'busca "esto" y \'eso\''], ['😀 ñ', '😀 ñ'], ['$& <b>', '$& <b>'], ['x', 'x']]) {
+  test(`la orden de buscar lleva la descripción tal como se escribió, sin espacios alrededor: ${JSON.stringify(descripcion)}`, () => {
+    assert.equal(ordenDeBuscar(descripcion), `Ejecuta la skill skill-finder: lee skills/skill-finder/SKILL.md y sigue sus instrucciones. El usuario busca esta funcionalidad: ${escrita}`);
   });
 }
 
@@ -54,6 +54,18 @@ for (const [estado, esperado] of [
 
 for (const [descripcion, problema] of [['x', ''], ['a'.repeat(2000), ''], ['😀'.repeat(2000), ''], [`  ${'a'.repeat(2000)}  `, ''], ['a'.repeat(2001), LARGA], ['', FALTA], [' \n\t ', FALTA]]) {
   test(`describir lo que se busca: ${JSON.stringify(descripcion).slice(0, 20)} (${descripcion.length}) → ${problema || 'vale'}`, () => {
-    assert.equal(problemaDeLaDescripcion(descripcion), problema);
+    assert.equal(problemaDeLaDescripcion({ descripcion, hayChat: true }), problema);
+  });
+}
+
+for (const descripcion of ['x', '']) {
+  test(`sin chat, eso es lo que se dice antes que nada: ${JSON.stringify(descripcion)}`, () => {
+    assert.equal(problemaDeLaDescripcion({ descripcion, hayChat: false }), SIN_CHAT);
+  });
+}
+
+for (const [abiertaEn, ahora, recien] of [[1000, 1000, true], [1000, 1499, true], [1000, 1500, false], [1000, 9000, false], [0, 1000, false]]) {
+  test(`recién abierta, medio segundo: de ${abiertaEn} a ${ahora}, ${recien}`, () => {
+    assert.equal(recienAbierta(abiertaEn, ahora), recien);
   });
 }

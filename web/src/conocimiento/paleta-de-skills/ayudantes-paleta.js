@@ -1,6 +1,27 @@
 import { esc } from '../../ui/html.js';
-import { aplicar } from './ayudantes-aplicar.js';
-import { avisoDeLaLista, dentro, filtrar } from './ayudantes-reglas.js';
+import { avisoDeLaLista, dentro, filtrar, ordenDe, ordenDeBuscar, problemaDeLaDescripcion } from './ayudantes-reglas.js';
+
+export const cerrar = (e) => {
+  e.paleta.hidden = true;
+};
+
+export const decirProblema = (e, texto) => {
+  e.problema.textContent = texto;
+  e.problema.hidden = !texto;
+};
+
+const mandarOrden = (e, orden) => {
+  if (e.mandar(orden)) cerrar(e);
+  else pintar(e);
+};
+
+export const aplicar = (e, skill) => mandarOrden(e, ordenDe(skill.id));
+
+export const buscarla = (e) => {
+  const problema = problemaDeLaDescripcion({ descripcion: e.descripcion.value, hayChat: e.hayChat() });
+  decirProblema(e, problema);
+  if (!problema) mandarOrden(e, ordenDeBuscar(e.descripcion.value));
+};
 
 const aviso = (texto) => {
   const fila = document.createElement('li');
@@ -35,8 +56,7 @@ export const pintar = (e) => {
   e.casan = filtrar(e.skills, e.busqueda.value);
   e.indice = dentro(e.indice, e.casan.length);
   const texto = avisoDeLaLista({ hayChat: e.hayChat(), skills: e.skills, casan: e.casan, texto: e.busqueda.value });
-  const filas = texto ? [aviso(texto)] : e.casan.map((skill, indice) => fila(e, skill, indice));
-  e.lista.replaceChildren(...filas);
+  e.lista.replaceChildren(...(texto ? [aviso(texto)] : e.casan.map((skill, indice) => fila(e, skill, indice))));
   e.lista.children[e.indice]?.scrollIntoView({ block: 'nearest' });
 };
 
