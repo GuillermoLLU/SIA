@@ -15,8 +15,11 @@ test('descartada, lo dice sin la respuesta', () => {
   assert.match(tarjetaHtml({ ...FILA, hecha: true, resultado: '[Request interrupted by user]' }), /^<div class="cv-ask done" data-marca="contestada"><div class="cv-ask-title">Descartada<\/div><div class="cv-ask-answer">Sin elegir ninguna opción\.<\/div>\n/);
 });
 
-test('el plan se aprueba o se rechaza solo mientras Copilot lo espera', () => {
+test('el plan que Copilot espera se aprueba o se rechaza', () => {
   assert.equal(tarjetaHtml(FILA_DEL_PLAN), '<div class="cv-ask" data-marca="plan-de-copilot"><div class="cv-ask-title">Copilot te propone un plan</div><div class="cv-plan cv-md"><h1>Plan</h1>\n</div><div class="cv-ask-foot"><button type="button" class="cv-ask-send" data-marca="aprobar-el-plan" data-decide="si">Aprobar</button><button type="button" class="cv-ask-deny" data-marca="rechazar-el-plan" data-decide="no">Rechazar</button></div></div>');
+});
+
+test('el plan que aún no espera va sin botones', () => {
   assert.equal(tarjetaHtml({ ...FILA_DEL_PLAN, pedida: false }).endsWith('<h1>Plan</h1>\n</div></div>'), true);
 });
 

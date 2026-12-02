@@ -1,9 +1,10 @@
 import { esc } from '../ui/html.js';
 import { chatPlan } from './start.js';
 import { heroHtml } from './hero.js';
-import { MAX_MENSAJE, SIN_CONEXION } from './constantes.js';
+import { MAX_MENSAJE } from './constantes.js';
 import { msg, parse, closeReason, sendOn, isOpen } from './protocol.js';
 import { destinoDe } from './ayudantes-destino.js';
+import { enviar } from './ayudantes-enviar.js';
 import { takesOrders } from './takes-orders.js';
 import { chatSessions, nextActive, uploadUrl, reconcile } from './sessions.js';
 
@@ -48,11 +49,6 @@ export const mountChatView = ({ api, apiBase, wsUrl, dialogs, montarConversacion
   };
 
   const adjuntos = crearAdjuntar({ api, destino: () => destinoDe(active()), dialogos: dialogs });
-  const enviar = (s, m) => {
-    const enviado = sendOn(s.ws, m);
-    if (!enviado) dialogs.alert(...SIN_CONEXION);
-    return enviado;
-  };
 
   /* La portada del chat (hero.js): un saludo y el campo de la pregunta. Al
      enviar, el chat arranca con esa pregunta como primer mensaje. Los
@@ -105,11 +101,11 @@ export const mountChatView = ({ api, apiBase, wsUrl, dialogs, montarConversacion
       casa: s.pane,
       saludo: '¿Por dónde empezamos?',
       urlDe: fileUrl,
-      decir: (text) => enviar(s, msg.say(text)),
-      parar: () => enviar(s, msg.stop()),
-      elegir: (requestId, answers) => enviar(s, msg.answer(requestId, answers)),
-      decidir: (requestId, allow) => enviar(s, msg.approve(requestId, allow)),
-      alComprobar: () => enviar(s, msg.authCheck()),
+      decir: (text) => enviar(s.ws, msg.say(text), dialogs),
+      parar: () => enviar(s.ws, msg.stop(), dialogs),
+      elegir: (requestId, answers) => enviar(s.ws, msg.answer(requestId, answers), dialogs),
+      decidir: (requestId, allow) => enviar(s.ws, msg.approve(requestId, allow), dialogs),
+      alComprobar: () => enviar(s.ws, msg.authCheck(), dialogs),
       alEntrar: onLogin,
       alAdjuntar: adjuntos.elegir,
       alPedirSkills: onPalette,

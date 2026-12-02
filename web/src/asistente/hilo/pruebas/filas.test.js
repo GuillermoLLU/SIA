@@ -13,9 +13,9 @@ test('las herramientas seguidas van juntas, cada una con su resultado', () => {
   ]);
 });
 
-test('sin piezas no hay filas, y una que no se conoce no da ninguna', () => {
-  assert.deepEqual([filasDe([], SIN_PEDIDOS), filasDe([{ kind: 'otra', id: 'x' }], SIN_PEDIDOS)], [[], []]);
-});
+test('sin piezas no hay filas', () => assert.deepEqual(filasDe([], SIN_PEDIDOS), []));
+
+test('una pieza que no se conoce no da fila', () => assert.deepEqual(filasDe([{ kind: 'otra', id: 'x' }], SIN_PEDIDOS), []));
 
 for (const [texto, dicho, adjuntos] of [
   ['mira\n/Users/g/Application Support/SIA/uploads/1-Captura.png\n/x/uploads/2-doc.pdf', 'mira', ['1-Captura.png', '2-doc.pdf']],
@@ -34,12 +34,15 @@ for (const [texto, dicho, adjuntos] of [
 
 test('lo recién enviado va marcado', () => assert.equal(filasDe([{ kind: 'user', id: 'local:1', text: 'hola', local: true }], SIN_PEDIDOS)[0].local, true));
 
-test('la pregunta y el plan van cada uno en su fila, con lo contestado', () => {
+test('la pregunta y el plan van cada uno en su fila', () => {
   assert.deepEqual(filasDe([herramienta('t1'), PREGUNTA, herramienta('t2'), PROPUESTA], new Map([['p1', 'p:7']])).slice(1).map((fila) => (fila.tipo === 'herramientas' ? fila.id : fila)), [
     { tipo: 'pregunta', id: 'q1', pregunta: '¿Té?', opciones: ['Sí', 'No'], resultado: '', hecha: false },
     'herramientas:t2',
     { tipo: 'plan', id: 'p1', plan: '# Plan', resultado: '', hecha: false, pedida: true },
   ]);
+});
+
+test('la pregunta y el plan llevan lo contestado', () => {
   assert.deepEqual(filasDe([PREGUNTA, PROPUESTA, acabo('q1', '"¿Té?"="Sí"'), acabo('p1', 'Aprobado.')], SIN_PEDIDOS), [
     { tipo: 'pregunta', id: 'q1', pregunta: '¿Té?', opciones: ['Sí', 'No'], resultado: '"¿Té?"="Sí"', hecha: true },
     { tipo: 'plan', id: 'p1', plan: '# Plan', resultado: 'Aprobado.', hecha: true, pedida: false },

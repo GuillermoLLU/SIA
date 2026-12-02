@@ -1,8 +1,12 @@
 import { ENTRE_COMPROBACIONES_MS } from './constantes.js';
 
-const comprobar = (e, boton) => {
+const descansar = (boton) => {
   boton.disabled = true;
   setTimeout(() => { boton.disabled = false; }, ENTRE_COMPROBACIONES_MS);
+};
+
+const comprobar = (e, boton) => {
+  descansar(boton);
   e.alComprobar();
 };
 

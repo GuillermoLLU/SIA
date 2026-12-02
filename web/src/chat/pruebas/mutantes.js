@@ -16,4 +16,9 @@ export const MUTANTES = [
   { fichero: '../ayudantes-destino.js', busca: 'if (!s.dead) ', cambia: 'if (s.dead) ', pruebas: ['./ayudantes-destino.test.js'] },
   { fichero: '../ayudantes-destino.js', busca: 's.view?.', cambia: 's.view.', pruebas: ['./ayudantes-destino.test.js'] },
   { fichero: '../ayudantes-destino.js', busca: 'adjuntarA(s, adjunto) }', cambia: 'adjuntarA(s, null) }', pruebas: ['./ayudantes-destino.test.js'] },
+  { fichero: '../ayudantes-enviar.js', busca: 'if (!enviado) ', cambia: '', pruebas: ['./ayudantes-enviar.test.js'] },
+  { fichero: '../ayudantes-enviar.js', busca: 'if (!enviado) ', cambia: 'if (enviado) ', pruebas: ['./ayudantes-enviar.test.js'] },
+  { fichero: '../ayudantes-enviar.js', busca: 'return enviado;', cambia: 'return !enviado;', pruebas: ['./ayudantes-enviar.test.js'] },
+  { fichero: '../ayudantes-enviar.js', busca: 'sendOn(ws, m)', cambia: 'sendOn(ws, null)', pruebas: ['./ayudantes-enviar.test.js'] },
+  { fichero: '../ayudantes-enviar.js', busca: '...SIN_CONEXION', cambia: 'SIN_CONEXION', pruebas: ['./ayudantes-enviar.test.js'] },
 ];

@@ -1,11 +1,14 @@
 import { desmarcar, marcar, rangosDe } from './ayudantes-marcas.js';
 import { aBuscar, abreLaBusqueda, cuentaDe, enCirculo } from './ayudantes-reglas.js';
-import { MARGEN_PX } from './constantes.js';
+import { MARGEN_PX, NADA } from './constantes.js';
 
-const contar = (e) => {
-  const total = e.rangos.length;
-  e.cuenta.textContent = cuentaDe({ buscado: e.campo.value, indice: e.indice, total });
-  e.cuenta.classList.toggle('none', Boolean(e.campo.value) && !total);
+const contar = ({ cuenta, campo, rangos, indice }) => {
+  cuenta.textContent = cuentaDe({ buscado: campo.value, indice, total: rangos.length });
+  cuenta.classList.toggle('none', cuenta.textContent === NADA);
+};
+
+const mostrar = (e) => {
+  contar(e);
   marcar(e.rangos, e.rangos[e.indice]);
 };
 
@@ -19,14 +22,15 @@ const acercar = ({ hilo }, rango) => {
   if (caja.top < vista.top + MARGEN_PX || caja.bottom > vista.bottom - MARGEN_PX) hilo.scrollTop += caja.top - vista.top - vista.height / 2;
 };
 
+const llegarA = (e, rango) => {
+  desplegar(rango.startContainer.parentElement);
+  acercar(e, rango);
+};
+
 const irA = (e, indice) => {
   e.indice = enCirculo(indice, e.rangos.length);
-  const rango = e.rangos[e.indice];
-  if (rango) {
-    desplegar(rango.startContainer.parentElement);
-    acercar(e, rango);
-  }
-  contar(e);
+  if (e.indice >= 0) llegarA(e, e.rangos[e.indice]);
+  mostrar(e);
 };
 
 export const buscar = (e) => {
@@ -41,7 +45,7 @@ export const repasar = (e) => {
   if (e.barra.hidden) return;
   e.rangos = rangosDe(e.hilo, e.campo.value);
   e.indice = Math.min(Math.max(e.indice, 0), e.rangos.length - 1);
-  contar(e);
+  mostrar(e);
 };
 
 const seleccionada = ({ hilo }) => {

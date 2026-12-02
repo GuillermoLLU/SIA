@@ -4,9 +4,9 @@ export const CONTADO = [
   ['tool.execution_start', { toolCallId: 't1', toolName: 'view', arguments: { path: '/a.txt' } }],
   ['tool.execution_start', { toolCallId: 't2', toolName: 'bash', arguments: { command: 'ls' } }],
   ['tool.execution_complete', { toolCallId: 't2', success: false, error: { message: 'no <va>' } }],
-  ['assistant.message', { messageId: 'm1', content: '**hecho** <b>x</b>' }],
   ACABADO,
 ];
+export const DICHO = [['assistant.message', { messageId: 'm1', content: '**hecho** <b>x</b>' }], ACABADO];
 export const MAS = [['tool.execution_complete', { toolCallId: 't1', success: true, result: { content: 'lo leído' } }], ACABADO];
 export const ESCRITO = '  con   espacios\n\tsangrado <b> 😀';
 export const SIN_PEDIDOS = new Map();

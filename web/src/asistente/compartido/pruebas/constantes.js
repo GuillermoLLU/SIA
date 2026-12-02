@@ -1,7 +1,6 @@
 export const CABECERA = /^Content-Length: (\d+)\r\n\r\n/;
 export const RECIBIDO = 'copilot-falso.jsonl';
 export const RESPUESTAS = 'copilot-falso-respuestas.json';
-export const DE_LA_CUENTA = ['connect', 'auth.getStatus', 'account.getQuota'];
 export const CON_SESION = { 'auth.getStatus': { isAuthenticated: true, login: 'lola' } };
 export const QUIEN_CHATEA = { id: 'u-e2e', email: 'e2e@sia.test', name: 'Lola', views: ['chat'] };
 export const ESPERA = { interval: 50, timeout: 15_000 };

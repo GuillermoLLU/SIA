@@ -7,8 +7,11 @@ test('lo de la persona lleva sus adjuntos, las imágenes a la vista, y lo que es
   assert.equal(filaHtml({ urlDe }, { tipo: 'mio', texto: 'mira <b>', adjuntos: ['1-"a.png', '2-"b".pdf'], local: false }), '<div class="cv-user" data-marca="mensaje-mio"><div class="cv-bubble"><div class="cv-files"><a class="cv-file img" data-marca="imagen-enviada" href="/api/uploads/1-&quot;a.png?&quot;" target="_blank" rel="noopener"><img src="/api/uploads/1-&quot;a.png?&quot;" alt="1-&quot;a.png" loading="lazy"></a><a class="cv-file" data-marca="fichero-enviado" href="/api/uploads/2-&quot;b&quot;.pdf?&quot;" target="_blank" rel="noopener">&quot;b&quot;.pdf</a></div><div class="cv-said">mira &lt;b&gt;</div></div></div>');
 });
 
-test('sin eco va apagado; sin adjuntos o sin texto, no los pinta', () => {
+test('sin eco va apagado', () => {
   assert.equal(filaHtml({ urlDe }, { tipo: 'mio', texto: 'hola', adjuntos: [], local: true }), '<div class="cv-user pending" data-marca="mensaje-sin-eco"><div class="cv-bubble"><div class="cv-said">hola</div></div></div>');
+});
+
+test('sin adjuntos ni texto, no los pinta', () => {
   assert.equal(filaHtml({ urlDe }, { tipo: 'mio', texto: '', adjuntos: [], local: false }), '<div class="cv-user" data-marca="mensaje-mio"><div class="cv-bubble"></div></div>');
 });
 
@@ -16,8 +19,11 @@ test('lo de Copilot va con su Markdown', () => {
   assert.equal(filaHtml({ urlDe }, { tipo: 'texto', texto: '**a** <b>' }), '<div class="cv-text cv-md" data-marca="mensaje-de-copilot"><p><strong>a</strong> &lt;b&gt;</p>\n</div>');
 });
 
-test('una herramienta va plegada, con su detalle y su resultado si lo hay', () => {
+test('una herramienta va plegada, con su detalle y su resultado', () => {
   assert.equal(filaHtml({ urlDe }, { tipo: 'herramientas', herramientas: [{ resumen: '<r>', detalle: '<d>', resultado: '<s>', fallo: true, hecha: true }] }), '<div class="cv-tools"><details class="cv-tool error" data-marca="herramienta">\n  <summary data-marca="desplegar-herramienta"><span class="cv-state" data-done="true"></span><span class="cv-sum">&lt;r&gt;</span></summary>\n  <pre class="cv-detail">&lt;d&gt;</pre><pre class="cv-result" data-marca="resultado-de-la-herramienta">&lt;s&gt;</pre>\n</details></div>');
+});
+
+test('una herramienta en marcha va sin resultado', () => {
   assert.equal(filaHtml({ urlDe }, { tipo: 'herramientas', herramientas: [{ resumen: 'r', detalle: 'd', resultado: '', fallo: false, hecha: false }] }), '<div class="cv-tools"><details class="cv-tool" data-marca="herramienta">\n  <summary data-marca="desplegar-herramienta"><span class="cv-state" data-done="false"></span><span class="cv-sum">r</span></summary>\n  <pre class="cv-detail">d</pre>\n</details></div>');
 });
 

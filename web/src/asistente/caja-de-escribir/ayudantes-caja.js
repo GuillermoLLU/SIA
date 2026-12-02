@@ -8,19 +8,35 @@ const ajustarAlto = ({ caja }) => {
   if (caja.value) caja.style.height = `${Math.min(caja.scrollHeight, MAX_ALTO_PX)}px`;
 };
 
-export const ajustar = (e) => {
+const ponerBotones = (e) => {
   const { enviarApagado, enviarOculto, detenerOculto } = botonesDe({ mensaje: mensajeDe(e.caja.value, e.adjuntos), apagada: e.apagada, ocupada: e.ocupada });
   e.enviar.disabled = enviarApagado;
   e.enviar.hidden = enviarOculto;
   e.detener.hidden = detenerOculto;
+};
+
+export const ajustar = (e) => {
+  ponerBotones(e);
   ajustarAlto(e);
 };
 
-const pintar = (e) => {
-  e.problema.hidden = true;
-  e.fichas.hidden = !e.adjuntos.length;
-  e.fichas.innerHTML = e.adjuntos.map(fichaHtml).join('');
+const quitarElProblema = ({ problema }) => {
+  problema.hidden = true;
+};
+
+export const alEscribir = (e) => {
+  quitarElProblema(e);
   ajustar(e);
+};
+
+const ponerFichas = ({ fichas, adjuntos }) => {
+  fichas.hidden = !adjuntos.length;
+  fichas.innerHTML = adjuntos.map(fichaHtml).join('');
+};
+
+const pintar = (e) => {
+  ponerFichas(e);
+  alEscribir(e);
 };
 
 export const poner = (e, { texto, adjuntos }) => {
@@ -35,10 +51,14 @@ export const adjuntar = (e, adjunto) => {
   e.caja.focus();
 };
 
+const decirQueFalta = ({ problema }) => {
+  problema.hidden = false;
+};
+
 const mandar = (e) => {
   const mensaje = mensajeDe(e.caja.value, e.adjuntos);
-  e.problema.hidden = Boolean(mensaje);
-  if (mensaje && e.alEnviar(mensaje)) poner(e, { texto: '', adjuntos: [] });
+  if (!mensaje) decirQueFalta(e);
+  else if (e.alEnviar(mensaje)) poner(e, { texto: '', adjuntos: [] });
 };
 
 export const alMandar = (e, evento) => {
@@ -65,20 +85,23 @@ export const alQuitar = (e, evento) => {
   e.caja.focus();
 };
 
-export const alEscribir = (e) => {
-  e.problema.hidden = true;
-  ajustar(e);
+const permitirDetener = ({ detener }, si) => {
+  detener.disabled = !si;
 };
 
 export const alParar = (e) => {
-  e.detener.disabled = true;
+  permitirDetener(e, false);
   e.alDetener();
 };
 
-export const ocupar = (e, ocupada) => {
+const ponerOcupada = (e, ocupada) => {
   e.ocupada = ocupada;
-  e.detener.disabled = false;
-  ajustar(e);
+  ponerBotones(e);
+};
+
+export const ocupar = (e, ocupada) => {
+  permitirDetener(e, true);
+  ponerOcupada(e, ocupada);
 };
 
 export const apagar = (e) => {
@@ -87,5 +110,5 @@ export const apagar = (e) => {
   e.caja.placeholder = TERMINADO;
   e.clip.disabled = true;
   e.forma.classList.add('off');
-  ajustar(e);
+  ponerBotones(e);
 };

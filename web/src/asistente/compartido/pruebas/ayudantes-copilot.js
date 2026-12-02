@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { trama } from './ayudantes-tramas.js';
-import { ACABADO, CON_SESION, DE_LA_CUENTA, PARADA_MS, RECIBIDO, RESPUESTAS, SALIR } from './constantes.js';
+import { ACABADO, CON_SESION, PARADA_MS, RECIBIDO, RESPUESTAS, SALIR } from './constantes.js';
 
 const enCasa = (nombre) => path.join(process.env.HOME, nombre);
 
@@ -31,8 +31,9 @@ const recibir = ({ sessionId, prompt, displayPrompt = prompt }) => {
 const resultadoDe = (method) => ({ ...CON_SESION, ...JSON.parse(fs.readFileSync(enCasa(RESPUESTAS), 'utf8')) })[method] ?? {};
 
 export const atender = ({ id, method, params, result, error }) => {
-  if (!DE_LA_CUENTA.includes(method)) fs.appendFileSync(enCasa(RECIBIDO), `${JSON.stringify({ id, method, params, result, error })}\n`);
-  if (method) mandar({ id, result: resultadoDe(method) });
+  const contestacion = resultadoDe(method);
+  fs.appendFileSync(enCasa(RECIBIDO), `${JSON.stringify({ id, method, params, result, error })}\n`);
+  if (method) mandar({ id, result: contestacion });
   if (method === 'session.send') recibir(params);
   if (method === 'session.abort') setTimeout(avisar, PARADA_MS, params.sessionId, ACABADO);
 };

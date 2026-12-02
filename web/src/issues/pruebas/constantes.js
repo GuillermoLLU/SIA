@@ -10,3 +10,4 @@ export const FOTO = {
   issues: [{ id: 'INC1', center: '', text: 'PDA sin red', priority: 'LOW', status: 'IN_PROGRESS', reason: '', assignee: 'LOLA PEREZ', group: 'AYS SOPORTE', sisu: false, prio: false, reported: '2026-10-20 09:00', modified: '2026-10-21 13:10', resolved: '', notes: '', category: '', resolution: '', vendorTicket: '', related: '', link: '', changes: [], worklog: [] }],
 };
 export const PRESENTACION = 'Vamos a trabajar la incidencia INC1: PDA sin red';
+export const SIN_ABRIR = [['que no hay', null], ['sin empezar', undefined], ['que se está conectando', { readyState: WebSocket.CONNECTING }], ['cerrado', { readyState: WebSocket.CLOSED }]];

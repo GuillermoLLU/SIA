@@ -1,10 +1,14 @@
 import { conElFinal } from './ayudantes-final.js';
 import { esOrden, esperaRespuesta, localDe, sePasa, sinEco, soloElAviso } from './ayudantes-reglas.js';
 
+const colocar = ({ cv }, filas) => {
+  cv.classList.toggle('empty', !filas.length);
+  cv.classList.toggle('solo', soloElAviso(filas));
+};
+
 const pintar = (e) => {
   const filas = e.hilo.pintar([...e.piezas, ...e.locales], e.pedidos);
-  e.cv.classList.toggle('empty', !filas.length);
-  e.cv.classList.toggle('solo', soloElAviso(filas));
+  colocar(e, filas);
   e.directo.preguntar(filas.some(esperaRespuesta));
   e.busqueda.repasar();
 };

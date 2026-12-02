@@ -1,4 +1,4 @@
-import { SIN_CONEXION } from './constantes-chat.js';
+import { enviar } from './ayudantes-chat.js';
 import { msg, parse, sendOn } from '../chat/protocol.js';
 import { esc } from '../ui/html.js';
 import { assistedPlan } from './assisted.js';
@@ -13,11 +13,6 @@ export const mountIssueChat = (host, { issue, wsUrl, loadProjects, api, dialogs,
   let ws = null, view = null, disposed = false, launching = false; // launching: pedido al bridge, esperando «started»
   const adjuntos = crearAdjuntar({ api, destino: () => view && { adjuntar: (adjunto) => view?.adjuntar(adjunto) }, dialogos: dialogs });
   const unwire = adjuntos.escuchar(host);
-  const enviar = (m) => {
-    const enviado = sendOn(ws, m);
-    if (!enviado) dialogs.alert(...SIN_CONEXION);
-    return enviado;
-  };
 
   // Al arrancar (el bridge ya ha dicho «started»), el aviso se va en fundido
   // mientras entra la conversación; al reengancharse, llega al momento. Avisa a
@@ -33,11 +28,11 @@ export const mountIssueChat = (host, { issue, wsUrl, loadProjects, api, dialogs,
       casa: convHost,
       saludo: '',
       urlDe: fileUrl,
-      decir: (text) => enviar(msg.say(text)),
-      parar: () => enviar(msg.stop()),
-      elegir: (requestId, answers) => enviar(msg.answer(requestId, answers)),
-      decidir: (requestId, allow) => enviar(msg.approve(requestId, allow)),
-      alComprobar: () => enviar(msg.authCheck()),
+      decir: (text) => enviar(ws, msg.say(text), dialogs),
+      parar: () => enviar(ws, msg.stop(), dialogs),
+      elegir: (requestId, answers) => enviar(ws, msg.answer(requestId, answers), dialogs),
+      decidir: (requestId, allow) => enviar(ws, msg.approve(requestId, allow), dialogs),
+      alComprobar: () => enviar(ws, msg.authCheck(), dialogs),
       alEntrar: onLogin,
       alAdjuntar: adjuntos.elegir,
       alPasarse: () => dialogs.alert('El mensaje es demasiado largo', '<p class="dlg-lead">Como mucho, 200.000 caracteres. Acórtalo y vuelve a enviarlo.</p>'),
