@@ -11,8 +11,8 @@ const visibles = (filas, sql, [suelo, segundo, tercero]) => {
 };
 
 export const conexion = () => {
-  const { esperas = [], filas } = escenario();
-  const espera = esperas[conexiones++] ?? 0;
+  const { esperas = [], siempre = 0, filas } = escenario();
+  const espera = esperas[conexiones++] ?? siempre;
   return {
     connectAsync: () => new Promise((listo) => setTimeout(listo, espera)),
     execute: ({ sqlText, binds = [], complete }) => {

@@ -82,6 +82,8 @@ sus reglas, sus pruebas y su pantalla, sin tener que entender el resto.
   - `npm run test:e2e`: las mesas de extremo a extremo (`*.e2e.js`, en el `pruebas/` de cada feature). Las del
     bridge lo arrancan entero con un HOME temporal y en dos puertos libres, con Supabase, la VPN y Snowflake
     simulados (`server/metrics/pruebas/bridge-falso.mjs`), y lo cierran al acabar.
+- `npm run revision -- <puerto>` abre SIA entero por ese único puerto para probar Métricas en vivo, con Supabase,
+  la VPN y Snowflake simulados y sin abrir el SSO (ver `server/metrics/README.md`).
 - Las pruebas de SQL (`npm run test:platform`, `npm run test:rls`) necesitan
   Docker (con Rancher Desktop, `DOCKER_HOST=unix://$HOME/.rd/docker.sock`) y
   se lanzan a mano cuando se toca la base.

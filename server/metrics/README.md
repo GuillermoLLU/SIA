@@ -34,4 +34,17 @@ La mitad del bridge de Métricas: trae de Snowflake las incidencias de Remedy de
 ## Pruebas
 
 - Los unitarios que ya había van junto al código (`*.test.js`). Los nuevos van en `pruebas/`, con sus mutantes en `pruebas/mutantes.js`.
-- `pruebas/cancelar.e2e.js` y `pruebas/suelo.e2e.js` arrancan el bridge real con `pruebas/ayudantes-e2e.js` y `pruebas/bridge-falso.mjs`, que simula Supabase, la VPN y Snowflake (`pruebas/snowflake-falso.js`): ni abre el navegador ni sale de la máquina.
+- `pruebas/cancelar.e2e.js` y `pruebas/suelo.e2e.js` abren SIA entero por un solo puerto con `pruebas/ayudantes-revision.js`, lo mismo que `npm run revision`, y le piden por ese puerto. `pruebas/bridge-falso.mjs` simula en el bridge Supabase, la VPN y Snowflake (`pruebas/snowflake-falso.js`): ni abre el navegador ni sale de la máquina.
+
+## Revisión en vivo
+
+```bash
+npm run revision -- <puerto>
+```
+
+Arranca SIA con el código del árbol para probar Métricas en un navegador, todo por ese puerto (de 1024 a 65535). Compila la web y la sirve, y reenvía la API y el socket de los chats a un bridge propio, con un HOME temporal y en dos puertos libres internos, al azar entre 20000 y 29999. Escribe la dirección y la cuenta, `elena@sia.test`, con una contraseña aleatoria nueva en cada arranque.
+
+- **Snowflake:** es simulado y trae cinco incidencias del grupo. Cada conexión tarda 8 s, para que dé tiempo a pulsar «Cancelar», y no abre el SSO.
+- **Configuración:** el usuario de Snowflake ya viene puesto.
+- **Al cerrar:** Ctrl+C para el bridge y borra lo temporal.
+- **Errores de arranque:** con el puerto ocupado o mal escrito, lo dice y sale con 2.
