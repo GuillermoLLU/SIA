@@ -6,7 +6,7 @@ Valida en la entrada, antes de escribir nada:
 
 - Entre 1 y 200 ficheros, cada uno con su ruta y su contenido como texto.
 - Una ruta relativa de hasta 200 caracteres, con carpetas y nombre separados por `/`, de letras (también con tilde), números, espacios, puntos, guiones, guiones bajos o paréntesis. Cada tramo empieza por letra, número o guion bajo, no acaba en punto ni en espacio y no pasa de 255 bytes. Así no sale de la carpeta del borrador. Se guarda tal como llega o se rechaza: no se corrige una barra invertida, una barra doble ni un `./`.
-- Un contenido de hasta 1.000.000 de caracteres, contados como se ven (un emoji es uno).
+- Un contenido de hasta 1.000.000 de caracteres. Los caracteres, también los de la ruta, se cuentan por puntos de código, como la base: un emoji simple es uno; uno compuesto, una bandera o una letra con tilde combinante, varios.
 - Ninguna ruta repetida, aunque cambien las mayúsculas o se escriba con letras que el disco de macOS trata como la misma (la K de kelvin y la k, la ß y ss).
 - Ninguna ruta que sea a la vez un fichero y la carpeta de otro (`phases` y `phases/01.md`).
 
