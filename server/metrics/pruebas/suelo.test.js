@@ -21,6 +21,13 @@ test('rangeOf: con la base vacía, la primera carga aunque haya un límite guard
   assert.deepEqual(rangeOf({ first: null, last: null, floor: '2025-01-01 00:00:00.000' }), { floor: FIRST_LOAD, since: null });
 });
 
+test('rangeOf: si falta la apertura o la última modificación, o no es una fecha, la primera carga', () => {
+  for (const [first, last] of [[null, ULTIMA_MODIFICACION], [undefined, ULTIMA_MODIFICACION], ['', ULTIMA_MODIFICACION], ['basura', ULTIMA_MODIFICACION],
+    [PRIMERA_APERTURA, null], [PRIMERA_APERTURA, undefined], [PRIMERA_APERTURA, ''], [PRIMERA_APERTURA, 'basura']]) {
+    assert.deepEqual(rangeOf({ first, last, floor: '2025-01-01 00:00:00.000' }), { floor: FIRST_LOAD, since: null }, `${first} · ${last}`);
+  }
+});
+
 test('el límite se guarda dentro de la transacción: entra con ella, se cambia y se deshace con ella', (t) => {
   const { repo } = scratch(t);
   assert.equal(repo.savedFloor(), null);
