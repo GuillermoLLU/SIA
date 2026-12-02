@@ -61,6 +61,9 @@ for (const [largo, detalle] of [[600, 'x'.repeat(600)], [601, `${'x'.repeat(600)
 for (const [datos, text, error] of [
   [{ success: true, result: { content: 'hola\n<shellId: 12 completed with exit code 0>\n' } }, 'hola', false],
   [{ success: true, result: { content: '<shellId: 0 completed with exit code 130>' } }, '', false],
+  [{ success: true, result: { content: 'a\n\n<shellId: 0 completed with exit code 1>' } }, 'a\n', false],
+  [{ success: true, result: { content: '<shellId:  completed with exit code 0>' } }, '<shellId:  completed with exit code 0>', false],
+  [{ success: true, result: { content: '<shellId: 1 completed with exit code >' } }, '<shellId: 1 completed with exit code >', false],
   [{ success: true, result: { content: '<shellId: 0 completed with exit code 1> y sigue' } }, '<shellId: 0 completed with exit code 1> y sigue', false],
   [{ result: { content: 'x'.repeat(1500) } }, 'x'.repeat(1500), false],
   [{ result: { content: 'x'.repeat(1501) } }, `${'x'.repeat(1500)}…`, false],
@@ -86,7 +89,7 @@ test('su pregunta es una tarjeta con sus opciones', () => {
   assert.deepEqual(preguntado(['Rojo', 7], {}).empieza, [{ kind: 'tool', id: 'q1', name: 'AskUserQuestion', summary: 'Te pregunta', detail: '', ask: [{ question: '¿Color?', header: '', multi: false, options: [{ label: 'Rojo', description: '' }, { label: '7', description: '' }] }], ts: CUANDO }]);
 });
 
-for (const [content, respuesta] of [['User selected: Verde', 'Verde'], ['user responded with: el morado', 'el morado'], ['User answered: ', ''], ['User input: x', 'x'], ['Verde', 'Verde'], [' Verde ', 'Verde'], [7, '7'], [0, '0'], ['Yo: User selected: x', 'Yo: User selected: x'], [undefined, '']]) {
+for (const [content, respuesta] of [['User selected: Verde', 'Verde'], ['user responded with: el morado', 'el morado'], ['User answered: ', ''], ['User input: x', 'x'], ['Verde', 'Verde'], [' Verde ', 'Verde'], [7, '7'], [0, '0'], ['User selected: a: b', 'a: b'], ['User selecte: x', 'User selecte: x'], ['User responde: x', 'User responde: x'], ['User answere: x', 'User answere: x'], ['User inpu: x', 'User inpu: x'], ['Yo: User selected: x', 'Yo: User selected: x'], [undefined, '']]) {
   test(`contestada con ${JSON.stringify(content)}`, () => {
     assert.deepEqual(preguntado(['Rojo'], { success: true, result: { content } }).acaba, [{ kind: 'result', id: 'q1', text: `"¿Color?"="${respuesta}"`, error: false }]);
   });

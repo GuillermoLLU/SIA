@@ -53,3 +53,14 @@ export const arrancar = (contesta = {}, { atienden = [], ...opciones } = {}) => 
   const chat = arrancarChat({ argumentos: ['--bash-env', 'on'], cwd: '/ws', env: { A: '1' }, sessionId: 'S1', mcp: null, senal: corte.signal, mandar: () => {}, alCambiar: () => {}, alCerrar: () => cerrados.push('cerrado'), ...opciones });
   return { ...copilot, lanzados, cerrados, chat, cortar: () => corte.abort() };
 };
+
+export const conRespuestas = (chat, respuestas) => {
+  const pedidos = [];
+  const pedir = async (metodo, datos) => {
+    pedidos.push([metodo, datos]);
+    const respuesta = respuestas[metodo];
+    if (respuesta instanceof Error) throw respuesta;
+    return respuesta;
+  };
+  return { chat: Object.assign(chat, { pedir }), pedidos };
+};

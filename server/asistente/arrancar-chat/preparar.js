@@ -1,14 +1,15 @@
 import { motivoDe } from '../compartido/motivo.js';
 import { PROTOCOLO, SIN_SESION } from './constantes.js';
 import { modeloDeInicio, modelosDe } from './modelos.js';
+import { otroProtocolo } from './protocolo.js';
 import { datosDeLaSesion, datosDelModelo } from './sesion.js';
 
 const avisarSinParar = (peticion, que) => peticion.catch((error) => console.warn(`[sia] Copilot no ha hecho ${que}: ${motivoDe(error)}`));
 
 const saludar = async (chat) => {
   const saludo = await chat.pedir('connect').catch(() => chat.pedir('ping'));
-  const protocolo = saludo?.protocolVersion ?? PROTOCOLO;
-  if (protocolo !== PROTOCOLO) console.warn(`[sia] Copilot habla el protocolo ${Number(protocolo)} y SIA el ${PROTOCOLO}; si algo falla, actualiza SIA`);
+  const otro = otroProtocolo(saludo);
+  if (otro !== null) console.warn(`[sia] Copilot habla el protocolo ${otro} y SIA el ${PROTOCOLO}; si algo falla, actualiza SIA`);
 };
 
 const exigirSesion = async (chat) => {

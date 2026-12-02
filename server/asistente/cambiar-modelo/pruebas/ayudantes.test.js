@@ -6,6 +6,7 @@ for (const [texto, orden] of [
   ['/model gpt-6.1-sol', { que: 'model', cual: 'gpt-6.1-sol' }],
   [' /effort   high \n', { que: 'effort', cual: 'high' }],
   ['/model\tacme/llama', { que: 'model', cual: 'acme/llama' }],
+  ['/modelsol', null],
   ['/compact', null],
   ['/model', null],
   ['/model ', null],

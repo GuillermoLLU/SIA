@@ -4,6 +4,9 @@ const conexion = { fichero: '../conexion.js', pruebas: ['./conexion.test.js'] };
 const modelos = { fichero: '../modelos.js', pruebas: ['./modelos.test.js'] };
 const sesion = { fichero: '../sesion.js', pruebas: ['./sesion.test.js'] };
 const repartir = { fichero: '../repartir.js', pruebas: ['./repartir.test.js'] };
+const nuevo = { fichero: '../chat-nuevo.js', pruebas: ['./chat-nuevo.test.js'] };
+const protocolo = { fichero: '../protocolo.js', pruebas: ['./protocolo.test.js'] };
+const preparar = { fichero: '../preparar.js', pruebas: ['./preparar.test.js'] };
 
 export const MUTANTES = [
   { ...tramas, busca: '${cuerpo.length}', cambia: '${JSON.stringify(mensaje).length}' },
@@ -44,4 +47,35 @@ export const MUTANTES = [
   { ...repartir, busca: 'atienden.map((atiende) => atiende(chat, mensaje)).includes(true)', cambia: 'atienden.some((atiende) => atiende(chat, mensaje))' },
   { ...repartir, busca: 'pide && !atendido', cambia: 'pide' },
   { ...repartir, busca: 'pide && !atendido', cambia: '!atendido' },
+  { ...nuevo, busca: 'enTurno: false', cambia: 'enTurno: true' },
+  { ...nuevo, busca: 'fallido: false', cambia: 'fallido: true' },
+  { ...nuevo, busca: 'ocupado: false', cambia: 'ocupado: true' },
+  { ...nuevo, busca: "texto: ''", cambia: 'texto: null' },
+  { ...nuevo, busca: 'pensadoEn: 0', cambia: 'pensadoEn: 1' },
+  { ...nuevo, busca: 'esfuerzo: null', cambia: 'esfuerzo: undefined' },
+  { ...nuevo, busca: 'via: null', cambia: 'via: undefined' },
+  { ...nuevo, busca: 'tanda: null', cambia: 'tanda: undefined' },
+  { ...nuevo, busca: 'dicho: null', cambia: 'dicho: undefined' },
+  { ...nuevo, busca: 'pendiente: null', cambia: 'pendiente: undefined' },
+  { ...nuevo, busca: 'plazo: null', cambia: 'plazo: undefined' },
+  { ...nuevo, busca: 'tarjeta: null', cambia: 'tarjeta: undefined' },
+  { ...nuevo, busca: 'modelo: null', cambia: 'modelo: undefined' },
+  { ...preparar, busca: ".catch(() => chat.pedir('ping'))", cambia: '' },
+  { ...protocolo, busca: 'saludo?.protocolVersion', cambia: 'saludo.protocolVersion' },
+  { ...protocolo, busca: '?? PROTOCOLO', cambia: '|| PROTOCOLO' },
+  { ...protocolo, busca: 'Number(saludo?.protocolVersion ?? PROTOCOLO)', cambia: 'saludo?.protocolVersion ?? PROTOCOLO' },
+  { ...protocolo, busca: 'protocolo === PROTOCOLO ? null : protocolo', cambia: 'protocolo' },
+  { ...preparar, busca: "await chat.pedir('connect')", cambia: "chat.pedir('connect')" },
+  { ...preparar, busca: "await avisarSinParar(chat.pedir('session.model.switchTo'", cambia: "avisarSinParar(chat.pedir('session.model.switchTo'" },
+  { ...preparar, busca: "await avisarSinParar(chat.pedir('session.permissions.setApproveAll'", cambia: "avisarSinParar(chat.pedir('session.permissions.setApproveAll'" },
+  { ...preparar, busca: 'cuenta?.isAuthenticated', cambia: 'cuenta.isAuthenticated' },
+  { ...preparar, busca: '!cuenta?.isAuthenticated', cambia: '!cuenta' },
+  { ...preparar, busca: 'sinSesion: true', cambia: 'sinSesion: false' },
+  { ...preparar, busca: 'respuesta?.[campo]', cambia: 'respuesta[campo]' },
+  { ...preparar, busca: ', () => [])', cambia: ')' },
+  { ...preparar, busca: 'deLaSesion.length ? deLaSesion : ', cambia: '' },
+  { ...preparar, busca: '  if (!modelo) return;\n', cambia: '' },
+  { ...preparar, busca: '  chat.modelo = modelo.id;\n', cambia: '' },
+  { ...preparar, busca: '  await exigirSesion(chat);\n', cambia: '' },
+  { ...preparar, busca: 'enabled: true', cambia: 'enabled: false' },
 ];
