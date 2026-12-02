@@ -1,7 +1,10 @@
 const motivo = { fichero: '../motivo.js', pruebas: ['./motivo.test.js'] };
 const lanzar = { fichero: '../lanzar-copilot.js', pruebas: ['./lanzar-copilot.test.js'] };
 const entrada = { fichero: '../ayudantes-entrada.js', pruebas: ['./ayudantes-entrada.test.js'] };
-const chat = (fichero) => ({ fichero, pruebas: ['./chat.test.js'] });
+const anotar = { fichero: '../anotar.js', pruebas: ['./chat.test.js'] };
+const contar = { fichero: '../contar.js', pruebas: ['./chat.test.js'] };
+const quitar = { fichero: '../quitar-pregunta.js', pruebas: ['./chat.test.js'] };
+const evento = { fichero: '../evento.js', pruebas: ['./chat.test.js'] };
 const linea = { fichero: '../en-una-linea.js', pruebas: ['./en-una-linea.test.js'] };
 
 export const MUTANTES = [
@@ -21,13 +24,13 @@ export const MUTANTES = [
   { ...entrada, busca: 'invalid/i', cambia: 'invalid/' },
   { ...entrada, busca: 'linea.trim()', cambia: 'linea' },
   { ...entrada, busca: '.slice(0, MAX_MOTIVO)', cambia: '' },
-  { ...chat('../anotar.js'), busca: '  if (!piezas.length) return;\n', cambia: '' },
-  { ...chat('../anotar.js'), busca: 'chat.piezas.splice(0, chat.piezas.length - MAX_PIEZAS);', cambia: '' },
-  { ...chat('../anotar.js'), busca: 'chat.piezas.length - MAX_PIEZAS', cambia: 'chat.piezas.length + 1 - MAX_PIEZAS' },
-  { ...chat('../anotar.js'), busca: 'items: piezas', cambia: 'items: chat.piezas' },
-  { ...chat('../contar.js'), busca: '  soltarTexto(chat);\n', cambia: '' },
-  { ...chat('../quitar-pregunta.js'), busca: 'chat.preguntas.delete(requestId);', cambia: 'chat.preguntas.clear();' },
-  { ...chat('../evento.js'), busca: 'method === EVENTO && params.event', cambia: 'params.event' },
-  { ...chat('../evento.js'), busca: 'method === EVENTO && params.event', cambia: 'method === EVENTO' },
-  { ...chat('../evento.js'), busca: 'Object(params.event.data)', cambia: 'params.event.data' },
+  { ...anotar, busca: '  if (!piezas.length) return;\n', cambia: '' },
+  { ...anotar, busca: 'chat.piezas.splice(0, chat.piezas.length - MAX_PIEZAS);', cambia: '' },
+  { ...anotar, busca: 'chat.piezas.length - MAX_PIEZAS', cambia: 'chat.piezas.length + 1 - MAX_PIEZAS' },
+  { ...anotar, busca: 'items: piezas', cambia: 'items: chat.piezas' },
+  { ...contar, busca: '  soltarTexto(chat);\n', cambia: '' },
+  { ...quitar, busca: 'chat.preguntas.delete(requestId);', cambia: 'chat.preguntas.clear();' },
+  { ...evento, busca: 'method === EVENTO && params.event', cambia: 'params.event' },
+  { ...evento, busca: 'method === EVENTO && params.event', cambia: 'method === EVENTO' },
+  { ...evento, busca: 'Object(params.event.data)', cambia: 'params.event.data' },
 ];

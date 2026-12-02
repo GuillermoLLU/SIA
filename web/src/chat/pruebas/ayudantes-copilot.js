@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { trama } from './ayudantes-tramas.js';
-import { ADELANTE, ADIOS, LANZADOS, MODELOS, PARADA_MS, PLAN, PUESTOS, RECIBIDO, SONDEO_MS } from './constantes-copilot.js';
+import { ADELANTE, ADIOS, CONTESTA, LANZADOS, PARADA_MS, PLAN, PUESTOS, RECIBIDO, SONDEO_MS } from './constantes-copilot.js';
 
 const enCasa = (nombre) => path.join(process.env.HOME, nombre);
 
@@ -35,8 +35,6 @@ const ponerModelo = (id, { modelId }) => {
   fs.appendFileSync(enCasa(PUESTOS), `${JSON.stringify(modelId)}\n`);
   responder(id, {});
 };
-
-const CONTESTA = { 'auth.getStatus': { isAuthenticated: true }, 'session.model.list': MODELOS };
 
 export const atender = ({ id, method, params }) => {
   if (method === 'session.create') crearSesion(id);

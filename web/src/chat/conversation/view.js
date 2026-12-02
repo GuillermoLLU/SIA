@@ -22,7 +22,7 @@ import { threadOf, localItem, settleLocal, rowSig } from './thread.js';
 import { renderMarkdown } from './markdown.js';
 import { createComposer } from './composer.js';
 import { isCommand, isImageName } from './compose.js';
-import { MAX_MENSAJE } from '../protocol.js';
+import { MAX_MENSAJE } from '../constantes.js';
 import { createFind } from './find.js';
 import { createDock } from './dock.js';
 import { answerable, instant, complete, answerMap } from './ask.js';

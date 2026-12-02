@@ -6,21 +6,8 @@
 import { randomUUID } from 'node:crypto';
 import { CLOSE, sessionList, pickMode, pickProjects, isIssueId, firstPrompt, metaOf } from './sessions.js';
 import { issueContext, issueBrief } from '../issues/context.js';
-
-const SAY_MAX = 200_000; // lo que se le dice a un chat por el socket: con tope
-const DEMASIADO = 'El mensaje es demasiado largo: como mucho, 200.000 caracteres.';
-
-const leer = (raw) => {
-  try {
-    return Object(JSON.parse(raw.toString()));
-  } catch {
-    return {};
-  }
-};
-
-const porQueNo = (err) => (err.sinSesion
-  ? { type: 'error', message: 'Copilot no tiene sesión iniciada. Entra con tu cuenta en Configuración → Proveedores IA.', auth: 'copilot' }
-  : { type: 'error', message: `Copilot no arrancó: ${err.message}. Comprueba su sesión en Configuración → Proveedores IA y, si es una versión antigua, actualízalo con «copilot update».` });
+import { leer, porQueNo } from './ayudantes-bridge.js';
+import { DEMASIADO, SAY_MAX } from './constantes.js';
 
 export const createChatBridge = ({ launchers, workspace, env, issues, accessibleProjects, currentBase, skillsOf, ponerAlDiaSkills, lock, allowed, copilotStatus = async () => null, chats, newId = randomUUID }) => {
   const sessions = new Map(); // id → { id, chat, meta, ws }

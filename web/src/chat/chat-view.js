@@ -9,7 +9,8 @@
 import { esc } from '../ui/html.js';
 import { chatPlan } from './start.js';
 import { heroHtml } from './hero.js';
-import { MAX_MENSAJE, msg, parse, closeReason, sendOn, isOpen } from './protocol.js';
+import { MAX_MENSAJE } from './constantes.js';
+import { msg, parse, closeReason, sendOn, isOpen } from './protocol.js';
 import { takesOrders } from './takes-orders.js';
 import { chatSessions, nextActive, uploadUrl, reconcile } from './sessions.js';
 import { createUploads } from './uploads.js';

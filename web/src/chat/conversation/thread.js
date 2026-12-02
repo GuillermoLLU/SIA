@@ -16,6 +16,8 @@
 //     seguir). live: es lo último que ha pasado (nada se ha escrito después):
 //     solo entonces lleva sus botones
 
+import { echoOf } from './ayudantes-thread.js';
+
 // una ruta a uploads/ (con espacios en las carpetas: «Application Support»)
 const UPLOAD = /(^|\s)\/(?:[^\n/]+\/)*?uploads\/([^\s/]+\.[a-z0-9]{2,5})(?=\s|$)/gi;
 
@@ -57,12 +59,6 @@ export const rowSig = (row) => JSON.stringify(row);
 export const LOCAL_MAX_MS = 120_000;
 let localSeq = 0;
 export const localItem = (text, now = Date.now()) => ({ kind: 'user', id: `local:${++localSeq}`, text, local: true, at: now });
-const echoOf = (sent, echo) => {
-  for (let desde = 0; desde < sent.length; desde += 1) {
-    for (let hasta = desde + 1; hasta <= sent.length; hasta += 1) if (sent.slice(desde, hasta).join('\n') === echo) return { desde, hasta };
-  }
-  return { desde: 0, hasta: 0 };
-};
 export const settleLocal = (locals, incoming, now = Date.now()) => {
   let rest = locals.filter((l) => now - l.at < LOCAL_MAX_MS);
   for (const it of incoming) {

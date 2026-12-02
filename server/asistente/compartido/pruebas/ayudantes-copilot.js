@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { hacerGuion } from './ayudantes-guion.js';
-import { AUTORIZADO, CUENTA, CUPOS, DE_LA_ENTRADA, DICHO, MODELOS, RECIBIDO, SONDEO_MS, SUELTA } from './constantes.js';
+import { AUTORIZADO, CONTESTA, CUENTA, DE_LA_CUENTA, DE_LA_ENTRADA, DICHO, RECIBIDO, SONDEO_MS, SUELTA } from './constantes.js';
 
 const enCasa = (nombre) => path.join(process.env.HOME, nombre);
 
@@ -12,17 +12,18 @@ const cuenta = () => {
 
 const salir = () => fs.rmSync(enCasa(CUENTA), { force: true });
 
-const RESPUESTAS = { connect: () => ({}), 'auth.getStatus': cuenta, 'account.getQuota': () => CUPOS, initialize: () => ({}), logout: salir, 'session.model.list': () => MODELOS };
+const resultadoDe = (method) => {
+  if (method === 'auth.getStatus') return cuenta();
+  if (method === 'logout') return salir();
+  return CONTESTA[method];
+};
 
-const respuestaA = ({ id, method }) => JSON.stringify({ jsonrpc: '2.0', id, result: RESPUESTAS[method]?.() ?? {} });
+const respuestaA = ({ id, method }) => JSON.stringify({ jsonrpc: '2.0', id, result: resultadoDe(method) ?? {} });
 
 const escribir = (mensaje) => process.stdout.write(`Content-Length: ${Buffer.byteLength(mensaje)}\r\n\r\n${mensaje}`);
 
-const proceso = { conChat: false };
-
 const apuntar = (cuerpo, { method }) => {
-  proceso.conChat ||= method === 'session.create';
-  if (proceso.conChat) fs.appendFileSync(enCasa(RECIBIDO), `${cuerpo}\n`);
+  if (!DE_LA_CUENTA.includes(method)) fs.appendFileSync(enCasa(RECIBIDO), `${cuerpo}\n`);
 };
 
 const atender = (mensaje) => {

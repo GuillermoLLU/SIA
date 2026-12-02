@@ -21,8 +21,6 @@ export const msg = {
   authCheck: () => ({ type: 'auth-check' }),
 };
 
-export const MAX_MENSAJE = 200_000;
-
 export const parse = (raw) => { try { return JSON.parse(raw); } catch { return null; } };
 
 // Cierres con significado: 4423 el bridge echó el candado; 4409 otra ventana tomó los chats (handoff). Cualquier otro cierre NO significa que
