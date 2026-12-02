@@ -12,7 +12,7 @@ Los proyectos llegan con la huella de su token, que es lo que se manda al public
 
 ## Cómo se invoca
 
-`montarLaboratorio({ api, dialogs, permisos, alActualizar, alAbrir, alVolver })`, desde `web/src/main.js`, sobre el editor (`#view-lab`) y el catálogo (`#lab-catalog`) de `index.html`. `permisos()` da lo que abre la clave de poder; `alActualizar(skills)`, las de la paleta; `alAbrir` y `alVolver` enseñan el editor y el catálogo. Devuelve `{ mostrar, refrescar }`: `mostrar` pinta la copia y la pone al día, al entrar en Skills; `refrescar` solo la pone al día, al cambiar los permisos.
+`montarLaboratorio({ api, dialogs, permisos, alActualizar, alAbrir, alVolver })`, desde `web/src/main.js`, sobre el editor (`#view-lab`) y el catálogo (`#lab-catalog`) de `index.html`. `permisos()` da lo que abre la clave de poder; `alActualizar(skills)`, las de la paleta; `alAbrir` y `alVolver` enseñan el editor y el catálogo. Devuelve `{ mostrar, alRevisarPermisos }`: `mostrar` pinta la copia y la pone al día, al entrar en Skills; `alRevisarPermisos({ quiet, changed, lab })`, tras cada revisión de los permisos, solo la pone al día si fue una automática, han cambiado y sigue teniendo el Laboratorio.
 
 ## De qué depende
 

@@ -2,7 +2,7 @@ import { pickClick } from '../../ui/picker.js';
 import { sinRepetir } from '../../ui/sin-repetir.js';
 import { piezas } from './ayudantes.js';
 import { eliminar, guardar, publicar, volver } from './ayudantes-acciones.js';
-import { actualizar, mostrar, refrescar } from './ayudantes-catalogo.js';
+import { actualizar, alRevisarPermisos, mostrar } from './ayudantes-catalogo.js';
 import { alEscribir } from './ayudantes-editor.js';
 import { enSuTurno, siEstaLibre } from './ayudantes-turnos.js';
 
@@ -18,5 +18,5 @@ export const montarLaboratorio = ({ api, dialogs, permisos, alActualizar, alAbri
     const { abierta } = e;
     enSuTurno(e, () => volver(e, abierta));
   });
-  return { mostrar: () => mostrar(e), refrescar: () => refrescar(e) };
+  return { mostrar: () => mostrar(e), alRevisarPermisos: (revision) => alRevisarPermisos(e, revision) };
 };

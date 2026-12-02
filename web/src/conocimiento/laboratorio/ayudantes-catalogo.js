@@ -52,7 +52,7 @@ const alNoPoderLeer = (e, error) => {
   else e.tarjetas.innerHTML = `<div class="lab-card-desc">Error cargando el catálogo: ${esc(error.message)}</div>`;
 };
 
-export const refrescar = async (e) => {
+const refrescar = async (e) => {
   e.aviso.textContent = ACTUALIZANDO;
   try {
     const [skills, drafts, visibilidades] = await Promise.all([e.api('/skills'), e.api('/drafts'), e.api('/groups')]);
@@ -64,6 +64,10 @@ export const refrescar = async (e) => {
   } catch (error) {
     alNoPoderLeer(e, error);
   }
+};
+
+export const alRevisarPermisos = async (e, { quiet, changed, lab }) => {
+  if (quiet && changed && lab) await refrescar(e);
 };
 
 export const mostrar = async (e) => {

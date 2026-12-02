@@ -108,7 +108,7 @@ const perms = createPermsWatch({
     settings.showBox('administracion', show.admin);
     linksDirectory.show(show.links, show.linksEdit);
     // el catálogo de skills (Configuración → Skills) depende de esos permisos: al día si han cambiado
-    if (quiet && changed && show.lab) lab.refrescar();
+    lab.alRevisarPermisos({ quiet, changed, lab: show.lab });
   },
   onLost: () => { // sin base (o bridge caído) no hay vista que abrir: fuera lo que depende de ella
     settings.showBox('skills', false);

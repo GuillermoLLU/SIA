@@ -26,6 +26,7 @@ export const NO_DEJA = { status: 503, body: { error: 'La base <no> deja' } };
 export const SIN_VISTA = { status: 403, body: { error: 'Sin acceso al Laboratorio.' } };
 export const COPIA = { skills: [SKILLS[1]], drafts: ['vieja'] };
 export const CLAVE = 'sia-lab-cache';
+export const CAMBIAN = { quiet: true, changed: true, lab: true };
 export const QUIEN_LLEVA_SKILLS = { id: 'u-e2e', email: 'e2e@sia.test', name: 'Lara', views: ['lab'] };
 export const BASE_CON_SKILLS = {
   id: '88888888-8888-4888-8888-888888888888',
