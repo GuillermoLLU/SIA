@@ -7,7 +7,7 @@ export const DESCRIPCION = 'Guarda una entry de conocimiento en la base comparti
 export const PARAMETROS = {
   context_id: ID.describe('ID del contexto destino (ver list_contexts)'),
   content: z.string().trim().min(50).max(50_000).describe('Texto de la entry: autocontenido, 200-1000 caracteres idealmente'),
-  source_type: z.string().regex(/^[a-z0-9_-]{1,40}$/i).default('conversation').describe("Origen: 'conversation' (por defecto) o 'file'"),
+  source_type: z.string().regex(/^[A-Za-z0-9_-]{1,40}$/).default('conversation').describe("Origen: 'conversation' (por defecto) o 'file'"),
 };
 export const PREFIJO = 'passage';
 export const AUTOR = { source_agent: 'sia', created_by: 'sia' };
