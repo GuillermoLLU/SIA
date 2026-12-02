@@ -16,4 +16,4 @@ sql-de-montaje no se conecta a ninguna base. Las otras dos reciben por entorno l
 
 ## Datos
 
-No es dueño de datos. Lee `supabase-schema.sql` y `skills/common/`; subir-skills-comunes escribe en la base destino las skills comunes (`skills` y `skill_files`) y copiar-conocimiento, los proyectos con su conocimiento y, si se pide, su acceso (`projects`, `contexts`, `context_entries`, `context_chunks`, `access_groups` y `access_grants`), que lee de la base de origen. El dueño de esas tablas es el dominio conocimiento del bridge ([server/conocimiento](../../server/conocimiento/)).
+No es dueño de datos. Lee `supabase-schema.sql` y `skills/common/`; subir-skills-comunes escribe en la base destino las skills comunes (`skills` y `skill_files`) y copiar-conocimiento, los proyectos con su conocimiento y, si se pide, su acceso (`projects`, `contexts`, `context_entries`, `context_chunks`, `access_groups` y `access_grants`), que lee de la base de origen. Las tablas son del dominio conocimiento: las declara el bridge ([server/conocimiento](../../server/conocimiento/)), salvo `context_chunks`, que escribe y borra el servidor MCP (`mcp/`, aún sin migrar).
