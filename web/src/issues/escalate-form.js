@@ -28,7 +28,8 @@ const groupsOf = (issue) => [
 export const withoutLevel = (name) => name.replace(/\bN[23]\b\s*/g, '').replace(/\s*·\s*$/, '').trim();
 // En las cajas del catálogo, el botón lleva solo el módulo, sin el proyecto de Jira («SISUPAC · SISU
 // Packing» → «SISU Packing»); el nombre entero sigue en la ayuda y en el borrador.
-export const buttonName = (name) => withoutLevel(name).split(' · ').pop();
+// En la caja N3 SISU, sin «SISU» delante: la caja ya lo dice («SISU Packing» → «Packing»).
+export const buttonName = (name, group = '') => { const n = withoutLevel(name).split(' · ').pop(); return group === 'N3 SISU' ? n.replace(/^SISU\s+/i, '') : n; };
 
 // «Otro escalado», comprobado al teclear.
 export const linkedText = (raw) => {
@@ -110,7 +111,7 @@ const destCards = (dests, v, issue, recos = []) => [
   ['Fuera del mapa', [{ id: 'other', name: 'Otro equipo, fuera del mapa' }], false],
 ].map(([label, list, plain]) => `<section class="iss-esc-group">
             <h4>${label}</h4>
-            <div class="iss-esc-dests">${list.map((d) => `<div class="iss-esc-dest"><label class="iss-esc-seg"><input type="radio" class="iss-sr" name="dest" value="${esc(d.id)}"${v.dest === d.id ? ' checked' : ''} /><span>${esc(plain ? buttonName(d.name) : d.name)}</span>${d.id === 'other' ? '' : recoTag(recos.find((r) => r.id === d.id))}</label>${d.id === 'other' ? ''
+            <div class="iss-esc-dests">${list.map((d) => `<div class="iss-esc-dest"><label class="iss-esc-seg"><input type="radio" class="iss-sr" name="dest" value="${esc(d.id)}"${v.dest === d.id ? ' checked' : ''} /><span>${esc(plain ? buttonName(d.name, d.group) : d.name)}</span>${d.id === 'other' ? '' : recoTag(recos.find((r) => r.id === d.id))}</label>${d.id === 'other' ? ''
     : `<button type="button" class="iss-esc-info" data-dest-help="${esc(d.id)}" aria-label="Qué cubre ${esc(d.name)}" title="Qué cubre">${INFO}</button>`}</div>`).join('')}${list[0].id === 'other'
     ? `<label class="iss-field iss-esc-otherbox" for="iss-f-destOther" data-esc-other${v.dest === 'other' ? '' : ' hidden'}><input id="iss-f-destOther" name="destOther" value="${esc(v.destOther || '')}" placeholder="Equipo o proveedor" aria-label="Equipo o proveedor" /></label>` : ''}</div>
           </section>`).join('');

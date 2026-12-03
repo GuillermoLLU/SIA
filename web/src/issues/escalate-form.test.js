@@ -107,12 +107,12 @@ test('paso 2: todos los destinos del catálogo (#185) en sus cajas, cada uno con
   const names = (group) => [...html.split(`<h4>${group}</h4>`)[1].split('</section>')[0].matchAll(/<span>([^<]+)<\/span>/g)].map((m) => m[1]);
   // en las cajas del catálogo, solo el módulo (sin el proyecto de Jira); la ayuda, con el nombre entero
   assert.deepEqual(names('N3 SGA'), ['EWMS', 'MSR', 'MSS', 'EPAC', 'RCP', 'CAR', 'GLS', 'RFID Wh']);
-  assert.deepEqual(names('N3 Ambas (SGA y SISU)'), ['ESHP', 'RFID túnel Inbound', 'RFID túnel CAR', 'Fleet Manager', 'IMMS', 'E-commerce online returns']);
+  assert.deepEqual(names('N3 Ambas (SGA y SISU)'), ['ESHP', 'RFID túnel Inbound', 'RFID túnel CAR', 'Fleet Manager', 'IMMS', 'ERA']);
   assert.equal(names('N3 SISU').length, 13);
-  assert.deepEqual(names('N3 SISU').slice(0, 2), ['SISU Inbound', 'SISU Packing']);
-  assert.match(html, /<span>SISU Packing<\/span><small[^>]*>Recomendado<\/small><\/label><button type="button" class="iss-esc-info" data-dest-help="sisupac" aria-label="Qué cubre SISUPAC · SISU Packing"/);
+  assert.deepEqual(names('N3 SISU'), ['Inbound', 'Packing', 'Order Management', 'Order Tracking', 'Sorting', 'Arquitectura', 'Picking', 'Stock Core', 'Stock Gestión', 'Virtual Manager', 'Backstock', 'Performance', 'Plataforma/Contenedores']);   // sin «SISU»: la caja ya lo dice
+  assert.match(html, /<span>Packing<\/span><small[^>]*>Recomendado<\/small><\/label><button type="button" class="iss-esc-info" data-dest-help="sisupac" aria-label="Qué cubre SISUPAC · SISU Packing"/);
   assert.deepEqual(names('N2 (ITSMECOM)'), ['Stock Solutions', 'EcomAftersales Orders &amp; Returns', 'Courier Support', 'Commitment', 'Delivery Transport', 'Experiencias', 'EcomFFM Data', 'Soporte Returns']);
-  assert.deepEqual(names('Otros canales'), ['CHANGEMGT · N3', 'Maestros · N2', 'Teleco · N2', 'AS400 · N2', 'Operaciones/Implantaciones · N2']);
+  assert.deepEqual(names('Otros canales'), ['Maestros · N2', 'Teleco · N2', 'AS400 · N2', 'Operaciones/Implantaciones · N2']);
   // los del catálogo, con qué cubren; PLOUTBND y SGARFIDIN, dos destinos en el mismo proyecto
   assert.ok(DESTINATIONS.filter((d) => d.group).every((d) => d.opens === 'jira' && d.project && d.description));
   assert.deepEqual(DESTINATIONS.filter((d) => d.project === 'SGARFIDIN').map((d) => d.id), ['sgarfidin-inbound', 'sgarfidin-car']);
@@ -271,11 +271,11 @@ test('las coincidencias de Jira: sin incidencias esperando no se dice; el equipo
 test('paso 2: lo que recomienda SIA va en el propio botón, «Recomendado» en verde, con el porqué al pasar por encima', () => {
   // sin recomendación, el «Recomendado» de cada botón, oculto; sin cuadro aparte
   const plain = form({}, { mode: 'escalate' });
-  assert.match(plain, /<span>SISU Backstock<\/span><small class="iss-esc-reco-tag" data-reco-tag hidden>Recomendado<\/small><\/label>/);
+  assert.match(plain, /<span>Backstock<\/span><small class="iss-esc-reco-tag" data-reco-tag hidden>Recomendado<\/small><\/label>/);
   assert.doesNotMatch(plain, /SIA recomienda|data-esc-reco>|iss-esc-recos/);
   assert.doesNotMatch(plain.split('value="other"')[1].split('</label>')[0], /Recomendado/, 'fuera del mapa, nunca');
   const reco = escalateForm({ issue: issue({ sisu: true, category: 'TALLER › DEVOLUCION PRODUCTO › SISU Backstock', notes: 'Lentitud backstock' }), dests: DESTINATIONS, found: [], check: CHECK, saved: { mode: 'escalate' } });
-  assert.match(reco, /value="sisubckstk" \/><span>SISU Backstock<\/span><small class="iss-esc-reco-tag" data-reco-tag title="Es su módulo: SISU Backstock · Cubre «backstock»">Recomendado<\/small>/);
+  assert.match(reco, /value="sisubckstk" \/><span>Backstock<\/span><small class="iss-esc-reco-tag" data-reco-tag title="Es su módulo: SISU Backstock · Cubre «backstock»">Recomendado<\/small>/);
   assert.equal((reco.match(/data-reco-tag title=/g) || []).length, 1);
 });
 

@@ -66,7 +66,7 @@ test('paso 3: el motivo, siempre', () => {
 });
 
 test('paso 4: la prioridad en todo Jira; en N3, la llamada, el artefacto y la versión; la evidencia, si no queda rastro (TC-10)', () => {
-  assert.equal(DESTINATIONS.filter(isN3).length, 8 + 6 + 13 + 1);   // las tres cajas N3 de la #185 y CHANGEMGT
+  assert.equal(DESTINATIONS.filter(isN3).length, 8 + 6 + 13);   // las tres cajas N3 de la #185
   assert.equal(isN3(dest('ffmdata')), false);   // EcomFFM Data se escala como los N2, en ITSMECOM
   assert.deepEqual(missing(4, { dest: 'sisupac' }), { field: 'jiraPriority', text: 'Elige la prioridad para seguir' });
   assert.deepEqual(missing(4, { dest: 'sisupac', jiraPriority: 'MEDIUM' }), { field: 'n3Call', text: 'Di si requiere llamada a N3 para seguir' });
@@ -139,7 +139,8 @@ test('problema de SISU urgente: el mensaje para Teams, «P{1|2} - Jira - Remedy 
 test('escalados parecidos en Jira: dónde se buscan según el origen y a qué destino es cada ticket', () => {
   const sisu = searchScope({ sisu: true, category: 'TALLER REOP JAPON › DEVOLUCION PRODUCTO › SISU Backstock', text: 'TALLER REOP JAPON' }, DESTINATIONS);
   assert.ok(sisu.projects.includes('SISUBCKSTK') && sisu.projects.includes('SGARFIDIN') && sisu.projects.includes('ITSMECOM'));
-  assert.ok(!sisu.projects.includes('SGAEWMSAP') && !sisu.projects.includes('CHANGEMGT'), 'ni los N3 del otro origen ni los de fuera del catálogo');
+  assert.ok(!sisu.projects.includes('SGAEWMSAP'), 'ni los N3 del otro origen');
+  assert.ok(!DESTINATIONS.some((d) => d.id === 'changemgt'), 'CHANGEMGT, fuera de Escalar');
   assert.equal(sisu.projects.filter((p) => p === 'ITSMECOM').length, 1);
   assert.deepEqual(sisu.near, ['SISUBCKSTK']);   // su módulo, por la categoría
   const sga = searchScope({ sisu: false, category: 'MECO › MSR › STOCK', text: 'x' }, DESTINATIONS);

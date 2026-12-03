@@ -8,7 +8,7 @@
 // description: qué cubre (la ayuda de cada destino). PLOUTBND y SGARFIDIN son dos destinos cada uno,
 // en el mismo proyecto.
 // devs: el equipo de desarrollo (#185), los correos con los que se crea el grupo de la llamada a N3.
-const n3 = (group, id, project, module, description, devs = '') => ({ id, name: `${project} · ${module}`, group, level: 'N3', via: 'SIGLO', opens: 'jira', project, module, description,
+const n3 = (group, id, project, module, description, devs = '') => ({ id, name: project === module ? project : `${project} · ${module}`, group, level: 'N3', via: 'SIGLO', opens: 'jira', project, module, description,
   devs: devs.split(',').map((s) => s.trim()).filter(Boolean) });
 // team: el «Equipo Asignado» del Jira (customfield_18260), que en ITSMECOM dice de qué equipo es cada ticket.
 const n2 = (id, name, module, description, team) => ({ id, name, group: 'N2', level: 'N2', via: 'IOP', opens: 'jira', project: 'ITSMECOM', module, description, team });
@@ -29,7 +29,7 @@ export const DESTINATIONS = [
   n3('N3 Ambas', 'sgarfidin-car', 'SGARFIDIN', 'RFID túnel CAR', 'Configuración de RFID: túnel CAR', 'ploutbound@inditex.cloud'),
   n3('N3 Ambas', 'fleetmngr', 'FLEETMNGR', 'Fleet Manager', 'Controla los AGV internos', 'LDDfleetmanager@inditex.com'),
   n3('N3 Ambas', 'techottimms', 'TECHOTTIMMS', 'IMMS', 'Gestión y monitorización de inventario', 'dlcesequiposgagetronics@getronics.com'),
-  n3('N3 Ambas', 'era', 'ERA', 'E-commerce online returns', 'Devoluciones legacy', 'lddsisubackstock@inditex.com'),
+  n3('N3 Ambas', 'era', 'ERA', 'ERA', 'E-commerce online returns: devoluciones legacy', 'lddsisubackstock@inditex.com'),
   // N3 SISU
   n3('N3 SISU', 'sisuinbnd', 'SISUINBND', 'SISU Inbound', 'Entradas de SISU', 'LddSisuInbound@inditex.com'),
   n3('N3 SISU', 'sisupac', 'SISUPAC', 'SISU Packing', 'Empaquetado de SISU y de SISU Repairs', 'LddSisuPacking@inditex.com'),
@@ -54,7 +54,6 @@ export const DESTINATIONS = [
   n2('ffmdata', 'N3 EcomFFM Data', 'Data', 'Datos de informes PBI', 'jsddesarrolloecomffmdata'),
   n2('returns', 'N2 Soporte Returns', 'Devoluciones', 'Backend de devoluciones', 'jsdsoportereturns'),
   // Sin catálogo en la #185
-  { id: 'changemgt', name: 'CHANGEMGT · N3', level: 'N3', via: 'MoninBot', opens: 'jira', project: 'CHANGEMGT' },
   { id: 'maestros', name: 'Maestros · N2', level: 'N2', via: 'IOP', opens: 'remedy' },
   { id: 'teleco', name: 'Teleco · N2', level: 'N2', via: 'SIGLO', opens: 'remedy' },
   { id: 'as400', name: 'AS400 · N2', level: 'N2', via: 'Correo', opens: 'remedy' },
