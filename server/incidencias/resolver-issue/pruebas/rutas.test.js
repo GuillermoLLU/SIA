@@ -28,6 +28,8 @@ for (const [caso, ruta, issues, cuerpo, respuesta] of [
   ['un borrador que no vale', 'INC1', [issue('INC1', { assignee: 'ANA LOPEZ', worklog: METODO })], { step: 9 }, { status: 400, body: { error: 'El borrador no es válido.' } }],
   ['sin las notas del método', 'INC1', [issue('INC1', { assignee: 'ANA LOPEZ' })], COMPLETO, { status: 409, body: { error: 'Para escribir la nota de cierre faltan en Remedy: Situación inicial, Recurrencia, Antecedentes, Análisis, Diagnóstico.' } }],
   ['sin lo que se hará para que no se repita', 'INC1', [issue('INC1', { assignee: 'ANA LOPEZ', worklog: METODO })], { ...COMPLETO, prevent: ' ' }, { status: 400, body: { error: 'Falta: ¿Qué se hará para que no se repita?' } }],
+  ['sin la categoría de cierre', 'INC1', [issue('INC1', { assignee: 'ANA LOPEZ', worklog: METODO })], { ...COMPLETO, category: '' }, { status: 400, body: { error: 'Falta: Categoría de cierre' } }],
+  ['con una categoría que no está en la lista', 'INC1', [issue('INC1', { assignee: 'ANA LOPEZ', worklog: METODO })], { ...COMPLETO, category: 'otra' }, { status: 400, body: { error: 'Esa categoría no está en la lista.' } }],
   ['un cuerpo que no es JSON', 'INC1', [issue('INC1')], '{', { status: 400, body: { error: 'Lo enviado no es JSON válido.' } }],
 ]) {
   test(`${caso} no se resuelve`, async (t) => {

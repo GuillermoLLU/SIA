@@ -14,4 +14,7 @@ export const AHORA_COLA = new Date('2026-10-04T11:44:00');
 export const BBDD_V1 = `CREATE TABLE resolve_drafts (user_id TEXT NOT NULL, issue_id TEXT NOT NULL, at TEXT NOT NULL, note TEXT, what TEXT, how TEXT, prevent TEXT, file_name TEXT, file_type TEXT, file_data BLOB, PRIMARY KEY (user_id, issue_id));
   INSERT INTO resolve_drafts (user_id, issue_id, at, note, file_name, file_type, file_data) VALUES ('u', 'INC1', 'ayer', 'escrito', 'a.png', 'image/png', CAST('png' AS BLOB));
   PRAGMA user_version = 1;`;
+export const BBDD_V4 = `CREATE TABLE resolve_drafts (user_id TEXT NOT NULL, issue_id TEXT NOT NULL, at TEXT NOT NULL, note TEXT, what TEXT, how TEXT, prevent TEXT, lang TEXT, step INTEGER, PRIMARY KEY (user_id, issue_id));
+  INSERT INTO resolve_drafts (user_id, issue_id, at, note, lang, step) VALUES ('u', 'INC1', 'ayer', 'escrito', 'en', 3);
+  PRAGMA user_version = 4;`;
 export const FOTO_FIJA = fileURLToPath(new URL('./foto.json', import.meta.url));

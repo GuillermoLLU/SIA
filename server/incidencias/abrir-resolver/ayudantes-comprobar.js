@@ -11,7 +11,7 @@ export const comprobarResolver = (issue) => {
   const faltan = notas.filter((nota) => !nota.note && nota.key !== 'resolution').map((nota) => nota.label);
   return {
     notes: notas,
-    missing: issue.category ? faltan : [...faltan, 'Categoría'],
+    missing: faltan,
     draft: { what: desde(ultimas.diagnosis, 'Diagnóstico'), how: desde(ultimas.resolution, 'Resolución') },
     resolution: ultimas.resolution ?? null,
     warnings: issue.vendorTicket ? [`Tiene el ticket de proveedor ${issue.vendorTicket}: avisa de que se ha resuelto.`] : [],

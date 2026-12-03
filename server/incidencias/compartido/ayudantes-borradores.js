@@ -10,7 +10,7 @@ const migrar = (db) => {
   if (version < 2) db.exec('ALTER TABLE resolve_drafts ADD COLUMN lang TEXT; PRAGMA user_version = 2;');
   if (version < 3) db.exec('ALTER TABLE resolve_drafts ADD COLUMN step INTEGER; PRAGMA user_version = 3;');
   if (version < 4 && conAdjuntoUnico(db)) db.exec(PASAR_EL_ADJUNTO);
-  db.exec('PRAGMA user_version = 4;');
+  if (version < 5) db.exec('ALTER TABLE resolve_drafts ADD COLUMN category TEXT; PRAGMA user_version = 5;');
 };
 
 export const prepararBorradores = (fichero) => {

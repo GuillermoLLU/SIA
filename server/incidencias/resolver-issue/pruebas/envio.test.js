@@ -6,15 +6,20 @@ import { COMPLETO, METODO } from './constantes.js';
 
 test('con todo, se puede enviar', () => assert.equal(comprobarEnvio(issue('INC1', { worklog: METODO }), COMPLETO), undefined));
 
-test('lo que falta en Remedy: las notas y, en críticas, las suyas; y la categoría', () => {
+test('lo que falta en Remedy: las notas y, en críticas, las suyas; su categoría no bloquea', () => {
   assert.deepEqual(faltanEnRemedy(issue('INC1'), {}), ['Situación inicial', 'Recurrencia', 'Antecedentes', 'Análisis', 'Diagnóstico']);
-  assert.deepEqual(faltanEnRemedy(issue('INC1', { priority: 'CRITICAL', category: '' }), { initial: {}, recurrence: {}, background: {}, analysis: {}, diagnosis: {} }), ['¿Es mayor incidente?', 'Servicio restablecido', 'Categoría']);
+  assert.deepEqual(faltanEnRemedy(issue('INC1', { priority: 'CRITICAL', category: '' }), { initial: {}, recurrence: {}, background: {}, analysis: {}, diagnosis: {} }), ['¿Es mayor incidente?', 'Servicio restablecido']);
 });
 
-test('sin las notas o sin la categoría no se resuelve', () => {
+test('sin las notas no se resuelve; sin la categoría de Remedy, sí', () => {
   assert.throws(() => comprobarNotas(issue('INC1'), { initial: {}, recurrence: {}, background: {}, analysis: {} }), { status: 409, message: 'Para escribir la nota de cierre faltan en Remedy: Diagnóstico.' });
-  assert.throws(() => comprobarEnvio(issue('INC1', { worklog: METODO, category: '' }), COMPLETO), { status: 409, message: 'Para escribir la nota de cierre faltan en Remedy: Categoría.' });
+  assert.equal(comprobarEnvio(issue('INC1', { worklog: METODO, category: '' }), COMPLETO), undefined);
   assert.throws(() => comprobarEnvio(issue('INC1', { worklog: undefined }), COMPLETO), { status: 409 });
+});
+
+test('la categoría de cierre falta la primera, antes que lo que se escribe', () => {
+  assert.throws(() => comprobarCampos({ ...COMPLETO, category: '' }, {}), { status: 400, message: 'Falta: Categoría de cierre' });
+  assert.throws(() => comprobarCampos({ ...COMPLETO, category: '', note: '' }, {}), { status: 400, message: 'Falta: Categoría de cierre' });
 });
 
 for (const [campo, etiqueta] of [['note', 'Nota interna de resolución'], ['what', '¿Qué ha ocurrido?'], ['how', '¿Cómo se ha resuelto?'], ['prevent', '¿Qué se hará para que no se repita?']]) {

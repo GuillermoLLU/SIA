@@ -18,10 +18,10 @@ test('con la nota de resolución escrita, no se vuelve a pedir y empieza «Cómo
   assert.deepEqual([visto.resolution, visto.draft.how], [{ at: '2026-10-28 11:40', who: 'LUIS', text: 'Se libera el bulto' }, { value: 'Se libera el bulto', from: 'resolución (28/10 11:40, LUIS)' }]);
 });
 
-test('lo que falta en Remedy: las notas (en críticas, también las suyas) y la categoría', () => {
+test('lo que falta en Remedy: las notas (en críticas, también las suyas); la categoría de Remedy no bloquea', () => {
   const visto = comprobarResolver(issue('INC1', { category: '', priority: 'CRITICAL', worklog: NOTAS_DE_TRABAJO.slice(0, 1) }));
-  assert.deepEqual([visto.missing, visto.notes.length], [['¿Es mayor incidente?', 'Recurrencia', 'Antecedentes', 'Análisis', 'Diagnóstico', 'Servicio restablecido', 'Categoría'], 8]);
-  assert.deepEqual(comprobarResolver(issue('INC1', { category: '', worklog: NOTAS_DE_TRABAJO })).missing, ['Categoría']);
+  assert.deepEqual([visto.missing, visto.notes.length], [['¿Es mayor incidente?', 'Recurrencia', 'Antecedentes', 'Análisis', 'Diagnóstico', 'Servicio restablecido'], 8]);
+  assert.deepEqual(comprobarResolver(issue('INC1', { category: '', worklog: NOTAS_DE_TRABAJO })).missing, []);
 });
 
 test('con ticket de proveedor, recuerda avisarle', () => assert.deepEqual(comprobarResolver(issue('INC1', { vendorTicket: 'SISUPAC-1', worklog: NOTAS_DE_TRABAJO })).warnings, ['Tiene el ticket de proveedor SISUPAC-1: avisa de que se ha resuelto.']));

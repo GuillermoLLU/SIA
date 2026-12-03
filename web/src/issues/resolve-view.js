@@ -1,14 +1,12 @@
-// Resolver una issue: el asistente de cinco pasos encima de la pantalla de trabajo (resolve-form.js
-// pinta; aquí el cableado). Guarda el borrador solo (texto e imágenes) en la BBDD local (las fichas
-// [imagenN] se mueven por el texto con chip-drag.js), simula de momento la redacción de la IA y el cierre, y al acabar
-// avisa a la mesa (onResolved). Lo que no es de Resolver (la mesa, la issue, Escalar, Traspasar)
-// sigue en issues-view.js.
 import { esc } from '../ui/html.js';
 import { onEscape } from '../ui/dialog.js';
-import { BACK_ARROW, NEXT_ARROW, slideStep, lockSteps, flashEmpty, fadeOut as fade, runPhases as phasesIn } from '../ui/wizard.js';
+import { BACK_ARROW, NEXT_ARROW, slideStep, lockSteps, fadeOut as fade, runPhases as phasesIn } from '../ui/wizard.js';
 import { readAction } from './actions.js';
-import { resolveForm, resolveBlocked, resumeStep, stepMissing, STEPS, LAST, MAX_FILE, MAX_IMAGES, imagesDock, sectionImages, noteMeter, phasesHtml, closePhasesHtml, reportHtml, summaryHtml, localShort } from './resolve-form.js';
-import { noteQuality, FULL } from './quality.js';
+import { resolveForm, resolveBlocked, resumeStep, stepMissing, MAX_FILE, MAX_IMAGES, imagesDock, sectionImages, noteMeter, phasesHtml, closePhasesHtml, reportHtml, summaryHtml, localShort } from './resolve-form.js';
+import { STEPS, LAST } from './resolve-step-list.js';
+import { briefField, acceptsImages, leavesReport } from './resolve-steps.js';
+import { focusIn, flashMissing, onReport, clearCategory, paintCategorySearch, settleCategoryBox, resetCategoryList } from './resolve-focus.js';
+import { typing } from './resolve-category.js';
 import { syncEditor, setEditorText, toText, insertChip, removeChips } from './tag-editor.js';
 import { hasFiles } from './chip-drag.js';
 
@@ -26,6 +24,7 @@ const base64 = (file) => new Promise((ok, ko) => {
 // onResolved(): la issue está resuelta y la ventana ya se ha ido (la mesa se pone al día).
 export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
   let opened = null;        // la issue del formulario abierto
+  let categories = [];
   let images = [];          // las del borrador ({ n, name, type, size, url })
   let extras = [];          // otros archivos del informe (de momento solo se listan)
   let offEscape = null;
@@ -59,6 +58,7 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
   const goStep = (f, n) => {
     const prev = Number(f.dataset.step);
     f.dataset.step = String(n);
+    if (leavesReport(prev, n)) cancelGenerate(f);
     if (n > reachedOf(f)) f.dataset.reached = String(n);
     lockMarks(f);
     f.querySelector('.rv-steps').hidden = false;   // de vuelta de un borrador, los pasos otra vez
@@ -85,26 +85,19 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
     f.querySelector('[data-generate]').hidden = true;
     if (last) showGenerate(f);   // al llegar: las opciones y «Generar informe»; Resolver solo tras generar
     f.querySelector('.rv-body').scrollTop = 0;
-    // sin desplazar: enfocar el campo mientras entra deslizándose movería el contenedor y se vería un salto
-    (last ? f.querySelector('[data-confirm-send]') : f.querySelector(`[data-rstep="${n}"] .rv-ed`))?.focus({ preventScroll: true });
+    if (last) f.querySelector('[data-confirm-send]').focus({ preventScroll: true }); else focusIn(f, n);
     f.querySelector('.rv-body').scrollLeft = 0;
   };
   // Cambiar de paso guarda el borrador, aunque no se haya escrito nada más.
   const moveTo = (f, n) => { goStep(f, n); saveNow(f); };
   const stepNext = async (f) => {
     const n = Number(f.dataset.step);
-    const missing = stepMissing(n, Object.fromEntries(new FormData(f)));
-    if (missing) {
-      // el campo vacío parpadea en rojo con el aviso en su centro, y todo se va solo
-      const ed = [...f.querySelectorAll(`[data-rstep="${n}"] .rv-ed`)].find((a) => !toText(a).trim());
-      if (ed) flashEmpty(ed, ed.closest('.iss-field'), n === 1 ? 'Completa la descripción para seguir' : 'Responde a la pregunta para seguir');
-      return;
-    }
+    const step = STEPS[n - 1], values = Object.fromEntries(new FormData(f));
+    if (stepMissing(n, values)) return flashMissing(f, n);
     // una nota muy breve: se puede seguir, pero avisando
-    const field = STEPS[n - 1].fields[0];
-    if (field && noteQuality(f.elements[field].value, FULL[field]).level === 'low' && dialogs) {
-      const ok = await dialogs.open({ title: n === 1 ? 'La nota es muy breve' : 'La respuesta es muy breve', centered: true, okLabel: 'Continuar',
-        bodyHTML: `<p class="iss-dlg-p">¿Seguro que quieres continuar? ${n === 1 ? 'La descripción' : 'La respuesta'} es muy breve y puede no tener la calidad esperada.</p>` });
+    if (briefField(n, values) && dialogs) {
+      const ok = await dialogs.open({ title: step.brief, centered: true, okLabel: 'Continuar',
+        bodyHTML: `<p class="iss-dlg-p">¿Seguro que quieres continuar? ${step.noun} es muy breve y puede no tener la calidad esperada.</p>` });
       if (!ok || !f.isConnected) return;
     }
     if (n + 1 === LAST) await saving;   // el informe cuenta con las imágenes aunque aún se estuvieran guardando
@@ -202,8 +195,7 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
       }).catch(() => {});
     }
   };
-  // Lo soltado va al campo del paso a la vista (en el 1, donde esté el cursor).
-  const dropZone = (e) => e.target.closest?.(`[data-act-form="resolve"]:not([data-step="${LAST}"])`);
+  const dropZone = (e) => { const f = e.target.closest?.('[data-act-form="resolve"]'); return f && acceptsImages(Number(f.dataset.step)) ? f : null; };
   const stepField = (f) => f.querySelector('[data-rstep]:not([hidden]) [data-images]')?.dataset.for || null;
 
   /* ── El último paso, en tres estados: las opciones y «Generar informe»; el simulacro de la IA
@@ -213,8 +205,12 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
   const genParts = (f) => ({ cap: f.querySelector('[data-gen-cap]'), gen: f.querySelector('[data-gen]'), btn: f.querySelector('[data-generate]'), loader: f.querySelector('[data-loader]'), review: f.querySelector('[data-review]'), warn: f.querySelector('[data-warn]'), title: f.querySelector('[data-gen-title]'), state: f.querySelector('[data-gen-state]'), send: f.querySelector('[data-confirm-send]') });
   // el título de arriba solo con el informe; antes, va dentro del bloque centrado o del proceso
   const genHead = (p, title, state = '') => { p.cap.hidden = !title; p.cap.classList.toggle('rv-cap-center', !state); p.title.textContent = title; p.state.textContent = state; p.state.hidden = !state; };
-  const showGenerate = (f) => {
+  const cancelGenerate = (f) => {
     clearTimeout(generating); generating = null;
+    for (const el of Object.values(genParts(f))) el?.classList.remove('leaving');
+  };
+  const showGenerate = (f) => {
+    cancelGenerate(f);
     const p = genParts(f);
     p.gen.hidden = false; p.loader.hidden = true; p.review.hidden = true; p.warn?.setAttribute('hidden', '');
     genHead(p, '');
@@ -238,20 +234,21 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
   const restoreReport = (f) => { f.querySelector('[data-rep-text]').innerHTML = reportOriginal; syncRepTools(f, false); };
   // Las fases y los difuminados (ui/wizard.js), con su temporizador en `generating` para pararlos al cerrar
   const track = (id) => { generating = id; };
-  const runPhases = (f, title, html) => phasesIn(genParts(f).loader, title, html, { alive: () => f.isConnected, track });
+  const runPhases = (f, title, html, alive = () => f.isConnected) => phasesIn(genParts(f).loader, title, html, { alive, track });
   const fadeOut = (el) => fade(el, track);
   const generate = async (f) => {
+    if (stepMissing(LAST, Object.fromEntries(new FormData(f)))) return flashMissing(f, LAST);
     const p = genParts(f);
     p.btn.hidden = true;
     genHead(p, '');   // el título va dentro del proceso, pegado al giro
     await fadeOut(p.gen);
-    if (!f.isConnected) return;
+    if (!onReport(f)) return;
     p.loader.hidden = false;
-    await runPhases(f, 'Redactando el informe', phasesHtml(images.length > 0 || extras.length > 0));
-    if (!f.isConnected) return;
+    await runPhases(f, 'Redactando el informe', phasesHtml(images.length > 0 || extras.length > 0), () => onReport(f));
+    if (!onReport(f)) return;
     repaintReview(f);
     await fadeOut(p.loader);
-    if (!f.isConnected) return;
+    if (!onReport(f)) return;
     showReview(f, p);
     // con el borrador, los pasos de arriba se van y queda el título centrado, en mayúsculas
     f.querySelector('.rv-steps').hidden = true;
@@ -357,6 +354,9 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
     autosave = setTimeout(() => { autosave = null; saveNow(f); }, AUTOSAVE_MS);
   }, true);
   root.addEventListener('focusin', (e) => { if (e.target.matches?.('[data-act-form="resolve"] .rv-ed')) lastArea = e.target; });
+  root.addEventListener('input', (e) => { const f = inResolve(e); if (f && e.target.matches('[data-cat-search]')) { clearCategory(f); paintCategorySearch(f, typing(categories, e.target.value)); } }, true);
+  root.addEventListener('input', (e) => { const f = inResolve(e); if (f && e.target.name === 'category') { settleCategoryBox(f, categories); resetCategoryList(f); } }, true);
+  root.addEventListener('focusout', (e) => { const f = inResolve(e); if (f && e.target.matches?.('[data-cat-search]')) settleCategoryBox(f, categories); });
   root.addEventListener('change', (e) => {
     const f = inResolve(e);
     if (!f || !e.target.files?.length) return;
@@ -408,16 +408,16 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
       await saving;   // lo que se guardaba al cerrar, antes de leer el borrador
       const start = await api.startResolve(issueId);
       opened = issueId;
+      categories = start.categories;
       images = (start.draft?.images || []).map((im) => ({ ...im, url: null }));
       extras = [];
       const blocked = start.check.missing.length > 0;
-      root.insertAdjacentHTML('beforeend', `<div class="iss-modal">${blocked ? resolveBlocked(issueId, start.check) : resolveForm(issueId, start.check, start.draft, link)}</div>`);
+      root.insertAdjacentHTML('beforeend', `<div class="iss-modal">${blocked ? resolveBlocked(issueId, start.check) : resolveForm(issueId, start.check, categories, start.draft, link)}</div>`);
       offEscape = onEscape(onClose);
       if (blocked) { root.querySelector('[data-resolve-chat]').focus(); return; }
       const f = form();
-      f.querySelector('.rv-ed')?.focus();
       const resume = resumeStep(start.check, start.draft);
-      if (resume > 1) goStep(f, resume); else lockMarks(f);
+      if (resume > 1) goStep(f, resume); else { lockMarks(f); focusIn(f, 1); }
       loadThumbs(f);
     },
     close,

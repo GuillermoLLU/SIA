@@ -5,8 +5,7 @@ import { OBLIGATORIOS } from './constantes.js';
 
 export const faltanEnRemedy = (issue, ultimas) => {
   const critica = issue.priority === 'CRITICAL';
-  const faltan = notasDelMetodo(critica, ['diagnosis', ...(critica ? ['restored'] : [])]).filter(({ key }) => !ultimas[key]).map(({ label }) => label);
-  return issue.category ? faltan : [...faltan, 'Categoría'];
+  return notasDelMetodo(critica, ['diagnosis', ...(critica ? ['restored'] : [])]).filter(({ key }) => !ultimas[key]).map(({ label }) => label);
 };
 
 export const comprobarNotas = (issue, ultimas) => {

@@ -1,12 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { camposDeResolver, textoDe } from '../ayudantes-campos.js';
+import { camposDeResolver, categoriaDe, textoDe } from '../ayudantes-campos.js';
 
-test('lo que llega: los cuatro textos, el idioma y el paso; lo que falta, vacío, en español y en el paso 1', () => {
-  assert.deepEqual(camposDeResolver({ note: 'n', what: 'w', how: 'h', prevent: 'p', lang: 'en', step: '5' }), { note: 'n', what: 'w', how: 'h', prevent: 'p', lang: 'en', step: 5 });
-  assert.deepEqual(camposDeResolver({ note: null }), { note: '', what: '', how: '', prevent: '', lang: 'es', step: 1 });
-  assert.deepEqual(camposDeResolver({ lang: null, step: null, extra: 'fuera' }), { note: '', what: '', how: '', prevent: '', lang: 'es', step: 1 });
+test('lo que llega: los cuatro textos, la categoría de cierre, el idioma y el paso; lo que falta, vacío, sin categoría, en español y en el paso 1', () => {
+  assert.deepEqual(camposDeResolver({ note: 'n', what: 'w', how: 'h', prevent: 'p', category: 'bug', lang: 'en', step: '5' }), { note: 'n', what: 'w', how: 'h', prevent: 'p', category: 'bug', lang: 'en', step: 5 });
+  assert.deepEqual(camposDeResolver({ note: null }), { note: '', what: '', how: '', prevent: '', category: '', lang: 'es', step: 1 });
+  assert.deepEqual(camposDeResolver({ lang: null, step: null, category: '', extra: 'fuera' }), { note: '', what: '', how: '', prevent: '', category: '', lang: 'es', step: 1 });
 });
+
+test('la categoría de cierre es una de la lista, tal cual, o ninguna', () => {
+  assert.deepEqual(['bug', 'operativa', 'usuarios', '', undefined].map((categoria) => categoriaDe(categoria)), ['bug', 'operativa', 'usuarios', '', '']);
+});
+
+for (const category of ['otra', 'BUG', 'Bug del sistema', ' bug', 'bug ', 7, 0, ['bug'], { id: 'bug' }, null, false]) {
+  test(`la categoría ${JSON.stringify(category)} no está en la lista`, () => assert.throws(() => camposDeResolver({ category }), { status: 400, message: 'Esa categoría no está en la lista.' }));
+}
 
 for (const cuerpo of [null, [], 'texto', 7, { note: 5 }, { note: 0 }, { how: false }, { what: ['x'] }, { step: 0 }, { step: 6 }, { step: 'dos' }, { step: 1.5 }]) {
   test(`${JSON.stringify(cuerpo)} no es un borrador válido`, () => assert.throws(() => camposDeResolver(cuerpo), { status: 400, message: 'El borrador no es válido.' }));
