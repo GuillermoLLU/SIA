@@ -14,7 +14,7 @@
 
 ## De qué depende
 
-- Dato ajeno (incidencias): las reglas de priorización, que se crean en el Backlog. Las lee con su propio acceso (`platform_list_rules`) y solo toma su id, su nombre y si es la de serie; la básica de serie es una copia de la de `server/issues/queue.js`.
+- Dato ajeno (incidencias): las reglas de priorización, que se crean en el Backlog. Las lee con su propio acceso (`platform_list_rules`) y solo toma su id, su nombre y si es la de serie; la básica de serie es una copia de la de `server/incidencias/compartido/constantes-criterios.js`.
 - Compartido global: `shared/http.js` (`json` y `failed`).
 - Compartido de acceso, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`baseFalsa` y `caidaDeLaBase`) y `compartido/pruebas/constantes.js` (`GESTOR`).
 - Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`pedir` y `servirConSesion`), `shared/pruebas/constantes.js` (`E2E` y `QUIEN`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`: `abrirBridge`, con `supabase-falso.js`).

@@ -74,7 +74,7 @@ Quien tiene la vista **Backlog** ve la cola del equipo de sus orígenes (SGA,
 SISU, según su conocimiento): las issues de la foto que nadie tiene (sin responsable en Remedy ni cogidas en SIA), en el
 orden de una **regla de priorización**. Una regla es un nombre y una lista
 ordenada de criterios de un catálogo cerrado (`platform.known_criteria()`; qué
-hace cada uno, en `server/issues/queue.js`): el primero manda y los demás
+hace cada uno, en `server/incidencias/compartido/constantes-criterios.js`): el primero manda y los demás
 desempatan; a igualdad, la más antigua primero. La **Regla básica**, la del
 equipo, viene de serie en `platform.priority_rules` (`builtin`): se ajusta
 en Priorización, no se borra. Las demás las crea el equipo en Configuración →
