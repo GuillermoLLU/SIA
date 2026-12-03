@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { formularioHtml } from '../ayudantes-vista.js';
 import { ISSUE, ISSUE_CRITICA, ISSUE_RARA, ISSUE_SIN_DATOS, ISSUE_VACIA } from './constantes.js';
 
-test('la ventana: la original a la izquierda con su texto y la nueva a la derecha, vacía; el botón apagado', () => {
+test('la ventana: la original a la izquierda con su texto y la nueva a la derecha, vacía; abajo, la pista, el hueco del error y el botón para generar', () => {
   const html = formularioHtml(ISSUE);
   assert.match(html, /^<form class="iss-act-form sp" data-act-form="split" novalidate>/);
   assert.match(html, /<header><button type="button" class="lab-btn" data-act-cancel>Cancelar<\/button><h3>Dividir INC1 en dos<\/h3><span>Mismos datos · descripción repartida<\/span><\/header>/);
@@ -19,7 +19,7 @@ test('la ventana: la original a la izquierda con su texto y la nueva a la derech
   assert.match(nueva, /name="newTitle" value="Etiquetas &lt;en blanco&gt; y voz" aria-label="Título de la nueva"/);
   assert.match(nueva, /<label class="sp-lbl" for="sp-new-desc">/);
   assert.match(nueva, /<textarea class="sp-desc" id="sp-new-desc" name="newDesc" placeholder=" " spellcheck="false"><\/textarea>\s*<p class="sp-empty" aria-hidden="true"><b>Pega aquí el segundo problema<\/b>Córtalo de la original y reescríbelo como haga falta<\/p>/);
-  assert.match(html, /<footer><span class="sp-hint">Selecciona en la original lo del segundo problema, córtalo y pégalo en la nueva<\/span><p class="iss-act-err" data-marca="error-de-dividir" hidden><\/p><button type="submit" class="lab-btn primary" data-marca="generar-division" disabled>Actualizar y generar<\/button><\/footer>/);
+  assert.match(html, /<footer><span class="sp-hint">Selecciona en la original lo del segundo problema, córtalo y pégalo en la nueva<\/span><p class="iss-act-err" data-marca="error-de-dividir" hidden><\/p><button type="submit" class="lab-btn primary" data-marca="generar-division">Actualizar y generar<\/button><\/footer>/);
 });
 
 test('el centro y la criticidad, iguales en las dos columnas; nada más de la issue', () => {

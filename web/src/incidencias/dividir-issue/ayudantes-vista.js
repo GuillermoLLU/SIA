@@ -27,5 +27,5 @@ export const formularioHtml = (issue) => `<form class="iss-act-form sp" data-act
       ${columnaHtml(issue, 'keep')}
       ${columnaHtml(issue, 'new')}
     </div>
-    <footer><span class="sp-hint">Selecciona en la original lo del segundo problema, córtalo y pégalo en la nueva</span><p class="iss-act-err" data-marca="error-de-dividir" hidden></p><button type="submit" class="lab-btn primary" data-marca="generar-division" disabled>Actualizar y generar</button></footer>
+    <footer><span class="sp-hint">Selecciona en la original lo del segundo problema, córtalo y pégalo en la nueva</span><p class="iss-act-err" data-marca="error-de-dividir" hidden></p><button type="submit" class="lab-btn primary" data-marca="generar-division">Actualizar y generar</button></footer>
   </form>`;

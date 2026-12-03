@@ -2,7 +2,7 @@
 
 Dividir una issue que trae dos problemas, desde «Otras acciones» de su pantalla de trabajo, solo si es tuya y no espera a un tercero. En una ventana grande, la original a la izquierda y la nueva a la derecha, cada una con su título (el mismo, para retocarlo) y con el centro y la criticidad de la original, iguales en las dos. Solo se reparte lo que dice el centro: la original lo trae entero, con el cursor al principio, y la nueva empieza vacía, con el aviso de pegar ahí el segundo problema.
 
-«Actualizar y generar» se enciende solo cuando las dos tienen título y algo de lo que dice el centro (sin contar los espacios), y se apaga en cuanto falta algo. Si aun así se envía con algo vacío, dice lo primero que falta y no cierra. Si está todo, la ventana se cierra y avisa una sola vez, aunque se pulse varias: de momento no sale hacia Remedy; cuando se conecte SIGLO, actualizará la original y creará la nueva. No guarda borrador.
+«Actualizar y generar» (o Intro en un título) pide que las dos tengan título y algo de lo que dice el centro, sin contar los espacios: si falta algo, dice lo primero que falta y no cierra, y el aviso se va al escribir. Si está todo, la ventana se cierra y avisa una sola vez, aunque se pulse varias: de momento no sale hacia Remedy; cuando se conecte SIGLO, actualizará la original y creará la nueva. No guarda borrador.
 
 ## Cómo se invoca
 

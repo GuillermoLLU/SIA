@@ -6,13 +6,16 @@ import { E2E } from '../../../ui/pruebas/constantes.js';
 import { abrirDividir, abrirLaIssue, conFoto } from './ayudantes-e2e.js';
 import { QUIEN_DIVIDE, SEGUNDO_PROBLEMA } from './constantes-e2e.js';
 
-test('Dividir una issue mía: el botón se enciende al pegar el segundo problema y, con doble clic, la ventana se cierra con su aviso', E2E, async (t) => {
+test('Dividir una issue mía: sin el segundo problema dice lo que falta y no cierra; con él y con doble clic, la ventana se cierra con su aviso', E2E, async (t) => {
   const { pagina, errores } = await abrirSia(t, { usuario: QUIEN_DIVIDE, entorno: conFoto });
   await abrirLaIssue(pagina);
   await abrirDividir(pagina);
-  assert.equal(await pagina.isDisabled(conMarca('generar-division')), true);
+  await pagina.fill('[name="newDesc"]', '   ');
+  await pagina.press('[name="newTitle"]', 'Enter');
+  await pagina.waitForSelector(`${conMarca('error-de-dividir')}:not([hidden])`);
+  assert.equal(await pagina.locator(conMarca('ventana-de-dividir')).count(), 1);
   await pagina.fill('[name="newDesc"]', SEGUNDO_PROBLEMA);
-  assert.equal(await pagina.isDisabled(conMarca('generar-division')), false);
+  assert.equal(await pagina.isHidden(conMarca('error-de-dividir')), true);
   await pagina.dblclick(conMarca('generar-division'));
   await pagina.waitForSelector(conMarca('ventana-de-dividir'), { state: 'detached' });
   await pagina.waitForSelector(`${conMarca('aviso')}:not([hidden])`);

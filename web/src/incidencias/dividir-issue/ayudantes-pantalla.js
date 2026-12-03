@@ -22,7 +22,6 @@ export const cerrar = (d) => {
 export const alEscribir = (evento) => {
   const f = evento.target.closest(FORMULARIO);
   if (!f) return;
-  f.querySelector('[type=submit]').disabled = Boolean(faltaParaDividir(camposDe(f)));
   f.querySelector('.iss-act-err').hidden = true;
 };
 

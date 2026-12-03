@@ -32,8 +32,6 @@ export const enviar = (formulario) => {
   return evento;
 };
 
-export const boton = (f) => f.querySelector(conMarca('generar-division'));
-
 export const error = (f) => {
   const caja = f.querySelector(conMarca('error-de-dividir'));
   return caja.hidden ? null : caja.textContent;
