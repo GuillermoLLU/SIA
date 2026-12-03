@@ -80,6 +80,7 @@ supabase.intercept({ path: '/rest/v1/rpc/platform_save_rule', method: 'POST' }).
 supabase.intercept({ path: '/rest/v1/rpc/platform_delete_rule', method: 'POST' }).reply(borrarRegla).persist();
 for (const lista of ['platform_list_bases', 'platform_base_access', 'platform_person_keys']) supabase.intercept({ path: `/rest/v1/rpc/${lista}`, method: 'POST' }).reply(200, []).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_issue_claims', method: 'POST' }).reply(200, () => JSON.parse(process.env.SIA_E2E_COGIDAS)).persist();
+supabase.intercept({ path: '/rest/v1/rpc/platform_take_issue', method: 'POST' }).reply(200, () => null).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_add_issue_note', method: 'POST' }).reply(200, () => '00000000-0000-4000-8000-000000000001').persist();
 for (const lista of ['platform_issue_events', 'platform_issue_notes', 'platform_my_transfers', 'platform_my_issue_events', 'platform_issue_teammates']) supabase.intercept({ path: `/rest/v1/rpc/${lista}`, method: 'POST' }).reply(200, []).persist();
 const base = JSON.parse(process.env.SIA_E2E_BASE ?? 'null');
