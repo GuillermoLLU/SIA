@@ -1,5 +1,5 @@
 import { esc, svg } from '../ui/html.js';
-import { STATUS_ES, SEVERITY_ES, when, whenIso, whenLabel, newestFirst, age, pendingSince, stillInfo, escalatedLabel, statusInfo } from './format.js';
+import { STATUS_ES, when, whenLabel, newestFirst, pendingSince, stillInfo, escalatedLabel } from './format.js';
 import { item } from './parts.js';
 import { ACTIONS, actionsFor, CENTRE_ACTIONS } from './actions.js';
 import { PHONE } from './constantes-iconos.js';
@@ -24,14 +24,6 @@ export const worklogHtml = (worklog, now = new Date()) => {
     </details>`).join('')}</div>`;
 };
 
-// Su estado ahora (Asignada, En curso, Pendiente…), el primero de sus datos: desde cuándo y,
-// si está pendiente, a quién espera (y entonces, para que quepa, sin «desde el»).
-const statusBox = (i) => {
-  const s = statusInfo(i);
-  return `<div class="k-status"><span>Estado</span><b>${esc(s.label)}</b><small>${s.waitsFor ? `${esc(s.waitsFor)} · ` : 'desde el '}${when(s.since)}</small></div>`;
-};
-
-const CHEVRON = '<svg class="iss-keys-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 const EXPAND = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
 
 // La cabecera: a la vista, Resolver (la principal) y Escalar; el resto de sus acciones
@@ -86,7 +78,7 @@ const pendingActs = (i, now, mine) => `<aside class="iss-card iss-pending-acts" 
       ${actionsFor(i, mine).map((key) => BIG_ACTION[key](i, now)).join('')}
     </aside>`;
 
-export const workScreen = ({ issue: i, sameCenter, now, mine, tab = 'detail', pestana, seguimiento, barra }) => `<div class="iss-page iss-work-page">
+export const workScreen = ({ issue: i, sameCenter, now, mine, tab = 'detail', pestana, seguimiento, barra, datos }) => `<div class="iss-page iss-work-page">
   <header class="iss-work-h">
     <button class="lab-btn primary" data-back>Volver al panel</button>
     <h2 title="${esc(i.text)}">${esc(i.text)}</h2>
@@ -135,24 +127,7 @@ export const workScreen = ({ issue: i, sameCenter, now, mine, tab = 'detail', pe
     </section>
 
     <div class="iss-side">
-    <section class="iss-card iss-keys" aria-label="Datos clave">
-      <button type="button" class="iss-keys-toggle" data-keys-toggle aria-expanded="true" title="Plegar o desplegar los datos">
-        <span class="iss-keys-title">Datos de la issue</span>
-        <span class="iss-keys-sum"><span><i>Crit.</i><b class="k-sev ${esc(i.priority)}">${esc(SEVERITY_ES[i.priority] || i.priority)}</b></span><span><i>Origen</i><b class="k-origin${i.sisu ? ' sisu' : ''}">${i.sisu ? 'SISU' : 'SGA'}</b></span><span><i>Centro</i><b class="iss-code">${esc(i.center || '—')}</b></span><span><i>Remedy</i><b>${esc(i.id)}</b></span></span>
-        ${CHEVRON}
-      </button>
-      <div class="iss-keys-fold"><div class="iss-keys-grid">
-      ${statusBox(i)}
-      <div class="k-sev ${esc(i.priority)}"><span>Criticidad</span><b>${esc(SEVERITY_ES[i.priority] || i.priority)}</b><small>${i.prio ? 'priorizada por negocio' : '&nbsp;'}</small></div>
-      <div class="k-origin${i.sisu ? ' sisu' : ''}"><span>Origen</span><b>${i.sisu ? 'SISU' : 'SGA'}</b><small>&nbsp;</small></div>
-      <div class="k-center"><span>Centro</span><b class="iss-code">${esc(i.center || '—')}</b><small>&nbsp;</small></div>
-      <div class="k-link"><span>Remedy</span><b>${i.link ? `<a href="${esc(i.link)}" target="_blank" rel="noopener">Abrir ↗</a>` : '—'}</b><small>${esc(i.id)}</small></div>
-      <div class="k-created"><span>Creada</span><b>${when(i.reported)}</b><small>hace ${age(i.reported, now)}</small></div>
-      <div class="k-claimed"><span>Asignada</span><b>${i.claimedBy?.at ? whenIso(i.claimedBy.at) : '—'}</b><small>${i.claimedBy ? `en SIA, ${esc(i.claimedBy.name)}` : 'nadie la ha cogido en SIA'}</small></div>
-      <div class="k-open"><span>Abierta</span><b>${age(i.reported, now)}</b><small>desde que se creó</small></div>
-      <div class="k-moved"><span>Último movimiento</span><b>${i.modified ? `hace ${age(i.modified, now)}` : '—'}</b><small>${when(i.modified)}</small></div>
-      </div></div>
-    </section>
+    ${datos}
     ${i.status === 'PENDING' ? pendingActs(i, now, mine) : `<aside class="iss-card iss-chat" aria-label="Resolución asistida por IA">
       <button type="button" class="iss-chat-expand" data-chat-expand title="Ampliar el chat" aria-label="Ampliar el chat">${EXPAND}</button>
       <div class="iss-chat-body"></div>

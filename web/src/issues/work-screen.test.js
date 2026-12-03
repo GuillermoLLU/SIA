@@ -32,10 +32,9 @@ test('Seguimiento abierta: la pestaña y el panel con lo que le dan, a la vista'
   assert.match(html, /data-wpanel="detail" hidden/);
 });
 
-test('mía y cogida en SIA: se puede devolver y se ve quién la tiene', () => {
+test('mía y cogida en SIA: se puede devolver', () => {
   const html = workScreen({ issue: issue({ claimedBy: { id: 'u', name: 'Ana', at: '2026-10-01T10:30:00Z' } }), sameCenter: [], now, mine: true, tab: 'detail' });
   assert.match(html, /data-release/);
-  assert.match(html, /en SIA, Ana/);
   assert.match(html, /data-wtab="detail" aria-selected="true"/);
 });
 
@@ -98,11 +97,4 @@ test('la cabecera de una pendiente: a quién está escalada, desde que pasó a P
   assert.match(html, /<b>Escalada a Proveedor<\/b><span>desde el 15\/09 08:30<\/span>/);
   assert.match(html, /<em class="iss-big-still late">11 días sin moverse<\/em>/, 'siete días o más: hay que mirarla');
   assert.match(workScreen({ issue: { ...pending, reason: 'ESCALATED_ACCORDING_TO_PROCEDURE' }, sameCenter: [], now, mine: true }), /<b>Escalada<\/b>/);
-});
-
-test('datos de la issue: el primero, su estado ahora, desde cuándo y, si está pendiente, a quién espera', () => {
-  const grid = (i) => workScreen({ issue: issue(i), sameCenter: [], now, mine: false }).split('iss-keys-grid">')[1];
-  assert.match(grid({}), /^\s*<div class="k-status"><span>Estado<\/span><b>Asignada<\/b><small>desde el 01\/10 10:00<\/small><\/div>\s*<div class="k-sev/);
-  assert.match(grid({ status: 'PENDING', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD', changes: [['2026-10-01 11:30', 'In Progress', 'Pending']] }),
-    /<b>Pendiente<\/b><small>Proveedor · 01\/10 11:30<\/small>/);
 });

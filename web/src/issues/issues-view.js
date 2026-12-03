@@ -23,12 +23,13 @@ const ISSUE_ENTER_MS = 1000; // lo que dura la entrada de una issue (issues.css)
 // openChat(host, issue) → { dispose }: el chat de la issue (lo pone main.js).
 // dialogs: los diálogos de la app (ui/dialog.js).
 
-export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion, crearSeguimiento, crearDevolucion, crearCogida, crearCarga, crearMirada, crearSeguimientoDeEscalados }) => {
+export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion, crearSeguimiento, crearDevolucion, crearCogida, crearCarga, crearMirada, crearSeguimientoDeEscalados, crearDatos }) => {
   const failed = (text) => (toast?.error || toast)?.(text);   // lo que falla, en rojo
   let data = null, now = new Date(), opened = null, onDesk = false, workTab = 'detail', chat = null;
   let issue = null; // la issue abierta: Escalar mira su criticidad, su estado y su ticket
   const closeChat = () => { chat?.dispose(); chat = null; };
   const seguimiento = crearSeguimiento(root, { yo: me });
+  const datos = crearDatos(root);
   const escritura = crearEscritura(root, { avisar: toast, alAnotar: seguimiento.ponerseAlDia });
   const devolucion = crearDevolucion(root, { dialogos: dialogs, avisar: toast, avisarDelFallo: failed, alDevolver: () => loadDesk(), issueAbierta: () => issue });
   const edicion = crearEdicion(root, { avisar: toast, issueAbierta: () => opened, notaDe: seguimiento.entrada, alAbrir: seguimiento.abrir, alCancelar: seguimiento.repintar, alEditar: seguimiento.ponerseAlDia });
@@ -110,11 +111,11 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     hideTip();
     now = new Date(); // el histórico y las edades, a la hora de abrirla
     const panel = seguimiento.mostrar(i, timeline);
-    root.innerHTML = workScreen({ issue: i, sameCenter, now, mine, tab: workTab, pestana: seguimiento.pestana(), seguimiento: panel, barra: escritura.barraHtml(i.id) });
+    root.innerHTML = workScreen({ issue: i, sameCenter, now, mine, tab: workTab, pestana: seguimiento.pestana(), seguimiento: panel, barra: escritura.barraHtml(i.id), datos: datos.tarjetaHtml(i, now) });
     animateEnter(root.querySelector('.iss-work-page'), 'iss-opening', ISSUE_ENTER_MS);
     if (workTab === 'notes') seguimiento.alEnsenar();
     const chatHost = root.querySelector('.iss-chat-body');   // pendiente de un tercero no hay chat
-    chatHost?.addEventListener('chat-open', () => foldKeys(true)); // con el chat en marcha, los datos se pliegan a su resumen
+    chatHost?.addEventListener('chat-open', datos.plegar); // con el chat en marcha, los datos se pliegan a su resumen
     chat = chatHost ? openChat?.(chatHost, i) || null : null;
     root.scrollTop = 0;
   };
@@ -170,13 +171,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
   };
   // Pulsar el fondo cierra la ventana de una acción; soltar fuera tras seleccionar texto dentro, no.
   const pressedInModal = pressStartedIn(root, (t) => !!t.closest('.iss-modal > *'));
-  // los datos clave plegados a una línea (o desplegados); el chat ampliado a toda la pantalla de trabajo (o no)
-  const foldKeys = (fold) => {
-    const keys = root.querySelector('.iss-keys');
-    if (!keys) return;
-    keys.classList.toggle('folded', fold);
-    keys.querySelector('[data-keys-toggle]')?.setAttribute('aria-expanded', String(!fold));
-  };
+  // el chat ampliado a toda la pantalla de trabajo (o no)
   // (el cuadro de datos se recoge animando su alto real, que el CSS no conoce: de lo que mide a 0, y vuelta)
   const widenChat = (wide) => {
     const page = root.querySelector('.iss-work-page');
@@ -215,8 +210,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     const more = t.closest('[data-more]');
     if (more) return toggleMore(more);
     closeMore();
-    const fold = t.closest('[data-keys-toggle]');
-    if (fold) return foldKeys(fold.getAttribute('aria-expanded') === 'true');
     if (t.closest('[data-chat-expand]')) return widenChat(!root.querySelector('.iss-work-page')?.classList.contains('chat-wide'));
     try {
       const wt = t.closest('[data-wtab]');
@@ -291,6 +284,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
 
   return {
     show: () => showDesk().catch((err) => { root.innerHTML = `<div class="iss-page"><p class="iss-empty">No se pudieron cargar las incidencias: ${esc(err.message)}</p></div>`; }),
-    dispose: () => { resolver.soltar(); escalador.soltar(); seguimiento.soltar(); escritura.soltar(); edicion.soltar(); devolucion.soltar(); cogida.soltar(); carga.soltar(); mirada.soltar(); escalados.soltar(); atencion.soltar(); clearInterval(refresher); closeChat(); },
+    dispose: () => { resolver.soltar(); escalador.soltar(); seguimiento.soltar(); escritura.soltar(); edicion.soltar(); devolucion.soltar(); cogida.soltar(); carga.soltar(); mirada.soltar(); escalados.soltar(); datos.soltar(); atencion.soltar(); clearInterval(refresher); closeChat(); },
   };
 };
