@@ -1,0 +1,83 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { haceDias, issueDeRevision, minutoDe, ponerFotoDeRevision } from '../ayudantes-foto.js';
+import { nuevasCuentas } from '../ayudantes.js';
+import { conSesiones } from './ayudantes.js';
+import { AHORA_DE_REVISION, ELENA_ID, LUIS_ID, MARTA_ID, REGLA_DE_SERIE } from './constantes.js';
+
+test('la hora al minuto, como en la foto de Remedy', () => assert.deepEqual([minutoDe(new Date('2026-01-02T03:04:59')), haceDias(AHORA_DE_REVISION, 1), haceDias(AHORA_DE_REVISION, 0, 10)], ['2026-01-02 03:04', '2026-12-02 09:00', '2026-12-03 09:50']));
+
+test('una issue de la revisión: abierta, sin responsable, con su categoría y, si se pide, las notas del método', () => {
+  const issue = issueDeRevision({ id: 'INC1', status: 'IN_PROGRESS', dias: 1, metodo: true, text: 'x' }, AHORA_DE_REVISION);
+  assert.deepEqual([issue.reported, issue.modified, issue.resolved, issue.assignee, issue.category, issue.vendorTicket, issue.worklog.map(({ at, who }) => [at, who]).slice(0, 2), issue.worklog.length], ['2026-12-02 09:00', '2026-12-02 09:00', '', '', 'ECOM › EWMS', '', [['2026-12-02 09:10', 'ELENA'], ['2026-12-02 09:11', 'ELENA']], 5]);
+  assert.deepEqual([issueDeRevision({ id: 'INC2', status: 'RESOLVED', dias: 0, vendorTicket: 'SISUPAC-1' }, AHORA_DE_REVISION).resolved, issueDeRevision({ id: 'INC2', status: 'RESOLVED', dias: 0 }, AHORA_DE_REVISION).worklog], ['2026-12-03 09:50', []]);
+});
+
+test('la foto de la revisión y su Jira de prueba quedan en el workspace del bridge', (t) => {
+  const casa = fs.mkdtempSync(path.join(os.tmpdir(), 'sia-revision-foto-'));
+  t.after(() => fs.rmSync(casa, { recursive: true }));
+  ponerFotoDeRevision(casa, AHORA_DE_REVISION);
+  const foto = JSON.parse(fs.readFileSync(path.join(casa, 'issues', 'foto.json'), 'utf8'));
+  assert.deepEqual([foto.taken, foto.issues.length, foto.issues.filter(({ status }) => status === 'ASSIGNED').length, JSON.parse(fs.readFileSync(path.join(casa, 'issues', 'jira-prueba.json'), 'utf8'))], [AHORA_DE_REVISION.toISOString(), 8, 4, { 'SISUPAC-9211': { state: 'resolved', at: '2026-12-03 09:30' } }]);
+});
+
+test('lo de las issues pide sesión', async () => assert.deepEqual(await (await conSesiones(nuevasCuentas())).sinSesion('platform_issue_claims'), { status: 401, cuerpo: { message: 'JWT inválido' } }));
+
+test('lo cogido de serie: dos de Elena y dos de Marta, que no entra', async () => {
+  const { cuerpo } = await (await conSesiones(nuevasCuentas())).comoElena('platform_issue_claims');
+  assert.deepEqual(cuerpo.map(({ issue_id: issue, user_id: quien, user_name: nombre }) => [issue, quien, nombre]), [['INC000027680005', ELENA_ID, 'Elena'], ['INC000027680006', MARTA_ID, 'Marta'], ['INC000027680007', ELENA_ID, 'Elena'], ['INC000027680008', MARTA_ID, 'Marta']]);
+});
+
+test('el equipo de Issues: quien tiene la vista y Marta', async () => assert.deepEqual((await (await conSesiones(nuevasCuentas())).comoElena('platform_issue_teammates')).cuerpo, [{ id: ELENA_ID, name: 'Elena', groups: ['SGA', 'SISU'] }, { id: MARTA_ID, name: 'Marta', groups: ['SGA', 'SISU'] }]));
+
+test('las reglas: la básica primero; se crean, se cambian y se borran, sin repetir nombre ni tocar la básica', async () => {
+  const { comoElena } = await conSesiones(nuevasCuentas());
+  assert.deepEqual((await comoElena('platform_list_rules')).cuerpo, [REGLA_DE_SERIE]);
+  const { cuerpo: id } = await comoElena('platform_save_rule', { p_rule: null, p_name: 'Antiguas', p_criteria: ['age'] });
+  assert.deepEqual([(await comoElena('platform_save_rule', { p_rule: null, p_name: 'Altas', p_criteria: ['high'] })).status, (await comoElena('platform_list_rules')).cuerpo.map(({ name }) => name)], [200, ['Regla básica', 'Altas', 'Antiguas']]);
+  assert.deepEqual(await comoElena('platform_save_rule', { p_rule: null, p_name: 'antiguas', p_criteria: ['age'] }), { status: 409, cuerpo: { code: '23505', message: 'Ya hay una regla con ese nombre.' } });
+  assert.deepEqual(await comoElena('platform_save_rule', { p_rule: MARTA_ID, p_name: 'Otra', p_criteria: ['age'] }), { status: 404, cuerpo: { code: 'P0002', message: 'Esa regla no existe.' } });
+  assert.deepEqual([await comoElena('platform_save_rule', { p_rule: id, p_name: 'Antiguas primero', p_criteria: ['age', 'prio'] }), (await comoElena('platform_list_rules')).cuerpo.at(-1)], [{ status: 200, cuerpo: id }, { id, name: 'Antiguas primero', criteria: ['age', 'prio'], builtin: false }]);
+  assert.deepEqual(await comoElena('platform_save_rule', { p_rule: REGLA_DE_SERIE.id, p_name: 'Regla básica', p_criteria: ['age'] }), { status: 200, cuerpo: REGLA_DE_SERIE.id });
+  assert.deepEqual([await comoElena('platform_delete_rule', { p_rule: REGLA_DE_SERIE.id }), await comoElena('platform_delete_rule', { p_rule: MARTA_ID })], [{ status: 403, cuerpo: { code: '42501', message: 'La regla básica no se borra.' } }, { status: 404, cuerpo: { code: 'P0002', message: 'Esa regla no existe.' } }]);
+  assert.deepEqual([(await comoElena('platform_delete_rule', { p_rule: id })).status, (await comoElena('platform_list_rules')).cuerpo.map(({ name, builtin }) => [name, builtin])], [204, [['Regla básica', true], ['Altas', false]]]);
+});
+
+test('coger la siguiente se queda con la primera libre y lo apunta; sin libres, nada', async () => {
+  const { comoElena } = await conSesiones(nuevasCuentas());
+  assert.deepEqual([(await comoElena('platform_claim_next_issue', { p_candidates: ['INC000027680005', 'INC000027680001'] })).cuerpo, (await comoElena('platform_claim_next_issue', { p_candidates: ['INC000027680001'] })).cuerpo], ['INC000027680001', null]);
+  assert.deepEqual((await comoElena('platform_issue_events', { p_issue: 'INC000027680001' })).cuerpo.map(({ id, action, actor_name: quien, from_name: de, to_name: a }) => [id, action, quien, de, a]), [[1, 'claimed', 'Elena', null, 'Elena']]);
+  assert.deepEqual((await comoElena('platform_my_issue_events', { p_since: '2026-01-01' })).cuerpo.map(({ issue_id: issue, action }) => [issue, action]), [['INC000027680001', 'claimed']]);
+});
+
+test('devolver a la cola, solo la propia', async () => {
+  const { comoElena } = await conSesiones(nuevasCuentas());
+  assert.deepEqual([await comoElena('platform_release_issue', { p_issue: 'INC000027680005' }), await comoElena('platform_release_issue', { p_issue: 'INC000027680005' })], [{ status: 204, cuerpo: null }, { status: 403, cuerpo: { code: '42501', message: 'Esa issue no es tuya.' } }]);
+  assert.deepEqual([(await comoElena('platform_issue_claims')).cuerpo.some(({ issue_id: issue }) => issue === 'INC000027680005'), (await comoElena('platform_my_issue_events')).cuerpo.map(({ action }) => action)], [false, ['released']]);
+});
+
+test('pasar a mi mesa la de otra persona, traspasarla con su motivo y asignarla', async () => {
+  const { comoElena, comoLuis } = await conSesiones(nuevasCuentas());
+  assert.equal((await comoLuis('platform_take_issue', { p_issue: 'INC000027680008' })).status, 204);
+  assert.deepEqual(await comoElena('platform_transfer_issue', { p_issue: 'INC000027680008', p_to: MARTA_ID, p_comment: 'x' }), { status: 403, cuerpo: { code: '42501', message: 'Esa issue no es tuya.' } });
+  assert.equal((await comoLuis('platform_transfer_issue', { p_issue: 'INC000027680008', p_to: ELENA_ID, p_comment: 'Es de tu centro.' })).status, 204);
+  assert.deepEqual((await comoElena('platform_my_transfers')).cuerpo.map(({ issue_id: issue, from_name: de, reason }) => [issue, de, reason]), [['INC000027680008', 'Luis', 'Es de tu centro.']]);
+  assert.deepEqual((await comoElena('platform_issue_events', { p_issue: 'INC000027680008' })).cuerpo.map(({ action, actor_name: quien, from_name: de, to_name: a }) => [action, quien, de, a]), [['taken', 'Luis', 'Marta', 'Luis'], ['transferred', 'Luis', 'Luis', 'Elena']]);
+  assert.deepEqual((await comoLuis('platform_my_issue_events')).cuerpo.map(({ action }) => action), ['received', 'handed']);
+  assert.equal((await comoElena('platform_assign_issue', { p_issue: 'INC000027680008', p_to: MARTA_ID })).status, 204);
+  assert.deepEqual([(await comoElena('platform_issue_claims')).cuerpo.find(({ issue_id: issue }) => issue === 'INC000027680008').user_name, (await comoElena('platform_my_transfers')).cuerpo, (await comoElena('platform_my_issue_events')).cuerpo.map(({ action }) => action)], ['Marta', [], ['received']]);
+  assert.deepEqual((await comoElena('platform_issue_notes', { p_issue: 'INC000027680008' })).cuerpo.map(({ kind, body, author_id: autor }) => [kind, body, autor]), [['transfer', 'Es de tu centro.', LUIS_ID]]);
+});
+
+test('las notas: la privada solo la ve quien la escribe y solo él la edita', async () => {
+  const { comoElena, comoLuis } = await conSesiones(nuevasCuentas());
+  const { cuerpo: privada } = await comoElena('platform_add_issue_note', { p_issue: 'INC1', p_body: 'Llamar mañana', p_visibility: 'private', p_tag: 'CALLKO' });
+  const { cuerpo: interna } = await comoElena('platform_add_issue_note', { p_issue: 'INC1', p_body: 'Revisado', p_visibility: 'internal', p_tag: null });
+  assert.deepEqual([privada, interna, (await comoLuis('platform_issue_notes', { p_issue: 'INC1' })).cuerpo.map(({ id }) => id), (await comoElena('platform_issue_notes', { p_issue: 'INC1' })).cuerpo.map(({ id, tag, edited_at: editada }) => [id, tag, editada])], [1, 2, [2], [[1, 'CALLKO', null], [2, null, null]]]);
+  assert.deepEqual([await comoLuis('platform_edit_issue_note', { p_note: 2, p_body: 'x' }), await comoElena('platform_edit_issue_note', { p_note: 2, p_body: 'Revisado otra vez' })], [{ status: 403, cuerpo: { code: '42501', message: 'Solo puedes editar tus propias notas.' } }, { status: 204, cuerpo: null }]);
+  const [editada] = (await comoLuis('platform_issue_notes', { p_issue: 'INC1' })).cuerpo;
+  assert.deepEqual([editada.body, typeof editada.edited_at], ['Revisado otra vez', 'string']);
+});

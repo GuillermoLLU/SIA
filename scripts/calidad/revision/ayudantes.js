@@ -5,6 +5,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ponerFotoDeRevision } from './ayudantes-foto.js';
 import { AUN_NO, COPILOT_FALSO, FORMA_PUERTO, PLATAFORMA, PROYECTOS_DE_ELENA, PUERTOS_BRIDGE, PUERTO_MAXIMO, PUERTO_MINIMO, RAIZ, ROL_ADMIN, SENALES, SIN_BRIDGE, SONDEOS_BRIDGE, SONDEO_MS, SUPABASE_FALSO, TODAS_LAS_VISTAS, USO, VITE, WEB } from './constantes.js';
 
 const clave = () => crypto.randomBytes(9).toString('base64url');
@@ -50,6 +51,7 @@ const ponerCopilotFalso = (casa) => {
 export const arrancarBridge = (ws, cuentas, limpiezas) => {
   const casa = carpetaTemporal('sia-revision-', limpiezas);
   const copilotFalso = ponerCopilotFalso(casa);
+  ponerFotoDeRevision(casa, new Date());
   const bridge = procesos.spawn(process.execPath, ['--import', SUPABASE_FALSO, 'server/index.js'], {
     cwd: RAIZ,
     env: { ...process.env, PATH: `${copilotFalso}${path.delimiter}${process.env.PATH}`, HOME: casa, USERPROFILE: casa, SIA_WORKSPACE: casa, SIA_PORT: String(ws), SIA_PLATFORM_URL: PLATAFORMA, SIA_REVISION_CUENTAS: JSON.stringify(cuentas) },

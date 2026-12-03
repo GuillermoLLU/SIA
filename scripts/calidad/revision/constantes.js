@@ -61,3 +61,22 @@ export const ADMIN_FIJO = { statusCode: 403, data: { code: '42501', message: 'Ad
 export const DE_SERIE_FIJOS = { statusCode: 403, data: { code: '42501', message: 'Administrador y Agente no se borran.' } };
 export const BORRADO = { statusCode: 204 };
 export const DEL_BRIDGE = new URL('../../../server/index.js', import.meta.url);
+export const MARTA = { id: '00000000-0000-4000-8000-0000000000e3', name: 'Marta', groups: ['SGA', 'SISU'] };
+export const FOTOS = 'issues';
+export const NOTAS_DEL_METODO = ['[SITUACION INICIAL] El centro no puede leer etiquetas en el muelle 3.', '[RECURRENCIA] Ninguna abierta con el mismo síntoma.', '[ANTECEDENTES] Sin antecedentes ni Jira abierto.', '[ANALISIS] La PDA pierde la red al pasar por el túnel RFID.', '[DIAGNOSTICO] El punto de acceso del túnel se reinicia cada 10 minutos.'];
+export const ISSUES_DE_REVISION = [
+  { id: 'INC000027680001', center: '100537', text: 'PDA sin red en el muelle 3', priority: 'HIGH', status: 'ASSIGNED', sisu: false, prio: true, dias: 0, notes: 'Las PDA del muelle 3 pierden la red.' },
+  { id: 'INC000027680002', center: '101020', text: 'Sorter parado en la salida 2', priority: 'CRITICAL', status: 'ASSIGNED', sisu: true, prio: false, dias: 0, notes: 'El sorter no arranca tras el corte de luz.' },
+  { id: 'INC000027680003', center: '100998', text: 'Una PO no se cierra', priority: 'MEDIUM', status: 'ASSIGNED', sisu: false, prio: false, dias: 35, notes: 'La PO 4500123 sigue abierta.' },
+  { id: 'INC000027680004', center: '100537', text: 'Etiquetas sin imprimir', priority: 'LOW', status: 'ASSIGNED', sisu: false, prio: false, dias: 70, notes: 'La impresora 2 no saca etiquetas.' },
+  { id: 'INC000027680005', center: '100537', text: 'Túnel RFID sin lecturas', priority: 'HIGH', status: 'IN_PROGRESS', sisu: false, prio: false, dias: 1, notes: 'El túnel no lee las cajas.', metodo: true },
+  { id: 'INC000027680006', center: '101117', text: 'Error al confirmar el envío', priority: 'MEDIUM', status: 'PENDING', sisu: true, prio: false, dias: 3, notes: 'Error 500 al confirmar.', vendorTicket: 'TEC: SISUPAC-9211' },
+  { id: 'INC000027680007', center: '100813', text: 'Báscula descalibrada', priority: 'LOW', status: 'RESOLVED', sisu: false, prio: false, dias: 0, notes: 'La báscula marca 200 g de más.' },
+  { id: 'INC000027680008', center: '101020', text: 'Lentitud al consultar stock', priority: 'MEDIUM', status: 'IN_PROGRESS', sisu: true, prio: false, dias: 2, notes: 'La consulta de stock tarda un minuto.' },
+];
+export const COGIDAS_DE_REVISION = [['INC000027680005', 'elena'], ['INC000027680006', 'marta'], ['INC000027680007', 'elena'], ['INC000027680008', 'marta']];
+export const REGLA_REPETIDA = { statusCode: 409, data: { code: '23505', message: 'Ya hay una regla con ese nombre.' } };
+export const REGLA_INEXISTENTE = { statusCode: 404, data: { code: 'P0002', message: 'Esa regla no existe.' } };
+export const BASICA_FIJA = { statusCode: 403, data: { code: '42501', message: 'La regla básica no se borra.' } };
+export const NO_ES_TUYA = { statusCode: 403, data: { code: '42501', message: 'Esa issue no es tuya.' } };
+export const NOTA_AJENA = { statusCode: 403, data: { code: '42501', message: 'Solo puedes editar tus propias notas.' } };

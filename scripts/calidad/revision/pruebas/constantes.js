@@ -45,3 +45,7 @@ export const TABLAS_INICIALES = {
 
 export const SERVIDOR = new URL('../../../../server/index.js', import.meta.url);
 export const COPILOT_FALSO = { loggedIn: false, code: 'REVI-SION', direccion: 'https://revision.invalid/copilot', error: 'Cancelado.', ok: true };
+export const ELENA_ID = '00000000-0000-4000-8000-0000000000e1';
+export const LUIS_ID = '00000000-0000-4000-8000-0000000000e2';
+export const MARTA_ID = '00000000-0000-4000-8000-0000000000e3';
+export const AHORA_DE_REVISION = new Date('2026-12-03T10:00:00');

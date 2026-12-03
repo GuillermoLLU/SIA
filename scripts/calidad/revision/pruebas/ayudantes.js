@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import http from 'node:http';
 import net from 'node:net';
 import path from 'node:path';
-import { fetch as fetchUndici } from 'undici';
+import { Agent, fetch as fetchUndici } from 'undici';
+import { baseFalsa } from '../ayudantes-falso.js';
 import { BASE, OCUPADOS } from './constantes.js';
 
 export const puertoLibre = () => new Promise((listo) => {
@@ -174,4 +175,10 @@ export const bridgeLanzado = (t, arrancar) => {
   const [, , { env }] = lanzamiento.mock.calls[0].arguments;
   const carpeta = env.PATH.split(path.delimiter)[0];
   return { primera: (orden) => fs.readFileSync(path.join(carpeta, orden), 'utf8'), limpiar: () => limpiezas.forEach((limpieza) => limpieza()) };
+};
+
+export const conSesiones = async (cuentas) => {
+  const preguntar = preguntarA(baseFalsa(BASE, cuentas, new Agent()));
+  const [elena, luis] = await Promise.all(cuentas.map((cuenta) => entrarEnLaBase(preguntar, cuenta)));
+  return { comoElena: (funcion, cuerpo = {}) => preguntar(`/rest/v1/rpc/${funcion}`, { token: elena, cuerpo }), comoLuis: (funcion, cuerpo = {}) => preguntar(`/rest/v1/rpc/${funcion}`, { token: luis, cuerpo }), sinSesion: (funcion) => preguntar(`/rest/v1/rpc/${funcion}`, { cuerpo: {} }) };
 };

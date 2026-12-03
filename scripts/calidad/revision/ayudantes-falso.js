@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
 import { MockAgent } from 'undici';
 import { deTabla, postgrestFalso } from '../../../server/shared/pruebas/postgrest-falso.js';
-import { ACCESO_DE_REVISION, ADMIN_FIJO, BASE_DE_REVISION, BORRADO, CREDENCIALES_MALAS, DE_SERIE_FIJOS, DUENO, EMAIL_REPETIDO, HECHO, INSTANCIA, IP_VPN, JWT_MALO, NO_TE_BORRES, NO_TE_CAMBIES, PERSONA_INEXISTENTE, PREFIJO_JWT, REFRESCO_MALO, REGLA_DE_SERIE, ROL_AGENTE, ROL_INEXISTENTE, ROL_REPETIDO, ROLES_DE_SERIE, SIN_PROYECTOS_ASIGNADOS, TABLAS_DE_REVISION, VACIO, VIDA_JWT_S } from './constantes.js';
+import { estadoDeIncidencias, incidenciasFalsas } from './ayudantes-incidencias.js';
+import { ACCESO_DE_REVISION, ADMIN_FIJO, BASE_DE_REVISION, BORRADO, CREDENCIALES_MALAS, DE_SERIE_FIJOS, DUENO, EMAIL_REPETIDO, HECHO, INSTANCIA, IP_VPN, JWT_MALO, NO_TE_BORRES, NO_TE_CAMBIES, PERSONA_INEXISTENTE, PREFIJO_JWT, REFRESCO_MALO, ROL_AGENTE, ROL_INEXISTENTE, ROL_REPETIDO, ROLES_DE_SERIE, SIN_PROYECTOS_ASIGNADOS, TABLAS_DE_REVISION, VACIO, VIDA_JWT_S } from './constantes.js';
 
 const autorizacion = (opciones) => Object.entries(opciones.headers).find(([clave]) => clave.toLowerCase() === 'authorization')?.[1];
 
@@ -81,7 +82,9 @@ const borrarRol = (estado, opciones) => {
 
 const cuentaDe = (estado, id) => estado.cuentas.find((cuenta) => cuenta.user.id === id);
 
-const idDe = (estado, opciones) => estado.cuentas.find((cuenta) => cuenta.email === emailDe(estado, opciones))?.user.id;
+const cuentaDelToken = (estado, opciones) => estado.cuentas.find((cuenta) => cuenta.email === emailDe(estado, opciones));
+
+const idDe = (estado, opciones) => cuentaDelToken(estado, opciones)?.user.id;
 
 const darDeAlta = (estado, opciones) => {
   const { email, name: nombre, password: clave, role: rol } = JSON.parse(opciones.body);
@@ -211,7 +214,7 @@ export const baseFalsa = (url, cuentas, interno) => {
   base.intercept({ path: '/functions/v1/sia-users', method: 'POST', body: accion('create') }).reply((opciones) => darDeAlta(estado, opciones)).persist();
   base.intercept({ path: '/functions/v1/sia-users', method: 'POST', body: accion('delete') }).reply((opciones) => borrarPersona(estado, opciones)).persist();
   base.intercept({ path: '/functions/v1/sia-users', method: 'POST', body: accion('set_password') }).reply((opciones) => cambiarClave(estado, opciones)).persist();
-  base.intercept({ path: '/rest/v1/rpc/platform_list_rules', method: 'POST' }).reply(200, [REGLA_DE_SERIE]).persist();
+  incidenciasFalsas(base, estadoDeIncidencias(cuentas, new Date()), (opciones) => cuentaDelToken(estado, opciones)?.user);
   base.intercept({ path: '/rest/v1/rpc/platform_list_bases', method: 'POST' }).reply(200, [BASE_DE_REVISION]).persist();
   base.intercept({ path: '/rest/v1/rpc/platform_base_access', method: 'POST' }).reply(200, [ACCESO_DE_REVISION]).persist();
   base.intercept({ path: '/rest/v1/rpc/platform_set_knowledge', method: 'POST' }).reply((opciones) => guardarConocimiento(estado, opciones)).persist();

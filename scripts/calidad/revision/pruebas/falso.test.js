@@ -7,7 +7,7 @@ import { Agent, fetch as fetchUndici, getGlobalDispatcher, setGlobalDispatcher }
 import { baseFalsa, desviarAgentes, morirConElPadre, vpnDentro } from '../ayudantes-falso.js';
 import { nuevasCuentas } from '../ayudantes.js';
 import { causaDe, entrarEnLaBase, preguntarA, puertoLibre, servirPing } from './ayudantes.js';
-import { ACCESO_DE_REVISION, ADMIN, AGENTE, BASE, BASE_DE_REVISION, FILA_ASIGNADA, PROYECTO_SGA, PROYECTO_SISU, PROYECTOS_DE_LA_BASE, REGLA_DE_SERIE, SERVIDOR, TABLAS_INICIALES, VISTAS_DE_AGENTE } from './constantes.js';
+import { ACCESO_DE_REVISION, ADMIN, AGENTE, BASE, BASE_DE_REVISION, FILA_ASIGNADA, PROYECTO_SGA, PROYECTO_SISU, PROYECTOS_DE_LA_BASE, SERVIDOR, TABLAS_INICIALES, VISTAS_DE_AGENTE } from './constantes.js';
 
 test('la base falsa responde a la comprobación del equipo', async () => {
   assert.deepEqual(await preguntarA(baseFalsa(BASE, nuevasCuentas(), new Agent()))('/auth/v1/health', { metodo: 'GET' }), { status: 200, cuerpo: {} });
@@ -137,12 +137,11 @@ test('las personas son las dos cuentas, con su rol, sus vistas y su contraseña 
   assert.deepEqual(cuerpo[1].views, ['chat', 'metrics']);
 });
 
-test('los roles de serie, con cuánta gente los tiene; la regla básica de serie; la base de conocimiento con su acceso; las claves, vacías; y lo asignado, solo con sesión', async () => {
+test('los roles de serie, con cuánta gente los tiene; la base de conocimiento con su acceso; las claves, vacías; y lo asignado, solo con sesión', async () => {
   const preguntar = preguntarA(baseFalsa(BASE, nuevasCuentas(), new Agent()));
   const { cuerpo } = await preguntar('/rest/v1/rpc/platform_list_roles');
   assert.deepEqual(cuerpo.map(({ id, name, builtin, people }) => [id, name, builtin, people]), [[ADMIN, 'Administrador', 'admin', 1], [AGENTE, 'Agente', 'agent', 0]]);
   assert.deepEqual(cuerpo.map(({ views, rule_id: regla }) => [views, regla]), [[['chat', 'issues', 'backlog', 'metrics', 'links', 'lab', 'admin', 'people'], null], [['chat', 'issues'], null]]);
-  assert.deepEqual(await preguntar('/rest/v1/rpc/platform_list_rules'), { status: 200, cuerpo: [REGLA_DE_SERIE] });
   assert.deepEqual(await preguntar('/rest/v1/rpc/platform_list_bases'), { status: 200, cuerpo: [BASE_DE_REVISION] });
   assert.deepEqual(await preguntar('/rest/v1/rpc/platform_base_access'), { status: 200, cuerpo: [ACCESO_DE_REVISION] });
   assert.deepEqual(await preguntar('/rest/v1/rpc/platform_person_keys'), { status: 200, cuerpo: [] });
