@@ -1,0 +1,36 @@
+# ver-seguimiento (web)
+
+La conversación de la pestaña Seguimiento de la pantalla de trabajo de una issue: las notas de trabajo de Remedy, las notas del equipo en SIA y sus movimientos (cogida, devuelta, traspasada, pasada a una mesa, asignada desde el Backlog), de lo más antiguo a lo más reciente. La pestaña dice cuántas notas hay, sin contar los movimientos.
+
+- **Una nota:** el avatar con las iniciales de quien la escribió (un interrogante si no se sabe), su nombre, su etiqueta (las del método por su nombre; las de Remedy que no son del método, como las de llamada o Reapertura, también; una que no se conoce, tal cual) y su hora (HOY y la hora, o el día; con el año si es otro). Las de SIA dicen quién la ve (privada, interna o pública) y, si se editó, cuándo. En las tuyas de SIA de las últimas 24 horas sale «Editar», que atiende [editar-nota](../editar-nota/).
+- **Una llamada:** una nota con la etiqueta de llamada de Remedy (CALLOK o CALLKO), con el teléfono en el sitio del avatar (tachado si no respondieron), la etiqueta tal cual y, en su caja, el número y lo que se habló; sin respuesta y sin más, «No responden.».
+- **Un movimiento:** un hito con su icono y su frase; asignar, traspasar y pasar a una mesa van marcados. El motivo de un traspaso, en su caja, como una nota.
+
+Todo empieza plegado: cada caja es una línea con la primera frase (con «…» si sigue) y quién la ve. Se despliega y se pliega al pulsarla, con Intro o con espacio, salvo si se está seleccionando texto; la de una frase que cabe en su línea no se despliega, y se vuelve a medir si la lista cambia de ancho. Si la foto no trae las notas de Remedy, lo avisa arriba; sin nada, dice que todavía no hay notas.
+
+## Cómo se invoca
+
+`crearSeguimiento(raiz, { api, yo })` devuelve `{ mostrar(issue, timeline), ponerseAlDia(), alEnsenar(), entrada(clave), abrir(clave), repintar(), entradas(), soltar() }`. La composición (`web/src/main.js`) se la da a la mesa (`web/src/issues/issues-view.js`, aún sin migrar) como `crearSeguimiento`, con el cliente del bridge; la mesa le pasa su raíz y quién soy (`yo`, para «Editar»).
+
+- `mostrar(issue, timeline)`: la issue que se abre y su seguimiento; devuelve la pestaña y el panel, todo plegado, que la pantalla de trabajo (`web/src/issues/work-screen.js`) pinta.
+- `ponerseAlDia()`: vuelve a pedir el seguimiento de la issue, repinta (lo nuevo, plegado) y baja al final; la mesa lo llama después de anotar, llamar, contactar, reclamar, traspasar a otro equipo o editar una nota. Sin issue abierta, no hace nada.
+- `alEnsenar()`: al enseñar la pestaña, mide las notas y baja al final.
+- `entrada(clave)`, `abrir(clave)` y `repintar()`: la nota, desplegarla y volver a pintar la conversación, que la mesa da a editar-nota.
+- `entradas()`: la conversación, que la mesa da a [registrar-llamada](../registrar-llamada/) para proponer el teléfono.
+- `soltar()`: al salir de Issues, deja de medir y de escuchar.
+
+## De qué depende
+
+- El bridge: `GET /api/issues/:id/timeline` ([ver-seguimiento](../../../../server/incidencias/ver-seguimiento/)), por el cliente que le pasa la app.
+- Del navegador: la medida de las notas en pantalla (`clientWidth`, `scrollWidth` y `ResizeObserver`) y lo que hay seleccionado (`getSelection`).
+- Compartido de incidencias ([compartido](../compartido/)): quién ve una nota y sus iconos, la flecha de desplegar, las etiquetas del método, el teléfono delante de una nota de llamada y qué etiquetas son de llamada.
+- Compartido global: `ui/html.js` (`esc` y `svg`) y `ui/initials.js` (las iniciales del avatar).
+- Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado), `ayudantes-red.js` (el bridge falso por red) y `ayudantes-marcas.js` (`conMarca`), y `ui/api.js` (`createApi`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con la issue y sus notas de Remedy en el workspace del bridge y una nota propia recién escrita en las notas de la base (`SIA_E2E_NOTAS`).
+
+Cómo se pinta una nota, una llamada, la primera frase, las etiquetas solo de lectura, las fechas, los iconos de llamada y el ajuste de las notas cortas los usa también, con su copia, [atender-llamada](../atender-llamada/).
+
+Las pruebas encuentran cada pieza por su marca `data-marca` (`primera-frase`, `faltan-las-de-remedy`, `sin-notas`) o por los `data-*` de la lista, de las notas, de sus cajas y de la pestaña. El e2e no mira textos. La medida de las notas y el `ResizeObserver` los simulan las unitarias, porque el DOM simulado no mide.
+
+## Estilos
+
+`ver-seguimiento.css`: la conversación con su scroll, cada entrada con su avatar o su icono y la línea que las une, la caja de cada nota (plegada, desplegada y la de una sola frase), quién la ve (en el borde de la caja: pública en negro, privada discontinua), la etiqueta, «Editar», los movimientos, las llamadas, el aviso de las notas de Remedy y el de vacía. Ya no están en `web/src/issues/issues.css`; el panel de la pestaña, sí.
