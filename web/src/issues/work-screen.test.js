@@ -8,17 +8,16 @@ const issue = (o = {}) => ({ id: 'INC1', text: 'PDA <sin imagen>', priority: 'HI
 const now = new Date('2026-10-01T12:00:00');
 
 test('la pantalla: tres pestañas (Detalle, Notas y Relacionadas), Detalle por defecto, sin análisis de la IA y el texto escapado', () => {
-  const html = workScreen({ issue: issue(), sameCenter: [], now, mine: false, barra: '<form data-note-form></form>' });
+  const html = workScreen({ issue: issue(), sameCenter: [], now, mine: false, pestana: 'Seguimiento', seguimiento: '<div data-conversacion></div>', barra: '<form data-note-form></form>' });
   assert.deepEqual([...html.matchAll(/data-wtab="([a-z]+)"/g)].map((m) => m[1]), ['detail', 'notes', 'related'], 'las notas de Remedy y las del equipo, en una sola: Seguimiento');
   assert.match(html, /data-wtab="detail" aria-selected="true"/);
   assert.match(html, /data-wtab="notes" aria-selected="false">Seguimiento</);
   assert.doesNotMatch(html, /Análisis de la IA|data-wpanel="ai"|data-wpanel="remedy"|data-wpanel="trail"/);
   assert.match(html, /data-wpanel="notes" hidden/);
-  assert.match(html, /La foto cargada no trae las notas de Remedy/, 'sin la columna de notas, se avisa en Notas');
   assert.doesNotMatch(html, /data-chat-head|iss-chat-note/, 'la cabecera del chat la pinta el propio chat');
   assert.match(html, /<div class="iss-chat-body"><\/div>/);
   assert.doesNotMatch(html, /data-act="note"/);
-  assert.match(html, /data-wpanel="notes" hidden>[^]*<\/ol><\/div>\s*<form data-note-form><\/form>\s*<\/div>/, 'la barra de escribir que le dan, bajo la conversación');
+  assert.match(html, /data-wpanel="notes" hidden>\s*<div data-conversacion><\/div>\s*<form data-note-form><\/form>\s*<\/div>/, 'la conversación y la barra de escribir que le dan, una bajo la otra');
   assert.match(html, /Por conectar/);
   assert.equal((html.match(/iss-pending/g) || []).length, 1);
   assert.match(html, /PDA &lt;sin imagen&gt;/);
@@ -26,15 +25,11 @@ test('la pantalla: tres pestañas (Detalle, Notas y Relacionadas), Detalle por d
   assert.doesNotMatch(html, /data-release/);
 });
 
-test('Notas: las de Remedy y las de SIA juntas, con su número en la pestaña; abierta, la conversación', () => {
-  const wl = [{ at: '2026-10-01 09:30', who: 'robot.siglo', text: 'No entra. Gracias.' }];
-  const timeline = [{ at: '2026-10-01T08:00:00+00:00', type: 'claimed', by: 'Ana', to: 'Ana' }, { at: '2026-10-01T10:00:00+00:00', type: 'note', id: 4, by: 'Ana', byId: 'u1', text: 'Revisado.', visibility: 'internal', tag: null }];
-  const html = workScreen({ issue: issue({ worklog: wl }), sameCenter: [], timeline, now, mine: false, tab: 'notes' });
-  assert.match(html, /data-wtab="notes" aria-selected="true">Seguimiento<span>2<\/span>/, 'cuenta las notas, no los movimientos');
-  assert.match(html, /data-wpanel="notes">/);
-  assert.match(html, /data-note-key="r0"/);
-  assert.match(html, /data-note-key="n4"/);
-  assert.doesNotMatch(html, /La foto cargada no trae/);
+test('Seguimiento abierta: la pestaña y el panel con lo que le dan, a la vista', () => {
+  const html = workScreen({ issue: issue(), sameCenter: [], now, mine: false, tab: 'notes', pestana: 'Seguimiento<span>2</span>', seguimiento: '<ol data-conversacion></ol>', barra: '' });
+  assert.match(html, /data-wtab="notes" aria-selected="true">Seguimiento<span>2<\/span><\/button>/);
+  assert.match(html, /data-wpanel="notes">\s*<ol data-conversacion><\/ol>/);
+  assert.match(html, /data-wpanel="detail" hidden/);
 });
 
 test('mía y cogida en SIA: se puede devolver y se ve quién la tiene', () => {

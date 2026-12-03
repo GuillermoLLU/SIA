@@ -2,7 +2,8 @@ import { esc, svg } from '../ui/html.js';
 import { STATUS_ES, SEVERITY_ES, when, whenIso, whenLabel, newestFirst, age, pendingSince, stillInfo, escalatedLabel, statusInfo } from './format.js';
 import { item } from './parts.js';
 import { ACTIONS, actionsFor, CENTRE_ACTIONS } from './actions.js';
-import { notesPanelHtml, notesTab, notesCountOf, PHONE } from './notes-html.js';
+
+const PHONE = svg('<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>', { width: 2, hidden: true });
 
 const WORK_TABS = [
   { key: 'detail', label: 'Detalle' },
@@ -90,7 +91,7 @@ const pendingActs = (i, now, mine) => `<aside class="iss-card iss-pending-acts" 
       ${actionsFor(i, mine).map((key) => BIG_ACTION[key](i, now)).join('')}
     </aside>`;
 
-export const workScreen = ({ issue: i, sameCenter, timeline = [], now, mine, meId = null, tab = 'detail', barra }) => `<div class="iss-page iss-work-page">
+export const workScreen = ({ issue: i, sameCenter, now, mine, tab = 'detail', pestana, seguimiento, barra }) => `<div class="iss-page iss-work-page">
   <header class="iss-work-h">
     <button class="lab-btn primary" data-back>Volver al panel</button>
     <h2 title="${esc(i.text)}">${esc(i.text)}</h2>
@@ -100,7 +101,7 @@ export const workScreen = ({ issue: i, sameCenter, timeline = [], now, mine, meI
   <div class="iss-work">
     <section class="iss-card iss-work-main">
       <div class="iss-wtabs" role="tablist">
-        ${WORK_TABS.map((t) => `<button role="tab" data-wtab="${t.key}" aria-selected="${t.key === tab}">${t.key === 'notes' ? notesTab(notesCountOf({ worklog: i.worklog, timeline })) : t.label}${t.key === 'related' && sameCenter.length ? `<span>${sameCenter.length}</span>` : ''}</button>`).join('')}
+        ${WORK_TABS.map((t) => `<button role="tab" data-wtab="${t.key}" aria-selected="${t.key === tab}">${t.key === 'notes' ? pestana : t.label}${t.key === 'related' && sameCenter.length ? `<span>${sameCenter.length}</span>` : ''}</button>`).join('')}
       </div>
 
       <div class="iss-wpanel" data-wpanel="detail"${tab === 'detail' ? '' : ' hidden'}>
@@ -125,7 +126,7 @@ export const workScreen = ({ issue: i, sameCenter, timeline = [], now, mine, meI
       </div>
 
       <div class="iss-wpanel nt-panel" data-wpanel="notes"${tab === 'notes' ? '' : ' hidden'}>
-        ${notesPanelHtml({ worklog: i.worklog, timeline, meId, now })}
+        ${seguimiento}
         ${barra}
       </div>
       <div class="iss-wpanel" data-wpanel="related"${tab === 'related' ? '' : ' hidden'}>

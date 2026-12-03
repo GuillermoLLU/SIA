@@ -1,8 +1,12 @@
-import { ETIQUETAS, LLAMADAS, RECIENTES, TELEFONO_DELANTE } from './constantes.js';
+import { ETIQUETAS_DEL_METODO, LLAMADAS, TELEFONO_DELANTE } from '../compartido/constantes.js';
+import { RECIENTES, SOLO_DE_LECTURA } from './constantes.js';
 
 const codigo = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
 
-export const etiquetaDe = (tag) => ETIQUETAS[codigo(tag)] || tag.trim();
+export const etiquetaDe = (tag) => {
+  const c = codigo(tag);
+  return ETIQUETAS_DEL_METODO.find((etiqueta) => etiqueta.code === c)?.label || SOLO_DE_LECTURA[c] || tag.trim();
+};
 
 const separarEtiqueta = (texto) => {
   const m = texto.match(/^\s*\[([^\]\n]{2,40})\]\s*/);

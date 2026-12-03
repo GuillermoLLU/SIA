@@ -1,9 +1,7 @@
 const TELEFONO = String.raw`\+?\d[\d\s().-]{3,}\d(?:\s?x\s?\d+)?`;
-export const TELEFONO_DELANTE = new RegExp(`^\\s*(${TELEFONO})(?=\\s|$)`);
 export const TELEFONO_ENTERO = new RegExp(`^${TELEFONO}$`);
 export const MIN_CIFRAS = 5;
 export const CONTACTO = new RegExp(String.raw`contact\s*phone\s*:?\s*(${TELEFONO})`, 'i');
-export const LLAMADAS = { CALLOK: true, CALLKO: false };
 export const SIN_RESPUESTA = 'Intentamos contactar con el centro y no responden.';
 export const DE_DONDE = { last: 'El de la última llamada.', contact: 'El de contacto que dejó el centro.' };
 export const FALTA_EL_TELEFONO = 'Falta: el teléfono, con al menos cinco cifras.';

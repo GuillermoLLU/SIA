@@ -1,4 +1,5 @@
-import { CONTACTO, FALTA_EL_TELEFONO, FALTA_LO_HABLADO, LLAMADAS, MIN_CIFRAS, SIN_RESPUESTA, TELEFONO_DELANTE, TELEFONO_ENTERO } from './constantes.js';
+import { LLAMADAS, TELEFONO_DELANTE } from '../compartido/constantes.js';
+import { CONTACTO, FALTA_EL_TELEFONO, FALTA_LO_HABLADO, MIN_CIFRAS, SIN_RESPUESTA, TELEFONO_ENTERO } from './constantes.js';
 
 export const esTelefono = (texto) => TELEFONO_ENTERO.test(texto.trim()) && texto.replaceAll(/\D/g, '').length >= MIN_CIFRAS;
 

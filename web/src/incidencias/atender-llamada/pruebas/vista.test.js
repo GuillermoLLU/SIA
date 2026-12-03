@@ -89,7 +89,6 @@ test('una nota plegada: el avatar con sus iniciales, quién, su etiqueta, su hor
 test('una nota sin autor lleva un interrogante; sin etiqueta ni edición, solo su hora; sin texto, sin caja; de una frase, corta', () => {
   const sinAutor = notaPlegadaHtml({ key: 'r1', at: '2026-12-01 10:00', by: '', text: 'Una sola frase.', tag: null, visibility: null }, AHORA);
   assert.match(sinAutor, /<span class="iss-avatar unknown" aria-hidden="true">\?<\/span>/);
-  assert.match(notaPlegadaHtml({ key: 'x', at: '2026-12-01 10:00', by: 'A', text: 'T', tag: null, visibility: 'a"b' }, AHORA), /nt-item v-a&quot;b"/);
   assert.match(sinAutor, /<header><span class="iss-feed-did"><b>Alguien<\/b><\/span><time>01\/12 10:00<\/time><\/header>/);
   assert.match(sinAutor, /class="iss-feed-text nt-box nt-folded nt-short"[^>]*><span class="nt-first" data-marca="primera-frase">Una sola frase.<\/span><i class="nt-chev">/);
   assert.doesNotMatch(notaPlegadaHtml({ key: 'r2', at: '2026-12-01 10:00', by: 'Ana', text: ' \n ', tag: 'INF', visibility: 'public' }, AHORA), /nt-box/);

@@ -11,7 +11,6 @@ import { onEscape } from '../ui/dialog.js';
 import { pressStartedIn } from '../ui/dom.js';
 import { pickClick, openPicker, closePickers } from '../ui/picker.js';
 import { workScreen, releaseDialogHtml } from './work-screen.js';
-import { createNotes } from './notes-view.js';
 import { crossfade } from '../ui/crossfade.js';
 import { mountTips } from './tip.js';
 
@@ -24,16 +23,15 @@ const ISSUE_ENTER_MS = 1000; // lo que dura la entrada de una issue (issues.css)
 // openChat(host, issue) → { dispose }: el chat de la issue (lo pone main.js).
 // dialogs: los diálogos de la app (ui/dialog.js), para confirmar antes de devolver.
 
-export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion }) => {
+export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion, crearSeguimiento }) => {
   const failed = (text) => (toast?.error || toast)?.(text);   // lo que falla, en rojo
   let data = null, now = new Date(), opened = null, onDesk = false, workTab = 'detail', chat = null, loading = false, picking = false;
   let issue = null; // la issue abierta: Escalar mira su criticidad, su estado y su ticket
   let follow = 'mine'; // Seguimiento: 'mine' (lo mío) o 'team' (los escalados de todo el equipo)
   const closeChat = () => { chat?.dispose(); chat = null; };
-  // la pestaña Seguimiento (las notas) vive en su módulo (notes-view.js): plegar, escribir, editar
-  const notes = createNotes({ root, api, me });
-  const escritura = crearEscritura(root, { avisar: toast, alAnotar: () => notes.refresh() });
-  const edicion = crearEdicion(root, { avisar: toast, issueAbierta: () => opened, notaDe: notes.entrada, alAbrir: notes.abrir, alCancelar: notes.repintar, alEditar: notes.refresh });
+  const seguimiento = crearSeguimiento(root, { yo: me });
+  const escritura = crearEscritura(root, { avisar: toast, alAnotar: seguimiento.ponerseAlDia });
+  const edicion = crearEdicion(root, { avisar: toast, issueAbierta: () => opened, notaDe: seguimiento.entrada, alAbrir: seguimiento.abrir, alCancelar: seguimiento.repintar, alEditar: seguimiento.ponerseAlDia });
   const atencion = crearAtenderLlamada(root, { avisar: toast });
   // el tooltip de «Traspasada» se saca al body: al repintar, fuera, o se quedaría flotando
   const hideTip = mountTips(root);
@@ -131,10 +129,10 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     closeAction();
     hideTip();
     now = new Date(); // el histórico y las edades, a la hora de abrirla
-    notes.attach(i, timeline);
-    root.innerHTML = workScreen({ issue: i, sameCenter, timeline, now, mine, meId: me?.id, tab: workTab, barra: escritura.barraHtml(i.id) });
+    const { pestana, panel } = seguimiento.mostrar(i, timeline);
+    root.innerHTML = workScreen({ issue: i, sameCenter, now, mine, tab: workTab, pestana, seguimiento: panel, barra: escritura.barraHtml(i.id) });
     animateEnter(root.querySelector('.iss-work-page'), 'iss-opening', ISSUE_ENTER_MS);
-    if (workTab === 'notes') notes.shown();
+    if (workTab === 'notes') seguimiento.alEnsenar();
     const chatHost = root.querySelector('.iss-chat-body');   // pendiente de un tercero no hay chat
     chatHost?.addEventListener('chat-open', () => foldKeys(true)); // con el chat en marcha, los datos se pliegan a su resumen
     chat = chatHost ? openChat?.(chatHost, i) || null : null;
@@ -185,7 +183,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     workTab = key;
     root.querySelectorAll('[data-wtab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.wtab === key)));
     root.querySelectorAll('[data-wpanel]').forEach((p) => { p.hidden = p.dataset.wpanel !== key; });
-    if (key === 'notes') notes.shown(); // las notas van como una conversación: abajo, en lo último
+    if (key === 'notes') seguimiento.alEnsenar(); // las notas van como una conversación: abajo, en lo último
   };
   // Pulsar el fondo cierra la ventana de una acción; soltar fuera tras seleccionar texto dentro, no.
   const pressedInModal = pressStartedIn(root, (t) => !!t.closest('.iss-modal > *'));
@@ -300,10 +298,10 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
   } });
 
   const divisor = crearDivisor(root, { avisar: toast });
-  const llamada = crearLlamada(root, { avisar: toast, alRegistrar: () => notes.refresh() });
-  const traspaso = crearTraspaso(root, { avisar: toast, alTraspasar: () => loadDesk(), alAnotar: () => notes.refresh() });
-  const contacto = crearContacto(root, { avisar: toast, alAnotar: () => notes.refresh() });
-  const reclamacion = crearReclamacion(root, { avisar: toast, alAnotar: () => notes.refresh() });
+  const llamada = crearLlamada(root, { avisar: toast, alRegistrar: seguimiento.ponerseAlDia });
+  const traspaso = crearTraspaso(root, { avisar: toast, alTraspasar: () => loadDesk(), alAnotar: seguimiento.ponerseAlDia });
+  const contacto = crearContacto(root, { avisar: toast, alAnotar: seguimiento.ponerseAlDia });
+  const reclamacion = crearReclamacion(root, { avisar: toast, alAnotar: seguimiento.ponerseAlDia });
   const reasignacion = crearReasignacion(root, { yo: me, avisar: toast, alQuedarmela: (id) => (onDesk ? loadDesk() : openIssue(id)) });
   const escalador = crearEscalador(root, { dialogos: dialogs, avisar: toast, alEscalar: async (target, mode) => {
     const rootCause = issue?.status === 'RESOLVED';
@@ -321,7 +319,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     closeAction();
     if (key === 'resolve') return resolver.abrir(opened, issue?.link || null, closeAction);
     if (key === 'split') return divisor.abrir(issue, closeAction);
-    if (key === 'call') return llamada.abrir(opened, notes.entries(), issue?.notes, closeAction);
+    if (key === 'call') return llamada.abrir(opened, seguimiento.entradas(), issue?.notes, closeAction);
     if (key === 'transfer') return traspaso.abrir(issue, closeAction);
     // Escape: con la lista del selector abierta la cierra; si no, cierra la ventana
     if (key === 'escalate') return escalador.abrir(issue, issue?.link || null, () => (openPicker(root) ? closePickers(root) : closeAction()));
@@ -361,6 +359,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
 
   return {
     show: () => showDesk().catch((err) => { root.innerHTML = `<div class="iss-page"><p class="iss-empty">No se pudieron cargar las incidencias: ${esc(err.message)}</p></div>`; }),
-    dispose: () => { resolver.soltar(); escalador.soltar(); notes.dispose(); escritura.soltar(); edicion.soltar(); atencion.soltar(); clearInterval(refresher); window.removeEventListener('focus', picked); closeChat(); },
+    dispose: () => { resolver.soltar(); escalador.soltar(); seguimiento.soltar(); escritura.soltar(); edicion.soltar(); atencion.soltar(); clearInterval(refresher); window.removeEventListener('focus', picked); closeChat(); },
   };
 };

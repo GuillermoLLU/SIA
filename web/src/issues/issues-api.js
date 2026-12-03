@@ -8,8 +8,6 @@ export const createIssuesApi = (api) => {
     teammates: async () => (await api('/issues/teammates')).teammates,
     get: (issueId) => api(`/issues/${id(issueId)}`),
     release: (issueId) => api(`/issues/${id(issueId)}/release`, { method: 'POST', body: {} }),
-    // visibility: 'private' | 'internal' (sin decirlo) | 'public' · tag: una etiqueta del método o null
-    timeline: async (issueId) => (await api(`/issues/${id(issueId)}/timeline`)).timeline,
     // el fichero tal cual: el bridge lo lee en streaming
     upload: (file) => api(`/issues/csv?name=${encodeURIComponent(file.name)}`, { method: 'POST', body: file, type: 'text/csv' }),
   };

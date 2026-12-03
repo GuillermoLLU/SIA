@@ -2,12 +2,14 @@ import { esc } from '../../ui/html.js';
 import { initials } from '../../ui/initials.js';
 import { cuandoFrenteA } from './ayudantes-fechas.js';
 import { etiquetaDe, llamadaDe, primeraFrase, tieneMas } from './ayudantes-notas.js';
-import { DESPLEGAR, QUIEN_LA_VE, TELEFONO, TELEFONO_COLGADO } from './constantes-iconos.js';
-import { SIN_RESPUESTA, VISIBILIDADES } from './constantes.js';
+import { DESPLEGAR, ICONO_DE } from '../compartido/constantes-iconos.js';
+import { QUIEN_LA_VE } from '../compartido/constantes.js';
+import { TELEFONO, TELEFONO_COLGADO } from './constantes-iconos.js';
+import { SIN_RESPUESTA } from './constantes.js';
 
 const avatar = (nombre) => `<span class="iss-avatar${nombre ? '' : ' unknown'}" aria-hidden="true">${esc(initials(nombre))}</span>`;
 const quien = (nombre) => `<b>${esc(nombre || 'Alguien')}</b>`;
-const quienLaVeHtml = (visibilidad) => (visibilidad ? `<span class="nt-vis">${QUIEN_LA_VE[visibilidad]}${VISIBILIDADES[visibilidad]}</span>` : '');
+const quienLaVeHtml = (visibilidad) => (visibilidad ? `<span class="nt-vis">${ICONO_DE[visibilidad]}${QUIEN_LA_VE[visibilidad].nombre}</span>` : '');
 const etiquetaHtml = (tag) => (tag ? `<span class="nt-tag" title="${esc(tag)}">${esc(etiquetaDe(tag))}</span>` : '');
 const editadaHtml = (nota, ahora) => (nota.edited ? `<small>editada ${cuandoFrenteA(nota.edited, ahora)}</small>` : '');
 const cabeceraHtml = (nota, ahora, etiqueta) => `<header><span class="iss-feed-did">${quien(nota.by)}${etiqueta}</span>${editadaHtml(nota, ahora)}<time>${cuandoFrenteA(nota.at, ahora)}</time></header>`;
