@@ -28,3 +28,5 @@ export const calidadDe = (texto, pleno) => {
   const level = nivelDe(largo, pleno);
   return { pct: Math.min(100, Math.round(largo / pleno * 100)), label: largo ? NIVELES[level] : 'Sin escribir', level };
 };
+
+export const notaDe = (comprobado, clave) => comprobado.notes.find((nota) => nota.key === clave)?.note?.text;

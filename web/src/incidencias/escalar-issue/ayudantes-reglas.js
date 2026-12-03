@@ -1,5 +1,5 @@
 import { abreTicket, destinoDe, etiquetaDePrioridad, marcados, minimosDe, prioridadJira } from './ayudantes-destinos.js';
-import { calidadDe } from './ayudantes-textos.js';
+import { calidadDe, notaDe } from './ayudantes-textos.js';
 import { enlazado, ticketDe } from './ayudantes-tickets.js';
 import { FEED, FLUJOS, PASOS, PLENO, ULTIMO } from './constantes.js';
 
@@ -16,8 +16,6 @@ export const anteriorDe = (modo, n) => {
   const flujo = flujoDe(modo);
   return flujo[flujo.indexOf(n) - 1];
 };
-
-const notaDe = (comprobado, clave) => comprobado.notes.find((nota) => nota.key === clave)?.note?.text;
 
 export const comentarioDelFeed = (issue, comprobado) => [
   `Nueva incidencia relacionada: ${issue.id}${issue.center ? ` (centro ${issue.center})` : ''}.`,

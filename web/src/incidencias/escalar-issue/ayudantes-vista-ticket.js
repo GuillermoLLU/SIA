@@ -2,7 +2,7 @@ import { esc } from '../../ui/html.js';
 import { phasesHtml } from '../../ui/loader.js';
 import { BACK_ARROW } from '../../ui/wizard.js';
 import { abreTicket, destinoDe, etiquetaDePrioridad, marcados, minimosDe } from './ayudantes-destinos.js';
-import { cuando, kbDe } from './ayudantes-textos.js';
+import { cuando, kbDe, notaDe } from './ayudantes-textos.js';
 import { FICHERO } from './constantes-iconos.js';
 import { A_PENDIENTE, FASES_AL_ESCALAR, FASES_AL_UNIR, FASES_DEL_BORRADOR, UNIFICAR } from './constantes.js';
 
@@ -39,8 +39,6 @@ const clase = (destino) => {
   if (destino?.opens === 'jira') return `Jira de ${destino.project}`;
   return destino?.opens === 'remedy' ? 'incidencia de Remedy' : 'sin herramienta';
 };
-
-const notaDe = (comprobado, clave) => comprobado.notes.find((nota) => nota.key === clave)?.note?.text;
 
 const filasDelTicket = (valores, { issue, destinos, comprobado }) => {
   const destino = destinoDe(valores, destinos);
