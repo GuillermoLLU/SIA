@@ -11,15 +11,18 @@ const ponerEditor = (elemento, html) => {
   else elemento.querySelector('.iss-feed-body').insertAdjacentHTML('beforeend', html);
 };
 
+const enfocar = (caja) => {
+  caja.closest(EDITOR).scrollIntoView({ block: 'nearest' });
+  caja.focus({ preventScroll: true });
+  caja.setSelectionRange(caja.value.length, caja.value.length);
+};
+
 const abrirEditor = (e, clave) => {
   const nota = e.notaDe(clave);
   e.alAbrir(clave);
   const elemento = elementoDe(e.raiz, clave);
-  ponerEditor(elemento, editorHtml({ issue: e.issueAbierta(), id: nota.id, texto: nota.text }));
-  const caja = elemento.querySelector(`${EDITOR} textarea`);
-  caja.closest(EDITOR).scrollIntoView({ block: 'nearest' });
-  caja.focus({ preventScroll: true });
-  caja.setSelectionRange(caja.value.length, caja.value.length);
+  if (!elemento.querySelector(EDITOR)) ponerEditor(elemento, editorHtml({ issue: e.issueAbierta(), id: nota.id, texto: nota.text }));
+  enfocar(elemento.querySelector(`${EDITOR} textarea`));
 };
 
 const mostrarError = (f, texto) => {

@@ -6,11 +6,13 @@ import { E2E } from '../../../ui/pruebas/constantes.js';
 import { cambiosEnviados, conFotoYNota } from './ayudantes-e2e.js';
 import { QUIEN_EDITA, TEXTO_E2E } from './constantes-e2e.js';
 
-test('Editar la nota propia: vacía dice que falta; con texto, con doble clic, la guarda una sola vez y avisa; Escape cancela sin guardar', E2E, async (t) => {
+test('Editar la nota propia: con doble clic abre un solo editor; vacía dice que falta; con texto, con doble clic, la guarda una sola vez y avisa; Escape cancela sin guardar', E2E, async (t) => {
   const { pagina, errores } = await abrirSia(t, { usuario: QUIEN_EDITA, entorno: conFotoYNota });
   await pagina.click('[data-id="INC1"]');
   await pagina.click('[data-wtab="notes"]');
-  await pagina.click('[data-edit-note="n7"]');
+  await pagina.dblclick('[data-edit-note="n7"]');
+  await pagina.waitForSelector('[data-note-edit]');
+  assert.equal(await pagina.locator('[data-note-edit]').count(), 1);
   await pagina.fill(conMarca('nota-editada'), '');
   await pagina.click(conMarca('guardar-la-edicion'));
   await pagina.waitForSelector(`${conMarca('error-de-la-edicion')}:not([hidden])`);

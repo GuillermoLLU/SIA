@@ -20,6 +20,21 @@ test('una llamada sin nada que contar no tiene caja: el editor va al final de la
   assert.deepEqual([cuerpo.lastElementChild === m.editor(), m.caja().value, m.editor().dataset.nota], [true, '+34 600 111 222', '8']);
 });
 
+test('pulsar Editar otra vez, o dos seguidas, con el editor abierto no pone otro: vuelve a él sin perder lo escrito', (t) => {
+  const m = montar(t);
+  editar(m, 'n7');
+  editar(m, 'n7');
+  escribir(m, 'A medias');
+  m.caja().blur();
+  editar(m, 'n7');
+  editar(m, 'n8');
+  editar(m, 'n8');
+  const editores = (clave) => m.raiz.querySelectorAll(`[data-note-key="${clave}"] [data-note-edit]`).length;
+  assert.deepEqual([editores('n7'), editores('n8'), m.raiz.querySelector('[data-note-key="n7"] [data-note-edit] textarea').value], [1, 1, 'A medias']);
+  editar(m, 'n7');
+  assert.equal(document.activeElement, m.raiz.querySelector('[data-note-key="n7"] [data-note-edit] textarea'));
+});
+
 test('Cancelar y Escape en el editor lo cancelan; Escape fuera de él no', (t) => {
   const m = montar(t);
   editar(m, 'n7');
