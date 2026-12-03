@@ -58,7 +58,7 @@ En `pruebas/` están sus propias pruebas, con sus mutantes, y lo que comparten l
 
 - `ayudantes.js`: la carpeta temporal (`carpetaTemporal`), una issue de prueba (`issue`), una foto con unas issues (`fotoCon`) o la foto fija de `foto.json` (`fotoFija`), la base de la instancia falsa, que apunta con qué JWT, a qué función y con qué argumentos se le llama (`plataformaFalsa`), una ruta servida con quien llama ya resuelto, como hace el router (`servirComo`), y una BBDD de borradores temporal (`borradoresEn`).
 - `ayudantes-e2e.js`: `abrirConIncidencias(t, { usuario, issues, plataforma, jira, reglas })`, el bridge de verdad (con `abrirBridge`, del compartido global) con esa foto, ese Jira de prueba y la instancia falsa de las issues (`plataforma-falsa.js`, que se carga con `--import` en el proceso del bridge sobre la del compartido global y responde a cada función de las issues con lo que se le dé, `ayudantes-plataforma.js`); da además la dirección de la API, el HOME del bridge y a qué funciones de la base ha llamado, con qué argumentos.
-- `constantes.js`: quién llama en las pruebas (Ana, con Issues y Backlog y los dos orígenes) y Luis, la base de una issue de prueba, la hora de la foto y lo que responde la instancia falsa.
+- `constantes.js`: quién llama en las pruebas (Ana, con Issues y Backlog y los dos orígenes) y Luis, la base de una issue de prueba, la hora de la foto, lo que responde la instancia falsa y un PNG de verdad en base64 (`PNG`, para adjuntar-imagen, ver-imagen y quitar-imagen).
 
 ## Quién puede qué
 

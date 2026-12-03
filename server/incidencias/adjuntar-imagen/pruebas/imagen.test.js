@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { contenidoDe, imagenDe, nombreDe, tipoDe } from '../ayudantes.js';
-import { PNG } from './constantes.js';
+import { contenidoDe, esImagen, imagenDe, nombreDe, tipoDe } from '../ayudantes.js';
+import { PNG } from '../../compartido/pruebas/constantes.js';
+import { IMAGENES_DE_VERDAD, NO_IMAGENES, TEXTO } from './constantes.js';
 
 test('una imagen: su nombre, su tipo y lo que pesa en bytes', () => assert.deepEqual(imagenDe({ name: ' captura.png ', type: 'image/png', data: PNG }), { name: 'captura.png', type: 'image/png', data: Buffer.from(PNG, 'base64') }));
 
@@ -47,3 +48,15 @@ for (const tipo of ['application/pdf', 'ximage/png', 'image', 'image/', ' image/
 for (const cuerpo of [null, [], 'texto']) {
   test(`${JSON.stringify(cuerpo)} no trae archivo`, () => assert.throws(() => imagenDe(cuerpo), { status: 400, message: 'Falta el archivo.' }));
 }
+
+for (const [formato, datos] of IMAGENES_DE_VERDAD) {
+  test(`${formato} es una imagen de verdad`, () => assert.equal(esImagen(datos), true));
+}
+
+for (const [caso, datos] of NO_IMAGENES) {
+  test(`${caso} no es una imagen, diga lo que diga su tipo`, () => assert.equal(esImagen(datos), false));
+}
+
+test('un texto con nombre y tipo de imagen se rechaza por lo que lleva dentro', () => assert.throws(() => imagenDe({ name: 'rota.png', type: 'image/png', data: TEXTO }), { status: 400, message: 'Ese archivo no es una imagen.' }));
+
+test('lo que no es una imagen por su tipo se rechaza antes de mirar dentro', () => assert.throws(() => imagenDe({ name: 'a.pdf', type: 'application/pdf', data: TEXTO }), { status: 400, message: 'Solo se adjuntan imágenes.' }));

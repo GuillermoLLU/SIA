@@ -2,9 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pedir } from '../../../shared/pruebas/ayudantes.js';
 import { borradoresEn, fotoCon, issue, plataformaFalsa, servirComo } from '../../compartido/pruebas/ayudantes.js';
-import { ANA } from '../../compartido/pruebas/constantes.js';
+import { ANA, PNG } from '../../compartido/pruebas/constantes.js';
 import { rutaAdjuntarImagen } from '../rutas.js';
-import { PNG } from './constantes.js';
+import { TEXTO } from './constantes.js';
 
 test('añade la imagen al borrador con el número que le toca, que no se reutiliza', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-10-29T10:00:00Z') });
@@ -12,7 +12,7 @@ test('añade la imagen al borrador con el número que le toca, que no se reutili
   borradores.prepare("INSERT INTO resolve_drafts (user_id, issue_id, at, note) VALUES (?, 'INC1', 'ayer', 'escrito')").run(ANA.id);
   borradores.prepare("INSERT INTO resolve_draft_images (user_id, issue_id, n, name, data) VALUES (?, 'INC1', 3, 'vieja', CAST('x' AS BLOB))").run(ANA.id);
   const url = await servirComo(t, rutaAdjuntarImagen({ foto: fotoCon(t, [issue('INC1', { assignee: 'ANA LOPEZ' })]), platform: plataformaFalsa({ platform_issue_claims: [] }), borradores }));
-  assert.deepEqual(await pedir(`${url}/INC1/draft/file`, 'PUT', { name: 'captura.png', type: 'image/png', data: PNG }), { status: 200, body: { at: '2026-10-29T10:00:00.000Z', image: { n: 4, name: 'captura.png', type: 'image/png', size: 3 } } });
+  assert.deepEqual(await pedir(`${url}/INC1/draft/file`, 'PUT', { name: 'captura.png', type: 'image/png', data: PNG }), { status: 200, body: { at: '2026-10-29T10:00:00.000Z', image: { n: 4, name: 'captura.png', type: 'image/png', size: 70 } } });
   assert.deepEqual([{ ...borradores.prepare('SELECT at, note FROM resolve_drafts').get() }, borradores.prepare('SELECT n FROM resolve_draft_images ORDER BY n').all().map(({ n }) => n)], [{ at: '2026-10-29T10:00:00.000Z', note: 'escrito' }, [3, 4]]);
 });
 
@@ -34,6 +34,7 @@ test('como mucho diez imágenes por resolución', async (t) => {
 for (const [caso, ruta, issues, cuerpo, borradores, respuesta] of [
   ['una que no es una issue', 'x', [], { name: 'a.png', type: 'image/png', data: PNG }, true, { status: 404, body: { error: 'No existe.' } }],
   ['lo que no es una imagen, aunque la issue no sea mía', 'INC1', [issue('INC1')], { name: 'a.pdf', type: 'application/pdf', data: PNG }, true, { status: 400, body: { error: 'Solo se adjuntan imágenes.' } }],
+  ['un texto que dice ser una imagen', 'INC1', [issue('INC1')], { name: 'rota.png', type: 'image/png', data: TEXTO }, true, { status: 400, body: { error: 'Ese archivo no es una imagen.' } }],
   ['la de otra persona', 'INC1', [issue('INC1')], { name: 'a.png', type: 'image/png', data: PNG }, true, { status: 403, body: { error: 'Solo puedes resolver tus incidencias.' } }],
   ['sin BBDD de borradores', 'INC1', [issue('INC1', { assignee: 'ANA LOPEZ' })], { name: 'a.png', type: 'image/png', data: PNG }, false, { status: 503, body: { error: 'La BBDD local de borradores no está disponible.' } }],
 ]) {

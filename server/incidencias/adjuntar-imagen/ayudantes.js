@@ -1,6 +1,6 @@
 import { conEstado } from '../../shared/con-estado.js';
 import { esObjeto } from '../compartido/es-objeto.js';
-import { BASE64, CON_OCULTOS, ES_EJECUTABLE, EJECUTABLE, FALTA, MAL_LLEGADO, MAX_IMAGEN, MAX_NOMBRE, NO_ES_IMAGEN, OCULTOS, PESADO, TIPO } from './constantes.js';
+import { BASE64, CON_OCULTOS, ES_EJECUTABLE, EJECUTABLE, FALTA, FIRMAS, MAL_LLEGADO, MAX_IMAGEN, MAX_NOMBRE, MIRAR_SVG, NO_ES_IMAGEN, NO_SE_VE, OCULTOS, PESADO, SVG, TIPO } from './constantes.js';
 
 export const nombreDe = (cuerpo) => {
   const escrito = String(cuerpo.name ?? '');
@@ -24,9 +24,15 @@ export const tipoDe = (tipo) => {
   return limpio;
 };
 
+const conFirma = (datos, { en, hex }) => datos.subarray(en, en + hex.length / 2).toString('hex') === hex;
+
+export const esImagen = (datos) => FIRMAS.some((firma) => conFirma(datos, firma)) || SVG.test(datos.subarray(0, MIRAR_SVG).toString('utf8'));
+
 export const imagenDe = (cuerpo) => {
   if (!esObjeto(cuerpo)) throw conEstado(400, FALTA);
   const name = nombreDe(cuerpo);
   const data = contenidoDe(cuerpo.data);
-  return { name, type: tipoDe(cuerpo.type), data };
+  const type = tipoDe(cuerpo.type);
+  if (!esImagen(data)) throw conEstado(400, NO_SE_VE);
+  return { name, type, data };
 };
