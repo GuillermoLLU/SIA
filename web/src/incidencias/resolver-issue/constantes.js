@@ -48,6 +48,7 @@ export const IMPRESION_MS = 300;
 export const GIF_VACIO = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 export const FORMULARIO = '[data-act-form="resolve"]';
 export const SOLO_IMAGENES = 'Solo se adjuntan imágenes.';
+export const SIN_INFORME = 'Falta el mensaje al centro: escríbelo o vuelve al texto de la IA.';
 export const DEMASIADAS = `Como mucho ${MAX_IMAGENES} imágenes por resolución.`;
 export const MUY_GRANDE = 'Una imagen pasa de 15 MB: elige otra más pequeña.';
 export const PDF_BLOQUEADO = 'El navegador ha bloqueado la ventana del PDF.';

@@ -1,9 +1,9 @@
 import { resolverEnElBridge } from './ayudantes-bridge.js';
 import { guardarLoPendiente } from './ayudantes-borrador.js';
-import { valoresDe } from './ayudantes-formulario.js';
+import { mostrarError, valoresDe } from './ayudantes-formulario.js';
 import { terminarDeResolver } from './ayudantes-informe.js';
 import { siguiente } from './ayudantes-pasos.js';
-import { FORMULARIO, ULTIMO } from './constantes.js';
+import { FORMULARIO, SIN_INFORME, ULTIMO } from './constantes.js';
 
 const confirmar = async (r, f, boton) => {
   boton.disabled = true;
@@ -14,10 +14,16 @@ const confirmar = async (r, f, boton) => {
   boton.disabled = false;
 };
 
+const faltaElInforme = (r, f) => {
+  mostrarError(f, SIN_INFORME);
+  f.querySelector('[data-rep-text]').focus();
+};
+
 const enviar = (r, f) => {
   if (Number(f.dataset.step) < ULTIMO) return siguiente(r, f);
   const boton = f.querySelector('[data-confirm-send]');
-  if (!boton.disabled && !boton.hidden) return confirmar(r, f, boton);
+  if (boton.disabled || boton.hidden) return;
+  return (/\S/.test(f.querySelector('[data-rep-text]').textContent) ? confirmar : faltaElInforme)(r, f, boton);
 };
 
 export const alEnviar = (r, evento) => {

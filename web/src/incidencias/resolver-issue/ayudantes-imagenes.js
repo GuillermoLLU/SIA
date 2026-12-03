@@ -50,17 +50,17 @@ const subirImagen = (r, f, fichero, campo) => {
   const id = r.abierta;
   return subida(r, id, fichero).then((guardada) => {
     if (r.abierta === id) ponerLaSubida(r, f, fichero, campo, guardada);
-  }, (error) => mostrarError(f, `No se ha podido guardar la imagen: ${error.message}`));
+  }, (error) => mostrarError(f, `No se ha podido guardar «${fichero.name}»: ${error.message}`));
 };
 
 const problemaDe = (r, imagenes) => {
-  if (!imagenes.length) return SOLO_IMAGENES;
+  if (!imagenes.length || imagenes.some((imagen) => !imagen.type.startsWith('image/'))) return SOLO_IMAGENES;
   if (r.imagenes.length + imagenes.length > MAX_IMAGENES) return DEMASIADAS;
   return imagenes.some((imagen) => imagen.size > MAX_FICHERO) ? MUY_GRANDE : null;
 };
 
 export const anadirImagenes = (r, f, ficheros, campo) => {
-  const imagenes = [...ficheros].filter((fichero) => fichero.type.startsWith('image/'));
+  const imagenes = [...ficheros];
   const problema = problemaDe(r, imagenes);
   mostrarError(f, problema);
   if (!problema) imagenes.forEach((imagen) => enCola(r, () => subirImagen(r, f, imagen, campo)));

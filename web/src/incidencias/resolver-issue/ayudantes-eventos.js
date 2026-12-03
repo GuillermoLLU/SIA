@@ -26,8 +26,8 @@ export const alEscribir = (r, evento) => {
   if (!f || evento.target.matches('[data-file]')) return;
   if (evento.target.matches('.rv-ed')) alEscribirEnUnEditor(r, f, evento.target);
   const informe = evento.target.closest('[data-rep-text]');
-  if (informe) return herramientasDelInforme(f, informe.innerHTML !== r.informeOriginal);
   mostrarError(f, null);
+  if (informe) return herramientasDelInforme(f, informe.innerHTML !== r.informeOriginal);
   programarGuardado(r, f);
 };
 
@@ -50,10 +50,9 @@ export const alElegirFicheros = (r, evento) => {
 
 export const alPegar = (r, evento) => {
   const f = evento.target.closest(FORMULARIO);
-  const imagenes = [...evento.clipboardData.files].filter((fichero) => fichero.type.startsWith('image/'));
-  if (!f || !imagenes.length) return;
+  if (!f || !evento.clipboardData.files.length) return;
   evento.preventDefault();
-  anadirImagenes(r, f, imagenes, evento.target.closest('.rv-ed')?.dataset.ed);
+  anadirImagenes(r, f, evento.clipboardData.files, evento.target.closest('.rv-ed')?.dataset.ed);
 };
 
 export const alPasarFicheros = (evento) => {

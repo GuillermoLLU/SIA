@@ -23,6 +23,8 @@ test('lo que no son imágenes, de más o demasiado grande se rechaza entero con 
   assert.equal(error(f()), 'Solo se adjuntan imágenes.');
   conFicheros(entrada, [imagen(), imagen()]);
   assert.equal(error(f()), 'Como mucho 10 imágenes por resolución.');
+  conFicheros(entrada, [imagen('falsa.png'), imagen('nota.txt', 'text/plain')]);
+  assert.equal(error(f()), 'Solo se adjuntan imágenes.');
   conFicheros(entrada, [{ name: 'g.png', type: 'image/png', size: 15 * 1024 * 1024 + 1 }]);
   assert.equal(error(f()), 'Una imagen pasa de 15 MB: elige otra más pequeña.');
   conFicheros(entrada, []);
@@ -31,10 +33,10 @@ test('lo que no son imágenes, de más o demasiado grande se rechaza entero con 
 });
 
 test('si el bridge no guarda una imagen, lo dice', async (t) => {
-  const { f } = await montar(t, { rutas: { 'PUT /api/issues/INC1/draft/file': () => ({ status: 400, body: { error: 'No es una imagen.' } }) } });
-  conFicheros(f().querySelector('[data-file]'), [imagen()]);
+  const { f } = await montar(t, { rutas: { 'PUT /api/issues/INC1/draft/file': () => ({ status: 400, body: { error: 'Ese archivo no es una imagen.' } }) } });
+  conFicheros(f().querySelector('[data-file]'), [imagen('rota.png')]);
   await hasta(() => error(f()) !== null);
-  assert.equal(error(f()), 'No se ha podido guardar la imagen: No es una imagen.');
+  assert.deepEqual([error(f()), f().elements.note.value, f().querySelectorAll('.rv-img').length], ['No se ha podido guardar «rota.png»: Ese archivo no es una imagen.', '', 0]);
 });
 
 test('si una imagen no se puede leer, lo dice y no la manda', async (t) => {
@@ -47,7 +49,7 @@ test('si una imagen no se puede leer, lo dice y no la manda', async (t) => {
   };
   conFicheros(f().querySelector('[data-file]'), [imagen()]);
   await hasta(() => error(f()) !== null);
-  assert.deepEqual([error(f()), llamadasA(llamadas, 'PUT /api/issues/INC1/draft/file')], ['No se ha podido guardar la imagen: ilegible', []]);
+  assert.deepEqual([error(f()), llamadasA(llamadas, 'PUT /api/issues/INC1/draft/file')], ['No se ha podido guardar «a.png»: ilegible', []]);
 });
 
 test('una imagen que se guarda cuando la ventana ya se cerró no toca nada', async (t) => {
@@ -59,9 +61,10 @@ test('una imagen que se guarda cuando la ventana ya se cerró no toca nada', asy
   assert.equal(formulario.querySelectorAll('.rv-img').length, 0);
 });
 
-test('pegar una captura en un campo la pone en ese campo; pegar texto no hace nada', async (t) => {
+test('pegar una captura en un campo la pone en ese campo; pegar texto no hace nada; pegar otro archivo se rechaza', async (t) => {
   const { f } = await montar(t, { inicio: { ...INICIO, draft: { ...GUARDADO, ...COMPLETO, images: [], step: 3 } }, rutas: { 'PUT /api/issues/INC1/draft/file': subida(1) } });
-  assert.equal(pegar(f().querySelector('[data-ed="how"]'), [imagen('a.txt', 'text/plain')]).defaultPrevented, false);
+  assert.equal(pegar(f().querySelector('[data-ed="how"]'), []).defaultPrevented, false);
+  assert.deepEqual([pegar(f().querySelector('[data-ed="how"]'), [imagen('a.txt', 'text/plain')]).defaultPrevented, error(f())], [true, 'Solo se adjuntan imágenes.']);
   assert.equal(pegar(f().querySelector('[data-ed="how"]'), [imagen()]).defaultPrevented, true);
   await hasta(() => /\[imagen1\]/.test(f().elements.how.value));
   assert.match(f().elements.how.value, /\[imagen1\]$/);

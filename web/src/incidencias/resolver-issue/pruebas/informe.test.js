@@ -125,6 +125,20 @@ test('si la ventana se cierra con la issue ya resuelta en el bridge, no se pone 
   assert.deepEqual(resueltas, []);
 });
 
+test('con el borrador del informe vacío o solo con espacios no se resuelve: dice qué falta; al escribir se quita el aviso', async (t) => {
+  const { f, llamadas } = await generado(t, { 'POST /api/issues/INC1/resolve': () => ({ status: 200, body: { ok: true, sent: false } }) });
+  const texto = f().querySelector('[data-rep-text]');
+  texto.innerHTML = '  \n ';
+  texto.dispatchEvent(new window.Event('input', { bubbles: true }));
+  await pulsar(f().querySelector('[data-confirm-send]'));
+  assert.deepEqual([error(f()), document.activeElement, llamadasA(llamadas, 'POST /api/issues/INC1/resolve'), f().querySelector('[data-confirm-send]').disabled], ['Falta el mensaje al centro: escríbelo o vuelve al texto de la IA.', texto, [], false]);
+  texto.innerHTML = '<p>Hola</p>';
+  texto.dispatchEvent(new window.Event('input', { bubbles: true }));
+  assert.equal(error(f()), null);
+  await pulsar(f().querySelector('[data-confirm-send]'));
+  assert.equal(llamadasA(llamadas, 'POST /api/issues/INC1/resolve').length, 1);
+});
+
 test('Intro en el informe antes de generar no resuelve nada', async (t) => {
   const { f, llamadas } = await montar(t, { inicio: { ...INICIO, draft: { ...GUARDADO, ...COMPLETO, images: [], step: 4 } } });
   await pulsar(f().querySelector('[data-step-next]'));
