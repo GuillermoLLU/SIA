@@ -9,7 +9,7 @@
 import { checkColumns, DataError, GROUP, TEAM_PROJECT } from './dataset.js';
 import { rangeOf, buildQuery, firstLoadRange } from './query.js';
 import { createPublisher } from './publish.js';
-import { aborted, download, refreshJira, upToDate } from './store-helpers.js';
+import { aborted, download, refreshJira, stopped, upToDate } from './store-helpers.js';
 import { csvReader } from '../shared/csv.js';
 
 const SOURCE = 'Snowflake';
@@ -28,7 +28,6 @@ export const createMetricsStore = (dir, { repo, source, jira = null, fs, now = (
   let progress = null;
   let abort = null;
   const cancelled = () => Object.assign(new Error('Cancelado: no ha entrado nada nuevo.'), { status: 409, cancelled: true });
-  const stopped = () => Object.assign(new Error('Cancelado: lo nuevo ya está guardado y entrará en el informe en la siguiente actualización.'), { status: 409, cancelled: true });
   const cancel = () => { if (!abort) return { cancelled: false }; abort.abort(); return { cancelled: true }; };
 
   // Solo se guardan las del grupo; una que ya no lo es (o nunca lo fue) se quita de lo guardado. Así la base no crece

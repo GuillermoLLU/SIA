@@ -29,6 +29,7 @@ import { PHASES, CSV_PHASES, CLEAR_PHASES } from './progress.js';
 import { mountMetricsModals } from './metrics-modals.js';
 import { progressCover } from './progress-cover.js';
 import { phasesOf } from './reattach.js';
+import { untilIdle } from './reattach-helpers.js';
 import { isNetWarning } from '../ui/net-warning.js';
 import { netWarningHtml, shake } from '../ui/net-warning-view.js';
 import { COLORS, defaultColors, freeColor, dayOf, coverage, withoutSide, togglePerson, filterKey, anyFilter, clearFilters, pickOnly, pickBoth, pickSys, teamPeopleOf, sidesOfPeople } from './view.js';
@@ -377,13 +378,12 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
       : 'CSV cargado: nada nuevo respecto a lo guardado.');
   };
 
-  const untilIdle = async () => { while (await api.progress()) await new Promise((r) => setTimeout(r, POLL_MS)); };
   const follow = async () => {
     const phases = phasesOf(await api.running(), loading);
     if (!phases) return;
     loading = true;
     try {
-      await track(phases, untilIdle);
+      await track(phases, () => untilIdle(api, POLL_MS));
       await new Promise((r) => setTimeout(r, FINISH_MS));
       start(await api.load());
     } finally {

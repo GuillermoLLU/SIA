@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { aborted, download, jiraChanged, refreshJira, upToDate } from '../store-helpers.js';
+import { aborted, download, jiraChanged, refreshJira, stopped, upToDate } from '../store-helpers.js';
 import { never, rowsOf, tick } from './ayudantes.js';
 import { TICKET } from './constantes.js';
 
@@ -87,4 +87,11 @@ test('refreshJira: sin Jira, el informe de antes; con Jira, se recalcula solo si
   assert.equal(await refreshJira({ repo: repo(tickets('Open')), jira: null, sync, previous, recompute: () => 'recalculado', keep: (c) => c }), previous);
   assert.deepEqual(await refreshJira({ repo: repo(tickets('Open')), jira: {}, sync, previous, recompute: () => 'recalculado', keep: (c) => c }), { meta: { version: 1, jira: { message: 'nuevo' } } });
   assert.equal(await refreshJira({ repo: repo(tickets('Closed')), jira: {}, sync, previous, recompute: () => 'recalculado', keep: (c) => c }), 'recalculado');
+});
+
+test('stopped: el error de cancelar al recalcular, 409 y marcado como cancelado, que dice que lo nuevo ya está guardado', () => {
+  const e = stopped();
+  assert.equal(e.status, 409);
+  assert.equal(e.cancelled, true);
+  assert.equal(e.message, 'Cancelado: lo nuevo ya está guardado y entrará en el informe en la siguiente actualización.');
 });

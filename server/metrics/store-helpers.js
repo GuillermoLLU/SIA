@@ -25,3 +25,5 @@ export const refreshJira = async ({ repo, jira, sync, previous, recompute, keep 
   const meta = await sync([...before.keys()]);
   return jiraChanged(before, repo.jiraTickets()) ? recompute() : keep({ ...previous, meta: { ...previous.meta, jira: meta } });
 };
+
+export const stopped = () => Object.assign(new Error('Cancelado: lo nuevo ya está guardado y entrará en el informe en la siguiente actualización.'), { status: 409, cancelled: true });
