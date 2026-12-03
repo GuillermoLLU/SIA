@@ -79,7 +79,7 @@ supabase.intercept({ path: '/rest/v1/rpc/platform_list_rules', method: 'POST' })
 supabase.intercept({ path: '/rest/v1/rpc/platform_save_rule', method: 'POST' }).reply(guardarRegla).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_delete_rule', method: 'POST' }).reply(borrarRegla).persist();
 for (const lista of ['platform_list_bases', 'platform_base_access', 'platform_person_keys']) supabase.intercept({ path: `/rest/v1/rpc/${lista}`, method: 'POST' }).reply(200, []).persist();
-supabase.intercept({ path: '/rest/v1/rpc/platform_issue_claims', method: 'POST' }).reply(200, () => JSON.parse(process.env.SIA_E2E_COGIDAS ?? '[]')).persist();
+supabase.intercept({ path: '/rest/v1/rpc/platform_issue_claims', method: 'POST' }).reply(200, () => JSON.parse(process.env.SIA_E2E_COGIDAS)).persist();
 for (const lista of ['platform_issue_events', 'platform_issue_notes', 'platform_my_transfers', 'platform_my_issue_events', 'platform_issue_teammates']) supabase.intercept({ path: `/rest/v1/rpc/${lista}`, method: 'POST' }).reply(200, []).persist();
 const base = JSON.parse(process.env.SIA_E2E_BASE ?? 'null');
 const loAsignado = () => (base ? (base.asignados ?? [{ name: null, token: null }]).map((grupo) => ({ base_id: base.id, base_name: base.name, url: BASE_LOCAL, publishable_key: 'sb_publishable_e2e0123456789abcdef', group_name: grupo.name, group_token: grupo.token, power_key: base.clave ?? null })) : []);

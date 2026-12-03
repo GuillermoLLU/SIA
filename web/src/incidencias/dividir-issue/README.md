@@ -13,7 +13,7 @@ Dividir una issue que trae dos problemas, desde «Otras acciones» de su pantall
 - Ningún endpoint del bridge: de momento solo avisa.
 - Del navegador: `FormData`.
 - Compartido global: `ui/html.js` (`esc`) y `ui/dialog.js` (`onEscape`).
-- Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-marcas.js` (`conMarca`) en las unitarias, y en el e2e el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con la issue en el workspace del bridge y la da por cogida con `SIA_E2E_COGIDAS`, y `ayudantes-marcas.js`.
+- Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-marcas.js` (`conMarca`) en las unitarias, y en el e2e el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con la issue en el workspace del bridge y la da por cogida con `cogidas`, y `ayudantes-marcas.js`.
 
 Los nombres de las criticidades (`CRITICIDADES`, en `constantes.js`) son una copia de los de `web/src/issues/format.js`, que aún no está migrado.
 
