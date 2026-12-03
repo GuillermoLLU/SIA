@@ -46,3 +46,7 @@ test('los del equipo, sin los de Jira resuelto y en su orden', () => {
   const escalados = [{ id: 'a', jira: { state: 'open' } }, { id: 'b', jira: { state: 'resolved' } }, { id: 'c', jira: { state: 'discarded' } }];
   assert.deepEqual(sinResolver(escalados).map(({ id }) => id), ['a', 'c']);
 });
+
+test('la fecha de Remedy se lee con su «T»: con dos espacios ya no es una fecha y no cuenta días', () => {
+  assert.deepEqual(quietud({ modified: '2026-10-20  11:00' }, AHORA), { nivel: 'ok', texto: 'NaN días' });
+});

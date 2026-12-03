@@ -24,6 +24,7 @@ export const MUTANTES = [
   { fichero: F, busca: 'minutos / 60', cambia: 'minutos / 30', pruebas: R },
   { fichero: F, busca: 'minutos / 1440', cambia: 'minutos / 720', pruebas: R },
   { fichero: F, busca: '/ 60000', cambia: '/ 1000', pruebas: R },
+  { fichero: F, busca: "s.replace(' ', 'T')", cambia: 's', pruebas: R },
   { fichero: F, busca: 'ESTADO[i.status] || i.status', cambia: 'ESTADO[i.status]', pruebas: R },
   { fichero: F, busca: "i.status || '—'", cambia: "'—'", pruebas: R },
   { fichero: F, busca: '.at(-1)?.[0]', cambia: '.at(0)?.[0]', pruebas: R },

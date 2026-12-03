@@ -28,3 +28,13 @@ test('una cadena que no es una fecha sale sin número: las fechas las da el brid
 test('sin enlazadas que partir, una sola vacía', () => {
   assert.deepEqual(enlazadas(''), ['']);
 });
+
+test('la fecha de Remedy se lee con su «T»: con dos espacios ya no es una fecha', () => {
+  assert.equal(hace('2026-10-29  11:59', AHORA), 'NaN d');
+});
+
+test('sin fecha, vacía o ausente: cuánto hace no da número y sin la cadena no se puede leer; cuándo, tampoco', () => {
+  assert.equal(hace('', AHORA), 'NaN d');
+  assert.throws(() => hace(undefined, AHORA), TypeError);
+  assert.deepEqual([cuandoIso(''), cuandoIso(undefined)], ['NaN/NaN NaN:NaN', 'NaN/NaN NaN:NaN']);
+});

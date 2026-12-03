@@ -33,3 +33,7 @@ test('sin cambios cuenta desde que se creó; un estado o un motivo que no se con
   assert.deepEqual(estadoDe({ status: 'PENDING', reason: 'OTRO', reported: '2026-10-01 10:00' }).espera, '');
   assert.deepEqual(estadoDe({ reported: '2026-10-01 10:00' }).nombre, '—');
 });
+
+test('la fecha de Remedy se lee con su «T»: con dos espacios ya no es una fecha', () => {
+  assert.equal(hace('2026-10-29  11:59', AHORA), 'NaN d');
+});

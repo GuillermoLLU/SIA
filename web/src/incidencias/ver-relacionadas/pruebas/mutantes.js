@@ -19,6 +19,7 @@ export const MUTANTES = [
   { fichero: F, busca: 'Math.round(minutos / 1440)', cambia: 'Math.ceil(minutos / 1440)', pruebas: R },
   { fichero: F, busca: 'minutos / 1440', cambia: 'minutos / 720', pruebas: R },
   { fichero: F, busca: '/ 60000', cambia: '/ 1000', pruebas: R },
+  { fichero: F, busca: "s.replace(' ', 'T')", cambia: 's', pruebas: R },
   { fichero: F, busca: "split('|')", cambia: "split(',')", pruebas: R },
   { fichero: F, busca: 'x.trim()', cambia: 'x', pruebas: R },
 ];
