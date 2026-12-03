@@ -9,14 +9,14 @@ test('Editar despliega la nota y pone el editor en el sitio de su caja, con su t
   const m = montar(t);
   editar(m, 'n7');
   const nota = m.raiz.querySelector('[data-note-key="n7"]');
-  assert.deepEqual([m.sucesos, nota.querySelector('[data-note-fold]'), m.editor().parentElement.classList.contains('iss-feed-body'), m.editor().dataset.issue, m.editor().dataset.nota], [[['abierta', 'n7']], null, true, 'INC1', '7']);
+  assert.deepEqual([m.sucesos, nota.querySelector('[data-note-fold]'), m.editor().parentElement === m.raiz.querySelector(conMarca('cuerpo-de-n7')), m.editor().dataset.issue, m.editor().dataset.nota], [[['abierta', 'n7']], null, true, 'INC1', '7']);
   assert.deepEqual([m.caja().value, document.activeElement === m.caja(), m.caja().selectionStart, error(m)], ['Hola. <b>Adiós</b>', true, 18, null]);
 });
 
 test('una llamada sin nada que contar no tiene caja: el editor va al final de la nota', (t) => {
   const m = montar(t);
   editar(m, 'n8');
-  const cuerpo = m.raiz.querySelector('[data-note-key="n8"] .iss-feed-body');
+  const cuerpo = m.raiz.querySelector(conMarca('cuerpo-de-n8'));
   assert.deepEqual([cuerpo.lastElementChild === m.editor(), m.caja().value, m.editor().dataset.nota], [true, '+34 600 111 222', '8']);
 });
 

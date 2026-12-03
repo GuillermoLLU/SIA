@@ -17,8 +17,8 @@ export const montar = (t, { rutas = {} } = {}) => {
     notaDe: (clave) => NOTAS[clave],
     alAbrir: (clave) => {
       sucesos.push(['abierta', clave]);
-      const elemento = raiz.querySelector(`[data-note-key="${clave}"]:not(.open)`);
-      if (elemento) elemento.outerHTML = elemento.outerHTML.replace('class="iss-feed-item', 'class="iss-feed-item open');
+      const elemento = raiz.querySelector(`[data-note-key="${clave}"]:not([data-abierta])`);
+      if (elemento) elemento.outerHTML = elemento.outerHTML.replace(`data-note-key="${clave}"`, `data-note-key="${clave}" data-abierta`);
     },
     alCancelar: () => {
       sucesos.push(['cancelada']);
