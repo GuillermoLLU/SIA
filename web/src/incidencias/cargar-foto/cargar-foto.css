@@ -1,7 +1,5 @@
 .iss-load { display: inline-flex; align-items: center; font-size: 13px; line-height: 20px; text-transform: uppercase; color: var(--text); cursor: pointer; white-space: nowrap; transition: color var(--motion-state); }
 .iss-load:hover { color: var(--text-low); }
-.iss-load:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 1px; }
-.iss-date:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 1px; }
 .iss-busy { opacity: .6; cursor: progress; }
 .iss-none .iss-load { height: 40px; margin-top: 8px; padding: 0 24px; color: var(--surface); background: var(--accent); }
 .iss-none .iss-load:hover { color: var(--surface); background: color-mix(in srgb, var(--accent) 74%, var(--surface)); }

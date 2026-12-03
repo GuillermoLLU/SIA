@@ -7,7 +7,7 @@ import { API_BASE, CARGADA, CON_CSV, NO_ES_CSV, SIN_COLUMNAS } from './constante
 test('elegir un CSV lo carga: apaga las entradas mientras sube el fichero tal cual, avisa de cuántas issues trae y pone la mesa al día', async (t) => {
   let soltar;
   const pendiente = new Promise((listo) => { soltar = listo; });
-  const m = montar(t, { responder: () => pendiente.then(CARGADA) });
+  const m = montar(t, { respuesta: pendiente.then(() => CARGADA) });
   const csv = fichero();
   await elegir(m.entradas()[1], [csv]);
   assert.deepEqual([m.sucesos, m.entradas().map((e) => e.disabled)], [[['cargando']], [true, true]]);
@@ -18,13 +18,13 @@ test('elegir un CSV lo carga: apaga las entradas mientras sube el fichero tal cu
 });
 
 test('si el bridge no acepta el fichero, avisa del fallo con su motivo, pone la mesa al día y vuelve a encender las entradas', async (t) => {
-  const m = montar(t, { responder: NO_ES_CSV });
+  const m = montar(t, { respuesta: NO_ES_CSV });
   await elegir(m.entradas()[0], [fichero('consulta.txt')]);
   assert.deepEqual([m.sucesos, m.entradas().map((e) => e.disabled)], [[['cargando'], ['fallo', 'Elige un fichero .csv.'], ['al día']], [false, false]]);
 });
 
 test('un CSV vacío se envía igual y el bridge dice qué le falta', async (t) => {
-  const m = montar(t, { responder: SIN_COLUMNAS });
+  const m = montar(t, { respuesta: SIN_COLUMNAS });
   const vacio = fichero('consulta.csv', '');
   await elegir(m.entradas()[0], [vacio]);
   assert.deepEqual([m.llamadas.map(({ cuerpo }) => cuerpo.size), m.sucesos], [[0], [['cargando'], ['fallo', 'Ese CSV no es el de la consulta de incidencias: le falta INCIDENTNUMBER.'], ['al día']]]);

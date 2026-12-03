@@ -7,7 +7,7 @@ import { API_BASE, CARGADA, CON_CSV, NO_ES_CSV, NOMBRE_MAXIMO, NOMBRE_RARO } fro
 test('subir el CSV lo manda tal cual, como text/csv, con su nombre en la dirección, y devuelve lo que dice el bridge', async () => {
   const { api, llamadas } = bridgeFalso(CARGADA);
   const csv = fichero();
-  assert.deepEqual(await subirAlBridge(api, csv), CARGADA().body);
+  assert.deepEqual(await subirAlBridge(api, csv), CARGADA.body);
   assert.deepEqual(llamadas, [{ url: `${API_BASE}/issues/csv?name=consulta.csv`, metodo: 'POST', cabeceras: CON_CSV, cuerpo: csv }]);
 });
 

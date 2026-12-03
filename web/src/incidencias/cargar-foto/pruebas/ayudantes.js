@@ -4,19 +4,19 @@ import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { crearCarga } from '../cargar-foto.js';
 import { API_BASE, CABECERAS, CARGADA, FOTO_DE_HOY, HTML } from './constantes.js';
 
-export const bridgeFalso = (responder) => {
+export const bridgeFalso = (respuesta) => {
   const llamadas = [];
   const fetch = async (url, { method, headers, body }) => {
     llamadas.push({ url, metodo: method, cabeceras: headers, cuerpo: body });
-    const { status, body: respuesta } = await responder();
-    return new Response(JSON.stringify(respuesta), { status });
+    const { status, body: cuerpo } = await respuesta;
+    return new Response(JSON.stringify(cuerpo), { status });
   };
   return { api: createApi(API_BASE, () => CABECERAS, { fetch }), llamadas };
 };
 
-export const montar = (t, { responder = CARGADA } = {}) => {
+export const montar = (t, { respuesta = CARGADA } = {}) => {
   conDom(t, HTML);
-  const { api, llamadas } = bridgeFalso(responder);
+  const { api, llamadas } = bridgeFalso(respuesta);
   const raiz = document.querySelector(conMarca('mesa'));
   const hoy = raiz.querySelector(conMarca('hoy'));
   const sucesos = [];
