@@ -1,0 +1,18 @@
+.iss-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 8px; }
+.iss-facts > div { display: flex; flex-direction: column; gap: 10px; }
+.iss-tl { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.iss-tl time { display: inline-block; width: 96px; color: var(--text-low); font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+  .iss-facts { grid-template-columns: 1fr; }
+}
+@layer copia-de-la-mesa {
+  .iss-low { font-weight: 400; color: var(--text-low); }
+  .iss-sub { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-size: 12px; font-weight: 600; color: var(--text); }
+  .iss-notes { padding: 14px 16px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; background: color-mix(in srgb, var(--bg) 50%, var(--surface)); border: 1px solid var(--border); }
+  .iss-kv { display: grid; grid-template-columns: 120px 1fr; gap: 8px 16px; margin: 0; font-size: 13px; }
+  .iss-kv dt { color: var(--text-low); }
+  .iss-kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  @media (max-width: 640px) {
+    .iss-kv { grid-template-columns: 1fr; }
+  }
+}

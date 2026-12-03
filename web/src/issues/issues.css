@@ -172,13 +172,9 @@
 .iss-wl-card[open] .iss-wl-peek { visibility: hidden; }
 .iss-wl-card summary time { flex: none; margin-left: auto; font-size: 11.5px; font-variant-numeric: tabular-nums; }
 .iss-wl-card p { margin: 0; padding: 0 12px 10px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; color: var(--text); }
-.iss-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 8px; }
-.iss-facts > div { display: flex; flex-direction: column; gap: 10px; }
 .iss-kv { display: grid; grid-template-columns: 120px 1fr; gap: 8px 16px; margin: 0; font-size: 13px; }
 .iss-kv dt { color: var(--text-low); }
 .iss-kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
-.iss-tl { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
-.iss-tl time { display: inline-block; width: 96px; color: var(--text-low); font-variant-numeric: tabular-nums; }
 /* Notas: una conversación de la más antigua a la más reciente y, abajo, la barra de escribir */
 .iss-wpanel.nt-panel { padding: 0; gap: 0; overflow: hidden; }
 @keyframes nt-menu-in { from { opacity: 0; transform: translateY(4px); } }
@@ -283,5 +279,5 @@ body.top-nav:not(.brand-nav) .iss-work-page { padding-top: calc(var(--topbar-h) 
 }
 @media (max-width: 640px) {
   .iss-page { padding: 20px 16px 32px; }
-  .iss-kv, .iss-facts { grid-template-columns: 1fr; }
+  .iss-kv { grid-template-columns: 1fr; }
     }

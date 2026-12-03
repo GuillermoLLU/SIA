@@ -21,7 +21,6 @@ test('la pantalla: tres pestañas (Detalle, Notas y Relacionadas), Detalle por d
   assert.match(html, /Por conectar/);
   assert.equal((html.match(/iss-pending/g) || []).length, 1);
   assert.match(html, /PDA &lt;sin imagen&gt;/);
-  assert.match(html, /no &lt;arranca&gt;/);
   assert.doesNotMatch(html, /data-release/);
 });
 

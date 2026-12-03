@@ -1,5 +1,5 @@
 import { esc, svg } from '../ui/html.js';
-import { STATUS_ES, when, whenLabel, newestFirst, pendingSince, stillInfo, escalatedLabel } from './format.js';
+import { when, whenLabel, newestFirst, pendingSince, stillInfo, escalatedLabel } from './format.js';
 import { item } from './parts.js';
 import { ACTIONS, actionsFor, CENTRE_ACTIONS } from './actions.js';
 import { PHONE } from './constantes-iconos.js';
@@ -78,7 +78,7 @@ const pendingActs = (i, now, mine) => `<aside class="iss-card iss-pending-acts" 
       ${actionsFor(i, mine).map((key) => BIG_ACTION[key](i, now)).join('')}
     </aside>`;
 
-export const workScreen = ({ issue: i, sameCenter, now, mine, tab = 'detail', pestana, seguimiento, barra, datos }) => `<div class="iss-page iss-work-page">
+export const workScreen = ({ issue: i, sameCenter, now, mine, tab = 'detail', pestana, seguimiento, barra, datos, detalle }) => `<div class="iss-page iss-work-page">
   <header class="iss-work-h">
     <button class="lab-btn primary" data-back>Volver al panel</button>
     <h2 title="${esc(i.text)}">${esc(i.text)}</h2>
@@ -92,24 +92,7 @@ export const workScreen = ({ issue: i, sameCenter, now, mine, tab = 'detail', pe
       </div>
 
       <div class="iss-wpanel" data-wpanel="detail"${tab === 'detail' ? '' : ' hidden'}>
-        <h4 class="iss-sub">Lo que dice el centro <span class="iss-low">· ${when(i.reported)}</span></h4>
-        <div class="iss-notes">${esc(i.notes || 'Sin descripción.')}</div>
-        ${i.resolution ? `<h4 class="iss-sub">Resolución en Remedy</h4><div class="iss-notes">${esc(i.resolution)}</div>` : ''}
-        <div class="iss-facts">
-          <div><h4 class="iss-sub">Ficha</h4>
-            <dl class="iss-kv">
-              <dt>Categoría</dt><dd>${esc(i.category || '—')}</dd>
-              <dt>Grupo</dt><dd>${esc(i.group || '—')}</dd>
-              <dt>Responsable</dt><dd>${esc(i.assignee || 'Nadie en Remedy')}</dd>
-              <dt>Reportada</dt><dd>${when(i.reported)}</dd>
-              <dt>Último cambio</dt><dd>${when(i.modified)}</dd>
-              ${i.vendorTicket ? `<dt>Ticket proveedor</dt><dd>${esc(i.vendorTicket)}</dd>` : ''}
-            </dl>
-          </div>
-          <div><h4 class="iss-sub">Historial</h4>
-            <ol class="iss-tl">${i.changes.map(([t, a, b]) => `<li><time>${when(t)}</time>${a && a !== b ? `${esc(STATUS_ES[a] || a)} → ` : ''}${esc(STATUS_ES[b] || b)}</li>`).join('') || '<li>Sin cambios de estado.</li>'}</ol>
-          </div>
-        </div>
+        ${detalle}
       </div>
 
       <div class="iss-wpanel nt-panel" data-wpanel="notes"${tab === 'notes' ? '' : ' hidden'}>
