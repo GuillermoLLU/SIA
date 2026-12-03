@@ -19,4 +19,4 @@ Las pruebas encuentran el botón por su `data-take` y el aviso por su marca `dat
 
 ## Estilos
 
-`coger-siguiente.css`: el botón (encendido, encima, con el foco y apagado) y el aviso de que no puedes coger más, con el estilo de pie de tarjeta (`.iss-foot`), que también usa la mesa y sigue en `web/src/issues/issues.css`.
+`coger-siguiente.css`: el botón (encendido, encima, con el foco y apagado) y el aviso de que no puedes coger más, con el estilo de pie de tarjeta (`.iss-foot`), copia del de `web/src/issues/issues.css`, que también usa la mesa. La copia va en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras la mesa esté en `web/src/issues/`, manda el suyo y la copia no pisa sus otros pies.

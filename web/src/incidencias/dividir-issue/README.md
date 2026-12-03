@@ -21,4 +21,4 @@ Las pruebas encuentran cada pieza por su marca `data-marca` (`ventana-de-dividir
 
 ## Estilos
 
-`dividir-issue.css`: la ventana grande con sus dos columnas, la fila del título y los datos, lo que dice el centro con el aviso de la nueva vacía, y el pie. Algunas reglas de la ventana y del formulario son las mismas que la mesa usa para sus otras ventanas y siguen además en `web/src/issues/issues.css`.
+`dividir-issue.css`: la ventana grande con sus dos columnas, la fila del título y los datos, lo que dice el centro con el aviso de la nueva vacía, y el pie. El fondo de la ventana (`.iss-modal`) y la letra fija del número (`.iss-code`) son copia de `web/src/issues/issues.css` y van en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras la mesa esté en `web/src/issues/`, mandan los suyos y una copia no la pisa. Las del formulario (`.iss-act-form` y `.iss-act-err`) no están en `issues.css`: las lleva igual cada ventana de incidencias, cada una con su copia.

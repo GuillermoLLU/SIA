@@ -24,4 +24,4 @@ Las pruebas encuentran cada pieza por su marca `data-marca` (`ventana-de-reasign
 
 ## Estilos
 
-`reasignar-escalado.css`: la ventana, el selector, el motivo y el pie. Son las mismas reglas que la mesa usa para sus otras ventanas y siguen además en `web/src/issues/issues.css`.
+`reasignar-escalado.css`: la ventana, el selector, el motivo y el pie. El fondo de la ventana (`.iss-modal`) es copia del de `web/src/issues/issues.css` y va en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras la mesa esté en `web/src/issues/`, manda el suyo y la copia no lo pisa. Las del formulario (`.iss-act-form`, `.iss-act-err` y `.iss-field`) no están en `issues.css`: las lleva igual cada ventana de incidencias, cada una con su copia.

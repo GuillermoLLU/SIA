@@ -29,4 +29,4 @@ Las pruebas encuentran cada etiqueta por su marca `data-marca` (`cargar-csv`, `f
 
 ## Estilos
 
-`cargar-foto.css`: «Cargar CSV» de la mesa vacía (también encima), la fecha de los datos (al día y sin actualizar, también encima) y las dos mientras cargan. Ya no están en `web/src/issues/issues.css`, salvo la fecha, de la que lleva copia porque el Backlog la usa también en su botón de recargar.
+`cargar-foto.css`: «Cargar CSV» de la mesa vacía (también encima), la fecha de los datos (al día y sin actualizar, también encima) y las dos mientras cargan (más claras; «Cargar CSV», además, con el cursor de espera). Ya no están en `web/src/issues/issues.css`, salvo la fecha, de la que lleva copia porque el Backlog la usa también en su botón de recargar. La copia va en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras la mesa esté en `web/src/issues/`, manda la suya y la copia no pisa el botón del Backlog.

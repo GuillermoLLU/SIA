@@ -24,4 +24,4 @@ Las pruebas encuentran cada pieza por su marca `data-marca` (`la-nota`, `enviar-
 
 ## Estilos
 
-`escribir-nota.css`: la barra, el botón de quién la verá (en negro con Pública), la ficha de la etiqueta, el texto, el botón de etiquetas, Enviar, el aviso de pública, el de lo que falta y los dos menús, encima de la barra. Ya no están en `web/src/issues/issues.css`, que solo usa la mesa.
+`escribir-nota.css`: la barra, el botón de quién la verá (en negro con Pública), la ficha de la etiqueta, el texto, el botón de etiquetas, Enviar, el aviso de pública, el de lo que falta y los dos menús, encima de la barra. Ya no están en `web/src/issues/issues.css`, salvo la entrada de los menús (`nt-menu-in`), de la que lleva copia; la copia va en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa.
