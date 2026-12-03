@@ -18,7 +18,6 @@ import { crossfade } from '../ui/crossfade.js';
 import { mountTips } from './tip.js';
 import { callForm, callReady, callNote, suggestedPhone } from './call.js';
 import { transferForm, reassignForm, readTransfer, transferNote } from './transfer.js';
-import { splitForm, readSplit, splitNotice } from './split.js';
 import { TEAMS } from './transfer-mock.js';
 import { createIncoming } from './incoming-view.js';
 import { incomingCardHtml } from './incoming.js';
@@ -32,7 +31,7 @@ const ISSUE_ENTER_MS = 1000; // lo que dura la entrada de una issue (issues.css)
 // openChat(host, issue) → { dispose }: el chat de la issue (lo pone main.js).
 // dialogs: los diálogos de la app (ui/dialog.js), para confirmar antes de devolver.
 
-export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador }) => {
+export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor }) => {
   const failed = (text) => (toast?.error || toast)?.(text);   // lo que falla, en rojo
   let data = null, now = new Date(), opened = null, onDesk = false, workTab = 'detail', chat = null, loading = false, picking = false;
   let issue = null; // la issue abierta: Escalar mira su criticidad, su estado y su ticket
@@ -301,7 +300,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
   // Acciones: su formulario encima de la pantalla de trabajo. De momento se
   // valida y se avisa: nada sale hacia Remedy hasta conectar SIGLO.
   let people = [], offEscape = null;
-  const closeAction = () => { resolver.cerrar(); escalador.cerrar(); root.querySelector('.iss-modal')?.remove(); offEscape?.(); offEscape = null; };
+  const closeAction = () => { resolver.cerrar(); escalador.cerrar(); divisor.cerrar(); root.querySelector('.iss-modal')?.remove(); offEscape?.(); offEscape = null; };
   const resolver = crearResolver(root, { dialogos: dialogs, avisar: toast, alResolver: async () => {
     const fresh = await api.desk().catch(() => null);
     closeAction();
@@ -309,6 +308,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     toast?.('Informe enviado e incidencia resuelta. De momento no sale hacia Remedy (falta conectar SIGLO).');
   } });
 
+  const divisor = crearDivisor(root, { avisar: toast });
   const escalador = crearEscalador(root, { dialogos: dialogs, avisar: toast, alEscalar: async (target, mode) => {
     const rootCause = issue?.status === 'RESOLVED';
     const fresh = await api.desk().catch(() => null);
@@ -324,7 +324,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     if (key === 'warroom') return toast?.('Abrir WAR-ROOM aún no está disponible: llegará más adelante.');
     closeAction();
     if (key === 'resolve') return resolver.abrir(opened, issue?.link || null, closeAction);
-    if (key === 'split') return openSplit();
+    if (key === 'split') return divisor.abrir(issue, closeAction);
     // Escape: con la lista del selector abierta la cierra; si no, cierra la ventana
     if (key === 'escalate') return escalador.abrir(issue, issue?.link || null, () => (openPicker(root) ? closePickers(root) : closeAction()));
     // traspasar: solo a quien tiene el conocimiento de su origen (SGA, SISU)
@@ -340,23 +340,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     root.querySelector(first)?.focus();
     // Escape: con la lista del selector abierta la cierra; si no, cierra el modal
     offEscape = onEscape(() => (openPicker(root) ? closePickers(root) : closeAction()));
-  };
-  // Dividir la issue (#152): en una ventana grande, la original a la izquierda, con lo que dice el centro
-  // listo para cortar lo del segundo problema, y la nueva a la derecha (split.js)
-  const openSplit = () => {
-    root.insertAdjacentHTML('beforeend', `<div class="iss-modal">${splitForm(issue)}</div>`);
-    const desc = root.querySelector('#sp-keep-desc');
-    desc?.focus({ preventScroll: true });
-    desc?.setSelectionRange(0, 0);
-    offEscape = onEscape(closeAction);
-  };
-  // «Actualizar y generar»: de momento, solo el aviso (splitNotice)
-  const saveSplit = (form) => {
-    const { missing } = readSplit(Object.fromEntries(new FormData(form)));
-    const err = form.querySelector('.iss-act-err');
-    if (missing) { err.textContent = `Falta: ${missing}.`; err.hidden = false; return; }
-    closeAction();
-    toast?.(splitNotice(opened));
   };
   // Reasignar un escalado de otro (#136), desde Seguimiento · Equipo o al abrirlo: a quien tiene el
   // conocimiento de su origen, sin su dueño, con la ventana de Traspasar solo a un compañero
@@ -389,7 +372,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
   // La llamada lleva dos: «Guardar llamada» (teléfono y lo hablado) y «No responden» (solo el teléfono).
   const syncSubmit = (form) => {
     const key = form.dataset.actForm;
-    if (['resolve', 'escalate'].includes(key)) return;
+    if (['resolve', 'escalate', 'split'].includes(key)) return;
     const values = Object.fromEntries(new FormData(form));
     if (key === 'call') {
       const ready = callReady(values);
@@ -398,7 +381,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
       return;
     }
     if (key === 'transfer' || key === 'reassign') { form.querySelector('[type=submit]').disabled = !!readTransfer(values, TEAMS).missing; return; }
-    if (key === 'split') { form.querySelector('[type=submit]').disabled = !!readSplit(values).missing; form.querySelector('.iss-act-err').hidden = true; return; }
     form.querySelector('[type=submit]').disabled = !isComplete(key, values);
   };
   root.addEventListener('input', (e) => {
@@ -410,11 +392,10 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     if (!form) return;
     e.preventDefault();
     const key = form.dataset.actForm;
-    if (key === 'resolve' || key === 'escalate') return;
+    if (['resolve', 'escalate', 'split'].includes(key)) return;
     if (key === 'call') return saveCall(form, e.submitter?.value === 'answered');
     if (key === 'transfer') return saveTransfer(form);
     if (key === 'reassign') return reassign(form);
-    if (key === 'split') return saveSplit(form);
     const raw = Object.fromEntries(new FormData(form));
     const { missing, values } = readAction(key, raw);
     const err = form.querySelector('.iss-act-err');

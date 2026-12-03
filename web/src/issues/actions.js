@@ -34,11 +34,7 @@ export const ACTIONS = {
   warroom: {
     label: 'Abrir WAR-ROOM',
   },
-  // la ventana es propia (split.js): una issue que trae dos problemas, en dos; la nueva, con sus mismos
-  // datos y lo del segundo problema
-  split: {
-    label: 'Dividir la issue',
-  },
+  split: { label: 'Dividir la issue' },
   // la ventana es propia (transfer.js): a un compañero o a otro equipo, con su motivo
   transfer: {
     label: 'Traspasar',
