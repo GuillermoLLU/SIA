@@ -21,3 +21,9 @@ export const notasEnviadas = (pagina) => {
   pagina.on('request', (peticion) => { if (peticion.method() === 'POST' && peticion.url().endsWith('/issues/INC1/notes')) cuerpos.push(peticion.postDataJSON()); });
   return cuerpos;
 };
+
+export const pedidasDeSeguimiento = (pagina) => {
+  const pedidas = [];
+  pagina.on('request', (peticion) => { if (peticion.method() === 'GET' && peticion.url().endsWith('/issues/INC1/timeline')) pedidas.push(peticion.url()); });
+  return pedidas;
+};

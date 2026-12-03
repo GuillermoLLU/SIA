@@ -4,7 +4,7 @@ Registrar una llamada al centro desde «Otras acciones» de la pantalla de traba
 
 Un teléfono vale con al menos cinco cifras, con prefijo, espacios, paréntesis, guiones o una extensión. «Guardar llamada» (el que manda Intro) pide el teléfono y lo que se habló; «No responden», solo el teléfono. Si falta algo o el teléfono no vale, dicen qué falta y no guardan; el aviso se va al escribir.
 
-La llamada queda como una nota interna con la etiqueta de llamada de Remedy (atendida o sin respuesta) y el teléfono delante, que es como la pinta Seguimiento; sin respuesta y sin nada más, «Intentamos contactar con el centro y no responden.». Mientras se guarda, los dos botones se apagan, así que se guarda una sola vez aunque se pulse varias. Si el bridge la guarda, la ventana se cierra, Seguimiento se pone al día y avisa de que aún no llega a Remedy; si no, dice su motivo (por ejemplo, una nota de más de 4.000 caracteres) y vuelve a encender los botones.
+La llamada queda como una nota interna con la etiqueta de llamada de Remedy (atendida o sin respuesta) y el teléfono delante, que es como la pinta Seguimiento; sin respuesta y sin nada más, «Intentamos contactar con el centro y no responden.». Mientras se guarda, los dos botones se apagan, así que se guarda una sola vez aunque se pulse varias. Si el bridge la guarda, la ventana se cierra, Seguimiento se pone al día y avisa de que aún no llega a Remedy; si no, dice su motivo (por ejemplo, una nota de más de 4.000 caracteres) y vuelve a encender los botones. Si la ventana se cierra mientras se guarda (Escape, Cancelar o pulsar fuera), la llamada se termina igual: Seguimiento se pone al día y sale el aviso; y si el bridge no la guarda, el motivo sale en el aviso.
 
 ## Cómo se invoca
 

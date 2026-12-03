@@ -20,7 +20,7 @@ export const montar = (t, { rutas = {}, entradas = [], descripcion = '' } = {}) 
     raiz.querySelector(conMarca('ventana-de-la-llamada')).remove();
   };
   llamada.abrir('INC1', entradas, descripcion, alCerrar);
-  return { raiz, llamada, llamadas, sucesos, f: () => raiz.querySelector('[data-act-form="call"]') };
+  return { raiz, llamada, llamadas, sucesos, cerrarLaVentana: alCerrar, f: () => raiz.querySelector('[data-act-form="call"]') };
 };
 
 export const escribir = (f, nombre, valor) => {

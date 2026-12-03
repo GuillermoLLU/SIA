@@ -8,3 +8,4 @@ export const DE_DONDE = { last: 'El de la última llamada.', contact: 'El de con
 export const FALTA_EL_TELEFONO = 'Falta: el teléfono, con al menos cinco cifras.';
 export const FALTA_LO_HABLADO = 'Falta: lo que se habló.';
 export const FORMULARIO = '[data-act-form="call"]';
+export const NO_SE_GUARDO = 'No se ha guardado la llamada: ';

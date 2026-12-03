@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
-import { FALTA_EL_TELEFONO, FALTA_LO_HABLADO } from '../constantes.js';
+import { FALTA_EL_TELEFONO, FALTA_LO_HABLADO, NO_SE_GUARDO } from '../constantes.js';
 import { apagados, enviar, error, escribir, montar } from './ayudantes.js';
 import { ANOTADA, AVISO_ATENDIDA, AVISO_SIN_RESPUESTA, CON_CONTACTO, ENTRADAS } from './constantes.js';
 
@@ -76,4 +76,31 @@ test('cerrar dos veces no falla: la segunda ya no tiene nada que soltar', (t) =>
   llamada.cerrar();
   llamada.cerrar();
   assert.equal(raiz.querySelectorAll(conMarca('ventana-de-la-llamada')).length, 1);
+});
+
+test('si la ventana se cierra mientras guarda, la llamada se termina igual: no vuelve a cerrar, pone al día Seguimiento y avisa', async (t) => {
+  let soltar;
+  const pendiente = new Promise((listo) => { soltar = listo; });
+  const { f, llamadas, sucesos, cerrarLaVentana } = montar(t, { rutas: { 'POST /api/issues/INC1/notes': () => pendiente.then(() => ({ status: 201, body: ANOTADA })) } });
+  escribir(f(), 'phone', '12345');
+  enviar(f(), 'no-responden');
+  await asentar();
+  cerrarLaVentana();
+  soltar();
+  await asentar();
+  assert.deepEqual([llamadas.length, sucesos], [1, [['cerrada'], ['registrada'], ['aviso', AVISO_SIN_RESPUESTA]]]);
+});
+
+test('si la ventana se cierra mientras guarda y el bridge no la guarda, lo dice en el aviso', async (t) => {
+  let soltar;
+  const pendiente = new Promise((listo) => { soltar = listo; });
+  const { f, sucesos, cerrarLaVentana } = montar(t, { rutas: { 'POST /api/issues/INC1/notes': () => pendiente.then(() => ({ status: 403, body: { error: 'Solo puedes anotar tus incidencias.' } })) } });
+  escribir(f(), 'phone', '12345');
+  enviar(f(), 'no-responden');
+  await asentar();
+  cerrarLaVentana();
+  soltar();
+  await asentar();
+  assert.deepEqual(sucesos, [['cerrada'], ['aviso', `${NO_SE_GUARDO}Solo puedes anotar tus incidencias.`]]);
+  assert.equal(NO_SE_GUARDO, 'No se ha guardado la llamada: ');
 });
