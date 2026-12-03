@@ -134,7 +134,7 @@ export const conFicheros = (entrada, ficheros) => {
   entrada.dispatchEvent(new window.Event('change', { bubbles: true }));
 };
 
-export const imagen = (nombre = 'a.png', tipo = 'image/png') => new window.File(['png'], nombre, { type: tipo });
+export const imagen = (nombre = 'a.png') => new window.File(['png'], nombre, { type: 'image/png' });
 
 export const arrastre = (tipo, objetivo, { tipos = ['Files'], ficheros = [], datos = {}, x = 0, y = 0, relacionado = null } = {}) => {
   const evento = new window.Event(tipo, { bubbles: true, cancelable: true });

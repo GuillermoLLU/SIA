@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { abrirSia } from '../../../ui/pruebas/ayudantes-e2e.js';
 import { E2E } from '../../../ui/pruebas/constantes.js';
-import { abrirEscalar, conFoto, contar, esperarCoincidencias } from './ayudantes-e2e.js';
+import { abrirEscalar, conFoto, contarEnvios, esperarCoincidencias } from './ayudantes-e2e.js';
 import { COMENTARIO_E2E, FOTO, FOTO_SIN_ANALISIS, MOTIVO_E2E, QUIEN_ESCALA } from './constantes-e2e.js';
 
 test('Escalar una issue mía de la mesa a un equipo de desarrollo: destino, motivo y lo que pide; con doble clic se escala una sola vez y el borrador desaparece', E2E, async (t) => {
@@ -19,7 +19,7 @@ test('Escalar una issue mía de la mesa a un equipo de desarrollo: destino, moti
   for (const minimo of await pagina.$$('[data-min]')) await minimo.check({ force: true });
   await pagina.click('[data-step-next]');
   await pagina.waitForSelector('[data-confirm-send]:not([hidden])', { timeout: 15_000 });
-  const enviados = contar(pagina, 'POST', '/issues/INC1/escalate');
+  const enviados = contarEnvios(pagina);
   await pagina.dblclick('[data-confirm-send]');
   await pagina.waitForSelector('[data-esc-close]:not([hidden])', { timeout: 15_000 });
   assert.deepEqual(enviados.map(({ mode, dest, reason }) => ({ mode, dest, reason })), [{ mode: 'escalate', dest: 'sisupac', reason: MOTIVO_E2E }]);
@@ -39,7 +39,7 @@ test('Unir una issue mía a un ticket ya escalado que se escribe: el ticket se r
   await pagina.locator('#dialog-body', { hasText: 'SISUPAC-77' }).waitFor();
   await pagina.click('#dialog-actions .lab-btn.primary');
   await pagina.fill('[name="comment"]', COMENTARIO_E2E);
-  const enviados = contar(pagina, 'POST', '/issues/INC1/escalate');
+  const enviados = contarEnvios(pagina);
   await pagina.dblclick('[data-confirm-send]');
   await pagina.waitForSelector('[data-esc-close]:not([hidden])', { timeout: 15_000 });
   assert.deepEqual(enviados.map(({ mode, linked, linkedOther, comment }) => ({ mode, linked, linkedOther, comment })), [{ mode: 'link', linked: 'other', linkedOther: 'tec: sisupac-77', comment: COMENTARIO_E2E }]);

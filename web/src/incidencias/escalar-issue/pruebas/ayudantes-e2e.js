@@ -15,8 +15,8 @@ export const abrirEscalar = async (pagina) => {
 
 export const esperarCoincidencias = (pagina) => pagina.waitForSelector('[data-act-form="escalate"]:not(.searching):not(.arriving)', { timeout: 15_000 });
 
-export const contar = (pagina, metodo, ruta) => {
+export const contarEnvios = (pagina) => {
   const cuerpos = [];
-  pagina.on('request', (peticion) => { if (peticion.method() === metodo && peticion.url().endsWith(ruta)) cuerpos.push(peticion.postDataJSON()); });
+  pagina.on('request', (peticion) => { if (peticion.method() === 'POST' && peticion.url().endsWith('/issues/INC1/escalate')) cuerpos.push(peticion.postDataJSON()); });
   return cuerpos;
 };
