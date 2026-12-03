@@ -44,4 +44,6 @@ export default [
   { file: '../store-helpers.js', find: "? recompute() : keep(", replace: "? keep(", tests: ['./store-helpers.test.js'] },
   { file: '../store.js', find: "const data = upToDate(previous, repo.version())", replace: "const data = false", tests: ['./recalcular.test.js'] },
   { file: '../store.js', find: "const data = upToDate(previous, repo.version())", replace: "const data = true", tests: ['./recalcular.test.js'] },
+  { file: '../store.js', find: "if (task) throw Object.assign(new Error('Ya se está cargando", replace: "if (false) throw Object.assign(new Error('Ya se está cargando", tests: ['./tarea.test.js'] },
+  { file: '../store.js', find: "if (task) throw Object.assign(new Error('Hay una carga en marcha", replace: "if (false) throw Object.assign(new Error('Hay una carga en marcha", tests: ['./tarea.test.js'] },
 ];
