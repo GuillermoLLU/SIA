@@ -1,0 +1,24 @@
+import { GUARDADO, ISSUE } from './constantes.js';
+
+export const AL_ABRIR = 'GET /api/issues/INC1/escalate';
+export const AL_GUARDAR = 'PUT /api/issues/INC1/escalate/draft';
+export const AL_ESCALAR = 'POST /api/issues/INC1/escalate';
+export const MOTIVO = 'm'.repeat(400);
+export const COMENTARIO = 'c'.repeat(250);
+export const EVIDENCIA = 'Correo a las 10:12 con los logs del puesto, la captura del error y la hora exacta de la caída.';
+export const EN_REQUISITOS = { ...GUARDADO, reason: MOTIVO, mins: 'form,logs', jiraPriority: 'HIGH' };
+export const EN_EL_RESUMEN = { ...EN_REQUISITOS, step: '5' };
+export const EN_EL_DESTINO = { ...GUARDADO, step: '2', dest: '', reason: MOTIVO };
+export const EN_EL_MOTIVO = { ...GUARDADO, step: '3', reason: '' };
+export const PARA_UNIR = { ...GUARDADO, mode: 'link', step: '6', linked: 'SISUPAC-9211', comment: COMENTARIO };
+export const A_REMEDY = { ...EN_EL_RESUMEN, dest: 'maestros', mins: '', jiraPriority: '' };
+export const A_OTRO = { ...EN_EL_RESUMEN, dest: 'other', destOther: '  Básculas Norte  ', mins: '', jiraPriority: '', sent: EVIDENCIA };
+export const CON_LOS_DOS = { ...GUARDADO, mode: 'link', step: '1', linked: 'SISUPAC-9211', linkedOther: 'WOSPAC-77' };
+export const SIN_ENLAZAR = { ...GUARDADO, mode: 'link', step: '1', linked: '' };
+export const ISSUE_CON_OTRO = { ...ISSUE, vendorTicket: 'WOSPAC-77' };
+export const ENLACE = 'https://remedy.test/INC1';
+export const ASUNTO = 'N3 - "SISUPAC" - INC1 - 100497';
+export const NO_DECODIFICA = 'rota';
+export const PDF = { name: 'log.pdf', type: 'application/pdf', size: 4096 };
+export const VACIO = { name: 'vacio.txt', type: 'text/plain', size: 0 };
+export const GRANDE = { name: 'volcado.zip', type: 'application/zip', size: 5 * 1024 * 1024 };
