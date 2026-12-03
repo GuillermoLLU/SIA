@@ -7,10 +7,11 @@ La mitad web del dominio incidencias: las issues del servicio que trabaja el equ
 | [gestionar-reglas](gestionar-reglas/) | Lista las reglas de priorización y las crea, edita, reordena y borra | Configuración → Priorización |
 | [resolver-issue](resolver-issue/) | Resolver una issue: la nota interna, el mensaje al centro con sus imágenes, la categoría de cierre y el informe | La pantalla de trabajo de una issue → «Resolver» |
 | [dividir-issue](dividir-issue/) | Dividir una issue que trae dos problemas: la original y la nueva, con lo que dice el centro repartido | La pantalla de trabajo de una issue → «Otras acciones» → «Dividir la issue» |
+| [traspasar-issue](traspasar-issue/) | Traspasar una issue tuya a un compañero que conozca su origen o, como nota, a otro equipo | La pantalla de trabajo de una issue → «Otras acciones» → «Traspasar», o Seguimiento · Mías |
 | [registrar-llamada](registrar-llamada/) | Registrar una llamada al centro como nota interna: el teléfono propuesto y lo que se habló, o el intento si no responden | La pantalla de trabajo de una issue → «Otras acciones» → «Llamada» |
 | [escalar-issue](escalar-issue/) | Escalar una issue a un equipo o unirla a un ticket ya escalado: coincidencias, destino, motivo con sus archivos, lo que pide el destino y el borrador del ticket | La pantalla de trabajo de una issue → «Escalar» |
 
-`web/src/main.js` monta cada feature con lo que necesita de la app (el cliente del bridge, los diálogos y los avisos). A gestionar-reglas le dice cuándo se entra en Priorización y, cuando cambian las reglas, recarga el Backlog. Resolver, Escalar, Dividir y la Llamada se los da a la mesa, que aún es `web/src/issues`: a Resolver, a Escalar y a la Llamada, con el cliente del bridge; a Dividir, tal cual, porque no usa el bridge. La mesa los abre desde la pantalla de trabajo, cierra sus ventanas (Cancelar, Escape o pulsar fuera), se pone al día al resolver o al escalar y pone al día Seguimiento al registrar una llamada.
+`web/src/main.js` monta cada feature con lo que necesita de la app (el cliente del bridge, los diálogos y los avisos). A gestionar-reglas le dice cuándo se entra en Priorización y, cuando cambian las reglas, recarga el Backlog. Resolver, Escalar, Dividir, la Llamada y Traspasar se los da a la mesa, que aún es `web/src/issues`: a Resolver, a Escalar, a la Llamada y a Traspasar, con el cliente del bridge; a Dividir, tal cual, porque no usa el bridge. La mesa los abre desde la pantalla de trabajo (Traspasar, también desde Seguimiento · Mías), cierra sus ventanas (Cancelar, Escape o pulsar fuera), se pone al día al resolver, al escalar o al traspasar a un compañero y pone al día Seguimiento al registrar una llamada o traspasar a otro equipo.
 
 ## Compartido
 
@@ -18,4 +19,4 @@ Aún no tiene: lo que usa con otros dominios es del compartido global de la web,
 
 ## Datos
 
-En el navegador no guarda nada. Las reglas de priorización son de la base de la instancia: las lee, crea, cambia y borra el bridge. El borrador de Resolver, con sus imágenes y su categoría, y el de Escalar, solo con lo escrito, viven en la BBDD local de borradores de este ordenador, que guarda el bridge. Las llamadas quedan como notas del equipo en la base de la instancia, que guarda el bridge.
+En el navegador no guarda nada. Las reglas de priorización son de la base de la instancia: las lee, crea, cambia y borra el bridge. El borrador de Resolver, con sus imágenes y su categoría, y el de Escalar, solo con lo escrito, viven en la BBDD local de borradores de este ordenador, que guarda el bridge. Las llamadas y los traspasos a otro equipo quedan como notas del equipo en la base de la instancia, que guarda el bridge; el traspaso a un compañero lo mueve la base.
