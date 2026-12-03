@@ -140,7 +140,7 @@ test('Cancelar cierra la ventana sin guardar', async (t) => {
 test('pulsar el fondo cierra; pulsar dentro, o empezar a pulsar dentro y soltar en el fondo, no', async (t) => {
   const m = montar(t);
   const ventana = await abrirLaVentana(t, m);
-  clicar(ventana.querySelector('.inc-title'));
+  clicar(ventana.querySelector(conMarca('telefono-del-centro')));
   pulsar(ventana.querySelector(conMarca('lo-que-se-hablo')));
   clicar(ventana);
   assert.equal(m.ventana(), ventana);

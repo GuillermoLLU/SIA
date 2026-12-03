@@ -109,16 +109,16 @@ test('Escape vacía el buscador, esconde la lista y para la búsqueda pendiente;
   assert.deepEqual([m.lista().hidden, pasan], [true, ['Escape']]);
 });
 
-test('pulsar fuera del buscador esconde la lista; pulsar en el buscador vuelve a enseñar lo encontrado, y en su icono no', async (t) => {
+test('pulsar fuera del buscador esconde la lista y pulsar en la lista no; pulsar en el buscador vuelve a enseñar lo encontrado', async (t) => {
   const m = montar(t);
   clicar(m.buscador());
   assert.equal(m.lista().hidden, true);
   buscar(m, '2768');
   t.mock.timers.tick(ESPERA_AL_ESCRIBIR_MS);
   await asentar();
+  clicar(m.lista());
+  assert.equal(m.lista().hidden, false);
   clicar(m.raiz.querySelector(conMarca('fuera')));
-  assert.equal(m.lista().hidden, true);
-  clicar(m.raiz.querySelector('.inc-search .inc-ic'));
   assert.equal(m.lista().hidden, true);
   clicar(m.buscador());
   assert.deepEqual([m.lista().hidden, m.lista().querySelectorAll('[data-incoming-open]').length], [false, 3]);

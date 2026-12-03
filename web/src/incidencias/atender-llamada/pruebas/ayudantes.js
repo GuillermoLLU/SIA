@@ -65,7 +65,7 @@ export const abrirLaVentana = async (t, m) => {
 };
 
 export const medir = (caja, { visible, entera }) => {
-  const primera = caja.querySelector('.nt-first');
+  const primera = caja.querySelector(conMarca('primera-frase'));
   Object.defineProperty(primera, 'clientWidth', { value: visible });
   Object.defineProperty(primera, 'scrollWidth', { value: entera });
 };

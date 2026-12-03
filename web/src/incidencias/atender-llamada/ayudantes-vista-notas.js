@@ -13,7 +13,7 @@ const editadaHtml = (nota, ahora) => (nota.edited ? `<small>editada ${cuandoFren
 const cabeceraHtml = (nota, ahora, etiqueta) => `<header><span class="iss-feed-did">${quien(nota.by)}${etiqueta}</span>${editadaHtml(nota, ahora)}<time>${cuandoFrenteA(nota.at, ahora)}</time></header>`;
 
 const cajaAbiertaHtml = ({ delante = '', texto, visibilidad }) => `<div class="iss-feed-text nt-box" data-note-fold role="button" tabindex="0" aria-expanded="true">${quienLaVeHtml(visibilidad)}<div class="nt-text">${delante}${esc(texto)}</div><i class="nt-chev">${DESPLEGAR}</i></div>`;
-const cajaPlegadaHtml = ({ delante = '', texto, visibilidad }) => `<div class="iss-feed-text nt-box nt-folded${tieneMas(texto) ? '' : ' nt-short'}" data-note-fold role="button" tabindex="0" aria-expanded="false">${delante}<span class="nt-first">${esc(primeraFrase(texto))}</span>${quienLaVeHtml(visibilidad)}<i class="nt-chev">${DESPLEGAR}</i></div>`;
+const cajaPlegadaHtml = ({ delante = '', texto, visibilidad }) => `<div class="iss-feed-text nt-box nt-folded${tieneMas(texto) ? '' : ' nt-short'}" data-note-fold role="button" tabindex="0" aria-expanded="false">${delante}<span class="nt-first" data-marca="primera-frase">${esc(primeraFrase(texto))}</span>${quienLaVeHtml(visibilidad)}<i class="nt-chev">${DESPLEGAR}</i></div>`;
 
 const contenidoDeLlamada = (llamada, visibilidad) => {
   const texto = llamada.dicho || (llamada.atendida ? '' : SIN_RESPUESTA);
