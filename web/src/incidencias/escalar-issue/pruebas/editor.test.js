@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
 import { conBorrador, cursorEn, escribir, imagen, pegar, volcar } from './ayudantes.js';
 import { EN_EL_MOTIVO } from './constantes-pantalla.js';
+import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 
 test('del editor al campo: el texto tal cual, cada ficha como [imagenN], los saltos y bloques como líneas, sin el apoyo invisible ni comentarios', async (t) => {
   const { f } = await conBorrador(t, EN_EL_MOTIVO);
@@ -23,12 +24,12 @@ test('una captura pegada va donde está el cursor, con un espacio a cada lado si
   cursorEn(editor.firstChild, 0);
   pegar(editor, [imagen('dos.png')]);
   await asentar();
-  assert.deepEqual([f().elements.reason.value, editor.querySelector('.rv-chip').nextSibling.nodeValue], ['[imagen2] hola', ' ']);
+  assert.deepEqual([f().elements.reason.value, editor.querySelector(conMarca('ficha')).nextSibling.nodeValue], ['[imagen2] hola', ' ']);
   escribir(f(), 'fin');
   cursorEn(editor.firstChild, 3);
   pegar(editor, [imagen('tres.png')]);
   await asentar();
-  assert.deepEqual([f().elements.reason.value, editor.querySelector('.rv-chip').nextSibling.nodeValue], ['fin [imagen3]', '\u200B']);
+  assert.deepEqual([f().elements.reason.value, editor.querySelector(conMarca('ficha')).nextSibling.nodeValue], ['fin [imagen3]', '\u200B']);
 });
 
 test('sin cursor en el motivo, o con él en otra parte, la captura va al final', async (t) => {
@@ -39,7 +40,7 @@ test('sin cursor en el motivo, o con él en otra parte, la captura va al final',
   await asentar();
   assert.equal(f().elements.reason.value, 'texto[imagen1]');
   escribir(f(), 'otro');
-  cursorEn(f().querySelector('.rv-head h3').firstChild, 2);
+  cursorEn(f().querySelector(conMarca('titulo-de-escalar')).firstChild, 2);
   pegar(editor, [imagen('dos.png')]);
   await asentar();
   assert.equal(f().elements.reason.value, 'otro[imagen2]');

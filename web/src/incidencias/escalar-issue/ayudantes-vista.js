@@ -9,19 +9,19 @@ import { FEED, FLUJOS, PASOS, PLENO, SE_GUARDA_SOLO, ULTIMO } from './constantes
 
 export const medidorHtml = (texto, campo) => {
   const { level, pct, label } = calidadDe(texto, PLENO[campo]);
-  return `<div class="rv-meter" data-meter="${campo}" data-level="${level}" aria-hidden="true"><div class="rv-meter-bar"><i style="width:${pct}%"></i></div><span>${label}</span></div>`;
+  return `<div class="rv-meter" data-meter="${campo}" data-level="${level}" aria-hidden="true"><div class="rv-meter-bar"><i data-marca="relleno-del-medidor" style="width:${pct}%"></i></div><span>${label}</span></div>`;
 };
 
 export const marcaHecha = ({ at, who, text }, cambiada) => `<button type="button" class="rv-done${cambiada ? ' changed' : ''}" data-restore-note data-original="${esc(text)}"${cambiada ? '' : ' disabled'}><span data-done>${HECHO}Se completó el ${corta(at)} por ${esc(who)}</span><span data-restore>${DESHACER}Restaurar la nota de ${esc(who)}</span></button>`;
 
 export const referenciaHtml = (id, enlace) => (enlace
-  ? `<a class="rv-id" href="${esc(enlace)}" target="_blank" rel="noopener" title="Abrir el ticket">${esc(id)}</a>`
-  : `<span class="rv-id">${esc(id)}</span>`);
+  ? `<a class="rv-id" data-marca="referencia-de-la-issue" href="${esc(enlace)}" target="_blank" rel="noopener" title="Abrir el ticket">${esc(id)}</a>`
+  : `<span class="rv-id" data-marca="referencia-de-la-issue">${esc(id)}</span>`);
 
-const puntoHtml = (nota) => `<li class="${nota.note ? 'ok' : 'no'}"><i>${nota.note ? HECHO : FALTA}</i><span>${nota.label}</span><small>${nota.note ? `${corta(nota.note.at)} · ${esc(nota.note.who)}` : 'Falta'}</small></li>`;
+const puntoHtml = (nota) => `<li class="${nota.note ? 'ok' : 'no'}" data-marca="${nota.note ? 'nota-escrita' : 'nota-que-falta'}"><i>${nota.note ? HECHO : FALTA}</i><span>${nota.label}</span><small>${nota.note ? `${corta(nota.note.at)} · ${esc(nota.note.who)}` : 'Falta'}</small></li>`;
 
 export const bloqueadoHtml = (id, comprobado) => `<div class="rb" role="alertdialog" aria-labelledby="rb-title">
-    <div class="rb-head">
+    <div class="rb-head" data-marca="cabecera-del-aviso">
       <span class="rb-icon">${AVISO}</span>
       <div>
         <h3 id="rb-title">Aún no se puede escalar</h3>
@@ -34,9 +34,9 @@ export const bloqueadoHtml = (id, comprobado) => `<div class="rb" role="alertdia
     </footer>
   </div>`;
 
-export const buscandoHtml = () => `<div class="iss-esc-searching">${loaderHtml({ title: 'Buscando escalados del mismo problema' })}</div>`;
+export const buscandoHtml = () => `<div class="iss-esc-searching" data-marca="buscando-escalados">${loaderHtml({ title: 'Buscando escalados del mismo problema' })}</div>`;
 
-const enlazadoBien = (ticket) => `<small class="ok">Correcto${ticket.changed ? `: se guardará como <b>${esc(ticket.value)}</b>` : ''}.</small>`;
+const enlazadoBien = (ticket) => `<small class="ok" data-marca="ticket-reconocido">Correcto${ticket.changed ? `: se guardará como <b>${esc(ticket.value)}</b>` : ''}.</small>`;
 
 const enlazadoMal = (ticket) => (ticket.state === 'many' ? `<small class="bad">Hay ${ticket.tickets.length} claves: escribe solo una.</small>` : `<small class="bad">«${esc(ticket.bad)}» no es una clave: PROYECTO-número o INC y 12 dígitos.</small>`);
 
@@ -48,13 +48,13 @@ export const enlazadoHtml = (texto) => {
 
 const pasosHtml = (modo) => {
   const flujo = FLUJOS[modo];
-  return `<ol class="rv-steps" hidden>${PASOS.filter((paso) => paso.n !== 1).map((paso) => `<li data-step-mark="${paso.n}"${paso.n === flujo.at(-1) ? ' class="last"' : ''}${flujo.includes(paso.n) ? '' : ' hidden'}><i>${paso.n === FEED ? 1 : paso.n - 1}</i><span>${paso.title}</span></li>`).join('')}</ol>`;
+  return `<ol class="rv-steps" data-marca="barra-de-pasos" hidden>${PASOS.filter((paso) => paso.n !== 1).map((paso) => `<li data-step-mark="${paso.n}"${paso.n === flujo.at(-1) ? ' class="last"' : ''}${flujo.includes(paso.n) ? '' : ' hidden'}><i>${paso.n === FEED ? 1 : paso.n - 1}</i><span data-marca="nombre-del-paso">${paso.title}</span></li>`).join('')}</ol>`;
 };
 
 const coincidenciasHtml = (encontrados, valores, destinos) => (encontrados.length ? encontrados.map((abierto) => coincidenciaHtml(abierto, valores, destinos)).join('') : '<p class="iss-esc-none">Ningún escalado del mismo problema</p>');
 
 const pasoDeCoincidencias = (encontrados, valores, destinos) => `<section class="rv-step rv-step-one iss-esc-pick" data-rstep="1">
-        <div class="iss-esc-find">
+        <div class="iss-esc-find" data-marca="buscador-de-tickets">
           <input type="radio" class="iss-sr" name="linked" value="other" tabindex="-1" aria-hidden="true"${valores.linked === 'other' ? ' checked' : ''} />
           <i>${BUSCAR}</i>
           <input name="linkedOther" class="iss-mono" value="${esc(valores.linkedOther ?? '')}" placeholder="Busca un ticket de Jira: PROYECTO-número o INC…" aria-label="Buscar un ticket de Jira" autocomplete="off" spellcheck="false" />
@@ -62,7 +62,7 @@ const pasoDeCoincidencias = (encontrados, valores, destinos) => `<section class=
         </div>
         <div class="rv-cap"><b>Tickets que pueden tener similitud con esta incidencia</b></div>
         <div class="rv-text">
-          <fieldset class="iss-esc-open">
+          <fieldset class="iss-esc-open" data-marca="coincidencias">
             ${coincidenciasHtml(encontrados, valores, destinos)}
           </fieldset>
         </div>
@@ -77,7 +77,7 @@ const pasoDelComentario = (valores) => `<section class="rv-step rv-step-one" dat
 
 const pasoDelDestino = (destinos, valores) => `<section class="rv-step rv-step-one" data-rstep="2" hidden>
         <div class="rv-cap"><b>¿A quién se escala?</b><button type="button" class="rv-link iss-esc-ai" data-esc-help>¿Dudas? Pregúntale a la IA</button></div>
-        <div class="rv-text iss-esc-scroll">
+        <div class="rv-text iss-esc-scroll" data-marca="lista-de-destinos">
           ${destinosHtml(destinos, valores)}
         </div>
       </section>`;
@@ -120,7 +120,7 @@ export const formularioHtml = ({ issue, destinos, encontrados, comprobado, guard
   const valores = valoresDeInicio({ issue, abiertos: encontrados, comprobado, guardado });
   const modo = valores.mode === 'link' ? 'link' : 'escalate';
   return `<form class="iss-act-form rv iss-esc" data-act-form="escalate" data-step="1" novalidate>
-    <header class="rv-head"><h3>${issue.status === 'RESOLVED' ? 'Escalar por la causa raíz' : 'Escalar incidencia'}</h3>${referenciaHtml(issue.id, enlace)}</header>
+    <header class="rv-head" data-marca="cabecera-de-escalar"><h3 data-marca="titulo-de-escalar">${issue.status === 'RESOLVED' ? 'Escalar por la causa raíz' : 'Escalar incidencia'}</h3>${referenciaHtml(issue.id, enlace)}</header>
     ${pasosHtml(modo)}
     <input type="hidden" name="step" value="1" />
     <input type="hidden" name="mode" value="${modo}" />
@@ -137,7 +137,7 @@ export const formularioHtml = ({ issue, destinos, encontrados, comprobado, guard
 
       ${pasoDelResumen()}
     </div>
-    <p class="iss-act-err" hidden></p>
+    <p class="iss-act-err" data-marca="error-de-escalar" hidden></p>
     ${pieHtml(guardado)}
     <section class="iss-esc-detail" data-esc-detail hidden></section>
   </form>`;

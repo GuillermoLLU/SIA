@@ -31,7 +31,7 @@ const buscarPrimero = async (e, f) => {
 };
 
 const empezar = (e, inicio, enlace) => {
-  e.raiz.insertAdjacentHTML('beforeend', `<div class="iss-modal">${formularioHtml({ issue: e.issue, destinos: e.destinos, encontrados: e.encontrados, comprobado: inicio.check, guardado: inicio.draft, enlace })}</div>`);
+  e.raiz.insertAdjacentHTML('beforeend', `<div class="iss-modal" data-marca="ventana-de-escalar">${formularioHtml({ issue: e.issue, destinos: e.destinos, encontrados: e.encontrados, comprobado: inicio.check, guardado: inicio.draft, enlace })}</div>`);
   const f = formulario(e);
   pintarPie(f);
   const paso = pasoDondeSeguir(inicio.draft, { destinos: e.destinos, issue: e.issue });
@@ -39,7 +39,7 @@ const empezar = (e, inicio, enlace) => {
 };
 
 const bloquear = (e, id, comprobado) => {
-  e.raiz.insertAdjacentHTML('beforeend', `<div class="iss-modal">${bloqueadoHtml(id, comprobado)}</div>`);
+  e.raiz.insertAdjacentHTML('beforeend', `<div class="iss-modal" data-marca="ventana-de-escalar">${bloqueadoHtml(id, comprobado)}</div>`);
   e.raiz.querySelector('[data-escalate-chat]').focus();
 };
 

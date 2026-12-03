@@ -6,16 +6,17 @@ import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
 import { avanzar, cargador, conBorrador, conFicheros, enviar, error, imagen, llamadasA, pasoDe, pie, pulsar, senalado, teclear, textoDe, visibles } from './ayudantes.js';
 import { AL_ESCALAR, A_OTRO, A_REMEDY, COMENTARIO, EN_EL_RESUMEN, EN_REQUISITOS, MOTIVO, PARA_UNIR } from './constantes-pantalla.js';
 import { ISSUE_SISU } from './constantes.js';
+import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 
 test('al llegar al resumen, la IA redacta el borrador por fases y queda para revisar con «Crear escalado»', async (t) => {
   const { f } = await conBorrador(t, EN_REQUISITOS);
   await pulsar(f().querySelector('[data-step-next]'));
-  assert.deepEqual([pasoDe(f()), 'preparing' in f().dataset, f().querySelector('.rv-steps').hidden, pie(f()), cargador(f())], [5, true, true, [], [false, 'Redactando el escalado', ['Leyendo todo lo que has escrito*', 'Formateando y mejorando el texto', 'Preparando el borrador del escalado']]]);
+  assert.deepEqual([pasoDe(f()), 'preparing' in f().dataset, f().querySelector(conMarca('barra-de-pasos')).hidden, pie(f()), cargador(f())], [5, true, true, [], [false, 'Redactando el escalado', ['Leyendo todo lo que has escrito*', 'Formateando y mejorando el texto', 'Preparando el borrador del escalado']]]);
   await avanzar(t, PHASE_MS, PHASE_MS, PHASE_MS);
   assert.deepEqual([cargador(f())[2], f().querySelector('[data-loader]').classList.contains('leaving')], [['Leyendo todo lo que has escrito+', 'Formateando y mejorando el texto+', 'Preparando el borrador del escalado+'], true]);
   await avanzar(t, FADE_MS);
-  assert.deepEqual([cargador(f())[0], 'preparing' in f().dataset, 'viewing' in f().dataset, f().querySelector('[data-esc-ticket]').hidden, f().querySelector('[data-esc-cap]').hidden, f().querySelector('.rv-steps').hidden, pie(f()), document.activeElement], [true, false, true, false, false, true, ['Requisitos', 'Crear escalado'], f().querySelector('[data-confirm-send]')]);
-  assert.deepEqual([...f().querySelectorAll('[data-esc-ticket] h5')].map(textoDe), ['Destino', 'Prioridad del Jira', 'Título', 'Motivo del escalado', 'Situación inicial', 'Recurrencia', 'Análisis', 'Antecedentes', 'Lo mínimo']);
+  assert.deepEqual([cargador(f())[0], 'preparing' in f().dataset, 'viewing' in f().dataset, f().querySelector('[data-esc-ticket]').hidden, f().querySelector('[data-esc-cap]').hidden, f().querySelector(conMarca('barra-de-pasos')).hidden, pie(f()), document.activeElement], [true, false, true, false, false, true, ['Requisitos', 'Crear escalado'], f().querySelector('[data-confirm-send]')]);
+  assert.deepEqual([...f().querySelectorAll(conMarca('apartado-del-ticket'))].map(textoDe), ['Destino', 'Prioridad del Jira', 'Título', 'Motivo del escalado', 'Situación inicial', 'Recurrencia', 'Análisis', 'Antecedentes', 'Lo mínimo']);
 });
 
 test('con archivos, la redacción los unifica y el borrador los lleva adjuntos', async (t) => {
@@ -26,7 +27,7 @@ test('con archivos, la redacción los unifica y el borrador los lleva adjuntos',
   await pulsar(f().querySelector('[data-step-next]'));
   assert.deepEqual(cargador(f())[2], ['Leyendo todo lo que has escrito*', 'Formateando y mejorando el texto', 'Unificando archivos', 'Preparando el borrador del escalado']);
   await avanzar(t, PHASE_MS, PHASE_MS, PHASE_MS, PHASE_MS, FADE_MS);
-  assert.deepEqual([...f().querySelectorAll('[data-esc-ticket] .rv-rep-att b')].map(textoDe), ['uno.png']);
+  assert.deepEqual([...f().querySelectorAll(conMarca('adjunto'))].map(textoDe), ['uno.png']);
 });
 
 test('volver desde el borrador lo esconde; al volver al resumen se redacta otra vez', async (t) => {
@@ -56,12 +57,12 @@ test('crear el escalado: se manda una vez, se van el borrador y los botones, pas
   assert.deepEqual([f().querySelector('[data-esc-ticket]').hidden, cargador(f())], [true, [false, 'Escalando la incidencia', ['Creando el escalado*', 'Registrando en Remedy', 'Avisando al centro', 'Pasando a Pendiente (proveedor)']]]);
   await avanzar(t, PHASE_MS, PHASE_MS, PHASE_MS, PHASE_MS, FADE_MS);
   const hecho = f().querySelector('[data-esc-done]');
-  assert.deepEqual([hecho.hidden, textoDe(hecho.querySelector('h4')), textoDe(hecho.querySelector('p')), hecho.querySelector('code').textContent, textoDe(hecho.querySelector('small'))], [false, 'Nuevo escalado a SISUPAC · N3 SISU', 'Registrado en Remedy · Pendiente (proveedor) · Centro avisado', 'SISUPAC-0000', 'De ejemplo hasta conectar Jira']);
+  assert.deepEqual([hecho.hidden, textoDe(hecho.querySelector(conMarca('resultado'))), textoDe(hecho.querySelector(conMarca('lo-hecho'))), hecho.querySelector(conMarca('clave-escalada')).textContent, textoDe(hecho.querySelector(conMarca('clave-de-ejemplo')))], [false, 'Nuevo escalado a SISUPAC · N3 SISU', 'Registrado en Remedy · Pendiente (proveedor) · Centro avisado', 'SISUPAC-0000', 'De ejemplo hasta conectar Jira']);
   assert.deepEqual([cargador(f())[0], pie(f()), document.activeElement, f().querySelector('[data-autosave]').hidden, escaladas], [true, ['Cerrar'], f().querySelector('[data-esc-close]'), true, []]);
   await pulsar(f().querySelector('[data-esc-close]'));
   await pulsar(f().querySelector('[data-esc-close]'), 2);
   await pulsar(f().querySelector('[data-esc-close]'));
-  assert.deepEqual([raiz.querySelector('.iss-modal').classList.contains('closing'), escaladas], [true, []]);
+  assert.deepEqual([raiz.querySelector(conMarca('ventana-de-escalar')).classList.contains('closing'), escaladas], [true, []]);
   await avanzar(t, CIERRE_MS - 1);
   assert.deepEqual(escaladas, []);
   await avanzar(t, 1);
@@ -77,7 +78,7 @@ test('si el bridge no lo escala, vuelve el borrador con su motivo; retocarlo qui
   assert.deepEqual([error(f()), cargador(f())[0], f().querySelector('[data-esc-ticket]').hidden, f().querySelector('[data-esc-cap]').hidden, f().querySelector('[data-confirm-send]').disabled, pie(f()), escaladas], ['Remedy no responde.', true, false, false, false, ['Requisitos', 'Crear escalado'], []]);
   await avanzar(t, PHASE_MS);
   assert.equal(cargador(f())[2][0], 'Creando el escalado*');
-  f().querySelector('.rv-rep-edit').dispatchEvent(new window.Event('input', { bubbles: true }));
+  f().querySelector(conMarca('borrador-del-ticket')).dispatchEvent(new window.Event('input', { bubbles: true }));
   assert.equal(error(f()), null);
   await pulsar(f().querySelector('[data-confirm-send]'));
   await avanzar(t, FADE_MS, PHASE_MS, PHASE_MS, PHASE_MS, PHASE_MS, FADE_MS);
@@ -94,7 +95,7 @@ test('unir: se manda el comentario una vez, se va, pasan las fases de actualizar
   assert.deepEqual([visibles(f()), cargador(f())], [[5], [false, 'Actualizando el escalado', ['Comentando en el escalado*', 'Registrando en Remedy', 'Pasando a Pendiente (proveedor)']]]);
   await avanzar(t, PHASE_MS, PHASE_MS, PHASE_MS, FADE_MS);
   const hecho = f().querySelector('[data-esc-done]');
-  assert.deepEqual([textoDe(hecho.querySelector('h4')), textoDe(hecho.querySelector('p')), hecho.querySelector('code').textContent, hecho.querySelector('small'), pie(f())], ['Escalado actualizado', 'Comentado en Jira y en Remedy · Pendiente (proveedor)', 'SISUPAC-9211', null, ['Cerrar']]);
+  assert.deepEqual([textoDe(hecho.querySelector(conMarca('resultado'))), textoDe(hecho.querySelector(conMarca('lo-hecho'))), hecho.querySelector(conMarca('clave-escalada')).textContent, hecho.querySelector(conMarca('clave-de-ejemplo')), pie(f())], ['Escalado actualizado', 'Comentado en Jira y en Remedy · Pendiente (proveedor)', 'SISUPAC-9211', null, ['Cerrar']]);
   escalador.cerrar();
   escalador.cerrar();
   assert.deepEqual(escaladas, [['SISUPAC-9211', 'link']]);
@@ -127,7 +128,7 @@ test('por la causa raíz, a Remedy: sin pasar a pendiente, sigue resuelta y con 
   assert.deepEqual(cargador(f())[2], ['Creando el escalado*', 'Registrando en Remedy', 'Avisando al centro']);
   await avanzar(t, PHASE_MS, PHASE_MS, PHASE_MS, FADE_MS);
   const hecho = f().querySelector('[data-esc-done]');
-  assert.deepEqual([textoDe(hecho.querySelector('h4')), textoDe(hecho.querySelector('p')), hecho.querySelector('code').textContent], ['Nuevo escalado a Maestros · N2', 'Registrado en Remedy · Sigue Resuelta', 'INC000000000000']);
+  assert.deepEqual([textoDe(hecho.querySelector(conMarca('resultado'))), textoDe(hecho.querySelector(conMarca('lo-hecho'))), hecho.querySelector(conMarca('clave-escalada')).textContent], ['Nuevo escalado a Maestros · N2', 'Registrado en Remedy · Sigue Resuelta', 'INC000000000000']);
   await pulsar(f().querySelector('[data-esc-close]'));
   await avanzar(t, CIERRE_MS);
   assert.deepEqual(escaladas, [['Maestros · N2', 'escalate']]);
@@ -139,7 +140,7 @@ test('a otro equipo fuera del mapa: el aviso lleva su nombre sin espacios y no h
   await pulsar(f().querySelector('[data-confirm-send]'));
   await avanzar(t, FADE_MS, PHASE_MS, PHASE_MS, PHASE_MS, PHASE_MS, FADE_MS);
   const hecho = f().querySelector('[data-esc-done]');
-  assert.deepEqual([textoDe(hecho.querySelector('h4')), hecho.querySelector('[data-copy]')], ['Nuevo escalado a Básculas Norte', null]);
+  assert.deepEqual([textoDe(hecho.querySelector(conMarca('resultado'))), hecho.querySelector('[data-copy]')], ['Nuevo escalado a Básculas Norte', null]);
   await pulsar(f().querySelector('[data-esc-close]'));
   await avanzar(t, CIERRE_MS);
   assert.deepEqual(escaladas, [['Básculas Norte', 'escalate']]);
@@ -153,7 +154,7 @@ test('si la ventana se cierra mientras se escala y el bridge lo escala, no se pi
   await pulsar(formulario.querySelector('[data-confirm-send]'));
   await avanzar(t, FADE_MS, PHASE_MS, PHASE_MS, PHASE_MS, PHASE_MS);
   escalador.cerrar();
-  raiz.querySelector('.iss-modal').remove();
+  raiz.querySelector(conMarca('ventana-de-escalar')).remove();
   soltar[0]({ status: 200, body: { ok: true } });
   await avanzar(t, FADE_MS);
   assert.deepEqual([formulario.querySelector('[data-esc-done]').hidden, error(formulario), escaladas], [true, null, []]);
@@ -167,7 +168,7 @@ test('si la ventana se cierra mientras se escala y el bridge falla, no se pinta 
   await pulsar(formulario.querySelector('[data-confirm-send]'));
   await avanzar(t, FADE_MS, PHASE_MS);
   escalador.cerrar();
-  raiz.querySelector('.iss-modal').remove();
+  raiz.querySelector(conMarca('ventana-de-escalar')).remove();
   soltar[0]({ status: 500, body: { error: 'Caído' } });
   await asentar();
   assert.deepEqual([error(formulario), formulario.querySelector('[data-confirm-send]').disabled], [null, true]);

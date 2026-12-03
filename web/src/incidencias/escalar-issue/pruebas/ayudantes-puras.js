@@ -14,7 +14,7 @@ export const conElBridge = () => {
   return { api: createApi(API_BASE, () => CABECERAS, red), llamadas };
 };
 
-export const filasDelTicket = (html) => [...html.matchAll(/<h5>([^<]+)<\/h5><p>([^<]*)<\/p>/g)].map(([, titulo, texto]) => [titulo, texto]);
+export const filasDelTicket = (html) => [...html.matchAll(/<h5 data-marca="apartado-del-ticket">([^<]+)<\/h5><p>([^<]*)<\/p>/g)].map(([, titulo, texto]) => [titulo, texto]);
 
 export const fasesDe = (html) => [...html.matchAll(/<\/i>([^<]+)/g)].map(([, fase]) => fase);
 

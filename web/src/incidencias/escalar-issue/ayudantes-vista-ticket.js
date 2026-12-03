@@ -16,7 +16,7 @@ const esperandoHtml = (abierto) => (abierto.waiting.length ? `<section class="is
 
 export const detalleHtml = (abierto, destinos) => `<header class="iss-esc-detail-h">
       <button type="button" class="lab-btn iss-esc-detail-back" data-detail-back>${BACK_ARROW}Volver al listado</button>
-      <h3>${esc(abierto.title)}</h3>
+      <h3 data-marca="titulo-del-detalle">${esc(abierto.title)}</h3>
       <b class="iss-mono">${esc(abierto.ticket)}</b>
     </header>
     <dl class="iss-esc-facts">
@@ -58,10 +58,10 @@ const filasDelTicket = (valores, { issue, destinos, comprobado }) => {
   ].filter(Boolean);
 };
 
-const adjuntoHtml = (fichero) => `<div class="rv-rep-att"><i>${FICHERO}</i><div><b>${esc(fichero.name)}</b><small>Adjunto · ${kbDe(fichero.size)}</small></div></div>`;
+const adjuntoHtml = (fichero) => `<div class="rv-rep-att"><i>${FICHERO}</i><div><b data-marca="adjunto">${esc(fichero.name)}</b><small>Adjunto · ${kbDe(fichero.size)}</small></div></div>`;
 
 export const ticketHtml = (valores, contexto) => `<div class="rv-rpanel"><section class="rv-rep rv-rep-mail">
-          <div class="rv-rep-edit" contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Borrador del escalado">${filasDelTicket(valores, contexto).map(([titulo, texto]) => `<h5>${titulo}</h5><p>${esc(texto)}</p>`).join('')}</div>
+          <div class="rv-rep-edit" data-marca="borrador-del-ticket" contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Borrador del escalado">${filasDelTicket(valores, contexto).map(([titulo, texto]) => `<h5 data-marca="apartado-del-ticket">${titulo}</h5><p>${esc(texto)}</p>`).join('')}</div>
           ${contexto.ficheros.map(adjuntoHtml).join('')}
         </section></div>`;
 
@@ -70,10 +70,10 @@ const loHechoHtml = (modo, causaRaiz) => {
   return causaRaiz ? 'Registrado en Remedy · Sigue Resuelta' : 'Registrado en Remedy · Pendiente (proveedor) · Centro avisado';
 };
 
-const elTicketHtml = (resultado) => (resultado ? `<div class="iss-esc-ticket"><span>Escalado</span><code>${esc(resultado.ticket)}</code><button type="button" class="lab-btn" data-copy="${esc(resultado.ticket)}">Copiar</button></div>
-          ${resultado.sample ? '<small>De ejemplo hasta conectar Jira</small>' : ''}` : '');
+const elTicketHtml = (resultado) => (resultado ? `<div class="iss-esc-ticket"><span>Escalado</span><code data-marca="clave-escalada">${esc(resultado.ticket)}</code><button type="button" class="lab-btn" data-copy="${esc(resultado.ticket)}">Copiar</button></div>
+          ${resultado.sample ? '<small data-marca="clave-de-ejemplo">De ejemplo hasta conectar Jira</small>' : ''}` : '');
 
 export const finHtml = (resultado, destino, modo, causaRaiz) => `<i class="iss-esc-done-ok" aria-hidden="true">✓</i>
-          <h4>${modo === 'link' ? 'Escalado actualizado' : `Nuevo escalado a ${esc(destino)}`}</h4>
-          <p>${loHechoHtml(modo, causaRaiz)}</p>
+          <h4 data-marca="resultado">${modo === 'link' ? 'Escalado actualizado' : `Nuevo escalado a ${esc(destino)}`}</h4>
+          <p data-marca="lo-hecho">${loHechoHtml(modo, causaRaiz)}</p>
           ${elTicketHtml(resultado)}`;

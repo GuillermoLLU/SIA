@@ -8,7 +8,7 @@ import { ANALISIS, BLOQUEADO, COMPROBADO, ISSUE } from './constantes.js';
 
 test('el detalle de un ticket sugerido: volver al listado, el título y la clave; sus datos, lo que dice y quién espera', () => {
   const html = detalleHtml(TICKETS_ABIERTOS[0], DESTINOS);
-  assert.match(html, /^<header class="iss-esc-detail-h">\s*<button type="button" class="lab-btn iss-esc-detail-back" data-detail-back><svg[\s\S]*?<\/svg>Volver al listado<\/button>\s*<h3>Lentitud RFID en packing<\/h3>\s*<b class="iss-mono">SISUPAC-9211<\/b>\s*<\/header>/);
+  assert.match(html, /^<header class="iss-esc-detail-h">\s*<button type="button" class="lab-btn iss-esc-detail-back" data-detail-back><svg[\s\S]*?<\/svg>Volver al listado<\/button>\s*<h3 data-marca="titulo-del-detalle">Lentitud RFID en packing<\/h3>\s*<b class="iss-mono">SISUPAC-9211<\/b>\s*<\/header>/);
   assert.deepEqual([...html.matchAll(/<dt>([^<]+)<\/dt><dd>(.*?)<\/dd>/g)].map(([, dato, valor]) => [dato, valor]), [
     ['Estado', '<span class="iss-esc-state">En curso</span>'], ['Prioridad', 'Muy importante'], ['Equipo', 'SISUPAC · N3 SISU'], ['Abierto', '27/10 09:12'], ['Último movimiento', '29/10 11:40'], ['Esperando', '5 incidencias'],
   ]);
@@ -19,7 +19,7 @@ test('el detalle de un ticket sugerido: volver al listado, el título y la clave
 
 test('en el detalle todo va escapado; lo que no se sabe, con una raya', () => {
   const html = detalleHtml(DETALLE_RARO, DESTINOS);
-  assert.match(html, /<h3>A &lt;b&gt;<\/h3>\s*<b class="iss-mono">T&amp;1<\/b>/);
+  assert.match(html, /<h3 data-marca="titulo-del-detalle">A &lt;b&gt;<\/h3>\s*<b class="iss-mono">T&amp;1<\/b>/);
   assert.deepEqual([...html.matchAll(/<dt>([^<]+)<\/dt><dd>(.*?)<\/dd>/g)].map(([, dato, valor]) => [dato, valor]), [
     ['Estado', '<span class="iss-esc-state">&lt;s&gt;</span>'], ['Prioridad', '&lt;P&gt;'], ['Equipo', '—'], ['Abierto', '—'], ['Último movimiento', '—'], ['Esperando', '1 incidencia'],
   ]);
@@ -49,7 +49,7 @@ test('las fases al cerrar: al unir, comentar; al escalar, crear, avisar y pasar 
 
 test('el borrador del ticket: el destino y su herramienta, la prioridad del Jira, lo escrito, las notas y lo mínimo confirmado, retocable como texto', () => {
   const html = ticketHtml({ mode: 'escalate', dest: 'sisupac', reason: 'Timeouts <8 s>', jiraPriority: 'HIGH', mins: 'logs,form' }, { issue: ISSUE, destinos: DESTINOS, comprobado: COMPROBADO, ficheros: [] });
-  assert.match(html, /^<div class="rv-rpanel"><section class="rv-rep rv-rep-mail">\s*<div class="rv-rep-edit" contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Borrador del escalado"><h5>Destino<\/h5>/);
+  assert.match(html, /^<div class="rv-rpanel"><section class="rv-rep rv-rep-mail">\s*<div class="rv-rep-edit" data-marca="borrador-del-ticket" contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Borrador del escalado"><h5 data-marca="apartado-del-ticket">Destino<\/h5>/);
   assert.deepEqual(filasDelTicket(html), [
     ['Destino', 'SISUPAC · N3 SISU · Jira de SISUPAC'], ['Prioridad del Jira', 'Muy importante'], ['Título', 'INC1 · PDA &lt;sin&gt; red'], ['Motivo del escalado', 'Timeouts &lt;8 s&gt;'],
     ['Situación inicial', 'La PDA 3 no lee'], ['Recurrencia', 'Primera vez'], ['Análisis', 'La cola &lt;se llena&gt; al leer un bulto sin etiqueta'], ['Antecedentes', 'Pasó en la PDA 2 la semana pasada'], ['Lo mínimo', 'Formulario de SIGLO · Logs'],
@@ -79,17 +79,17 @@ test('en el borrador, el análisis no se repite si el motivo ya es él, la nota 
 
 test('el borrador lleva los archivos adjuntos, con su nombre escapado y su peso', () => {
   const html = ticketHtml({ dest: 'maestros', reason: 'x' }, { issue: ISSUE, destinos: DESTINOS, comprobado: COMPROBADO, ficheros: FICHEROS });
-  assert.deepEqual([...html.matchAll(/<div class="rv-rep-att"><i><svg[\s\S]*?<\/svg><\/i><div><b>([^<]+)<\/b><small>([^<]+)<\/small><\/div><\/div>/g)].map(([, nombre, peso]) => [nombre, peso]), [['logs &lt;1&gt;.zip', 'Adjunto · 2 KB'], ['cap&quot;1&quot;.png', 'Adjunto · 1 KB']]);
+  assert.deepEqual([...html.matchAll(/<div class="rv-rep-att"><i><svg[\s\S]*?<\/svg><\/i><div><b data-marca="adjunto">([^<]+)<\/b><small>([^<]+)<\/small><\/div><\/div>/g)].map(([, nombre, peso]) => [nombre, peso]), [['logs &lt;1&gt;.zip', 'Adjunto · 2 KB'], ['cap&quot;1&quot;.png', 'Adjunto · 1 KB']]);
 });
 
 test('al acabar un escalado nuevo: a quién, lo hecho y el ticket para copiarlo, de ejemplo hasta conectar Jira', () => {
-  assert.equal(finHtml({ ticket: 'SISUPAC-0000', sample: true }, 'SISUPAC · N3 SISU', 'escalate', false), '<i class="iss-esc-done-ok" aria-hidden="true">✓</i>\n          <h4>Nuevo escalado a SISUPAC · N3 SISU</h4>\n          <p>Registrado en Remedy · Pendiente (proveedor) · Centro avisado</p>\n          <div class="iss-esc-ticket"><span>Escalado</span><code>SISUPAC-0000</code><button type="button" class="lab-btn" data-copy="SISUPAC-0000">Copiar</button></div>\n          <small>De ejemplo hasta conectar Jira</small>');
-  assert.match(finHtml({ ticket: 'T<1>', sample: false }, 'A <b>', 'escalate', true), /<h4>Nuevo escalado a A &lt;b&gt;<\/h4>\s*<p>Registrado en Remedy · Sigue Resuelta<\/p>\s*<div class="iss-esc-ticket"><span>Escalado<\/span><code>T&lt;1&gt;<\/code><button type="button" class="lab-btn" data-copy="T&lt;1&gt;">Copiar<\/button><\/div>\s*$/);
-  assert.match(finHtml(null, 'Operaciones', 'escalate', false), /<h4>Nuevo escalado a Operaciones<\/h4>\s*<p>Registrado en Remedy · Pendiente \(proveedor\) · Centro avisado<\/p>\s*$/);
+  assert.equal(finHtml({ ticket: 'SISUPAC-0000', sample: true }, 'SISUPAC · N3 SISU', 'escalate', false), '<i class="iss-esc-done-ok" aria-hidden="true">✓</i>\n          <h4 data-marca="resultado">Nuevo escalado a SISUPAC · N3 SISU</h4>\n          <p data-marca="lo-hecho">Registrado en Remedy · Pendiente (proveedor) · Centro avisado</p>\n          <div class="iss-esc-ticket"><span>Escalado</span><code data-marca="clave-escalada">SISUPAC-0000</code><button type="button" class="lab-btn" data-copy="SISUPAC-0000">Copiar</button></div>\n          <small data-marca="clave-de-ejemplo">De ejemplo hasta conectar Jira</small>');
+  assert.match(finHtml({ ticket: 'T<1>', sample: false }, 'A <b>', 'escalate', true), /<h4 data-marca="resultado">Nuevo escalado a A &lt;b&gt;<\/h4>\s*<p data-marca="lo-hecho">Registrado en Remedy · Sigue Resuelta<\/p>\s*<div class="iss-esc-ticket"><span>Escalado<\/span><code data-marca="clave-escalada">T&lt;1&gt;<\/code><button type="button" class="lab-btn" data-copy="T&lt;1&gt;">Copiar<\/button><\/div>\s*$/);
+  assert.match(finHtml(null, 'Operaciones', 'escalate', false), /<h4 data-marca="resultado">Nuevo escalado a Operaciones<\/h4>\s*<p data-marca="lo-hecho">Registrado en Remedy · Pendiente \(proveedor\) · Centro avisado<\/p>\s*$/);
 });
 
 test('al acabar de unir: escalado actualizado, comentado en Jira y en Remedy, con su clave y sin ejemplo', () => {
   const html = finHtml({ ticket: 'SISUPAC-9211', sample: false }, 'SISUPAC-9211', 'link', true);
-  assert.match(html, /<h4>Escalado actualizado<\/h4>\s*<p>Comentado en Jira y en Remedy · Pendiente \(proveedor\)<\/p>\s*<div class="iss-esc-ticket"><span>Escalado<\/span><code>SISUPAC-9211<\/code>/);
+  assert.match(html, /<h4 data-marca="resultado">Escalado actualizado<\/h4>\s*<p data-marca="lo-hecho">Comentado en Jira y en Remedy · Pendiente \(proveedor\)<\/p>\s*<div class="iss-esc-ticket"><span>Escalado<\/span><code data-marca="clave-escalada">SISUPAC-9211<\/code>/);
   assert.doesNotMatch(html, /De ejemplo/);
 });

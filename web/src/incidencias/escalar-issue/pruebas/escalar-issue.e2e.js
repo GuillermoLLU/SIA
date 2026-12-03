@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { abrirSia } from '../../../ui/pruebas/ayudantes-e2e.js';
+import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { E2E } from '../../../ui/pruebas/constantes.js';
 import { abrirEscalar, conFoto, contarEnvios, esperarCoincidencias } from './ayudantes-e2e.js';
 import { COMENTARIO_E2E, FOTO, FOTO_SIN_ANALISIS, MOTIVO_E2E, QUIEN_ESCALA } from './constantes-e2e.js';
@@ -11,8 +12,9 @@ test('Escalar una issue mía de la mesa a un equipo de desarrollo: destino, moti
   await esperarCoincidencias(pagina);
   await pagina.click('[data-step-next]');
   await pagina.click('[data-step-next]');
-  await pagina.locator('.rv-ed-note', { hasText: 'Elige el equipo' }).waitFor();
-  await pagina.click('.iss-esc-seg:has([name="dest"][value="sisupac"])');
+  await pagina.locator(conMarca('aviso-de-lo-que-falta')).waitFor();
+  assert.equal(await pagina.getAttribute('[data-act-form="escalate"]', 'data-step'), '2');
+  await pagina.click(`${conMarca('destino')}:has([name="dest"][value="sisupac"])`);
   await pagina.click('[data-step-next]');
   await pagina.fill('[data-ed="reason"]', MOTIVO_E2E);
   await pagina.click('[data-step-next]');
@@ -34,10 +36,10 @@ test('Unir una issue mía a un ticket ya escalado que se escribe: el ticket se r
   await abrirEscalar(pagina);
   await esperarCoincidencias(pagina);
   await pagina.fill('[name="linkedOther"]', 'tec: sisupac-77');
-  await pagina.locator('[data-esc-linked] .ok', { hasText: 'SISUPAC-77' }).waitFor();
+  await pagina.locator(`[data-esc-linked] ${conMarca('ticket-reconocido')}`).waitFor();
   await pagina.click('[data-step-next]');
-  await pagina.locator('#dialog-body', { hasText: 'SISUPAC-77' }).waitFor();
-  await pagina.click('#dialog-actions .lab-btn.primary');
+  await pagina.locator(`${conMarca('dialogo')}:not([hidden])`).waitFor();
+  await pagina.click(conMarca('aceptar'));
   await pagina.fill('[name="comment"]', COMENTARIO_E2E);
   const enviados = contarEnvios(pagina);
   await pagina.dblclick('[data-confirm-send]');
@@ -46,19 +48,19 @@ test('Unir una issue mía a un ticket ya escalado que se escribe: el ticket se r
   assert.deepEqual(errores, []);
 });
 
-test('Escalar sin el análisis escrito en Remedy: dice qué nota falta y no deja empezar', E2E, async (t) => {
+test('Escalar sin el análisis escrito en Remedy: sale el aviso con la nota que falta y no deja empezar', E2E, async (t) => {
   const { pagina, errores } = await abrirSia(t, { usuario: QUIEN_ESCALA, entorno: conFoto(FOTO_SIN_ANALISIS) });
   await abrirEscalar(pagina);
   await pagina.waitForSelector('[data-escalate-chat]');
   assert.equal(await pagina.locator('[data-act-form="escalate"]').count(), 0);
-  assert.match(await pagina.locator('.rb-list li.no').innerText(), /Análisis/);
+  assert.deepEqual([await pagina.locator(conMarca('nota-que-falta')).count(), await pagina.locator(conMarca('nota-escrita')).count()], [1, 3]);
   assert.deepEqual(errores, []);
 });
 
 test('Cerrar Escalar con Escape mientras busca escalados: la ventana se va y «Escalar» se puede volver a abrir', E2E, async (t) => {
   const { pagina, errores } = await abrirSia(t, { usuario: QUIEN_ESCALA, entorno: conFoto(FOTO) });
   await abrirEscalar(pagina);
-  await pagina.waitForSelector('.iss-esc-searching');
+  await pagina.waitForSelector(conMarca('buscando-escalados'));
   await pagina.keyboard.press('Escape');
   await pagina.waitForSelector('[data-act-form="escalate"]', { state: 'detached' });
   await pagina.waitForSelector('[data-act="escalate"]:not([disabled])', { timeout: 5_000 });

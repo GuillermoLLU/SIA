@@ -5,6 +5,7 @@ import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
 import { arrastre, avanzar, conBorrador, conFicheros, cursorEn, escribir, ficheros, imagen, llamadasA, pasoDe, pegar, pulsar, revocadas } from './ayudantes.js';
 import { AL_GUARDAR, CON_FICHAS, EN_EL_MOTIVO, EN_REQUISITOS, GRANDE, MOTIVO, PDF, VACIO } from './constantes-pantalla.js';
 import { ISSUE } from './constantes.js';
+import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 
 test('elegir archivos en el motivo: las imágenes entran como fichas al final del texto, con su miniatura; lo demás se lista con su peso', async (t) => {
   const { f, llamadas } = await conBorrador(t, EN_EL_MOTIVO);
@@ -12,7 +13,7 @@ test('elegir archivos en el motivo: las imágenes entran como fichas al final de
   conFicheros(entrada, [imagen('uno.png'), PDF, imagen('dos.png')]);
   await asentar();
   assert.deepEqual([f().elements.reason.value, entrada.value, ficheros(f())], ['[imagen1] [imagen2]', '', ['[imagen1]×', '[imagen2]×', 'log.pdf4 KB×']]);
-  assert.deepEqual([...f().querySelectorAll('.rv-img')].map((figura) => [figura.dataset.img, figura.querySelector('img').getAttribute('src'), figura.title]), [['1', 'blob:uno.png', 'uno.png · 1 KB. Arrástrala al texto para colocarla'], ['2', 'blob:dos.png', 'dos.png · 1 KB. Arrástrala al texto para colocarla']]);
+  assert.deepEqual([...f().querySelectorAll('[data-img]')].map((figura) => [figura.dataset.img, figura.querySelector(conMarca('miniatura')).getAttribute('src'), figura.title]), [['1', 'blob:uno.png', 'uno.png · 1 KB. Arrástrala al texto para colocarla'], ['2', 'blob:dos.png', 'dos.png · 1 KB. Arrástrala al texto para colocarla']]);
   await avanzar(t, AUTOGUARDADO_MS);
   assert.deepEqual(llamadasA(llamadas, AL_GUARDAR).map(({ reason }) => reason), ['[imagen1] [imagen2]']);
 });
@@ -36,7 +37,7 @@ test('quitar una imagen la quita del texto y suelta su dirección; quitar otro a
   await asentar();
   assert.equal(f().elements.reason.value, 'Mira [imagen1]');
   await pulsar(f().querySelector('[data-file-drop="0"]'));
-  assert.deepEqual([f().elements.reason.value, f().querySelector('[data-ed="reason"] .rv-chip'), ficheros(f()), revocadas()], ['Mira', null, ['log.pdf4 KB×'], ['blob:uno.png']]);
+  assert.deepEqual([f().elements.reason.value, f().querySelector(`[data-ed="reason"] ${conMarca('ficha')}`), ficheros(f()), revocadas()], ['Mira', null, ['log.pdf4 KB×'], ['blob:uno.png']]);
   await pulsar(f().querySelector('[data-file-drop="0"]'));
   assert.deepEqual([f().elements.reason.value, ficheros(f()), revocadas()], ['Mira', [], ['blob:uno.png']]);
 });
@@ -89,7 +90,7 @@ test('si la ventana se cierra mientras se añaden, no se añaden los que quedan'
   const formulario = f();
   conFicheros(formulario.querySelector('[data-esc-files]'), [imagen('uno.png'), imagen('dos.png')]);
   escalador.cerrar();
-  raiz.querySelector('.iss-modal').remove();
+  raiz.querySelector(conMarca('ventana-de-escalar')).remove();
   await asentar();
   assert.deepEqual([URL.createObjectURL.mock.callCount(), ficheros(formulario)], [1, []]);
 });
@@ -98,10 +99,10 @@ test('una imagen que acaba de comprobarse con la ventana ya cerrada no entra en 
   const { f, raiz, escalador } = await conBorrador(t, EN_EL_MOTIVO);
   conFicheros(f().querySelector('[data-esc-files]'), [imagen('uno.png')]);
   escalador.cerrar();
-  raiz.querySelector('.iss-modal').remove();
+  raiz.querySelector(conMarca('ventana-de-escalar')).remove();
   await escalador.abrir(ISSUE, null, () => {});
   await asentar();
-  assert.deepEqual([revocadas(), f().querySelectorAll('.rv-chip').length], [['blob:uno.png'], 0]);
+  assert.deepEqual([revocadas(), f().querySelectorAll(conMarca('ficha')).length], [['blob:uno.png'], 0]);
   conFicheros(f().querySelector('[data-esc-files]'), [imagen('dos.png')]);
   await asentar();
   assert.deepEqual([ficheros(f()), f().elements.reason.value], [['[imagen1]×'], '[imagen1]']);

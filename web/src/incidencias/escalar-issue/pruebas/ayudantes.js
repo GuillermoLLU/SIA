@@ -104,18 +104,18 @@ export const llamadasA = (llamadas, clave) => llamadas.filter((llamada) => llama
 
 export const textoDe = (elemento) => elemento.textContent.replace(/\s+/g, ' ').trim();
 
-export const senalado = (f) => [...f.querySelectorAll('.rv-ed-note')].map((nota) => nota.textContent);
+export const senalado = (f) => [...f.querySelectorAll(conMarca('aviso-de-lo-que-falta'))].map((nota) => nota.textContent);
 
-export const parpadea = (f) => [...f.querySelectorAll('.blink')].map((elemento) => elemento.dataset.ed ?? elemento.getAttribute('name') ?? elemento.className);
+export const parpadea = (f) => [...f.querySelectorAll('[data-ed], [name]')].filter((campo) => campo.classList.contains('blink')).map((campo) => campo.dataset.ed ?? campo.getAttribute('name'));
 
 export const error = (f) => {
-  const caja = f.querySelector('.iss-act-err');
+  const caja = f.querySelector(conMarca('error-de-escalar'));
   return caja.hidden ? null : caja.textContent;
 };
 
 export const medidor = (f, campo) => {
   const barra = f.querySelector(`[data-meter="${campo}"]`);
-  return [barra.dataset.level, barra.querySelector('i').getAttribute('style'), barra.textContent];
+  return [barra.dataset.level, barra.querySelector(conMarca('relleno-del-medidor')).getAttribute('style'), barra.textContent];
 };
 
 export const marcas = (f) => [...f.querySelectorAll('[data-step-mark]')].filter((marca) => !marca.hidden).map((marca) => `${marca.dataset.stepMark}${marca.classList.contains('done') ? '+' : ''}${marca.getAttribute('aria-current') ? '*' : ''}${marca.classList.contains('locked') ? '-' : ''}`);
@@ -126,7 +126,7 @@ const marcaDeLaFase = (fase) => `${fase.classList.contains('done') ? '+' : ''}${
 
 export const cargador = (f) => {
   const caja = f.querySelector('[data-loader]');
-  return [caja.hidden, caja.querySelector('[data-loader-title]').textContent, [...caja.querySelectorAll('[data-phases] li')].map((fase) => `${textoDe(fase)}${marcaDeLaFase(fase)}`)];
+  return [caja.hidden, caja.querySelector('[data-loader-title]').textContent, [...caja.querySelectorAll('[data-phases] [data-phase]')].map((fase) => `${textoDe(fase)}${marcaDeLaFase(fase)}`)];
 };
 
 export const conFicheros = (entrada, ficheros) => {
@@ -161,7 +161,7 @@ export const cursorEn = (nodo, desde) => {
 
 export const revocadas = () => URL.revokeObjectURL.mock.calls.map((llamada) => llamada.arguments[0]);
 
-export const ficheros = (f) => [...f.querySelectorAll('[data-esc-file-list] .rv-img, [data-esc-file-list] li')].map(textoDe);
+export const ficheros = (f) => [...f.querySelectorAll(`[data-esc-file-list] [data-img], [data-esc-file-list] ${conMarca('otro-archivo')}`)].map(textoDe);
 
 export const portapapeles = (t, escribirTexto) => {
   Object.defineProperty(navigator, 'clipboard', { value: { writeText: escribirTexto }, configurable: true });

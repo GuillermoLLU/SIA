@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
 import { arrastre, conBorrador, conFicheros, escribir, ficheros, imagen } from './ayudantes.js';
 import { EN_EL_MOTIVO } from './constantes-pantalla.js';
+import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 
 test('arrastrar una ficha del texto la lleva con su [imagenN] para moverla; una miniatura, para copiarla; lo demás, nada', async (t) => {
   const { f } = await conBorrador(t, EN_EL_MOTIVO);
   conFicheros(f().querySelector('[data-esc-files]'), [imagen('uno.png')]);
   await asentar();
-  const ficha = f().querySelector('[data-ed="reason"] .rv-chip');
+  const ficha = f().querySelector(`[data-ed="reason"] ${conMarca('ficha')}`);
   const datos = {};
   const desdeElTexto = arrastre('dragstart', ficha, { tipos: [], datos });
   assert.deepEqual([datos['text/plain'], desdeElTexto.dataTransfer.effectAllowed, ficha.classList.contains('dragging')], ['[imagen1]', 'move', true]);
@@ -16,14 +17,14 @@ test('arrastrar una ficha del texto la lleva con su [imagenN] para moverla; una 
   assert.equal(ficha.classList.contains('dragging'), false);
   const figura = f().querySelector('[data-esc-file-list] [data-img="1"]');
   const otros = {};
-  const desdeElMuelle = arrastre('dragstart', figura.querySelector('figcaption'), { tipos: [], datos: otros });
+  const desdeElMuelle = arrastre('dragstart', figura.querySelector(conMarca('pie-de-la-miniatura')), { tipos: [], datos: otros });
   assert.deepEqual([otros['text/plain'], desdeElMuelle.dataTransfer.effectAllowed, figura.classList.contains('dragging')], ['[imagen1]', 'copy', true]);
   arrastre('dragend', figura, { tipos: [] });
   assert.equal(figura.classList.contains('dragging'), false);
   const nada = {};
-  arrastre('dragstart', f().querySelector('.rv-head'), { tipos: [], datos: nada });
+  arrastre('dragstart', f().querySelector(conMarca('cabecera-de-escalar')), { tipos: [], datos: nada });
   ficha.firstChild.dispatchEvent(new window.Event('dragstart', { bubbles: true }));
-  arrastre('dragend', f().querySelector('.rv-head'), { tipos: [] });
+  arrastre('dragend', f().querySelector(conMarca('cabecera-de-escalar')), { tipos: [] });
   ficha.firstChild.dispatchEvent(new window.Event('dragend', { bubbles: true }));
   assert.deepEqual(nada, {});
 });
@@ -31,7 +32,7 @@ test('arrastrar una ficha del texto la lleva con su [imagenN] para moverla; una 
 test('sobre el motivo, la línea marca dónde caerá: donde diga el navegador o, si no lo sabe, al principio del campo; con archivos o al salir, no', async (t) => {
   const { f } = await conBorrador(t, EN_EL_MOTIVO);
   const editor = escribir(f(), 'hola');
-  const cursor = document.querySelector('.rv-caret');
+  const cursor = document.querySelector(conMarca('linea-de-arrastre'));
   document.caretPositionFromPoint = () => ({ offsetNode: editor.firstChild, offset: 2 });
   t.mock.method(window.Range.prototype, 'getBoundingClientRect', () => ({ left: 50, top: 60, height: 0, width: 2 }));
   t.mock.method(editor, 'getBoundingClientRect', () => ({ left: 10, top: 20, height: 100, width: 300 }));
@@ -64,9 +65,9 @@ test('sobre el motivo, la línea marca dónde caerá: donde diga el navegador o,
   arrastre('dragover', editor, { tipos: ['Files'] });
   assert.equal(cursor.hidden, true);
   arrastre('dragover', editor, { tipos: ['text/plain'] });
-  arrastre('dragover', f().querySelector('.rv-head'), { tipos: ['text/plain'] });
+  arrastre('dragover', f().querySelector(conMarca('cabecera-de-escalar')), { tipos: ['text/plain'] });
   assert.equal(cursor.hidden, true);
-  arrastre('dragleave', f().querySelector('.rv-head'), { tipos: ['text/plain'], relacionado: f() });
+  arrastre('dragleave', f().querySelector(conMarca('cabecera-de-escalar')), { tipos: ['text/plain'], relacionado: f() });
 });
 
 test('soltar una ficha en otro punto del texto la mueve; sobre sí misma la deja; una miniatura se copia; otra cosa, no', async (t) => {
@@ -75,13 +76,13 @@ test('soltar una ficha en otro punto del texto la mueve; sobre sí misma la deja
   conFicheros(f().querySelector('[data-esc-files]'), [imagen('uno.png')]);
   await asentar();
   assert.equal(f().elements.reason.value, 'uno dos [imagen1]');
-  const ficha = editor.querySelector('.rv-chip');
+  const ficha = editor.querySelector(conMarca('ficha'));
   arrastre('dragstart', ficha, { tipos: [], datos: {} });
   document.caretPositionFromPoint = () => ({ offsetNode: editor.firstChild, offset: 3 });
   assert.equal(arrastre('dragover', editor, { tipos: ['text/plain'] }).dataTransfer.dropEffect, 'move');
   assert.equal(arrastre('drop', editor, { tipos: ['text/plain'], datos: { 'text/plain': '[imagen1]' } }).defaultPrevented, true);
-  assert.deepEqual([f().elements.reason.value, ficha.isConnected, document.querySelector('.rv-caret').hidden], ['uno [imagen1] dos ', false, true]);
-  const movida = editor.querySelector('.rv-chip');
+  assert.deepEqual([f().elements.reason.value, ficha.isConnected, document.querySelector(conMarca('linea-de-arrastre')).hidden], ['uno [imagen1] dos ', false, true]);
+  const movida = editor.querySelector(conMarca('ficha'));
   arrastre('dragstart', movida, { tipos: [], datos: {} });
   document.caretPositionFromPoint = () => ({ offsetNode: movida.firstChild, offset: 1 });
   arrastre('drop', editor, { tipos: ['text/plain'], datos: { 'text/plain': '[imagen1]' } });
@@ -92,7 +93,7 @@ test('soltar una ficha en otro punto del texto la mueve; sobre sí misma la deja
   assert.deepEqual([f().elements.reason.value.match(/\[imagen1\]/g).length, movida.isConnected], [2, true]);
   assert.equal(arrastre('drop', editor, { tipos: ['text/plain'], datos: { 'text/plain': 'hola' } }).defaultPrevented, false);
   assert.equal(arrastre('drop', editor, { tipos: ['Files'], datos: { 'text/plain': '[imagen1]' } }).defaultPrevented, true);
-  assert.equal(arrastre('drop', f().querySelector('.rv-head'), { tipos: ['text/plain'], datos: { 'text/plain': '[imagen1]' } }).defaultPrevented, false);
+  assert.equal(arrastre('drop', f().querySelector(conMarca('cabecera-de-escalar')), { tipos: ['text/plain'], datos: { 'text/plain': '[imagen1]' } }).defaultPrevented, false);
   await asentar();
   assert.deepEqual([f().elements.reason.value.match(/\[imagen1\]/g).length, ficheros(f()).length], [2, 1]);
   delete document.caretPositionFromPoint;
@@ -103,15 +104,15 @@ test('una ficha que se suelta sin punto del navegador se mueve al cursor; si ya 
   const editor = escribir(f(), 'a ');
   conFicheros(f().querySelector('[data-esc-files]'), [imagen('uno.png')]);
   await asentar();
-  const ficha = editor.querySelector('.rv-chip');
+  const ficha = editor.querySelector(conMarca('ficha'));
   arrastre('dragstart', ficha, { tipos: [], datos: {} });
   arrastre('drop', editor, { tipos: ['text/plain'], datos: { 'text/plain': '[imagen1]' } });
-  assert.deepEqual([ficha.isConnected, editor.querySelectorAll('.rv-chip').length], [false, 1]);
+  assert.deepEqual([ficha.isConnected, editor.querySelectorAll(conMarca('ficha')).length], [false, 1]);
   assert.match(f().elements.reason.value, /^a +\[imagen1\]$/);
-  const otra = editor.querySelector('.rv-chip');
+  const otra = editor.querySelector(conMarca('ficha'));
   arrastre('dragstart', otra, { tipos: [], datos: {} });
   otra.remove();
   arrastre('drop', editor, { tipos: ['text/plain'], datos: { 'text/plain': '[imagen1]' } });
-  assert.equal(editor.querySelectorAll('.rv-chip').length, 1);
+  assert.equal(editor.querySelectorAll(conMarca('ficha')).length, 1);
   assert.match(f().elements.reason.value, /^a +\[imagen1\]$/);
 });

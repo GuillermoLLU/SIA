@@ -4,6 +4,7 @@ import { AUTOGUARDADO_MS, AYUDA_DEL_DESTINO } from '../constantes.js';
 import { avanzar, conBorrador, escribir, llamadasA, marcas, medidor, montar, pasoDe, pie, pulsar, teclear, textoDe } from './ayudantes.js';
 import { AL_GUARDAR, ASUNTO, COMENTARIO, CON_LOS_DOS, EN_EL_DESTINO, EN_EL_MOTIVO, EN_REQUISITOS, PARA_UNIR } from './constantes-pantalla.js';
 import { ANALISIS } from './constantes.js';
+import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 
 test('buscar un ticket: una clave válida lo elige y pasa a unir; vacía o con espacios vuelve a nuevo escalado; lo que no es una clave o son varias, lo dice', async (t) => {
   const { f } = await montar(t);
@@ -31,13 +32,13 @@ test('elegir una coincidencia vacía la búsqueda; pulsar la elegida la suelta; 
   teclear(f().elements.linkedOther, 'WOSPAC-77');
   await pulsar(elegida);
   assert.deepEqual([elegida.checked, f().elements.linkedOther.value, f().querySelector('[data-esc-linked]').innerHTML, f().elements.mode.value], [true, '', '', 'link']);
-  const tarjeta = elegida.closest('.iss-esc-card');
-  await pulsar(tarjeta.querySelector('b'), 2);
+  const tarjeta = elegida.closest(conMarca('tarjeta'));
+  await pulsar(tarjeta.querySelector(conMarca('clave-del-escalado')), 2);
   assert.equal(elegida.checked, true);
   await pulsar(tarjeta.querySelector('[data-ticket-detail]'));
   assert.deepEqual([elegida.checked, f().querySelector('[data-esc-detail]').hidden], [true, false]);
   await pulsar(f().querySelector('[data-detail-back]'));
-  const suelta = await pulsar(tarjeta.querySelector('b'));
+  const suelta = await pulsar(tarjeta.querySelector(conMarca('clave-del-escalado')));
   assert.deepEqual([suelta.defaultPrevented, elegida.checked, f().elements.mode.value, pie(f())], [true, false, 'escalate', ['Nuevo escalado']]);
 });
 
@@ -64,7 +65,7 @@ test('pasar de unir a escalar, o al revés, vuelve a empezar los pasos alcanzado
 test('elegir el destino: «otro equipo» enseña su campo con el foco; lo que se pide cambia con él', async (t) => {
   const { f } = await conBorrador(t, EN_EL_DESTINO);
   const otro = f().querySelector('[data-esc-other]');
-  const pedido = () => [...f().querySelectorAll('[data-esc-reqs] h4, [data-esc-reqs] .iss-esc-none')].map(textoDe);
+  const pedido = () => [...f().querySelectorAll(`[data-esc-reqs] ${conMarca('apartado-de-requisitos')}`)].map(textoDe);
   await pulsar(f().querySelector('[name="dest"][value="other"]'));
   assert.deepEqual([otro.hidden, document.activeElement, pedido()], [false, f().elements.destOther, ['¿Qué has enviado y por dónde?']]);
   teclear(f().elements.destOther, 'Básculas');

@@ -5,11 +5,12 @@ import { FLASH_MS } from '../../../ui/wizard.js';
 import { aceptar, avanzar, cancelar, conBorrador, dialogo, enviar, escribir, llamadasA, marcas, montar, parpadea, pasoDe, pie, pulsar, senalado, teclear, visibles } from './ayudantes.js';
 import { AL_GUARDAR, EN_EL_DESTINO, EN_EL_MOTIVO, EN_REQUISITOS, PARA_UNIR, SIN_ENLAZAR } from './constantes-pantalla.js';
 import { GUARDADO } from './constantes.js';
+import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 
 test('nuevo escalado: de las coincidencias al destino; se guarda el borrador con el paso, se marcan los pasos y los botones dicen adónde llevan', async (t) => {
   const { f, llamadas } = await montar(t);
   await pulsar(f().querySelector('[data-step-next]'));
-  assert.deepEqual([pasoDe(f()), visibles(f()), f().querySelector('.rv-steps').hidden, marcas(f()), pie(f()), document.activeElement.name], [2, [2], false, ['2*', '3-', '4-', '5-'], ['Coincidencias', 'Motivo'], 'dest']);
+  assert.deepEqual([pasoDe(f()), visibles(f()), f().querySelector(conMarca('barra-de-pasos')).hidden, marcas(f()), pie(f()), document.activeElement.name], [2, [2], false, ['2*', '3-', '4-', '5-'], ['Coincidencias', 'Motivo'], 'dest']);
   assert.deepEqual(llamadasA(llamadas, AL_GUARDAR).map(({ step, mode }) => [step, mode]), [['2', 'escalate']]);
   assert.match(f().querySelector('[data-autosave]').textContent, /^Borrador guardado 28\/10 \d\d:21$/);
 });
@@ -17,7 +18,7 @@ test('nuevo escalado: de las coincidencias al destino; se guarda el borrador con
 test('sin destino no se sale del paso: la lista parpadea y dice qué falta; «otro equipo» vacío o con espacios, tampoco; con una letra, sí', async (t) => {
   const { f } = await conBorrador(t, EN_EL_DESTINO);
   await pulsar(f().querySelector('[data-step-next]'));
-  assert.deepEqual([pasoDe(f()), senalado(f()), f().querySelector('[data-rstep="2"] .rv-text').classList.contains('blink')], [2, ['Elige el equipo para seguir'], true]);
+  assert.deepEqual([pasoDe(f()), senalado(f()), f().querySelector(conMarca('lista-de-destinos')).classList.contains('blink')], [2, ['Elige el equipo para seguir'], true]);
   await avanzar(t, FLASH_MS);
   await pulsar(f().querySelector('[name="dest"][value="other"]'));
   await pulsar(f().querySelector('[data-step-next]'));
@@ -101,7 +102,7 @@ test('la barra de pasos lleva a los ya alcanzados: atrás, sí; el mismo o uno s
   await pulsar(f().querySelector('[data-step-mark="4"]'));
   await pulsar(f().querySelector('[data-step-mark="5"]'));
   assert.deepEqual([pasoDe(f()), llamadasA(llamadas, AL_GUARDAR)], [4, []]);
-  await pulsar(f().querySelector('[data-step-mark="2"] span'));
+  await pulsar(f().querySelector(`[data-step-mark="2"] ${conMarca('nombre-del-paso')}`));
   assert.deepEqual([pasoDe(f()), marcas(f()), llamadasA(llamadas, AL_GUARDAR).map(({ step }) => step)], [2, ['2*', '3', '4', '5-'], ['2']]);
   await pulsar(f().querySelector('[data-step-mark="4"]'));
   assert.equal(pasoDe(f()), 4);
@@ -119,7 +120,7 @@ test('atrás vuelve al anterior; en las coincidencias, sin atrás ni barra de pa
   await pulsar(f().querySelector('[data-step-back]'));
   assert.deepEqual([pasoDe(f()), pie(f())], [2, ['Coincidencias', 'Motivo']]);
   await pulsar(f().querySelector('[data-step-back]'));
-  assert.deepEqual([pasoDe(f()), pie(f()), f().querySelector('.rv-steps').hidden, f().elements.mode.value], [1, ['Nuevo escalado'], true, 'escalate']);
+  assert.deepEqual([pasoDe(f()), pie(f()), f().querySelector(conMarca('barra-de-pasos')).hidden, f().elements.mode.value], [1, ['Nuevo escalado'], true, 'escalate']);
 });
 
 test('Intro en un paso es como «Siguiente»; el doble clic no salta dos pasos', async (t) => {
@@ -136,7 +137,7 @@ test('si la ventana se cierra mientras pregunta, no se cambia de paso', async (t
   const formulario = f();
   await pulsar(formulario.querySelector('[data-step-next]'));
   escalador.cerrar();
-  raiz.querySelector('.iss-modal').remove();
+  raiz.querySelector(conMarca('ventana-de-escalar')).remove();
   await aceptar();
   assert.equal(pasoDe(formulario), 3);
 });
@@ -170,9 +171,9 @@ test('unir a un ticket buscado que no está entre las coincidencias pregunta si 
 test('unir sin ticket elegido señala las coincidencias; con una clave que no vale, la búsqueda', async (t) => {
   const { f } = await conBorrador(t, SIN_ENLAZAR);
   await pulsar(f().querySelector('[data-step-next]'));
-  assert.deepEqual([pasoDe(f()), senalado(f()), f().querySelector('.iss-esc-open').classList.contains('blink')], [1, ['Elige el escalado para seguir'], true]);
+  assert.deepEqual([pasoDe(f()), senalado(f()), f().querySelector(conMarca('coincidencias')).classList.contains('blink')], [1, ['Elige el escalado para seguir'], true]);
   await avanzar(t, FLASH_MS);
   teclear(f().elements.linkedOther, 'hola');
   await pulsar(f().querySelector('[data-step-next]'));
-  assert.deepEqual([pasoDe(f()), senalado(f()), parpadea(f()), f().querySelector('.iss-esc-find .rv-ed-note').textContent], [1, ['Escribe una clave válida para seguir'], ['linkedOther'], 'Escribe una clave válida para seguir']);
+  assert.deepEqual([pasoDe(f()), senalado(f()), parpadea(f()), f().querySelector(`${conMarca('buscador-de-tickets')} ${conMarca('aviso-de-lo-que-falta')}`).textContent], [1, ['Escribe una clave válida para seguir'], ['linkedOther'], 'Escribe una clave válida para seguir']);
 });

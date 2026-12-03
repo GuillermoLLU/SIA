@@ -6,6 +6,7 @@ import { DATO_DE_FICHA, FORMULARIO, GIF_VACIO } from './constantes.js';
 export const prepararArrastre = (e) => {
   e.cursor = document.createElement('i');
   e.cursor.className = 'rv-caret';
+  e.cursor.dataset.marca = 'linea-de-arrastre';
   e.cursor.hidden = true;
   document.body.append(e.cursor);
   e.fantasma = new Image();
