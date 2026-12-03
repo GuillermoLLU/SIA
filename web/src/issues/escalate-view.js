@@ -6,9 +6,9 @@ import { onEscape } from '../ui/dialog.js';
 import logoUrl from '../logo.png';
 import { esc } from '../ui/html.js';
 import { BACK_ARROW, NEXT_ARROW, slideStep, lockSteps, flashEmpty, fadeOut as fade, runPhases } from '../ui/wizard.js';
-import { escalateForm, recoTag, requirementsHtml, linkedText, filesHtml, ticketHtml, doneHtml, closePhases, draftPhases, searchingHtml, ticketDetailHtml, foundListHtml } from './escalate-form.js';
+import { escalateForm, recoTag, requirementsHtml, linkedText, filesHtml, ticketHtml, doneHtml, closePhases, draftPhases, searchingHtml, ticketDetailHtml, foundListHtml, formDialogHtml, formPhases } from './escalate-form.js';
 import { resolveBlocked, noteMeter, localShort } from './resolve-form.js';
-import { stepMissing, stepWarning, resumeStep, resultTicket, teamsReport, targetOf, titleOf, nextOf, prevOf, n3GroupLink, searchScope, destOfTicket, recommendDests, LAST, FEED, FLOWS } from './escalate.js';
+import { stepMissing, stepWarning, resumeStep, resultTicket, teamsReport, targetOf, titleOf, nextOf, prevOf, n3GroupLink, escalationGroup, remedyUpdate, byForm, formTicketCheck, destOf, searchScope, destOfTicket, recommendDests, LAST, FEED, FLOWS } from './escalate.js';
 import { syncEditor, setEditorText, toText, insertChip, removeChips } from './tag-editor.js';
 import { hasFiles } from './chip-drag.js';
 
@@ -71,6 +71,8 @@ export const createEscalator = (root, { api, dialogs, toast, dests, onEscalated 
     next.hidden = !to;
     // al abrir no se avanza de paso, se empieza algo: sin flecha
     if (to) next.innerHTML = n === 1 ? (link ? 'Unir al ticket' : 'Nuevo escalado') : `${titleOf(to)}${NEXT_ARROW}`;
+    // un destino que se escala con formulario (Maestros): desde «A quién», el aviso; sin los demás pasos
+    if (n === 2 && byForm(destOf(values(f), dests))) next.innerHTML = 'Escalar con el formulario';
     send.hidden = !((n === LAST && viewing) || n === FEED);
     send.textContent = n === FEED ? titleOf(FEED) : 'Crear escalado';
     if (n > 1) f.querySelector('[data-step-back]').innerHTML = `${BACK_ARROW}${titleOf(prevOf(mode, n))}`;   // a la izquierda, adónde se vuelve
@@ -159,6 +161,7 @@ export const createEscalator = (root, { api, dialogs, toast, dests, onEscalated 
   // En el 1, «Nuevo escalado» va al paso de a quién y «Unir al ticket», al comentario.
   const stepNext = async (f) => {
     const n = Number(f.dataset.step);
+    if (n === 2 && complete(f, 2) && byForm(destOf(values(f), dests))) return escalateByForm(f);
     const to = nextOf(f.elements.mode.value, n);
     if (to && complete(f, n) && await confirmed(f, n)) moveTo(f, to);
   };
@@ -186,12 +189,8 @@ export const createEscalator = (root, { api, dialogs, toast, dests, onEscalated 
     mark.classList.toggle('changed', changed);
     mark.disabled = !changed;
   };
-  // El destino decide lo que se pide en el paso 4; el de fuera del mapa, su nombre.
-  const syncDest = (f) => {
-    const v = values(f);
-    f.querySelector('[data-esc-other]').hidden = v.dest !== 'other';
-    f.querySelector('[data-esc-reqs]').innerHTML = requirementsHtml(v, ctx());
-  };
+  // El destino decide lo que se pide en el paso 4.
+  const syncDest = (f) => { f.querySelector('[data-esc-reqs]').innerHTML = requirementsHtml(values(f), ctx()); };
   const paintFiles = (f) => { f.querySelector('[data-esc-file-list]').innerHTML = filesHtml(files); };
 
   /* ── Escalar: lo de antes se va, las fases en el centro y queda el ticket a la vista ── */
@@ -242,11 +241,63 @@ export const createEscalator = (root, { api, dialogs, toast, dests, onEscalated 
     done = { target: targetOf(fields, dests), mode: fields.mode };
     const box = f.querySelector('[data-esc-done]');
     const result = resultTicket(fields, dests);
-    box.innerHTML = doneHtml(result, done.target, done.mode, issue.status === 'RESOLVED', teamsReport(fields, dests, issue, result?.ticket), n3GroupLink(fields, dests, issue, result?.ticket));
+    box.innerHTML = doneHtml(result, done.target, done.mode, issue.status === 'RESOLVED', teamsReport(fields, dests, issue, result?.ticket), n3GroupLink(fields, dests, issue, result?.ticket),
+      escalationGroup(fields, dests, issue, result?.ticket), remedyUpdate(fields, dests, result?.ticket, issue.status === 'RESOLVED', found));
     box.hidden = false;
     const closeBtn = f.querySelector('[data-esc-close]');
     closeBtn.hidden = false;
     f.querySelector('[data-autosave]').hidden = true;   // el borrador ya se ha borrado
+    closeBtn.focus({ preventScroll: true });
+  };
+  // Escalar con un formulario (Maestros): un aviso con lo que hay que hacer, el enlace y el ticket de Remedy creado,
+  // que se comprueba (si no vale, el aviso vuelve con el porqué). Con él, se cierra como un escalado: las fases y lo
+  // hecho, con el ticket de proveedor («MAE: INC…»). Sin los pasos de motivo, requisitos y resumen.
+  const escalateByForm = async (f) => {
+    const dest = destOf(values(f), dests);
+    let raw = '', error = '', check;
+    for (;;) {
+      const got = await dialogs.open({ title: `Escalar a ${dest.name}`, centered: true, okLabel: 'Escalar', bodyHTML: formDialogHtml(dest, error),
+        input: { placeholder: 'Ticket de Remedy creado: INC000000000000', value: raw } });
+      if (got === null || !f.isConnected) return;   // cancelado: sigue en «A quién»
+      raw = got;
+      check = formTicketCheck(dest, raw);
+      if (check.ok) break;
+      error = check.text;
+    }
+    f.elements.formTicket.value = check.value;
+    const id = opened, fields = values(f);
+    if (autosave) { clearTimeout(autosave); autosave = null; }
+    const work = (async () => { await saving; await api.escalate(id, fields); })();
+    work.catch(() => {});
+    for (const b of f.querySelectorAll('footer .lab-btn')) b.hidden = true;
+    f.querySelector('.rv-steps').hidden = true;
+    await fadeOut(f.querySelector('[data-rstep="2"]'));
+    if (!f.isConnected) return;
+    f.querySelector(`[data-rstep="${LAST}"]`).hidden = false;
+    const loader = f.querySelector('[data-loader]');
+    loader.hidden = false;
+    try {
+      await Promise.all([work, runPhases(loader, `Escalando a ${dest.name}`, formPhases(), { alive: () => f.isConnected, track })]);
+    } catch (err) {
+      if (!f.isConnected) return;
+      clearTimeout(timer);
+      loader.hidden = true;
+      f.elements.formTicket.value = '';
+      goStep(f, 2);   // de vuelta a «A quién», con el porqué
+      for (const b of f.querySelectorAll('footer [data-step-next], footer [data-step-back]')) b.hidden = false;
+      syncFoot(f);
+      return showErr(f, err.message);
+    }
+    if (!f.isConnected) return;
+    await fadeOut(loader);
+    done = { target: targetOf(fields, dests), mode: fields.mode };
+    const box = f.querySelector('[data-esc-done]');
+    const result = resultTicket(fields, dests);
+    box.innerHTML = doneHtml(result, done.target, done.mode, issue.status === 'RESOLVED', null, null, null, remedyUpdate(fields, dests, result?.ticket, issue.status === 'RESOLVED'));
+    box.hidden = false;
+    const closeBtn = f.querySelector('[data-esc-close]');
+    closeBtn.hidden = false;
+    f.querySelector('[data-autosave]').hidden = true;
     closeBtn.focus({ preventScroll: true });
   };
   // Cerrar tras escalar: la ventana se funde y la vista avisa.
@@ -412,9 +463,8 @@ export const createEscalator = (root, { api, dialogs, toast, dests, onEscalated 
       f.querySelector('[data-esc-linked]').innerHTML = linkedText(t.value);
     }
     if (t.name === 'linked' || t.name === 'linkedOther') setMode(f, chosen(f) ? 'link' : 'escalate');
-    if (t.name === 'dest' || t.name === 'destOther') syncDest(f);
+    if (t.name === 'dest') { syncDest(f); syncFoot(f); }   // con formulario (Maestros), el botón cambia
     if (t.name === 'n3Call') { const s = f.querySelector('[data-n3-steps]'); if (s) s.hidden = t.value !== 'yes'; }   // con «Sí», los pasos
-    if (t.name === 'dest' && t.value === 'other') f.elements.destOther.focus();   // fuera del mapa: a escribir su nombre
     if (t.name === 'comment') f.querySelector('[data-meter="comment"]').outerHTML = noteMeter(t.value, 'comment');
     if (t.matches('[data-ed="reason"]')) {   // el editor lleva su texto al campo oculto, como en Resolver
       syncEditor(t);

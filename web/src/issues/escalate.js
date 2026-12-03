@@ -68,7 +68,8 @@ export const n3CallSteps = (dest) => {
 // «Incidencias» de Teams: en Requisitos se recuerda, con el enlace (no bloquea).
 export const TEAMS_INCIDENTS = 'https://teams.microsoft.com/l/channel/19%3Aa76b665c273f4473816c6eade175f010%40thread.tacv2/Incidencias?groupId=87582a03-d2bb-4fb1-827c-6227d80e4354&tenantId=c8e8bdb6-8e7c-41d5-bc41-37fff3c33b75';
 const TEAMS_PRIORITIES = ['BLOCKER', 'CRITICAL', 'HIGH'];
-export const isSisuTeam = (dest) => dest?.group === 'N3 SISU';
+// ERA (N3 Ambas) sigue las normas de reclamación de SISU.
+export const isSisuTeam = (dest) => dest?.group === 'N3 SISU' || dest?.id === 'era';
 export const reportsToTeams = (dest, priority) => isSisuTeam(dest) && TEAMS_PRIORITIES.includes(priority);
 
 // El destino deja rastro en una herramienta (SIGLO o IOP abren su ticket). Si
@@ -190,8 +191,7 @@ export const stepMissing = (n, v, { dests }) => {
     return ticketCheck(linkedRaw(v)).state === 'ok' ? null : { field, text: 'Escribe una clave válida para seguir' };
   }
   if (n === FEED && !text(v, 'comment')) return { field: 'comment', text: 'Escribe el comentario para seguir' };
-  if (n === 2 && !text(v, 'dest')) return { field: 'dest', text: 'Elige el equipo para seguir' };
-  if (n === 2 && v.dest === 'other' && !text(v, 'destOther')) return { field: 'destOther', text: 'Escribe el equipo para seguir' };
+  if (n === 2 && !destOf(v, dests)) return { field: 'dest', text: 'Elige el equipo para seguir' };   // solo los del catálogo
   if (n === 3 && !text(v, 'reason')) return { field: 'reason', text: 'Cuenta el motivo para seguir' };
   if (n === 4) {
     const dest = destOf(v, dests);
@@ -239,7 +239,40 @@ export const resumeStep = (saved, ctx) => {
 };
 
 // A quién va, para el aviso del final: el equipo o el ticket (ya limpio).
-export const targetOf = (v, dests) => (v.mode === 'link' ? ticketCheck(linkedRaw(v)).value : destOf(v, dests)?.name || text(v, 'destOther'));
+export const targetOf = (v, dests) => (v.mode === 'link' ? ticketCheck(linkedRaw(v)).value : destOf(v, dests)?.name || '');
+
+// Los destinos que se escalan creando un Remedy (Maestros, con su formulario; Teleco): sin los pasos de SIA, un aviso
+// con lo que hay que hacer y el Remedy creado, que va al nº de ticket de proveedor externo («ITS: MAE: INC…»).
+export const byForm = (dest) => !!dest?.remedyTicket;
+// raw: lo que escribe el técnico → { ok, value: «INC…» limpio, vendor: «MAE: INC…» } | { ok: false, text }
+export const formTicketCheck = (dest, raw) => {
+  const t = ticketCheck(raw);
+  if (t.state === 'empty') return { ok: false, text: 'Escribe el ticket de Remedy que has creado.' };
+  if (t.state !== 'ok' || !REMEDY.test(t.value)) return { ok: false, text: 'Tiene que ser una incidencia de Remedy: INC y 12 dígitos.' };
+  return { ok: true, value: t.value, vendor: `${dest.vendorPrefix}: ${t.value}` };
+};
+
+// Una vez escalada, en Remedy: la incidencia pasa a Pendiente con el motivo «Acc. de proveedor externo» (una Resuelta,
+// por la causa raíz, sigue Resuelta) y el nº de ticket de proveedor externo lleva el ticket con su etiqueta:
+// - N3: «ITD: JIRA»; N2 Soporte Returns: «RTR: JIRA»; N2 Courier Support (TEC): «TEC: JIRA»; resto de N2: «ITS: JIRA»;
+// - Maestros: «ITS: MAE: REMEDY»; Teleco: «teleco: REMEDY» (el Remedy creado); AS400: «ITS: AS4».
+// Al unir a un escalado, la etiqueta del suyo (su destino, de las coincidencias; si no, por su proyecto).
+// ticket: el que queda (resultTicket); found: las coincidencias. → { pending, reason, vendor } (vendor: '' si no lleva)
+export const PENDING_REASON = 'Acc. de proveedor externo';
+const jiraTag = (d) => (d.id === 'returns' ? 'RTR' : d.id === 'courier' ? 'TEC' : d.project === 'ITSMECOM' ? 'ITS' : 'ITD');
+export const vendorTicketOf = (v, dests, ticket, found = []) => {
+  if (v.mode === 'link') {
+    if (!ticket || REMEDY.test(ticket)) return '';
+    const d = destOf({ dest: found.find((o) => o.ticket === ticket)?.dest }, dests) || dests.find((x) => x.project === ticket.split('-')[0]);
+    return `${d ? jiraTag(d) : 'ITD'}: ${ticket}`;
+  }
+  const dest = destOf(v, dests);
+  if (!dest) return '';
+  if (dest.vendorTag) return dest.vendorTag;
+  if (byForm(dest)) return text(v, 'formTicket') ? `${dest.vendorPrefix}: ${text(v, 'formTicket')}` : '';
+  return dest.opens === 'jira' && ticket ? `${jiraTag(dest)}: ${ticket}` : '';
+};
+export const remedyUpdate = (v, dests, ticket, rootCause, found = []) => ({ pending: v.mode === 'link' || !rootCause, reason: PENDING_REASON, vendor: vendorTicketOf(v, dests, ticket, found) });
 
 // El ticket que queda al acabar → { ticket, sample } | null. Al unir, el elegido. Al escalar,
 // hasta conectar Jira, uno de ejemplo con la forma que tendrá, {PROYECTO}-{4 cifras al azar} (sample:
@@ -247,6 +280,7 @@ export const targetOf = (v, dests) => (v.mode === 'link' ? ticketCheck(linkedRaw
 export const resultTicket = (v, dests, random = Math.random) => {
   if (v.mode === 'link') return { ticket: ticketCheck(linkedRaw(v)).value, sample: false };
   const dest = destOf(v, dests);
+  if (byForm(dest) && text(v, 'formTicket')) return { ticket: text(v, 'formTicket'), sample: false };   // el Remedy creado
   if (dest?.opens === 'jira') return { ticket: `${dest.project}-${1000 + Math.floor(random() * 9000)}`, sample: true };
   if (dest?.opens === 'remedy') return { ticket: 'INC000000000000', sample: true };
   return null;
@@ -255,12 +289,34 @@ export const resultTicket = (v, dests, random = Math.random) => {
 // Al crear un escalado N3 que requiere llamada a N3: el enlace de Teams que abre un chat de grupo nuevo con el
 // equipo de desarrollo del destino (#185) y el tema con el formato del proceso: N3 - "PROYECTO" - INC - centro.
 // El mensaje lleva la clave del Jira. → url | null (sin llamada, no es N3 o sin equipo de desarrollo)
+// En SGA y Ambas (salvo ERA) el grupo lo marca escalationGroup, por la prioridad: aquí, solo los de SISU y ERA.
 export const n3GroupLink = (v, dests, issue, ticket) => {
   const dest = destOf(v, dests);
-  if (v.mode === 'link' || v.n3Call !== 'yes' || !isN3(dest) || !dest.devs?.length) return null;
+  if (v.mode === 'link' || v.n3Call !== 'yes' || !isN3(dest) || !dest.devs?.length || !isSisuTeam(dest)) return null;
   const topic = `N3 - "${dest.project}" - ${issue.id} - ${issue.center || 'Almacén afectado'}`;
   return `https://teams.microsoft.com/l/chat/0/0?users=${dest.devs.map(encodeURIComponent).join(',')}&topicName=${encodeURIComponent(topic)}`
     + (ticket ? `&message=${encodeURIComponent(`Escalado ${ticket} (${issue.id})`)}` : '');
+};
+
+// Al crear un escalado N3 de SGA o de Ambas (salvo ERA, que va como SISU) Crítico o Muy importante (o Bloqueo): el
+// grupo de escalado que hay que crear en Teams, «N3 - {módulo} - {Jira} - {Remedy}», y quién va en él como mínimo:
+// quien conteste al teléfono en desarrollo N3, los fijos, Vanessa González solo en las críticas, el técnico o técnicos
+// de soporte y, en EWMS, Ismael Bralo. → { name, people: [texto] } | null
+const GROUP_FIXED = ['José Manuel Ferro Gorís', 'Emilio José Rocha Souto', 'Javier Varela González', 'Rubén Muiño'];
+export const escalationGroup = (v, dests, issue, ticket) => {
+  const dest = destOf(v, dests);
+  if (v.mode === 'link' || !ticket || !['N3 SGA', 'N3 Ambas'].includes(dest?.group) || isSisuTeam(dest) || !TEAMS_PRIORITIES.includes(v.jiraPriority)) return null;
+  const critical = v.jiraPriority !== 'HIGH';
+  return {
+    name: `N3 - ${dest.module} - ${ticket} - ${issue.id}`,
+    people: [
+      'Un miembro del equipo de desarrollo N3: el que conteste al teléfono',
+      ...GROUP_FIXED,
+      ...(critical ? ['Vanessa González Fernández (por ser crítica)'] : []),
+      'El técnico o técnicos de soporte que vayan a tratar la incidencia',
+      ...(dest.id === 'sgaewmsap' ? ['Ismael Bralo (por ser de EWMS)'] : []),
+    ],
+  };
 };
 
 // Al crear el escalado a un equipo N3 SISU con prioridad Muy importante o más (reportsToTeams), el

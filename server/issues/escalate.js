@@ -27,8 +27,10 @@ export const ESCALABLE = new Set(['ASSIGNED', 'IN_PROGRESS', 'RESOLVED']);
 // Lo que escribe el técnico (escalate-form.js), todo texto, y el paso en el que va.
 // logs: los logs aportados con el motivo (opcionales); n3Call, artifact y version: lo que pide un N3
 // (#172: si se ha llamado a N3, yes/no, el artefacto y la versión del módulo); comment: lo que se
-// comenta en el ticket al unirla (nutrir).
-const FIELDS = ['dest', 'destOther', 'linked', 'linkedOther', 'reason', 'logs', 'jiraPriority', 'n3Call', 'artifact', 'version', 'sent', 'comment'];
+// comenta en el ticket al unirla (nutrir); formTicket: el ticket de Remedy creado con el formulario de un destino que se
+// escala así (Maestros), sin los pasos de SIA (va al ticket de proveedor como «MAE: INC…»).
+const FIELDS = ['dest', 'destOther', 'linked', 'linkedOther', 'reason', 'logs', 'jiraPriority', 'n3Call', 'artifact', 'version', 'sent', 'comment', 'formTicket'];
+const REMEDY = /^INC\d{12}$/;
 const MODES = ['escalate', 'link'];
 const STEPS = [1, 2, 3, 4, 5, 6];   // el 6: nutrir, al unir
 
@@ -60,6 +62,10 @@ export const checkEscalate = (issue, f) => {
     return f;
   }
   if (!s('dest') || (f.dest === 'other' && !s('destOther'))) throw fail('Falta: a qué equipo se escala.');
+  if (s('formTicket')) {   // escalado con el formulario del destino: basta el ticket de Remedy creado
+    if (!REMEDY.test(s('formTicket'))) throw fail('El ticket de Remedy tiene que ser INC y 12 dígitos.');
+    return f;
+  }
   if (!s('reason')) throw fail('Falta: qué pasa.');
   return f;
 };

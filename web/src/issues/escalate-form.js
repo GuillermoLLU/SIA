@@ -11,13 +11,13 @@ import { esc } from '../ui/html.js';
 import { BACK_ARROW } from '../ui/wizard.js';
 import { loaderHtml, phasesHtml } from '../ui/loader.js';
 import { when } from './format.js';
-import { ticketCheck, JIRA_PRIORITIES, jiraPriority, opensTicket, destOf, isN3, ARTIFACTS, N3_CALL, n3CallSteps, n3CallLabel, recommendDests, TEAMS_INCIDENTS, priorityLabel, feedComment, STEPS, LAST, FEED, FLOWS } from './escalate.js';
+import { ticketCheck, JIRA_PRIORITIES, jiraPriority, opensTicket, destOf, isN3, ARTIFACTS, N3_CALL, n3CallSteps, n3CallLabel, recommendDests, TEAMS_INCIDENTS, PENDING_REASON, priorityLabel, feedComment, STEPS, LAST, FEED, FLOWS } from './escalate.js';
 import { doneMark, noteMeter, localShort, issueRef } from './resolve-form.js';
 import { toHtml, imageTag } from './tag-editor.js';
 
 // Las cajas de «A quién» (#185): [título, quién va, si el título ya dice el nivel]: entonces el botón no
 // lo repite. Primero, lo del origen de la incidencia (SISU o SGA): sus N3, los de ambas y los N2; después,
-// los N3 del otro origen y, al final, lo que no tiene caja («Otros canales») y «Fuera del mapa».
+// los N3 del otro origen y, al final, lo que no tiene caja («Otros canales»).
 const TITLES = { 'N3 SGA': 'N3 SGA', 'N3 Ambas': 'N3 Ambas (SGA y SISU)', 'N3 SISU': 'N3 SISU', N2: 'N2 (ITSMECOM)' };
 export const boxOrder = (issue) => (issue?.sisu ? ['N3 SISU', 'N3 Ambas', 'N2', 'N3 SGA'] : ['N3 SGA', 'N3 Ambas', 'N2', 'N3 SISU']);
 const groupsOf = (issue) => [
@@ -106,14 +106,9 @@ const INFO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 // recos: los que recomienda SIA (recommendDests), con «Recomendado» en verde en su propio botón y el porqué al
 // pasar por encima; la vista lo repinta al llegar los escalados parecidos de Jira (escalate-view.js).
 export const recoTag = (r) => `<small class="iss-esc-reco-tag" data-reco-tag${r ? ` title="${esc(r.reasons.join(' · '))}"` : ' hidden'}>Recomendado</small>`;
-const destCards = (dests, v, issue, recos = []) => [
-  ...groupsOf(issue).map(([label, test, plain]) => [label, dests.filter(test), plain]),
-  ['Fuera del mapa', [{ id: 'other', name: 'Otro equipo, fuera del mapa' }], false],
-].map(([label, list, plain]) => `<section class="iss-esc-group">
+const destCards = (dests, v, issue, recos = []) => groupsOf(issue).map(([label, test, plain]) => [label, dests.filter(test), plain]).filter(([, list]) => list.length).map(([label, list, plain]) => `<section class="iss-esc-group">
             <h4>${label}</h4>
-            <div class="iss-esc-dests">${list.map((d) => `<div class="iss-esc-dest"><label class="iss-esc-seg"><input type="radio" class="iss-sr" name="dest" value="${esc(d.id)}"${v.dest === d.id ? ' checked' : ''} /><span>${esc(plain ? buttonName(d.name, d.group) : d.name)}</span>${d.id === 'other' ? '' : recoTag(recos.find((r) => r.id === d.id))}</label>${d.id === 'other' ? ''
-    : `<button type="button" class="iss-esc-info" data-dest-help="${esc(d.id)}" aria-label="Qué cubre ${esc(d.name)}" title="Qué cubre">${INFO}</button>`}</div>`).join('')}${list[0].id === 'other'
-    ? `<label class="iss-field iss-esc-otherbox" for="iss-f-destOther" data-esc-other${v.dest === 'other' ? '' : ' hidden'}><input id="iss-f-destOther" name="destOther" value="${esc(v.destOther || '')}" placeholder="Equipo o proveedor" aria-label="Equipo o proveedor" /></label>` : ''}</div>
+            <div class="iss-esc-dests">${list.map((d) => `<div class="iss-esc-dest"><label class="iss-esc-seg"><input type="radio" class="iss-sr" name="dest" value="${esc(d.id)}"${v.dest === d.id ? ' checked' : ''} /><span>${esc(plain ? buttonName(d.name, d.group) : d.name)}</span>${recoTag(recos.find((r) => r.id === d.id))}</label><button type="button" class="iss-esc-info" data-dest-help="${esc(d.id)}" aria-label="Qué cubre ${esc(d.name)}" title="Qué cubre">${INFO}</button></div>`).join('')}</div>
           </section>`).join('');
 
 // Una opción corta (Sí/No, el artefacto), como los destinos del paso 2: botones pegados y el elegido en negro.
@@ -177,7 +172,7 @@ const kb = (size) => `${Math.max(1, Math.round(size / 1024))} KB`;
 export const ticketHtml = (v, { issue, dests, check, files = [] }) => {
   const dest = destOf(v, dests), n3 = isN3(dest);
   const rows = [
-    ['Destino', `${dest?.name || v.destOther} · ${ticketKind(dest)}`],
+    ['Destino', `${dest?.name || ''} · ${ticketKind(dest)}`],
     dest?.opens === 'jira' && ['Prioridad del Jira', priorityLabel(v.jiraPriority)],
     ['Título', `${issue.id} · ${issue.text || ''}`],
     n3 && ['Llamada a N3', n3CallLabel(v.n3Call)],
@@ -195,24 +190,40 @@ export const ticketHtml = (v, { issue, dests, check, files = [] }) => {
         </section></div>`;
 };
 
+// Escalar con un formulario (Maestros), en un aviso en vez de los pasos: qué hay que hacer, el enlace y, debajo (el
+// campo lo pone el aviso), el ticket de Remedy creado. error: por qué no vale lo escrito.
+export const formDialogHtml = (dest, error = '') => `<ol class="iss-esc-formsteps">
+      <li>${dest.form ? `Crea el escalado en Remedy con el <a href="${esc(dest.form)}" target="_blank" rel="noopener">formulario de IOP Support ↗</a>.` : `Crea el escalado a ${esc(dest.name)} en Remedy.`}</li>
+      <li>Escribe aquí el ticket de Remedy que se ha creado: irá en el nº de ticket de proveedor externo como <code>${esc(dest.vendorPrefix)}: INC…</code></li>
+    </ol>${error ? `<p class="iss-esc-formerr">${esc(error)}</p>` : ''}`;
+export const formPhases = () => phasesHtml(['Registrando en Remedy', 'Poniendo el nº de ticket de proveedor externo', `Pasando a Pendiente (${PENDING_REASON})`]);
+
 // Al acabar: lo que se ha hecho y el escalado, para copiar su clave. Hasta conectar Jira, el nuevo es
 // de ejemplo y se dice. result: resultTicket; teams: teamsReport (escalate.js), el mensaje para el canal
 // de Incidencias de Teams en un problema de SISU con prioridad Muy importante o más.
-// group: n3GroupLink, el enlace para crear en Teams el grupo de la llamada a N3 (solo si la requiere).
-export const doneHtml = (result, target, mode, rootCause, teams = null, group = null) => `<i class="iss-esc-done-ok" aria-hidden="true">✓</i>
+// group: n3GroupLink, el enlace para crear en Teams el grupo de la llamada a N3 (solo si la requiere). escalation:
+// escalationGroup, el grupo de escalado que hay que crear en Teams (SGA y Ambas, críticas o muy importantes). remedy:
+// remedyUpdate, cómo queda la incidencia en Remedy (Pendiente, su motivo y el nº de ticket de proveedor externo).
+export const doneHtml = (result, target, mode, rootCause, teams = null, group = null, escalation = null, remedy = null) => `<i class="iss-esc-done-ok" aria-hidden="true">✓</i>
           <h4>${mode === 'link' ? 'Escalado actualizado' : 'Problema escalado'}</h4>
-          <p>${mode === 'link' ? 'Comentado en Jira y en Remedy · Pendiente (proveedor)' : `A ${esc(target)} · ${!rootCause ? 'Registrado en Remedy · Pendiente (proveedor) · Centro avisado' : 'Registrado en Remedy · Sigue Resuelta'}`}</p>
+          <p>${mode === 'link' ? `Comentado en Jira y en Remedy · Pendiente (${PENDING_REASON})` : `A ${esc(target)} · ${!rootCause ? `Registrado en Remedy · Pendiente (${PENDING_REASON}) · Centro avisado` : 'Registrado en Remedy · Sigue Resuelta'}`}</p>
           ${result ? `<div class="iss-esc-ticket"><span>${result.ticket.startsWith('INC') ? 'Escalado' : 'Jira'}</span><code>${esc(result.ticket)}</code><button type="button" class="lab-btn" data-copy="${esc(result.ticket)}">Copiar</button></div>
           ${result.sample ? '<small>De ejemplo hasta conectar Jira</small>' : ''}` : ''}
+          ${remedy ? `<div class="iss-esc-remedy"><p><b>En Remedy:</b> ${remedy.pending ? `Pendiente · ${esc(remedy.reason)}` : 'sigue Resuelta'}</p>${remedy.vendor
+    ? `<div class="iss-esc-ticket"><span>Nº ticket de proveedor externo</span><code>${esc(remedy.vendor)}</code><button type="button" class="lab-btn" data-copy="${esc(remedy.vendor)}">Copiar</button></div>` : ''}
+            <small>Hasta conectar Remedy, ponlo a mano</small></div>` : ''}
           ${teams ? `<div class="iss-esc-teams-done"><p>Repórtalo por <a href="${esc(TEAMS_INCIDENTS)}" target="_blank" rel="noopener">Teams</a> como:</p><div class="iss-esc-ticket"><code>${esc(teams)}</code><button type="button" class="lab-btn" data-copy="${esc(teams)}">Copiar</button></div></div>` : ''}
-          ${group ? `<div class="iss-esc-group-call"><a class="lab-btn" href="${esc(group)}" target="_blank" rel="noopener">Crear grupo de la llamada a N3</a><small>Se abre Teams con el equipo de desarrollo y el tema ya puesto</small></div>` : ''}`;
+          ${group ? `<div class="iss-esc-group-call"><a class="lab-btn" href="${esc(group)}" target="_blank" rel="noopener">Crear grupo de la llamada a N3</a><small>Se abre Teams con el equipo de desarrollo y el tema ya puesto</small></div>` : ''}
+          ${escalation ? `<div class="iss-esc-group-rule"><p><b>Crea el grupo de escalado en Teams</b>, por su prioridad, con este nombre:</p>
+            <div class="iss-esc-ticket"><code>${esc(escalation.name)}</code><button type="button" class="lab-btn" data-copy="${esc(escalation.name)}">Copiar</button></div>
+            <p>Y, como mínimo, con:</p><ul>${escalation.people.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></div>` : ''}`;
 
 // Al escalar: lo que hace SIA (de momento, un simulacro, como el cierre de Resolver). Al crear, el
 // escalado nuevo se registra en Remedy con su clave y lo nuevo ([NUEVO ESCALADO]); al actualizar, el
 // comentario va al escalado y a Remedy ([ACTUALIZAR ESCALADO]).
 export const closePhases = (v, rootCause) => phasesHtml(v.mode === 'link'
-  ? ['Comentando en el escalado', 'Registrando en Remedy', 'Pasando a Pendiente (proveedor)']
-  : ['Creando el escalado', 'Registrando en Remedy', 'Avisando al centro', ...(rootCause ? [] : ['Pasando a Pendiente (proveedor)'])]);
+  ? ['Comentando en el escalado', 'Registrando en Remedy', 'Poniendo el nº de ticket de proveedor externo', `Pasando a Pendiente (${PENDING_REASON})`]
+  : ['Creando el escalado', 'Registrando en Remedy', 'Poniendo el nº de ticket de proveedor externo', 'Avisando al centro', ...(rootCause ? [] : [`Pasando a Pendiente (${PENDING_REASON})`])]);
 
 // La barra lleva los pasos de los dos flujos; la vista enseña los del elegido (FLOWS) y marca su último.
 // La barra de pasos: la decisión del principio (unir o nuevo, el 1) no es un paso, así que no sale y
@@ -235,6 +246,7 @@ export const escalateForm = ({ issue, dests, found = [], check, saved = null, li
     ${stepper(v.mode)}
     <input type="hidden" name="step" value="1" />
     <input type="hidden" name="mode" value="${v.mode === 'link' ? 'link' : 'escalate'}" />
+    <input type="hidden" name="formTicket" value="" />
     <div class="rv-body">
       <section class="rv-step rv-step-one iss-esc-pick" data-rstep="1">
         <div class="iss-esc-find">

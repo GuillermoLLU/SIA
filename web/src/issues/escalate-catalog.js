@@ -54,9 +54,12 @@ export const DESTINATIONS = [
   n2('ffmdata', 'N3 EcomFFM Data', 'Data', 'Datos de informes PBI', 'jsddesarrolloecomffmdata'),
   n2('returns', 'N2 Soporte Returns', 'Devoluciones', 'Backend de devoluciones', 'jsdsoportereturns'),
   // Sin catálogo en la #185
-  { id: 'maestros', name: 'Maestros · N2', level: 'N2', via: 'IOP', opens: 'remedy' },
-  { id: 'teleco', name: 'Teleco · N2', level: 'N2', via: 'SIGLO', opens: 'remedy' },
-  { id: 'as400', name: 'AS400 · N2', level: 'N2', via: 'Correo', opens: 'remedy' },
+  // Los que se escalan creando un Remedy, sin los pasos de SIA: un aviso pide el Remedy creado (remedyTicket), con el
+  // formulario si lo hay (form: Maestros, en IOP Support). vendorPrefix: cómo va ese Remedy en el nº de ticket de
+  // proveedor externo («ITS: MAE: INC…», «teleco: INC…»); vendorTag: lo que va ahí sin ticket (AS400).
+  { id: 'maestros', name: 'Maestros · N2', level: 'N2', via: 'IOP', opens: 'remedy', remedyTicket: true, form: 'https://apps.inditex.com/iopsupport/web/catalog/helix/13711', vendorPrefix: 'ITS: MAE' },
+  { id: 'teleco', name: 'Teleco · N2', level: 'N2', via: 'SIGLO', opens: 'remedy', remedyTicket: true, vendorPrefix: 'teleco' },
+  { id: 'as400', name: 'AS400 · N2', level: 'N2', via: 'Correo', opens: 'remedy', vendorTag: 'ITS: AS4' },
   { id: 'operaciones', name: 'Operaciones/Implantaciones · N2', level: 'N2', via: 'Correo', opens: 'none' },
 ];
 

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseTickets, ticketCheck, jiraPriority, stepMissing, stepWarning, resumeStep, targetOf, isN3, reportsToTeams, resultTicket, teamsReport, n3GroupLink, n3CallSteps, searchScope, destOfTicket, recommendDests, problemWords, RECO_MIN, STEPS, FEED, nextOf, prevOf, titleOf, feedComment } from './escalate.js';
+import { parseTickets, ticketCheck, jiraPriority, stepMissing, stepWarning, resumeStep, targetOf, isN3, reportsToTeams, resultTicket, teamsReport, n3GroupLink, escalationGroup, vendorTicketOf, remedyUpdate, byForm, formTicketCheck, n3CallSteps, searchScope, destOfTicket, recommendDests, problemWords, RECO_MIN, STEPS, FEED, nextOf, prevOf, titleOf, feedComment } from './escalate.js';
 import { DESTINATIONS } from './escalate-catalog.js';
 
 const dest = (id) => DESTINATIONS.find((d) => d.id === id);
@@ -53,10 +53,9 @@ test('paso 1: sin ticket se sigue a escalar; al unir, un ticket válido (TC-02)'
   assert.equal(targetOf({ mode: 'link', linked: 'other', linkedOther: 'ITD: ERA-4170' }, DESTINATIONS), 'ERA-4170');
 });
 
-test('paso 2: sin destino no se sigue (TC-09); fuera del mapa, con su nombre', () => {
+test('paso 2: sin destino del catálogo no se sigue (TC-09)', () => {
   assert.deepEqual(missing(2, {}), { field: 'dest', text: 'Elige el equipo para seguir' });
-  assert.deepEqual(missing(2, { dest: 'other' }), { field: 'destOther', text: 'Escribe el equipo para seguir' });
-  assert.equal(missing(2, { dest: 'other', destOther: 'Equipo X' }), null);
+  assert.deepEqual(missing(2, { dest: 'other', destOther: 'Equipo X' }), { field: 'dest', text: 'Elige el equipo para seguir' });   // solo del catálogo (un borrador de antes con «fuera del mapa»)
   assert.equal(missing(2, { dest: 'sisupac' }), null);
 });
 
@@ -79,9 +78,9 @@ test('paso 4: la prioridad en todo Jira; en N3, la llamada, el artefacto y la ve
   assert.equal(missing(4, { dest: 'maestros' }), null);
   // el recordatorio de Teams: equipo N3 SISU y prioridad Muy importante o más; no bloquea
   assert.deepEqual(['BLOCKER', 'CRITICAL', 'HIGH', 'MEDIUM'].map((p) => reportsToTeams(dest('sisupac'), p)), [true, true, true, false]);
-  assert.deepEqual(['sisuinbnd', 'ioplplat', 'era', 'sgaewmsap', 'returns'].map((id) => reportsToTeams(dest(id), 'CRITICAL')), [true, true, false, false, false]);
+  assert.deepEqual(['sisuinbnd', 'ioplplat', 'era', 'sgaewmsap', 'returns'].map((id) => reportsToTeams(dest(id), 'CRITICAL')), [true, true, true, false, false]);   // ERA, con las normas de SISU
   assert.equal(missing(4, { dest: 'sisupac', jiraPriority: 'CRITICAL', n3Call: 'no', artifact: 'SRV', version: '1' }), null);   // IOP abre su incidencia de Remedy
-  for (const d of ['operaciones', 'as400', 'other']) assert.equal(missing(4, { dest: d }).field, 'sent');
+  for (const d of ['operaciones', 'as400']) assert.equal(missing(4, { dest: d }).field, 'sent');
   assert.equal(missing(4, { dest: 'operaciones', sent: 'Correo de las 10:12' }), null);
   assert.equal(missing(5, {}), null);
 });
@@ -180,7 +179,8 @@ test('el grupo de la llamada a N3: solo con «Sí», en N3 y con el equipo de de
   assert.equal(url.searchParams.get('users'), 'lddsisubackstock@inditex.com');
   assert.equal(url.searchParams.get('topicName'), 'N3 - "SISUBCKSTK" - INC000099990003 - 100814');
   assert.equal(url.searchParams.get('message'), 'Escalado SISUBCKSTK-1234 (INC000099990003)');
-  assert.equal(new URL(n3GroupLink({ mode: 'escalate', dest: 'wosinbrcp', n3Call: 'yes' }, DESTINATIONS, issue, 'X-1')).searchParams.get('users'), 'dlcesequiposgagetronics@getronics.com,equipo_rcp@oesia.com');
+  assert.equal(new URL(n3GroupLink({ mode: 'escalate', dest: 'era', n3Call: 'yes' }, DESTINATIONS, issue, 'X-1')).searchParams.get('users'), 'lddsisubackstock@inditex.com');   // ERA, como SISU
+  assert.equal(n3GroupLink({ mode: 'escalate', dest: 'wosinbrcp', n3Call: 'yes' }, DESTINATIONS, issue, 'X-1'), null);   // SGA: el grupo, por prioridad (escalationGroup)
   assert.equal(n3GroupLink({ mode: 'escalate', dest: 'sisubckstk', n3Call: 'no' }, DESTINATIONS, issue, 'X-1'), null);
   assert.equal(n3GroupLink({ mode: 'escalate', dest: 'returns', n3Call: 'yes' }, DESTINATIONS, issue, 'X-1'), null);   // N2
   assert.equal(n3GroupLink({ mode: 'link', dest: 'sisubckstk', n3Call: 'yes' }, DESTINATIONS, issue, 'X-1'), null);
@@ -212,4 +212,55 @@ test('llamada a N3 en SISU: create alert en MoninBot con el tag de escalado del 
   const phones = Object.fromEntries(DESTINATIONS.filter((d) => d.group === 'N3 SGA').map((d) => [d.id, n3CallSteps(d)[0].copy]));   // un teléfono cada uno
   assert.deepEqual(phones, { sgaewmsap: '619 384 372', sgamsrap: '615 908 701', sgamssap: '638 538 257', wospac: '608 253 851', wosinbrcp: '608 101 670',
     'ploutbnd-car': '689 899 460', 'ploutbnd-gls': '639 337 055', techmobile: '689 253 220' });
+});
+
+test('Maestros se escala con su formulario de IOP Support: sin los pasos, solo el ticket de Remedy creado, como «MAE: INC…»', () => {
+  const m = dest('maestros');
+  assert.equal(byForm(m), true);
+  assert.equal(m.form, 'https://apps.inditex.com/iopsupport/web/catalog/helix/13711');
+  assert.deepEqual(DESTINATIONS.filter(byForm).map((d) => d.id), ['maestros', 'teleco'], 'Maestros (con formulario) y Teleco');
+  assert.deepEqual(formTicketCheck(m, ' inc000027778368 '), { ok: true, value: 'INC000027778368', vendor: 'ITS: MAE: INC000027778368' });
+  assert.deepEqual(formTicketCheck(m, ''), { ok: false, text: 'Escribe el ticket de Remedy que has creado.' });
+  for (const bad of ['SISUPAC-1', 'INC123', 'INC000027778368 INC000027778369']) assert.equal(formTicketCheck(m, bad).ok, false, bad);
+  assert.deepEqual(resultTicket({ mode: 'escalate', dest: 'maestros', formTicket: 'INC000027778368' }, DESTINATIONS), { ticket: 'INC000027778368', sample: false });
+  assert.equal(missing(2, { dest: 'maestros' }), null);   // desde «A quién», sin más pasos
+});
+
+test('SGA y Ambas (salvo ERA), críticas o muy importantes: el grupo de escalado en Teams, con su nombre y quién va como mínimo', () => {
+  const issue = { id: 'INC000027698079' };
+  const group = (v) => escalationGroup({ mode: 'escalate', ...v }, DESTINATIONS, issue, 'WOSPAC-1234');
+  const high = group({ dest: 'wospac', jiraPriority: 'HIGH' });
+  assert.equal(high.name, 'N3 - EPAC - WOSPAC-1234 - INC000027698079');
+  assert.deepEqual(high.people, ['Un miembro del equipo de desarrollo N3: el que conteste al teléfono', 'José Manuel Ferro Gorís', 'Emilio José Rocha Souto', 'Javier Varela González', 'Rubén Muiño',
+    'El técnico o técnicos de soporte que vayan a tratar la incidencia']);
+  // crítica: también Vanessa González; en EWMS, también Ismael Bralo
+  const ewms = group({ dest: 'sgaewmsap', jiraPriority: 'CRITICAL' });
+  assert.equal(ewms.name, 'N3 - EWMS - WOSPAC-1234 - INC000027698079');
+  assert.ok(ewms.people.includes('Vanessa González Fernández (por ser crítica)') && ewms.people.at(-1) === 'Ismael Bralo (por ser de EWMS)');
+  assert.ok(group({ dest: 'wospac', jiraPriority: 'BLOCKER' }).people.some((p) => p.startsWith('Vanessa')));
+  assert.equal(group({ dest: 'fleetmngr', jiraPriority: 'HIGH' }).name, 'N3 - Fleet Manager - WOSPAC-1234 - INC000027698079');   // Ambas
+  // no: Importante, ERA (va como SISU), SISU, N2 o al unir
+  for (const v of [{ dest: 'wospac', jiraPriority: 'MEDIUM' }, { dest: 'era', jiraPriority: 'CRITICAL' }, { dest: 'sisupac', jiraPriority: 'CRITICAL' }, { dest: 'returns', jiraPriority: 'CRITICAL' }, { mode: 'link', dest: 'wospac', jiraPriority: 'CRITICAL' }]) {
+    assert.equal(group(v), null, JSON.stringify(v));
+  }
+});
+
+test('una vez escalada: Remedy, Pendiente por Acc. de proveedor externo, con el nº de ticket de proveedor externo y su etiqueta', () => {
+  const vendor = (v, ticket, found) => vendorTicketOf({ mode: 'escalate', ...v }, DESTINATIONS, ticket, found);
+  assert.equal(vendor({ dest: 'sisupac' }, 'SISUPAC-1234'), 'ITD: SISUPAC-1234');            // N3
+  assert.equal(vendor({ dest: 'wospac' }, 'WOSPAC-9'), 'ITD: WOSPAC-9');
+  assert.equal(vendor({ dest: 'returns' }, 'ITSMECOM-1'), 'RTR: ITSMECOM-1');               // N2 Returns
+  assert.equal(vendor({ dest: 'courier' }, 'ITSMECOM-2'), 'TEC: ITSMECOM-2');               // TEC
+  for (const d of ['stock', 'aftersales', 'commitment', 'delivery', 'experiencias', 'ffmdata']) assert.equal(vendor({ dest: d }, 'ITSMECOM-3'), 'ITS: ITSMECOM-3', d);
+  assert.equal(vendor({ dest: 'maestros', formTicket: 'INC000027778368' }), 'ITS: MAE: INC000027778368');
+  assert.equal(vendor({ dest: 'teleco', formTicket: 'INC000027778368' }), 'teleco: INC000027778368');
+  assert.equal(vendor({ dest: 'as400' }), 'ITS: AS4');
+  assert.equal(vendor({ dest: 'operaciones' }), '');
+  // al unir: la etiqueta del escalado al que se une
+  assert.equal(vendorTicketOf({ mode: 'link' }, DESTINATIONS, 'ITSMECOM-5', [{ ticket: 'ITSMECOM-5', dest: 'returns' }]), 'RTR: ITSMECOM-5');
+  assert.equal(vendorTicketOf({ mode: 'link' }, DESTINATIONS, 'SISUPAC-9211'), 'ITD: SISUPAC-9211');
+  assert.equal(vendorTicketOf({ mode: 'link' }, DESTINATIONS, 'INC000027778368'), '');
+  // Pendiente, salvo la Resuelta por la causa raíz
+  assert.deepEqual(remedyUpdate({ mode: 'escalate', dest: 'sisupac' }, DESTINATIONS, 'SISUPAC-1', false), { pending: true, reason: 'Acc. de proveedor externo', vendor: 'ITD: SISUPAC-1' });
+  assert.equal(remedyUpdate({ mode: 'escalate', dest: 'sisupac' }, DESTINATIONS, 'SISUPAC-1', true).pending, false);
 });

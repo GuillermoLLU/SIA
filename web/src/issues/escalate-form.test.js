@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { escalateForm, foundListHtml, requirementsHtml, draftPhases, filesHtml, ticketHtml, doneHtml, closePhases, linkedText, startValues, withoutLevel, searchingHtml, ticketDetailHtml } from './escalate-form.js';
+import { escalateForm, formDialogHtml, foundListHtml, requirementsHtml, draftPhases, filesHtml, ticketHtml, doneHtml, closePhases, linkedText, startValues, withoutLevel, searchingHtml, ticketDetailHtml } from './escalate-form.js';
 import { findEscalations } from './escalate.js';
 import { resolveBlocked } from './resolve-form.js';
 import { DESTINATIONS } from './escalate-catalog.js';
@@ -99,9 +99,9 @@ test('paso 2: todos los destinos del catálogo (#185) en sus cajas, cada uno con
   const html = form({}, { mode: 'escalate', dest: 'returns' });
   // primero, lo del origen de la incidencia: en SGA, sus N3, los de ambas y los N2; luego, N3 SISU
   const boxes = (h) => [...h.matchAll(/<section class="iss-esc-group">\s*<h4>([^<]+)/g)].map((m) => m[1]);
-  assert.deepEqual(boxes(html), ['N3 SGA', 'N3 Ambas (SGA y SISU)', 'N2 (ITSMECOM)', 'N3 SISU', 'Otros canales', 'Fuera del mapa']);
-  assert.deepEqual(boxes(form({ sisu: true }, { mode: 'escalate' })), ['N3 SISU', 'N3 Ambas (SGA y SISU)', 'N2 (ITSMECOM)', 'N3 SGA', 'Otros canales', 'Fuera del mapa']);
-  assert.equal((html.match(/name="dest" value=/g) || []).length, DESTINATIONS.length + 1);
+  assert.deepEqual(boxes(html), ['N3 SGA', 'N3 Ambas (SGA y SISU)', 'N2 (ITSMECOM)', 'N3 SISU', 'Otros canales']);
+  assert.deepEqual(boxes(form({ sisu: true }, { mode: 'escalate' })), ['N3 SISU', 'N3 Ambas (SGA y SISU)', 'N2 (ITSMECOM)', 'N3 SGA', 'Otros canales']);   // sin «Fuera del mapa»
+  assert.equal((html.match(/name="dest" value=/g) || []).length, DESTINATIONS.length);   // solo los del catálogo
   assert.match(html, /<label class="iss-esc-seg"><input type="radio" class="iss-sr" name="dest" value="returns" checked \/><span>Soporte Returns<\/span><small class="iss-esc-reco-tag" data-reco-tag hidden>Recomendado<\/small><\/label>/);   // como el selector de idioma de Resolver
   // en N3 y N2 el grupo ya dice el nivel: el botón no lo repite; en «Otros canales», sí
   const names = (group) => [...html.split(`<h4>${group}</h4>`)[1].split('</section>')[0].matchAll(/<span>([^<]+)<\/span>/g)].map((m) => m[1]);
@@ -122,8 +122,7 @@ test('paso 2: todos los destinos del catálogo (#185) en sus cajas, cada uno con
   assert.doesNotMatch(html, /data-dest-help="other"/);
   assert.match(html, /data-esc-help>¿Dudas\? Pregúntale a la IA/);
   // el nombre del equipo de fuera del mapa, en la misma fila que su opción: su hueco está siempre
-  assert.match(html, /name="dest" value="other" \/><span>Otro equipo, fuera del mapa<\/span><\/label><\/div><label class="iss-field iss-esc-otherbox" for="iss-f-destOther" data-esc-other hidden><input id="iss-f-destOther" name="destOther" value="" placeholder="Equipo o proveedor"/);
-  assert.doesNotMatch(form({}, { mode: 'escalate', dest: 'other' }), /data-esc-other hidden/);
+  assert.doesNotMatch(html, /value="other" \/><span>|fuera del mapa|destOther|iss-esc-otherbox/i, 'sin la opción de fuera del mapa');
 });
 
 test('paso 3: «Motivo del escalado» empieza con la nota [ANALISIS], con «Restaurar» y los archivos (TC-06)', () => {
@@ -178,7 +177,7 @@ test('paso 4: la prioridad en tarjetas; en N3, la llamada, el artefacto y la ver
   assert.match(mail, /<textarea class="rv-ed iss-esc-sent" id="iss-f-sent" name="sent"[^>]*placeholder="Correo a las 10:12 con logs y captura">Correo</);
   assert.match(mail, /<input type="hidden" name="jiraPriority" value="HIGH" \/>/);
   assert.doesNotMatch(mail, /Prioridad del Jira|Artefacto|Has llamado/);
-  assert.match(reqs({ dest: 'maestros' }), /No pide nada más/);   // N2 por IOP con incidencia de Remedy
+  assert.match(reqs({ dest: 'teleco' }), /No pide nada más/);
 });
 
 test('paso 5: como «Generar informe» de Resolver, SIA redacta el borrador y sale directamente, sin el listado intermedio', () => {
@@ -218,8 +217,8 @@ test('resuelta: se escala por la causa raíz y sigue Resuelta (TC-05)', () => {
   const html = form({ status: 'RESOLVED' });
   assert.match(html, /<h3>Escalar por la causa raíz<\/h3>/);
   assert.doesNotMatch(closePhases({ mode: 'escalate' }, true), /Pendiente/);
-  assert.deepEqual([...closePhases({ mode: 'escalate' }, false).matchAll(/<\/i>([^<]+)/g)].map((m) => m[1]), ['Creando el escalado', 'Registrando en Remedy', 'Avisando al centro', 'Pasando a Pendiente (proveedor)']);
-  assert.deepEqual([...closePhases({ mode: 'link' }, false).matchAll(/<\/i>([^<]+)/g)].map((m) => m[1]), ['Comentando en el escalado', 'Registrando en Remedy', 'Pasando a Pendiente (proveedor)']);
+  assert.deepEqual([...closePhases({ mode: 'escalate' }, false).matchAll(/<\/i>([^<]+)/g)].map((m) => m[1]), ['Creando el escalado', 'Registrando en Remedy', 'Poniendo el nº de ticket de proveedor externo', 'Avisando al centro', 'Pasando a Pendiente (Acc. de proveedor externo)']);
+  assert.deepEqual([...closePhases({ mode: 'link' }, false).matchAll(/<\/i>([^<]+)/g)].map((m) => m[1]), ['Comentando en el escalado', 'Registrando en Remedy', 'Poniendo el nº de ticket de proveedor externo', 'Pasando a Pendiente (Acc. de proveedor externo)']);
 });
 
 test('al acabar: el check de problema escalado y la clave del Jira para copiarla; de ejemplo hasta conectar Jira', () => {
@@ -293,4 +292,32 @@ test('requisitos: con «Sí» a la llamada a N3, los pasos (MoninBot en SISU, el
   assert.match(reqs({ dest: 'sisupac' }), /data-n3-steps hidden>/);
   assert.match(reqs({ dest: 'sgaewmsap', n3Call: 'yes' }), /<ol class="iss-esc-callsteps" data-n3-steps><li><span>Llama a la guardia N3 de EWMS<\/span><code>619 384 372<\/code><\/li><\/ol>/);
   assert.doesNotMatch(reqs({ dest: 'returns', n3Call: 'yes' }), /data-n3-steps/);   // N2
+});
+
+test('Maestros: el aviso con lo que hay que hacer, el enlace al formulario y cómo irá el ticket; al acabar, el ticket de proveedor', () => {
+  const m = DESTINATIONS.find((d) => d.id === 'maestros');
+  const html = formDialogHtml(m);
+  assert.match(html, /<li>Crea el escalado en Remedy con el <a href="https:\/\/apps\.inditex\.com\/iopsupport\/web\/catalog\/helix\/13711" target="_blank" rel="noopener">formulario de IOP Support ↗<\/a>\.<\/li>/);
+  assert.match(html, /irá en el nº de ticket de proveedor externo como <code>ITS: MAE: INC…<\/code>/);
+  // Teleco: también con el Remedy creado, sin formulario
+  assert.match(formDialogHtml(DESTINATIONS.find((d) => d.id === 'teleco')), /<li>Crea el escalado a Teleco · N2 en Remedy\.<\/li>[\s\S]*<code>teleco: INC…<\/code>/);
+  assert.doesNotMatch(html, /iss-esc-formerr/);
+  assert.match(formDialogHtml(m, 'Tiene que ser una incidencia de Remedy: INC y 12 dígitos.'), /<p class="iss-esc-formerr">Tiene que ser una incidencia de Remedy/);
+  assert.match(doneHtml({ ticket: 'INC000027778368', sample: false }, 'Maestros · N2', 'escalate', false), /<span>Escalado<\/span><code>INC000027778368<\/code>/);
+  assert.match(form(), /<input type="hidden" name="formTicket" value="" \/>/);
+});
+
+test('al acabar, en SGA y Ambas críticas o muy importantes: el nombre del grupo de escalado para copiarlo y quién va', () => {
+  const html = doneHtml({ ticket: 'WOSPAC-1234', sample: true }, 'WOSPAC · EPAC', 'escalate', false, null, null, { name: 'N3 - EPAC - WOSPAC-1234 - INC1', people: ['José Manuel Ferro Gorís', 'Rubén Muiño'] });
+  assert.match(html, /<div class="iss-esc-group-rule"><p><b>Crea el grupo de escalado en Teams<\/b>, por su prioridad, con este nombre:<\/p>\s*<div class="iss-esc-ticket"><code>N3 - EPAC - WOSPAC-1234 - INC1<\/code><button type="button" class="lab-btn" data-copy="N3 - EPAC - WOSPAC-1234 - INC1">Copiar<\/button><\/div>\s*<p>Y, como mínimo, con:<\/p><ul><li>José Manuel Ferro Gorís<\/li><li>Rubén Muiño<\/li><\/ul>/);
+  assert.doesNotMatch(doneHtml({ ticket: 'WOSPAC-1234', sample: true }, 'X', 'escalate', false), /iss-esc-group-rule/);
+});
+
+test('al acabar, cómo queda en Remedy: Pendiente por Acc. de proveedor externo y el nº de ticket de proveedor externo', () => {
+  const remedy = { pending: true, reason: 'Acc. de proveedor externo', vendor: 'ITD: SISUPAC-1234' };
+  const html = doneHtml({ ticket: 'SISUPAC-1234', sample: true }, 'SISUPAC · SISU Packing', 'escalate', false, null, null, null, remedy);
+  assert.match(html, /<p>A SISUPAC · SISU Packing · Registrado en Remedy · Pendiente \(Acc\. de proveedor externo\) · Centro avisado<\/p>/);
+  assert.match(html, /<div class="iss-esc-remedy"><p><b>En Remedy:<\/b> Pendiente · Acc\. de proveedor externo<\/p><div class="iss-esc-ticket"><span>Nº ticket de proveedor externo<\/span><code>ITD: SISUPAC-1234<\/code><button type="button" class="lab-btn" data-copy="ITD: SISUPAC-1234">Copiar<\/button><\/div>/);
+  assert.match(html, /Hasta conectar Remedy, ponlo a mano/);
+  assert.match(doneHtml(null, 'X', 'escalate', true, null, null, null, { ...remedy, pending: false, vendor: '' }), /<b>En Remedy:<\/b> sigue Resuelta<\/p>\s*<small>/);
 });

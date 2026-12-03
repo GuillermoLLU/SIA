@@ -912,10 +912,6 @@ a.rv-id:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .iss-esc-reco-tag { padding: 1px 6px; font-size: 10px; line-height: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--iss-ok); background: color-mix(in srgb, var(--iss-ok) 12%, transparent); }
 .iss-esc-reco-tag[hidden] { display: none; }
 .iss-esc-dest:has(:checked) .iss-esc-reco-tag { color: var(--surface); background: var(--iss-ok); }
-/* el nombre del equipo de fuera del mapa, en su misma fila: el hueco está siempre, el campo sale al elegirlo */
-.iss-esc-otherbox { grid-column: span 3; margin: 0 -1px -1px 0; }
-.iss-esc .iss-esc-otherbox[hidden] { display: flex !important; visibility: hidden; }
-.iss-esc-otherbox input { height: 100%; min-height: 60px; padding: 0 16px; font-size: 14px; background: var(--surface); }
 .iss-esc-info svg { width: 16px; height: 16px; }
 /* Lo que falta en una lista (el ticket, el equipo, lo mínimo): el aviso, más grande y en el centro del
    paso, con el icono de alerta del aviso de Resolver (.rb-icon); la lista no se enmarca en rojo */
@@ -924,22 +920,29 @@ a.rv-id:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .iss-esc :is(.rv-text, .iss-esc-open, [data-esc-req]).blink { animation: none; }
 /* Paso 4, sin herramienta: por qué se pide la evidencia, en una línea, y un campo de su tamaño */
 .iss-esc textarea.iss-esc-sent { flex: none; height: 160px; }
-/* Paso 4: los logs aportados, opcionales, ocupan todo lo que queda hasta abajo; si no cabe, al menos su alto
-   mínimo y el paso se desplaza */
-.iss-esc-req.iss-esc-logs { flex: 1 0 auto; min-height: 180px; }
-.iss-esc-logs textarea { flex: 1; min-height: 140px; resize: none; }
+/* Paso 4: los logs aportados, opcionales, ocupan justo lo que queda hasta abajo (crecen y encogen con el hueco),
+   para que el paso quepa entero sin desplazarse */
+.iss-esc-req.iss-esc-logs { flex: 1 1 0; min-height: 96px; }
+.iss-esc-logs textarea { flex: 1; min-height: 64px; resize: none; }
+/* Paso 4, sin desplazarse: más juntos que los demás pasos */
+[data-esc-reqs] { gap: 12px; }
+/* el aviso de los que se escalan con un formulario (Maestros): qué hacer, el enlace y por qué no vale el ticket */
+.iss-esc-formsteps { display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; padding-left: 20px; font-size: 13.5px; line-height: 20px; }
+.iss-esc-formsteps a { font-weight: 600; color: var(--focus); }
+.iss-esc-formsteps code { padding: 1px 5px; font-family: var(--font-mono); font-size: 12px; border: 1px solid var(--border); }
+.iss-esc-formerr { margin: -4px 0 10px; font-size: 12.5px; font-weight: 600; color: var(--iss-crit); }
 /* Paso 4: la prioridad en tarjetas, con su explicación aparte */
 .iss-esc-req { display: flex; flex-direction: column; gap: 10px; }
 .iss-esc-req h4 { margin: 0; font-size: 13px; font-weight: 600; }
 .iss-esc-prios { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.iss-esc-prios .iss-esc-card { gap: 6px; padding: 14px; }
+.iss-esc-prios .iss-esc-card { gap: 4px; padding: 10px 12px; }
 .iss-esc-req .iss-esc-card em { align-self: flex-start; padding: 1px 6px; font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--iss-ok); background: color-mix(in srgb, var(--iss-ok) 12%, transparent); }
 /* Paso 4, N3: la llamada a N3 y el artefacto, como los destinos del paso 2 pero en una sola fila */
 .iss-esc-segs { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .iss-esc-segs .iss-esc-seg { min-height: 44px; padding: 8px 12px; }
 .iss-esc-segs[data-esc-segs="n3Call"] { max-width: 320px; }
 /* con «Sí» a la llamada a N3: los pasos a seguir, numerados, con lo que se copia en monoespaciada */
-.iss-esc-callsteps { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 10px 14px 10px 32px; font-size: 13px; background: color-mix(in srgb, var(--focus) 6%, var(--surface)); border-left: 3px solid var(--focus); }
+.iss-esc-callsteps { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 8px 12px 8px 30px; font-size: 13px; background: color-mix(in srgb, var(--focus) 6%, var(--surface)); border-left: 3px solid var(--focus); }
 /* a la derecha del Sí/No; ocultos guardan su sitio, para que el paso no cambie de alto al elegir */
 .iss-esc-callrow { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; align-items: start; }
 .iss-esc-callrow .iss-esc-segs { max-width: none; }
@@ -983,6 +986,17 @@ a.rv-id:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 /* al acabar, si requiere llamada a N3: crear en Teams el grupo con el equipo de desarrollo */
 .iss-esc-group-call { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 12px; }
 .iss-esc-group-call .lab-btn { text-decoration: none; }
+/* al acabar: cómo queda en Remedy (Pendiente, su motivo y el nº de ticket de proveedor externo) */
+.iss-esc-remedy { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 12px; max-width: 100%; }
+.iss-esc-remedy p { color: var(--text); }
+.iss-esc-remedy .iss-esc-ticket { margin-top: 0; max-width: 100%; }
+.iss-esc-remedy small { font-size: 11.5px; color: var(--text-low); }
+/* al acabar, en SGA y Ambas críticas o muy importantes: el grupo de escalado que hay que crear en Teams */
+.iss-esc-group-rule { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 14px; max-width: 560px; }
+.iss-esc-group-rule p { color: var(--text); }
+.iss-esc-group-rule .iss-esc-ticket { margin-top: 0; max-width: 100%; }
+.iss-esc-group-rule code { min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
+.iss-esc-group-rule ul { align-self: stretch; margin: 0; padding: 10px 14px 10px 30px; font-size: 13px; line-height: 20px; text-align: left; color: var(--text); background: color-mix(in srgb, var(--bg) 60%, var(--surface)); border: 1px solid var(--border); }
 .iss-take:focus-visible, .iss-item:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 /* la issue en el diálogo de confirmación (devolver a la cola) */
 .iss-dlg-issue { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; background: color-mix(in srgb, var(--bg) 60%, var(--surface)); border: 1px solid var(--border); }
