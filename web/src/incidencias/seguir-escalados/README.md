@@ -34,7 +34,7 @@ Abrir una issue al pulsar su fila lo hace la mesa, como en sus otras columnas (p
 
 Son copias de la mesa (`web/src/issues/`, aún sin migrar), que las sigue usando en sus otras columnas, en la pantalla de trabajo y en el Backlog:
 
-- la fila de una issue con su criticidad, su origen y la marca de traspasada (`ayudantes-fila.js`, de `parts.js`);
+- la fila de una issue con su criticidad, su origen y la marca de traspasada (`ayudantes-fila.js`, de `parts.js`), que también copia [ver-relacionadas](../ver-relacionadas/);
 - los nombres de las criticidades y de los motivos (`constantes.js`, de `format.js`);
 - las fechas y los días sin moverse (`ayudantes-reglas.js`, de `format.js`).
 
