@@ -13,4 +13,3 @@
 .iss-act-form footer { display: flex; justify-content: flex-end; gap: 8px; }
 .iss-call footer { flex-direction: row-reverse; justify-content: flex-start; }
 .iss-call footer [data-act-cancel] { margin-right: auto; }
-.iss-field textarea:disabled { opacity: .55; cursor: not-allowed; }
