@@ -54,3 +54,15 @@ test('Escalar sin el análisis escrito en Remedy: dice qué nota falta y no deja
   assert.match(await pagina.locator('.rb-list li.no').innerText(), /Análisis/);
   assert.deepEqual(errores, []);
 });
+
+test('Cerrar Escalar con Escape mientras busca escalados: la ventana se va y «Escalar» se puede volver a abrir', E2E, async (t) => {
+  const { pagina, errores } = await abrirSia(t, { usuario: QUIEN_ESCALA, entorno: conFoto(FOTO) });
+  await abrirEscalar(pagina);
+  await pagina.waitForSelector('.iss-esc-searching');
+  await pagina.keyboard.press('Escape');
+  await pagina.waitForSelector('[data-act-form="escalate"]', { state: 'detached' });
+  await pagina.waitForSelector('[data-act="escalate"]:not([disabled])', { timeout: 5_000 });
+  await pagina.click('[data-act="escalate"]');
+  await esperarCoincidencias(pagina);
+  assert.deepEqual(errores, []);
+});

@@ -106,3 +106,18 @@ test('sin coincidencias, el foco va al buscador de tickets', async (t) => {
   const { f } = await montar(t, { issue: ISSUE_SIN_COINCIDENCIAS });
   assert.deepEqual([f().querySelectorAll('.iss-esc-open [name="linked"]').length, document.activeElement], [0, f().elements.linkedOther]);
 });
+
+test('cerrar mientras busca escalados termina la apertura y Escalar se vuelve a abrir entero', async (t) => {
+  const { raiz, escalador, f } = preparar(t);
+  const abierto = escalador.abrir(ISSUE, null, () => {});
+  await asentar();
+  assert.equal(f().classList.contains('searching'), true);
+  escalador.cerrar();
+  raiz.querySelector('.iss-modal').remove();
+  assert.equal(await Promise.race([abierto.then(() => 'terminada'), asentar().then(() => 'colgada')]), 'terminada');
+  const otra = escalador.abrir(ISSUE, null, () => {});
+  await asentar();
+  await avanzar(t, BUSQUEDA_MS, FADE_MS, LLEGADA_MS);
+  await otra;
+  assert.deepEqual([raiz.querySelectorAll('.iss-modal').length, f().classList.contains('searching'), pasoDe(f())], [1, false, 1]);
+});

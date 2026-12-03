@@ -38,14 +38,20 @@ const empezar = (e, inicio, enlace) => {
   return paso > 1 ? irAlPaso(e, f, paso) : buscarPrimero(e, f);
 };
 
+const bloquear = (e, id, comprobado) => {
+  e.raiz.insertAdjacentHTML('beforeend', `<div class="iss-modal">${bloqueadoHtml(id, comprobado)}</div>`);
+  e.raiz.querySelector('[data-escalate-chat]').focus();
+};
+
 export const abrir = async (e, issue, enlace, alCerrar) => {
   await e.guardando;
   const inicio = await abrirEnElBridge(e.api, issue.id);
   Object.assign(e, { abierta: issue.id, issue, comprobado: inicio.check, encontrados: buscarEscalados(issue, e.abiertos), alCerrar, ficheros: [], ultimaImagen: mayorImagen(inicio.draft?.reason), hecho: null, vez: e.vez + 1 });
   e.alEscape = onEscape(alCerrar);
-  if (!inicio.check.missing.length) return empezar(e, inicio, enlace);
-  e.raiz.insertAdjacentHTML('beforeend', `<div class="iss-modal">${bloqueadoHtml(issue.id, inicio.check)}</div>`);
-  e.raiz.querySelector('[data-escalate-chat]').focus();
+  if (inicio.check.missing.length) return bloquear(e, issue.id, inicio.check);
+  const { promise: cerrada, resolve: alCerrarse } = Promise.withResolvers();
+  e.alCerrarse = alCerrarse;
+  return Promise.race([empezar(e, inicio, enlace), cerrada]);
 };
 
 const avisarLoHecho = (e) => {
@@ -60,8 +66,9 @@ export const cerrar = (e) => {
   clearTimeout(e.temporizadorDelDetalle);
   e.alEscape?.();
   e.alEscapeDelDetalle?.();
+  e.alCerrarse?.();
   soltarLosFicheros(e);
-  Object.assign(e, { temporizador: null, alEscape: null, alEscapeDelDetalle: null, abierta: null, alCerrar: null, ficheros: [], vez: e.vez + 1 });
+  Object.assign(e, { temporizador: null, alEscape: null, alEscapeDelDetalle: null, alCerrarse: null, abierta: null, alCerrar: null, ficheros: [], vez: e.vez + 1 });
   if (e.hecho) avisarLoHecho(e);
 };
 
