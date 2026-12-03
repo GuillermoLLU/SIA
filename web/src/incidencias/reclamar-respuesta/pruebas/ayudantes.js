@@ -21,8 +21,9 @@ export const montar = (t, { rutas = {} } = {}) => {
 };
 
 export const escribir = (f, valor) => {
-  f.elements.message.value = valor;
-  f.elements.message.dispatchEvent(new window.Event('input', { bubbles: true }));
+  const caja = f.querySelector(conMarca('lo-que-se-reclama'));
+  caja.value = valor;
+  caja.dispatchEvent(new window.Event('input', { bubbles: true }));
 };
 
 export const enviar = (f) => {

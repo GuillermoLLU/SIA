@@ -8,7 +8,7 @@ import { MENSAJE } from './constantes.js';
 
 test('abrir pinta la ventana con el foco en el mensaje y sin error', (t) => {
   const { raiz, f } = montar(t);
-  assert.deepEqual([raiz.querySelectorAll(conMarca('ventana-del-contacto')).length, document.activeElement, error(f())], [1, f().elements.message, null]);
+  assert.deepEqual([raiz.querySelectorAll(conMarca('ventana-del-contacto')).length, document.activeElement, error(f())], [1, f().querySelector(conMarca('mensaje-al-centro')), null]);
 });
 
 test('enviar sin mensaje, o solo con espacios, dice que falta y no envía; escribir lo esconde', (t) => {
@@ -18,7 +18,7 @@ test('enviar sin mensaje, o solo con espacios, dice que falta y no envía; escri
   escribir(f(), ' \n ');
   assert.equal(error(f()), null);
   enviar(f());
-  assert.deepEqual([error(f()), llamadas, sucesos, f().querySelector('[type=submit]').disabled], [FALTA_EL_MENSAJE, [], [], false]);
+  assert.deepEqual([error(f()), llamadas, sucesos, f().querySelector(conMarca('enviar-al-centro')).disabled], [FALTA_EL_MENSAJE, [], [], false]);
   assert.equal(FALTA_EL_MENSAJE, 'Falta: Mensaje al centro.');
 });
 
@@ -30,7 +30,7 @@ test('con mensaje: apaga el botón mientras lo deja como nota pública, sin espa
   escribir(formulario, MENSAJE);
   enviar(formulario);
   await asentar();
-  assert.deepEqual([formulario.querySelector('[type=submit]').disabled, llamadas.map(({ clave, cuerpo }) => [clave, cuerpo]), sucesos], [true, [['POST /api/issues/INC1/notes', { body: '¿Podéis reiniciar la PDA 3?', visibility: 'public' }]], []]);
+  assert.deepEqual([formulario.querySelector(conMarca('enviar-al-centro')).disabled, llamadas.map(({ clave, cuerpo }) => [clave, cuerpo]), sucesos], [true, [['POST /api/issues/INC1/notes', { body: '¿Podéis reiniciar la PDA 3?', visibility: 'public' }]], []]);
   soltar();
   await asentar();
   assert.deepEqual(sucesos, [['cerrada'], ['anotada'], ['aviso', AVISO]]);
@@ -42,7 +42,7 @@ test('si el bridge no lo deja: dice su motivo, vuelve a encender el botón y no 
   escribir(f(), 'x'.repeat(4001));
   enviar(f());
   await asentar();
-  assert.deepEqual([error(f()), f().querySelector('[type=submit]').disabled, sucesos], ['La nota necesita texto, hasta 4.000 caracteres.', false, []]);
+  assert.deepEqual([error(f()), f().querySelector(conMarca('enviar-al-centro')).disabled, sucesos], ['La nota necesita texto, hasta 4.000 caracteres.', false, []]);
 });
 
 test('si la ventana se cierra mientras envía, se termina igual: no vuelve a cerrar, pone al día Seguimiento y avisa', async (t) => {
@@ -75,7 +75,7 @@ test('si la ventana se cierra mientras envía y el bridge no lo deja, el motivo 
 test('lo que se escribe o se envía fuera de la ventana no la toca', (t) => {
   const { raiz, f, sucesos } = montar(t);
   enviar(f());
-  raiz.querySelector('[name="otro"]').dispatchEvent(new window.Event('input', { bubbles: true }));
+  raiz.querySelector(conMarca('campo-ajeno')).dispatchEvent(new window.Event('input', { bubbles: true }));
   const evento = enviar(raiz.querySelector('[data-act-form="otra"]'));
   assert.deepEqual([error(f()), evento.defaultPrevented, sucesos], [FALTA_EL_MENSAJE, false, []]);
 });

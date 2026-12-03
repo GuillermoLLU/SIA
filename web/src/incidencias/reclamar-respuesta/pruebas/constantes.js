@@ -1,5 +1,5 @@
 export const API_BASE = 'http://bridge.test/api';
-export const HTML = '<div data-marca="mesa"><input name="otro" /><form data-act-form="otra"></form></div>';
+export const HTML = '<div data-marca="mesa"><input data-marca="campo-ajeno" /><form data-act-form="otra"></form></div>';
 export const CABECERAS = { Authorization: 'Bearer prueba' };
 export const CON_CUERPO = { 'Content-Type': 'application/json', ...CABECERAS };
 export const RUTAS_DEL_BRIDGE = {

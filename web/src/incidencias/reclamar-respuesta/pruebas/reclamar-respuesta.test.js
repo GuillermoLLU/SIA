@@ -8,7 +8,7 @@ import { AVISO_AL_PROVEEDOR } from './constantes.js';
 
 test('abrir pinta la ventana con el foco en lo que se reclama y sin error', (t) => {
   const { raiz, f } = montar(t);
-  assert.deepEqual([raiz.querySelectorAll(conMarca('ventana-de-la-reclamacion')).length, document.activeElement, error(f())], [1, f().elements.message, null]);
+  assert.deepEqual([raiz.querySelectorAll(conMarca('ventana-de-la-reclamacion')).length, document.activeElement, error(f())], [1, f().querySelector(conMarca('lo-que-se-reclama')), null]);
 });
 
 test('enviar sin decir qué se reclama, o solo con espacios, dice que falta y no reclama; escribir lo esconde', (t) => {
@@ -18,7 +18,7 @@ test('enviar sin decir qué se reclama, o solo con espacios, dice que falta y no
   escribir(f(), ' \n ');
   assert.equal(error(f()), null);
   enviar(f());
-  assert.deepEqual([error(f()), llamadas, sucesos, f().querySelector('[type=submit]').disabled], [FALTA_LO_RECLAMADO, [], [], false]);
+  assert.deepEqual([error(f()), llamadas, sucesos, f().querySelector(conMarca('reclamar')).disabled], [FALTA_LO_RECLAMADO, [], [], false]);
   assert.equal(FALTA_LO_RECLAMADO, 'Falta: Qué le reclamas.');
 });
 
@@ -30,7 +30,7 @@ test('con lo que se reclama: apaga el botón mientras deja la nota de la reclama
   escribir(formulario, ' ¿Hay fecha? ');
   enviar(formulario);
   await asentar();
-  assert.deepEqual([formulario.querySelector('[type=submit]').disabled, llamadas.map(({ clave, cuerpo }) => [clave, cuerpo]), sucesos], [true, [['POST /api/issues/INC1/notes', { body: 'Reclamado a Proveedor: ¿Hay fecha?' }]], []]);
+  assert.deepEqual([formulario.querySelector(conMarca('reclamar')).disabled, llamadas.map(({ clave, cuerpo }) => [clave, cuerpo]), sucesos], [true, [['POST /api/issues/INC1/notes', { body: 'Reclamado a Proveedor: ¿Hay fecha?' }]], []]);
   soltar();
   await asentar();
   assert.deepEqual(sucesos, [['cerrada'], ['anotada'], ['aviso', AVISO_AL_PROVEEDOR]]);
@@ -41,7 +41,7 @@ test('si el bridge no la deja: dice su motivo, vuelve a encender el botón y no 
   escribir(f(), 'x'.repeat(4001));
   enviar(f());
   await asentar();
-  assert.deepEqual([error(f()), f().querySelector('[type=submit]').disabled, sucesos], ['La nota necesita texto, hasta 4.000 caracteres.', false, []]);
+  assert.deepEqual([error(f()), f().querySelector(conMarca('reclamar')).disabled, sucesos], ['La nota necesita texto, hasta 4.000 caracteres.', false, []]);
 });
 
 test('si la ventana se cierra mientras reclama, se termina igual: no vuelve a cerrar, pone al día Seguimiento y avisa', async (t) => {
@@ -74,7 +74,7 @@ test('si la ventana se cierra mientras reclama y el bridge no la deja, el motivo
 test('lo que se escribe o se envía fuera de la ventana no la toca', (t) => {
   const { raiz, f, sucesos } = montar(t);
   enviar(f());
-  raiz.querySelector('[name="otro"]').dispatchEvent(new window.Event('input', { bubbles: true }));
+  raiz.querySelector(conMarca('campo-ajeno')).dispatchEvent(new window.Event('input', { bubbles: true }));
   const evento = enviar(raiz.querySelector('[data-act-form="otra"]'));
   assert.deepEqual([error(f()), evento.defaultPrevented, sucesos], [FALTA_LO_RECLAMADO, false, []]);
 });
