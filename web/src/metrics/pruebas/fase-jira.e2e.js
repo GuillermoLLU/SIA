@@ -2,9 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { abrirRevision } from './ayudantes-e2e.js';
-import { BOTON, CHROME, E2E, ESPERA_FASE_MS, FASE_CONECTAR, FASE_JIRA } from './constantes.js';
+import { AVISO_JIRA, BOTON, CHROME, E2E, ESPERA_FASE_MS, FASE_CONECTAR, FASE_JIRA } from './constantes.js';
 
-test('al actualizar, «Cancelar» se ofrece mientras se conecta y no en la fase de Jira, con los datos ya guardados; luego el botón es «Actualizar métricas»', E2E, async (t) => {
+test('«Cancelar» se ofrece al conectar y en la fase de Jira; cancelar en Jira abre el informe con los tickets que había; el botón es «Actualizar métricas»', E2E, async (t) => {
   const revision = await abrirRevision(t);
   const navegador = await chromium.launch(CHROME);
   t.after(() => navegador.close());
@@ -24,8 +24,10 @@ test('al actualizar, «Cancelar» se ofrece mientras se conecta y no en la fase 
   await pagina.waitForFunction((fase) => document.querySelector('.mt-load-now b')?.textContent === fase, FASE_CONECTAR, { timeout: ESPERA_FASE_MS });
   assert.equal(await pagina.isVisible('[data-cancel]'), true);
   await pagina.waitForFunction((fase) => document.querySelector('.mt-load-now b')?.textContent === fase, FASE_JIRA, { timeout: ESPERA_FASE_MS });
-  assert.equal(await pagina.isHidden('[data-cancel]'), true);
+  assert.equal(await pagina.isVisible('[data-cancel]'), true);
+  await pagina.click('[data-cancel]');
   await pagina.waitForSelector('.mt-loading', { state: 'detached', timeout: ESPERA_FASE_MS });
+  assert.match(await pagina.textContent('#toast'), new RegExp(AVISO_JIRA));
   await pagina.click('[data-face=servicio]');
   assert.equal(await pagina.textContent('[data-update]'), BOTON);
   assert.deepEqual(errores, []);

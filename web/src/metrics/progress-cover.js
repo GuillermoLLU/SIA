@@ -25,7 +25,7 @@ export const progressCover = (t0, phases = PHASES, onCancel = () => {}, now = ()
     el.querySelector('.mt-load-now b').textContent = phases[view.phase].label;
     el.querySelector('.mt-load-now span').textContent = view.left;
     el.querySelector('.mt-load-detail').textContent = view.detail;
-    el.querySelector('[data-cancel]').hidden = !cancellable(phases[view.phase].id);
+    el.querySelector('[data-cancel]').hidden = !cancellable(phases[view.phase].id, phases);
     el.querySelectorAll('.mt-load-steps li').forEach((li, i) => { li.className = i < view.phase ? 'mt-done' : i === view.phase ? 'mt-now' : ''; });
   };
   // el último avance del bridge, cuándo empezó su fase (para su ritmo) y lo más alto que ha llegado la barra (nunca retrocede)

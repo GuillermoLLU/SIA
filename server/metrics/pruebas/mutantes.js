@@ -31,4 +31,9 @@ export default [
   { file: '../store.js', find: "task = 'update';", replace: "task = 'x';", tests: ['./cancelar.test.js'] },
   { file: '../store.js', find: "task = 'csv';", replace: "task = 'x';", tests: ['./tarea.test.js'] },
   { file: '../store.js', find: "task = 'clear';", replace: "task = 'x';", tests: ['./tarea.test.js'] },
+  { file: '../store.js', find: 'if (signal.aborted) throw stopped();', replace: '', tests: ['./cancelar-informe.test.js'] },
+  { file: '../store.js', find: 'jira ? syncJira(signal) : null', replace: 'jira ? syncJira(new AbortController().signal) : null', tests: ['./cancelar-informe.test.js'] },
+  { file: '../store.js', find: "if (!got) return publisher.jiraMeta(", replace: "if (false) return publisher.jiraMeta(", tests: ['./cancelar-informe.test.js'] },
+  { file: '../store-helpers.js', find: 'signal.aborted ? Promise.resolve(null)', replace: 'false ? Promise.resolve(null)', tests: ['./store-helpers.test.js'] },
+  { file: '../store.js', find: 'const got = ask.length ?', replace: 'const got = true ?', tests: ['./cancelar-informe.test.js'] },
 ];

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { download } from '../store-helpers.js';
-import { never, rowsOf } from './ayudantes.js';
+import { aborted, download } from '../store-helpers.js';
+import { never, rowsOf, tick } from './ayudantes.js';
 
 test('download: entrega cada fila en orden y, al acabar la fuente, da true', async () => {
   const seen = [];
@@ -46,4 +46,16 @@ test('download: una fuente sin return o cuyo return falla se cancela igual, sin 
 
 test('download: un fallo de la fuente llega tal cual', async () => {
   await assert.rejects(download(rowsOf({ id: 1 }, new Error('Snowflake: caído')), new AbortController().signal, () => {}), /Snowflake: caído/);
+});
+
+test('aborted: con la señal ya cancelada, se cumple al momento; si se cancela después, entonces; si no, nunca', async () => {
+  const ya = new AbortController();
+  ya.abort();
+  assert.equal(await aborted(ya.signal), null);
+  const luego = new AbortController();
+  const espera = aborted(luego.signal);
+  luego.abort();
+  assert.equal(await espera, null);
+  const nunca = await Promise.race([aborted(new AbortController().signal), tick().then(() => 'sigue')]);
+  assert.equal(nunca, 'sigue');
 });

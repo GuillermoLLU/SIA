@@ -12,7 +12,7 @@ La mitad del bridge de Métricas: trae de Snowflake las incidencias de Remedy de
 | `GET /api/metrics/ready` | Si se puede actualizar desde Snowflake; fuera de la VPN, 503 con `code: 'vpn'`, sin cargar el conector. |
 | `GET /api/metrics/progress` | `{ progress, task }`: por dónde va la tarea en curso y cuál es (`update`, `csv` o `clear`; `null`: ninguna). |
 | `POST /api/metrics/update` | Pide a Snowflake lo nuevo y lo cambiado y lo suma al repositorio → `{ meta, counts }`. Con la base vacía admite `{ from, to }`: la primera carga de ese periodo. |
-| `POST /api/metrics/cancel` | Cancela la actualización o la carga de un CSV mientras no haya entrado nada. Corta al momento, también mientras Snowflake conecta o ejecuta la consulta. |
+| `POST /api/metrics/cancel` | Cancela la actualización en cualquier fase y la carga de un CSV mientras no haya entrado nada. Antes de guardar, no entra nada. Al recalcular, lo nuevo queda guardado y el informe anterior sigue hasta la siguiente actualización. En la fase de Jira, el informe sale con los tickets que ya había. |
 | `POST /api/metrics/csv?name=` | Carga a mano el CSV de la consulta de Remedy. |
 | `POST /api/metrics/clear` | Borra todo lo guardado en este ordenador. |
 | `GET /api/metrics/sql?from=&to=` | El SQL de un periodo para copiarlo en Snowflake (solo texto). |

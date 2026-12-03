@@ -9,7 +9,7 @@
 import { checkColumns, DataError, GROUP, TEAM_PROJECT } from './dataset.js';
 import { rangeOf, buildQuery, firstLoadRange } from './query.js';
 import { createPublisher } from './publish.js';
-import { download } from './store-helpers.js';
+import { aborted, download } from './store-helpers.js';
 import { csvReader } from '../shared/csv.js';
 
 const SOURCE = 'Snowflake';
@@ -26,10 +26,9 @@ export const createMetricsStore = (dir, { repo, source, jira = null, fs, now = (
   let task = null;
   // Mientras se actualiza, por dónde va: { phase: 'prepare' (cargar el conector) | 'connect' | 'download' | 'compute' | 'jira', done, total }.
   let progress = null;
-  // Lo que se puede cancelar: la descarga de Snowflake o la lectura de un CSV, hasta que lo nuevo entra en la base.
-  // Después, ya no se deshace: lo guardado se queda y solo falta recalcular.
   let abort = null;
   const cancelled = () => Object.assign(new Error('Cancelado: no ha entrado nada nuevo.'), { status: 409, cancelled: true });
+  const stopped = () => Object.assign(new Error('Cancelado: lo nuevo ya está guardado y entrará en el informe en la siguiente actualización.'), { status: 409, cancelled: true });
   const cancel = () => { if (!abort) return { cancelled: false }; abort.abort(); return { cancelled: true }; };
 
   // Solo se guardan las del grupo; una que ya no lo es (o nunca lo fue) se quita de lo guardado. Así la base no crece
@@ -45,12 +44,14 @@ export const createMetricsStore = (dir, { repo, source, jira = null, fs, now = (
   // que seguían sin resolver y las que aún no se sabe si cambiaron de equipo (moves NULL) o de cuál a cuál (hops NULL). Las que
   // Jira no conoce no se vuelven a pedir. Y las de ITSMECOM traídas antes de guardar su equipo (team NULL): a quién se escala
   // es su equipo (dataset.js).
-  const syncJira = async (keys) => {
+  const syncJira = (signal) => async (keys) => {
     const saved = repo.jiraTickets();
     const ask = keys.filter((k) => { const t = saved.get(k); return !t || (t.found && !t.resolved) || (t.found && t.moves == null) || (t.found && t.team == null && k.startsWith(TEAM_PROJECT)) || (t.found && t.moves > 0 && t.hops == null); });
     progress = { phase: 'jira', done: 0, total: ask.length };
     try {
-      if (ask.length) repo.saveJira(await jira.tickets(ask, { history: new Set(ask), onBatch: (n) => { progress.done = n; } }));
+      const got = ask.length ? await Promise.race([jira.tickets(ask, { history: new Set(ask), onBatch: (n) => { progress.done = n; } }), aborted(signal)]) : { found: [], missing: [] };
+      if (!got) return publisher.jiraMeta('Cancelado: el informe usa los tickets de Jira que ya había.');
+      repo.saveJira(got);
       return publisher.jiraMeta();
     } catch (e) {
       return publisher.jiraMeta(e.message);
@@ -58,8 +59,8 @@ export const createMetricsStore = (dir, { repo, source, jira = null, fs, now = (
   };
 
   // Calcula desde el repositorio y guarda la copia: lo que ve la vista. sync: pedir antes a Jira lo que falte.
-  const publish = async (name, sync = null) => {
-    const data = await publisher.publish(name, counted, sync);
+  const publish = async (name, onRow, sync = null) => {
+    const data = await publisher.publish(name, onRow, sync);
     cache = data;
     return data;
   };
@@ -100,7 +101,6 @@ export const createMetricsStore = (dir, { repo, source, jira = null, fs, now = (
         run.floor(asked.floor);
         if (!(await download(source.rows(sql, binds, { onConnect, onTotal, signal }), signal, onRow))) throw cancelled();
         counts = run.commit();
-        abort = null;   // lo guardado ya está en la base: a partir de aquí no se cancela
         t.saved = ms();
       } catch (e) {
         run.rollback();
@@ -108,7 +108,8 @@ export const createMetricsStore = (dir, { repo, source, jira = null, fs, now = (
         throw e;
       }
       progress = { phase: 'compute', done: 0, total: repo.reportCount(GROUP) };
-      const data = await publish(SOURCE, jira ? syncJira : null);
+      const computing = () => { if (signal.aborted) throw stopped(); counted(); };
+      const data = await publish(SOURCE, computing, jira ? syncJira(signal) : null);
       t.done = ms();
       t.query ??= t.saved;   // una fuente que no avisa: lo que no se sabe cuenta con la fase siguiente
       t.connect ??= t.start;
@@ -155,7 +156,7 @@ export const createMetricsStore = (dir, { repo, source, jira = null, fs, now = (
         throw e;
       }
       progress = { phase: 'compute', done: 0, total: repo.reportCount(GROUP) };
-      const data = await publish(name);
+      const data = await publish(name, counted);
       return { meta: data.meta, counts };
     } finally {
       task = null;

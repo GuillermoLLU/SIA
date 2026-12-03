@@ -81,3 +81,5 @@ export const baseAntigua = (t, filas) => {
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   return file;
 };
+
+export const fase = async (store, nombre) => { while (store.progress()?.phase !== nombre) await tick(); };
