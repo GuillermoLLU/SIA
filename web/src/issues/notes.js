@@ -16,8 +16,6 @@ export const VISIBILITY = {
 };
 export const VISIBILITIES = ['private', 'internal', 'public'];
 
-// Las etiquetas que se pueden poner desde la barra de Seguimiento (el bridge
-// valida estas y las de llamada, server/issues/notes.js), con su nombre.
 export const NOTE_TAGS = [
   { code: 'SITUACION INICIAL', label: 'Situación inicial' },
   { code: 'ANTECEDENTES', label: 'Antecedentes' },
@@ -96,8 +94,6 @@ export const callOf = (e) => {
   return { answered: CALLS[e.tag], phone: m ? m[1].trim() : null, said: (m ? e.text.slice(m[0].length) : e.text || '').trim() };
 };
 
-// Una nota la edita quien la escribió, durante las 24 h siguientes (la misma
-// regla que el bridge, server/issues/notes.js; aquí solo decide si se enseña el botón).
 const EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;
 export const canEditNote = (e, meId, now) => e.kind === 'note' && e.src === 'sia' && !!meId && e.byId === meId && now.getTime() - ms(e.at) <= EDIT_WINDOW_MS;
 

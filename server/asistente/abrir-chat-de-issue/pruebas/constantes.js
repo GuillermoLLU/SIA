@@ -1,2 +1,5 @@
+import { fileURLToPath } from 'node:url';
+
 export const QUIEN_RESUELVE = { id: '99999999-9999-4999-8999-999999999997', email: 'resuelve@sia.test', name: 'Lola Perez', role: 'user', views: ['issues'] };
-export const FOTO = { taken: '2026-10-21T11:10:00.000Z', issues: [{ id: 'INC1', center: '', text: 'PDA sin red', priority: 'LOW', status: 'IN_PROGRESS', reason: '', assignee: 'LOLA PEREZ', sisu: false, prio: false, reported: '2026-10-20 09:00', notes: '', category: '', vendorTicket: '', related: '' }] };
+export const ISSUE_COMPLETA = { id: 'INC7', text: 'PDA sin imagen', center: '100537', priority: 'HIGH', prio: true, sisu: true, status: 'PENDING', reason: 'Proveedor', category: 'A › B', reported: '2026-10-01 10:00', notes: 'El SKU no carga', vendorTicket: 'SISUPAC-1', related: 'INC8' };
+export const FOTO_FIJA = fileURLToPath(new URL('./foto.json', import.meta.url));

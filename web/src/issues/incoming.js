@@ -14,7 +14,6 @@ import { noteItemHtml, PHONE } from './notes-html.js';
 
 const SEARCH = svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', { width: 2, hidden: true });
 
-// Las cifras que se buscan (lo mismo que el bridge, server/issues/search.js)
 export const MIN_DIGITS = 4;
 export const digitsOf = (q) => String(q ?? '').replace(/\D/g, '');
 

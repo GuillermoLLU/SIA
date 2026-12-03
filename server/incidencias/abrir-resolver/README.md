@@ -1,0 +1,31 @@
+# abrir-resolver (bridge)
+
+`GET /api/issues/:id/resolve`: abrir Resolver. Dice lo que el técnico ya escribió en las notas de Remedy, para no pedírselo dos veces, y lo que la auditoría de calidad mira y aún falta (`check`), y da su borrador (`draft`), o `null`. Solo sobre una issue de la foto que sea de quien llama (su responsable en Remedy o cogida por él en SIA) y aún abierta (Asignada, En curso o Pendiente): la web lo enseña así, pero el bridge no se fía de lo que le llegue (`compartido/resoluble.js`).
+
+En `check`: las notas del método por orden (situación inicial; en una crítica, la evaluación de mayor incidente; recurrencia, antecedentes, análisis, diagnóstico y resolución y, en una crítica, servicio restablecido), cada una con la última de su etiqueta, con o sin tilde; lo que falta en Remedy para escribir la nota de cierre (esas notas, salvo la de resolución, y la categoría); con qué empieza «¿Qué ha ocurrido?» (el último diagnóstico) y «¿Cómo se ha resuelto?» (la última resolución), con de dónde sale; la nota de resolución si ya está escrita, y, si tiene ticket de proveedor, el aviso de que hay que decirle que se ha resuelto.
+
+El borrador es una ayuda: si no hay BBDD de borradores o falla, Resolver se abre sin él. Un borrador de antes del idioma y del paso va en español y en el paso 1.
+
+| Respuesta | Cuándo |
+|---|---|
+| 200 `{ check, draft }` | Es suya y está abierta |
+| 404 «No existe.» | El id no es el de una issue |
+| 403 «Solo puedes resolver tus incidencias.» | No es suya |
+| 404 «Esa incidencia ya no está en la foto.» | No está en la foto |
+| 409 «Esta incidencia ya está resuelta o cerrada.» | Ya no está abierta |
+| 401 / 403 / 423 | Sin sesión, sin la vista Issues o con el candado echado (router) |
+| Estado de la base | La base lo rechaza, con su motivo; 503 si no responde |
+
+## Cómo se invoca
+
+`rutaAbrirResolver({ foto, platform, borradores })`, desde `server/index.js`, que le pasa `GET /api/issues/:id/resolve`.
+
+## De qué depende
+
+- La base de la instancia (`platform_issue_claims`), por el cliente que le pasa la composición, con el JWT de quien llama.
+- Compartido de incidencias: la foto (`compartido/foto.js`, `crearFoto`, que le da la composición), la BBDD local de borradores (`compartido/borradores.js`: un SQLite en `<workspace>/issues/borradores.sqlite` de este ordenador, que abre la composición y no sale de aquí), si es suya y se puede resolver (`compartido/resoluble.js`), las notas del método (`compartido/notas-del-metodo.js`) y la forma del id y su aviso (`compartido/constantes.js`).
+- Compartido global: `shared/http.js` (`json` y `failed`).
+- Compartido de incidencias, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`borradoresEn`, `fotoCon`, `issue`, `plataformaFalsa`, `servirComo`), `compartido/pruebas/constantes.js` (`ANA`) y el arnés de sus e2e (`compartido/pruebas/ayudantes-e2e.js`: `abrirConIncidencias`, que arranca el bridge con la foto y la instancia falsa de las issues, `plataforma-falsa.js`).
+- Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`pedir`), `shared/pruebas/constantes.js` (`E2E`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`: `abrirBridge`), por el de incidencias.
+
+Lo que falta en Remedy para la nota de cierre se decide también en [resolver-issue](../resolver-issue/), que lo vuelve a comprobar al enviar: cada una lleva lo suyo.

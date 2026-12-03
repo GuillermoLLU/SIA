@@ -92,8 +92,6 @@ language sql immutable set search_path = '' as $$
   select array['chat', 'issues', 'backlog', 'metrics', 'links', 'lab', 'admin', 'people']
 $$;
 
--- Los criterios con que se ordena el backlog. Una regla de priorización es una
--- lista ordenada de ellos; qué hace cada uno, en server/issues/queue.js.
 create or replace function platform.known_criteria() returns text[]
 language sql immutable set search_path = '' as $$
   select array['recent', 'prio', 'month', 'severity', 'critical', 'high', 'medium', 'low', 'age', 'sisu', 'sga']

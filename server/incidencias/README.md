@@ -1,0 +1,64 @@
+# incidencias (bridge)
+
+La mitad del bridge del dominio incidencias: las issues del servicio que trabaja el equipo. La foto de las issues (de momento, del CSV de la consulta de Remedy), la mesa de cada persona con lo medido en SIA y los escalados de todo el equipo con su Jira, coger, devolver, pasar a su mesa y traspasar issues, sus notas, Resolver y Escalar con sus borradores, el Backlog y las reglas de priorización. Lo que pasa con una issue dentro de SIA lo guarda la base de la instancia (`platform_*`); la foto y los borradores, este ordenador. La web aún no está migrada: es `web/src/issues` y `web/src/backlog`.
+
+| Feature | Entrada |
+|---|---|
+| [cargar-foto](cargar-foto/) | `POST /api/issues/csv?name=` |
+| [ver-mesa](ver-mesa/) | `GET /api/issues` |
+| [vigilar-los-jira](vigilar-los-jira/) | Los Jira de los escalados, al arrancar y cada media hora |
+| [mirar-los-jira](mirar-los-jira/) | `POST /api/issues/escalations/check` |
+| [listar-companeros](listar-companeros/) | `GET /api/issues/teammates` |
+| [buscar-issue](buscar-issue/) | `GET /api/issues/search?q=` |
+| [coger-siguiente](coger-siguiente/) | `POST /api/issues/next` |
+| [ver-issue](ver-issue/) | `GET /api/issues/:id` |
+| [ver-seguimiento](ver-seguimiento/) | `GET /api/issues/:id/timeline` |
+| [devolver-a-la-cola](devolver-a-la-cola/) | `POST /api/issues/:id/release` |
+| [pasar-a-mi-mesa](pasar-a-mi-mesa/) | `POST /api/issues/:id/take` |
+| [traspasar-issue](traspasar-issue/) | `POST /api/issues/:id/transfer` |
+| [anotar-issue](anotar-issue/) | `POST /api/issues/:id/notes` |
+| [editar-nota](editar-nota/) | `PUT /api/issues/:id/notes/:nota` |
+| [abrir-resolver](abrir-resolver/) | `GET /api/issues/:id/resolve` |
+| [resolver-issue](resolver-issue/) | `POST /api/issues/:id/resolve` |
+| [guardar-borrador-de-resolver](guardar-borrador-de-resolver/) | `PUT /api/issues/:id/draft` |
+| [adjuntar-imagen](adjuntar-imagen/) | `PUT /api/issues/:id/draft/file` |
+| [ver-imagen](ver-imagen/) | `GET /api/issues/:id/draft/file/:n` |
+| [quitar-imagen](quitar-imagen/) | `DELETE /api/issues/:id/draft/file/:n` |
+| [abrir-escalar](abrir-escalar/) | `GET /api/issues/:id/escalate` |
+| [escalar-issue](escalar-issue/) | `POST /api/issues/:id/escalate` |
+| [guardar-borrador-de-escalar](guardar-borrador-de-escalar/) | `PUT /api/issues/:id/escalate/draft` |
+| [ver-backlog](ver-backlog/) | `GET /api/backlog?rule=` |
+| [listar-equipo-de-issues](listar-equipo-de-issues/) | `GET /api/backlog/people` |
+| [ver-issue-del-backlog](ver-issue-del-backlog/) | `GET /api/backlog/:id` |
+| [asignar-issue](asignar-issue/) | `POST /api/backlog/:id/assign` |
+| [listar-reglas-de-priorizacion](listar-reglas-de-priorizacion/) | `GET /api/backlog/rules` |
+| [crear-regla](crear-regla/) | `POST /api/backlog/rules` |
+| [editar-regla](editar-regla/) | `PUT /api/backlog/rules/:id` |
+| [borrar-regla](borrar-regla/) | `DELETE /api/backlog/rules/:id` |
+
+`server/index.js` reparte `/api/issues` y `/api/backlog` por método y forma de la ruta a la de cada feature: primero tal cual y, si no es de ninguna, con la primera parte como id (y, en Issues, las que son cifras como número; en el Backlog, la segunda, como el id de una regla); lo que no es de ninguna da 404. Las de Issues exigen la vista Issues y las del Backlog, la vista Backlog (el router). Con la carpeta de las issues del workspace crea la foto (`foto.json`), que da a las que la leen, a [cargar-foto](cargar-foto/) como fichero y a abrir-chat-de-issue (del asistente) también como fichero, para que la lea ella; abre la BBDD local de borradores (`borradores.sqlite`) y se la da, con la foto y el cliente de la base de la instancia, a las de Resolver y Escalar; arranca [vigilar-los-jira](vigilar-los-jira/) con la foto y el Jira de prueba (`jira-prueba.json`) y da lo que ve a [ver-mesa](ver-mesa/) y su `mirar` a [mirar-los-jira](mirar-los-jira/); y a ver-mesa le da, además, la lectura de la configuración personal.
+
+## Compartido
+
+- `foto.js`: `crearFoto(fichero)` → `{ leer, buscar }`, la foto de las issues: `leer()` da `{ taken, issues }` (vacía si no hay foto o no se puede leer) y la vuelve a leer del fichero solo si ha cambiado (otro fichero, otra hora u otro tamaño); `buscar(id)`, una issue de la foto o `null`. La crea la composición y la usan casi todas las features; `buscar`, ver-issue, `origen.js` y `ayudantes-mia.js`.
+- `breve.js`: `breve(issue)`, lo de una issue que va en una fila, sin lo largo. La usan ver-mesa, buscar-issue, ver-issue y ver-backlog.
+- `cola.js`: `cola(issues, cogidas, ahora, criterios)`, los ids de las libres (Asignada, sin responsable en Remedy y sin coger en SIA) en el orden de unos criterios: el primero manda y los demás desempatan, y a igualdad en todo, la más antigua. Los criterios son un catálogo cerrado (`constantes-criterios.js`: `CRITERIOS`, con su texto, que usan también listar-reglas-de-priorizacion, crear-regla y editar-regla; la base lo repite en `platform.known_criteria()`), cada uno con su comparador (`ayudantes-criterios.js`); uno desconocido no cuenta. La usan ver-mesa, coger-siguiente y ver-backlog.
+- `reglas.js`: `cargarReglas(platform, jwt)`, las reglas de priorización de la base, con la básica primero (si la base aún no la tiene, la de serie, `REGLA_BASICA`), y `reglaPorId(reglas, id)`, la pedida o, si no existe, la básica. La usan ver-mesa, coger-siguiente, ver-backlog y, la primera, listar-reglas-de-priorizacion.
+- `es-mia.js`: `esMia(issue, yo, cogidas)`, si una issue es de alguien: la ha cogido en SIA o es su responsable en Remedy, porque todas las palabras de su nombre, sin tildes y de dos letras o más, están en el asignado (`ayudantes-nombre.js`). La usan ver-mesa, coger-siguiente y `ayudantes-mia.js`.
+- `origen.js`: `paraSusOrigenes(issues, grupos)`, solo las de los orígenes (SGA o SISU) que lleva alguien, que son los proyectos de su base con ese nombre, sin importar mayúsculas ni espacios (sin la lista, no se filtra), y `origenParaLaBase(foto, id)`, el origen de una issue de la foto para la base, que solo deja que la lleve quien lo conoce (si ya no está en la foto, sin origen). La primera la usan ver-mesa, coger-siguiente, ver-backlog y ver-issue-del-backlog; la segunda, pasar-a-mi-mesa, traspasar-issue y asignar-issue.
+- `resoluble.js` y `escalable.js`: `issueResoluble(piezas, quien, id)` e `issueEscalable(piezas, quien, id)`, la issue de la foto si es de quien llama (`ayudantes-mia.js`) y se puede resolver (abierta) o escalar (Asignada, En curso o Resuelta); si no, el error con su estado. La primera la usan las seis de Resolver; la segunda, las tres de Escalar.
+- `borradores.js`: la BBDD local de borradores de Resolver y de Escalar, un SQLite en este ordenador. `abrirBorradores(fichero)` la abre, con sus tablas, y pone al día una de antes (el idioma, el paso y las imágenes numeradas; el adjunto único de antes pasa a ser la imagen 1); si no se puede abrir, lo dice en el registro y da `null`, y el bridge arranca igual. `escribirEnBorradores(db, escribir)` da lo que escribe o un 503 si no hay BBDD o no se puede guardar, y `intentarEnBorradores(db, hacer, siFalla)`, lo que hace o lo de repuesto, porque el borrador es una ayuda y leerlo o borrarlo no impide nada. La abre la composición y la usan las de Resolver y Escalar, cada una con sus consultas.
+- `notas-del-metodo.js`: `notasDelMetodo(critica, mas)`, las notas del método por orden (situación inicial; en una crítica, la evaluación de mayor incidente; recurrencia, antecedentes y análisis, y las que se pidan detrás), y `ultimaDeCada(worklog)`, la última nota de trabajo de cada etiqueta, sin ella; la etiqueta, con o sin tilde (`ayudantes-notas.js`, `constantes-notas.js`). La usan abrir-resolver, resolver-issue, abrir-escalar y escalar-issue.
+- `con-texto.js`: `conTexto(valor)`, si es un texto con algo más que espacios. La usan traspasar-issue, anotar-issue, editar-nota, resolver-issue, escalar-issue, crear-regla y editar-regla.
+- `es-objeto.js`: `esObjeto(valor)`, si lo que llega es un objeto. La usan resolver-issue, guardar-borrador-de-resolver, adjuntar-imagen, escalar-issue y guardar-borrador-de-escalar.
+- `constantes.js`: la forma del id de una issue (`INC` y cifras) y los avisos de lo que no existe o ya no está en la foto, que usan las rutas con id; el tope de los textos de Resolver y Escalar (20.000) y sus avisos, que usan sus validaciones; y lo que usa el propio compartido.
+
+En `pruebas/` están sus propias pruebas, con sus mutantes, y lo que comparten las de las features:
+
+- `ayudantes.js`: la carpeta temporal (`carpetaTemporal`), una issue de prueba (`issue`), una foto con unas issues (`fotoCon`) o la foto fija de `foto.json` (`fotoFija`), la base de la instancia falsa, que apunta con qué JWT, a qué función y con qué argumentos se le llama (`plataformaFalsa`), una ruta servida con quien llama ya resuelto, como hace el router (`servirComo`), y una BBDD de borradores temporal (`borradoresEn`).
+- `ayudantes-e2e.js`: `abrirConIncidencias(t, { usuario, issues, plataforma, jira, reglas })`, el bridge de verdad (con `abrirBridge`, del compartido global) con esa foto, ese Jira de prueba y la instancia falsa de las issues (`plataforma-falsa.js`, que se carga con `--import` en el proceso del bridge sobre la del compartido global y responde a cada función de las issues con lo que se le dé, `ayudantes-plataforma.js`); da además la dirección de la API, el HOME del bridge y a qué funciones de la base ha llamado, con qué argumentos.
+- `constantes.js`: quién llama en las pruebas (Ana, con Issues y Backlog y los dos orígenes) y Luis, la base de una issue de prueba, la hora de la foto y lo que responde la instancia falsa.
+
+## Quién puede qué
+
+Cada ruta va con el JWT de quien llama: la base de la instancia decide, por sus funciones, qué puede hacer cada persona y con qué issue (que sea suya para devolverla o traspasarla, que conozca su origen para llevarla, que la nota sea suya para editarla, que solo quien tiene Backlog guarde o borre reglas). El bridge comprueba además, antes de ir a la base, lo que llega (la forma del id, los campos y sus topes) y, en Resolver y Escalar, que la issue sea de quien llama y esté en un estado que lo permita, porque esas dos no pasan aún por la base.

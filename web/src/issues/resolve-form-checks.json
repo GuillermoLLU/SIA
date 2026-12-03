@@ -1,0 +1,430 @@
+{
+  "diagnosticoConHtml": {
+    "notes": [
+      {
+        "key": "initial",
+        "label": "Situación inicial",
+        "note": null
+      },
+      {
+        "key": "recurrence",
+        "label": "Recurrencia",
+        "note": null
+      },
+      {
+        "key": "background",
+        "label": "Antecedentes",
+        "note": null
+      },
+      {
+        "key": "analysis",
+        "label": "Análisis",
+        "note": null
+      },
+      {
+        "key": "diagnosis",
+        "label": "Diagnóstico",
+        "note": {
+          "at": "2026-10-28 11:05",
+          "who": "ANA",
+          "text": "Cola <llena>"
+        }
+      },
+      {
+        "key": "resolution",
+        "label": "Resolución",
+        "note": null
+      }
+    ],
+    "missing": [
+      "Situación inicial",
+      "Recurrencia",
+      "Antecedentes",
+      "Análisis"
+    ],
+    "draft": {
+      "what": {
+        "value": "Cola <llena>",
+        "from": "diagnóstico (28/10 11:05, ANA)"
+      },
+      "how": null
+    },
+    "resolution": null,
+    "warnings": []
+  },
+  "conResolucion": {
+    "notes": [
+      {
+        "key": "initial",
+        "label": "Situación inicial",
+        "note": null
+      },
+      {
+        "key": "recurrence",
+        "label": "Recurrencia",
+        "note": null
+      },
+      {
+        "key": "background",
+        "label": "Antecedentes",
+        "note": null
+      },
+      {
+        "key": "analysis",
+        "label": "Análisis",
+        "note": null
+      },
+      {
+        "key": "diagnosis",
+        "label": "Diagnóstico",
+        "note": null
+      },
+      {
+        "key": "resolution",
+        "label": "Resolución",
+        "note": {
+          "at": "2026-10-28 11:40",
+          "who": "ANA",
+          "text": "Se libera"
+        }
+      }
+    ],
+    "missing": [
+      "Situación inicial",
+      "Recurrencia",
+      "Antecedentes",
+      "Análisis",
+      "Diagnóstico"
+    ],
+    "draft": {
+      "what": null,
+      "how": {
+        "value": "Se libera",
+        "from": "resolución (28/10 11:40, ANA)"
+      }
+    },
+    "resolution": {
+      "at": "2026-10-28 11:40",
+      "who": "ANA",
+      "text": "Se libera"
+    },
+    "warnings": []
+  },
+  "completaConTicket": {
+    "notes": [
+      {
+        "key": "initial",
+        "label": "Situación inicial",
+        "note": {
+          "at": "2026-10-28 11:05",
+          "who": "ANA",
+          "text": "Cola llena"
+        }
+      },
+      {
+        "key": "recurrence",
+        "label": "Recurrencia",
+        "note": null
+      },
+      {
+        "key": "background",
+        "label": "Antecedentes",
+        "note": {
+          "at": "2026-10-28 11:05",
+          "who": "ANA",
+          "text": "Cola llena"
+        }
+      },
+      {
+        "key": "analysis",
+        "label": "Análisis",
+        "note": {
+          "at": "2026-10-28 11:05",
+          "who": "ANA",
+          "text": "Cola llena"
+        }
+      },
+      {
+        "key": "diagnosis",
+        "label": "Diagnóstico",
+        "note": {
+          "at": "2026-10-28 11:05",
+          "who": "ANA",
+          "text": "Cola llena"
+        }
+      },
+      {
+        "key": "resolution",
+        "label": "Resolución",
+        "note": null
+      }
+    ],
+    "missing": [
+      "Recurrencia"
+    ],
+    "draft": {
+      "what": {
+        "value": "Cola llena",
+        "from": "diagnóstico (28/10 11:05, ANA)"
+      },
+      "how": null
+    },
+    "resolution": null,
+    "warnings": [
+      "Tiene el ticket de proveedor INC9: avisa de que se ha resuelto."
+    ]
+  },
+  "completa": {
+    "notes": [
+      {
+        "key": "initial",
+        "label": "Situación inicial",
+        "note": {
+          "at": "2026-10-28 11:05",
+          "who": "ANA",
+          "text": "Cola llena"
+        }
+      },
+      {
+        "key": "recurrence",
+        "label": "Recurrencia",
+        "note": null
+      },
+      {
+        "key": "background",
+        "label": "Antecedentes",
+        "note": {
+          "at": "2026-10-28 11:05",
+          "who": "ANA",
+          "text": "Cola llena"
+        }
+      },
+      {
+        "key": "analysis",
+        "label": "Análisis",
+        "note": {
+          "at": "2026-10-28 11:05",
+          "who": "ANA",
+          "text": "Cola llena"
+        }
+      },
+      {
+        "key": "diagnosis",
+        "label": "Diagnóstico",
+        "note": {
+          "at": "2026-10-28 11:05",
+          "who": "ANA",
+          "text": "Cola llena"
+        }
+      },
+      {
+        "key": "resolution",
+        "label": "Resolución",
+        "note": null
+      }
+    ],
+    "missing": [
+      "Recurrencia"
+    ],
+    "draft": {
+      "what": {
+        "value": "Cola llena",
+        "from": "diagnóstico (28/10 11:05, ANA)"
+      },
+      "how": null
+    },
+    "resolution": null,
+    "warnings": []
+  },
+  "completaConResolucion": {
+    "notes": [
+      {
+        "key": "initial",
+        "label": "Situación inicial",
+        "note": {
+          "at": "2026-10-28 11:05",
+          "who": "ANA",
+          "text": "Cola llena"
+        }
+      },
+      {
+        "key": "recurrence",
+        "label": "Recurrencia",
+        "note": null
+      },
+      {
+        "key": "background",
+        "label": "Antecedentes",
+        "note": {
+          "at": "2026-10-28 11:05",
+          "who": "ANA",
+          "text": "Cola llena"
+        }
+      },
+      {
+        "key": "analysis",
+        "label": "Análisis",
+        "note": {
+          "at": "2026-10-28 11:05",
+          "who": "ANA",
+          "text": "Cola llena"
+        }
+      },
+      {
+        "key": "diagnosis",
+        "label": "Diagnóstico",
+        "note": {
+          "at": "2026-10-28 11:05",
+          "who": "ANA",
+          "text": "Cola llena"
+        }
+      },
+      {
+        "key": "resolution",
+        "label": "Resolución",
+        "note": {
+          "at": "2026-10-28 11:30",
+          "who": "ANA",
+          "text": "Ya está"
+        }
+      }
+    ],
+    "missing": [
+      "Recurrencia"
+    ],
+    "draft": {
+      "what": {
+        "value": "Cola llena",
+        "from": "diagnóstico (28/10 11:05, ANA)"
+      },
+      "how": {
+        "value": "Ya está",
+        "from": "resolución (28/10 11:30, ANA)"
+      }
+    },
+    "resolution": {
+      "at": "2026-10-28 11:30",
+      "who": "ANA",
+      "text": "Ya está"
+    },
+    "warnings": []
+  },
+  "soloDiagnosticoConTicket": {
+    "notes": [
+      {
+        "key": "initial",
+        "label": "Situación inicial",
+        "note": null
+      },
+      {
+        "key": "recurrence",
+        "label": "Recurrencia",
+        "note": null
+      },
+      {
+        "key": "background",
+        "label": "Antecedentes",
+        "note": null
+      },
+      {
+        "key": "analysis",
+        "label": "Análisis",
+        "note": null
+      },
+      {
+        "key": "diagnosis",
+        "label": "Diagnóstico",
+        "note": {
+          "at": "2026-10-28 11:05",
+          "who": "ANA",
+          "text": "Cola llena"
+        }
+      },
+      {
+        "key": "resolution",
+        "label": "Resolución",
+        "note": null
+      }
+    ],
+    "missing": [
+      "Situación inicial",
+      "Recurrencia",
+      "Antecedentes",
+      "Análisis"
+    ],
+    "draft": {
+      "what": {
+        "value": "Cola llena",
+        "from": "diagnóstico (28/10 11:05, ANA)"
+      },
+      "how": null
+    },
+    "resolution": null,
+    "warnings": [
+      "Tiene el ticket de proveedor INC9: avisa de que se ha resuelto."
+    ]
+  },
+  "sinCategoria": {
+    "notes": [
+      {
+        "key": "initial",
+        "label": "Situación inicial",
+        "note": {
+          "at": "2026-10-28 11:05",
+          "who": "ANA",
+          "text": "Cola llena"
+        }
+      },
+      {
+        "key": "recurrence",
+        "label": "Recurrencia",
+        "note": null
+      },
+      {
+        "key": "background",
+        "label": "Antecedentes",
+        "note": {
+          "at": "2026-10-28 11:05",
+          "who": "ANA",
+          "text": "Cola llena"
+        }
+      },
+      {
+        "key": "analysis",
+        "label": "Análisis",
+        "note": {
+          "at": "2026-10-28 11:05",
+          "who": "ANA",
+          "text": "Cola llena"
+        }
+      },
+      {
+        "key": "diagnosis",
+        "label": "Diagnóstico",
+        "note": {
+          "at": "2026-10-28 11:05",
+          "who": "ANA",
+          "text": "Cola llena"
+        }
+      },
+      {
+        "key": "resolution",
+        "label": "Resolución",
+        "note": null
+      }
+    ],
+    "missing": [
+      "Recurrencia",
+      "Categoría"
+    ],
+    "draft": {
+      "what": {
+        "value": "Cola llena",
+        "from": "diagnóstico (28/10 11:05, ANA)"
+      },
+      "how": null
+    },
+    "resolution": null,
+    "warnings": []
+  }
+}

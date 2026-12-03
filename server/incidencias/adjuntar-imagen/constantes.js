@@ -1,0 +1,14 @@
+export const MAX_IMAGEN = 15 * 1024 * 1024;
+export const MAX_IMAGENES = 10;
+export const MAX_NOMBRE = 200;
+export const EJECUTABLE = /\.(exe|com|bat|cmd|msi|scr|pif|ps1|vbs|vbe|js|jse|wsf|wsh|hta|jar|sh|lnk|reg|cpl|dll)$/i;
+export const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
+export const TIPO = /^[\w.+-]+\/[\w.+-]+$/;
+export const OCULTOS = /[\p{Cc}\p{Cf}]/u;
+export const FALTA = 'Falta el archivo.';
+export const CON_OCULTOS = 'El nombre del archivo tiene caracteres ocultos: cámbialo.';
+export const ES_EJECUTABLE = 'Ese tipo de archivo no se puede adjuntar: es un ejecutable.';
+export const MAL_LLEGADO = 'El archivo no ha llegado bien.';
+export const PESADO = 'El adjunto pasa de 15 MB: elige otro más pequeño.';
+export const NO_ES_IMAGEN = 'Solo se adjuntan imágenes.';
+export const DEMASIADAS = `Como mucho ${MAX_IMAGENES} imágenes por resolución.`;

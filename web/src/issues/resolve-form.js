@@ -2,8 +2,6 @@
 // auditoría); 2, 3 y 4) el mensaje al centro, una pregunta por paso (qué ocurrió,
 // cómo se resolvió, qué se hará para evitarlo), con sus imágenes; y 5) el informe:
 // «Generar informe» pide a la IA la redacción limpia, que se revisa antes de resolver. No se pasa de paso sin lo obligatorio. Lo escrito se guarda solo en la BBDD local (/api/issues/:id/draft).
-// `r`: lo que manda el bridge al abrir Resolver (resolveDraft, en
-// server/issues/resolve.js), que lo vuelve a comprobar todo al confirmar;
 // `saved`: el borrador, si lo hay ({ at, note, what, how, prevent, lang, step, images }).
 // Las imágenes van numeradas y en el texto como [imagenN]: el técnico las coloca
 // donde quiera (pegar, arrastrar la miniatura al texto) y la IA sabrá dónde van.

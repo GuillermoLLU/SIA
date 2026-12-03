@@ -63,7 +63,6 @@ import { rutaVerPermisos } from './conocimiento/ver-permisos/rutas.js';
 import { rutaListarProyectos } from './conocimiento/listar-proyectos/rutas.js';
 import { rutaCrearProyecto } from './conocimiento/crear-proyecto/rutas.js';
 import { rutaBorrarProyecto } from './conocimiento/borrar-proyecto/rutas.js';
-import { createResolveDrafts } from './issues/drafts.js';
 import { rutaListarEnlaces } from './conocimiento/listar-enlaces/rutas.js';
 import { rutaCrearEnlace } from './conocimiento/crear-enlace/rutas.js';
 import { rutaEditarEnlace } from './conocimiento/editar-enlace/rutas.js';
@@ -91,20 +90,45 @@ import { rutaBorrarBorrador } from './conocimiento/borrar-borrador/rutas.js';
 import { rutaSubirAdjunto } from './asistente/subir-adjunto/rutas.js';
 import { rutaVerAdjunto } from './asistente/ver-adjunto/rutas.js';
 import { updatesRoutes } from './updates/routes.js';
-import { createIssuesSource } from './issues/source.js';
-import { createIssuesService } from './issues/service.js';
-import { issuesRoutes } from './issues/routes.js';
-import { createJiraWatch } from './issues/jira-watch.js';
-import { createJiraMock } from './issues/jira-mock.js';
-import { createBacklogService } from './backlog/service.js';
-import { backlogRoutes } from './backlog/routes.js';
 import { DatabaseSync } from 'node:sqlite';
+import { crearFoto } from './incidencias/compartido/foto.js';
+import { abrirBorradores } from './incidencias/compartido/borradores.js';
+import { rutaCargarFoto } from './incidencias/cargar-foto/rutas.js';
+import { rutaVerMesa } from './incidencias/ver-mesa/rutas.js';
+import { vigilarLosJira } from './incidencias/vigilar-los-jira/vigilar-los-jira.js';
+import { rutaMirarLosJira } from './incidencias/mirar-los-jira/rutas.js';
+import { rutaListarCompaneros } from './incidencias/listar-companeros/rutas.js';
+import { rutaBuscarIssue } from './incidencias/buscar-issue/rutas.js';
+import { rutaCogerSiguiente } from './incidencias/coger-siguiente/rutas.js';
+import { rutaVerIssue } from './incidencias/ver-issue/rutas.js';
+import { rutaVerSeguimiento } from './incidencias/ver-seguimiento/rutas.js';
+import { rutaDevolverALaCola } from './incidencias/devolver-a-la-cola/rutas.js';
+import { rutaPasarAMiMesa } from './incidencias/pasar-a-mi-mesa/rutas.js';
+import { rutaTraspasarIssue } from './incidencias/traspasar-issue/rutas.js';
+import { rutaAnotarIssue } from './incidencias/anotar-issue/rutas.js';
+import { rutaEditarNota } from './incidencias/editar-nota/rutas.js';
+import { rutaAbrirResolver } from './incidencias/abrir-resolver/rutas.js';
+import { rutaResolverIssue } from './incidencias/resolver-issue/rutas.js';
+import { rutaGuardarBorradorDeResolver } from './incidencias/guardar-borrador-de-resolver/rutas.js';
+import { rutaAdjuntarImagen } from './incidencias/adjuntar-imagen/rutas.js';
+import { rutaVerImagen } from './incidencias/ver-imagen/rutas.js';
+import { rutaQuitarImagen } from './incidencias/quitar-imagen/rutas.js';
+import { rutaAbrirEscalar } from './incidencias/abrir-escalar/rutas.js';
+import { rutaEscalarIssue } from './incidencias/escalar-issue/rutas.js';
+import { rutaGuardarBorradorDeEscalar } from './incidencias/guardar-borrador-de-escalar/rutas.js';
+import { rutaVerBacklog } from './incidencias/ver-backlog/rutas.js';
+import { rutaListarEquipoDeIssues } from './incidencias/listar-equipo-de-issues/rutas.js';
+import { rutaVerIssueDelBacklog } from './incidencias/ver-issue-del-backlog/rutas.js';
+import { rutaAsignarIssue } from './incidencias/asignar-issue/rutas.js';
+import { rutaListarReglasDePriorizacion } from './incidencias/listar-reglas-de-priorizacion/rutas.js';
+import { rutaCrearRegla } from './incidencias/crear-regla/rutas.js';
+import { rutaEditarRegla } from './incidencias/editar-regla/rutas.js';
+import { rutaBorrarRegla } from './incidencias/borrar-regla/rutas.js';
 import { createMetricsStore } from './metrics/store.js';
 import { createRepository } from './metrics/repository.js';
 import { metricsRoutes } from './metrics/routes.js';
 import { createSnowflake } from './metrics/snowflake.js';
 import { createJira } from './metrics/jira.js';
-import { issueBrief, issueContext } from './issues/context.js';
 import { crearAbiertos } from './asistente/compartido/abiertos.js';
 import { crearAceptarConexion } from './asistente/aceptar-conexion/aceptar-conexion.js';
 import { crearPermisoDeChat } from './asistente/permiso-de-chat/permiso-de-chat.js';
@@ -226,16 +250,11 @@ export const startBridge = async ({ env = process.env } = {}) => {
     await sincronizarSkills(b);
   };
 
-  // Sin la BBDD de borradores el bridge arranca igual: Resolver va sin borrador.
-  let drafts = null;
-  try { drafts = createResolveDrafts({ DatabaseSync, file: path.join(fotos, 'borradores.sqlite'), fs }); }
-  catch (e) { console.warn(`[sia] no se pudo abrir la BBDD de borradores de Resolver: ${e.message}`); }
-  const issuesSource = createIssuesSource(fotos);
-  // los Jira de los escalados del equipo, cada media hora (de momento, un Jira de prueba)
-  const jiraWatch = createJiraWatch({ source: issuesSource, jira: createJiraMock({ file: path.join(fotos, 'jira-prueba.json'), fs }), log: console.warn });
-  jiraWatch.start();
-  const issues = createIssuesService({ source: issuesSource, platform, drafts, jira: jiraWatch, jiraUrl: () => config.read().jira?.baseUrl || '' });
-  const backlog = createBacklogService({ source: issuesSource, platform });
+  const ficheroDeLaFoto = path.join(fotos, 'foto.json');
+  const foto = crearFoto(ficheroDeLaFoto);
+  const vigiaDeJira = vigilarLosJira({ foto, fichero: path.join(fotos, 'jira-prueba.json') });
+  const conLaFoto = { foto, platform };
+  const conBorradores = { foto, platform, borradores: abrirBorradores(path.join(fotos, 'borradores.sqlite')) };
   // la cuenta de Copilot (Configuración → Proveedores IA): la suya, sin ninguna clave de GitHub en el entorno;
   // al iniciarla, los chats que la esperaban siguen
   const lanzarCopilot = crearLanzarCopilot({ spec: ordenDeCopilot, env: () => cleanEnv({ ...env }), spawn, isWin });
@@ -259,7 +278,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
   });
   const empezarChat = crearEmpezarChat({
     abrirChat: crearAbrirChat({ permiso: permisoDeChat, lanzar: lanzarChat }),
-    abrirChatDeIssue: crearAbrirChatDeIssue({ permiso: permisoDeChat, buscar: issues.find, presentar: (issue) => ({ texto: issueContext(issue), visible: issueBrief(issue) }), abiertos, lanzar: lanzarChat, ponerseAlDia }),
+    abrirChatDeIssue: crearAbrirChatDeIssue({ permiso: permisoDeChat, foto: ficheroDeLaFoto, abiertos, lanzar: lanzarChat, ponerseAlDia }),
   });
   const seguirLosChats = crearSeguirLosChats({ abiertos, seguir: seguirConSesion });
   const atenderConexion = crearAtenderConexion({
@@ -302,6 +321,43 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['DELETE :id', rutaBorrarPersona(platform, quitarClaves)],
   ]);
   const rutaDeEquipo = (req, partes) => rutasRoles.get(`${req.method} ${partes[0]}${partes[1] === undefined ? '' : '/:id'}`) ?? rutasPersonas.get(`${req.method}${partes[0] === undefined ? '' : ' :id'}`) ?? noEncontrado;
+  const rutasIssues = new Map([
+    ['GET', rutaVerMesa({ foto, platform, visto: vigiaDeJira.visto, leerConfig: config.read })],
+    ['POST csv', rutaCargarFoto(ficheroDeLaFoto)],
+    ['POST escalations check', rutaMirarLosJira(vigiaDeJira.mirar)],
+    ['GET teammates', rutaListarCompaneros(platform)],
+    ['GET search', rutaBuscarIssue(conLaFoto)],
+    ['POST next', rutaCogerSiguiente(conLaFoto)],
+    ['GET :id', rutaVerIssue(conLaFoto)],
+    ['GET :id timeline', rutaVerSeguimiento(platform)],
+    ['POST :id release', rutaDevolverALaCola(platform)],
+    ['POST :id take', rutaPasarAMiMesa(conLaFoto)],
+    ['POST :id transfer', rutaTraspasarIssue(conLaFoto)],
+    ['POST :id notes', rutaAnotarIssue(platform)],
+    ['PUT :id notes :n', rutaEditarNota(platform)],
+    ['GET :id resolve', rutaAbrirResolver(conBorradores)],
+    ['POST :id resolve', rutaResolverIssue(conBorradores)],
+    ['PUT :id draft', rutaGuardarBorradorDeResolver(conBorradores)],
+    ['PUT :id draft file', rutaAdjuntarImagen(conBorradores)],
+    ['GET :id draft file :n', rutaVerImagen(conBorradores)],
+    ['DELETE :id draft file :n', rutaQuitarImagen(conBorradores)],
+    ['GET :id escalate', rutaAbrirEscalar(conBorradores)],
+    ['POST :id escalate', rutaEscalarIssue(conBorradores)],
+    ['PUT :id escalate draft', rutaGuardarBorradorDeEscalar(conBorradores)],
+  ]);
+  const rutasBacklog = new Map([
+    ['GET', rutaVerBacklog(conLaFoto)],
+    ['GET people', rutaListarEquipoDeIssues(platform)],
+    ['GET rules', rutaListarReglasDePriorizacion(platform)],
+    ['POST rules', rutaCrearRegla(platform)],
+    ['PUT rules :id', rutaEditarRegla(platform)],
+    ['DELETE rules :id', rutaBorrarRegla(platform)],
+    ['GET :id', rutaVerIssueDelBacklog(conLaFoto)],
+    ['POST :id assign', rutaAsignarIssue(conLaFoto)],
+  ]);
+  const claveDe = (req, partes) => [req.method, ...partes].join(' ');
+  const rutaDeIssues = (req, partes) => rutasIssues.get(claveDe(req, partes)) ?? rutasIssues.get(claveDe(req, partes.map((parte, i) => (i === 0 ? ':id' : parte.replace(/^\d+$/, ':n'))))) ?? noEncontrado;
+  const rutaDeBacklog = (req, partes) => rutasBacklog.get(claveDe(req, partes)) ?? rutasBacklog.get(claveDe(req, [':id', ...partes.slice(1)])) ?? rutasBacklog.get(claveDe(req, [partes[0], ':id', ...partes.slice(2)])) ?? noEncontrado;
   const rutasConocimiento = new Map([
     ['GET base', rutaVerBase(platform)],
     ['PUT people/:id/projects', rutaAsignarProyectos(fijarProyectos, ponerAlDiaClaves, (who) => recargarBaseAsignada(who.token))],
@@ -361,8 +417,8 @@ export const startBridge = async ({ env = process.env } = {}) => {
     providers: (req, res, [proveedor, accion]) => (rutasCopilot.get(`${req.method} ${proveedor}${accion === undefined ? '' : `/${accion}`}`) ?? noEncontrado)(req, res),
     users: (req, res, partes, who) => rutaDeEquipo(req, partes)(req, res, partes, who),
     knowledge: (req, res, partes, who) => (rutasConocimiento.get(`${req.method} ${partes.map((parte, i) => (i === 1 ? ':id' : parte)).join('/')}`) ?? noEncontrado)(req, res, partes, who),
-    issues: issuesRoutes(issues, http_),
-    backlog: backlogRoutes(backlog, http_),
+    issues: (req, res, partes, who, consulta) => rutaDeIssues(req, partes)(req, res, partes, who, consulta),
+    backlog: (req, res, partes, who, consulta) => rutaDeBacklog(req, partes)(req, res, partes, who, consulta),
     metrics: metricsRoutes(createMetricsStore(metricas, {
       repo: createRepository({ DatabaseSync, file: path.join(metricas, 'incidencias.sqlite'), fs }),
       source: createSnowflake({ loadSdk, config: () => cleanSnowflake(config.read().snowflake), certsHelpUrl: certsCfg.helpUrl, refreshCerts,
