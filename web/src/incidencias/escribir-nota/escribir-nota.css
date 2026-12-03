@@ -26,7 +26,6 @@
 .nt-err { margin: 0 0 6px; font-size: 11.5px; color: var(--iss-crit); }
 .nt-menu { position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 20; display: flex; flex-direction: column; min-width: 230px; padding: 6px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0, 0, 0, .12); animation: nt-menu-in .14s ease both; }
 .nt-menu[hidden] { display: none; }
-@keyframes nt-menu-in { from { opacity: 0; transform: translateY(4px); } }
 .nt-menu button { display: grid; grid-template-columns: 16px 1fr; gap: 0 10px; align-items: center; padding: 8px 10px; font: inherit; font-size: 12.5px; text-align: left; color: var(--text); background: none; border: 0; cursor: pointer; }
 .nt-menu button svg { width: 15px; height: 15px; }
 .nt-menu button b { font-weight: 600; }
@@ -38,4 +37,7 @@
 .nt-tags code { font: 10.5px var(--font-mono); color: var(--text-low); }
 @media (prefers-reduced-motion: reduce) {
   .nt-pick-chev, .nt-menu { transition: none; animation: none; }
+}
+@layer copia-de-la-mesa {
+  @keyframes nt-menu-in { from { opacity: 0; transform: translateY(4px); } }
 }
