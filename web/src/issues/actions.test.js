@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ACTIONS, actionForm, readAction, isComplete, actionsFor, chaseNote, chaseTarget, contactNote, CENTRE_ACTIONS } from './actions.js';
+import { ACTIONS, actionsFor, CENTRE_ACTIONS } from './actions.js';
 
-test('las acciones (las notas van en Seguimiento; la llamada, también como nota)', () => {
-  assert.deepEqual(Object.keys(ACTIONS), ['resolve', 'escalate', 'call', 'contact', 'reassign', 'warroom', 'split', 'transfer', 'chase']);
+test('los nombres de las acciones que la pantalla de trabajo pinta con el suyo', () => {
+  assert.deepEqual(Object.fromEntries(Object.entries(ACTIONS).map(([clave, accion]) => [clave, accion.label])), { call: 'Llamada', contact: 'Contactar con el centro', reassign: 'Reasignar', warroom: 'Abrir WAR-ROOM', split: 'Dividir la issue', transfer: 'Traspasar' });
 });
 
 test('actionsFor: pendiente de un tercero, reclamarle; dividir, traspasar y devolver, solo si es mía en SIA', () => {
@@ -16,42 +16,4 @@ test('actionsFor: pendiente de un tercero, reclamarle; dividir, traspasar y devo
   for (const priority of ['HIGH', 'MEDIUM', 'LOW', '']) assert.ok(!actionsFor({ status: 'IN_PROGRESS', priority }, true).includes('warroom'), `${priority || 'sin criticidad'}: nunca WAR-ROOM`);
   assert.deepEqual(actionsFor({ status: 'PENDING', priority: 'CRITICAL' }, true), ['chase', 'transfer'], 'pendiente de un tercero, tampoco (ni dividirla)');
   assert.deepEqual(CENTRE_ACTIONS, ['call', 'contact']);
-});
-
-test('reclamar respuesta: la nota dice a quién se reclama; si el motivo no lo dice, «al tercero»', () => {
-  assert.equal(chaseNote({ reason: 'THIRD_PARTY_VENDOR_ACTION_REQD' }, '¿Hay novedades?'), 'Reclamado a Proveedor: ¿Hay novedades?');
-  assert.equal(chaseNote({ reason: 'ESCALATED_ACCORDING_TO_PROCEDURE' }, '¿Algo?'), 'Reclamado al tercero: ¿Algo?');
-  assert.equal(chaseTarget({ reason: '' }), 'al tercero');
-});
-
-test('reclamar al tercero: el mensaje es obligatorio', () => {
-  assert.deepEqual(readAction('chase', { message: '  ' }), { missing: 'Qué le reclamas' });
-  assert.deepEqual(readAction('chase', { message: ' ¿Hay novedades? ' }), { values: { message: '¿Hay novedades?' } });
-});
-
-test('el botón de enviar empieza apagado y solo se enciende con todos los obligatorios', () => {
-  assert.match(actionForm('chase', 'INC1'), /type="submit"[^>]*disabled/);
-  assert.equal(isComplete('chase', { message: '  ' }), false);
-  assert.equal(isComplete('chase', { message: '¿Hay novedades?' }), true);
-});
-
-test('contactar con el centro: el mensaje, obligatorio, y sin el aviso de Remedy (lo dice al enviar)', () => {
-  const html = actionForm('contact', 'INC1');
-  assert.match(html, /<h3>Contactar con el centro<\/h3><span>INC1<\/span>/);
-  assert.match(html, /<span>Mensaje al centro<\/span><textarea id="iss-f-message" name="message" rows="7"><\/textarea><small>Queda en Seguimiento como nota pública: la verá el centro\.<\/small>/);
-  assert.match(html, /type="submit"[^>]*disabled>Enviar al centro</);
-  assert.doesNotMatch(html, /iss-act-note/);
-  assert.deepEqual(readAction('contact', { message: '  ' }), { missing: 'Mensaje al centro' });
-  assert.deepEqual(readAction('contact', { message: ' ¿Desde qué inducción falla? ' }), { values: { message: '¿Desde qué inducción falla?' } });
-});
-
-test('el mensaje al centro, como nota pública', () => {
-  assert.deepEqual(contactNote('¿Desde qué inducción falla?'), { body: '¿Desde qué inducción falla?', visibility: 'public' });
-});
-
-test('reclamar: su ventana, con el aviso de que aún no llega a Remedy', () => {
-  const html = actionForm('chase', 'INC<1>');
-  assert.match(html, /<h3>Reclamar respuesta<\/h3><span>INC&lt;1&gt;<\/span>/);
-  assert.match(html, /<textarea id="iss-f-message" name="message" rows="5"><\/textarea>/);
-  assert.match(html, /Aún no se envía a Remedy/);
 });
