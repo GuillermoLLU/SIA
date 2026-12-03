@@ -8,7 +8,7 @@ export const equipoDe = (id) => EQUIPOS.find((equipo) => equipo.id === id);
 
 const destinoQueFalta = (campos) => {
   if (campos.mode === 'team') return equipoDe(campos.team) ? undefined : 'Equipo';
-  return campos.to.trim() ? undefined : 'Compañero';
+  return /\S/.test(campos.to) ? undefined : 'Compañero';
 };
 
 export const faltaParaTraspasar = (campos) => destinoQueFalta(campos) ?? (/\S/.test(campos.comment) ? undefined : 'Motivo');
