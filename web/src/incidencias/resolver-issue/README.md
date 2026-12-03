@@ -21,10 +21,10 @@ En el informe se eligen el idioma del mensaje al centro y la categoría de cierr
 - Compartido global: `ui/html.js` (`esc`), `ui/loader.js` (`loaderHtml`), `ui/wizard.js` (los pasos, el parpadeo de lo que falta, los fundidos y las fases), `ui/dialog.js` (`onEscape`) y `ui/picker.js` (`pickClick`, para la lista de categorías, que atiende ella misma).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado), `ayudantes-red.js` (el bridge falso por red), `ayudantes-marcas.js` (`conMarca`) y `constantes-dialogo.js` (el hueco de los diálogos) en las unitarias; `ui/api.js` (`createApi`) y `ui/dialog.js` (`createDialogs`) también solo en ellas; y el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js` y sus constantes) en el e2e, que deja la foto con la issue en el workspace del bridge.
 
-El editor de fichas, su arrastre, la calidad de lo escrito, el aviso de lo que falta en Remedy y sus estilos los usa también Escalar, que aún es `web/src/issues`: cada uno lleva su copia. La mesa solo atiende el arrastre de fichas de Escalar.
+El editor de fichas, su arrastre, la calidad de lo escrito, el aviso de lo que falta en Remedy y sus estilos los usa también [escalar-issue](../escalar-issue/): cada uno lleva su copia.
 
 En las unitarias, el DOM simulado no dibuja ni mide: las pruebas dan la posición del cursor y las cajas, y sustituyen `FileReader`, `FormData` y la imagen vacía por los suyos. El e2e lo hace con el navegador de verdad.
 
 ## Estilos
 
-`resolver-issue.css`: la ventana, los pasos, los editores con sus fichas y su barra, el muelle de imágenes, el panel de preparar el informe con la categoría, las fases y el borrador del informe, y el aviso de lo que falta. Algunas reglas de la ventana y del formulario son las mismas que la mesa usa para sus otras ventanas y siguen además en `web/src/issues/issues.css`.
+`resolver-issue.css`: la ventana, los pasos, los editores con sus fichas y su barra, el muelle de imágenes, el panel de preparar el informe con la categoría, las fases y el borrador del informe, el aviso de lo que falta y el fundido del proceso de la IA al irse. Algunas reglas de la ventana y del formulario son las mismas que la mesa usa para sus otras ventanas y siguen además en `web/src/issues/issues.css`.
