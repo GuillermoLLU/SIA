@@ -9,6 +9,6 @@ export const conFoto = (casa) => {
   return {};
 };
 
-export const conNotaPropia = (entorno) => ({ ...entorno, SIA_E2E_NOTAS: JSON.stringify([{ ...NOTA_PROPIA, created_at: new Date().toISOString() }]) });
+export const notaPropia = () => ({ ...NOTA_PROPIA, created_at: new Date().toISOString() });
 
 export const desplegada = (pagina, clave) => pagina.getAttribute(`[data-note-key="${clave}"] [data-note-fold]`, 'aria-expanded');

@@ -26,7 +26,7 @@ Todo empieza plegado: cada caja es una línea con la primera frase (con «…» 
 - Del navegador: la medida de las notas en pantalla (`clientWidth`, `scrollWidth` y `ResizeObserver`) y lo que hay seleccionado (`getSelection`).
 - Compartido de incidencias ([compartido](../compartido/)): quién ve una nota y sus iconos, la flecha de desplegar, las etiquetas del método, el teléfono delante de una nota de llamada y qué etiquetas son de llamada.
 - Compartido global: `ui/html.js` (`esc` y `svg`) y `ui/initials.js` (las iniciales del avatar).
-- Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado), `ayudantes-red.js` (el bridge falso por red) y `ayudantes-marcas.js` (`conMarca`), y `ui/api.js` (`createApi`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con la issue y sus notas de Remedy en el workspace del bridge y una nota propia recién escrita en las notas de la base (`SIA_E2E_NOTAS`).
+- Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado), `ayudantes-red.js` (el bridge falso por red) y `ayudantes-marcas.js` (`conMarca`), y `ui/api.js` (`createApi`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con la issue y sus notas de Remedy en el workspace del bridge y le da una nota propia recién escrita con la opción `notas`.
 
 Cómo se pinta una nota, una llamada, la primera frase, las etiquetas solo de lectura, las fechas, los iconos de llamada y el ajuste de las notas cortas los usa también, con su copia, [atender-llamada](../atender-llamada/).
 

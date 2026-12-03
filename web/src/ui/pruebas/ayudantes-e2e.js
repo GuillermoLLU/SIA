@@ -37,12 +37,12 @@ const esperarBridge = async (api, proceso) => {
   return false;
 };
 
-const lanzarBridge = async (t, usuario, base, cogidas, entorno) => {
+const lanzarBridge = async (t, usuario, base, cogidas, notas, entorno) => {
   const puertos = await parDePuertos();
   const casa = fs.mkdtempSync(path.join(os.tmpdir(), 'sia-e2e-'));
   const proceso = spawn(process.execPath, ['--import', SUPABASE_FALSO, 'server/index.js'], {
     cwd: RAIZ,
-    env: { ...process.env, ...PLATAFORMA, HOME: casa, USERPROFILE: casa, SIA_WORKSPACE: path.join(casa, 'workspace'), SIA_PORT: String(puertos.ws), SIA_E2E_USUARIO: JSON.stringify(usuario), SIA_E2E_CLAVE: CREDENCIALES.password, SIA_E2E_BASE: JSON.stringify(base), SIA_E2E_COGIDAS: JSON.stringify(cogidas), ...entorno(casa) },
+    env: { ...process.env, ...PLATAFORMA, HOME: casa, USERPROFILE: casa, SIA_WORKSPACE: path.join(casa, 'workspace'), SIA_PORT: String(puertos.ws), SIA_E2E_USUARIO: JSON.stringify(usuario), SIA_E2E_CLAVE: CREDENCIALES.password, SIA_E2E_BASE: JSON.stringify(base), SIA_E2E_COGIDAS: JSON.stringify(cogidas), SIA_E2E_NOTAS: JSON.stringify(notas), ...entorno(casa) },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   proceso.salida = [];
@@ -56,9 +56,9 @@ const lanzarBridge = async (t, usuario, base, cogidas, entorno) => {
   return { api, puertos, proceso, vivo: await esperarBridge(api, proceso) };
 };
 
-const arrancarBridge = async (t, usuario, base, cogidas, entorno) => {
+const arrancarBridge = async (t, usuario, base, cogidas, notas, entorno) => {
   for (let intento = 1; intento <= INTENTOS_BRIDGE; intento += 1) {
-    const bridge = await lanzarBridge(t, usuario, base, cogidas, entorno);
+    const bridge = await lanzarBridge(t, usuario, base, cogidas, notas, entorno);
     if (bridge.vivo) return bridge;
     bridge.proceso.kill();
   }
@@ -93,8 +93,8 @@ const pedirCon = (api, token) => async (ruta, { method = 'GET', body } = {}) => 
   return respuesta.json();
 };
 
-export const abrirSia = async (t, { sesion = true, usuario = USUARIO, base = null, cogidas = [], preparar = async () => {}, entorno = () => ({}) } = {}) => {
-  const [{ api, puertos }, web, navegador] = await Promise.all([arrancarBridge(t, usuario, base, cogidas, entorno), compilarWeb(t), abrirNavegador(t)]);
+export const abrirSia = async (t, { sesion = true, usuario = USUARIO, base = null, cogidas = [], notas = [], preparar = async () => {}, entorno = () => ({}) } = {}) => {
+  const [{ api, puertos }, web, navegador] = await Promise.all([arrancarBridge(t, usuario, base, cogidas, notas, entorno), compilarWeb(t), abrirNavegador(t)]);
   const pedir = pedirCon(api, await iniciarSesion(api));
   await preparar(pedir);
   const contexto = await navegador.newContext({ viewport: VENTANA });

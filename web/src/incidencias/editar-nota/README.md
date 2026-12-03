@@ -12,7 +12,7 @@ Intro guarda (Mayúsculas e Intro salta de línea) y Guardar también; Escape o 
 
 - El bridge: `PUT /api/issues/:id/notes/:nota` ([editar-nota](../../../../server/incidencias/editar-nota/)), que comprueba que la nota es tuya y que está en plazo, por el cliente que le pasa la app.
 - Compartido global: `ui/html.js` (`esc`).
-- Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado), `ayudantes-red.js` (el bridge falso por red) y `ayudantes-marcas.js` (`conMarca`), y `ui/api.js` (`createApi`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con la issue en el workspace del bridge y una nota propia recién escrita en las notas de la base (`SIA_E2E_NOTAS`), y `ayudantes-marcas.js`.
+- Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado), `ayudantes-red.js` (el bridge falso por red) y `ayudantes-marcas.js` (`conMarca`), y `ui/api.js` (`createApi`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con la issue en el workspace del bridge y le da una nota propia recién escrita con la opción `notas`, y `ayudantes-marcas.js`.
 
 Las pruebas encuentran cada pieza por su marca `data-marca` (`nota-editada`, `guardar-la-edicion`, `error-de-la-edicion`) o por los `data-*` de las notas, de «Editar», del editor y de Cancelar; el aviso de la app, por la suya (`aviso`). El e2e no mira textos.
 
