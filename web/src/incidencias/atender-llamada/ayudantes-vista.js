@@ -43,7 +43,7 @@ const fichaHtml = (i, ahora) => `<p class="inc-title">${esc(i.text)}</p>
       <div class="iss-notes inc-said">${esc(i.notes || 'Sin descripción.')}</div>`;
 
 const notasHtml = (recientes, total, ahora) => `<h4 class="iss-sub">Últimas notas <span class="iss-low">· ${recientes.length < total ? `${recientes.length} de ${total}` : total}</span></h4>
-       ${recientes.length ? `<ol class="nt-list inc-recent" data-incoming-recent>${recientesHtml(recientes, new Set(), ahora)}</ol>` : '<p class="inc-none">Todavía no hay notas.</p>'}`;
+       ${recientes.length ? `<ol class="nt-list inc-recent" data-incoming-recent>${recientesHtml(recientes, ahora)}</ol>` : '<p class="inc-none">Todavía no hay notas.</p>'}`;
 
 export const ventanaHtml = ({ issue: i, recientes, total, ahora }) => `<div class="iss-modal inc-modal" data-incoming-modal>
   <form class="iss-act-form inc-form" data-incoming-form novalidate>

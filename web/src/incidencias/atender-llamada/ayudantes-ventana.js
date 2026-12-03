@@ -4,7 +4,7 @@ import { ajustarNotas } from './ayudantes-ajustar.js';
 import { anotarEnElBridge, verEnElBridge } from './ayudantes-bridge.js';
 import { recientesDe } from './ayudantes-notas.js';
 import { avisoDeLlamada, faltaParaGuardar, notaDeLlamada } from './ayudantes-reglas.js';
-import { recientesHtml } from './ayudantes-vista-notas.js';
+import { notaAbiertaHtml, notaPlegadaHtml } from './ayudantes-vista-notas.js';
 import { ventanaHtml } from './ayudantes-vista.js';
 import { BUSCADOR, NO_SE_GUARDO } from './constantes.js';
 
@@ -14,23 +14,17 @@ export const cerrarVentana = (l) => {
   Object.assign(l, { ventana: null, alEscape: null });
 };
 
-const repintarNotas = (l) => {
-  const lista = l.ventana.querySelector('[data-incoming-recent]');
-  lista.innerHTML = recientesHtml(l.recientes, l.abiertas, new Date());
-  ajustarNotas(lista);
-};
-
-const alternar = (l, clave) => {
-  if (l.abiertas.has(clave)) l.abiertas.delete(clave);
-  else l.abiertas.add(clave);
-  repintarNotas(l);
+const alternar = (l, elemento) => {
+  const nota = l.recientes.find(({ key }) => key === elemento.dataset.noteKey);
+  elemento.outerHTML = elemento.classList.contains('open') ? notaPlegadaHtml(nota, new Date()) : notaAbiertaHtml(nota, new Date());
+  ajustarNotas(l.ventana);
 };
 
 const alClicarEnLaVentana = (l, evento, empezoDentro) => {
   if (evento.target === evento.currentTarget && !empezoDentro()) return cerrarVentana(l);
   if (evento.target.closest('[data-incoming-cancel]')) return cerrarVentana(l);
   const pliegue = evento.target.closest('[data-note-fold]');
-  if (pliegue) alternar(l, pliegue.closest('[data-note-key]').dataset.noteKey);
+  if (pliegue) alternar(l, pliegue.closest('[data-note-key]'));
 };
 
 const alPulsarEnLaVentana = (evento) => {
@@ -92,7 +86,7 @@ const pintarVentana = (l, { issue, timeline }) => {
   const cuerpo = l.raiz.ownerDocument.body;
   cuerpo.insertAdjacentHTML('beforeend', ventanaHtml({ issue, recientes, total, ahora: new Date() }));
   const ventana = cuerpo.lastElementChild;
-  Object.assign(l, { ventana, id: issue.id, recientes, abiertas: new Set() });
+  Object.assign(l, { ventana, id: issue.id, recientes });
   cablear(l, ventana);
   ajustarNotas(ventana);
   ventana.querySelector('#inc-f-phone').focus();

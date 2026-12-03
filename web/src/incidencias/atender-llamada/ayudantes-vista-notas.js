@@ -15,24 +15,41 @@ const cabeceraHtml = (nota, ahora, etiqueta) => `<header><span class="iss-feed-d
 const cajaAbiertaHtml = ({ delante = '', texto, visibilidad }) => `<div class="iss-feed-text nt-box" data-note-fold role="button" tabindex="0" aria-expanded="true">${quienLaVeHtml(visibilidad)}<div class="nt-text">${delante}${esc(texto)}</div><i class="nt-chev">${DESPLEGAR}</i></div>`;
 const cajaPlegadaHtml = ({ delante = '', texto, visibilidad }) => `<div class="iss-feed-text nt-box nt-folded${tieneMas(texto) ? '' : ' nt-short'}" data-note-fold role="button" tabindex="0" aria-expanded="false">${delante}<span class="nt-first">${esc(primeraFrase(texto))}</span>${quienLaVeHtml(visibilidad)}<i class="nt-chev">${DESPLEGAR}</i></div>`;
 
-const cajaDeLlamadaHtml = (llamada, visibilidad, abierta) => {
+const contenidoDeLlamada = (llamada, visibilidad) => {
   const texto = llamada.dicho || (llamada.atendida ? '' : SIN_RESPUESTA);
   const delante = llamada.telefono ? `<span class="nt-phone">${esc(llamada.telefono)}</span>` : '';
-  return delante || texto ? (abierta ? cajaAbiertaHtml : cajaPlegadaHtml)({ delante, texto, visibilidad }) : '';
+  return delante || texto ? { delante, texto, visibilidad } : null;
 };
 
-const llamadaHtml = (nota, llamada, abierta, ahora) => `<li class="iss-feed-item nt-ev nt-call ${llamada.atendida ? 'ok' : 'ko'}${abierta ? ' open' : ''}" data-note-key="${esc(nota.key)}"><span class="nt-ev-ic" aria-hidden="true">${llamada.atendida ? TELEFONO : TELEFONO_COLGADO}</span><div class="iss-feed-body">
-      ${cabeceraHtml(nota, ahora, `<span class="nt-tag" title="${esc(etiquetaDe(nota.tag))}">${esc(nota.tag)}</span>`)}
-      ${cajaDeLlamadaHtml(llamada, nota.visibility, abierta)}
-    </div></li>`;
-
-export const notaHtml = (nota, abierta, ahora) => {
+const contenidoDe = (nota) => {
   const llamada = llamadaDe(nota);
-  if (llamada) return llamadaHtml(nota, llamada, abierta, ahora);
-  return `<li class="iss-feed-item nt-item v-${esc(nota.visibility || 'none')}${abierta ? ' open' : ''}" data-note-key="${esc(nota.key)}">${avatar(nota.by)}<div class="iss-feed-body">
-      ${cabeceraHtml(nota, ahora, etiquetaHtml(nota.tag))}
-      ${/\S/.test(nota.text) ? (abierta ? cajaAbiertaHtml : cajaPlegadaHtml)({ texto: nota.text, visibilidad: nota.visibility }) : ''}
-    </div></li>`;
+  if (llamada) return contenidoDeLlamada(llamada, nota.visibility);
+  return /\S/.test(nota.text) ? { texto: nota.text, visibilidad: nota.visibility } : null;
 };
 
-export const recientesHtml = (recientes, abiertas, ahora) => recientes.map((nota) => notaHtml(nota, abiertas.has(nota.key), ahora)).join('');
+const llamadaHtml = (nota, llamada, claseAbierta, caja, ahora) => `<li class="iss-feed-item nt-ev nt-call ${llamada.atendida ? 'ok' : 'ko'}${claseAbierta}" data-note-key="${esc(nota.key)}"><span class="nt-ev-ic" aria-hidden="true">${llamada.atendida ? TELEFONO : TELEFONO_COLGADO}</span><div class="iss-feed-body">
+      ${cabeceraHtml(nota, ahora, `<span class="nt-tag" title="${esc(etiquetaDe(nota.tag))}">${esc(nota.tag)}</span>`)}
+      ${caja}
+    </div></li>`;
+
+const apunteHtml = (nota, claseAbierta, caja, ahora) => `<li class="iss-feed-item nt-item v-${esc(nota.visibility || 'none')}${claseAbierta}" data-note-key="${esc(nota.key)}">${avatar(nota.by)}<div class="iss-feed-body">
+      ${cabeceraHtml(nota, ahora, etiquetaHtml(nota.tag))}
+      ${caja}
+    </div></li>`;
+
+const elementoHtml = (nota, claseAbierta, caja, ahora) => {
+  const llamada = llamadaDe(nota);
+  return llamada ? llamadaHtml(nota, llamada, claseAbierta, caja, ahora) : apunteHtml(nota, claseAbierta, caja, ahora);
+};
+
+export const notaPlegadaHtml = (nota, ahora) => {
+  const contenido = contenidoDe(nota);
+  return elementoHtml(nota, '', contenido ? cajaPlegadaHtml(contenido) : '', ahora);
+};
+
+export const notaAbiertaHtml = (nota, ahora) => {
+  const contenido = contenidoDe(nota);
+  return elementoHtml(nota, ' open', contenido ? cajaAbiertaHtml(contenido) : '', ahora);
+};
+
+export const recientesHtml = (recientes, ahora) => recientes.map((nota) => notaPlegadaHtml(nota, ahora)).join('');

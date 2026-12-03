@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { resultadosHtml, ventanaHtml } from '../ayudantes-vista.js';
-import { notaHtml, recientesHtml } from '../ayudantes-vista-notas.js';
+import { notaAbiertaHtml, notaPlegadaHtml, recientesHtml } from '../ayudantes-vista-notas.js';
 import { POCAS_CIFRAS_HTML, TARJETA_HTML } from '../constantes-vista.js';
 import { AHORA, ISSUE, RESULTADOS } from './constantes.js';
 
@@ -77,50 +77,58 @@ test('las últimas notas dicen cuántas se enseñan de cuántas hay, en su lista
 
 test('una nota plegada: el avatar con sus iniciales, quién, su etiqueta, su hora, su primera frase y quién la ve; abierta, el texto entero', () => {
   const nota = { key: 'n1', at: '2026-12-03 10:00', by: 'Ana Gil', text: 'Primera <b>. Segunda.', tag: 'analisis', visibility: 'private', edited: '2026-12-02 09:00' };
-  const plegada = notaHtml(nota, false, AHORA);
+  const plegada = notaPlegadaHtml(nota, AHORA);
   assert.match(plegada, /^<li class="iss-feed-item nt-item v-private" data-note-key="n1"><span class="iss-avatar" aria-hidden="true">AG<\/span>/);
   assert.match(plegada, /<header><span class="iss-feed-did"><b>Ana Gil<\/b><span class="nt-tag" title="analisis">Análisis<\/span><\/span><small>editada 02\/12 09:00<\/small><time>HOY 10:00<\/time><\/header>/);
   assert.match(plegada, /<div class="iss-feed-text nt-box nt-folded" data-note-fold role="button" tabindex="0" aria-expanded="false"><span class="nt-first">Primera &lt;b&gt;…<\/span><span class="nt-vis"><svg[^]*<\/svg>Privada<\/span><i class="nt-chev"><svg/);
-  const abierta = notaHtml(nota, true, AHORA);
+  const abierta = notaAbiertaHtml(nota, AHORA);
   assert.match(abierta, /^<li class="iss-feed-item nt-item v-private open"/);
   assert.match(abierta, /<div class="iss-feed-text nt-box" data-note-fold role="button" tabindex="0" aria-expanded="true"><span class="nt-vis"><svg[^]*<\/svg>Privada<\/span><div class="nt-text">Primera &lt;b&gt;. Segunda.<\/div><i class="nt-chev">/);
 });
 
 test('una nota sin autor lleva un interrogante; sin etiqueta ni edición, solo su hora; sin texto, sin caja; de una frase, corta', () => {
-  const sinAutor = notaHtml({ key: 'r1', at: '2026-12-01 10:00', by: '', text: 'Una sola frase.', tag: null, visibility: null }, false, AHORA);
+  const sinAutor = notaPlegadaHtml({ key: 'r1', at: '2026-12-01 10:00', by: '', text: 'Una sola frase.', tag: null, visibility: null }, AHORA);
   assert.match(sinAutor, /<span class="iss-avatar unknown" aria-hidden="true">\?<\/span>/);
-  assert.match(notaHtml({ key: 'x', at: '2026-12-01 10:00', by: 'A', text: 'T', tag: null, visibility: 'a"b' }, false, AHORA), /nt-item v-a&quot;b"/);
+  assert.match(notaPlegadaHtml({ key: 'x', at: '2026-12-01 10:00', by: 'A', text: 'T', tag: null, visibility: 'a"b' }, AHORA), /nt-item v-a&quot;b"/);
   assert.match(sinAutor, /<header><span class="iss-feed-did"><b>Alguien<\/b><\/span><time>01\/12 10:00<\/time><\/header>/);
   assert.match(sinAutor, /class="iss-feed-text nt-box nt-folded nt-short"[^>]*><span class="nt-first">Una sola frase.<\/span><i class="nt-chev">/);
-  assert.doesNotMatch(notaHtml({ key: 'r2', at: '2026-12-01 10:00', by: 'Ana', text: ' \n ', tag: 'INF', visibility: 'public' }, false, AHORA), /nt-box/);
-  for (const [visibilidad, nombre] of [['internal', 'Interna'], ['public', 'Pública']]) assert.match(notaHtml({ key: 'x', at: '2026-12-01 10:00', by: 'A', text: 'T', tag: null, visibility: visibilidad }, false, AHORA), new RegExp(`v-${visibilidad}"[^]*<span class="nt-vis"><svg[^]*</svg>${nombre}</span>`));
+  assert.doesNotMatch(notaPlegadaHtml({ key: 'r2', at: '2026-12-01 10:00', by: 'Ana', text: ' \n ', tag: 'INF', visibility: 'public' }, AHORA), /nt-box/);
+  for (const [visibilidad, nombre] of [['internal', 'Interna'], ['public', 'Pública']]) assert.match(notaPlegadaHtml({ key: 'x', at: '2026-12-01 10:00', by: 'A', text: 'T', tag: null, visibility: visibilidad }, AHORA), new RegExp(`v-${visibilidad}"[^]*<span class="nt-vis"><svg[^]*</svg>${nombre}</span>`));
 });
 
 test('una llamada atendida lleva el teléfono en el sitio del avatar, su etiqueta de Remedy y, en su caja, el número y lo que se habló', () => {
   const nota = { key: 'n7', at: '2026-12-02 10:00', by: 'Ana', text: 'Dicen <que> ya va. Y más', tag: 'CALLOK', visibility: 'internal' };
-  const plegada = notaHtml(nota, false, AHORA);
+  const plegada = notaPlegadaHtml(nota, AHORA);
   assert.match(plegada, /^<li class="iss-feed-item nt-ev nt-call ok" data-note-key="n7"><span class="nt-ev-ic" aria-hidden="true"><svg[^>]*><path d="M22 16.92/);
   assert.match(plegada, /<header><span class="iss-feed-did"><b>Ana<\/b><span class="nt-tag" title="Llamada atendida">CALLOK<\/span><\/span><time>02\/12 10:00<\/time><\/header>/);
   assert.doesNotMatch(plegada, /nt-phone/);
   assert.match(plegada, /class="iss-feed-text nt-box nt-folded" data-note-fold[^>]*><span class="nt-first">Dicen &lt;que&gt; ya va…<\/span><span class="nt-vis">/);
-  const conTelefono = notaHtml({ ...nota, text: '+34 600 111 222 Dicen que ya va' }, true, AHORA);
+  const conTelefono = notaAbiertaHtml({ ...nota, text: '+34 600 111 222 Dicen que ya va' }, AHORA);
   assert.match(conTelefono, /^<li class="iss-feed-item nt-ev nt-call ok open"/);
   assert.match(conTelefono, /aria-expanded="true"><span class="nt-vis">[^]*<\/span><div class="nt-text"><span class="nt-phone">\+34 600 111 222<\/span>Dicen que ya va<\/div>/);
-  assert.match(notaHtml({ ...nota, text: '+34 600 111 222 Dicen que ya va' }, false, AHORA), /nt-folded nt-short"[^>]*><span class="nt-phone">\+34 600 111 222<\/span><span class="nt-first">Dicen que ya va<\/span>/);
+  assert.match(notaPlegadaHtml({ ...nota, text: '+34 600 111 222 Dicen que ya va' }, AHORA), /nt-folded nt-short"[^>]*><span class="nt-phone">\+34 600 111 222<\/span><span class="nt-first">Dicen que ya va<\/span>/);
 });
 
 test('una llamada sin respuesta lleva el teléfono tachado y dice que no responden si no hay más; sin nada, sin caja', () => {
   const nota = { key: 'r1', at: '2026-12-01 11:00', by: 'LOLA', text: '600111222', tag: 'CALLKO', visibility: null };
-  const html = notaHtml(nota, false, AHORA);
+  const html = notaPlegadaHtml(nota, AHORA);
   assert.match(html, /^<li class="iss-feed-item nt-ev nt-call ko" data-note-key="r1"><span class="nt-ev-ic" aria-hidden="true"><svg[^>]*><path d="M10.68 13.31/);
   assert.match(html, /<span class="nt-phone">600111222<\/span><span class="nt-first">No responden.<\/span><i class="nt-chev">/);
-  assert.match(notaHtml({ ...nota, text: '' }, false, AHORA), /<span class="nt-first">No responden.<\/span>/);
-  assert.doesNotMatch(notaHtml({ ...nota, text: '', tag: 'CALLOK' }, false, AHORA), /nt-box/);
+  assert.match(notaPlegadaHtml({ ...nota, text: '' }, AHORA), /<span class="nt-first">No responden.<\/span>/);
+  assert.doesNotMatch(notaPlegadaHtml({ ...nota, text: '', tag: 'CALLOK' }, AHORA), /nt-box/);
 });
 
-test('las recientes se pintan en orden, abiertas las que se piden', () => {
+test('las recientes se pintan en orden y plegadas', () => {
   const recientes = [{ key: 'a', at: '2026-12-01 10:00', by: 'A', text: 'Uno', tag: null, visibility: null }, { key: 'b', at: '2026-12-01 11:00', by: 'B', text: 'Dos', tag: null, visibility: null }];
-  const html = recientesHtml(recientes, new Set(['b']), AHORA);
-  assert.match(html, /data-note-key="a"[^]*aria-expanded="false"[^]*data-note-key="b"[^]*aria-expanded="true"/);
-  assert.equal(recientesHtml([], new Set(), AHORA), '');
+  const html = recientesHtml(recientes, AHORA);
+  assert.match(html, /data-note-key="a"[^]*aria-expanded="false"[^]*data-note-key="b"[^]*aria-expanded="false"/);
+  assert.doesNotMatch(html, /aria-expanded="true"| open"/);
+  assert.equal(recientesHtml([], AHORA), '');
+});
+
+test('abierta, una nota o una llamada sin nada que enseñar se queda sin caja; una llamada sin respuesta dice que no responden', () => {
+  assert.doesNotMatch(notaAbiertaHtml({ key: 'r2', at: '2026-12-01 10:00', by: 'Ana', text: ' ', tag: 'INF', visibility: 'public' }, AHORA), /nt-box/);
+  assert.match(notaAbiertaHtml({ key: 'r2', at: '2026-12-01 10:00', by: 'Ana', text: ' ', tag: 'INF', visibility: 'public' }, AHORA), /^<li class="iss-feed-item nt-item v-public open"/);
+  assert.doesNotMatch(notaAbiertaHtml({ key: 'r3', at: '2026-12-01 10:00', by: 'Ana', text: '', tag: 'CALLOK', visibility: 'internal' }, AHORA), /nt-box/);
+  assert.match(notaAbiertaHtml({ key: 'r4', at: '2026-12-01 10:00', by: 'Ana', text: '', tag: 'CALLKO', visibility: null }, AHORA), /^<li class="iss-feed-item nt-ev nt-call ko open"[^]*aria-expanded="true"><div class="nt-text">No responden.<\/div>/);
 });

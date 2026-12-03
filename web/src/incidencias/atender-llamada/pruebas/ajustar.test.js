@@ -2,12 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { conDom } from '../../../ui/pruebas/ayudantes-dom.js';
 import { ajustarNotas } from '../ayudantes-ajustar.js';
-import { notaHtml } from '../ayudantes-vista-notas.js';
+import { notaPlegadaHtml } from '../ayudantes-vista-notas.js';
 import { medir } from './ayudantes.js';
 import { AHORA } from './constantes.js';
 
 test('una nota de una frase que cabe en su línea no se despliega; si no cabe, sí; sin medir, o de más de una frase, no se toca', (t) => {
-  conDom(t, `<ol>${['Cabe.', 'No cabe.', 'Sin medir.', 'Una. Y otra.'].map((text, k) => notaHtml({ key: `k${k}`, at: '2026-12-01 10:00', by: 'A', text, tag: null, visibility: null }, false, AHORA)).join('')}</ol>`);
+  conDom(t, `<ol>${['Cabe.', 'No cabe.', 'Sin medir.', 'Una. Y otra.'].map((text, k) => notaPlegadaHtml({ key: `k${k}`, at: '2026-12-01 10:00', by: 'A', text, tag: null, visibility: null }, AHORA)).join('')}</ol>`);
   const cajas = [...document.querySelectorAll('[data-note-key] .nt-box')];
   medir(cajas[0], { visible: 200, entera: 200 });
   medir(cajas[1], { visible: 200, entera: 201 });
