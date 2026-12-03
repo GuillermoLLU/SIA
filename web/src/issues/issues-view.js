@@ -24,15 +24,16 @@ const ISSUE_ENTER_MS = 1000; // lo que dura la entrada de una issue (issues.css)
 // openChat(host, issue) → { dispose }: el chat de la issue (lo pone main.js).
 // dialogs: los diálogos de la app (ui/dialog.js), para confirmar antes de devolver.
 
-export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura }) => {
+export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion }) => {
   const failed = (text) => (toast?.error || toast)?.(text);   // lo que falla, en rojo
   let data = null, now = new Date(), opened = null, onDesk = false, workTab = 'detail', chat = null, loading = false, picking = false;
   let issue = null; // la issue abierta: Escalar mira su criticidad, su estado y su ticket
   let follow = 'mine'; // Seguimiento: 'mine' (lo mío) o 'team' (los escalados de todo el equipo)
   const closeChat = () => { chat?.dispose(); chat = null; };
   // la pestaña Seguimiento (las notas) vive en su módulo (notes-view.js): plegar, escribir, editar
-  const notes = createNotes({ root, api, toast, me });
+  const notes = createNotes({ root, api, me });
   const escritura = crearEscritura(root, { avisar: toast, alAnotar: () => notes.refresh() });
+  const edicion = crearEdicion(root, { avisar: toast, issueAbierta: () => opened, notaDe: notes.entrada, alAbrir: notes.abrir, alCancelar: notes.repintar, alEditar: notes.refresh });
   const atencion = crearAtenderLlamada(root, { avisar: toast });
   // el tooltip de «Traspasada» se saca al body: al repintar, fuera, o se quedaría flotando
   const hideTip = mountTips(root);
@@ -360,6 +361,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
 
   return {
     show: () => showDesk().catch((err) => { root.innerHTML = `<div class="iss-page"><p class="iss-empty">No se pudieron cargar las incidencias: ${esc(err.message)}</p></div>`; }),
-    dispose: () => { resolver.soltar(); escalador.soltar(); notes.dispose(); escritura.soltar(); atencion.soltar(); clearInterval(refresher); window.removeEventListener('focus', picked); closeChat(); },
+    dispose: () => { resolver.soltar(); escalador.soltar(); notes.dispose(); escritura.soltar(); edicion.soltar(); atencion.soltar(); clearInterval(refresher); window.removeEventListener('focus', picked); closeChat(); },
   };
 };

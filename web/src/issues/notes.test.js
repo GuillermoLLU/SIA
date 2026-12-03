@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { notesFeed, noteCount, callOf, firstSentence, hasMore, splitTag, tagLabel, canEditNote, sendsNote, NOTE_TAGS } from './notes.js';
+import { notesFeed, noteCount, callOf, firstSentence, hasMore, splitTag, tagLabel, canEditNote, NOTE_TAGS } from './notes.js';
 
 const WORKLOG = [
   { at: '2026-10-12 12:25', who: 'robot.siglo', text: 'Buenas, no podemos entrar en RFID Warehouse.' },
@@ -59,12 +59,6 @@ test('editar: solo la nota propia de SIA, en sus 24 h', () => {
   assert.equal(canEditNote(mine, null, now), false);
   assert.equal(canEditNote(mine, 'u1', new Date('2026-10-24T12:00:00Z')), false);
   assert.equal(canEditNote(remedy, 'u1', now), false);
-});
-
-test('en la caja, Intro envía y Mayús+Intro salta de línea', () => {
-  assert.equal(sendsNote({ key: 'Enter', shiftKey: false }), true);
-  assert.equal(sendsNote({ key: 'Enter', shiftKey: true }), false);
-  assert.equal(sendsNote({ key: 'a', shiftKey: false }), false);
 });
 
 test('una llamada: la nota con CALLOK (atendida) o CALLKO (sin respuesta); delante, el teléfono, y después lo hablado', () => {

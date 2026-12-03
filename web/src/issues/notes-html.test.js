@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { noteItemHtml, notesListHtml, noteEditorHtml, notesTab, notesPanelHtml } from './notes-html.js';
+import { noteItemHtml, notesListHtml, notesTab, notesPanelHtml } from './notes-html.js';
 import { notesFeed } from './notes.js';
 
 const now = new Date('2026-10-22T20:00:00Z');
@@ -86,12 +86,11 @@ test('una llamada: como la nota del técnico, con el teléfono en el sitio del a
   assert.match(mine, /data-edit-note="n7">Editar/, 'la propia se edita también');
 });
 
-test('«Editar» solo en mis notas de SIA de las últimas 24 h; el editor, con el texto escapado', () => {
+test('«Editar» solo en mis notas de SIA de las últimas 24 h', () => {
   assert.match(noteItemHtml(sia(), { meId: 'u1', now }), /data-edit-note="n7">Editar/);
   assert.doesNotMatch(noteItemHtml(sia(), { meId: 'u2', now }), /data-edit-note/);
   assert.doesNotMatch(noteItemHtml(sia(), { meId: 'u1', now: new Date('2026-10-25T00:00:00Z') }), /data-edit-note/);
   assert.match(noteItemHtml(sia({ edited: '2026-10-22T19:30:00Z' }), { now }), /<small>editada /);
-  assert.match(noteEditorHtml('a <b>'), /<textarea[^>]*>a &lt;b&gt;<\/textarea>/);
 });
 
 test('la conversación: con el aviso si la foto no trae las de Remedy; vacía, lo dice', () => {

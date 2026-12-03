@@ -102,12 +102,6 @@ export const notesListHtml = (feed, { open = new Set(), meId = null, now = new D
   feed.length ? '' : '<li class="nt-empty">Todavía no hay notas.</li>',
 ].join('');
 
-// Editar una nota propia, en el sitio de su caja: Intro guarda, Escape cancela.
-export const noteEditorHtml = (text) => `<form class="iss-note-edit" data-note-edit novalidate>
-    <textarea name="note" rows="3" aria-label="Editar la nota">${esc(text)}</textarea>
-    <footer><button type="button" class="lab-btn" data-edit-cancel>Cancelar</button><button type="submit" class="lab-btn primary">Guardar</button></footer>
-  </form>`;
-
 // La pestaña («Seguimiento» y cuántas notas hay) y su panel, con todo plegado.
 export const notesTab = (n) => `Seguimiento${n ? `<span>${n}</span>` : ''}`;
 export const notesPanelHtml = ({ worklog, timeline = [], meId = null, now = new Date() }) => {

@@ -94,5 +94,3 @@ export const callOf = (e) => {
 const EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;
 export const canEditNote = (e, meId, now) => e.kind === 'note' && e.src === 'sia' && !!meId && e.byId === meId && now.getTime() - ms(e.at) <= EDIT_WINDOW_MS;
 
-// En la caja de escribir, Intro envía; Mayús+Intro salta de línea.
-export const sendsNote = (e) => e.key === 'Enter' && !e.shiftKey;
