@@ -10,9 +10,10 @@ import { AHORA_DE_REVISION, ELENA_ID, LUIS_ID, MARTA_ID, REGLA_DE_SERIE } from '
 
 test('la hora al minuto, como en la foto de Remedy', () => assert.deepEqual([minutoDe(new Date('2026-01-02T03:04:59')), haceDias(AHORA_DE_REVISION, 1), haceDias(AHORA_DE_REVISION, 0, 10)], ['2026-01-02 03:04', '2026-12-02 09:00', '2026-12-03 09:50']));
 
-test('una issue de la revisión: abierta, sin responsable, con su categoría y, si se pide, las notas del método', () => {
+test('una issue de la revisión: abierta, sin responsable, con su categoría, su motivo si lo trae y, si se pide, las notas del método', () => {
   const issue = issueDeRevision({ id: 'INC1', status: 'IN_PROGRESS', dias: 1, metodo: true, text: 'x' }, AHORA_DE_REVISION);
   assert.deepEqual([issue.reported, issue.modified, issue.resolved, issue.assignee, issue.category, issue.vendorTicket, issue.worklog.map(({ at, who }) => [at, who]).slice(0, 2), issue.worklog.length], ['2026-12-02 09:00', '2026-12-02 09:00', '', '', 'ECOM › EWMS', '', [['2026-12-02 09:10', 'ELENA'], ['2026-12-02 09:11', 'ELENA']], 5]);
+  assert.deepEqual([issue.reason, issueDeRevision({ id: 'INC3', status: 'PENDING', dias: 2, reason: 'THIRD_PARTY_VENDOR_ACTION_REQD' }, AHORA_DE_REVISION).reason], ['', 'THIRD_PARTY_VENDOR_ACTION_REQD']);
   assert.deepEqual([issueDeRevision({ id: 'INC2', status: 'RESOLVED', dias: 0, vendorTicket: 'SISUPAC-1' }, AHORA_DE_REVISION).resolved, issueDeRevision({ id: 'INC2', status: 'RESOLVED', dias: 0 }, AHORA_DE_REVISION).worklog], ['2026-12-03 09:50', []]);
 });
 
@@ -21,14 +22,14 @@ test('la foto de la revisión y su Jira de prueba quedan en el workspace del bri
   t.after(() => fs.rmSync(casa, { recursive: true }));
   ponerFotoDeRevision(casa, AHORA_DE_REVISION);
   const foto = JSON.parse(fs.readFileSync(path.join(casa, 'issues', 'foto.json'), 'utf8'));
-  assert.deepEqual([foto.taken, foto.issues.length, foto.issues.filter(({ status }) => status === 'ASSIGNED').length, JSON.parse(fs.readFileSync(path.join(casa, 'issues', 'jira-prueba.json'), 'utf8'))], [AHORA_DE_REVISION.toISOString(), 8, 4, { 'SISUPAC-9211': { state: 'resolved', at: '2026-12-03 09:30' } }]);
+  assert.deepEqual([foto.taken, foto.issues.length, foto.issues.filter(({ status }) => status === 'ASSIGNED').length, JSON.parse(fs.readFileSync(path.join(casa, 'issues', 'jira-prueba.json'), 'utf8'))], [AHORA_DE_REVISION.toISOString(), 10, 4, { 'SISUPAC-9211': { state: 'resolved', at: '2026-12-03 09:30' } }]);
 });
 
 test('lo de las issues pide sesión', async () => assert.deepEqual(await (await conSesiones(nuevasCuentas())).sinSesion('platform_issue_claims'), { status: 401, cuerpo: { message: 'JWT inválido' } }));
 
-test('lo cogido de serie: dos de Elena y dos de Marta, que no entra', async () => {
+test('lo cogido de serie: tres de Elena y tres de Marta, que no entra', async () => {
   const { cuerpo } = await (await conSesiones(nuevasCuentas())).comoElena('platform_issue_claims');
-  assert.deepEqual(cuerpo.map(({ issue_id: issue, user_id: quien, user_name: nombre }) => [issue, quien, nombre]), [['INC000027680005', ELENA_ID, 'Elena'], ['INC000027680006', MARTA_ID, 'Marta'], ['INC000027680007', ELENA_ID, 'Elena'], ['INC000027680008', MARTA_ID, 'Marta']]);
+  assert.deepEqual(cuerpo.map(({ issue_id: issue, user_id: quien, user_name: nombre }) => [issue, quien, nombre]), [['INC000027680005', ELENA_ID, 'Elena'], ['INC000027680006', MARTA_ID, 'Marta'], ['INC000027680007', ELENA_ID, 'Elena'], ['INC000027680008', MARTA_ID, 'Marta'], ['INC000027680009', ELENA_ID, 'Elena'], ['INC000027680010', MARTA_ID, 'Marta']]);
 });
 
 test('el equipo de Issues: quien tiene la vista y Marta', async () => assert.deepEqual((await (await conSesiones(nuevasCuentas())).comoElena('platform_issue_teammates')).cuerpo, [{ id: ELENA_ID, name: 'Elena', groups: ['SGA', 'SISU'] }, { id: MARTA_ID, name: 'Marta', groups: ['SGA', 'SISU'] }]));

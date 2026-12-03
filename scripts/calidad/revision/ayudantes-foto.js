@@ -8,9 +8,9 @@ export const minutoDe = (fecha) => `${fecha.getFullYear()}-${dosCifras(fecha.get
 
 export const haceDias = (ahora, dias, minutos = 60) => minutoDe(new Date(ahora.getTime() - dias * 86_400_000 - minutos * 60_000));
 
-export const issueDeRevision = ({ dias, metodo, vendorTicket = '', ...datos }, ahora) => ({
+export const issueDeRevision = ({ dias, metodo, vendorTicket = '', reason = '', ...datos }, ahora) => ({
   ...datos,
-  reason: '',
+  reason,
   assignee: '',
   group: 'AYS SOPORTE',
   reported: haceDias(ahora, dias),
