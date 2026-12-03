@@ -12,6 +12,7 @@ Dividir una issue que trae dos problemas, desde «Otras acciones» de su pantall
 
 - Ningún endpoint del bridge: de momento solo avisa.
 - Del navegador: `FormData`.
+- Compartido de incidencias ([compartido](../compartido/)): los estilos del formulario de las ventanas (`ventana.css`).
 - Compartido global: `ui/html.js` (`esc`) y `ui/dialog.js` (`onEscape`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-marcas.js` (`conMarca`) en las unitarias, y en el e2e el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con la issue en el workspace del bridge y la da por cogida con `cogidas`, y `ayudantes-marcas.js`.
 
@@ -21,4 +22,4 @@ Las pruebas encuentran cada pieza por su marca `data-marca` (`ventana-de-dividir
 
 ## Estilos
 
-`dividir-issue.css`: la ventana grande con sus dos columnas, la fila del título y los datos, lo que dice el centro con el aviso de la nueva vacía, y el pie. El fondo de la ventana (`.iss-modal`) y la letra fija del número (`.iss-code`) son copia de `web/src/issues/issues.css` y van en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras la mesa esté en `web/src/issues/`, mandan los suyos y una copia no la pisa. Las del formulario (`.iss-act-form` y `.iss-act-err`) no están en `issues.css`: las lleva igual cada ventana de incidencias, cada una con su copia.
+`dividir-issue.css`: la ventana grande con sus dos columnas, la fila del título y los datos, lo que dice el centro con el aviso de la nueva vacía, y el pie. El fondo de la ventana (`.iss-modal`) y la letra fija del número (`.iss-code`) son copia de `web/src/issues/issues.css` y van en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras la mesa esté en `web/src/issues/`, mandan los suyos y una copia no la pisa. Las del formulario (`.iss-act-form` y `.iss-act-err`) vienen del compartido de incidencias (`compartido/ventana.css`).
