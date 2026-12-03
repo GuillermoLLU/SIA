@@ -16,6 +16,11 @@ test('cuánto hace: en minutos hasta la hora, en horas hasta el día y después 
   assert.deepEqual(casos.map((s) => hace(s, AHORA)), ['1 min', '60 min', '1 h', '24 h', '1 d', '4 d', '0 min']);
 });
 
+test('cuánto hace se redondea al más cercano: en minutos, en horas y en días', () => {
+  const casos = ['2026-10-29 11:59:45', '2026-10-29 11:59:15', '2026-10-29 10:50', '2026-10-29 10:10', '2026-10-28 07:12', '2026-10-27 16:48'];
+  assert.deepEqual(casos.map((s) => hace(s, AHORA)), ['0 min', '1 min', '1 h', '2 h', '1 d', '2 d']);
+});
+
 test('su estado: cómo se dice, desde su último cambio y, si está pendiente, a quién espera', () => {
   const cambios = [['2026-10-01 10:00', '', 'Assigned'], ['2026-10-02 09:30', 'Assigned', 'In Progress']];
   assert.deepEqual(estadoDe({ status: 'IN_PROGRESS', changes: cambios, reported: '2026-10-01 10:00' }), { nombre: 'En curso', desde: '2026-10-02 09:30', espera: '' });
