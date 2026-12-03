@@ -21,7 +21,7 @@ Mientras se elige el fichero, la mesa no se repinta sola: el fichero llegaría a
 - Del navegador: la entrada de fichero y el foco de la ventana al cerrar el diálogo de elegirlo.
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-marcas.js` (`conMarca`), y `ui/api.js` (`createApi`, al que las unitarias dan su propio `fetch` falso, que apunta la dirección y el fichero tal cual), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), sin foto, y el CSV de la consulta con una issue.
 
-El icono de recargar (`constantes-iconos.js`) es una copia del de la mesa (`web/src/issues/parts.js`), que lo usa también en Refrescar y en el Backlog.
+El icono de recargar (`constantes-iconos.js`) es una copia del de `web/src/issues/parts.js`, que usa el Backlog; [mirar-los-jira](../mirar-los-jira/) lleva otra para Refrescar.
 
 No tiene lógica pura (solo las dos etiquetas, la subida al bridge y el cableado), así que no lleva mutantes.
 
