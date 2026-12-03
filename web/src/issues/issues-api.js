@@ -7,7 +7,6 @@ export const createIssuesApi = (api) => {
     next: () => api('/issues/next', { method: 'POST', body: {} }),
     teammates: async () => (await api('/issues/teammates')).teammates,
     get: (issueId) => api(`/issues/${id(issueId)}`),
-    release: (issueId) => api(`/issues/${id(issueId)}/release`, { method: 'POST', body: {} }),
     // el fichero tal cual: el bridge lo lee en streaming
     upload: (file) => api(`/issues/csv?name=${encodeURIComponent(file.name)}`, { method: 'POST', body: file, type: 'text/csv' }),
   };

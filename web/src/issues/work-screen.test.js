@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { workScreen, releaseDialogHtml, worklogHtml, firstLine } from './work-screen.js';
+import { workScreen, worklogHtml, firstLine } from './work-screen.js';
 
 const issue = (o = {}) => ({ id: 'INC1', text: 'PDA <sin imagen>', priority: 'HIGH', status: 'ASSIGNED', reason: '', notes: 'no <arranca>',
   resolution: '', category: 'SGA', group: 'AYS SOPORTE', assignee: '', reported: '2026-10-01 10:00', modified: '2026-10-01 11:00',
@@ -37,14 +37,6 @@ test('mía y cogida en SIA: se puede devolver y se ve quién la tiene', () => {
   assert.match(html, /data-release/);
   assert.match(html, /en SIA, Ana/);
   assert.match(html, /data-wtab="detail" aria-selected="true"/);
-});
-
-test('el diálogo de devolver, la issue escapada', () => {
-  const html = releaseDialogHtml('INC1', 'PDA <x>');
-  assert.match(html, /iss-dlg-code">INC1</);
-  assert.match(html, /PDA &lt;x&gt;/);
-  assert.match(html, /Volverá a la cola/);
-  assert.doesNotMatch(releaseDialogHtml('INC1'), /undefined/);
 });
 
 test('las notas de Remedy en tarjetas (el panel del Backlog): con quién y cuándo, escapadas; vacías o sin columna, su aviso', () => {

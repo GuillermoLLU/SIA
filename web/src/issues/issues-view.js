@@ -10,7 +10,7 @@ import { item, teamItem, mineWaitingItem, REFRESH_ICON } from './parts.js';
 import { onEscape } from '../ui/dialog.js';
 import { pressStartedIn } from '../ui/dom.js';
 import { pickClick, openPicker, closePickers } from '../ui/picker.js';
-import { workScreen, releaseDialogHtml } from './work-screen.js';
+import { workScreen } from './work-screen.js';
 import { crossfade } from '../ui/crossfade.js';
 import { mountTips } from './tip.js';
 
@@ -21,9 +21,9 @@ const DESK_ENTER_MS = 1800; // lo que dura la cascada de entrada, con la espera 
 const ISSUE_ENTER_MS = 1000; // lo que dura la entrada de una issue (issues.css)
 
 // openChat(host, issue) → { dispose }: el chat de la issue (lo pone main.js).
-// dialogs: los diálogos de la app (ui/dialog.js), para confirmar antes de devolver.
+// dialogs: los diálogos de la app (ui/dialog.js).
 
-export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion, crearSeguimiento }) => {
+export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion, crearSeguimiento, crearDevolucion }) => {
   const failed = (text) => (toast?.error || toast)?.(text);   // lo que falla, en rojo
   let data = null, now = new Date(), opened = null, onDesk = false, workTab = 'detail', chat = null, loading = false, picking = false;
   let issue = null; // la issue abierta: Escalar mira su criticidad, su estado y su ticket
@@ -31,6 +31,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
   const closeChat = () => { chat?.dispose(); chat = null; };
   const seguimiento = crearSeguimiento(root, { yo: me });
   const escritura = crearEscritura(root, { avisar: toast, alAnotar: seguimiento.ponerseAlDia });
+  const devolucion = crearDevolucion(root, { dialogos: dialogs, avisar: toast, avisarDelFallo: failed, alDevolver: () => loadDesk(), issueAbierta: () => issue });
   const edicion = crearEdicion(root, { avisar: toast, issueAbierta: () => opened, notaDe: seguimiento.entrada, alAbrir: seguimiento.abrir, alCancelar: seguimiento.repintar, alEditar: seguimiento.ponerseAlDia });
   const atencion = crearAtenderLlamada(root, { avisar: toast });
   // el tooltip de «Traspasada» se saca al body: al repintar, fuera, o se quedaría flotando
@@ -275,16 +276,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
       const r = t.closest('[data-id]');
       if (r) return openIssue(r.dataset.id);
       if (t.closest('[data-back]')) { renderDesk(); root.scrollTop = 0; return; }
-      const rel = t.closest('[data-release]');
-      if (rel) {
-        rel.disabled = true;
-        const ok = !dialogs || await dialogs.open({ title: 'Devolver a la cola', centered: true, okLabel: 'Devolver',
-          bodyHTML: releaseDialogHtml(opened, data?.desk.find((d) => d.id === opened)?.text) });
-        if (!ok) { rel.disabled = false; return; }
-        await api.release(opened);
-        await loadDesk();
-        return toast?.('Devuelta a la cola.');
-      }
     } catch (err) { failed(err.message); }
   });
   // Acciones: su formulario encima de la pantalla de trabajo. De momento se
@@ -359,6 +350,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
 
   return {
     show: () => showDesk().catch((err) => { root.innerHTML = `<div class="iss-page"><p class="iss-empty">No se pudieron cargar las incidencias: ${esc(err.message)}</p></div>`; }),
-    dispose: () => { resolver.soltar(); escalador.soltar(); seguimiento.soltar(); escritura.soltar(); edicion.soltar(); atencion.soltar(); clearInterval(refresher); window.removeEventListener('focus', picked); closeChat(); },
+    dispose: () => { resolver.soltar(); escalador.soltar(); seguimiento.soltar(); escritura.soltar(); edicion.soltar(); devolucion.soltar(); atencion.soltar(); clearInterval(refresher); window.removeEventListener('focus', picked); closeChat(); },
   };
 };

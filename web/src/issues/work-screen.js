@@ -34,10 +34,6 @@ const statusBox = (i) => {
 const CHEVRON = '<svg class="iss-keys-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 const EXPAND = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
 
-// El cuerpo del diálogo de confirmación al devolver a la cola.
-export const releaseDialogHtml = (id, text) => `<div class="iss-dlg-issue"><span class="iss-dlg-code">${esc(id)}</span><span class="iss-dlg-text">${esc(text || '')}</span></div>
-  <p class="iss-dlg-p">Volverá a la cola y podrá cogerla cualquier compañero.</p>`;
-
 // La cabecera: a la vista, Resolver (la principal) y Escalar; el resto de sus acciones
 // (actions.js actionsFor), en «Otras acciones»: un menú bajo el botón con lo de hablar con el
 // centro, abrir un WAR-ROOM, dividirla en dos y lo de soltarla (traspasar o devolver), cada grupo
