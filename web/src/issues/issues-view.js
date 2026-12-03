@@ -16,8 +16,7 @@ import { actionForm, readAction, isComplete, chaseNote, chaseTarget, contactNote
 import { knowsOrigin, originOf } from './origin.js';
 import { crossfade } from '../ui/crossfade.js';
 import { mountTips } from './tip.js';
-import { transferForm, reassignForm, readTransfer, transferNote } from './transfer.js';
-import { TEAMS } from './transfer-mock.js';
+import { reassignForm, readReassign } from './transfer.js';
 import { createIncoming } from './incoming-view.js';
 import { incomingCardHtml } from './incoming.js';
 
@@ -30,7 +29,7 @@ const ISSUE_ENTER_MS = 1000; // lo que dura la entrada de una issue (issues.css)
 // openChat(host, issue) → { dispose }: el chat de la issue (lo pone main.js).
 // dialogs: los diálogos de la app (ui/dialog.js), para confirmar antes de devolver.
 
-export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada }) => {
+export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso }) => {
   const failed = (text) => (toast?.error || toast)?.(text);   // lo que falla, en rojo
   let data = null, now = new Date(), opened = null, onDesk = false, workTab = 'detail', chat = null, loading = false, picking = false;
   let issue = null; // la issue abierta: Escalar mira su criticidad, su estado y su ticket
@@ -272,8 +271,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
       }
       const wt = t.closest('[data-wtab]');
       if (wt) return showTab(wt.dataset.wtab);
-      const mode = t.closest('[data-transfer-mode]');
-      if (mode) return switchTransfer(mode.closest('form'), mode.dataset.transferMode);
       const act = t.closest('[data-act]');
       if (act) {
         if (act.disabled) return;   // un segundo clic mientras se abre: un solo modal
@@ -299,7 +296,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
   // Acciones: su formulario encima de la pantalla de trabajo. De momento se
   // valida y se avisa: nada sale hacia Remedy hasta conectar SIGLO.
   let people = [], offEscape = null;
-  const closeAction = () => { resolver.cerrar(); escalador.cerrar(); divisor.cerrar(); llamada.cerrar(); root.querySelector('.iss-modal')?.remove(); offEscape?.(); offEscape = null; };
+  const closeAction = () => { resolver.cerrar(); escalador.cerrar(); divisor.cerrar(); llamada.cerrar(); traspaso.cerrar(); root.querySelector('.iss-modal')?.remove(); offEscape?.(); offEscape = null; };
   const resolver = crearResolver(root, { dialogos: dialogs, avisar: toast, alResolver: async () => {
     const fresh = await api.desk().catch(() => null);
     closeAction();
@@ -309,6 +306,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
 
   const divisor = crearDivisor(root, { avisar: toast });
   const llamada = crearLlamada(root, { avisar: toast, alRegistrar: () => notes.refresh() });
+  const traspaso = crearTraspaso(root, { avisar: toast, alTraspasar: () => loadDesk(), alAnotar: () => notes.refresh() });
   const escalador = crearEscalador(root, { dialogos: dialogs, avisar: toast, alEscalar: async (target, mode) => {
     const rootCause = issue?.status === 'RESOLVED';
     const fresh = await api.desk().catch(() => null);
@@ -326,14 +324,10 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     if (key === 'resolve') return resolver.abrir(opened, issue?.link || null, closeAction);
     if (key === 'split') return divisor.abrir(issue, closeAction);
     if (key === 'call') return llamada.abrir(opened, notes.entries(), issue?.notes, closeAction);
+    if (key === 'transfer') return traspaso.abrir(issue, closeAction);
     // Escape: con la lista del selector abierta la cierra; si no, cierra la ventana
     if (key === 'escalate') return escalador.abrir(issue, issue?.link || null, () => (openPicker(root) ? closePickers(root) : closeAction()));
-    // traspasar: solo a quien tiene el conocimiento de su origen (SGA, SISU)
-    if (key === 'transfer') people = (await api.teammates()).filter((p) => knowsOrigin(p.groups, issue));
-    const empty = key === 'transfer' ? `Nadie más tiene el conocimiento de ${originOf(issue)}` : '';
-    const modal = key === 'transfer' ? transferForm(opened, { people, empty, teams: TEAMS })
-      : actionForm(key, opened);
-    root.insertAdjacentHTML('beforeend', `<div class="iss-modal">${modal}</div>`);
+    root.insertAdjacentHTML('beforeend', `<div class="iss-modal">${actionForm(key, opened)}</div>`);
     root.querySelector('.iss-act-form textarea, .iss-act-form input:not([type=hidden]), .iss-act-form select')?.focus();
     // Escape: con la lista del selector abierta la cierra; si no, cierra el modal
     offEscape = onEscape(() => (openPicker(root) ? closePickers(root) : closeAction()));
@@ -355,22 +349,13 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     root.querySelector('.iss-act-form textarea')?.focus();
     offEscape = onEscape(() => (openPicker(root) ? closePickers(root) : closeAction()));
   };
-  // Traspasar: «A un compañero» o «A otro equipo» cambia el formulario en el sitio; el motivo se queda.
-  const switchTransfer = (form, mode) => {
-    closePickers(root);
-    form.elements.mode.value = mode;
-    form.querySelectorAll('[data-transfer-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.transferMode === mode)));
-    form.querySelectorAll('[data-transfer-pane]').forEach((p) => { p.hidden = p.dataset.transferPane !== mode; });
-    form.querySelector('.iss-act-err').hidden = true;
-    syncSubmit(form);
-  };
   // El botón de enviar, apagado hasta que estén todos los campos obligatorios.
   // Resolver y Escalar (por pasos) llevan su propia validación: aquí, los demás.
   const syncSubmit = (form) => {
     const key = form.dataset.actForm;
-    if (['resolve', 'escalate', 'split', 'call'].includes(key)) return;
+    if (['resolve', 'escalate', 'split', 'call', 'transfer'].includes(key)) return;
     const values = Object.fromEntries(new FormData(form));
-    if (key === 'transfer' || key === 'reassign') { form.querySelector('[type=submit]').disabled = !!readTransfer(values, TEAMS).missing; return; }
+    if (key === 'reassign') { form.querySelector('[type=submit]').disabled = !!readReassign(values).missing; return; }
     form.querySelector('[type=submit]').disabled = !isComplete(key, values);
   };
   root.addEventListener('input', (e) => {
@@ -382,8 +367,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     if (!form) return;
     e.preventDefault();
     const key = form.dataset.actForm;
-    if (['resolve', 'escalate', 'split', 'call'].includes(key)) return;
-    if (key === 'transfer') return saveTransfer(form);
+    if (['resolve', 'escalate', 'split', 'call', 'transfer'].includes(key)) return;
     if (key === 'reassign') return reassign(form);
     const raw = Object.fromEntries(new FormData(form));
     const { missing, values } = readAction(key, raw);
@@ -407,33 +391,10 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
       toast?.(`Reclamación ${chaseTarget(issue)} anotada en Seguimiento. Aún no le llega: irá por SIGLO cuando lo conectemos.`);
     } catch (e2) { fail(e2.message); }
   });
-  // Traspasar: a un compañero, la base la mueve y se vuelve a la mesa; a otro equipo, queda como
-  // nota interna en Seguimiento hasta que SIGLO la lleve a Remedy (los equipos son de prueba).
-  const saveTransfer = async (form) => {
-    const { missing, values } = readTransfer(Object.fromEntries(new FormData(form)), TEAMS);
-    const err = form.querySelector('.iss-act-err');
-    const btn = form.querySelector('[type=submit]');
-    const fail = (text) => { err.textContent = text; err.hidden = false; btn.disabled = false; };
-    if (missing) return fail(`Falta: ${missing}.`);
-    btn.disabled = true;
-    try {
-      if (values.mode === 'person') {
-        const who = people.find((p) => p.id === values.to)?.name || 'un compañero';
-        await api.transfer(opened, values.to, values.comment);
-        closeAction();
-        await loadDesk();
-        return toast?.(`Traspasada a ${who}.`);
-      }
-      await api.addNote(opened, transferNote(values));
-      closeAction();
-      await notes.refresh();
-      toast?.(`Traspaso a ${values.teamName} anotado en Seguimiento. Aún no llega a Remedy: irá por SIGLO cuando lo conectemos.`);
-    } catch (e2) { fail(e2.message); }
-  };
   // Reasignar: a mí, pasa a mi mesa (y el motivo queda como nota en su Seguimiento) y, si estaba
   // abierta, se vuelve a abrir ya mía; a otra persona, de momento, de prueba: se avisa y no se mueve.
   const reassign = async (form) => {
-    const { missing, values } = readTransfer(Object.fromEntries(new FormData(form)), TEAMS);
+    const { missing, values } = readReassign(Object.fromEntries(new FormData(form)));
     const err = form.querySelector('.iss-act-err');
     const btn = form.querySelector('[type=submit]');
     const fail = (text) => { err.textContent = text; err.hidden = false; btn.disabled = false; };
