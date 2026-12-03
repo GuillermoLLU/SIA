@@ -1,4 +1,4 @@
-import { conEstado } from '../compartido/errores.js';
+import { conEstado } from '../../shared/con-estado.js';
 
 export const crear = async (db, proyecto, campos) => {
   const { data, error } = await db.from('project_links').insert({ project_id: proyecto, ...campos }).select().single();

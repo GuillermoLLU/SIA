@@ -1,4 +1,4 @@
-import { conEstado } from '../compartido/errores.js';
+import { conEstado } from '../../shared/con-estado.js';
 import { gruposDeLaBase } from './ayudantes.js';
 import { NO_SE_LEEN, YA_NO_EXISTE } from './constantes.js';
 

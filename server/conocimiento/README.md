@@ -47,8 +47,6 @@ La mitad del bridge del dominio conocimiento: la base de conocimiento de la inst
 
 ## Compartido
 
-Lo usan fijar-proyectos, las tres de proyectos de la Administración, crear-enlace, editar-enlace, borrar-enlace y `resultado.js`: `errores.js`, `conEstado(status, mensaje)`, el error con el estado HTTP con que responde la ruta.
-
 Lo usan crear-enlace, editar-enlace y borrar-enlace: `alcance.js`, `alcanza(proyectos, id)`, si un proyecto es de los que ve quien llama.
 
 Lo usan ver-base, fijar-proyectos, listar-visibilidades, listar-skills, ver-skill y publicar-skill: `huella.js`, `huella(token)`, la huella sha256 del token de un proyecto, con la que se le nombra fuera del bridge sin enseñar el token.

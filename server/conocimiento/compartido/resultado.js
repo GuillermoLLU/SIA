@@ -1,4 +1,4 @@
-import { conEstado } from './errores.js';
+import { conEstado } from '../../shared/con-estado.js';
 
 export const resultado = async (consulta) => {
   const { data, error } = await consulta;

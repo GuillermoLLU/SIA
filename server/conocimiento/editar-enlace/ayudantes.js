@@ -1,4 +1,4 @@
-import { conEstado } from '../compartido/errores.js';
+import { conEstado } from '../../shared/con-estado.js';
 import { CAMPOS } from './constantes.js';
 
 export const leerEnlace = async (db, id) => {

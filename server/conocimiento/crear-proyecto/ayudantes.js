@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { conEstado } from '../compartido/errores.js';
+import { conEstado } from '../../shared/con-estado.js';
 import { MAX_NOMBRE, PREFIJO_DEL_TOKEN, YA_EXISTE } from './constantes.js';
 
 const largo = (texto) => [...texto.trim()].length;

@@ -1,4 +1,4 @@
-import { conEstado } from '../compartido/errores.js';
+import { conEstado } from '../../shared/con-estado.js';
 
 const comprobado = ({ data, error }) => {
   if (error) throw conEstado(500, error.message);

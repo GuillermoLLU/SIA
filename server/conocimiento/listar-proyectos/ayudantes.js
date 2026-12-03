@@ -1,4 +1,4 @@
-import { conEstado } from '../compartido/errores.js';
+import { conEstado } from '../../shared/con-estado.js';
 
 export const listarProyectos = async (db, leerTodo) => {
   const respuestas = await Promise.all([

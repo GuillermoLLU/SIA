@@ -1,4 +1,4 @@
-import { conEstado } from '../compartido/errores.js';
+import { conEstado } from '../../shared/con-estado.js';
 import { IMAGEN, IMAGEN_NO_VALIDA, IMAGEN_PESADA, MAX_IMAGEN, MAX_NOTAS, MAX_TITULO, MAX_URL, NOTAS_NO_VALIDAS, SIN_TITULO, SIN_URL, TITULO_LARGO, URL_LARGA, URL_WEB } from './constantes.js';
 
 const texto = (valor) => (typeof valor === 'string' ? valor.trim() : '');

@@ -1,4 +1,4 @@
-import { conEstado } from '../compartido/errores.js';
+import { conEstado } from '../../shared/con-estado.js';
 
 export const leerEnlace = async (db, id) => {
   const { data, error } = await db.from('project_links').select().eq('id', id).maybeSingle();
