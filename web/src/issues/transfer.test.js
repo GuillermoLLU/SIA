@@ -18,8 +18,8 @@ test('reasignar a un compañero: hacen falta él y el motivo', () => {
 test('reasignar el escalado de otro: solo a un compañero, sin las opciones de arriba', () => {
   const html = reassignForm('INC9', { people: [{ id: 'u2', name: 'César' }], empty: 'Nadie más tiene el conocimiento de SGA' });
   assert.match(html, /<form class="iss-act-form" data-act-form="reassign" novalidate>\s*<header><h3>Reasignar a un compañero<\/h3><span>INC9<\/span><\/header>/);
-  assert.doesNotMatch(html, /tr-seg|data-transfer-mode|data-transfer-pane="team"|Equipo/);
-  assert.match(html, /data-transfer-pane="person">/);
+  assert.doesNotMatch(html, /tr-seg|data-transfer|name="mode"|Equipo/);
+  assert.match(html, /<div class="iss-field"><span>Compañero<\/span>/);
   assert.match(html, /data-pick-opt="u2"[^>]*>César</);
   assert.match(html, /type="submit"[^>]*disabled>Reasignar</);
 });
