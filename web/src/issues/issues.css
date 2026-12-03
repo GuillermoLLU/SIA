@@ -139,12 +139,6 @@
 .iss-esc-acts :is(a, button):hover { border-color: var(--text); }
 .iss-esc-acts button { color: var(--surface); background: var(--text); border-color: var(--text); }   /* un solo botón por fila: el principal */
 @media (prefers-reduced-motion: reduce) { .iss-esc-acts { transition: none; } }
-/* refrescar la mesa, en la cabecera de Seguimiento */
-.iss-card-h .iss-refresh { display: inline-flex; align-items: center; gap: 6px; height: 26px; margin-left: 4px; padding: 0 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: 600 11px var(--font-ui); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
-.iss-card-h .iss-refresh:hover:not(:disabled) { border-color: var(--text); }
-.iss-card-h .iss-refresh svg { width: 13px; height: 13px; }
-.iss-card-h .iss-refresh.busy svg { animation: iss-spin .8s linear infinite; }
-@keyframes iss-spin { to { transform: rotate(360deg); } }
 .iss-sev { font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; color: var(--text-low); }
 .iss-sev.CRITICAL { color: var(--iss-crit); }
 .iss-sev.HIGH { color: var(--iss-high); }

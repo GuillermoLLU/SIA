@@ -6,7 +6,7 @@
 import './issues.css';
 import { esc } from '../ui/html.js';
 import { LISTS, snapshotInfo, duration, weekBars, whenLabel, stillOpen, withJira } from './format.js';
-import { item, teamItem, mineWaitingItem, REFRESH_ICON } from './parts.js';
+import { item, teamItem, mineWaitingItem } from './parts.js';
 import { onEscape } from '../ui/dialog.js';
 import { pressStartedIn } from '../ui/dom.js';
 import { pickClick, openPicker, closePickers } from '../ui/picker.js';
@@ -23,7 +23,7 @@ const ISSUE_ENTER_MS = 1000; // lo que dura la entrada de una issue (issues.css)
 // openChat(host, issue) → { dispose }: el chat de la issue (lo pone main.js).
 // dialogs: los diálogos de la app (ui/dialog.js).
 
-export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion, crearSeguimiento, crearDevolucion, crearCogida, crearCarga }) => {
+export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion, crearSeguimiento, crearDevolucion, crearCogida, crearCarga, crearMirada }) => {
   const failed = (text) => (toast?.error || toast)?.(text);   // lo que falla, en rojo
   let data = null, now = new Date(), opened = null, onDesk = false, workTab = 'detail', chat = null;
   let issue = null; // la issue abierta: Escalar mira su criticidad, su estado y su ticket
@@ -82,7 +82,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
           </div>
         <div class="iss-cols">
           ${lists.map((l) => `<section class="iss-card iss-col" data-list="${l.key}">
-            <div class="iss-card-h"><h3${l.hint ? ` title="${l.hint}"` : ''}>${l.label}</h3>${l.key === 'waiting' ? followTabs() : ''}<span>${l.key === 'waiting' ? waiting.length : l.items.length}</span>${l.key === 'waiting' ? `<button type="button" class="iss-refresh" data-refresh title="Volver a leer la mesa y mirar los Jira">${REFRESH_ICON}Refrescar</button>` : ''}</div>
+            <div class="iss-card-h"><h3${l.hint ? ` title="${l.hint}"` : ''}>${l.label}</h3>${l.key === 'waiting' ? followTabs() : ''}<span>${l.key === 'waiting' ? waiting.length : l.items.length}</span>${l.key === 'waiting' ? mirada.boton : ''}</div>
             <div class="iss-items">${shown(l).join('') || `<p class="iss-empty">${l.key === 'waiting' && follow === 'team' ? 'Nadie del equipo espera a un Jira.' : l.empty}</p>`}</div>
             ${l.key === 'waiting' && follow === 'team' ? `<p class="iss-foot">Jira de prueba · ${data.escalations.checkedAt ? `mirado ${whenLabel(data.escalations.checkedAt, now)}` : 'aún sin mirar'} · se mira cada 30 min y al refrescar</p>` : ''}
           </section>`).join('')}
@@ -139,6 +139,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     renderDesk();
   };
   const carga = crearCarga(root, { avisar: toast, avisarDelFallo: failed, alEmpezar: renderDesk, alCargar: loadDesk });
+  const mirada = crearMirada(root, { avisar: toast, avisarDelFallo: failed, alMirar: loadDesk });
   // La mesa al día sin que se note: solo si se está viendo y sin un selector abierto.
   const refreshQuietly = () => {
     // ni con una ventana abierta ni con el buscador de llamadas en uso
@@ -232,14 +233,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     if (fold) return foldKeys(fold.getAttribute('aria-expanded') === 'true');
     if (t.closest('[data-chat-expand]')) return widenChat(!root.querySelector('.iss-work-page')?.classList.contains('chat-wide'));
     try {
-      // refrescar la mesa (Seguimiento): volver a leerla, con el botón ocupado mientras tanto
-      const refresh = t.closest('[data-refresh]');
-      if (refresh) {
-        refresh.disabled = true;
-        refresh.classList.add('busy');
-        try { await api.checkJira(); await loadDesk(); } finally { refresh.disabled = false; refresh.classList.remove('busy'); }   // si falla, se puede volver a intentar
-        return toast?.('Mesa y Jira al día');
-      }
       const fol = t.closest('[data-follow]');
       if (fol) { follow = fol.dataset.follow; return renderDesk(); }
       // Seguimiento: reasignar el escalado de otro (Equipo) o traspasar uno mío (Mías), sin abrirlo
@@ -315,6 +308,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
 
   return {
     show: () => showDesk().catch((err) => { root.innerHTML = `<div class="iss-page"><p class="iss-empty">No se pudieron cargar las incidencias: ${esc(err.message)}</p></div>`; }),
-    dispose: () => { resolver.soltar(); escalador.soltar(); seguimiento.soltar(); escritura.soltar(); edicion.soltar(); devolucion.soltar(); cogida.soltar(); carga.soltar(); atencion.soltar(); clearInterval(refresher); closeChat(); },
+    dispose: () => { resolver.soltar(); escalador.soltar(); seguimiento.soltar(); escritura.soltar(); edicion.soltar(); devolucion.soltar(); cogida.soltar(); carga.soltar(); mirada.soltar(); atencion.soltar(); clearInterval(refresher); closeChat(); },
   };
 };
