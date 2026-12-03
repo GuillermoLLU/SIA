@@ -9,6 +9,12 @@ test('un teléfono: cinco cifras o más, con prefijo, espacios, paréntesis, gui
   for (const malo of ['', '   ', '1234', '123', 'llamar', '+34 6OO', '12345a', 'a12345', '+-12345', '12345 x']) assert.equal(esTelefono(malo), false, malo);
 });
 
+test('un teléfono necesita al menos cinco cifras, no solo cinco caracteres: los espacios, puntos, guiones y paréntesis no cuentan', () => {
+  for (const malo of ['1 . 2', '12 34', '1-2-3-4', '(1) 2 3 4', '1 2 3 4']) assert.equal(esTelefono(malo), false, malo);
+  for (const bueno of ['12 345', '1-2-3-4-5', '1 2 3 4 5', '123 4x5']) assert.equal(esTelefono(bueno), true, bueno);
+  assert.equal(faltaParaLlamar({ phone: '1 . 2', comment: 'Hablado.' }, true), FALTA_EL_TELEFONO);
+});
+
 test('el teléfono propuesto: el de la última llamada que lo lleva, solo de las notas de llamada', () => {
   assert.deepEqual(telefonoPropuesto(ENTRADAS, CON_CONTACTO), { phone: '+90 212 555 0199', from: 'last' });
   assert.deepEqual(telefonoPropuesto(ENTRADAS.slice(0, 1), ''), { phone: '+90 212 555 0143', from: 'last' });

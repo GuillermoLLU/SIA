@@ -1,6 +1,6 @@
-import { CONTACTO, FALTA_EL_TELEFONO, FALTA_LO_HABLADO, LLAMADAS, SIN_RESPUESTA, TELEFONO_DELANTE, TELEFONO_ENTERO } from './constantes.js';
+import { CONTACTO, FALTA_EL_TELEFONO, FALTA_LO_HABLADO, LLAMADAS, MIN_CIFRAS, SIN_RESPUESTA, TELEFONO_DELANTE, TELEFONO_ENTERO } from './constantes.js';
 
-export const esTelefono = (texto) => TELEFONO_ENTERO.test(texto.trim());
+export const esTelefono = (texto) => TELEFONO_ENTERO.test(texto.trim()) && texto.replaceAll(/\D/g, '').length >= MIN_CIFRAS;
 
 const telefonoDe = (entrada) => (entrada.kind === 'note' && entrada.tag in LLAMADAS ? entrada.text.match(TELEFONO_DELANTE)?.[1] : undefined);
 
