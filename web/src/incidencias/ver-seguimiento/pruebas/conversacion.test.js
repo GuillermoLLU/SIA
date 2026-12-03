@@ -1,6 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { clicar, montar, pliegue, pulsar } from './ayudantes.js';
 import { ISSUE } from './constantes.js';
