@@ -28,7 +28,7 @@ export const NOTE_TAGS = [
   { code: 'RESOLUCION', label: 'Resolución' },
 ];
 // las que no se ofrecen en la barra, pero se leen: las de llamada (se registran
-// con el botón «Llamada» de la issue, call.js) y otras de Remedy
+// con el botón «Llamada» de la issue) y otras de Remedy
 const READ_ONLY = { CALLOK: 'Llamada atendida', CALLKO: 'Llamada sin respuesta', RESOLUTION: 'Resolución', REAP: 'Reapertura', TOOLS: 'Herramientas', 'MAJOR INCIDENT': 'Incidente mayor' };
 
 // La etiqueta como se guarda: en mayúsculas y sin tildes («Análisis» → «ANALISIS»).
@@ -86,8 +86,6 @@ const CALLS = { CALLOK: true, CALLKO: false };
 // un teléfono: al menos cinco cifras, con prefijo, espacios, guiones o una extensión
 const PHONE = String.raw`\+?\d[\d\s().-]{3,}\d(?:\s?x\s?\d+)?`;
 const LEADING_PHONE = new RegExp(`^\\s*(${PHONE})(?=\\s|$)`);
-const WHOLE_PHONE = new RegExp(`^${PHONE}$`);
-export const isPhone = (s) => WHOLE_PHONE.test(String(s ?? '').trim());
 export const callOf = (e) => {
   if (e?.kind !== 'note' || !(e.tag in CALLS)) return null;
   const m = String(e.text || '').match(LEADING_PHONE);

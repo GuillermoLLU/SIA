@@ -1,0 +1,71 @@
+import { createApi } from '../../../ui/api.js';
+import { asentar, conDom, tecla } from '../../../ui/pruebas/ayudantes-dom.js';
+import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
+import { redFalsa } from '../../../ui/pruebas/ayudantes-red.js';
+import { crearAtenderLlamada } from '../atender-llamada.js';
+import { API_BASE, HTML, ID, RUTAS } from './constantes.js';
+
+export const montar = (t, { rutas = {} } = {}) => {
+  const ventana = conDom(t, HTML);
+  const formData = globalThis.FormData;
+  globalThis.FormData = ventana.FormData;
+  t.after(() => { globalThis.FormData = formData; });
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const llamadas = redFalsa(t, { ...RUTAS, ...rutas });
+  const raiz = document.querySelector(conMarca('mesa'));
+  const avisos = [];
+  const atencion = crearAtenderLlamada(raiz, { api: createApi(API_BASE, () => ({})), avisar: (texto) => avisos.push(texto) });
+  raiz.insertAdjacentHTML('beforeend', atencion.tarjeta);
+  return {
+    raiz,
+    atencion,
+    llamadas,
+    avisos,
+    buscador: () => raiz.querySelector('[data-incoming-q]'),
+    lista: () => raiz.querySelector('[data-incoming-hits]'),
+    ventana: () => document.querySelector('[data-incoming-modal]'),
+  };
+};
+
+export const buscar = (m, texto) => {
+  m.buscador().value = texto;
+  m.buscador().dispatchEvent(new window.Event('input', { bubbles: true }));
+};
+
+export const pulsarTecla = (m, key) => tecla(m.buscador(), key);
+
+export const clicar = (elemento) => elemento.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }));
+
+export const rellenar = (ventana, marca, valor) => {
+  const campo = ventana.querySelector(conMarca(marca));
+  campo.value = valor;
+  campo.dispatchEvent(new window.Event('input', { bubbles: true }));
+};
+
+export const guardar = (ventana) => {
+  const evento = new window.Event('submit', { bubbles: true, cancelable: true });
+  ventana.querySelector('[data-incoming-form]').dispatchEvent(evento);
+  return evento;
+};
+
+export const error = (ventana) => {
+  const caja = ventana.querySelector(conMarca('error-de-la-llamada-del-centro'));
+  return caja.hidden ? null : caja.textContent;
+};
+
+export const resultadoAbierto = (m) => m.lista().querySelector(`[data-incoming-open="${ID}"]`);
+
+export const abrirLaVentana = async (t, m) => {
+  buscar(m, '2768');
+  t.mock.timers.tick(180);
+  await asentar();
+  clicar(resultadoAbierto(m));
+  await asentar();
+  return m.ventana();
+};
+
+export const medir = (caja, { visible, entera }) => {
+  const primera = caja.querySelector('.nt-first');
+  Object.defineProperty(primera, 'clientWidth', { value: visible });
+  Object.defineProperty(primera, 'scrollWidth', { value: entera });
+};

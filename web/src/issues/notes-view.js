@@ -188,7 +188,7 @@ export const createNotes = ({ root, api, toast, me }) => {
 
   return {
     attach, refresh,
-    // la conversación que se enseña (para proponer el teléfono de una llamada, call.js)
+    // la conversación que se enseña (para proponer el teléfono de una llamada)
     entries: () => feed,
     // al enseñar la pestaña: abajo del todo, en lo último (y medidas las de una frase)
     shown: () => { fit(); toEnd(); },

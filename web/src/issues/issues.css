@@ -1,7 +1,7 @@
 /* Vista Issues: la mesa de cada persona, a todo lo ancho. A la izquierda, sus
    cifras y el seguimiento; a la derecha, asignar, su día y su histórico.
    Al abrir una issue, la pantalla de trabajo con su chat al lado. */
-.iss-view, .inc-modal { /* la ventana de una llamada va fuera de la vista (en body): sus colores, también */
+.iss-view {
   --iss-crit: var(--danger);
   --iss-high: var(--warning);
   --iss-ok: var(--success);
@@ -38,54 +38,6 @@
 .iss-main { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 24px; container-type: inline-size; }
 .iss-rail { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
 .iss-rail .iss-card { padding: 16px 20px; gap: 12px; }
-/* «Llamada de un centro» (incoming.js): su buscador y, debajo, lo que se encuentra mientras se escribe */
-.inc-ic { display: inline-flex; width: 16px; height: 16px; flex: none; }
-.inc-ic svg { width: 100%; height: 100%; }
-.inc-card { position: relative; z-index: 2; gap: 10px; }
-.inc-card .iss-card-h h3 { display: inline-flex; align-items: center; gap: 8px; }
-.inc-help { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--text-low); }
-.inc-search { position: relative; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px; background: var(--bg); border: 1px solid var(--border); transition: border-color var(--motion-state); }
-.inc-search:focus-within { border-color: var(--text); }
-.inc-search input { flex: 1; min-width: 0; height: 100%; font: inherit; font-size: 13.5px; color: var(--text); background: none; border: 0; outline: none; }
-.inc-search input::-webkit-search-cancel-button { cursor: pointer; }
-.inc-hits { position: absolute; left: -1px; right: -1px; top: calc(100% + 4px); z-index: 30; display: flex; flex-direction: column; padding: 6px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 14px 40px rgba(0, 0, 0, .14); animation: nt-menu-in .14s ease both; }
-.inc-hits[hidden] { display: none; }
-.inc-hit { display: grid; gap: 2px; width: 100%; padding: 8px 10px; font: inherit; text-align: left; color: var(--text); background: none; border: 0; cursor: pointer; }
-.inc-hit:hover, .inc-hit[aria-selected="true"] { background: color-mix(in srgb, var(--text) 6%, transparent); }
-.inc-id { font: 600 12.5px var(--font-mono); }
-.inc-id u { text-decoration: none; background: color-mix(in srgb, var(--accent) 16%, transparent); }
-.inc-t { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.inc-hit small { font-size: 11.5px; color: var(--text-low); }
-.inc-none { margin: 0; padding: 8px 10px; font-size: 12.5px; color: var(--text-low); }
-/* la ventana, ancha: el detalle a la izquierda; a la derecha, como en Seguimiento, las últimas notas
-   (con su scroll) y debajo, siempre a la vista, el teléfono y lo que se habló */
-.iss-act-form.inc-form { width: min(1440px, 100%); height: min(860px, calc(100vh - 32px)); gap: 0; padding: 0; }
-.inc-form > header { flex: none; padding: 18px 22px 14px; border-bottom: 1px solid var(--border); }
-.inc-form > header h3 { display: inline-flex; align-items: center; gap: 8px; }
-.inc-form > header a { margin-left: auto; font: 12px var(--font-mono); color: var(--text); text-decoration: none; }
-.inc-form > header a:hover { text-decoration: underline; }
-.inc-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.inc-col { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 18px 22px 20px; scrollbar-width: thin; }
-.inc-col > * { flex: none; } /* hace scroll: lo de dentro no se encoge */
-.inc-side { min-height: 0; display: flex; flex-direction: column; border-left: 1px solid var(--border); }
-.inc-notes { flex: 1; }
-.inc-notes > .iss-sub { margin-top: 0; }
-.inc-title { margin: 0 0 4px; font-size: 15px; font-weight: 650; line-height: 1.35; }
-.inc-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 6px; }
-.inc-facts > div { min-width: 0; padding: 7px 10px; background: color-mix(in srgb, var(--bg) 60%, var(--surface)); }
-.inc-facts dt { font-size: 11px; color: var(--text-low); }
-.inc-facts dd { margin: 1px 0 0; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.inc-facts dd small { font-weight: 400; color: var(--text-low); }
-.inc-facts .k-sev.CRITICAL dd { color: var(--iss-crit); }
-.inc-facts .k-sev.HIGH dd { color: var(--iss-high); }
-.inc-facts .k-origin dd { color: var(--accent); }
-.inc-facts .k-origin.sisu dd { color: var(--iss-sisu); }
-.inc-said { font-size: 13px; }
-.inc-recent { margin-top: 2px; }
-.inc-call { flex: none; display: flex; flex-direction: column; gap: 12px; padding: 16px 22px 18px; border-top: 1px solid var(--border); background: color-mix(in srgb, var(--bg) 35%, var(--surface)); }
-.inc-call .iss-field textarea { min-height: 96px; }
-.inc-call footer { display: flex; justify-content: flex-end; gap: 8px; }
-.inc-call footer [data-incoming-cancel] { margin-right: auto; }
 
 /* de cuándo son los datos, junto al título de su día: en rojo si no están al día, y se pulsa para cargar otros */
 .iss-date { margin-left: auto; font-size: 12px; color: var(--text-low); white-space: nowrap; cursor: pointer; transition: color var(--motion-state); }
@@ -457,19 +409,6 @@
 .iss-big-still.late { background: var(--iss-high); }
 .iss-chat-body { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .iss-modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: safe center; padding: 16px; overflow-y: auto; background: rgba(0, 0, 0, .32); }
-.iss-act-form { width: min(560px, 100%); display: flex; flex-direction: column; gap: 14px; padding: 20px 22px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 18px 50px rgba(0, 0, 0, .25); color: var(--text); }
-.iss-act-form > header { display: flex; align-items: baseline; gap: 12px; } /* la cabecera de la ventana, no las de lo que lleve dentro (notas) */
-.iss-act-form h3 { margin: 0; font-size: 16px; font-weight: 650; }
-.iss-act-form > header > span { margin-left: auto; font-family: var(--font-mono); font-size: 12px; color: var(--text-low); }
-.iss-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
-.iss-field > span { font-weight: 600; }
-.iss-field i { font-style: normal; font-weight: 400; color: var(--text-low); }
-.iss-field input, .iss-field textarea { width: 100%; padding: 8px 10px; font: inherit; font-size: 13px; color: var(--text); background: var(--bg); border: 1px solid var(--border); outline: none; }
-.iss-field input:focus, .iss-field textarea:focus { border-color: var(--accent); }
-.iss-field textarea { resize: vertical; min-height: 96px; }
-.iss-field small { font-size: 11.5px; color: var(--text-low); }
-.iss-act-err { margin: 0; font-size: 12.5px; color: var(--iss-crit); }
-.iss-act-form footer { display: flex; justify-content: flex-end; gap: 8px; }
 .iss-take:focus-visible, .iss-item:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 /* la issue en el diálogo de confirmación (devolver a la cola) */
 .iss-dlg-issue { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; background: color-mix(in srgb, var(--bg) 60%, var(--surface)); border: 1px solid var(--border); }
@@ -543,4 +482,3 @@ body.top-nav:not(.brand-nav) .iss-work-page { padding-top: calc(var(--topbar-h) 
   .iss-page { padding: 20px 16px 32px; }
   .iss-kv, .iss-facts { grid-template-columns: 1fr; }
     }
-.iss-field textarea:disabled { opacity: .55; cursor: not-allowed; }

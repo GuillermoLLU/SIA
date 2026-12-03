@@ -14,8 +14,6 @@ import { workScreen, releaseDialogHtml } from './work-screen.js';
 import { createNotes } from './notes-view.js';
 import { crossfade } from '../ui/crossfade.js';
 import { mountTips } from './tip.js';
-import { createIncoming } from './incoming-view.js';
-import { incomingCardHtml } from './incoming.js';
 
 const GOAL = { min: 15, max: 20 }; // resueltas por turno, lo que dice el equipo
 const REFRESH_MS = 15000;
@@ -26,7 +24,7 @@ const ISSUE_ENTER_MS = 1000; // lo que dura la entrada de una issue (issues.css)
 // openChat(host, issue) → { dispose }: el chat de la issue (lo pone main.js).
 // dialogs: los diálogos de la app (ui/dialog.js), para confirmar antes de devolver.
 
-export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion }) => {
+export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada }) => {
   const failed = (text) => (toast?.error || toast)?.(text);   // lo que falla, en rojo
   let data = null, now = new Date(), opened = null, onDesk = false, workTab = 'detail', chat = null, loading = false, picking = false;
   let issue = null; // la issue abierta: Escalar mira su criticidad, su estado y su ticket
@@ -34,8 +32,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
   const closeChat = () => { chat?.dispose(); chat = null; };
   // la pestaña Seguimiento (las notas) vive en su módulo (notes-view.js): plegar, escribir, editar
   const notes = createNotes({ root, api, toast, me });
-  // «Llamada de un centro» en el panel: buscar la incidencia y dejar nota de la llamada (incoming-view.js)
-  const incoming = createIncoming({ root, api, toast });
+  const atencion = crearAtenderLlamada(root, { avisar: toast });
   // el tooltip de «Traspasada» se saca al body: al repintar, fuera, o se quedaría flotando
   const hideTip = mountTips(root);
 
@@ -105,7 +102,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
           <button class="iss-take" data-take ${next && data.canTake ? '' : 'disabled'}>Asignar siguiente issue</button>
           ${data.canTake ? '' : '<p class="iss-foot iss-full"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>No puedes tener más en curso</p>'}
         </section>
-        ${incomingCardHtml()}
+        ${atencion.tarjeta}
         <section class="iss-card iss-hist">
           <div class="iss-card-h"><h3>Histórico semanal</h3><span class="iss-legend"><i></i>SGA <i class="sisu"></i>SISU</span></div>
           ${weeksChart(history.weeks)}
@@ -150,7 +147,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
   // La mesa al día sin que se note: solo si se está viendo y sin un selector abierto.
   const refreshQuietly = () => {
     // ni con una ventana abierta ni con el buscador de llamadas en uso
-    const still = () => !onDesk || picking || openPicker(root) || root.querySelector('.iss-modal') || incoming.busy();
+    const still = () => !onDesk || picking || openPicker(root) || root.querySelector('.iss-modal') || atencion.ocupada();
     if (still()) return;
     api.desk().then((d) => {
       if (still()) return;
@@ -362,6 +359,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
 
   return {
     show: () => showDesk().catch((err) => { root.innerHTML = `<div class="iss-page"><p class="iss-empty">No se pudieron cargar las incidencias: ${esc(err.message)}</p></div>`; }),
-    dispose: () => { resolver.soltar(); escalador.soltar(); notes.dispose(); incoming.dispose(); clearInterval(refresher); window.removeEventListener('focus', picked); closeChat(); },
+    dispose: () => { resolver.soltar(); escalador.soltar(); notes.dispose(); atencion.soltar(); clearInterval(refresher); window.removeEventListener('focus', picked); closeChat(); },
   };
 };

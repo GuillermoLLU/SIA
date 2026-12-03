@@ -6,8 +6,6 @@ export const createIssuesApi = (api) => {
     checkJira: () => api('/issues/escalations/check', { method: 'POST', body: {} }),
     next: () => api('/issues/next', { method: 'POST', body: {} }),
     teammates: async () => (await api('/issues/teammates')).teammates,
-    // por su número de Remedy, sea de quien sea (atender la llamada de un centro)
-    search: async (q) => (await api(`/issues/search?q=${encodeURIComponent(q)}`)).results,
     get: (issueId) => api(`/issues/${id(issueId)}`),
     release: (issueId) => api(`/issues/${id(issueId)}/release`, { method: 'POST', body: {} }),
     // visibility: 'private' | 'internal' (sin decirlo) | 'public' · tag: una etiqueta del método o null
