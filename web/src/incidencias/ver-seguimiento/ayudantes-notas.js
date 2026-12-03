@@ -35,9 +35,9 @@ export const entradasDe = (worklog, timeline) => [...(worklog ?? []).map(deRemed
 export const cuantasNotas = (entradas) => entradas.filter((e) => e.kind === 'note').length;
 
 export const llamadaDe = (e) => {
-  if (e.kind !== 'note' || !(e.tag in LLAMADAS)) return null;
+  if (!(e.tag in LLAMADAS)) return null;
   const m = e.text.match(TELEFONO_DELANTE);
   return { atendida: LLAMADAS[e.tag], telefono: m?.[1], dicho: (m ? e.text.slice(m[0].length) : e.text).trim() };
 };
 
-export const puedeEditar = (e, yoId, ahora) => e.kind === 'note' && e.src === 'sia' && e.byId === yoId && ahora.getTime() - ms(e.at) <= PLAZO_PARA_EDITAR_MS;
+export const puedeEditar = (e, yoId, ahora) => e.src === 'sia' && e.byId === yoId && ahora.getTime() - ms(e.at) <= PLAZO_PARA_EDITAR_MS;

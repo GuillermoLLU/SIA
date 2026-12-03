@@ -25,7 +25,6 @@ const fraseDe = (e) => {
     case 'transferred': return `${quien(e.by)} la traspasó a ${quien(e.to)}`;
     case 'taken': return `${quien(e.by)} la pasó a su mesa${e.from ? ` · la tenía ${quien(e.from)}` : ''}`;
     case 'assigned': return `${quien(e.by)} se la asignó a ${quien(e.to)} desde el Backlog`;
-    default: return esc(e.type);
   }
 };
 
@@ -42,7 +41,7 @@ const contenidoDe = (e) => {
   return /\S/.test(e.text) ? { texto: e.text, visibilidad: e.visibility } : null;
 };
 
-const movimientoHtml = (e, claseAbierta, caja, ahora) => `<li class="iss-feed-item nt-ev${MOVIMIENTOS_FUERTES.includes(e.type) ? ' strong' : ''}${claseAbierta}" data-note-key="${esc(e.key)}"><span class="nt-ev-ic" aria-hidden="true">${ICONO_DEL_MOVIMIENTO[e.type] ?? ''}</span><div class="iss-feed-body">
+const movimientoHtml = (e, claseAbierta, caja, ahora) => `<li class="iss-feed-item nt-ev${MOVIMIENTOS_FUERTES.includes(e.type) ? ' strong' : ''}${claseAbierta}" data-note-key="${esc(e.key)}"><span class="nt-ev-ic" aria-hidden="true">${ICONO_DEL_MOVIMIENTO[e.type]}</span><div class="iss-feed-body">
       <header><span class="iss-feed-did">${fraseDe(e)}</span><time>${cuandoFrenteA(e.at, ahora)}</time></header>
       ${caja}
     </div></li>`;

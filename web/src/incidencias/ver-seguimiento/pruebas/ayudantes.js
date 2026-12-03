@@ -1,5 +1,5 @@
 import { createApi } from '../../../ui/api.js';
-import { conDom, tecla } from '../../../ui/pruebas/ayudantes-dom.js';
+import { conDom } from '../../../ui/pruebas/ayudantes-dom.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { redFalsa } from '../../../ui/pruebas/ayudantes-red.js';
 import { crearSeguimiento } from '../ver-seguimiento.js';
@@ -37,7 +37,6 @@ export const clicar = (elemento) => elemento.dispatchEvent(new window.MouseEvent
 
 export const pliegue = (m, clave) => m.nota(clave).querySelector('[data-note-fold]');
 
-export const pulsar = (elemento, key) => tecla(elemento, key);
 
 export const medir = (caja, { visible, entera }) => {
   const primera = caja.querySelector(conMarca('primera-frase'));

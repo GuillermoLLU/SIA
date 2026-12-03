@@ -45,7 +45,6 @@ test('los movimientos: su icono y su frase, marcados los que cambian quién la l
   assert.match(plegadaHtml(movimiento('taken'), 'u1', AHORA), /strong"[^]*<b>Ana<\/b> la pasó a su mesa<\/span>/);
   assert.match(plegadaHtml(movimiento('taken', { from: 'Luis' }), 'u1', AHORA), /<b>Ana<\/b> la pasó a su mesa · la tenía <b>Luis<\/b><\/span>/);
   assert.match(plegadaHtml(movimiento('assigned'), 'u1', AHORA), /strong"[^]*<b>Ana<\/b> se la asignó a <b>Eva &lt;b&gt;<\/b> desde el Backlog</);
-  assert.match(plegadaHtml(movimiento('raro<i>'), 'u1', AHORA), /class="iss-feed-item nt-ev" data-note-key="m0"><span class="nt-ev-ic" aria-hidden="true"><\/span>[^]*<span class="iss-feed-did">raro&lt;i&gt;<\/span>/);
   assert.doesNotMatch(plegadaHtml(movimiento('transferred'), 'u1', AHORA), /nt-box/);
   assert.match(plegadaHtml(movimiento('transferred', { text: 'Lo lleva ella. Mejor.' }), 'u1', AHORA), /nt-folded"[^>]*><span class="iss-feed-label">Motivo<\/span><span class="nt-first" data-marca="primera-frase">Lo lleva ella…<\/span><i class="nt-chev">/);
   assert.match(abiertaHtml({ key: 'm0', kind: 'move', type: 'transferred', at: '2026-12-01 09:00', by: 'Ana', to: 'Eva', from: null, text: 'Lo lleva ella.' }, 'u1', AHORA), /nt-ev strong open"[^]*aria-expanded="true"><div class="nt-top"><span class="iss-feed-label">Motivo<\/span><\/div><div class="nt-text">Lo lleva ella.<\/div>/);

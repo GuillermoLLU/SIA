@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { tecla } from '../../../ui/pruebas/ayudantes-dom.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
-import { clicar, montar, pliegue, pulsar } from './ayudantes.js';
+import { clicar, montar, pliegue } from './ayudantes.js';
 import { ISSUE } from './constantes.js';
 
 test('mostrar da la pestaña con cuántas notas hay y el panel con todo plegado; la conversación es la de la issue', (t) => {
@@ -16,12 +17,12 @@ test('pulsar una nota la despliega y otra vez la pliega; con Intro o espacio tam
   m.pintar();
   clicar(pliegue(m, 'r0'));
   assert.deepEqual(m.abiertas(), ['r0']);
-  assert.equal(pulsar(pliegue(m, 'r0'), 'Enter').defaultPrevented, true);
+  assert.equal(tecla(pliegue(m, 'r0'), 'Enter').defaultPrevented, true);
   assert.deepEqual(m.abiertas(), []);
-  pulsar(pliegue(m, 'n7'), ' ');
-  assert.deepEqual([pulsar(pliegue(m, 'n7'), 'a').defaultPrevented, m.abiertas()], [false, ['n7']]);
+  tecla(pliegue(m, 'n7'), ' ');
+  assert.deepEqual([tecla(pliegue(m, 'n7'), 'a').defaultPrevented, m.abiertas()], [false, ['n7']]);
   clicar(m.raiz.querySelector(conMarca('fuera')));
-  assert.equal(pulsar(m.raiz.querySelector(conMarca('fuera')), 'Enter').defaultPrevented, false);
+  assert.equal(tecla(m.raiz.querySelector(conMarca('fuera')), 'Enter').defaultPrevented, false);
   assert.deepEqual(m.abiertas(), ['n7']);
 });
 

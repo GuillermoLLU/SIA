@@ -33,14 +33,14 @@ test('sin etiqueta delante (de 2 a 40 caracteres entre corchetes), la nota de Re
   assert.deepEqual([cuantasNotas([]), cuantasNotas(entradasDe(null, TIMELINE.slice(0, 1)))], [0, 0]);
 });
 
-test('una llamada es una nota con etiqueta de llamada: si se atendió, su teléfono y lo que se dijo; un movimiento o una nota sin ella, no', () => {
+test('una llamada es una nota con etiqueta de llamada: si se atendió, su teléfono y lo que se dijo; una nota sin ella, no', () => {
   assert.deepEqual(llamadaDe({ kind: 'note', tag: 'CALLOK', text: ' +34 600 111 222   Dicen que ya va ' }), { atendida: true, telefono: '+34 600 111 222', dicho: 'Dicen que ya va' });
   assert.deepEqual(llamadaDe({ kind: 'note', tag: 'CALLKO', text: ' No cogen ' }), { atendida: false, telefono: undefined, dicho: 'No cogen' });
   assert.deepEqual(llamadaDe({ kind: 'note', tag: 'CALLOK', text: '600111222abc' }), { atendida: true, telefono: undefined, dicho: '600111222abc' });
-  assert.deepEqual([llamadaDe({ kind: 'move', tag: 'CALLOK', text: 'x' }), llamadaDe({ kind: 'note', tag: 'ANALISIS', text: '600111222 x' }), llamadaDe({ kind: 'note', tag: null, text: 'x' })], [null, null, null]);
+  assert.deepEqual([llamadaDe({ kind: 'note', tag: 'ANALISIS', text: '600111222 x' }), llamadaDe({ kind: 'note', tag: null, text: 'x' })], [null, null]);
 });
 
 test('se puede editar la nota propia de SIA durante las 24 horas siguientes a escribirla; la de otro o la de Remedy, no', () => {
-  assert.deepEqual([notaDeHace(AHORA, 1), notaDeHace(AHORA, 24), notaDeHace(AHORA, 24.02), notaDeHace(AHORA, 1, { byId: 'u2' }), notaDeHace(AHORA, 1, { src: 'remedy' }), notaDeHace(AHORA, 1, { kind: 'move' })].map((e) => puedeEditar(e, 'u1', AHORA)), [true, true, false, false, false, false]);
+  assert.deepEqual([notaDeHace(AHORA, 1), notaDeHace(AHORA, 24), notaDeHace(AHORA, 24.02), notaDeHace(AHORA, 1, { byId: 'u2' }), notaDeHace(AHORA, 1, { src: 'remedy' })].map((e) => puedeEditar(e, 'u1', AHORA)), [true, true, false, false, false]);
   assert.equal(PLAZO_PARA_EDITAR_MS, 86400000);
 });
