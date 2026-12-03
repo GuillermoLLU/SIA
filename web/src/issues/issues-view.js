@@ -16,7 +16,6 @@ import { actionForm, readAction, isComplete, chaseNote, chaseTarget, contactNote
 import { knowsOrigin, originOf } from './origin.js';
 import { crossfade } from '../ui/crossfade.js';
 import { mountTips } from './tip.js';
-import { callForm, callReady, callNote, suggestedPhone } from './call.js';
 import { transferForm, reassignForm, readTransfer, transferNote } from './transfer.js';
 import { TEAMS } from './transfer-mock.js';
 import { createIncoming } from './incoming-view.js';
@@ -31,7 +30,7 @@ const ISSUE_ENTER_MS = 1000; // lo que dura la entrada de una issue (issues.css)
 // openChat(host, issue) → { dispose }: el chat de la issue (lo pone main.js).
 // dialogs: los diálogos de la app (ui/dialog.js), para confirmar antes de devolver.
 
-export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor }) => {
+export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada }) => {
   const failed = (text) => (toast?.error || toast)?.(text);   // lo que falla, en rojo
   let data = null, now = new Date(), opened = null, onDesk = false, workTab = 'detail', chat = null, loading = false, picking = false;
   let issue = null; // la issue abierta: Escalar mira su criticidad, su estado y su ticket
@@ -300,7 +299,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
   // Acciones: su formulario encima de la pantalla de trabajo. De momento se
   // valida y se avisa: nada sale hacia Remedy hasta conectar SIGLO.
   let people = [], offEscape = null;
-  const closeAction = () => { resolver.cerrar(); escalador.cerrar(); divisor.cerrar(); root.querySelector('.iss-modal')?.remove(); offEscape?.(); offEscape = null; };
+  const closeAction = () => { resolver.cerrar(); escalador.cerrar(); divisor.cerrar(); llamada.cerrar(); root.querySelector('.iss-modal')?.remove(); offEscape?.(); offEscape = null; };
   const resolver = crearResolver(root, { dialogos: dialogs, avisar: toast, alResolver: async () => {
     const fresh = await api.desk().catch(() => null);
     closeAction();
@@ -309,6 +308,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
   } });
 
   const divisor = crearDivisor(root, { avisar: toast });
+  const llamada = crearLlamada(root, { avisar: toast, alRegistrar: () => notes.refresh() });
   const escalador = crearEscalador(root, { dialogos: dialogs, avisar: toast, alEscalar: async (target, mode) => {
     const rootCause = issue?.status === 'RESOLVED';
     const fresh = await api.desk().catch(() => null);
@@ -325,19 +325,16 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     closeAction();
     if (key === 'resolve') return resolver.abrir(opened, issue?.link || null, closeAction);
     if (key === 'split') return divisor.abrir(issue, closeAction);
+    if (key === 'call') return llamada.abrir(opened, notes.entries(), issue?.notes, closeAction);
     // Escape: con la lista del selector abierta la cierra; si no, cierra la ventana
     if (key === 'escalate') return escalador.abrir(issue, issue?.link || null, () => (openPicker(root) ? closePickers(root) : closeAction()));
     // traspasar: solo a quien tiene el conocimiento de su origen (SGA, SISU)
     if (key === 'transfer') people = (await api.teammates()).filter((p) => knowsOrigin(p.groups, issue));
     const empty = key === 'transfer' ? `Nadie más tiene el conocimiento de ${originOf(issue)}` : '';
-    // la llamada: su ventana (call.js), con el teléfono de la última llamada o el de contacto del centro
-    const suggested = key === 'call' ? suggestedPhone(notes.entries(), issue?.notes) : null;
-    const modal = key === 'call' ? callForm(opened, suggested)
-      : key === 'transfer' ? transferForm(opened, { people, empty, teams: TEAMS })
+    const modal = key === 'transfer' ? transferForm(opened, { people, empty, teams: TEAMS })
       : actionForm(key, opened);
     root.insertAdjacentHTML('beforeend', `<div class="iss-modal">${modal}</div>`);
-    const first = key === 'call' ? (suggested.phone ? '#iss-f-comment' : '#iss-f-phone') : '.iss-act-form textarea, .iss-act-form input:not([type=hidden]), .iss-act-form select';
-    root.querySelector(first)?.focus();
+    root.querySelector('.iss-act-form textarea, .iss-act-form input:not([type=hidden]), .iss-act-form select')?.focus();
     // Escape: con la lista del selector abierta la cierra; si no, cierra el modal
     offEscape = onEscape(() => (openPicker(root) ? closePickers(root) : closeAction()));
   };
@@ -369,17 +366,10 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
   };
   // El botón de enviar, apagado hasta que estén todos los campos obligatorios.
   // Resolver y Escalar (por pasos) llevan su propia validación: aquí, los demás.
-  // La llamada lleva dos: «Guardar llamada» (teléfono y lo hablado) y «No responden» (solo el teléfono).
   const syncSubmit = (form) => {
     const key = form.dataset.actForm;
-    if (['resolve', 'escalate', 'split'].includes(key)) return;
+    if (['resolve', 'escalate', 'split', 'call'].includes(key)) return;
     const values = Object.fromEntries(new FormData(form));
-    if (key === 'call') {
-      const ready = callReady(values);
-      form.querySelector('[value="answered"]').disabled = !ready.answered;
-      form.querySelector('[value="noanswer"]').disabled = !ready.noAnswer;
-      return;
-    }
     if (key === 'transfer' || key === 'reassign') { form.querySelector('[type=submit]').disabled = !!readTransfer(values, TEAMS).missing; return; }
     form.querySelector('[type=submit]').disabled = !isComplete(key, values);
   };
@@ -392,8 +382,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     if (!form) return;
     e.preventDefault();
     const key = form.dataset.actForm;
-    if (['resolve', 'escalate', 'split'].includes(key)) return;
-    if (key === 'call') return saveCall(form, e.submitter?.value === 'answered');
+    if (['resolve', 'escalate', 'split', 'call'].includes(key)) return;
     if (key === 'transfer') return saveTransfer(form);
     if (key === 'reassign') return reassign(form);
     const raw = Object.fromEntries(new FormData(form));
@@ -461,24 +450,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
       closeAction();
       if (onDesk) await loadDesk(); else await openIssue(id);
       toast?.(`${id} ya está en tu mesa.`);
-    } catch (e2) { fail(e2.message); }
-  };
-  // Registrar la llamada: una nota interna con su etiqueta de llamada (call.js), que Seguimiento pinta como un hito.
-  const saveCall = async (form, answered) => {
-    const values = Object.fromEntries(new FormData(form));
-    const ready = callReady(values);
-    const err = form.querySelector('.iss-act-err');
-    const buttons = [...form.querySelectorAll('[type=submit]')];
-    const fail = (text) => { err.textContent = text; err.hidden = false; syncSubmit(form); };
-    if (!ready.noAnswer) return fail('Falta: el teléfono, con al menos cinco cifras.');
-    if (answered && !ready.answered) return fail('Falta: lo que se habló.');
-    buttons.forEach((b) => { b.disabled = true; });
-    try {
-      const note = callNote({ ...values, answered });
-      await api.addNote(opened, note.body, { visibility: note.visibility, tag: note.tag });
-      closeAction();
-      await notes.refresh();
-      toast?.(`${answered ? 'Llamada registrada' : 'Intento de llamada registrado'} en Seguimiento. Aún no llega a Remedy: irá por SIGLO cuando lo conectemos.`);
     } catch (e2) { fail(e2.message); }
   };
   const upload = async (file) => {
