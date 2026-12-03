@@ -30,6 +30,8 @@
 //   POST /:id/escalate  { mode, dest, …, step } → { ok, sent: false }
 //                         (lo comprueba otra vez y borra el borrador)
 //   PUT  /:id/escalate/draft { mode, dest, …, step } → { at }
+//   GET  /:id/escalate/similar?projects=A,B&near=C → { tickets }  (escalados parecidos en Jira, SOLO
+//                         LECTURA: jira-similar.js; projects y near, del catálogo de la web)
 //   POST /:id/transfer  { to, comment } → { ok }  (a un compañero; el motivo, obligatorio, queda como nota)
 //   POST /:id/notes     { body, visibility?, tag? } → { id }  (una nota: privada, interna
 //                       —la de serie— o pública, con una etiqueta del método opcional; notes.js)
@@ -69,6 +71,10 @@ export const issuesRoutes = (issues, { json, readBody }) => async (req, res, [id
     if (action === 'escalate' && !part) {
       if (req.method === 'GET') return json(res, 200, await issues.startEscalate(who, id));
       if (req.method === 'POST') return json(res, 200, await issues.escalate(who, id, await readBody(req)));
+    }
+    if (action === 'escalate' && part === 'similar' && !sub && req.method === 'GET') {
+      const list = (k) => (query.get(k) || '').split(',').map((p) => p.trim()).filter(Boolean).slice(0, 60);
+      return json(res, 200, await issues.similarEscalations(who, id, { projects: list('projects'), near: list('near') }));
     }
     if (action === 'escalate' && part === 'draft' && !sub && req.method === 'PUT') return json(res, 200, await issues.saveEscalateDraft(who, id, await readBody(req)));
     if (action === 'draft' && part === 'file') {

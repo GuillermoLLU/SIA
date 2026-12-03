@@ -66,6 +66,7 @@ import { createRepository } from './metrics/repository.js';
 import { metricsRoutes } from './metrics/routes.js';
 import { createSnowflake } from './metrics/snowflake.js';
 import { createJira } from './metrics/jira.js';
+import { createJiraSimilar } from './issues/jira-similar.js';
 import { createChatBridge } from './chats/bridge.js';
 import { createCopilotAuth } from './providers/copilot-auth.js';
 import { providersRoutes } from './providers/routes.js';
@@ -137,7 +138,9 @@ export const startBridge = async ({ env = process.env } = {}) => {
   // los Jira de los escalados del equipo, cada media hora (de momento, un Jira de prueba)
   const jiraWatch = createJiraWatch({ source: issuesSource, jira: createJiraMock({ file: path.join(workspace.issuesDir, 'jira-prueba.json'), fs }), log: console.warn });
   jiraWatch.start();
-  const issues = createIssuesService({ source: issuesSource, platform, drafts, jira: jiraWatch, jiraUrl: () => config.read().jira?.baseUrl || '' });
+  // los escalados parecidos al abrir Escalar: Jira de verdad, con el token de la persona y SOLO LECTURA (un GET de búsqueda)
+  const similar = createJiraSimilar({ config: () => cleanJira(config.read().jira) });
+  const issues = createIssuesService({ source: issuesSource, platform, drafts, jira: jiraWatch, similar, jiraUrl: () => config.read().jira?.baseUrl || '' });
   const backlog = createBacklogService({ source: issuesSource, platform });
   const wsAuth = createWsAuth({ auth, isLoopback });   // quién entra por el socket de los chats
   // la cuenta de Copilot (Configuración → Proveedores IA): la suya, sin ninguna clave de GitHub en el entorno;

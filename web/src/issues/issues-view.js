@@ -20,7 +20,6 @@ import { crossfade } from '../ui/crossfade.js';
 import { mountTips } from './tip.js';
 import { createEscalator } from './escalate-view.js';
 import { DESTINATIONS } from './escalate-catalog.js';
-import { OPEN_TICKETS } from './escalate-mock.js';
 import { callForm, callReady, callNote, suggestedPhone } from './call.js';
 import { transferForm, reassignForm, readTransfer, transferNote } from './transfer.js';
 import { splitForm, readSplit, splitNotice } from './split.js';
@@ -317,10 +316,10 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
     toast?.('Informe enviado e incidencia resuelta. De momento no sale hacia Remedy (falta conectar SIGLO).');
   } });
 
-  // Escalar vive en su módulo (escalate-view.js), con el catálogo y los tickets abiertos de prueba
-  // (escalate-mock.js). Al cerrar tras escalar, la incidencia ya está tratada: se vuelve a la mesa, como
+  // Escalar vive en su módulo (escalate-view.js), con el catálogo (escalate-catalog.js); los escalados
+  // parecidos los busca en Jira el bridge, solo lectura. Al cerrar tras escalar, la incidencia ya está tratada: se vuelve a la mesa, como
   // al resolver (aún no sale hacia Remedy, así que la mesa no cambia).
-  const escalator = createEscalator(root, { api, dialogs, toast, dests: DESTINATIONS, tickets: OPEN_TICKETS, onEscalated: async (target, mode) => {
+  const escalator = createEscalator(root, { api, dialogs, toast, dests: DESTINATIONS, onEscalated: async (target, mode) => {
     const rootCause = issue?.status === 'RESOLVED';
     const fresh = await api.desk().catch(() => null);
     closeAction();

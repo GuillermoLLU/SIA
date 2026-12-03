@@ -396,3 +396,9 @@ test('POST /next: con el tope de en curso no coge otra (409) y la mesa lo dice',
   assert.equal(r.status, 409);
   assert.ok(!calls.some(([fn]) => fn === 'platform_claim_next_issue'));
 });
+
+test('Escalar: los escalados parecidos de Jira, solo en una issue mía (sin buscador de Jira, ninguno)', async () => {
+  const { call } = setup([], { issues: ESC_ISSUES });
+  assert.deepEqual((await call('GET', ['INC7', 'escalate', 'similar'])).body, { tickets: [] });
+  assert.equal((await call('GET', ['INC999', 'escalate', 'similar'])).status, 404);
+});

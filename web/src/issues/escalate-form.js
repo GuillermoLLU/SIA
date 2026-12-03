@@ -1,8 +1,8 @@
 // Escalar, por pasos y uno solo a la vista, con el aspecto de Resolver (las clases rv-*):
 // 1) al abrir, unir a un ticket (se actualiza ese escalado con un comentario y acaba ahí) o un nuevo
 // escalado por los demás; 2) a quién, del catálogo; 3) el motivo, que empieza con la nota [ANALISIS]
-// de Remedy, con sus archivos y los logs aportados (opcionales); 4) lo que pide el destino (prioridad
-// del Jira; en N3, la llamada, el artefacto y la versión; sin herramienta, la evidencia); y 5) el resumen: como «Generar informe» de Resolver, SIA lo redacta y queda el borrador.
+// de Remedy, con sus archivos; 4) lo que pide el destino (prioridad del Jira; en N3, la llamada, el
+// artefacto y la versión; en todo Jira, los logs aportados, opcionales; sin herramienta, la evidencia); y 5) el resumen: como «Generar informe» de Resolver, SIA lo redacta y queda el borrador.
 // Al acabar se queda con el escalado a la vista. No se pasa de paso sin lo obligatorio (escalate.js).
 // Sin las notas del método no se abre: el mismo aviso que Resolver (resolveBlocked). La vista
 // (escalate-view.js) vuelve a pintar lo que depende de lo escrito: requirementsHtml, linkedText,
@@ -11,16 +11,18 @@ import { esc } from '../ui/html.js';
 import { BACK_ARROW } from '../ui/wizard.js';
 import { loaderHtml, phasesHtml } from '../ui/loader.js';
 import { when } from './format.js';
-import { ticketCheck, JIRA_PRIORITIES, jiraPriority, opensTicket, destOf, isN3, n3Subject, ARTIFACTS, N3_CALL, n3CallLabel, priorityLabel, feedComment, STEPS, LAST, FEED, FLOWS } from './escalate.js';
+import { ticketCheck, JIRA_PRIORITIES, jiraPriority, opensTicket, destOf, isN3, ARTIFACTS, N3_CALL, n3CallSteps, n3CallLabel, recommendDests, TEAMS_INCIDENTS, priorityLabel, feedComment, STEPS, LAST, FEED, FLOWS } from './escalate.js';
 import { doneMark, noteMeter, localShort, issueRef } from './resolve-form.js';
 import { toHtml, imageTag } from './tag-editor.js';
 
-// Las cajas de «A quién», en el orden del catálogo (#185): [título, quién va, si el título ya dice el
-// nivel]: entonces el botón no lo repite. Lo que no tiene caja, en «Otros canales».
-const BOXES = [['N3 SGA', 'N3 SGA'], ['N3 Ambas', 'N3 Ambas (SGA y SISU)'], ['N3 SISU', 'N3 SISU'], ['N2', 'N2 (ITSMECOM)']];
-const GROUPS = [
-  ...BOXES.map(([group, title]) => [title, (d) => d.group === group, true]),
-  ['Otros canales', (d) => !BOXES.some(([group]) => d.group === group), false],
+// Las cajas de «A quién» (#185): [título, quién va, si el título ya dice el nivel]: entonces el botón no
+// lo repite. Primero, lo del origen de la incidencia (SISU o SGA): sus N3, los de ambas y los N2; después,
+// los N3 del otro origen y, al final, lo que no tiene caja («Otros canales») y «Fuera del mapa».
+const TITLES = { 'N3 SGA': 'N3 SGA', 'N3 Ambas': 'N3 Ambas (SGA y SISU)', 'N3 SISU': 'N3 SISU', N2: 'N2 (ITSMECOM)' };
+export const boxOrder = (issue) => (issue?.sisu ? ['N3 SISU', 'N3 Ambas', 'N2', 'N3 SGA'] : ['N3 SGA', 'N3 Ambas', 'N2', 'N3 SISU']);
+const groupsOf = (issue) => [
+  ...boxOrder(issue).map((group) => [TITLES[group], (d) => d.group === group, true]),
+  ['Otros canales', (d) => !(d.group in TITLES), false],
 ];
 // «SISUPAC · N3 SISU» → «SISUPAC · SISU»; «N2 Courier Support» → «Courier Support»; «ERA · N3» → «ERA».
 export const withoutLevel = (name) => name.replace(/\bN[23]\b\s*/g, '').replace(/\s*·\s*$/, '').trim();
@@ -52,16 +54,24 @@ export const startValues = ({ issue, open, check, saved }) => {
 // antes que nada, la búsqueda de escalados del mismo problema (de momento, de prueba) con el cargador
 // común: solo su título y el giro, sin fases (es un proceso interno; los criterios, findEscalations).
 // Al acabar entran los pasos (escalate-view.js).
-export const searchingHtml = () => `<div class="iss-esc-searching">${loaderHtml({ title: 'Buscando escalados del mismo problema' })}</div>`;
+// Con el logo de SIA latiendo (logo: su URL, la pasa la vista) y dónde se busca: en Jira, solo leyendo.
+export const searchingHtml = (logo = '') => `<div class="iss-esc-searching" role="status" aria-live="polite"><div class="iss-esc-search-box" data-loader>
+          <i class="iss-esc-search-logo" aria-hidden="true"${logo ? ` style="--logo: url('${esc(logo)}')"` : ''}></i>
+          <b>Buscando en Jira</b>
+          <small>Escalados abiertos parecidos a esta incidencia · solo lectura</small>
+        </div></div>`;
 
-// Paso 1: una coincidencia (findEscalations): el escalado, por qué ha salido y abrirlo para comparar.
+// El equipo de un escalado: su destino del catálogo o, si no está en él, su Equipo Asignado o su proyecto.
+const teamOf = (o, dests) => dests.find((d) => d.id === o.dest)?.name || o.team || o.project || '';
+// Paso 1: una coincidencia (los escalados parecidos de Jira, jira-similar.js en el bridge): el escalado, por qué ha
+// salido y abrirlo para comparar. Las incidencias que esperan, solo si hay alguna.
 const foundCard = (o, v, dests) => card('linked', o.ticket, v.linked === o.ticket,
-  `<span><b class="iss-mono">${esc(o.ticket)}</b> · ${esc(dests.find((d) => d.id === o.dest)?.name || '')}</span><small>${esc(o.title)} · ${o.issues} ${o.issues === 1 ? 'issue' : 'issues'} esperando · abierto el ${when(o.since)}</small>
+  `<span><b class="iss-mono">${esc(o.ticket)}</b> · ${esc(teamOf(o, dests))}</span><small>${esc(o.title)}${o.issues ? ` · ${o.issues} ${o.issues === 1 ? 'issue' : 'issues'} esperando` : ''}${o.state ? ` · ${esc(o.state)}` : ''} · abierto el ${when(o.since)}</small>
               <span class="iss-esc-why"><small>${o.why.map(esc).join(' · ')}</small><button type="button" class="rv-link" data-ticket-detail="${esc(o.ticket)}">Ver detalle</button></span>`);
 
 // El detalle de un ticket sugerido, sin salir de SIA: ocupa todo el modal, sin su título, sus pasos
-// ni su pie; solo «Volver al listado» arriba (escalate-view.js). De momento, con los datos de prueba
-// (escalate-mock.js), con los destinos del catálogo (escalate-catalog.js).
+// ni su pie; solo «Volver al listado» arriba (escalate-view.js). Con lo que trae Jira (solo lectura) y el destino
+// del catálogo (escalate-catalog.js).
 const fact = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
 // Arriba, una sola fila: «Volver al listado» a la izquierda, el título centrado y el ticket a la derecha.
 export const ticketDetailHtml = (o, dests) => `<header class="iss-esc-detail-h">
@@ -72,7 +82,7 @@ export const ticketDetailHtml = (o, dests) => `<header class="iss-esc-detail-h">
     <dl class="iss-esc-facts">
       ${fact('Estado', `<span class="iss-esc-state">${esc(o.state || '—')}</span>`)}
       ${fact('Prioridad', esc(o.priority ? priorityLabel(o.priority) : '—'))}
-      ${fact('Equipo', esc(dests.find((d) => d.id === o.dest)?.name || '—'))}
+      ${fact('Equipo', esc(teamOf(o, dests) || '—'))}
       ${fact('Abierto', o.since ? when(o.since) : '—')}
       ${fact('Último movimiento', o.moved ? when(o.moved) : '—')}
       ${fact('Esperando', `${o.issues} ${o.issues === 1 ? 'incidencia' : 'incidencias'}`)}
@@ -81,6 +91,10 @@ export const ticketDetailHtml = (o, dests) => `<header class="iss-esc-detail-h">
     <section class="iss-esc-detail-sec"><h4>Último comentario</h4>${o.comment ? `<p><small>${esc(o.comment.by)} · ${when(o.comment.at)}</small>${esc(o.comment.text)}</p>` : '<p class="iss-esc-none-text">Aún sin comentarios.</p>'}</section>
     ${o.waiting?.length ? `<section class="iss-esc-detail-sec"><h4>Incidencias esperando</h4><ul class="iss-esc-waiting">${o.waiting.map((w) => `<li><span class="iss-mono">${esc(w.id)}</span> · ${esc(w.center)}</li>`).join('')}</ul></section>` : ''}`;
 
+// La lista de coincidencias del paso 1: las tarjetas o, sin ninguna, por qué (error: lo que ha dicho Jira).
+export const foundListHtml = (found, v, dests, error = '') => (error ? `<p class="iss-esc-none">No se han podido buscar escalados parecidos. ${esc(error)}</p>`
+  : found.length ? found.map((o) => foundCard(o, v, dests)).join('') : '<p class="iss-esc-none">Ningún escalado del mismo problema</p>');
+
 // Una opción que se elige pulsando la tarjeta entera; el radio no se ve.
 const card = (name, value, checked, body, cls = '') => `<label class="iss-esc-card${cls}"><input type="radio" class="iss-sr" name="${name}" value="${esc(value)}"${checked ? ' checked' : ''} />${body}</label>`;
 const SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
@@ -88,37 +102,48 @@ const INFO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 
 // Paso 2: los destinos del catálogo por cajas, como el selector de idioma de Resolver: un botón por
 // destino, el elegido en negro. Cada uno con su ayuda: qué cubre, según el catálogo.
-const destCards = (dests, v) => [
-  ...GROUPS.map(([label, test, plain]) => [label, dests.filter(test), plain]),
+// recos: los que recomienda SIA (recommendDests), con «Recomendado» en verde en su propio botón y el porqué al
+// pasar por encima; la vista lo repinta al llegar los escalados parecidos de Jira (escalate-view.js).
+export const recoTag = (r) => `<small class="iss-esc-reco-tag" data-reco-tag${r ? ` title="${esc(r.reasons.join(' · '))}"` : ' hidden'}>Recomendado</small>`;
+const destCards = (dests, v, issue, recos = []) => [
+  ...groupsOf(issue).map(([label, test, plain]) => [label, dests.filter(test), plain]),
   ['Fuera del mapa', [{ id: 'other', name: 'Otro equipo, fuera del mapa' }], false],
 ].map(([label, list, plain]) => `<section class="iss-esc-group">
             <h4>${label}</h4>
-            <div class="iss-esc-dests">${list.map((d) => `<div class="iss-esc-dest"><label class="iss-esc-seg"><input type="radio" class="iss-sr" name="dest" value="${esc(d.id)}"${v.dest === d.id ? ' checked' : ''} /><span>${esc(plain ? buttonName(d.name) : d.name)}</span></label>${d.id === 'other' ? ''
+            <div class="iss-esc-dests">${list.map((d) => `<div class="iss-esc-dest"><label class="iss-esc-seg"><input type="radio" class="iss-sr" name="dest" value="${esc(d.id)}"${v.dest === d.id ? ' checked' : ''} /><span>${esc(plain ? buttonName(d.name) : d.name)}</span>${d.id === 'other' ? '' : recoTag(recos.find((r) => r.id === d.id))}</label>${d.id === 'other' ? ''
     : `<button type="button" class="iss-esc-info" data-dest-help="${esc(d.id)}" aria-label="Qué cubre ${esc(d.name)}" title="Qué cubre">${INFO}</button>`}</div>`).join('')}${list[0].id === 'other'
     ? `<label class="iss-field iss-esc-otherbox" for="iss-f-destOther" data-esc-other${v.dest === 'other' ? '' : ' hidden'}><input id="iss-f-destOther" name="destOther" value="${esc(v.destOther || '')}" placeholder="Equipo o proveedor" aria-label="Equipo o proveedor" /></label>` : ''}</div>
           </section>`).join('');
 
 // Una opción corta (Sí/No, el artefacto), como los destinos del paso 2: botones pegados y el elegido en negro.
 const segs = (name, options, value) => `<div class="iss-esc-dests iss-esc-segs" data-esc-segs="${name}">${options.map(({ id, label }) => `<div class="iss-esc-dest"><label class="iss-esc-seg"><input type="radio" class="iss-sr" name="${name}" value="${esc(id)}"${value === id ? ' checked' : ''} /><span>${esc(label)}</span></label></div>`).join('')}</div>`;
-const req = (title, body, { optional = false, attrs = '' } = {}) => `<section class="iss-esc-req"${attrs}><h4>${title}${optional ? ' <i>(opcional)</i>' : ''}</h4>
+// hint: una aclaración al lado del título, en gris (como «(opcional)»)
+const req = (title, body, { optional = false, hint = '', attrs = '' } = {}) => `<section class="iss-esc-req"${attrs}><h4>${title}${optional ? ' <i>(opcional)</i>' : ''}${hint ? ` <i>${esc(hint)}</i>` : ''}</h4>
           ${body}
         </section>`;
 
+// Con «Sí» a la llamada a N3, los pasos a seguir (n3CallSteps), numerados y con el comando y el tag destacados.
+// Van a la derecha del Sí/No, siempre en el paso, y se enseñan u ocultan al cambiar la respuesta (escalate-view.js)
+// sin que cambie el alto del paso: ocultos, guardan su sitio.
+const callSteps = (steps, on) => (!steps ? '' : `<ol class="iss-esc-callsteps" data-n3-steps${on ? '' : ' hidden'}>${steps.map((s) => `<li><span>${esc(s.text)}</span>${s.copy
+  ? `<code>${esc(s.copy)}</code>` : ''}</li>`).join('')}</ol>`);
+
 // Paso 4: lo que pide el destino (#172, campos de la #185). En todo Jira, la prioridad, en tarjetas
 // con su explicación aparte y marcada la de su criticidad; en los N3, además, si se ha llamado a N3
-// (con «Sí», el asunto del chat para copiarlo), el artefacto y la versión del módulo. Sin herramienta,
+// (Sí/No; con «Sí», al acabar, crear el grupo), el artefacto y la versión del módulo, todo obligatorio. Sin herramienta,
 // la evidencia. Lo que no le toca va oculto, para no perderlo si se cambia de destino.
 export const requirementsHtml = (v, { issue, dests }) => {
   const dest = destOf(v, dests), due = jiraPriority(issue.priority), n3 = isN3(dest);
   const prio = v.jiraPriority || due;
-  const subject = n3 ? n3Subject(issue, dest) : '';
   const parts = [
     dest?.opens === 'jira' && req('Prioridad del Jira', `<div class="iss-esc-prios">${JIRA_PRIORITIES.map((p) => card('jiraPriority', p.id, prio === p.id, `<b>${p.label}</b>${p.id === due ? '<em>La de su criticidad</em>' : ''}<small>${p.when}</small>`)).join('')}</div>`, { attrs: ' data-esc-req="jiraPriority"' }),
-    n3 && req('¿Has llamado a N3?', `${segs('n3Call', N3_CALL, v.n3Call)}
-          <p class="iss-esc-subject" data-n3-subject${v.n3Call === 'yes' ? '' : ' hidden'}><code>${esc(subject)}</code><button type="button" class="rv-link" data-copy="${esc(subject)}">Copiar asunto</button></p>`, { attrs: ' data-esc-req="n3Call"' }),
-    n3 && req('Artefacto', segs('artifact', ARTIFACTS.map((a) => ({ id: a, label: a })), v.artifact), { attrs: ' data-esc-req="artifact"' }),
-    n3 && `<section class="iss-field iss-esc-req"><h4><label for="iss-f-version">Versión del módulo</label> <i>(opcional)</i></h4>
+    n3 && req('¿Requiere llamada a N3?', `<div class="iss-esc-callrow">${segs('n3Call', N3_CALL, v.n3Call)}${callSteps(n3CallSteps(dest), v.n3Call === 'yes')}</div>`, { hint: 'Para llamadas a la guardia fuera de horario de oficina', attrs: ' data-esc-req="n3Call"' }),
+    // el artefacto y su versión, en una sola fila
+    n3 && `<div class="iss-esc-req-row">${req('Artefacto', segs('artifact', ARTIFACTS.map((a) => ({ id: a, label: a })), v.artifact), { attrs: ' data-esc-req="artifact"' })}<section class="iss-field iss-esc-req"><h4><label for="iss-f-version">Versión del módulo</label></h4>
           <input id="iss-f-version" name="version" value="${esc(v.version || '')}" placeholder="La del módulo afectado" autocomplete="off" spellcheck="false" />
+        </section></div>`,
+    dest?.opens === 'jira' && `<section class="iss-field iss-esc-req iss-esc-logs"><h4><label for="iss-f-logs">Logs aportados</label> <i>(opcional)</i></h4>
+          <textarea class="rv-ed" id="iss-f-logs" name="logs" placeholder="Pega aquí los logs o di dónde están">${esc(v.logs || '')}</textarea>
         </section>`,
     !opensTicket(dest) && `<section class="iss-field iss-esc-req"><h4>¿Qué has enviado y por dónde?</h4>
           <textarea class="rv-ed iss-esc-sent" id="iss-f-sent" name="sent" aria-label="Qué has enviado y por dónde" placeholder="Correo a las 10:12 con logs y captura">${esc(v.sent || '')}</textarea>
@@ -126,7 +151,7 @@ export const requirementsHtml = (v, { issue, dests }) => {
   ].filter(Boolean);
   const keep = (name, on) => (on ? '' : `<input type="hidden" name="${name}" value="${esc(v[name] || '')}" />`);
   return `${parts.join('') || '<p class="iss-esc-none">No pide nada más.</p>'}
-        ${keep('jiraPriority', dest?.opens === 'jira')}${keep('n3Call', n3)}${keep('artifact', n3)}${keep('version', n3)}${keep('sent', !opensTicket(dest))}`;
+        ${keep('jiraPriority', dest?.opens === 'jira')}${keep('n3Call', n3)}${keep('artifact', n3)}${keep('version', n3)}${keep('logs', dest?.opens === 'jira')}${keep('sent', !opensTicket(dest))}`;
 };
 
 // Los archivos del motivo (de momento solo se listan, como «Otros archivos» de Resolver: no salen de SIA).
@@ -144,10 +169,10 @@ export const filesHtml = (files) => {
 export const draftPhases = (hasFiles) => phasesHtml(['Leyendo todo lo que has escrito', 'Formateando y mejorando el texto', ...(hasFiles ? ['Unificando archivos'] : []), 'Preparando el borrador del escalado']);
 
 // Antes de escalar, el borrador de lo que se abre, como el «Borrador del informe» de Resolver: con lo
-// escrito en cada paso, las notas que necesita el destino y los adjuntos. Se puede retocar (de momento no sale de SIA).
+// escrito en cada paso, el análisis (si el motivo no es ya esa nota), los logs y si lleva adjuntos o no.
+// Sin la situación inicial, la recurrencia ni los antecedentes. Se puede retocar (de momento no sale de SIA).
 const ticketKind = (dest) => (!dest ? 'sin herramienta' : dest.opens === 'jira' ? `Jira de ${dest.project}` : dest.opens === 'remedy' ? 'incidencia de Remedy' : 'sin herramienta');
 const kb = (size) => `${Math.max(1, Math.round(size / 1024))} KB`;
-const noteOf = (check, key) => check.notes.find((n) => n.key === key)?.note?.text;
 export const ticketHtml = (v, { issue, dests, check, files = [] }) => {
   const dest = destOf(v, dests), n3 = isN3(dest);
   const rows = [
@@ -156,13 +181,11 @@ export const ticketHtml = (v, { issue, dests, check, files = [] }) => {
     ['Título', `${issue.id} · ${issue.text || ''}`],
     n3 && ['Llamada a N3', n3CallLabel(v.n3Call)],
     n3 && ['Artefacto', v.artifact],
-    n3 && String(v.version ?? '').trim() && ['Versión', v.version],
+    n3 && ['Versión', v.version],
     ['Motivo del escalado', v.reason],
-    String(v.logs ?? '').trim() && ['Logs aportados', v.logs],
-    noteOf(check, 'initial') && ['Situación inicial', noteOf(check, 'initial')],
-    noteOf(check, 'recurrence') && ['Recurrencia', noteOf(check, 'recurrence')],
+    ['Logs aportados', String(v.logs ?? '').trim() ? v.logs : 'Sin logs'],
     check.analysis && check.analysis.text.trim() !== String(v.reason ?? '').trim() && ['Análisis', check.analysis.text],
-    check.background && ['Antecedentes', check.background.text],
+    ['Adjuntos', files.length ? `Sí (${files.length}): ${files.map((x) => x.name).join(', ')}` : 'No'],
     !opensTicket(dest) && ['Evidencia', v.sent],
   ].filter(Boolean);
   return `<div class="rv-rpanel"><section class="rv-rep rv-rep-mail">
@@ -172,12 +195,16 @@ export const ticketHtml = (v, { issue, dests, check, files = [] }) => {
 };
 
 // Al acabar: lo que se ha hecho y el escalado, para copiar su clave. Hasta conectar Jira, el nuevo es
-// de ejemplo y se dice. result: resultTicket (escalate.js).
-export const doneHtml = (result, target, mode, rootCause) => `<i class="iss-esc-done-ok" aria-hidden="true">✓</i>
-          <h4>${mode === 'link' ? 'Escalado actualizado' : `Nuevo escalado a ${esc(target)}`}</h4>
-          <p>${mode === 'link' ? 'Comentado en Jira y en Remedy · Pendiente (proveedor)' : !rootCause ? 'Registrado en Remedy · Pendiente (proveedor) · Centro avisado' : 'Registrado en Remedy · Sigue Resuelta'}</p>
-          ${result ? `<div class="iss-esc-ticket"><span>Escalado</span><code>${esc(result.ticket)}</code><button type="button" class="lab-btn" data-copy="${esc(result.ticket)}">Copiar</button></div>
-          ${result.sample ? '<small>De ejemplo hasta conectar Jira</small>' : ''}` : ''}`;
+// de ejemplo y se dice. result: resultTicket; teams: teamsReport (escalate.js), el mensaje para el canal
+// de Incidencias de Teams en un problema de SISU con prioridad Muy importante o más.
+// group: n3GroupLink, el enlace para crear en Teams el grupo de la llamada a N3 (solo si la requiere).
+export const doneHtml = (result, target, mode, rootCause, teams = null, group = null) => `<i class="iss-esc-done-ok" aria-hidden="true">✓</i>
+          <h4>${mode === 'link' ? 'Escalado actualizado' : 'Problema escalado'}</h4>
+          <p>${mode === 'link' ? 'Comentado en Jira y en Remedy · Pendiente (proveedor)' : `A ${esc(target)} · ${!rootCause ? 'Registrado en Remedy · Pendiente (proveedor) · Centro avisado' : 'Registrado en Remedy · Sigue Resuelta'}`}</p>
+          ${result ? `<div class="iss-esc-ticket"><span>${result.ticket.startsWith('INC') ? 'Escalado' : 'Jira'}</span><code>${esc(result.ticket)}</code><button type="button" class="lab-btn" data-copy="${esc(result.ticket)}">Copiar</button></div>
+          ${result.sample ? '<small>De ejemplo hasta conectar Jira</small>' : ''}` : ''}
+          ${teams ? `<div class="iss-esc-teams-done"><p>Repórtalo por <a href="${esc(TEAMS_INCIDENTS)}" target="_blank" rel="noopener">Teams</a> como:</p><div class="iss-esc-ticket"><code>${esc(teams)}</code><button type="button" class="lab-btn" data-copy="${esc(teams)}">Copiar</button></div></div>` : ''}
+          ${group ? `<div class="iss-esc-group-call"><a class="lab-btn" href="${esc(group)}" target="_blank" rel="noopener">Crear grupo de la llamada a N3</a><small>Se abre Teams con el equipo de desarrollo y el tema ya puesto</small></div>` : ''}`;
 
 // Al escalar: lo que hace SIA (de momento, un simulacro, como el cierre de Resolver). Al crear, el
 // escalado nuevo se registra en Remedy con su clave y lo nuevo ([NUEVO ESCALADO]); al actualizar, el
@@ -218,7 +245,7 @@ export const escalateForm = ({ issue, dests, found = [], check, saved = null, li
         <div class="rv-cap"><b>Tickets que pueden tener similitud con esta incidencia</b></div>
         <div class="rv-text">
           <fieldset class="iss-esc-open">
-            ${found.length ? found.map((o) => foundCard(o, v, dests)).join('') : '<p class="iss-esc-none">Ningún escalado del mismo problema</p>'}
+            ${foundListHtml(found, v, dests)}
           </fieldset>
         </div>
       </section>
@@ -233,7 +260,7 @@ export const escalateForm = ({ issue, dests, found = [], check, saved = null, li
       <section class="rv-step rv-step-one" data-rstep="2" hidden>
         <div class="rv-cap"><b>¿A quién se escala?</b><button type="button" class="rv-link iss-esc-ai" data-esc-help>¿Dudas? Pregúntale a la IA</button></div>
         <div class="rv-text iss-esc-scroll">
-          ${destCards(dests, v)}
+          ${destCards(dests, v, issue, recommendDests(issue, dests, found, check.analysis?.text))}
         </div>
       </section>
 
@@ -241,7 +268,6 @@ export const escalateForm = ({ issue, dests, found = [], check, saved = null, li
         <div class="rv-cap"><b>Motivo del escalado</b>${analysis ? doneMark(analysis, (v.reason ?? '') !== analysis.text) : ''}</div>
         <div class="rv-text">
           <div class="iss-field rv-grow"><div class="rv-ed" contenteditable="plaintext-only" id="iss-f-reason" data-ed="reason" role="textbox" aria-multiline="true" aria-label="Motivo del escalado">${toHtml(v.reason || '')}</div><input type="hidden" name="reason" value="${esc(v.reason || '')}" />${noteMeter(v.reason, 'reason')}</div>
-          <label class="iss-field iss-esc-logs" for="iss-f-logs"><span>Logs aportados <i>(opcional)</i></span><textarea class="rv-ed" id="iss-f-logs" name="logs" placeholder="Pega aquí los logs o di dónde están">${esc(v.logs || '')}</textarea></label>
         </div>
         <aside class="rv-dock" data-esc-dock>
           <p class="rv-dock-hint">Suelta aquí los archivos</p>

@@ -26,7 +26,9 @@ export const createIssuesApi = (api) => {
     // Escalar: abrirlo ({ check, draft }), confirmarlo y su borrador; el bridge comprueba las notas
     startEscalate: (issueId) => api(`/issues/${id(issueId)}/escalate`),
     escalate: (issueId, fields) => api(`/issues/${id(issueId)}/escalate`, { method: 'POST', body: fields }),
-    saveEscalateDraft: (issueId, fields) => api(`/issues/${id(issueId)}/escalate/draft`, { method: 'PUT', body: fields }),
+    // escalados parecidos en Jira (solo lectura): projects y near, del catálogo (escalate.js searchScope)
+    similarEscalations: (issueId, { projects, near }) => api(`/issues/${id(issueId)}/escalate/similar?projects=${encodeURIComponent(projects.join(','))}&near=${encodeURIComponent(near.join(','))}`),
+    saveEscalateDraft:(issueId, fields) => api(`/issues/${id(issueId)}/escalate/draft`, { method: 'PUT', body: fields }),
     transfer: (issueId, to, comment) => api(`/issues/${id(issueId)}/transfer`, { method: 'POST', body: { to, comment } }),
     // visibility: 'private' | 'internal' (sin decirlo) | 'public' · tag: una etiqueta del método o null
     addNote: (issueId, body, { visibility, tag } = {}) => api(`/issues/${id(issueId)}/notes`, { method: 'POST', body: { body, visibility, tag } }),

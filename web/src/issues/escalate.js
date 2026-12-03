@@ -34,16 +34,35 @@ export const JIRA_PRIORITIES = [
 ];
 export const jiraPriority = (priority) => (priority === 'CRITICAL' ? 'CRITICAL' : priority === 'HIGH' ? 'HIGH' : 'MEDIUM');
 
-// N3: el asunto del chat, para copiarlo si se ha llamado.
-export const n3Subject = (issue, dest) => `N3 - "${dest?.project || 'MÓDULO'}" - ${issue.id} - ${issue.center || 'Almacén afectado'}`;
 
 // Los requisitos de cada destino que abre un Jira (#172, campos de la #185). En todos, la prioridad;
-// en los N3, además, si se ha llamado a N3, el artefacto y la versión del módulo. La descripción es el
+// en los N3, además, si requiere llamada a N3, el artefacto y la versión del módulo, todo obligatorio. La descripción es el
 // motivo (paso 3) y los logs aportados van con él, opcionales.
 export const isN3 = (dest) => dest?.level === 'N3' && dest.opens === 'jira';
 export const ARTIFACTS = ['SRV', 'WS', 'HHT', 'GUI', 'APK'];
 export const N3_CALL = [{ id: 'yes', label: 'Sí' }, { id: 'no', label: 'No' }];
 export const n3CallLabel = (id) => N3_CALL.find((c) => c.id === id)?.label || '';
+
+// Con «Sí» a «¿Requiere llamada a N3?», los pasos a seguir. Para los N3 SISU: lanzar «create alert» en MoninBot
+// alertando al equipo con su tag de escalado (alertTag, del catálogo). Para los demás N3 aún no hay proceso
+// definido. → [{ text, copy? }] | null
+export const MONINBOT_COMMAND = 'create alert';
+export const n3CallSteps = (dest) => {
+  if (dest?.group !== 'N3 SISU') return null;
+  return [
+    { text: 'Ejecuta en MoninBot el comando', copy: MONINBOT_COMMAND },
+    dest.alertTag ? { text: `Alerta al equipo ${dest.module} con su tag de escalado`, copy: dest.alertTag }
+      : dest.lowImpact ? { text: `${dest.module} no tiene tag de escalado: es un módulo sin impacto operacional importante, así que la alerta no debe ser importante` }
+      : { text: `Alerta al equipo ${dest.module}: aún no tiene tag de escalado en SIA, elígelo en MoninBot` },
+  ];
+};
+
+// A un equipo N3 SISU con prioridad Muy importante o más, el error se reporta además en el canal
+// «Incidencias» de Teams: en Requisitos se recuerda, con el enlace (no bloquea).
+export const TEAMS_INCIDENTS = 'https://teams.microsoft.com/l/channel/19%3Aa76b665c273f4473816c6eade175f010%40thread.tacv2/Incidencias?groupId=87582a03-d2bb-4fb1-827c-6227d80e4354&tenantId=c8e8bdb6-8e7c-41d5-bc41-37fff3c33b75';
+const TEAMS_PRIORITIES = ['BLOCKER', 'CRITICAL', 'HIGH'];
+export const isSisuTeam = (dest) => dest?.group === 'N3 SISU';
+export const reportsToTeams = (dest, priority) => isSisuTeam(dest) && TEAMS_PRIORITIES.includes(priority);
 
 // El destino deja rastro en una herramienta (SIGLO o IOP abren su ticket). Si
 // no (correo, fuera del mapa), conviene dejar la evidencia de cómo se escaló.
@@ -58,6 +77,67 @@ const moduleOf = (issue) => String(issue.category ?? '').split('›').pop().trim
 export const findEscalations = (issue, open) => open
   .filter((o) => (issue.sisu ? o.module === moduleOf(issue) : o.center === issue.center))
   .map((o) => ({ ...o, why: [issue.sisu ? 'Mismo módulo' : 'Mismo centro', 'Resumen parecido'] }));
+
+// La búsqueda de escalados parecidos en Jira (solo lectura, en el bridge: server/issues/jira-similar.js) mira en
+// los proyectos del origen de la incidencia: sus N3, los de ambas y ITSMECOM. near: los proyectos del módulo de la
+// incidencia (su módulo aparece en la categoría o en el resumen de Remedy), que salen antes. → { projects, near }
+const SCOPE = { sisu: ['N3 SISU', 'N3 Ambas', 'N2'], sga: ['N3 SGA', 'N3 Ambas', 'N2'] };
+export const searchScope = (issue, dests) => {
+  const groups = SCOPE[issue.sisu ? 'sisu' : 'sga'], where = `${issue.category ?? ''} ${issue.text ?? ''}`.toLowerCase();
+  const inScope = dests.filter((d) => groups.includes(d.group) && d.project);
+  const uniq = (list) => [...new Set(list.map((d) => d.project))];
+  return { projects: uniq(inScope), near: uniq(inScope.filter((d) => d.group !== 'N2' && d.module && where.includes(d.module.toLowerCase()))) };
+};
+// El destino del catálogo de un ticket de Jira: por su proyecto y, en ITSMECOM, por su Equipo Asignado.
+export const destOfTicket = (t, dests) => dests.find((d) => d.project === t.project && (!d.team || d.team === t.team)) || null;
+
+// La recomendación de equipo en «A quién»: SIA puntúa cada destino con lo que sabe y solo recomienda los que
+// pasan el umbral de confianza (si ninguno llega, no recomienda nada). Las señales, de más a menos fuerte:
+// - su módulo: el del destino sale en la categoría o en el resumen de Remedy de la incidencia (+3);
+// - escalados parecidos abiertos en Jira (los del paso 1) que ya están en ese destino: con el resumen parecido,
+//   +2 cada uno; solo del mismo centro, +0,5 (un centro tiene problemas de todo tipo);
+// - lo que cubre según el catálogo (módulo y descripción) comparte palabras con el problema (+1 por palabra).
+// Solo se puntúan los destinos del catálogo que abren Jira y son del origen de la incidencia o de ambos.
+export const RECO_MIN = 3;        // por debajo, no hay confianza suficiente
+export const RECO_HIGH = 5;       // desde aquí, confianza alta
+const RECO_MAX = 3;               // como mucho, tres destinos
+const RECO_NEAR = 0.6;            // y que no se queden muy por detrás del primero
+const STOP = new Set(String.prototype.normalize.call(`incidencia incidencias prueba revisar escalar escalado centro centros reporta reportan indica indican error errores
+  problema problemas fallo falla fallan funciona sistema cliente usuario usuarios desde para cuando donde todos todas este esta estos
+  estas tras sobre entre hasta pero porque como tiene tienen hace hacen están puede pueden según buenas buenos tardes días gracias
+  saludo saludos favor equipo taller reop ecom online returns almacen almacén tienda zara high medium critical requiere revisión
+  desarrollo mismo misma todos sisu`, 'NFD').replace(/[̀-ͯ]/g, '').split(/\s+/));   // sin tildes, como fold
+const fold = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const wordsOf = (s) => fold(s).split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !/^\d+$/.test(w) && !STOP.has(w));
+// Las palabras del problema: lo que va tras « - » en el resumen de Remedy, lo que escribió el centro y el análisis.
+export const problemWords = (issue, analysis = '') => {
+  const [place, ...rest] = String(issue.text ?? '').split(' - ');
+  const placeWords = new Set(wordsOf(place));
+  return [...new Set(wordsOf(`${rest.join(' ')} ${issue.notes ?? ''} ${analysis}`))].filter((w) => !placeWords.has(w));
+};
+// found: los escalados parecidos de Jira (con su destino, dest) · analysis: el texto de la nota [ANALISIS].
+// → [{ id, score, level: 'high' | 'mid', reasons: [texto] }], de más a menos confianza.
+export const recommendDests = (issue, dests, found = [], analysis = '') => {
+  const groups = SCOPE[issue.sisu ? 'sisu' : 'sga'], where = fold(`${issue.category ?? ''} ${issue.text ?? ''}`);
+  const words = problemWords(issue, analysis);
+  const scored = dests.filter((d) => groups.includes(d.group) && d.opens === 'jira').map((d) => {
+    let score = 0;
+    const reasons = [];
+    if (d.module && d.group !== 'N2' && where.includes(fold(d.module))) { score += 3; reasons.push(`Es su módulo: ${d.module}`); }
+    const like = found.filter((o) => o.dest === d.id);
+    const close = like.filter((o) => o.why?.some((w) => w.startsWith('Resumen parecido')));
+    if (close.length) { score += 2 * close.length; reasons.push(`Escalado parecido abierto: ${close.map((o) => o.ticket).join(', ')}`); }
+    const sameCenter = like.filter((o) => !close.includes(o));
+    if (sameCenter.length) { score += 0.5 * sameCenter.length; reasons.push(`Escalado abierto del mismo centro: ${sameCenter.map((o) => o.ticket).join(', ')}`); }
+    const covers = new Set(wordsOf(`${d.module ?? ''} ${d.description ?? ''}`));
+    const shared = words.filter((w) => covers.has(w));
+    if (shared.length) { score += shared.length; reasons.push(`Cubre ${shared.map((w) => `«${w}»`).join(', ')}`); }
+    return { id: d.id, score, reasons, own: reasons[0]?.startsWith('Es su módulo') };
+  }).filter((r) => r.score >= RECO_MIN).sort((a, b) => b.score - a.score || b.own - a.own);   // a igualdad, el de su módulo
+  const top = scored[0]?.score ?? 0;
+  return scored.filter((r) => r.score >= top * RECO_NEAR).slice(0, RECO_MAX)
+    .map(({ own, ...r }) => ({ ...r, level: r.score >= RECO_HIGH ? 'high' : 'mid' }));
+};
 
 // Los pasos del asistente, como los de Resolver. En el 1 se elige el flujo (reunión del 17/11/2026),
 // los dos con el mismo aspecto: si alguna coincidencia es el mismo problema, se actualiza ese escalado
@@ -109,8 +189,9 @@ export const stepMissing = (n, v, { dests }) => {
   if (n === 4) {
     const dest = destOf(v, dests);
     if (dest?.opens === 'jira' && !JIRA_PRIORITIES.some((p) => p.id === v.jiraPriority)) return { field: 'jiraPriority', text: 'Elige la prioridad para seguir' };
-    if (isN3(dest) && !N3_CALL.some((c) => c.id === v.n3Call)) return { field: 'n3Call', text: 'Di si has llamado a N3 para seguir' };
+    if (isN3(dest) && !N3_CALL.some((c) => c.id === v.n3Call)) return { field: 'n3Call', text: 'Di si requiere llamada a N3 para seguir' };
     if (isN3(dest) && !ARTIFACTS.includes(v.artifact)) return { field: 'artifact', text: 'Elige el artefacto para seguir' };
+    if (isN3(dest) && !text(v, 'version')) return { field: 'version', text: 'Escribe la versión para seguir' };
     if (!opensTicket(dest) && !text(v, 'sent')) return { field: 'sent', text: 'Cuenta qué has enviado para seguir' };
   }
   return null;
@@ -154,11 +235,31 @@ export const resumeStep = (saved, ctx) => {
 export const targetOf = (v, dests) => (v.mode === 'link' ? ticketCheck(linkedRaw(v)).value : destOf(v, dests)?.name || text(v, 'destOther'));
 
 // El ticket que queda al acabar → { ticket, sample } | null. Al unir, el elegido. Al escalar,
-// hasta conectar Jira, uno de ejemplo con la forma que tendrá (sample: true); sin herramienta, ninguno.
-export const resultTicket = (v, dests) => {
+// hasta conectar Jira, uno de ejemplo con la forma que tendrá, {PROYECTO}-{4 cifras al azar} (sample:
+// true); sin herramienta, ninguno. random: para fijarlo en los tests.
+export const resultTicket = (v, dests, random = Math.random) => {
   if (v.mode === 'link') return { ticket: ticketCheck(linkedRaw(v)).value, sample: false };
   const dest = destOf(v, dests);
-  if (dest?.opens === 'jira') return { ticket: `${dest.project}-0000`, sample: true };
+  if (dest?.opens === 'jira') return { ticket: `${dest.project}-${1000 + Math.floor(random() * 9000)}`, sample: true };
   if (dest?.opens === 'remedy') return { ticket: 'INC000000000000', sample: true };
   return null;
+};
+
+// Al crear un escalado N3 que requiere llamada a N3: el enlace de Teams que abre un chat de grupo nuevo con el
+// equipo de desarrollo del destino (#185) y el tema con el formato del proceso: N3 - "PROYECTO" - INC - centro.
+// El mensaje lleva la clave del Jira. → url | null (sin llamada, no es N3 o sin equipo de desarrollo)
+export const n3GroupLink = (v, dests, issue, ticket) => {
+  const dest = destOf(v, dests);
+  if (v.mode === 'link' || v.n3Call !== 'yes' || !isN3(dest) || !dest.devs?.length) return null;
+  const topic = `N3 - "${dest.project}" - ${issue.id} - ${issue.center || 'Almacén afectado'}`;
+  return `https://teams.microsoft.com/l/chat/0/0?users=${dest.devs.map(encodeURIComponent).join(',')}&topicName=${encodeURIComponent(topic)}`
+    + (ticket ? `&message=${encodeURIComponent(`Escalado ${ticket} (${issue.id})`)}` : '');
+};
+
+// Al crear el escalado a un equipo N3 SISU con prioridad Muy importante o más (reportsToTeams), el
+// mensaje para el canal de Incidencias de Teams: «P{1|2} - Jira - Remedy - resumen del Remedy». P1 si es
+// Crítico (o Bloqueo), P2 si es Muy importante. → texto | null
+export const teamsReport = (v, dests, issue, ticket) => {
+  if (v.mode === 'link' || !ticket || !reportsToTeams(destOf(v, dests), v.jiraPriority)) return null;
+  return `P${v.jiraPriority === 'HIGH' ? 2 : 1} - ${ticket} - ${issue.id} - ${issue.text || ''}`.trim();
 };

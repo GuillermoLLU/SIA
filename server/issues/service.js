@@ -15,6 +15,7 @@ import { editProblem } from './notes.js';
 import { forGroups, originArg } from './origin.js';
 import { teamEscalations } from './escalations.js';
 import { searchIssues } from './search.js';
+import { jiraKey } from '../shared/jira.js';
 
 const WEEKS = 12;
 
@@ -23,8 +24,11 @@ const WEEKS = 12;
 // now: el reloj (inyectable en pruebas). «Ahora» es ahora: la foto de Remedy
 // solo dice de cuándo son los datos (taken); lo medido en SIA se mide a día de hoy.
 const NO_JIRA = { states: () => new Map(), checkedAt: () => null, check: async () => {} };
+// sin buscador de Jira (pruebas): Escalar abre sin escalados parecidos
+const NO_SIMILAR = { similar: async () => [] };
 
-export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, jiraUrl = () => '', now = () => new Date() }) => {
+// similar: los escalados parecidos en Jira al abrir Escalar, SOLO LECTURA (jira-similar.js).
+export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, similar = NO_SIMILAR, jiraUrl = () => '', now = () => new Date() }) => {
   // la foto, lo cogido en SIA y las reglas de priorización
   const snapshot = async (jwt) => {
     const { taken, issues } = source.load();
@@ -192,6 +196,15 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
     // Abrir Escalar → { check: las notas que pide y las que faltan (escalate.js), draft: mi borrador | null }
     async startEscalate(who, id) {
       return { check: escalateCheck(await escalable(who, id)), draft: quiet((d) => d.getEscalate(who.user.id, id), null) };
+    },
+    // Los escalados parecidos en Jira, al abrir Escalar (solo lectura, jira-similar.js) → { tickets }.
+    // projects y near: del catálogo de la web (dónde buscar y los del módulo de la incidencia). Cada ticket,
+    // con las incidencias de la foto que ya lo esperan (su ticket de proveedor).
+    async similarEscalations(who, id, { projects, near }) {
+      const issue = await escalable(who, id);
+      const { issues } = source.load();
+      const waitingOf = (key) => issues.filter((i) => OPEN.has(i.status) && jiraKey(i.vendorTicket)?.key === key).map((i) => ({ id: i.id, center: i.center }));
+      return { tickets: await similar.similar(issue, { projects, near }, waitingOf) };
     },
     // Confirmar Escalar o Unir: se comprueba otra vez y se borra el borrador. Aún no
     // sale nada hacia Remedy (falta SIGLO) → { ok, sent: false }
