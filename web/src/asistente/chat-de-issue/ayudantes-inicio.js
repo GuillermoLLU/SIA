@@ -22,9 +22,13 @@ export const acabar = (i, texto) => {
   otra.addEventListener('click', () => pedirOtra(i, otra), { once: true });
 };
 
+const decirQueArranca = ({ inicio }) => {
+  inicio.innerHTML = ESPERA;
+};
+
 const arrancar = (i, proyectos) => {
   i.lanzando = i.conexion.mandar({ type: 'start', knowledge: 'auto', projects: proyectos, issue: i.issue });
-  if (i.lanzando) i.inicio.innerHTML = ESPERA;
+  if (i.lanzando) decirQueArranca(i);
   else acabar(i, SIN_CONEXION);
 };
 

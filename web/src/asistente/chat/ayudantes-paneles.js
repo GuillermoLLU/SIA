@@ -61,8 +61,6 @@ const alSaludar = (c, id, { skills, sessions }) => {
   if (!c.arrancado) arrancar(c, id, deChat(sessions));
 };
 
-const hacerle = (c, { id, hacer }) => (hacer === 'quitar' ? retirar(c, id) : c.paneles.get(id)[hacer]());
-
 const abrirPasivos = (c, nuevos) => {
   const { activo } = c;
   for (const { id: remoto, starting: abriendo } of nuevos) abrir(c, { remoto, abriendo, pasivo: true });
@@ -71,10 +69,11 @@ const abrirPasivos = (c, nuevos) => {
 
 const repasar = (c) => {
   const locales = [...c.paneles].map(([id, panel]) => ({ id, ...panel.estado() }));
-  const { acciones, nuevos, cerrados } = reconciliar(locales, c.lista, c.cerrados);
+  const { sobran, acciones, nuevos, cerrados } = reconciliar(locales, c.lista, c.cerrados);
   c.cerrados = cerrados;
   for (const remoto of cerrados) c.control.matar(remoto);
-  for (const accion of acciones) hacerle(c, accion);
+  for (const id of sobran) retirar(c, id);
+  for (const { id, hacer } of acciones) c.paneles.get(id)[hacer]();
   if (nuevos.length) abrirPasivos(c, nuevos);
 };
 

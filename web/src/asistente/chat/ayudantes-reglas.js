@@ -2,10 +2,9 @@ export const deChat = (lista) => lista.filter(({ issue }) => !issue);
 
 const sinChat = ({ id, caido }) => (caido ? [{ id, hacer: 'conectar' }] : []);
 
-const siNoEsta = ({ id, pasivo, perdido, abriendo }) => {
-  if (pasivo || (perdido && abriendo)) return [{ id, hacer: 'quitar' }];
-  return perdido ? [{ id, hacer: 'darPorMuerto' }] : [];
-};
+const sobra = ({ pasivo, perdido, abriendo }) => pasivo || (perdido && abriendo);
+
+const siNoEsta = ({ id, perdido }) => (perdido ? [{ id, hacer: 'darPorMuerto' }] : []);
 
 const siEsta = ({ id, perdido }, { attached }) => (perdido ? [{ id, hacer: attached ? 'pasarAPasivo' : 'reenganchar' }] : []);
 
@@ -14,6 +13,8 @@ const accionDe = (local, remotos) => {
   const remoto = remotos.get(local.remoto);
   return remoto ? siEsta(local, remoto) : siNoEsta(local);
 };
+
+const seVa = (remotos) => (local) => local.remoto && !remotos.has(local.remoto) && sobra(local);
 
 const arrancando = ({ lanzado, remoto }) => lanzado && !remoto;
 
@@ -26,8 +27,10 @@ const nuevosDe = (locales, propios, cerrados) => {
 export const reconciliar = (locales, lista, cerrados) => {
   const propios = deChat(lista);
   const remotos = new Map(propios.map((remoto) => [remoto.id, remoto]));
+  const seQuita = seVa(remotos);
   return {
-    acciones: locales.flatMap((local) => accionDe(local, remotos)),
+    sobran: locales.filter(seQuita).map(({ id }) => id),
+    acciones: locales.filter((local) => !seQuita(local)).flatMap((local) => accionDe(local, remotos)),
     nuevos: nuevosDe(locales, propios, cerrados),
     cerrados: new Set([...cerrados].filter((id) => remotos.has(id))),
   };

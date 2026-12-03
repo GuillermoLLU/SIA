@@ -6,7 +6,11 @@ const alLlegar = (s, { data }) => {
   if (lista) s.alSaber(lista);
 };
 
-const esperar = (s, { code }) => (code === ECHADO ? s.alBloquear() : new Promise((listo) => { setTimeout(listo, REINTENTO_MS); }));
+const unRato = () => new Promise((listo) => {
+  setTimeout(listo, REINTENTO_MS);
+});
+
+const esperar = (s, { code }) => (code === ECHADO ? s.alBloquear() : unRato());
 
 const alCaer = async (s, evento) => {
   await esperar(s, evento);

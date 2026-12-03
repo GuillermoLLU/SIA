@@ -23,7 +23,8 @@ for (const [cual, local, lista, acciones] of [
   ['uno perdido y el de una issue con su id', { remoto: 's1', lanzado: true, perdido: true }, [{ id: 's1', issue: 'INC1', attached: false }], ['darPorMuerto']],
 ]) {
   test(`con ${cual} ${acciones.length ? `se hace ${acciones}` : 'no se hace nada'}`, () => {
-    assert.deepEqual(reconciliar([{ ...LOCAL, ...local, id: 7 }], lista, new Set()).acciones, acciones.map((hacer) => ({ id: 7, hacer })));
+    const { sobran, acciones: hechas } = reconciliar([{ ...LOCAL, ...local, id: 7 }], lista, new Set());
+    assert.deepEqual([sobran, hechas], [acciones.includes('quitar') ? [7] : [], acciones.filter((hacer) => hacer !== 'quitar').map((hacer) => ({ id: 7, hacer }))]);
   });
 }
 
