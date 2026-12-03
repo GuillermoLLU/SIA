@@ -59,7 +59,7 @@ npm run revision -- <puerto>
 Arranca SIA con el código del árbol para probar Métricas en un navegador, todo por ese puerto (de 1024 a 65535). Compila la web y la sirve con la vista previa de Vite, que reenvía la API (`/api`) y el socket de los chats (`/?a=`) a un bridge propio, con un HOME temporal y en dos puertos libres internos, al azar entre 20000 y 29999. Escribe la dirección y la cuenta, `elena@sia.test`, con una contraseña aleatoria nueva en cada arranque.
 
 - **Snowflake:** es simulado y trae cinco incidencias del grupo. Cada conexión tarda 8 s, para que dé tiempo a pulsar «Cancelar», y no abre el SSO.
-- **Jira:** también es simulado. Cada consulta tarda 5 s, para ver su fase, en la que ya no se ofrece «Cancelar».
+- **Jira:** también es simulado. Cada consulta tarda 5 s, para ver su fase. En ella se ofrece «Cancelar», y al cancelar el informe sale con los tickets que ya había.
 - **Configuración:** el usuario de Snowflake y Jira ya vienen puestos, con un token aleatorio.
 - **Al cerrar:** Ctrl+C para el bridge y borra lo temporal. Lo mismo al cortarse el canal IPC de quien la lanzó, como hacen las pruebas de la web.
 - **Errores de arranque:** con el puerto ocupado o mal escrito, lo dice y sale con 2.

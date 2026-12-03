@@ -22,4 +22,6 @@ No guarda nada en el navegador: todo lo lee del bridge, que guarda el repositori
 ## Pruebas
 
 - Los unitarios que ya había van junto al código (`*.test.js`). Los nuevos van en `pruebas/`, con sus mutantes en `pruebas/mutantes.js`.
-- `pruebas/fase-jira.e2e.js` lanza la orden `revision` del `package.json` de la raíz como un proceso aparte, en un puerto libre: SIA entero por un solo puerto, con Snowflake y un Jira lento simulados. Lee de su salida la dirección y la cuenta, y la cierra por su canal IPC, con lo que borra lo temporal. Lo recorre en el Chrome del sistema, sin ventana y sin proxy, con playwright-core. No importa nada del bridge.
+- `pruebas/fase-jira.e2e.js` y `pruebas/recargar.e2e.js` lanzan la orden `revision` del `package.json` de la raíz como un proceso aparte, en un puerto libre: SIA entero por un solo puerto, con Snowflake y un Jira lento simulados. Leen de su salida la dirección y la cuenta, y la cierran por su canal IPC, con lo que borra lo temporal. Lo recorren en el Chrome del sistema, sin ventana y sin proxy, con playwright-core. No importan nada del bridge.
+  - `fase-jira.e2e.js`: «Cancelar» se ofrece al conectar y en la fase de Jira; al cancelar en Jira, el informe se abre con los tickets que había. Después, el botón es «Actualizar métricas».
+  - `recargar.e2e.js`: recarga la página a mitad de la primera carga y comprueba que vuelve el avance con «Cancelar» y que, al acabar, se abren los datos.
