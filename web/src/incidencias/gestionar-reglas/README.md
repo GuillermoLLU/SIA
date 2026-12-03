@@ -16,7 +16,7 @@ Cambiar de regla, o pasar a una nueva, con cambios sin guardar pregunta antes. B
 
 - El bridge: `GET /api/backlog/rules` ([listar-reglas-de-priorizacion](../../../../server/incidencias/listar-reglas-de-priorizacion/)), `POST /api/backlog/rules` ([crear-regla](../../../../server/incidencias/crear-regla/)) y `PUT` y `DELETE /api/backlog/rules/:id` ([editar-regla](../../../../server/incidencias/editar-regla/) y [borrar-regla](../../../../server/incidencias/borrar-regla/)), por el cliente que le pasa la app.
 - Compartido global: `ui/html.js` (`esc`) y `ui/sin-repetir.js` (`sinRepetir`); y, solo en las pruebas, `ui/api.js` (`createApi`) y `ui/dialog.js` (`createDialogs`).
-- Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado), `ayudantes-red.js` (el bridge falso por red), `ayudantes-dialogo.js` y `constantes-dialogo.js` (el hueco de los diálogos) en las unitarias, y el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js`, que guarda y borra las reglas, y sus constantes) en el e2e.
+- Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-marcas.js` (`conMarca`) en las unitarias y en el e2e; `ayudantes-dom.js` (el DOM simulado), `ayudantes-red.js` (el bridge falso por red), `ayudantes-dialogo.js` y `constantes-dialogo.js` (el hueco de los diálogos) en las unitarias; y el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js`, que guarda y borra las reglas, y sus constantes) en el e2e.
 
 En las unitarias, el DOM simulado no mide: `pruebas/ayudantes.js` da a cada criterio de la regla su caja para saber en qué puesto cae lo que se suelta. El e2e arrastra con el navegador de verdad.
 
