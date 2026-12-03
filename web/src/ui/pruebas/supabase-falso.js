@@ -81,6 +81,8 @@ supabase.intercept({ path: '/rest/v1/rpc/platform_delete_rule', method: 'POST' }
 for (const lista of ['platform_list_bases', 'platform_base_access', 'platform_person_keys']) supabase.intercept({ path: `/rest/v1/rpc/${lista}`, method: 'POST' }).reply(200, []).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_issue_claims', method: 'POST' }).reply(200, () => JSON.parse(process.env.SIA_E2E_COGIDAS)).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_take_issue', method: 'POST' }).reply(200, () => null).persist();
+const cogerLaPrimera = (opciones) => ({ statusCode: 200, data: JSON.stringify(JSON.parse(opciones.body).p_candidates[0] ?? null) });
+supabase.intercept({ path: '/rest/v1/rpc/platform_claim_next_issue', method: 'POST' }).reply(cogerLaPrimera).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_release_issue', method: 'POST' }).reply(200, () => null).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_add_issue_note', method: 'POST' }).reply(200, () => '00000000-0000-4000-8000-000000000001').persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_issue_notes', method: 'POST' }).reply(200, () => JSON.parse(process.env.SIA_E2E_NOTAS)).persist();

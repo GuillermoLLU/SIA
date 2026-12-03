@@ -1,0 +1,6 @@
+.iss-foot { margin: 0; font-size: 12px; line-height: 18px; color: var(--text-low); }
+.iss-take { flex: none; margin: 12px 0; height: 40px; padding: 0 24px; font: inherit; font-size: 13px; line-height: 20px; text-transform: uppercase; color: var(--surface); background: var(--accent); border: 0; cursor: pointer; transition: background var(--motion-state); }
+.iss-take:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 74%, var(--surface)); }
+.iss-take:disabled { color: var(--text-low); background: var(--bg); cursor: default; }
+.iss-full { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: -8px; color: var(--danger); }
+.iss-take:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }

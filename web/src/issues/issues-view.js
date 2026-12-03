@@ -23,7 +23,7 @@ const ISSUE_ENTER_MS = 1000; // lo que dura la entrada de una issue (issues.css)
 // openChat(host, issue) → { dispose }: el chat de la issue (lo pone main.js).
 // dialogs: los diálogos de la app (ui/dialog.js).
 
-export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion, crearSeguimiento, crearDevolucion }) => {
+export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion, crearSeguimiento, crearDevolucion, crearCogida }) => {
   const failed = (text) => (toast?.error || toast)?.(text);   // lo que falla, en rojo
   let data = null, now = new Date(), opened = null, onDesk = false, workTab = 'detail', chat = null, loading = false, picking = false;
   let issue = null; // la issue abierta: Escalar mira su criticidad, su estado y su ticket
@@ -100,8 +100,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
           <div class="iss-big"><b>${today.resolved}</b><span>resueltas · objetivo ${GOAL.min}–${GOAL.max}<br>${today.sga} de SGA · ${today.sisu} de SISU</span></div>
           <div class="iss-progress" role="img" aria-label="${today.resolved} de ${GOAL.max}"><i style="width:${Math.min(100, today.resolved / GOAL.max * 100)}%"></i><em style="left:${GOAL.min / GOAL.max * 100}%"></em></div>
           <dl><dt>Cogidas en SIA</dt><dd>${history.claimedToday}</dd><dt>En curso</dt><dd>${count('doing')} <small>/ ${data.maxDoing}</small></dd><dt>Pendientes de terceros</dt><dd>${count('waiting')}</dd></dl>
-          <button class="iss-take" data-take ${next && data.canTake ? '' : 'disabled'}>Asignar siguiente issue</button>
-          ${data.canTake ? '' : '<p class="iss-foot iss-full"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>No puedes tener más en curso</p>'}
+          ${cogida.botonHtml({ quedan: Boolean(next), puedeCoger: data.canTake })}
         </section>
         ${atencion.tarjeta}
         <section class="iss-card iss-hist">
@@ -178,6 +177,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     refreshQuietly();
   };
   const openIssue = async (id) => renderIssue(await api.get(id));
+  const cogida = crearCogida(root, { avisar: toast, avisarDelFallo: failed, alCoger: loadDesk, abrirIssue: openIssue });
 
   // Las pestañas de la pantalla de trabajo.
   const showTab = (key) => {
@@ -256,14 +256,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
       const handOff = t.closest('[data-desk-transfer]');
       if (handOff) { opened = handOff.dataset.deskTransfer; issue = data.desk.find((d) => d.id === opened); return openAction('transfer'); }
 
-      const take = t.closest('[data-take]');
-      if (take) {
-        take.disabled = true;
-        const { id } = await api.next();
-        await loadDesk();
-        if (!id) return toast?.('No queda ninguna sin coger.');
-        return openIssue(id);
-      }
       const wt = t.closest('[data-wtab]');
       if (wt) return showTab(wt.dataset.wtab);
       const act = t.closest('[data-act]');
@@ -350,6 +342,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
 
   return {
     show: () => showDesk().catch((err) => { root.innerHTML = `<div class="iss-page"><p class="iss-empty">No se pudieron cargar las incidencias: ${esc(err.message)}</p></div>`; }),
-    dispose: () => { resolver.soltar(); escalador.soltar(); seguimiento.soltar(); escritura.soltar(); edicion.soltar(); devolucion.soltar(); atencion.soltar(); clearInterval(refresher); window.removeEventListener('focus', picked); closeChat(); },
+    dispose: () => { resolver.soltar(); escalador.soltar(); seguimiento.soltar(); escritura.soltar(); edicion.soltar(); devolucion.soltar(); cogida.soltar(); atencion.soltar(); clearInterval(refresher); window.removeEventListener('focus', picked); closeChat(); },
   };
 };
