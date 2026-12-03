@@ -1,9 +1,7 @@
 import { asentar, conDom } from '../../../ui/pruebas/ayudantes-dom.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { crearSeguimientoDeEscalados } from '../seguir-escalados.js';
-import { AHORA, ESCALADO, HTML, PENDIENTE, REFRESCAR } from './constantes.js';
-
-const DATOS = { mias: [{ ...PENDIENTE, claimed: true }], escalados: { checkedAt: null, items: [ESCALADO] }, ahora: AHORA };
+import { DATOS, HTML, PENDIENTE, REFRESCAR } from './constantes.js';
 
 export const montar = (t, { alAbrir = async () => {} } = {}) => {
   conDom(t, HTML);
@@ -32,3 +30,5 @@ export const fallaAlAbrir = async (mensaje) => {
 };
 
 export const issue = (cambios = {}) => ({ ...PENDIENTE, ...cambios });
+
+export const filasDe = (html) => (html.match(/class="iss-esc-row"/g) || []).length;

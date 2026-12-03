@@ -4,5 +4,6 @@ export const JIRA_ABIERTO = { key: 'SISUPAC-1', state: 'open', url: 'https://jir
 export const ESCALADO = { ...PENDIENTE, owner: 'Luis <x>', mine: false, jira: JIRA_ABIERTO };
 export const TRASPASO = { from: 'Luis <x>', at: '2026-10-29T10:30:00', reason: 'Es de <tu> centro.' };
 export const REFRESCAR = '<button type="button" data-refresh>Refrescar</button>';
+export const DATOS = { mias: [{ ...PENDIENTE, claimed: true }], escalados: { checkedAt: null, items: [ESCALADO] }, ahora: AHORA };
 export const HTML = '<div data-marca="mesa"><div data-marca="columnas"></div><p data-marca="fuera">Fuera</p></div>';
 export const SIN_COMPANEROS = 'No se pudo leer el equipo.';
