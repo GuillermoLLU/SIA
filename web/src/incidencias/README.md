@@ -6,9 +6,10 @@ La mitad web del dominio incidencias: las issues del servicio que trabaja el equ
 |---|---|---|
 | [gestionar-reglas](gestionar-reglas/) | Lista las reglas de priorización y las crea, edita, reordena y borra | Configuración → Priorización |
 | [resolver-issue](resolver-issue/) | Resolver una issue: la nota interna, el mensaje al centro con sus imágenes, la categoría de cierre y el informe | La pantalla de trabajo de una issue → «Resolver» |
+| [dividir-issue](dividir-issue/) | Dividir una issue que trae dos problemas: la original y la nueva, con lo que dice el centro repartido | La pantalla de trabajo de una issue → «Otras acciones» → «Dividir la issue» |
 | [escalar-issue](escalar-issue/) | Escalar una issue a un equipo o unirla a un ticket ya escalado: coincidencias, destino, motivo con sus archivos, lo que pide el destino y el borrador del ticket | La pantalla de trabajo de una issue → «Escalar» |
 
-`web/src/main.js` monta cada feature con lo que necesita de la app (el cliente del bridge, los diálogos y los avisos). A gestionar-reglas le dice cuándo se entra en Priorización y, cuando cambian las reglas, recarga el Backlog. Resolver y Escalar se los da a la mesa, que aún es `web/src/issues`, con el cliente del bridge; la mesa los abre desde la pantalla de trabajo y se pone al día al resolver o al escalar.
+`web/src/main.js` monta cada feature con lo que necesita de la app (el cliente del bridge, los diálogos y los avisos). A gestionar-reglas le dice cuándo se entra en Priorización y, cuando cambian las reglas, recarga el Backlog. Resolver, Escalar y Dividir se los da a la mesa, que aún es `web/src/issues`, con el cliente del bridge; la mesa los abre desde la pantalla de trabajo, cierra sus ventanas (Cancelar, Escape o pulsar fuera) y se pone al día al resolver o al escalar.
 
 ## Compartido
 
