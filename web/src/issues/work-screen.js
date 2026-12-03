@@ -1,6 +1,5 @@
 import { esc, svg } from '../ui/html.js';
 import { when, whenLabel, newestFirst, pendingSince, stillInfo, escalatedLabel } from './format.js';
-import { item } from './parts.js';
 import { ACTIONS, actionsFor, CENTRE_ACTIONS } from './actions.js';
 import { PHONE } from './constantes-iconos.js';
 
@@ -78,7 +77,7 @@ const pendingActs = (i, now, mine) => `<aside class="iss-card iss-pending-acts" 
       ${actionsFor(i, mine).map((key) => BIG_ACTION[key](i, now)).join('')}
     </aside>`;
 
-export const workScreen = ({ issue: i, sameCenter, now, mine, tab = 'detail', pestana, seguimiento, barra, datos, detalle }) => `<div class="iss-page iss-work-page">
+export const workScreen = ({ issue: i, sameCenter, now, mine, tab = 'detail', pestana, seguimiento, barra, datos, detalle, relacionadas }) => `<div class="iss-page iss-work-page">
   <header class="iss-work-h">
     <button class="lab-btn primary" data-back>Volver al panel</button>
     <h2 title="${esc(i.text)}">${esc(i.text)}</h2>
@@ -100,11 +99,7 @@ export const workScreen = ({ issue: i, sameCenter, now, mine, tab = 'detail', pe
         ${barra}
       </div>
       <div class="iss-wpanel" data-wpanel="related"${tab === 'related' ? '' : ' hidden'}>
-        ${i.related ? `<h4 class="iss-sub">Enlazadas en Remedy</h4><p class="iss-linked">${i.related.split('|').map((x) => `<span>${esc(x.trim())}</span>`).join('')}</p>` : ''}
-        <h4 class="iss-sub">Del mismo centro <span class="iss-low">· ${sameCenter.length}</span></h4>
-        ${sameCenter.length ? `<div class="iss-items">${sameCenter.map((x) => item(x, 'doing', now)).join('')}</div>` : '<p class="iss-empty">Ninguna otra abierta de este centro.</p>'}
-        <h4 class="iss-sub">Parecidas <span class="iss-badge">Por conectar</span></h4>
-        <p class="iss-pending">Incidencias de otros centros con el mismo problema y cómo se resolvieron.</p>
+        ${relacionadas}
       </div>
 
     </section>

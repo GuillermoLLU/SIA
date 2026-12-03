@@ -23,7 +23,7 @@ const ISSUE_ENTER_MS = 1000; // lo que dura la entrada de una issue (issues.css)
 // openChat(host, issue) → { dispose }: el chat de la issue (lo pone main.js).
 // dialogs: los diálogos de la app (ui/dialog.js).
 
-export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion, crearSeguimiento, crearDevolucion, crearCogida, crearCarga, crearMirada, crearSeguimientoDeEscalados, crearDatos, detalleHtml }) => {
+export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion, crearSeguimiento, crearDevolucion, crearCogida, crearCarga, crearMirada, crearSeguimientoDeEscalados, crearDatos, detalleHtml, relacionadasHtml }) => {
   const failed = (text) => (toast?.error || toast)?.(text);   // lo que falla, en rojo
   let data = null, now = new Date(), opened = null, onDesk = false, workTab = 'detail', chat = null;
   let issue = null; // la issue abierta: Escalar mira su criticidad, su estado y su ticket
@@ -111,7 +111,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     hideTip();
     now = new Date(); // el histórico y las edades, a la hora de abrirla
     const panel = seguimiento.mostrar(i, timeline);
-    root.innerHTML = workScreen({ issue: i, sameCenter, now, mine, tab: workTab, pestana: seguimiento.pestana(), seguimiento: panel, barra: escritura.barraHtml(i.id), datos: datos.tarjetaHtml(i, now), detalle: detalleHtml(i) });
+    root.innerHTML = workScreen({ issue: i, sameCenter, now, mine, tab: workTab, pestana: seguimiento.pestana(), seguimiento: panel, barra: escritura.barraHtml(i.id), datos: datos.tarjetaHtml(i, now), detalle: detalleHtml(i), relacionadas: relacionadasHtml(i, sameCenter, now) });
     animateEnter(root.querySelector('.iss-work-page'), 'iss-opening', ISSUE_ENTER_MS);
     if (workTab === 'notes') seguimiento.alEnsenar();
     const chatHost = root.querySelector('.iss-chat-body');   // pendiente de un tercero no hay chat

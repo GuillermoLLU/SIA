@@ -18,8 +18,6 @@ test('la pantalla: tres pestañas (Detalle, Notas y Relacionadas), Detalle por d
   assert.match(html, /<div class="iss-chat-body"><\/div>/);
   assert.doesNotMatch(html, /data-act="note"/);
   assert.match(html, /data-wpanel="notes" hidden>\s*<div data-conversacion><\/div>\s*<form data-note-form><\/form>\s*<\/div>/, 'la conversación y la barra de escribir que le dan, una bajo la otra');
-  assert.match(html, /Por conectar/);
-  assert.equal((html.match(/iss-pending/g) || []).length, 1);
   assert.match(html, /PDA &lt;sin imagen&gt;/);
   assert.doesNotMatch(html, /data-release/);
 });
