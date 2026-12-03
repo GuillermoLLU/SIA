@@ -17,7 +17,7 @@ La llamada queda como una nota interna con la etiqueta de llamada de Remedy (ate
 - Compartido global: `ui/html.js` (`esc`) y `ui/dialog.js` (`onEscape`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado), `ayudantes-red.js` (el bridge falso por red) y `ayudantes-marcas.js` (`conMarca`), y `ui/api.js` (`createApi`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con la issue en el workspace del bridge, y `ayudantes-marcas.js`.
 
-Qué es un teléfono y cómo se lee el de una nota de llamada son una copia de los de `web/src/issues/notes.js`, y la nota y lo que pide cada botón, de los de `web/src/issues/call.js`, que siguen ahí para «Llamada de un centro» (`incoming-view.js`); ninguno de los dos está migrado aún.
+Qué es un teléfono es una copia del de [atender-llamada](../atender-llamada/), que lo usa igual; cómo se lee el de una nota de llamada, de `web/src/issues/notes.js` (Seguimiento, aún sin migrar), que también lleva copiado atender-llamada.
 
 Las pruebas encuentran cada pieza por su marca `data-marca` (`ventana-de-la-llamada`, `guardar-llamada`, `no-responden`, `error-de-la-llamada`) o por el nombre de sus campos; el aviso de la app, por la suya (`aviso`). El e2e no mira textos: mira marcas y lo que se envía al bridge.
 
