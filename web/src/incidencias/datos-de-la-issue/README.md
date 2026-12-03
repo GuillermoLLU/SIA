@@ -24,7 +24,7 @@ La feature escucha en la raíz de la mesa el clic en su cabecera. Recogerla ente
 
 Los nombres de los estados, de las criticidades y de los motivos (`constantes.js`) y las fechas, el «hace…» y el estado (`ayudantes-reglas.js`) son copia de `web/src/issues/format.js`, que la mesa y el Backlog siguen usando.
 
-La lógica pura (`ayudantes-reglas.js`: las fechas, cuánto hace y el estado de la issue) lleva unitarias y mutantes; no lleva el de quitar el paso de «AAAA-MM-DD HH:MM» a «AAAA-MM-DDTHH:MM», porque V8 lee las dos igual y ninguna prueba puede cazarlo.
+La lógica pura (`ayudantes-reglas.js`: las fechas, cuánto hace y el estado de la issue) lleva unitarias y mutantes.
 
 Las pruebas encuentran la cabecera por su `data-keys-toggle` y si está desplegada por su `aria-expanded`. El e2e no mira textos.
 
