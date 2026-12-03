@@ -5,8 +5,8 @@
 // (work-screen.js). La mesa se refresca sola.
 import './issues.css';
 import { esc } from '../ui/html.js';
-import { LISTS, snapshotInfo, duration, weekBars, whenLabel, stillOpen, withJira } from './format.js';
-import { item, teamItem, mineWaitingItem } from './parts.js';
+import { LISTS, snapshotInfo, duration, weekBars } from './format.js';
+import { item } from './parts.js';
 import { onEscape } from '../ui/dialog.js';
 import { pressStartedIn } from '../ui/dom.js';
 import { pickClick, openPicker, closePickers } from '../ui/picker.js';
@@ -23,11 +23,10 @@ const ISSUE_ENTER_MS = 1000; // lo que dura la entrada de una issue (issues.css)
 // openChat(host, issue) → { dispose }: el chat de la issue (lo pone main.js).
 // dialogs: los diálogos de la app (ui/dialog.js).
 
-export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion, crearSeguimiento, crearDevolucion, crearCogida, crearCarga, crearMirada }) => {
+export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion, crearSeguimiento, crearDevolucion, crearCogida, crearCarga, crearMirada, crearSeguimientoDeEscalados }) => {
   const failed = (text) => (toast?.error || toast)?.(text);   // lo que falla, en rojo
   let data = null, now = new Date(), opened = null, onDesk = false, workTab = 'detail', chat = null;
   let issue = null; // la issue abierta: Escalar mira su criticidad, su estado y su ticket
-  let follow = 'mine'; // Seguimiento: 'mine' (lo mío) o 'team' (los escalados de todo el equipo)
   const closeChat = () => { chat?.dispose(); chat = null; };
   const seguimiento = crearSeguimiento(root, { yo: me });
   const escritura = crearEscritura(root, { avisar: toast, alAnotar: seguimiento.ponerseAlDia });
@@ -36,10 +35,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
   const atencion = crearAtenderLlamada(root, { avisar: toast });
   // el tooltip de «Traspasada» se saca al body: al repintar, fuera, o se quedaría flotando
   const hideTip = mountTips(root);
-
-  // Seguimiento: lo mío o lo del equipo.
-  const followTabs = () => `<div class="iss-follow" role="tablist" aria-label="De quién">${[['mine', 'Mías'], ['team', 'Equipo']].map(([k, label]) =>
-    `<button type="button" role="tab" data-follow="${k}" aria-selected="${follow === k}">${label}</button>`).join('')}</div>`;
 
   const kpi = (label, value, hint) => `<div class="iss-kpi" title="${hint}"><span>${label}</span><b>${value}</b><small>${hint}</small></div>`;
 
@@ -61,14 +56,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     const { today, history, next } = data;
     const lists = LISTS.map((l) => ({ ...l, items: data.desk.filter(l.test).sort(l.sort) }));
     const count = (key) => lists.find((l) => l.key === key).items.length;
-    // Seguimiento: lo mío (con su Jira, si lo tiene) o los escalados de todo el equipo; las que tienen
-    // el Jira resuelto se cierran solas y no salen
-    const team = stillOpen(data.escalations.items);
-    const mineWaiting = stillOpen(withJira(lists.find((l) => l.key === 'waiting').items, data.escalations.items));
-    const waiting = follow === 'team' ? team : mineWaiting;
-    const shown = (l) => (l.key !== 'waiting' ? l.items.slice(0, 12).map((i) => item(i, l.key, now))
-      : follow === 'team' ? team.map((e) => teamItem(e, now))
-        : mineWaiting.slice(0, 12).map((i) => mineWaitingItem(i, now)));
     const used = history.weeks.some((w) => w.sga + w.sisu);
     root.innerHTML = `<div class="iss-page iss-desk-page">
       <div class="iss-desk">
@@ -81,11 +68,10 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
             ${kpi('Cola', data.free, 'sin coger, de lo que puedes llevar')}
           </div>
         <div class="iss-cols">
-          ${lists.map((l) => `<section class="iss-card iss-col" data-list="${l.key}">
-            <div class="iss-card-h"><h3${l.hint ? ` title="${l.hint}"` : ''}>${l.label}</h3>${l.key === 'waiting' ? followTabs() : ''}<span>${l.key === 'waiting' ? waiting.length : l.items.length}</span>${l.key === 'waiting' ? mirada.boton : ''}</div>
-            <div class="iss-items">${shown(l).join('') || `<p class="iss-empty">${l.key === 'waiting' && follow === 'team' ? 'Nadie del equipo espera a un Jira.' : l.empty}</p>`}</div>
-            ${l.key === 'waiting' && follow === 'team' ? `<p class="iss-foot">Jira de prueba · ${data.escalations.checkedAt ? `mirado ${whenLabel(data.escalations.checkedAt, now)}` : 'aún sin mirar'} · se mira cada 30 min y al refrescar</p>` : ''}
-          </section>`).join('')}
+          ${lists.map((l) => (l.key === 'waiting' ? escalados.tarjetaHtml({ mias: l.items, escalados: data.escalations, ahora: now }) : `<section class="iss-card iss-col" data-list="${l.key}">
+            <div class="iss-card-h"><h3>${l.label}</h3><span>${l.items.length}</span></div>
+            <div class="iss-items">${l.items.slice(0, 12).map((i) => item(i, l.key, now)).join('') || `<p class="iss-empty">${l.empty}</p>`}</div>
+          </section>`)).join('')}
         </div>
         </div>
         <aside class="iss-rail">
@@ -233,14 +219,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     if (fold) return foldKeys(fold.getAttribute('aria-expanded') === 'true');
     if (t.closest('[data-chat-expand]')) return widenChat(!root.querySelector('.iss-work-page')?.classList.contains('chat-wide'));
     try {
-      const fol = t.closest('[data-follow]');
-      if (fol) { follow = fol.dataset.follow; return renderDesk(); }
-      // Seguimiento: reasignar el escalado de otro (Equipo) o traspasar uno mío (Mías), sin abrirlo
-      const reas = t.closest('[data-esc-reassign]');
-      if (reas) return openReassign(reas.dataset.escReassign);
-      const handOff = t.closest('[data-desk-transfer]');
-      if (handOff) { opened = handOff.dataset.deskTransfer; issue = data.desk.find((d) => d.id === opened); return openAction('transfer'); }
-
       const wt = t.closest('[data-wtab]');
       if (wt) return showTab(wt.dataset.wtab);
       const act = t.closest('[data-act]');
@@ -299,6 +277,11 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     closeAction();
     return reasignacion.abrir(e, closeAction);
   };
+  const escalados = crearSeguimientoDeEscalados(root, { refrescar: mirada.boton, avisarDelFallo: failed, alElegir: renderDesk, alReasignar: openReassign, alTraspasar: (id) => {
+    opened = id;
+    issue = data.desk.find((d) => d.id === id);
+    return openAction('transfer');
+  } });
 
   // Refresco: solo con la mesa a la vista (no mientras se trabaja una issue).
   const refresher = setInterval(() => {
@@ -308,6 +291,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
 
   return {
     show: () => showDesk().catch((err) => { root.innerHTML = `<div class="iss-page"><p class="iss-empty">No se pudieron cargar las incidencias: ${esc(err.message)}</p></div>`; }),
-    dispose: () => { resolver.soltar(); escalador.soltar(); seguimiento.soltar(); escritura.soltar(); edicion.soltar(); devolucion.soltar(); cogida.soltar(); carga.soltar(); mirada.soltar(); atencion.soltar(); clearInterval(refresher); closeChat(); },
+    dispose: () => { resolver.soltar(); escalador.soltar(); seguimiento.soltar(); escritura.soltar(); edicion.soltar(); devolucion.soltar(); cogida.soltar(); carga.soltar(); mirada.soltar(); escalados.soltar(); atencion.soltar(); clearInterval(refresher); closeChat(); },
   };
 };
