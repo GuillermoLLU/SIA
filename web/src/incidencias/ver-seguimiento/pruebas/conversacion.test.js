@@ -36,7 +36,7 @@ test('si se está seleccionando texto, pulsar no despliega ni pliega', (t) => {
   assert.deepEqual(m.abiertas(), []);
 });
 
-test('abrir despliega una nota una sola vez; repintar la conversación conserva las desplegadas y la pestaña', (t) => {
+test('abrir despliega una nota una sola vez; repintar la conversación conserva las desplegadas y no toca la pestaña', (t) => {
   const m = montar(t);
   m.pintar();
   m.seguimiento.abrir('n7');
@@ -45,7 +45,7 @@ test('abrir despliega una nota una sola vez; repintar la conversación conserva 
   assert.equal(m.nota('n7'), antes);
   m.pestana().innerHTML = '';
   m.seguimiento.repintar();
-  assert.deepEqual([m.abiertas(), m.pestana().innerHTML], [['n7'], 'Seguimiento<span>3</span>']);
+  assert.deepEqual([m.abiertas(), m.pestana().innerHTML], [['n7'], '']);
 });
 
 test('ponerse al día relee el seguimiento de la issue, lo repinta con lo nuevo plegado y baja al final', async (t) => {
@@ -65,7 +65,7 @@ test('sin issue mostrada, ponerse al día no hace nada; sin la conversación en 
   m.pintar();
   m.raiz.innerHTML = '';
   await m.seguimiento.ponerseAlDia();
-  m.seguimiento.alEnsenar();
+  m.medidor.alCambiar();
   assert.deepEqual([m.llamadas.length, m.seguimiento.entradas().length], [1, 5]);
 });
 

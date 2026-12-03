@@ -6,43 +6,53 @@ import { listaHtml, panelHtml, pestanaHtml } from './ayudantes-vista.js';
 import { LISTA } from './constantes.js';
 
 const vigilar = (s, lista) => {
-  if (lista === s.vigilada) return;
-  s.medidor.disconnect();
-  s.medidor.observe(lista);
-  s.vigilada = lista;
+  if (lista !== s.vigilada) {
+    s.medidor.disconnect();
+    s.medidor.observe(lista);
+    s.vigilada = lista;
+  }
+  return lista;
+};
+
+const medir = (s, lista) => {
+  ajustarNotas(vigilar(s, lista));
+  return lista;
 };
 
 export const ajustar = (s) => {
   const lista = s.raiz.querySelector(LISTA);
-  if (!lista) return;
-  vigilar(s, lista);
-  ajustarNotas(lista);
+  return lista && medir(s, lista);
 };
 
-const alFinal = (s) => {
-  const desplazable = s.raiz.querySelector('[data-notes-scroll]');
-  if (desplazable) desplazable.scrollTop = desplazable.scrollHeight;
+const bajarAlFinal = (lista) => {
+  const desplazable = lista.closest('[data-notes-scroll]');
+  desplazable.scrollTop = desplazable.scrollHeight;
+};
+
+const contarEnLaPestana = (s, lista) => {
+  s.raiz.querySelector('[data-wtab="notes"]').innerHTML = pestanaHtml(lista.querySelectorAll('.nt-item, .nt-call').length);
+  return lista;
 };
 
 export const mostrar = (s, issue, timeline) => {
   Object.assign(s, { issue, entradas: entradasDe(issue.worklog, timeline), abiertas: new Set() });
-  const datos = { issue, entradas: s.entradas, yoId: s.yo.id, ahora: new Date() };
-  return { pestana: pestanaHtml(cuantasNotas(s.entradas)), panel: panelHtml(datos) };
+  return panelHtml({ issue, entradas: s.entradas, yoId: s.yo.id, ahora: new Date() });
 };
+
+export const pestana = (s) => pestanaHtml(cuantasNotas(s.entradas));
 
 export const repintar = (s) => {
   const lista = s.raiz.querySelector(LISTA);
-  if (lista) lista.innerHTML = listaHtml({ issue: s.issue, entradas: s.entradas, abiertas: s.abiertas, yoId: s.yo.id, ahora: new Date() });
-  const pestana = s.raiz.querySelector('[data-wtab="notes"]');
-  if (pestana) pestana.innerHTML = pestanaHtml(cuantasNotas(s.entradas));
-  ajustar(s);
+  if (!lista) return null;
+  lista.innerHTML = listaHtml({ issue: s.issue, entradas: s.entradas, abiertas: s.abiertas, yoId: s.yo.id, ahora: new Date() });
+  return medir(s, lista);
 };
 
 export const ponerseAlDia = async (s) => {
   if (!s.issue) return;
   s.entradas = entradasDe(s.issue.worklog, await seguimientoDelBridge(s.api, s.issue.id));
-  repintar(s);
-  alFinal(s);
+  const lista = repintar(s);
+  if (lista) bajarAlFinal(contarEnLaPestana(s, lista));
 };
 
 export const entrada = (s, clave) => s.entradas.find((e) => e.key === clave);
@@ -67,10 +77,7 @@ const alternar = (s, clave) => {
   pintarUna(s, clave);
 };
 
-export const alEnsenar = (s) => {
-  ajustar(s);
-  alFinal(s);
-};
+export const alEnsenar = (s) => bajarAlFinal(ajustar(s));
 
 export const alClicar = (s, evento) => {
   const pliegue = evento.target.closest(`${LISTA} [data-note-fold]`);

@@ -129,8 +129,8 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     closeAction();
     hideTip();
     now = new Date(); // el histórico y las edades, a la hora de abrirla
-    const { pestana, panel } = seguimiento.mostrar(i, timeline);
-    root.innerHTML = workScreen({ issue: i, sameCenter, now, mine, tab: workTab, pestana, seguimiento: panel, barra: escritura.barraHtml(i.id) });
+    const panel = seguimiento.mostrar(i, timeline);
+    root.innerHTML = workScreen({ issue: i, sameCenter, now, mine, tab: workTab, pestana: seguimiento.pestana(), seguimiento: panel, barra: escritura.barraHtml(i.id) });
     animateEnter(root.querySelector('.iss-work-page'), 'iss-opening', ISSUE_ENTER_MS);
     if (workTab === 'notes') seguimiento.alEnsenar();
     const chatHost = root.querySelector('.iss-chat-body');   // pendiente de un tercero no hay chat

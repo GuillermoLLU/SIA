@@ -17,9 +17,8 @@ export const montar = (t, { rutas = {}, issue = ISSUE } = {}) => {
   const raiz = document.querySelector(conMarca('mesa'));
   const seguimiento = crearSeguimiento(raiz, { api: createApi(API_BASE, () => ({})), yo: YO });
   const pintar = () => {
-    const { pestana, panel } = seguimiento.mostrar(issue, TIMELINE);
-    raiz.querySelector('[data-wtab="notes"]').innerHTML = pestana;
-    raiz.querySelector('[data-wpanel="notes"]').innerHTML = panel;
+    raiz.querySelector('[data-wpanel="notes"]').innerHTML = seguimiento.mostrar(issue, TIMELINE);
+    raiz.querySelector('[data-wtab="notes"]').innerHTML = seguimiento.pestana();
   };
   return {
     raiz,
