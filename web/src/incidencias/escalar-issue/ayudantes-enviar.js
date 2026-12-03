@@ -12,19 +12,18 @@ const hastaQueFalle = (resultado) => resultado.then((error) => error ?? new Prom
 
 const loQueSeVa = (f, unir) => (unir ? [f.querySelector(`[data-rstep="${FEED}"]`)] : [f.querySelector('[data-esc-ticket]'), f.querySelector('[data-esc-cap]')]);
 
-const volverAlBorrador = (e, f, unir) => {
-  if (unir) return irAlPaso(e, f, FEED);
+const volverAlTicket = (f) => {
   f.querySelector('[data-esc-ticket]').hidden = false;
   f.querySelector('[data-esc-cap]').hidden = false;
   f.querySelector('[data-step-back]').hidden = false;
   return pintarPie(f);
 };
 
-const fallido = (e, f, { unir, boton, error }) => {
+const fallido = (e, f, { volver, boton, error }) => {
   clearTimeout(e.temporizador);
   f.querySelector('[data-loader]').hidden = true;
   boton.disabled = false;
-  volverAlBorrador(e, f, unir);
+  volver();
   mostrarError(f, error.message);
 };
 
@@ -55,7 +54,7 @@ const escalar = async (e, f, boton) => {
   cargador.hidden = false;
   const error = await Promise.race([hastaQueFalle(resultado), fases(e, f, cargador, unir ? 'Actualizando el escalado' : 'Escalando la incidencia', fasesDeCierreHtml(campos.mode, e.issue.status === 'RESOLVED')).then(() => resultado)]);
   if (!f.isConnected) return;
-  if (error) return fallido(e, f, { unir, boton, error });
+  if (error) return fallido(e, f, { volver: unir ? () => irAlPaso(e, f, FEED) : () => volverAlTicket(f), boton, error });
   return hecho(e, f, campos);
 };
 

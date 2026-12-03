@@ -1,7 +1,7 @@
 import { esc } from '../../ui/html.js';
 import { flashEmpty, slideStep } from '../../ui/wizard.js';
 import { guardarYa } from './ayudantes-borrador.js';
-import { prepararBorrador, mostrarTicket } from './ayudantes-borrador-del-ticket.js';
+import { esconderTicket, prepararBorrador } from './ayudantes-borrador-del-ticket.js';
 import { contextoDe, editorDe, mostrarError, valoresDe } from './ayudantes-formulario.js';
 import { pintarPie, yaAlcanzado } from './ayudantes-pie.js';
 import { anteriorDe, avisoDelPaso, faltaEnElPaso, flujoDe, siguienteDe } from './ayudantes-reglas.js';
@@ -38,7 +38,7 @@ const enfocarElPaso = (f, n) => f.querySelector(`[data-rstep="${n}"] :is(.rv-ed,
 
 export const irAlPaso = (e, f, n) => {
   const antes = Number(f.dataset.step);
-  if ('viewing' in f.dataset) mostrarTicket(e, f, false);
+  if ('viewing' in f.dataset) esconderTicket(f);
   ponerEnElPaso(f, n);
   slideStep(f, antes, n);
   marcarPasos(f, n);

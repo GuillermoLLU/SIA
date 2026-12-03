@@ -11,14 +11,21 @@ export const fundir = (e, elemento) => fadeOut(elemento, seguirElTemporizador(e)
 
 export const fases = (e, f, cargador, titulo, html) => runPhases(cargador, titulo, html, { alive: () => f.isConnected, track: seguirElTemporizador(e) });
 
-export const mostrarTicket = (e, f, visible) => {
-  f.toggleAttribute('data-viewing', visible);
-  f.querySelector('[data-esc-cap]').hidden = !visible;
+const mostrarTicket = (e, f) => {
+  f.dataset.viewing = '';
+  f.querySelector('[data-esc-cap]').hidden = false;
   const caja = f.querySelector('[data-esc-ticket]');
-  caja.hidden = !visible;
-  if (visible) caja.innerHTML = ticketHtml(valoresDe(f), { ...contextoDe(e), comprobado: e.comprobado, ficheros: e.ficheros });
+  caja.hidden = false;
+  caja.innerHTML = ticketHtml(valoresDe(f), { ...contextoDe(e), comprobado: e.comprobado, ficheros: e.ficheros });
   pintarPie(f);
-  if (visible) f.querySelector('[data-confirm-send]').focus({ preventScroll: true });
+  f.querySelector('[data-confirm-send]').focus({ preventScroll: true });
+};
+
+export const esconderTicket = (f) => {
+  delete f.dataset.viewing;
+  f.querySelector('[data-esc-cap]').hidden = true;
+  f.querySelector('[data-esc-ticket]').hidden = true;
+  pintarPie(f);
 };
 
 export const prepararBorrador = async (e, f) => {
@@ -32,5 +39,5 @@ export const prepararBorrador = async (e, f) => {
   await fundir(e, cargador);
   delete f.dataset.preparing;
   atras.hidden = false;
-  mostrarTicket(e, f, true);
+  mostrarTicket(e, f);
 };
