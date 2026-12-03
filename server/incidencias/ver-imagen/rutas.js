@@ -9,7 +9,7 @@ export const rutaVerImagen = ({ foto, platform, borradores }) => async (req, res
   if (!(Number(numero) > 0)) return json(res, 404, { error: NO_ENCONTRADO });
   try {
     await issueResoluble({ foto, platform }, quien, id);
-    const imagen = intentarEnBorradores(borradores, (db) => imagenDelBorrador(db, quien.user.id, id, Number(numero)), null);
+    const imagen = intentarEnBorradores(borradores, (db) => imagenDelBorrador(db, quien.user.id, id, Number(numero)));
     return imagen ? json(res, 200, imagen) : json(res, 404, { error: NO_EXISTE });
   } catch (error) {
     return failed(json, res, error);

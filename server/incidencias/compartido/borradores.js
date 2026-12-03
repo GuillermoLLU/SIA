@@ -20,10 +20,10 @@ export const escribirEnBorradores = (db, escribir) => {
   }
 };
 
-export const intentarEnBorradores = (db, hacer, siFalla) => {
+export const intentarEnBorradores = (db, hacer) => {
   try {
     return hacer(db);
   } catch {
-    return siFalla;
+    return null;
   }
 };

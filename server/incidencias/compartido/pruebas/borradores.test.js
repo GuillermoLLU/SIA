@@ -53,7 +53,7 @@ test('escribir: lo que da, o 503 si no hay BBDD o no se pudo guardar; un error c
   assert.throws(() => escribirEnBorradores(db, () => { throw conEstado(400, 'Como mucho 10.'); }), { status: 400, message: 'Como mucho 10.' });
 });
 
-test('intentar: lo que da o, si falla o no hay BBDD, lo de repuesto', (t) => {
+test('intentar: lo que da o, si falla o no hay BBDD, nada', (t) => {
   const db = borradoresEn(t);
-  assert.deepEqual([intentarEnBorradores(db, () => 'hecho', null), intentarEnBorradores(db, () => { throw new Error('x'); }, 'repuesto'), intentarEnBorradores(null, (sin) => sin.prepare('x'), null)], ['hecho', 'repuesto', null]);
+  assert.deepEqual([intentarEnBorradores(db, () => 'hecho'), intentarEnBorradores(db, () => { throw new Error('x'); }), intentarEnBorradores(null, (sin) => sin.prepare('x'))], ['hecho', null, null]);
 });

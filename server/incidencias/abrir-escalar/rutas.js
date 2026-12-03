@@ -9,7 +9,7 @@ export const rutaAbrirEscalar = ({ foto, platform, borradores }) => async (req, 
   if (!ID_DE_ISSUE.test(id)) return json(res, 404, { error: NO_EXISTE });
   try {
     const issue = await issueEscalable({ foto, platform }, quien, id);
-    return json(res, 200, { check: comprobarEscalar(issue), draft: intentarEnBorradores(borradores, (db) => borradorDeEscalar(db, quien.user.id, id), null) });
+    return json(res, 200, { check: comprobarEscalar(issue), draft: intentarEnBorradores(borradores, (db) => borradorDeEscalar(db, quien.user.id, id)) });
   } catch (error) {
     return failed(json, res, error);
   }

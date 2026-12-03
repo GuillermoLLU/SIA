@@ -9,7 +9,7 @@ export const rutaAbrirResolver = ({ foto, platform, borradores }) => async (req,
   if (!ID_DE_ISSUE.test(id)) return json(res, 404, { error: NO_EXISTE });
   try {
     const issue = await issueResoluble({ foto, platform }, quien, id);
-    return json(res, 200, { check: comprobarResolver(issue), draft: intentarEnBorradores(borradores, (db) => borradorDeResolver(db, quien.user.id, id), null) });
+    return json(res, 200, { check: comprobarResolver(issue), draft: intentarEnBorradores(borradores, (db) => borradorDeResolver(db, quien.user.id, id)) });
   } catch (error) {
     return failed(json, res, error);
   }
