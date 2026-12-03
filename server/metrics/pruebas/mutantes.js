@@ -36,4 +36,12 @@ export default [
   { file: '../store.js', find: "if (!got) return publisher.jiraMeta(", replace: "if (false) return publisher.jiraMeta(", tests: ['./cancelar-informe.test.js'] },
   { file: '../store-helpers.js', find: 'signal.aborted ? Promise.resolve(null)', replace: 'false ? Promise.resolve(null)', tests: ['./store-helpers.test.js'] },
   { file: '../store.js', find: 'const got = ask.length ?', replace: 'const got = true ?', tests: ['./cancelar-informe.test.js'] },
+  { file: '../store-helpers.js', find: "previous?.meta.version === version", replace: "previous?.meta.version !== version", tests: ['./store-helpers.test.js'] },
+  { file: '../store-helpers.js', find: "before.size !== after.size\n  || ", replace: "", tests: ['./store-helpers.test.js'] },
+  { file: '../store-helpers.js', find: "'status', 'found'", replace: "'found'", tests: ['./store-helpers.test.js'] },
+  { file: '../store-helpers.js', find: "before.get(key)?.[f] !== t[f]", replace: "before.get(key)?.[f] === t[f]", tests: ['./store-helpers.test.js'] },
+  { file: '../store-helpers.js', find: "if (!jira) return previous;", replace: "", tests: ['./store-helpers.test.js'] },
+  { file: '../store-helpers.js', find: "? recompute() : keep(", replace: "? keep(", tests: ['./store-helpers.test.js'] },
+  { file: '../store.js', find: "const data = upToDate(previous, repo.version())", replace: "const data = false", tests: ['./recalcular.test.js'] },
+  { file: '../store.js', find: "const data = upToDate(previous, repo.version())", replace: "const data = true", tests: ['./recalcular.test.js'] },
 ];

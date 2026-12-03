@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { aborted, download } from '../store-helpers.js';
+import { aborted, download, jiraChanged, refreshJira, upToDate } from '../store-helpers.js';
 import { never, rowsOf, tick } from './ayudantes.js';
+import { TICKET } from './constantes.js';
 
 test('download: entrega cada fila en orden y, al acabar la fuente, da true', async () => {
   const seen = [];
@@ -58,4 +59,32 @@ test('aborted: con la señal ya cancelada, se cumple al momento; si se cancela d
   assert.equal(await espera, null);
   const nunca = await Promise.race([aborted(new AbortController().signal), tick().then(() => 'sigue')]);
   assert.equal(nunca, 'sigue');
+});
+
+test('upToDate: el informe guardado está al día si se calculó con la versión actual del repositorio', () => {
+  assert.equal(upToDate({ meta: { version: 3 } }, 3), true);
+  assert.equal(upToDate({ meta: { version: 2 } }, 3), false);
+  assert.equal(upToDate({ meta: {} }, 0), false);
+  for (const previous of [null, undefined]) assert.equal(upToDate(previous, 0), false);
+});
+
+test('jiraChanged: cambia si hay un ticket más o menos, o si cambia alguno de sus datos; la hora a la que se pidió no cuenta', () => {
+  const antes = new Map([['A-1', { ...TICKET, fetched: 'ayer' }]]);
+  assert.equal(jiraChanged(antes, new Map([['A-1', { ...TICKET, fetched: 'hoy' }]])), false);
+  assert.equal(jiraChanged(new Map(), new Map()), false);
+  assert.equal(jiraChanged(antes, new Map()), true);
+  assert.equal(jiraChanged(antes, new Map([['A-2', TICKET]])), true);
+  for (const campo of ['created', 'resolved', 'status', 'found', 'moves', 'team', 'hops']) {
+    assert.equal(jiraChanged(antes, new Map([['A-1', { ...TICKET, [campo]: 'otro' }]])), true, campo);
+  }
+});
+
+test('refreshJira: sin Jira, el informe de antes; con Jira, se recalcula solo si cambió algo', async () => {
+  const previous = { meta: { version: 1, jira: { message: 'viejo' } } };
+  const tickets = (status) => new Map([['A-1', { ...TICKET, status }]]);
+  const repo = (despues) => { let n = 0; return { jiraTickets: () => (n++ ? despues : tickets('Open')) }; };
+  const sync = async () => ({ message: 'nuevo' });
+  assert.equal(await refreshJira({ repo: repo(tickets('Open')), jira: null, sync, previous, recompute: () => 'recalculado', keep: (c) => c }), previous);
+  assert.deepEqual(await refreshJira({ repo: repo(tickets('Open')), jira: {}, sync, previous, recompute: () => 'recalculado', keep: (c) => c }), { meta: { version: 1, jira: { message: 'nuevo' } } });
+  assert.equal(await refreshJira({ repo: repo(tickets('Closed')), jira: {}, sync, previous, recompute: () => 'recalculado', keep: (c) => c }), 'recalculado');
 });

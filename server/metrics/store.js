@@ -9,7 +9,7 @@
 import { checkColumns, DataError, GROUP, TEAM_PROJECT } from './dataset.js';
 import { rangeOf, buildQuery, firstLoadRange } from './query.js';
 import { createPublisher } from './publish.js';
-import { aborted, download } from './store-helpers.js';
+import { aborted, download, refreshJira, upToDate } from './store-helpers.js';
 import { csvReader } from '../shared/csv.js';
 
 const SOURCE = 'Snowflake';
@@ -109,7 +109,12 @@ export const createMetricsStore = (dir, { repo, source, jira = null, fs, now = (
       }
       progress = { phase: 'compute', done: 0, total: repo.reportCount(GROUP) };
       const computing = () => { if (signal.aborted) throw stopped(); counted(); };
-      const data = await publish(SOURCE, computing, jira ? syncJira(signal) : null);
+      const previous = cache === undefined ? publisher.read() : cache;
+      const keepCopy = (copy) => { publisher.save(copy); cache = copy; return copy; };
+      const recompute = () => { progress = { phase: 'compute', done: 0, total: repo.reportCount(GROUP) }; return publish(SOURCE, computing); };
+      const data = upToDate(previous, repo.version())
+        ? await refreshJira({ repo, jira, sync: syncJira(signal), previous, recompute, keep: keepCopy })
+        : await publish(SOURCE, computing, jira ? syncJira(signal) : null);
       t.done = ms();
       t.query ??= t.saved;   // una fuente que no avisa: lo que no se sabe cuenta con la fase siguiente
       t.connect ??= t.start;

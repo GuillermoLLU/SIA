@@ -37,3 +37,4 @@ export const SNOWFLAKE_CONFIG = { user: 'ANA@EXT.INDITEX.COM', role: 'R_SGA_USER
 export const FILAS_ANTIGUAS = [['INC1', '2025-01-02 09:00:00.000', '2025-02-01 10:00:00.000'], ['INC2', '', '2025-03-01 10:00:00.000'], ['INC3', '2025-04-01 00:00:00.000', 'basura']];
 export const INDICES_RANGO = ['incidents_LASTMODIFIEDDATE', 'incidents_REPORTEDDATE'];
 export const INC_JIRA = { INCIDENTNUMBER: 'INC000000300001', REPORTEDDATE: '2026-11-03 08:10:00.000', LASTMODIFIEDDATE: '2026-11-03 12:00:00.000', VENDORTICKETNUMBER: 'TEC: SGAEWMSAP-7037' };
+export const TICKET = { created: '2026-11-03 09:00:00', resolved: '', status: 'Open', found: 1, moves: 0, team: '', hops: '[]' };

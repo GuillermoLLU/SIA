@@ -31,13 +31,14 @@ export const createPublisher = ({ repo, dir, fs, now }) => {
   // sync(claves): pide a Jira lo que falte, antes de calcular, y devuelve meta.jira (sin él, no se pide nada).
   const compute = async (name, onRow = () => {}, sync = null) => {
     const dataset = createDataset({ start: repo.firstYear(GROUP) ?? now().getUTCFullYear() });
+    const version = repo.version();
     let n = 0;
     for (const row of repo.incidents()) {
       if (dataset.add(row)) onRow();
       if (++n % BATCH === 0) await pause();
     }
     const jira = sync ? await sync(dataset.jiraKeys()) : jiraMeta();
-    return dataset.build({ file: name, generated: now().toISOString(), tickets: repo.jiraTickets(), jira });
+    return dataset.build({ file: name, generated: now().toISOString(), tickets: repo.jiraTickets(), jira, version });
   };
 
   // Guarda la copia de unas métricas ya calculadas (con un fichero temporal y un renombrado, para no dejar una copia a

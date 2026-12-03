@@ -47,7 +47,7 @@ test('la primera actualización, con el repositorio vacío: todo desde FIRST_LOA
   const { meta, counts } = await open(dir, source).store.update();
   assert.deepEqual(source.asked, [[FIRST_LOAD]]);
   assert.deepEqual({ ...meta, snapshot: undefined, first: undefined, last: undefined }, { format: FORMAT, file: 'Snowflake', start: 2026, group: 'AYS SOPORTE', rows: 1, total: 1,
-    snapshot: undefined, first: undefined, last: undefined, generated: '2026-10-14T08:00:00.000Z', jira: { at: null, tickets: 0, message: '' } });
+    snapshot: undefined, first: undefined, last: undefined, generated: '2026-10-14T08:00:00.000Z', jira: { at: null, tickets: 0, message: '' }, version: 1 });
   assert.deepEqual(counts, { inserted: 1, updated: 0, unchanged: 0, kept: 0 });
   assert.deepEqual((await open(dir).store.load()).cols.id, [7]);
   assert.deepEqual(fs.readdirSync(dir).filter((f) => !/-(wal|shm)$/.test(f)).sort(), [copyName(), 'incidencias.sqlite']);   // sin los -wal y -shm de SQLite

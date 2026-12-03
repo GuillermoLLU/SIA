@@ -211,7 +211,7 @@ export const createDataset = ({ start }) => {
   };
 
   // tickets: los tickets Jira guardados (repository.js: jiraTickets); jiraMeta: lo que va en meta.jira.
-  const build = ({ file, generated, tickets = new Map(), jira: jiraMeta = null }) => {
+  const build = ({ file, generated, tickets = new Map(), jira: jiraMeta = null, version }) => {
     if (!cols.id.length) throw new DataError(`No hay incidencias del grupo ${GROUP} en los datos cargados.`);
     Object.assign(cols, escalations(tickets));
     cols.ce = centreNames(centres).map((name) => D.centre.id(name));
@@ -231,7 +231,7 @@ export const createDataset = ({ start }) => {
     const dict = Object.fromEntries(Object.entries(D).map(([k, d]) => [k, d.values]));
     dict.problem = dict.problem.map((k, n) => (n ? [...spellings[n]].reduce((a, b) => (b[1] > a[1] ? b : a))[0] : ''));
     return {
-      meta: { format: FORMAT, file, start, group: GROUP, rows: cols.id.length, total, snapshot, first, last, generated, jira: jiraMeta },
+      meta: { format: FORMAT, file, start, group: GROUP, rows: cols.id.length, total, snapshot, first, last, generated, jira: jiraMeta, version },
       dict,
       themes: THEME_NAMES,
       reasons: PENDING,

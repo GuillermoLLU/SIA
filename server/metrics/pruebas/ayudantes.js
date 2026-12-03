@@ -83,3 +83,10 @@ export const baseAntigua = (t, filas) => {
 };
 
 export const fase = async (store, nombre) => { while (store.progress()?.phase !== nombre) await tick(); };
+
+export const reloj = () => { let s = 0; return () => new Date(Date.UTC(2026, 10, 1, 0, 0, s++)); };
+
+export const jiraFalso = (estado) => {
+  const pedidos = [];
+  return { pedidos, tickets: async (keys) => { pedidos.push(keys); return { found: keys.map((key) => ({ key, created: '2026-11-03 09:00:00', resolved: '', status: estado.status, moves: 0, team: '', hops: [] })), missing: [] }; } };
+};

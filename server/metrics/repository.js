@@ -16,7 +16,7 @@
 //                    clave que Jira no conoce (no se vuelve a pedir); fetched, cuándo se pidió
 import path from 'node:path';
 import { decide, auditEvents, worklogEntries } from './incidents.js';
-import { dated, index, q } from './repository-helpers.js';
+import { bump, dated, index, q } from './repository-helpers.js';
 
 const ID = 'INCIDENTNUMBER', UPDATED = 'LASTUPDATE_BBDD';
 
@@ -29,6 +29,7 @@ const SCHEMA = `
   CREATE INDEX IF NOT EXISTS worklog_at ON worklog_entries (at);
   CREATE TABLE IF NOT EXISTS jira_tickets (key TEXT PRIMARY KEY, created TEXT, resolved TEXT, status TEXT, found INTEGER NOT NULL, fetched TEXT, moves INTEGER);
   CREATE TABLE IF NOT EXISTS load_floor (id INTEGER PRIMARY KEY CHECK (id = 1), value TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS repo_version (id INTEGER PRIMARY KEY CHECK (id = 1), n INTEGER NOT NULL);
   PRAGMA user_version = 1;`;
 
 // Las columnas que se consultan por rango o por grupo llevan índice.
@@ -112,7 +113,7 @@ export const createRepository = ({ DatabaseSync, file, fs, now = () => new Date(
       },
       get removed() { return removed; },
       floor: (value) => db.prepare('INSERT INTO load_floor (id, value) VALUES (1, ?) ON CONFLICT (id) DO UPDATE SET value = excluded.value').run(value),
-      commit: () => { db.exec('COMMIT'); return counts; },
+      commit: () => { if (counts.inserted || counts.updated || removed) bump(db); db.exec('COMMIT'); return counts; },
       rollback: () => db.exec('ROLLBACK'),
     };
   };
@@ -148,6 +149,7 @@ export const createRepository = ({ DatabaseSync, file, fs, now = () => new Date(
     const r = db.prepare(`SELECT ${dated('MIN', 'REPORTEDDATE')} AS first, ${dated('MAX', 'LASTMODIFIEDDATE')} AS last`).get();
     return { first: r.first ?? null, last: r.last ?? null };
   };
+  const version = () => db.prepare('SELECT n FROM repo_version').get()?.n ?? 0;
   const savedFloor = () => db.prepare('SELECT value FROM load_floor').get()?.value ?? null;
 
   // Los tickets Jira guardados: Map clave → { created, resolved, status, found }.
@@ -202,5 +204,5 @@ export const createRepository = ({ DatabaseSync, file, fs, now = () => new Date(
     db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
   };
 
-  return { begin, incidents, count, reportCount, firstYear, extremes, savedFloor, jiraTickets, saveJira, jiraFetched, clearAll, close: () => db.close() };
+  return { begin, incidents, count, reportCount, firstYear, extremes, savedFloor, version, jiraTickets, saveJira, jiraFetched, clearAll, close: () => db.close() };
 };
