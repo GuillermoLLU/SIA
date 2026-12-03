@@ -1,4 +1,4 @@
-import { CORTA, MUY_CORTA, NIVELES } from './constantes.js';
+import { CORTA, ETIQUETA, MUY_CORTA, NIVELES } from './constantes.js';
 
 export const corta = (cuando) => `${cuando.slice(8, 10)}/${cuando.slice(5, 7)} ${cuando.slice(11, 16)}`;
 
@@ -30,3 +30,5 @@ export const calidadDe = (texto, pleno) => {
 };
 
 export const notaDe = (comprobado, clave) => comprobado.notes.find((nota) => nota.key === clave)?.note?.text;
+
+export const mayorImagen = (texto = '') => Math.max(0, ...[...texto.matchAll(ETIQUETA)].map((etiqueta) => etiqueta[1]));

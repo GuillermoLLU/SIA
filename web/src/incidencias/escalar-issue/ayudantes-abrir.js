@@ -7,6 +7,7 @@ import { formulario } from './ayudantes-formulario.js';
 import { irAlPaso } from './ayudantes-pasos.js';
 import { pintarPie } from './ayudantes-pie.js';
 import { pasoDondeSeguir } from './ayudantes-reglas.js';
+import { mayorImagen } from './ayudantes-textos.js';
 import { buscarEscalados } from './ayudantes-tickets.js';
 import { bloqueadoHtml, buscandoHtml, formularioHtml } from './ayudantes-vista.js';
 import { BUSQUEDA_MS, CON_AYUDA, LLEGADA_MS } from './constantes.js';
@@ -26,7 +27,7 @@ const buscarPrimero = async (e, f) => {
   await fundir(e, caja.querySelector('[data-loader]'));
   caja.remove();
   llegar(f);
-  f.querySelector('[name="linked"]:checked, [name="linked"]')?.focus();
+  (f.querySelector('.iss-esc-open [name="linked"]:checked') ?? f.querySelector('.iss-esc-open [name="linked"]') ?? f.elements.linkedOther).focus();
 };
 
 const empezar = (e, inicio, enlace) => {
@@ -40,7 +41,7 @@ const empezar = (e, inicio, enlace) => {
 export const abrir = async (e, issue, enlace, alCerrar) => {
   await e.guardando;
   const inicio = await abrirEnElBridge(e.api, issue.id);
-  Object.assign(e, { abierta: issue.id, issue, comprobado: inicio.check, encontrados: buscarEscalados(issue, e.abiertos), alCerrar, ficheros: [], ultimaImagen: 0, hecho: null });
+  Object.assign(e, { abierta: issue.id, issue, comprobado: inicio.check, encontrados: buscarEscalados(issue, e.abiertos), alCerrar, ficheros: [], ultimaImagen: mayorImagen(inicio.draft?.reason), hecho: null, vez: e.vez + 1 });
   e.alEscape = onEscape(alCerrar);
   if (!inicio.check.missing.length) return empezar(e, inicio, enlace);
   e.raiz.insertAdjacentHTML('beforeend', `<div class="iss-modal">${bloqueadoHtml(issue.id, inicio.check)}</div>`);
@@ -60,7 +61,7 @@ export const cerrar = (e) => {
   e.alEscape?.();
   e.alEscapeDelDetalle?.();
   soltarLosFicheros(e);
-  Object.assign(e, { temporizador: null, alEscape: null, alEscapeDelDetalle: null, abierta: null, alCerrar: null, ficheros: [] });
+  Object.assign(e, { temporizador: null, alEscape: null, alEscapeDelDetalle: null, abierta: null, alCerrar: null, ficheros: [], vez: e.vez + 1 });
   if (e.hecho) avisarLoHecho(e);
 };
 

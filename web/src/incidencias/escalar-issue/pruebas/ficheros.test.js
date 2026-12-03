@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { AUTOGUARDADO_MS } from '../constantes.js';
 import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
 import { arrastre, avanzar, conBorrador, conFicheros, cursorEn, escribir, ficheros, imagen, llamadasA, pasoDe, pegar, pulsar, revocadas } from './ayudantes.js';
-import { AL_GUARDAR, EN_EL_MOTIVO, EN_REQUISITOS, GRANDE, MOTIVO, PDF, VACIO } from './constantes-pantalla.js';
+import { AL_GUARDAR, CON_FICHAS, EN_EL_MOTIVO, EN_REQUISITOS, GRANDE, MOTIVO, PDF, VACIO } from './constantes-pantalla.js';
+import { ISSUE } from './constantes.js';
 
 test('elegir archivos en el motivo: las imágenes entran como fichas al final del texto, con su miniatura; lo demás se lista con su peso', async (t) => {
   const { f, llamadas } = await conBorrador(t, EN_EL_MOTIVO);
@@ -91,4 +92,24 @@ test('si la ventana se cierra mientras se añaden, no se añaden los que quedan'
   raiz.querySelector('.iss-modal').remove();
   await asentar();
   assert.deepEqual([URL.createObjectURL.mock.callCount(), ficheros(formulario)], [1, []]);
+});
+
+test('una imagen que acaba de comprobarse con la ventana ya cerrada no entra en la siguiente y suelta su dirección', async (t) => {
+  const { f, raiz, escalador } = await conBorrador(t, EN_EL_MOTIVO);
+  conFicheros(f().querySelector('[data-esc-files]'), [imagen('uno.png')]);
+  escalador.cerrar();
+  raiz.querySelector('.iss-modal').remove();
+  await escalador.abrir(ISSUE, null, () => {});
+  await asentar();
+  assert.deepEqual([revocadas(), f().querySelectorAll('.rv-chip').length], [['blob:uno.png'], 0]);
+  conFicheros(f().querySelector('[data-esc-files]'), [imagen('dos.png')]);
+  await asentar();
+  assert.deepEqual([ficheros(f()), f().elements.reason.value], [['[imagen1]×'], '[imagen1]']);
+});
+
+test('al retomar un borrador con imágenes en el motivo, la siguiente sigue la numeración y no pisa ninguna', async (t) => {
+  const { f } = await conBorrador(t, CON_FICHAS);
+  conFicheros(f().querySelector('[data-esc-files]'), [imagen('uno.png')]);
+  await asentar();
+  assert.deepEqual([ficheros(f()), f().elements.reason.value], [['[imagen4]×'], 'Mío [imagen3] y [imagen1][imagen4]']);
 });

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calidadDe, corta, cuando, etiquetaDeImagen, kbDe, localCorta, notaDe, sinImagen } from '../ayudantes-textos.js';
+import { calidadDe, corta, cuando, etiquetaDeImagen, kbDe, localCorta, mayorImagen, notaDe, sinImagen } from '../ayudantes-textos.js';
 import { ANALISIS, BLOQUEADO, COMPROBADO } from './constantes.js';
 
 test('la fecha de Remedy, corta: día/mes hora:minutos, sin segundos', () => {
@@ -79,4 +79,14 @@ test('la nota del método por su clave: su texto, o nada si falta o no tiene not
   assert.equal(notaDe(COMPROBADO, 'otra'), undefined);
   assert.equal(notaDe(COMPROBADO, undefined), undefined);
   assert.equal(notaDe({ notes: [] }, 'initial'), undefined);
+});
+
+test('la mayor imagen que ya hay en un texto: su número, o 0 sin texto, sin imágenes o con etiquetas que no valen', () => {
+  assert.equal(mayorImagen('[imagen2] y [imagen10] [imagen3]'), 10);
+  assert.equal(mayorImagen('[imagen1]'), 1);
+  assert.equal(mayorImagen('[imagen0]'), 0);
+  assert.equal(mayorImagen('sin fichas'), 0);
+  assert.equal(mayorImagen('[imagenX] [imagen-1] imagen5'), 0);
+  assert.equal(mayorImagen(''), 0);
+  assert.equal(mayorImagen(), 0);
 });

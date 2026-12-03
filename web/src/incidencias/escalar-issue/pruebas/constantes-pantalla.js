@@ -22,3 +22,5 @@ export const NO_DECODIFICA = 'rota';
 export const PDF = { name: 'log.pdf', type: 'application/pdf', size: 4096 };
 export const VACIO = { name: 'vacio.txt', type: 'text/plain', size: 0 };
 export const GRANDE = { name: 'volcado.zip', type: 'application/zip', size: 5 * 1024 * 1024 };
+export const CON_FICHAS = { ...GUARDADO, step: '3', reason: 'Mío [imagen3] y [imagen1]' };
+export const ISSUE_SIN_COINCIDENCIAS = { ...ISSUE, center: '999999' };

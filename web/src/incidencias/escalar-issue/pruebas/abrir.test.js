@@ -4,7 +4,7 @@ import { BUSQUEDA_MS, CON_AYUDA, LLEGADA_MS } from '../constantes.js';
 import { FADE_MS } from '../../../ui/wizard.js';
 import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
 import { avanzar, conBorrador, llamadasA, marcas, montar, pasoDe, pie, preparar, pulsar, textoDe, visibles } from './ayudantes.js';
-import { AL_ABRIR, AL_GUARDAR, ENLACE, ISSUE_CON_OTRO, PARA_UNIR, SIN_ENLAZAR } from './constantes-pantalla.js';
+import { AL_ABRIR, AL_GUARDAR, ENLACE, ISSUE_CON_OTRO, ISSUE_SIN_COINCIDENCIAS, PARA_UNIR, SIN_ENLAZAR } from './constantes-pantalla.js';
 import { AT, BLOQUEADO, GUARDADO, INICIO, ISSUE, ISSUE_SISU } from './constantes.js';
 
 test('abrir sin borrador: pide lo de la issue, busca un rato los escalados del mismo problema y, al llegar, enseña las coincidencias con el foco en ellas', async (t) => {
@@ -94,4 +94,15 @@ test('volver a abrir espera a que acabe de guardarse lo que quedó pendiente al 
   await asentar();
   assert.deepEqual([llamadas.map((llamada) => llamada.clave), pasoDe(f())], [[AL_ABRIR, AL_GUARDAR, AL_ABRIR], 4]);
   assert.equal(raiz.querySelectorAll('.iss-modal').length, 1);
+});
+
+test('al llegar las coincidencias, el foco va a la que ya se propone para unir', async (t) => {
+  const { f } = await montar(t, { issue: ISSUE_SISU });
+  assert.deepEqual([document.activeElement.name, document.activeElement.value, document.activeElement.checked, Boolean(document.activeElement.closest('.iss-esc-open'))], ['linked', 'SISUPAC-9211', true, true]);
+  assert.equal(pasoDe(f()), 1);
+});
+
+test('sin coincidencias, el foco va al buscador de tickets', async (t) => {
+  const { f } = await montar(t, { issue: ISSUE_SIN_COINCIDENCIAS });
+  assert.deepEqual([f().querySelectorAll('.iss-esc-open [name="linked"]').length, document.activeElement], [0, f().elements.linkedOther]);
 });

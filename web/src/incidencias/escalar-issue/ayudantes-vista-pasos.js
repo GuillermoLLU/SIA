@@ -34,7 +34,7 @@ const prioridadesHtml = (valores, toca) => `<section class="iss-esc-req"><h4>Pri
 
 const asuntoHtml = (asunto) => (asunto ? `<p class="iss-esc-subject"><code>${esc(asunto)}</code><button type="button" class="rv-link" data-copy="${esc(asunto)}">Copiar asunto</button></p>` : '');
 
-const minimoHtml = (minimo, hechos) => `<li${minimo.required ? '' : ' class="opt"'}><label><input type="checkbox" class="iss-sr" data-min="${minimo.key}"${hechos.includes(minimo.key) ? ' checked' : ''} /><i>${HECHO}${FALTA}</i><span><b>${minimo.title}</b>${esc(minimo.text)}</span><small data-on>Hecho</small><small data-off>${minimo.required ? 'Falta' : 'Si aplica'}</small></label>${asuntoHtml(minimo.subject)}</li>`;
+const minimoHtml = (minimo, hechos) => `<li${minimo.required ? '' : ' class="opt"'}><label><input type="checkbox" class="iss-sr" data-min="${minimo.key}"${hechos.includes(minimo.key) ? ' checked' : ''} /><i>${HECHO}${FALTA}</i><span><b>${minimo.title}</b>${minimo.text}</span><small data-on>Hecho</small><small data-off>${minimo.required ? 'Falta' : 'Si aplica'}</small></label>${asuntoHtml(minimo.subject)}</li>`;
 
 const minimosHtml = (destino, minimos, hechos) => `<section class="iss-esc-req" data-mins-box><h4>Lo mínimo para ${esc(destino.name)}</h4>
           <ul class="iss-esc-mins">${minimos.map((minimo) => minimoHtml(minimo, hechos)).join('')}</ul>

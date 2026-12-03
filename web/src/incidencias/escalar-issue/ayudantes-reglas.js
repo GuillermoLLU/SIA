@@ -23,7 +23,7 @@ export const comentarioDelFeed = (issue, comprobado) => [
   notaDe(comprobado, 'analysis') && `Análisis: ${notaDe(comprobado, 'analysis')}`,
 ].filter(Boolean).join('\n\n');
 
-const vacio = (valores, campo) => !(valores[campo] ?? '').trim();
+const vacio = (valores, campo) => !/\S/.test(valores[campo] ?? '');
 
 const faltaAlUnir = (valores) => {
   const field = valores.linked === 'other' ? 'linkedOther' : 'linked';
@@ -73,7 +73,7 @@ export const avisoDelPaso = (n, valores, contexto) => {
 
 export const pasoDondeSeguir = (guardado, contexto) => {
   if (!guardado) return 1;
-  if (guardado.mode === 'link') return Number(guardado.step) === FEED && !faltaEnElPaso(1, guardado, contexto) ? FEED : 1;
+  if (guardado.mode === 'link') return Number(guardado.step) === FEED && !faltaEnElPaso(1, guardado) ? FEED : 1;
   const paso = Math.min(Number(guardado.step) || 1, ULTIMO);
   return FLUJOS.escalate.find((n) => n === paso || faltaEnElPaso(n, guardado, contexto));
 };

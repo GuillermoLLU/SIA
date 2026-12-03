@@ -16,26 +16,31 @@ const seVe = (url) => new Promise((listo) => {
   imagen.src = url;
 });
 
-const comoImagen = async (e, fichero) => {
+const comoImagen = async (fichero) => {
   const url = URL.createObjectURL(fichero);
-  if (await seVe(url)) return { name: fichero.name, size: fichero.size, n: e.ultimaImagen += 1, url };
+  if (await seVe(url)) return { name: fichero.name, size: fichero.size, url };
   URL.revokeObjectURL(url);
   return { name: fichero.name, size: fichero.size };
 };
 
-const comoFichero = (e, fichero) => (fichero.type.startsWith('image/') ? comoImagen(e, fichero) : { name: fichero.name, size: fichero.size });
+const comoFichero = (fichero) => (fichero.type.startsWith('image/') ? comoImagen(fichero) : { name: fichero.name, size: fichero.size });
 
-const anadirUno = async (e, f, fichero) => {
-  const nuevo = await comoFichero(e, fichero);
+const soltarElSobrante = (leido) => {
+  if (leido.url) URL.revokeObjectURL(leido.url);
+};
+
+const anadirUno = (e, f, leido) => {
+  const nuevo = leido.url ? { ...leido, n: e.ultimaImagen += 1 } : leido;
   e.ficheros = [...e.ficheros, nuevo];
   if (nuevo.n) ponerFicha(editorDe(f), nuevo.n);
 };
 
 export const anadirFicheros = async (e, f, lista) => {
-  const id = e.abierta;
+  const vez = e.vez;
   for (const fichero of lista) {
-    if (e.abierta !== id) return;
-    await anadirUno(e, f, fichero);
+    const leido = await comoFichero(fichero);
+    if (e.vez !== vez) return soltarElSobrante(leido);
+    anadirUno(e, f, leido);
   }
   pintarFicheros(e, f);
 };
