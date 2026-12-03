@@ -8,11 +8,11 @@
 // delante de la nota («[ANALISIS] …»). Las de Remedy traen su etiqueta en el
 // texto; su visibilidad no viene en la foto, así que no se dice.
 
-// Quién ve una nota, con su nombre y para quién es (el menú de la caja de escribir).
+// Quién ve una nota, con su nombre.
 export const VISIBILITY = {
-  private: { label: 'Privada', hint: 'Solo tú' },
-  internal: { label: 'Interna', hint: 'El equipo' },
-  public: { label: 'Pública', hint: 'También el centro' },
+  private: { label: 'Privada' },
+  internal: { label: 'Interna' },
+  public: { label: 'Pública' },
 };
 
 export const NOTE_TAGS = [
