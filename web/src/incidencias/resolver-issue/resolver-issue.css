@@ -122,7 +122,7 @@ a.rv-id:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .rv-extras li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rv-extras li small { color: var(--text-low); font-variant-numeric: tabular-nums; }
 .rv-extras li .rv-img-x { position: static; opacity: 1; width: 20px; height: 20px; font-size: 13px; }
-.rv-gen.leaving, .rb.leaving, .rv-review.leaving, .rv-cap.leaving, .rv-warn.leaving { opacity: 0; filter: blur(6px); transition: opacity .3s ease, filter .3s ease; }
+.ld.leaving, .rv-gen.leaving, .rb.leaving, .rv-review.leaving, .rv-cap.leaving, .rv-warn.leaving { opacity: 0; filter: blur(6px); transition: opacity .3s ease, filter .3s ease; }
 @keyframes rv-fade-in { from { opacity: 0; filter: blur(6px); } }
 .rv-review:not([hidden]), .rv-cap-final { animation: rv-fade-in .5s ease both; }
 @media (prefers-reduced-motion: reduce) {

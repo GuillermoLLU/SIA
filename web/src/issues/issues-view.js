@@ -13,12 +13,9 @@ import { pickClick, openPicker, closePickers } from '../ui/picker.js';
 import { workScreen, releaseDialogHtml } from './work-screen.js';
 import { createNotes } from './notes-view.js';
 import { actionForm, readAction, isComplete, chaseNote, chaseTarget, contactNote } from './actions.js';
-import { mountChipDrag } from './chip-drag.js';
 import { knowsOrigin, originOf } from './origin.js';
 import { crossfade } from '../ui/crossfade.js';
 import { mountTips } from './tip.js';
-import { createEscalator } from './escalate-view.js';
-import { DESTINATIONS, OPEN_TICKETS } from './escalate-mock.js';
 import { callForm, callReady, callNote, suggestedPhone } from './call.js';
 import { transferForm, reassignForm, readTransfer, transferNote } from './transfer.js';
 import { splitForm, readSplit, splitNotice } from './split.js';
@@ -35,7 +32,7 @@ const ISSUE_ENTER_MS = 1000; // lo que dura la entrada de una issue (issues.css)
 // openChat(host, issue) → { dispose }: el chat de la issue (lo pone main.js).
 // dialogs: los diálogos de la app (ui/dialog.js), para confirmar antes de devolver.
 
-export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver }) => {
+export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador }) => {
   const failed = (text) => (toast?.error || toast)?.(text);   // lo que falla, en rojo
   let data = null, now = new Date(), opened = null, onDesk = false, workTab = 'detail', chat = null, loading = false, picking = false;
   let issue = null; // la issue abierta: Escalar mira su criticidad, su estado y su ticket
@@ -304,8 +301,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
   // Acciones: su formulario encima de la pantalla de trabajo. De momento se
   // valida y se avisa: nada sale hacia Remedy hasta conectar SIGLO.
   let people = [], offEscape = null;
-  const closeAction = () => { resolver.cerrar(); escalator.close(); root.querySelector('.iss-modal')?.remove(); offEscape?.(); offEscape = null; };
-  const chipDrag = mountChipDrag(root);
+  const closeAction = () => { resolver.cerrar(); escalador.cerrar(); root.querySelector('.iss-modal')?.remove(); offEscape?.(); offEscape = null; };
   const resolver = crearResolver(root, { dialogos: dialogs, avisar: toast, alResolver: async () => {
     const fresh = await api.desk().catch(() => null);
     closeAction();
@@ -313,10 +309,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     toast?.('Informe enviado e incidencia resuelta. De momento no sale hacia Remedy (falta conectar SIGLO).');
   } });
 
-  // Escalar vive en su módulo (escalate-view.js), con el catálogo y los tickets abiertos de prueba
-  // (escalate-mock.js). Al cerrar tras escalar, la incidencia ya está tratada: se vuelve a la mesa, como
-  // al resolver (aún no sale hacia Remedy, así que la mesa no cambia).
-  const escalator = createEscalator(root, { api, dialogs, toast, dests: DESTINATIONS, tickets: OPEN_TICKETS, onEscalated: async (target, mode) => {
+  const escalador = crearEscalador(root, { dialogos: dialogs, avisar: toast, alEscalar: async (target, mode) => {
     const rootCause = issue?.status === 'RESOLVED';
     const fresh = await api.desk().catch(() => null);
     closeAction();
@@ -333,7 +326,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     if (key === 'resolve') return resolver.abrir(opened, issue?.link || null, closeAction);
     if (key === 'split') return openSplit();
     // Escape: con la lista del selector abierta la cierra; si no, cierra la ventana
-    if (key === 'escalate') return escalator.open(issue, issue?.link || null, () => (openPicker(root) ? closePickers(root) : closeAction()));
+    if (key === 'escalate') return escalador.abrir(issue, issue?.link || null, () => (openPicker(root) ? closePickers(root) : closeAction()));
     // traspasar: solo a quien tiene el conocimiento de su origen (SGA, SISU)
     if (key === 'transfer') people = (await api.teammates()).filter((p) => knowsOrigin(p.groups, issue));
     const empty = key === 'transfer' ? `Nadie más tiene el conocimiento de ${originOf(issue)}` : '';
@@ -537,6 +530,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
 
   return {
     show: () => showDesk().catch((err) => { root.innerHTML = `<div class="iss-page"><p class="iss-empty">No se pudieron cargar las incidencias: ${esc(err.message)}</p></div>`; }),
-    dispose: () => { resolver.soltar(); escalator.close(); chipDrag.dispose(); notes.dispose(); incoming.dispose(); clearInterval(refresher); window.removeEventListener('focus', picked); closeChat(); },
+    dispose: () => { resolver.soltar(); escalador.soltar(); notes.dispose(); incoming.dispose(); clearInterval(refresher); window.removeEventListener('focus', picked); closeChat(); },
   };
 };

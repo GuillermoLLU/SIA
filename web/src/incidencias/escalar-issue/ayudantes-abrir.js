@@ -1,0 +1,76 @@
+import { onEscape } from '../../ui/dialog.js';
+import { abrirEnElBridge } from './ayudantes-bridge.js';
+import { guardarLoPendiente } from './ayudantes-borrador.js';
+import { fundir, seguirElTemporizador } from './ayudantes-borrador-del-ticket.js';
+import { soltarLosFicheros } from './ayudantes-ficheros.js';
+import { formulario } from './ayudantes-formulario.js';
+import { irAlPaso } from './ayudantes-pasos.js';
+import { pintarPie } from './ayudantes-pie.js';
+import { pasoDondeSeguir } from './ayudantes-reglas.js';
+import { buscarEscalados } from './ayudantes-tickets.js';
+import { bloqueadoHtml, buscandoHtml, formularioHtml } from './ayudantes-vista.js';
+import { BUSQUEDA_MS, CON_AYUDA, LLEGADA_MS } from './constantes.js';
+
+const llegar = (f) => {
+  f.removeAttribute('aria-busy');
+  f.classList.replace('searching', 'arriving');
+  setTimeout(() => f.classList.remove('arriving'), LLEGADA_MS);
+};
+
+const buscarPrimero = async (e, f) => {
+  f.classList.add('searching');
+  f.setAttribute('aria-busy', 'true');
+  f.querySelector('.rv-body').insertAdjacentHTML('afterbegin', buscandoHtml());
+  const caja = f.querySelector('.iss-esc-searching');
+  await new Promise((listo) => { seguirElTemporizador(e)(setTimeout(listo, BUSQUEDA_MS)); });
+  await fundir(e, caja.querySelector('[data-loader]'));
+  caja.remove();
+  llegar(f);
+  f.querySelector('[name="linked"]:checked, [name="linked"]')?.focus();
+};
+
+const empezar = (e, inicio, enlace) => {
+  e.raiz.insertAdjacentHTML('beforeend', `<div class="iss-modal">${formularioHtml({ issue: e.issue, destinos: e.destinos, encontrados: e.encontrados, comprobado: inicio.check, guardado: inicio.draft, enlace })}</div>`);
+  const f = formulario(e);
+  pintarPie(f);
+  const paso = pasoDondeSeguir(inicio.draft, { destinos: e.destinos, issue: e.issue });
+  return paso > 1 ? irAlPaso(e, f, paso) : buscarPrimero(e, f);
+};
+
+export const abrir = async (e, issue, enlace, alCerrar) => {
+  await e.guardando;
+  const inicio = await abrirEnElBridge(e.api, issue.id);
+  Object.assign(e, { abierta: issue.id, issue, comprobado: inicio.check, encontrados: buscarEscalados(issue, e.abiertos), alCerrar, ficheros: [], ultimaImagen: 0, hecho: null });
+  e.alEscape = onEscape(alCerrar);
+  if (!inicio.check.missing.length) return empezar(e, inicio, enlace);
+  e.raiz.insertAdjacentHTML('beforeend', `<div class="iss-modal">${bloqueadoHtml(issue.id, inicio.check)}</div>`);
+  e.raiz.querySelector('[data-escalate-chat]').focus();
+};
+
+const avisarLoHecho = (e) => {
+  const hecha = e.hecho;
+  e.hecho = null;
+  e.alEscalar(hecha.target, hecha.mode);
+};
+
+export const cerrar = (e) => {
+  guardarLoPendiente(e);
+  clearTimeout(e.temporizador);
+  clearTimeout(e.temporizadorDelDetalle);
+  e.alEscape?.();
+  e.alEscapeDelDetalle?.();
+  soltarLosFicheros(e);
+  Object.assign(e, { temporizador: null, alEscape: null, alEscapeDelDetalle: null, abierta: null, alCerrar: null, ficheros: [] });
+  if (e.hecho) avisarLoHecho(e);
+};
+
+export const alPedirAyuda = (e, evento) => {
+  if (!evento.target.closest('[data-escalate-chat]')) return;
+  e.alCerrar();
+  e.avisar(CON_AYUDA);
+};
+
+export const soltar = (e) => {
+  cerrar(e);
+  e.cursor.remove();
+};

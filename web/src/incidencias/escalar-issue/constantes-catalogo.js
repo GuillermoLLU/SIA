@@ -1,10 +1,4 @@
-// Datos de prueba de Escalar, hasta tener el catálogo completo de #34 y los
-// eventos de SIA (#24): un extracto del mapa de escalado de soporte ECOM (un
-// destino de cada tipo) y tickets ya abiertos para vincular.
-
-// level: N2 o N3 · via: por dónde se escala · opens: lo que abre (jira, remedy o none)
-// · project: el proyecto de Jira que abre, para comprobar el ticket.
-export const DESTINATIONS = [
+export const DESTINOS = [
   { id: 'sisupac', name: 'SISUPAC · N3 SISU', level: 'N3', via: 'SIGLO', opens: 'jira', project: 'SISUPAC' },
   { id: 'sisustock', name: 'SISUSTOCK · N3 SISU', level: 'N3', via: 'SIGLO', opens: 'jira', project: 'SISUSTOCK' },
   { id: 'sgaewmsap', name: 'SGAEWMSAP · N3 SGA', level: 'N3', via: 'SIGLO', opens: 'jira', project: 'SGAEWMSAP' },
@@ -19,12 +13,7 @@ export const DESTINATIONS = [
   { id: 'as400', name: 'AS400 · N2', level: 'N2', via: 'Correo', opens: 'remedy' },
   { id: 'operaciones', name: 'Operaciones/Implantaciones · N2', level: 'N2', via: 'Correo', opens: 'none' },
 ];
-
-// Escalados abiertos que ya esperan otras issues, con el centro y el módulo del problema: sobre
-// ellos busca SIA al abrir Escalar (findEscalations, escalate.js), hasta tener la búsqueda en Jira.
-// Con lo que enseña su detalle (escalate-form.js ticketDetailHtml): estado, prioridad del Jira,
-// último movimiento, descripción, último comentario y las incidencias que esperan (issues: cuántas).
-export const OPEN_TICKETS = [
+export const TICKETS_ABIERTOS = [
   { ticket: 'SISUPAC-9211', dest: 'sisupac', title: 'Lentitud RFID en packing', issues: 5, since: '2026-10-27 09:12', center: '100497', module: 'RFID',
     state: 'En curso', priority: 'HIGH', moved: '2026-10-29 11:40',
     description: 'Desde el 27/10 los lectores RFID de packing tardan más de 30 s en validar las lecturas contra SGA en varios centros. Las cajas se quedan paradas en la mesa; reiniciar el servicio RFID del puesto lo alivia unas horas.',

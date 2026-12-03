@@ -13,10 +13,7 @@ export const ACTIONS = {
   resolve: {
     label: 'Resolver',
   },
-  // el asistente es propio (escalate-form.js y escalate-view.js), con sus pasos en escalate.js
-  escalate: {
-    label: 'Escalar',
-  },
+  escalate: { label: 'Escalar' },
   // la ventana es propia (call.js): el teléfono y lo que se habló; queda como nota
   call: {
     label: 'Llamada',
