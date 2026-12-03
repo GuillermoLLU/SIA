@@ -1,5 +1,5 @@
 import { filaDelEquipoHtml, filaMiaHtml } from './ayudantes-fila.js';
-import { cuandoFrenteAHoy, lasDelEquipo, lasMias } from './ayudantes-reglas.js';
+import { cuandoFrenteAHoy, lasMias, sinResolver } from './ayudantes-reglas.js';
 import { DE_QUIEN, MAXIMO_DE_MIAS, NADA_DEL_EQUIPO, NADA_MIO, PISTA, TITULO } from './constantes.js';
 
 const pestanasHtml = (elegida) => `<div class="iss-follow" role="tablist" aria-label="De quién">${DE_QUIEN.map(([clave, nombre]) =>
@@ -21,6 +21,6 @@ export const tarjetaDeLasMiasHtml = ({ mias, escalados, ahora }, refrescar) => {
 };
 
 export const tarjetaDelEquipoHtml = ({ escalados, ahora }, refrescar) => {
-  const filas = lasDelEquipo(escalados.items);
+  const filas = sinResolver(escalados.items);
   return tarjetaHtml({ elegida: 'team', cuantas: filas.length, refrescar, cuerpo: listaHtml(filas.map((e) => filaDelEquipoHtml(e, ahora)), NADA_DEL_EQUIPO), pie: pieHtml(escalados.checkedAt, ahora) });
 };

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cuando, cuandoFrenteAHoy, cuandoIso, lasDelEquipo, lasMias, quietud } from '../ayudantes-reglas.js';
+import { cuando, cuandoFrenteAHoy, cuandoIso, lasMias, quietud, sinResolver } from '../ayudantes-reglas.js';
 import { AHORA } from './constantes.js';
 
 test('cuándo, de una fecha de Remedy: el día y el mes y la hora', () => {
@@ -39,10 +39,10 @@ test('las mías llevan el Jira de su escalado, sin las de Jira resuelto y en su 
 });
 
 test('sin pendientes ni escalados no sale ninguna', () => {
-  assert.deepEqual([lasMias([], []), lasDelEquipo([])], [[], []]);
+  assert.deepEqual([lasMias([], []), sinResolver([])], [[], []]);
 });
 
 test('los del equipo, sin los de Jira resuelto y en su orden', () => {
   const escalados = [{ id: 'a', jira: { state: 'open' } }, { id: 'b', jira: { state: 'resolved' } }, { id: 'c', jira: { state: 'discarded' } }];
-  assert.deepEqual(lasDelEquipo(escalados).map(({ id }) => id), ['a', 'c']);
+  assert.deepEqual(sinResolver(escalados).map(({ id }) => id), ['a', 'c']);
 });

@@ -34,5 +34,4 @@ export const MUTANTES = [
   { fichero: F, busca: 'jira: jira.get(i.id)', cambia: 'jira: null', pruebas: R },
   { fichero: F, busca: 'sinResolver(conSuJira(mias, escalados))', cambia: 'conSuJira(mias, escalados)', pruebas: R },
   { fichero: F, busca: 'sinResolver(conSuJira(mias, escalados))', cambia: 'sinResolver(mias)', pruebas: R },
-  { fichero: F, busca: '=> sinResolver(escalados)', cambia: '=> escalados', pruebas: R },
 ];

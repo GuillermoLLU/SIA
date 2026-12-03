@@ -23,7 +23,7 @@ export const quietud = (i, ahora) => {
   return { nivel: nivel(dias), texto: `${dias} ${dias === 1 ? 'día' : 'días'}` };
 };
 
-const sinResolver = (lista) => lista.filter((i) => i.jira?.state !== 'resolved');
+export const sinResolver = (lista) => lista.filter((i) => i.jira?.state !== 'resolved');
 
 const conSuJira = (mias, escalados) => {
   const jira = new Map(escalados.map((e) => [e.id, e.jira]));
@@ -31,5 +31,3 @@ const conSuJira = (mias, escalados) => {
 };
 
 export const lasMias = (mias, escalados) => sinResolver(conSuJira(mias, escalados));
-
-export const lasDelEquipo = (escalados) => sinResolver(escalados);
