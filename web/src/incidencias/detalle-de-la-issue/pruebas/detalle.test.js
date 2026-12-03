@@ -33,3 +33,8 @@ test('el historial: cada cambio con su hora, de qué estado a cuál; sin estado 
 test('sin cambios de estado, lo dice', () => {
   assert.match(detalleHtml(issue({ changes: [] })), /<ol class="iss-tl" data-marca="historial"><li>Sin cambios de estado\.<\/li><\/ol>/);
 });
+
+test('un cambio sin estado nuevo, vacío o ausente, se queda solo con su hora', () => {
+  const html = detalleHtml(issue({ changes: [['2026-10-29 09:05', 'Assigned', ''], ['2026-10-29 10:00', '', undefined]] }));
+  assert.match(html, /<ol class="iss-tl" data-marca="historial"><li><time>29\/10 09:05<\/time>Asignada → <\/li><li><time>29\/10 10:00<\/time><\/li><\/ol>/);
+});
