@@ -1,0 +1,12 @@
+.iss-load { display: inline-flex; align-items: center; font-size: 13px; line-height: 20px; text-transform: uppercase; color: var(--text); cursor: pointer; white-space: nowrap; transition: color var(--motion-state); }
+.iss-load:hover { color: var(--text-low); }
+.iss-load:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 1px; }
+.iss-date:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 1px; }
+.iss-busy { opacity: .6; cursor: progress; }
+.iss-none .iss-load { height: 40px; margin-top: 8px; padding: 0 24px; color: var(--surface); background: var(--accent); }
+.iss-none .iss-load:hover { color: var(--surface); background: color-mix(in srgb, var(--accent) 74%, var(--surface)); }
+.iss-date { margin-left: auto; font-size: 12px; color: var(--text-low); white-space: nowrap; cursor: pointer; transition: color var(--motion-state); }
+.iss-date:hover { color: var(--text); text-decoration: underline; }
+.iss-date.stale { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; font-weight: 600; color: var(--iss-crit); background: color-mix(in srgb, var(--iss-crit) 12%, transparent); transition: background var(--motion-state); }
+.iss-date.stale:hover { color: var(--iss-crit); text-decoration: none; background: color-mix(in srgb, var(--iss-crit) 20%, transparent); }
+.iss-date svg { flex: none; width: 13px; height: 13px; }

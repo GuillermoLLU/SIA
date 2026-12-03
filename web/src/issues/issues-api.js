@@ -6,7 +6,5 @@ export const createIssuesApi = (api) => {
     checkJira: () => api('/issues/escalations/check', { method: 'POST', body: {} }),
     teammates: async () => (await api('/issues/teammates')).teammates,
     get: (issueId) => api(`/issues/${id(issueId)}`),
-    // el fichero tal cual: el bridge lo lee en streaming
-    upload: (file) => api(`/issues/csv?name=${encodeURIComponent(file.name)}`, { method: 'POST', body: file, type: 'text/csv' }),
   };
 };

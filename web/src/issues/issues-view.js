@@ -23,9 +23,9 @@ const ISSUE_ENTER_MS = 1000; // lo que dura la entrada de una issue (issues.css)
 // openChat(host, issue) → { dispose }: el chat de la issue (lo pone main.js).
 // dialogs: los diálogos de la app (ui/dialog.js).
 
-export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion, crearSeguimiento, crearDevolucion, crearCogida }) => {
+export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion, crearSeguimiento, crearDevolucion, crearCogida, crearCarga }) => {
   const failed = (text) => (toast?.error || toast)?.(text);   // lo que falla, en rojo
-  let data = null, now = new Date(), opened = null, onDesk = false, workTab = 'detail', chat = null, loading = false, picking = false;
+  let data = null, now = new Date(), opened = null, onDesk = false, workTab = 'detail', chat = null;
   let issue = null; // la issue abierta: Escalar mira su criticidad, su estado y su ticket
   let follow = 'mine'; // Seguimiento: 'mine' (lo mío) o 'team' (los escalados de todo el equipo)
   const closeChat = () => { chat?.dispose(); chat = null; };
@@ -36,12 +36,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
   const atencion = crearAtenderLlamada(root, { avisar: toast });
   // el tooltip de «Traspasada» se saca al body: al repintar, fuera, o se quedaría flotando
   const hideTip = mountTips(root);
-
-  // Cargar la foto (el CSV de la consulta de Remedy, hasta leer de Remedy).
-  const fileLabel = (cls, label, title = '') => `<label class="${cls} ${loading ? 'iss-busy' : ''}" title="${title}">${loading ? 'Cargando…' : label}<input type="file" accept=".csv,text/csv" data-csv hidden ${loading ? 'disabled' : ''}></label>`;
-  const loadButton = (label) => fileLabel('iss-load', label);
-  // La fecha de los datos es también el botón de cargar otra foto.
-  const snapButton = ({ date, stale }) => fileLabel(`iss-date${stale ? ' stale' : ''}`, `${date}${stale ? REFRESH_ICON : ''}`, stale ? 'Datos de Remedy sin actualizar: pulsa para cargar un CSV nuevo. Lo medido en SIA sí es de hoy.' : 'Datos de Remedy: pulsa para cargar otro CSV');
 
   // Seguimiento: lo mío o lo del equipo.
   const followTabs = () => `<div class="iss-follow" role="tablist" aria-label="De quién">${[['mine', 'Mías'], ['team', 'Equipo']].map(([k, label]) =>
@@ -61,7 +55,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     onDesk = true;
     if (!data.taken) {
       root.innerHTML = `<div class="iss-page">
-        <div class="iss-none"><b>Aún no hay incidencias</b><span>De momento se cargan con el CSV de la consulta de Remedy (vale el mismo que el de Métricas); cuando SIA lea de Remedy, saldrán de ahí.</span>${loadButton('Cargar CSV')}</div></div>`;
+        <div class="iss-none"><b>Aún no hay incidencias</b><span>De momento se cargan con el CSV de la consulta de Remedy (vale el mismo que el de Métricas); cuando SIA lea de Remedy, saldrán de ahí.</span>${carga.botonHtml()}</div></div>`;
       return;
     }
     const { today, history, next } = data;
@@ -96,7 +90,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
         </div>
         <aside class="iss-rail">
         <section class="iss-card iss-today">
-          <div class="iss-card-h"><h3>Hoy</h3>${snapButton(snapshotInfo(data.taken, now))}</div>
+          <div class="iss-card-h"><h3>Hoy</h3>${carga.fechaHtml(snapshotInfo(data.taken, now))}</div>
           <div class="iss-big"><b>${today.resolved}</b><span>resueltas · objetivo ${GOAL.min}–${GOAL.max}<br>${today.sga} de SGA · ${today.sisu} de SISU</span></div>
           <div class="iss-progress" role="img" aria-label="${today.resolved} de ${GOAL.max}"><i style="width:${Math.min(100, today.resolved / GOAL.max * 100)}%"></i><em style="left:${GOAL.min / GOAL.max * 100}%"></em></div>
           <dl><dt>Cogidas en SIA</dt><dd>${history.claimedToday}</dd><dt>En curso</dt><dd>${count('doing')} <small>/ ${data.maxDoing}</small></dd><dt>Pendientes de terceros</dt><dd>${count('waiting')}</dd></dl>
@@ -144,10 +138,11 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     now = new Date();
     renderDesk();
   };
+  const carga = crearCarga(root, { avisar: toast, avisarDelFallo: failed, alEmpezar: renderDesk, alCargar: loadDesk });
   // La mesa al día sin que se note: solo si se está viendo y sin un selector abierto.
   const refreshQuietly = () => {
     // ni con una ventana abierta ni con el buscador de llamadas en uso
-    const still = () => !onDesk || picking || openPicker(root) || root.querySelector('.iss-modal') || atencion.ocupada();
+    const still = () => !onDesk || carga.eligiendo() || openPicker(root) || root.querySelector('.iss-modal') || atencion.ocupada();
     if (still()) return;
     api.desk().then((d) => {
       if (still()) return;
@@ -236,9 +231,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     const fold = t.closest('[data-keys-toggle]');
     if (fold) return foldKeys(fold.getAttribute('aria-expanded') === 'true');
     if (t.closest('[data-chat-expand]')) return widenChat(!root.querySelector('.iss-work-page')?.classList.contains('chat-wide'));
-    // con el diálogo de elegir fichero abierto no se repinta la mesa: el
-    // cambio llegaría a un input que ya no está en la página
-    if (t.matches('[data-csv]')) { picking = true; return; }
     try {
       // refrescar la mesa (Seguimiento): volver a leerla, con el botón ocupado mientras tanto
       const refresh = t.closest('[data-refresh]');
@@ -314,25 +306,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     closeAction();
     return reasignacion.abrir(e, closeAction);
   };
-  const upload = async (file) => {
-    if (!file) return;
-    loading = true;
-    renderDesk();
-    try {
-      const { meta } = await api.upload(file);
-      toast?.(`Foto cargada: ${meta.issues} incidencias.`);
-    } catch (e) {
-      failed(e.message);
-    }
-    loading = false;
-    await loadDesk();
-  };
-
-  root.addEventListener('change', (e) => {
-    if (e.target.matches('[data-csv]')) { picking = false; upload(e.target.files[0]); }
-  });
-  const picked = () => { picking = false; };
-  window.addEventListener('focus', picked);
 
   // Refresco: solo con la mesa a la vista (no mientras se trabaja una issue).
   const refresher = setInterval(() => {
@@ -342,6 +315,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
 
   return {
     show: () => showDesk().catch((err) => { root.innerHTML = `<div class="iss-page"><p class="iss-empty">No se pudieron cargar las incidencias: ${esc(err.message)}</p></div>`; }),
-    dispose: () => { resolver.soltar(); escalador.soltar(); seguimiento.soltar(); escritura.soltar(); edicion.soltar(); devolucion.soltar(); cogida.soltar(); atencion.soltar(); clearInterval(refresher); window.removeEventListener('focus', picked); closeChat(); },
+    dispose: () => { resolver.soltar(); escalador.soltar(); seguimiento.soltar(); escritura.soltar(); edicion.soltar(); devolucion.soltar(); cogida.soltar(); carga.soltar(); atencion.soltar(); clearInterval(refresher); closeChat(); },
   };
 };

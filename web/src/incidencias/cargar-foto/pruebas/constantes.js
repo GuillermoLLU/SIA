@@ -1,0 +1,11 @@
+export const API_BASE = 'http://bridge.test/api';
+export const CABECERAS = { Authorization: 'Bearer prueba' };
+export const CON_CSV = { 'Content-Type': 'text/csv', ...CABECERAS };
+export const HTML = '<div data-marca="mesa"><section data-marca="hoy"></section><p data-marca="fuera">Fuera</p><input data-marca="otra-entrada"></div>';
+export const FOTO_DE_HOY = { date: '28/10 12:10', stale: false };
+export const FOTO_ANTIGUA = { date: '21/10 10:09', stale: true };
+export const CARGADA = () => ({ status: 200, body: { meta: { file: 'consulta.csv', taken: '2026-10-21T13:10:00.000Z', issues: 3 } } });
+export const NO_ES_CSV = () => ({ status: 400, body: { error: 'Elige un fichero .csv.' } });
+export const SIN_COLUMNAS = () => ({ status: 400, body: { error: 'Ese CSV no es el de la consulta de incidencias: le falta INCIDENTNUMBER.' } });
+export const NOMBRE_RARO = 'consulta & 50% ñ/ #1 😀.csv';
+export const NOMBRE_MAXIMO = `${'a'.repeat(196)}.csv`;
