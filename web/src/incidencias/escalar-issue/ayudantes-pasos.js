@@ -50,12 +50,12 @@ export const irAlPaso = (e, f, n) => {
   f.querySelector('.rv-body').scrollLeft = 0;
 };
 
-export const moverA = (e, f, n) => {
+const moverA = (e, f, n) => {
   irAlPaso(e, f, n);
   guardarYa(e, f);
 };
 
-export const senalar = (f, { field, text }) => {
+const senalar = (f, { field, text }) => {
   if (LISTAS[field]) return flashEmpty(f.querySelector(LISTAS[field]), f.querySelector('.rv-body'), text);
   const campo = field === 'reason' ? editorDe(f) : f.elements[field];
   return flashEmpty(campo, campo.closest('.iss-field, .iss-esc-open, .iss-esc-find'), text);

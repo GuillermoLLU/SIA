@@ -4,7 +4,7 @@ import { FEED, ULTIMO } from './constantes.js';
 
 export const esUnir = (f) => f.elements.mode.value === 'link';
 
-export const alcanzado = (f) => Number(f.dataset.reached ?? 1);
+const alcanzado = (f) => Number(f.dataset.reached ?? 1);
 
 export const yaAlcanzado = (f, k) => {
   const flujo = flujoDe(f.elements.mode.value);

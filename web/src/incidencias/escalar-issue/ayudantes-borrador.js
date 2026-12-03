@@ -3,7 +3,7 @@ import { marcarElBorrador, valoresDe } from './ayudantes-formulario.js';
 import { localCorta } from './ayudantes-textos.js';
 import { AUTOGUARDADO_MS } from './constantes.js';
 
-export const enCola = (e, trabajo) => {
+const enCola = (e, trabajo) => {
   e.guardando = e.guardando.then(trabajo);
   return e.guardando;
 };

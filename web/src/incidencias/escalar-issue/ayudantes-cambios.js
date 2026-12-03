@@ -6,7 +6,7 @@ import { enlazadoHtml, medidorHtml } from './ayudantes-vista.js';
 import { requisitosHtml } from './ayudantes-vista-pasos.js';
 import { FORMULARIO } from './constantes.js';
 
-export const sincronizarRestaurar = (f) => {
+const sincronizarRestaurar = (f) => {
   const marca = f.querySelector('[data-restore-note]');
   const cambiada = f.elements.reason.value !== marca.dataset.original;
   marca.classList.toggle('changed', cambiada);

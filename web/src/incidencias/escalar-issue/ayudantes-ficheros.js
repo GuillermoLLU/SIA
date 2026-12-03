@@ -5,7 +5,7 @@ import { FORMULARIO } from './constantes.js';
 
 export const hayFicheros = (evento) => [...evento.dataTransfer.types].includes('Files');
 
-export const pintarFicheros = (e, f) => {
+const pintarFicheros = (e, f) => {
   f.querySelector('[data-esc-file-list]').innerHTML = ficherosHtml(e.ficheros);
 };
 

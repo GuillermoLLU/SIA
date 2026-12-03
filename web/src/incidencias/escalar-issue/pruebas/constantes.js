@@ -4,7 +4,7 @@ export const API_BASE = 'http://bridge.test/api';
 export const HTML = `<div data-marca="mesa"></div>${DIALOGO}`;
 const nota = (at, text) => ({ at, who: 'ANA', text });
 export const ANALISIS = nota('2026-10-28 10:03', 'La cola <se llena> al leer un bulto sin etiqueta');
-export const ANTECEDENTES = nota('2026-10-28 10:02', 'Pasó en la PDA 2 la semana pasada');
+const ANTECEDENTES = nota('2026-10-28 10:02', 'Pasó en la PDA 2 la semana pasada');
 const NOTAS = [
   { key: 'initial', label: 'Situación inicial', note: nota('2026-10-28 10:00', 'La PDA 3 no lee') },
   { key: 'recurrence', label: 'Recurrencia', note: nota('2026-10-28 10:01', 'Primera vez') },
