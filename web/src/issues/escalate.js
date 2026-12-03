@@ -43,18 +43,25 @@ export const ARTIFACTS = ['SRV', 'WS', 'HHT', 'GUI', 'APK'];
 export const N3_CALL = [{ id: 'yes', label: 'Sí' }, { id: 'no', label: 'No' }];
 export const n3CallLabel = (id) => N3_CALL.find((c) => c.id === id)?.label || '';
 
-// Con «Sí» a «¿Requiere llamada a N3?», los pasos a seguir. Para los N3 SISU: lanzar «create alert» en MoninBot
-// alertando al equipo con su tag de escalado (alertTag, del catálogo). Para los demás N3 aún no hay proceso
-// definido. → [{ text, copy? }] | null
+// Con «Sí» a «¿Requiere llamada a N3?», los pasos a seguir, según la guardia N3 de cada equipo (del catálogo):
+// - con tag de MoninBot (alertTag): lanzar «create alert» alertando al equipo con su tag; si además tiene teléfono de
+//   respaldo (fallback), llamarlo solo si falla MoninBot;
+// - con teléfonos de guardia (guardPhones): llamar a cada uno (con su etiqueta si hay varios);
+// - sin guardia (noGuard), o de poco impacto (lowImpact, sin tag a propósito), se dice;
+// - un N3 SISU sin tag aún: elegirlo en MoninBot. El resto, sin proceso definido. → [{ text, copy? }] | null
 export const MONINBOT_COMMAND = 'create alert';
 export const n3CallSteps = (dest) => {
-  if (dest?.group !== 'N3 SISU') return null;
-  return [
-    { text: 'Ejecuta en MoninBot el comando', copy: MONINBOT_COMMAND },
-    dest.alertTag ? { text: `Alerta al equipo ${dest.module} con su tag de escalado`, copy: dest.alertTag }
-      : dest.lowImpact ? { text: `${dest.module} no tiene tag de escalado: es un módulo sin impacto operacional importante, así que la alerta no debe ser importante` }
-      : { text: `Alerta al equipo ${dest.module}: aún no tiene tag de escalado en SIA, elígelo en MoninBot` },
-  ];
+  if (!isN3(dest)) return null;
+  const phones = dest.guardPhones || [];
+  const call = (p) => ({ text: p.fallback ? 'Solo si falla MoninBot, llama a la guardia' : `Llama a la guardia N3 de ${dest.module}${p.label ? ` (${p.label})` : ''}`, copy: p.phone });
+  if (dest.alertTag) {
+    return [{ text: 'Ejecuta en MoninBot el comando', copy: MONINBOT_COMMAND }, { text: `Alerta al equipo ${dest.module} con su tag de escalado`, copy: dest.alertTag }, ...phones.map(call)];
+  }
+  if (phones.length) return phones.map(call);
+  if (dest.noGuard) return [{ text: `${dest.module} no tiene guardia N3` }];
+  if (dest.lowImpact) return [{ text: 'Ejecuta en MoninBot el comando', copy: MONINBOT_COMMAND }, { text: `${dest.module} no tiene tag de escalado: es un módulo sin impacto operacional importante, así que la alerta no debe ser importante` }];
+  if (dest.group === 'N3 SISU') return [{ text: 'Ejecuta en MoninBot el comando', copy: MONINBOT_COMMAND }, { text: `Alerta al equipo ${dest.module}: aún no tiene tag de escalado en SIA, elígelo en MoninBot` }];
+  return null;
 };
 
 // A un equipo N3 SISU con prioridad Muy importante o más, el error se reporta además en el canal

@@ -195,5 +195,20 @@ test('llamada a N3 en SISU: create alert en MoninBot con el tag de escalado del 
   assert.equal(n3CallSteps(dest('ioplplat'))[1].copy, 'Logistics_Platform');
   // todos los N3 SISU del catálogo tienen tag o son de poco impacto a propósito
   assert.ok(DESTINATIONS.filter((d) => d.group === 'N3 SISU').every((d) => d.alertTag || d.lowImpact));
-  for (const id of ['sgaewmsap', 'era', 'returns']) assert.equal(n3CallSteps(dest(id)), null, `${id}: sin proceso definido`);
+  assert.equal(n3CallSteps(dest('returns')), null);   // N2: sin llamada a N3
+  // N3 Ambas
+  assert.deepEqual(n3CallSteps(dest('wosshpeshp')), [{ text: 'Ejecuta en MoninBot el comando', copy: 'create alert' }, { text: 'Alerta al equipo ESHP con su tag de escalado', copy: 'Ships_eCOM' },
+    { text: 'Solo si falla MoninBot, llama a la guardia', copy: '608 460 023' }]);
+  for (const id of ['sgarfidin-inbound', 'sgarfidin-car']) assert.equal(n3CallSteps(dest(id))[0].copy, '689 253 220');
+  assert.deepEqual(n3CallSteps(dest('fleetmngr')), [{ text: 'Llama a la guardia N3 de Fleet Manager (APL)', copy: '692 961 159' }, { text: 'Llama a la guardia N3 de Fleet Manager (Cloud)', copy: '698 166 588' }]);
+  assert.deepEqual(n3CallSteps(dest('techottimms')), [{ text: 'Ejecuta en MoninBot el comando', copy: 'create alert' }, { text: 'Alerta al equipo IMMS con su tag de escalado', copy: 'Logistics_IMMSWEB' }]);
+  assert.deepEqual(n3CallSteps({ ...dest('techottimms'), alertTag: undefined, noGuard: true }), [{ text: 'IMMS no tiene guardia N3' }]);   // un equipo sin guardia, se dice
+  assert.equal(n3CallSteps(dest('era'))[1].copy, 'Sisu_Backstock');
+  // todos los N3 del catálogo, con su guardia mapeada (o sin ella a propósito)
+  assert.ok(DESTINATIONS.filter((d) => d.group?.startsWith('N3')).every((d) => d.alertTag || d.guardPhones || d.noGuard || d.lowImpact));
+  // N3 SGA: llamar a la guardia N3 del equipo
+  assert.deepEqual(n3CallSteps(dest('sgaewmsap')), [{ text: 'Llama a la guardia N3 de EWMS', copy: '619 384 372' }]);
+  const phones = Object.fromEntries(DESTINATIONS.filter((d) => d.group === 'N3 SGA').map((d) => [d.id, n3CallSteps(d)[0].copy]));   // un teléfono cada uno
+  assert.deepEqual(phones, { sgaewmsap: '619 384 372', sgamsrap: '615 908 701', sgamssap: '638 538 257', wospac: '608 253 851', wosinbrcp: '608 101 670',
+    'ploutbnd-car': '689 899 460', 'ploutbnd-gls': '639 337 055', techmobile: '689 253 220' });
 });

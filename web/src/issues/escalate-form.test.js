@@ -285,11 +285,12 @@ test('al acabar, si requiere llamada a N3: crear el grupo en Teams; si no, nada'
   assert.doesNotMatch(doneHtml({ ticket: 'SISUBCKSTK-1234', sample: true }, 'X', 'escalate', false), /Crear grupo/);
 });
 
-test('requisitos: con «Sí» a la llamada a N3 en SISU, los pasos de MoninBot; con «No», ocultos; fuera de SISU, ninguno', () => {
+test('requisitos: con «Sí» a la llamada a N3, los pasos (MoninBot en SISU, el teléfono de la guardia en SGA); con «No», ocultos', () => {
   const yes = reqs({ dest: 'sisupac', n3Call: 'yes' });
   assert.match(yes, /<ol class="iss-esc-callsteps" data-n3-steps><li><span>Ejecuta en MoninBot el comando<\/span><code>create alert<\/code><\/li><li><span>Alerta al equipo SISU Packing con su tag de escalado<\/span><code>Sisu_Packing<\/code><\/li><\/ol>/);
   assert.doesNotMatch(yes.split('data-n3-steps')[1].split('</ol>')[0], /Copiar|data-copy/);
   assert.match(reqs({ dest: 'sisupac', n3Call: 'no' }), /data-n3-steps hidden>/);
   assert.match(reqs({ dest: 'sisupac' }), /data-n3-steps hidden>/);
-  assert.doesNotMatch(reqs({ dest: 'sgaewmsap', n3Call: 'yes' }), /data-n3-steps/);
+  assert.match(reqs({ dest: 'sgaewmsap', n3Call: 'yes' }), /<ol class="iss-esc-callsteps" data-n3-steps><li><span>Llama a la guardia N3 de EWMS<\/span><code>619 384 372<\/code><\/li><\/ol>/);
+  assert.doesNotMatch(reqs({ dest: 'returns', n3Call: 'yes' }), /data-n3-steps/);   // N2
 });

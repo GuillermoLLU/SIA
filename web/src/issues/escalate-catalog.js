@@ -65,13 +65,28 @@ export const DESTINATIONS = [
 // Sisu Shipment (Sisu_Shipments), Sisu Auth (Sisu_Login) y Sisu Cloud (Sisu_Cloud) no tienen destino en el catálogo
 // de la #185.
 const ALERT_TAGS = {
-  ioplplat: 'Logistics_Platform', sisubckstk: 'SISU_Backstock', sisustock: 'Sisu_Stock', sisustockg: 'Sisu_Stock', sisusort: 'Sisu_Sorting', sisupick: 'Sisu_Picking', sisupac: 'Sisu_Packing',
+  wosshpeshp: 'Ships_eCOM', era: 'Sisu_Backstock', techottimms: 'Logistics_IMMSWEB', ioplplat: 'Logistics_Platform', sisubckstk: 'SISU_Backstock', sisustock: 'Sisu_Stock', sisustockg: 'Sisu_Stock', sisusort: 'Sisu_Sorting', sisupick: 'Sisu_Picking', sisupac: 'Sisu_Packing',
   sisuorderm: 'Sisu_Ordermanagement', sisuordt: 'Sisu_Ordermanagement', sisuinbnd: 'Sisu_Inbound', sisuarch: 'SISU_Architecture',
 };
+// Los teléfonos de la guardia N3 de cada equipo, para la llamada a N3 fuera de horario de oficina: [{ phone, label?,
+// fallback? }]. label: de qué guardia es (cuando hay varias); fallback: solo si falla la alerta de MoninBot.
+const GUARD_PHONES = {
+  sgaewmsap: [{ phone: '619 384 372' }], sgamsrap: [{ phone: '615 908 701' }], sgamssap: [{ phone: '638 538 257' }],
+  wospac: [{ phone: '608 253 851' }], wosinbrcp: [{ phone: '608 101 670' }], 'ploutbnd-car': [{ phone: '689 899 460' }],
+  'ploutbnd-gls': [{ phone: '639 337 055' }], techmobile: [{ phone: '689 253 220' }],
+  wosshpeshp: [{ phone: '608 460 023', fallback: true }],
+  'sgarfidin-inbound': [{ phone: '689 253 220' }], 'sgarfidin-car': [{ phone: '689 253 220' }],
+  fleetmngr: [{ phone: '692 961 159', label: 'APL' }, { phone: '698 166 588', label: 'Cloud' }],
+};
+// Sin guardia N3 (ahora mismo, ninguno).
+const NO_GUARD = new Set([]);
+
 // Sin tag a propósito (de momento): módulos sin impacto operacional importante, así que su alerta no debe ser importante.
 const LOW_IMPACT = new Set(['sisuvmngr', 'sisuperfor']);
 for (const d of DESTINATIONS) {
   if (ALERT_TAGS[d.id]) d.alertTag = ALERT_TAGS[d.id];
   if (LOW_IMPACT.has(d.id)) d.lowImpact = true;
+  if (GUARD_PHONES[d.id]) d.guardPhones = GUARD_PHONES[d.id];
+  if (NO_GUARD.has(d.id)) d.noGuard = true;
 }
 
