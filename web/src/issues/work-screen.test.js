@@ -8,7 +8,7 @@ const issue = (o = {}) => ({ id: 'INC1', text: 'PDA <sin imagen>', priority: 'HI
 const now = new Date('2026-10-01T12:00:00');
 
 test('la pantalla: tres pestañas (Detalle, Notas y Relacionadas), Detalle por defecto, sin análisis de la IA y el texto escapado', () => {
-  const html = workScreen({ issue: issue(), sameCenter: [], now, mine: false });
+  const html = workScreen({ issue: issue(), sameCenter: [], now, mine: false, barra: '<form data-note-form></form>' });
   assert.deepEqual([...html.matchAll(/data-wtab="([a-z]+)"/g)].map((m) => m[1]), ['detail', 'notes', 'related'], 'las notas de Remedy y las del equipo, en una sola: Seguimiento');
   assert.match(html, /data-wtab="detail" aria-selected="true"/);
   assert.match(html, /data-wtab="notes" aria-selected="false">Seguimiento</);
@@ -18,7 +18,7 @@ test('la pantalla: tres pestañas (Detalle, Notas y Relacionadas), Detalle por d
   assert.doesNotMatch(html, /data-chat-head|iss-chat-note/, 'la cabecera del chat la pinta el propio chat');
   assert.match(html, /<div class="iss-chat-body"><\/div>/);
   assert.doesNotMatch(html, /data-act="note"/);
-  assert.match(html, /data-note-form/);
+  assert.match(html, /data-wpanel="notes" hidden>[^]*<\/ol><\/div>\s*<form data-note-form><\/form>\s*<\/div>/, 'la barra de escribir que le dan, bajo la conversación');
   assert.match(html, /Por conectar/);
   assert.equal((html.match(/iss-pending/g) || []).length, 1);
   assert.match(html, /PDA &lt;sin imagen&gt;/);

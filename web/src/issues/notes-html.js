@@ -4,12 +4,11 @@
 // plegada a una línea (la primera frase y quién la ve) que se despliega entera
 // al pulsarla; los movimientos (cogida, devuelta, traspasada, asignada) y las
 // llamadas al centro, como un hito en la misma línea de tiempo: su icono en el
-// sitio del avatar y una frase. Abajo, la barra de escribir: quién la verá
-// (menú), la etiqueta (menú) y Enviar.
+// sitio del avatar y una frase.
 import { esc, svg } from '../ui/html.js';
 import { initials } from '../ui/initials.js';
 import { whenLabel } from './format.js';
-import { VISIBILITY, VISIBILITIES, NOTE_TAGS, tagLabel, firstSentence, hasMore, canEditNote, callOf, notesFeed, noteCount } from './notes.js';
+import { VISIBILITY, tagLabel, firstSentence, hasMore, canEditNote, callOf, notesFeed, noteCount } from './notes.js';
 
 const icon = (paths) => svg(paths, { width: 2, hidden: true });
 const ICON = {
@@ -18,9 +17,6 @@ const ICON = {
   public: icon('<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>'),
 };
 const CHEV = icon('<path d="M6 9l6 6 6-6"/>');
-const TAG = icon('<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2"/>');
-const SEND = icon('<path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>');
-const CROSS = icon('<path d="M6 6l12 12M18 6L6 18"/>');
 
 // Quién: un avatar con sus iniciales (sin nombre, un interrogante).
 const avatar = (name) => `<span class="iss-avatar${name ? '' : ' unknown'}" aria-hidden="true">${esc(initials(name))}</span>`;
@@ -106,24 +102,6 @@ export const notesListHtml = (feed, { open = new Set(), meId = null, now = new D
   feed.length ? '' : '<li class="nt-empty">Todavía no hay notas.</li>',
 ].join('');
 
-// El botón de quién la verá, con la elegida
-export const visPickHtml = (v) => `${ICON[v]}<span>${VISIBILITY[v].label}</span><i class="nt-pick-chev">${CHEV}</i>`;
-// La barra de escribir: quién la verá (interna de serie), la etiqueta elegida
-// (si hay), el texto, el botón de etiquetas y Enviar; encima, sus dos menús y,
-// con Pública, el aviso de que aún no llega al centro.
-export const noteFormHtml = () => `<form class="nt-form" data-note-form data-visibility="internal" data-tag="" novalidate>
-    <p class="nt-public" data-public-hint hidden>${ICON.public}La verá el centro cuando SIA envíe por SIGLO; de momento se guarda en SIA como pública.</p>
-    <div class="nt-menu" data-vis-menu role="menu" hidden>${VISIBILITIES.map((v) => `<button type="button" role="menuitemradio" data-set-vis="${v}" aria-checked="${v === 'internal'}">${ICON[v]}<b>${VISIBILITY[v].label}</b><small>${VISIBILITY[v].hint}</small></button>`).join('')}</div>
-    <div class="nt-menu nt-tags" data-tag-menu role="menu" hidden>${NOTE_TAGS.map((t) => `<button type="button" role="menuitemradio" data-set-tag="${t.code}" aria-checked="false"><span>${esc(t.label)}</span><code>${t.code}</code></button>`).join('')}</div>
-    <div class="nt-bar">
-      <button type="button" class="nt-pick" data-vis-pick aria-haspopup="menu" aria-expanded="false" title="Quién la verá">${visPickHtml('internal')}</button>
-      <span class="nt-chip" data-tag-chip hidden><span data-tag-name></span><button type="button" data-tag-clear aria-label="Quitar la etiqueta" title="Quitar la etiqueta">${CROSS}</button></span>
-      <textarea name="note" rows="1" placeholder="Escribe una nota…" aria-label="Nota"></textarea>
-      <button type="button" class="nt-tagbtn" data-tag-pick aria-haspopup="menu" aria-expanded="false" aria-label="Etiqueta" title="Etiqueta">${TAG}</button>
-      <button type="submit" class="iss-send" aria-label="Enviar" title="Enviar (Intro)" disabled>${SEND}</button>
-    </div>
-  </form>`;
-
 // Editar una nota propia, en el sitio de su caja: Intro guarda, Escape cancela.
 export const noteEditorHtml = (text) => `<form class="iss-note-edit" data-note-edit novalidate>
     <textarea name="note" rows="3" aria-label="Editar la nota">${esc(text)}</textarea>
@@ -134,7 +112,6 @@ export const noteEditorHtml = (text) => `<form class="iss-note-edit" data-note-e
 export const notesTab = (n) => `Seguimiento${n ? `<span>${n}</span>` : ''}`;
 export const notesPanelHtml = ({ worklog, timeline = [], meId = null, now = new Date() }) => {
   const feed = notesFeed({ worklog, timeline });
-  return `<div class="nt-scroll" data-notes-scroll><ol class="nt-list" data-notes-list>${notesListHtml(feed, { meId, now, remedyMissing: !worklog })}</ol></div>
-      ${noteFormHtml()}`;
+  return `<div class="nt-scroll" data-notes-scroll><ol class="nt-list" data-notes-list>${notesListHtml(feed, { meId, now, remedyMissing: !worklog })}</ol></div>`;
 };
 export const notesCountOf = ({ worklog, timeline = [] }) => noteCount(notesFeed({ worklog, timeline }));

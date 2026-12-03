@@ -24,7 +24,7 @@ const ISSUE_ENTER_MS = 1000; // lo que dura la entrada de una issue (issues.css)
 // openChat(host, issue) → { dispose }: el chat de la issue (lo pone main.js).
 // dialogs: los diálogos de la app (ui/dialog.js), para confirmar antes de devolver.
 
-export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada }) => {
+export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura }) => {
   const failed = (text) => (toast?.error || toast)?.(text);   // lo que falla, en rojo
   let data = null, now = new Date(), opened = null, onDesk = false, workTab = 'detail', chat = null, loading = false, picking = false;
   let issue = null; // la issue abierta: Escalar mira su criticidad, su estado y su ticket
@@ -32,6 +32,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
   const closeChat = () => { chat?.dispose(); chat = null; };
   // la pestaña Seguimiento (las notas) vive en su módulo (notes-view.js): plegar, escribir, editar
   const notes = createNotes({ root, api, toast, me });
+  const escritura = crearEscritura(root, { avisar: toast, alAnotar: () => notes.refresh() });
   const atencion = crearAtenderLlamada(root, { avisar: toast });
   // el tooltip de «Traspasada» se saca al body: al repintar, fuera, o se quedaría flotando
   const hideTip = mountTips(root);
@@ -130,7 +131,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     hideTip();
     now = new Date(); // el histórico y las edades, a la hora de abrirla
     notes.attach(i, timeline);
-    root.innerHTML = workScreen({ issue: i, sameCenter, timeline, now, mine, meId: me?.id, tab: workTab });
+    root.innerHTML = workScreen({ issue: i, sameCenter, timeline, now, mine, meId: me?.id, tab: workTab, barra: escritura.barraHtml(i.id) });
     animateEnter(root.querySelector('.iss-work-page'), 'iss-opening', ISSUE_ENTER_MS);
     if (workTab === 'notes') notes.shown();
     const chatHost = root.querySelector('.iss-chat-body');   // pendiente de un tercero no hay chat
@@ -359,6 +360,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
 
   return {
     show: () => showDesk().catch((err) => { root.innerHTML = `<div class="iss-page"><p class="iss-empty">No se pudieron cargar las incidencias: ${esc(err.message)}</p></div>`; }),
-    dispose: () => { resolver.soltar(); escalador.soltar(); notes.dispose(); atencion.soltar(); clearInterval(refresher); window.removeEventListener('focus', picked); closeChat(); },
+    dispose: () => { resolver.soltar(); escalador.soltar(); notes.dispose(); escritura.soltar(); atencion.soltar(); clearInterval(refresher); window.removeEventListener('focus', picked); closeChat(); },
   };
 };

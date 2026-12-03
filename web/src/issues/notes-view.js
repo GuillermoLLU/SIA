@@ -1,15 +1,12 @@
 // El cableado de la pestaña Seguimiento de una issue (el HTML, notes-html.js; el
-// dominio, notes.js): plegar y desplegar cada nota, elegir quién la verá y su
-// etiqueta, enviar, y editar la propia. Escucha en la vista de Issues (root),
+// dominio, notes.js): plegar y desplegar cada nota y editar la propia. Escucha en la vista de Issues (root),
 // que le dice qué issue se enseña (attach) y le pide repintar tras anotar algo
 // desde otro sitio (refresh, como Reclamar respuesta).
 //
-// deps: root · api (addNote, editNote, timeline) · toast · me ({ id })
-import { notesFeed, noteCount, sendsNote, tagLabel } from './notes.js';
-import { notesListHtml, noteItemHtml, noteEditorHtml, notesTab, visPickHtml } from './notes-html.js';
+// deps: root · api (editNote, timeline) · toast · me ({ id })
+import { notesFeed, noteCount, sendsNote } from './notes.js';
+import { notesListHtml, noteItemHtml, noteEditorHtml, notesTab } from './notes-html.js';
 import { fitNotes } from './notes-fit.js';
-
-const GROW_MAX_PX = 160; // lo que crece la caja de escribir antes de hacer scroll
 
 export const createNotes = ({ root, api, toast, me }) => {
   let issue = null, feed = [], open = new Set();
@@ -61,59 +58,6 @@ export const createNotes = ({ root, api, toast, me }) => {
     paintOne(key);
   };
 
-  // ── La barra de escribir ──
-  const formEl = () => $('[data-note-form]');
-  const closeMenus = () => {
-    const f = formEl();
-    if (!f) return false;
-    const was = [...f.querySelectorAll('[data-vis-menu], [data-tag-menu]')].some((m) => !m.hidden);
-    f.querySelectorAll('[data-vis-menu], [data-tag-menu]').forEach((m) => { m.hidden = true; });
-    f.querySelectorAll('[data-vis-pick], [data-tag-pick]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
-    return was;
-  };
-  const toggleMenu = (which) => {
-    const f = formEl();
-    const menu = f.querySelector(which === 'vis' ? '[data-vis-menu]' : '[data-tag-menu]');
-    const opening = menu.hidden;
-    closeMenus();
-    menu.hidden = !opening;
-    f.querySelector(which === 'vis' ? '[data-vis-pick]' : '[data-tag-pick]').setAttribute('aria-expanded', String(opening));
-  };
-  const setVisibility = (f, v) => {
-    f.dataset.visibility = v;
-    f.classList.toggle('is-public', v === 'public');
-    f.querySelector('[data-vis-pick]').innerHTML = visPickHtml(v);
-    f.querySelectorAll('[data-set-vis]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.setVis === v)));
-    f.querySelector('[data-public-hint]').hidden = v !== 'public';
-  };
-  const setTag = (f, tag) => {
-    f.dataset.tag = tag || '';
-    const chip = f.querySelector('[data-tag-chip]');
-    chip.hidden = !tag;
-    chip.querySelector('[data-tag-name]').textContent = tag ? tagLabel(tag) : '';
-    f.querySelectorAll('[data-set-tag]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.setTag === tag)));
-  };
-  const grow = (ta) => { ta.style.height = 'auto'; ta.style.height = `${Math.min(ta.scrollHeight, GROW_MAX_PX)}px`; };
-  const sync = (f) => { f.querySelector('[type=submit]').disabled = !f.note.value.trim(); };
-
-  // Enviar: se guarda, se repinta (con la nueva desplegada, abajo) y la barra
-  // vuelve a interna y sin etiqueta, para no mandar la siguiente pública sin querer.
-  const send = async (f) => {
-    const body = f.note.value.trim();
-    if (!body || !issue) return;
-    const btn = f.querySelector('[type=submit]');
-    btn.disabled = true;
-    try {
-      await api.addNote(issue.id, body, { visibility: f.dataset.visibility, tag: f.dataset.tag || null });
-      f.note.value = '';
-      grow(f.note);
-      setVisibility(f, 'internal');
-      setTag(f, null);
-      await refresh();
-      toast?.('Nota añadida.');
-    } catch (err) { toast?.(err.message); sync(f); }
-  };
-
   // ── Editar la propia: el editor en el sitio de su caja ──
   const openEditor = (key) => {
     const e = entryOf(key);
@@ -139,16 +83,7 @@ export const createNotes = ({ root, api, toast, me }) => {
 
   const onClick = (ev) => {
     const t = ev.target;
-    const f = formEl();
-    if (f && !t.closest?.('[data-vis-menu], [data-tag-menu], [data-vis-pick], [data-tag-pick]')) closeMenus(); // un clic fuera cierra los menús
     if (!t.closest?.('[data-wpanel="notes"]')) return;
-    if (t.closest('[data-vis-pick]')) return toggleMenu('vis');
-    if (t.closest('[data-tag-pick]')) return toggleMenu('tag');
-    const sv = t.closest('[data-set-vis]');
-    if (sv) { setVisibility(f, sv.dataset.setVis); closeMenus(); return f.note.focus(); }
-    const st = t.closest('[data-set-tag]');
-    if (st) { setTag(f, st.dataset.setTag); closeMenus(); return f.note.focus(); }
-    if (t.closest('[data-tag-clear]')) { setTag(f, null); return f.note.focus(); }
     const ed = t.closest('[data-edit-note]');
     if (ed) return openEditor(ed.dataset.editNote);
     if (t.closest('[data-edit-cancel]')) return paint();
@@ -162,28 +97,14 @@ export const createNotes = ({ root, api, toast, me }) => {
       if (sendsNote(ev)) { ev.preventDefault(); return save(t.closest('[data-note-edit]')); }
       return;
     }
-    if (t.matches?.('[data-note-form] textarea')) {
-      if (ev.key === 'Escape' && closeMenus()) { ev.preventDefault(); ev.stopPropagation(); return; }
-      if (sendsNote(ev)) { ev.preventDefault(); return send(t.closest('[data-note-form]')); }
-      return;
-    }
-    if (t.matches?.('[data-note-fold]') && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); return toggle(t.closest('[data-note-key]').dataset.noteKey); }
-    if (ev.key === 'Escape' && t.closest?.('[data-note-form]') && closeMenus()) { ev.preventDefault(); ev.stopPropagation(); } // con el foco en un menú
-  };
-  const onInput = (ev) => {
-    if (!ev.target.matches?.('[data-note-form] textarea')) return;
-    grow(ev.target);
-    sync(ev.target.closest('[data-note-form]'));
+    if (t.matches?.('[data-note-fold]') && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); toggle(t.closest('[data-note-key]').dataset.noteKey); }
   };
   const onSubmit = (ev) => {
     const ne = ev.target.closest('[data-note-edit]');
-    if (ne) { ev.preventDefault(); return save(ne); }
-    const nf = ev.target.closest('[data-note-form]');
-    if (nf) { ev.preventDefault(); send(nf); }
+    if (ne) { ev.preventDefault(); save(ne); }
   };
   root.addEventListener('click', onClick);
   root.addEventListener('keydown', onKey);
-  root.addEventListener('input', onInput);
   root.addEventListener('submit', onSubmit);
 
   return {
@@ -196,7 +117,6 @@ export const createNotes = ({ root, api, toast, me }) => {
       resized?.disconnect();
       root.removeEventListener('click', onClick);
       root.removeEventListener('keydown', onKey);
-      root.removeEventListener('input', onInput);
       root.removeEventListener('submit', onSubmit);
     },
   };

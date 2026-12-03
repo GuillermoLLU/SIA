@@ -14,7 +14,6 @@ export const VISIBILITY = {
   internal: { label: 'Interna', hint: 'El equipo' },
   public: { label: 'Pública', hint: 'También el centro' },
 };
-export const VISIBILITIES = ['private', 'internal', 'public'];
 
 export const NOTE_TAGS = [
   { code: 'SITUACION INICIAL', label: 'Situación inicial' },

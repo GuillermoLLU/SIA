@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { noteItemHtml, notesListHtml, noteFormHtml, noteEditorHtml, notesTab, notesPanelHtml, visPickHtml } from './notes-html.js';
-import { notesFeed, NOTE_TAGS } from './notes.js';
+import { noteItemHtml, notesListHtml, noteEditorHtml, notesTab, notesPanelHtml } from './notes-html.js';
+import { notesFeed } from './notes.js';
 
 const now = new Date('2026-10-22T20:00:00Z');
 const sia = (o = {}) => ({ key: 'n7', kind: 'note', src: 'sia', id: 7, at: '2026-10-22T19:00:00Z', by: 'Ana López', byId: 'u1', text: 'El perfil <RFID> caducó. El resto entra bien.', tag: 'ANALISIS', visibility: 'internal', edited: null, ...o });
@@ -101,21 +101,6 @@ test('la conversación: con el aviso si la foto no trae las de Remedy; vacía, l
   assert.equal(notesListHtml([], { now }), '<li class="nt-empty">Todavía no hay notas.</li>');
 });
 
-test('la barra de escribir: interna de serie, sin etiqueta, el aviso de pública escondido y Enviar apagado; los menús, con todo', () => {
-  const html = noteFormHtml();
-  assert.match(html, /<form class="nt-form" data-note-form data-visibility="internal" data-tag="" novalidate>/);
-  assert.match(html, /data-public-hint hidden>/);
-  assert.match(html, /data-vis-pick[^>]*>.*<span>Interna<\/span>/s);
-  assert.deepEqual([...html.matchAll(/data-set-vis="(\w+)" aria-checked="(\w+)"/g)].map((m) => `${m[1]}:${m[2]}`), ['private:false', 'internal:true', 'public:false']);
-  assert.match(html, /<b>Privada<\/b><small>Solo tú<\/small>/);
-  assert.match(html, /<b>Pública<\/b><small>También el centro<\/small>/);
-  assert.equal((html.match(/data-set-tag="/g) || []).length, NOTE_TAGS.length);
-  assert.match(html, /data-tag-chip hidden>/);
-  assert.match(html, /<textarea name="note" rows="1" placeholder="Escribe una nota…"/);
-  assert.match(html, /class="iss-send"[^>]*disabled/);
-  assert.match(visPickHtml('public'), /<span>Pública<\/span>/);
-});
-
 test('la pestaña y su panel: el número de notas y todo plegado', () => {
   assert.equal(notesTab(0), 'Seguimiento');
   assert.equal(notesTab(3), 'Seguimiento<span>3</span>');
@@ -123,7 +108,7 @@ test('la pestaña y su panel: el número de notas y todo plegado', () => {
   assert.deepEqual([...html.matchAll(/data-note-key="(r\d)"/g)].map((m) => m[1]), ['r0', 'r1', 'r2']);
   assert.doesNotMatch(html, / open"/, 'ninguna desplegada, tampoco la última');
   assert.match(html, /data-notes-scroll/);
-  assert.match(html, /data-note-form/);
+  assert.doesNotMatch(html, /data-note-form/, 'la barra de escribir la pone la pantalla de trabajo');
 });
 
 test('plegada, la de una sola frase lleva nt-short (si cabe en su línea no se despliega); la que sigue, no', () => {
