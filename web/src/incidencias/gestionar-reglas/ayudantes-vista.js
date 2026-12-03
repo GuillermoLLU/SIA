@@ -10,7 +10,7 @@ export const listaHtml = ({ reglas, actual, borrador }) => `${reglas.map((regla)
 
 const ficha = (catalogo, id, puesto, editable) => `<li class="pr-chip${editable ? ' act' : ''}" data-chip="${esc(id)}"${editable ? ' draggable="true" role="button" tabindex="0"' : ''}>${puesto === null ? '' : `<span class="pr-chip-n">${puesto + 1}</span>`}<span class="pr-chip-l">${esc(etiquetaDe(catalogo, id))}</span></li>`;
 
-const elegidos = (catalogo, lista, editable) => `<ol class="pr-chips" data-chosen>${lista.map((id, puesto) => ficha(catalogo, id, puesto, editable)).join('')}${editable && !lista.length ? '<li class="pr-chips-empty">Arrastra aquí los criterios</li>' : ''}</ol>`;
+const elegidos = (catalogo, lista, editable) => `<ol class="pr-chips" data-chosen>${lista.map((id, puesto) => ficha(catalogo, id, puesto, editable)).join('')}${editable && !lista.length ? '<li class="pr-chips-empty" data-marca="hueco-de-la-regla">Arrastra aquí los criterios</li>' : ''}</ol>`;
 
 const deCodigo = ({ catalogo, borrador }) => `<div class="pr-head"><h3 data-marca="regla-de-codigo">${esc(borrador.name)}</h3></div>
         <div class="pr-cols one"><section class="pr-col"><h4 class="pr-sec-h">Orden de la regla</h4>${elegidos(catalogo, borrador.criteria, false)}</section></div>`;

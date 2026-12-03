@@ -23,6 +23,12 @@ test('colocar un criterio en un puesto, venga de fuera o de dentro; fuera de ran
   assert.deepEqual(regla.criteria, ['a', 'b']);
 });
 
+test('en una regla vacía, colocar un criterio lo deja solo, sea cual sea el puesto, sin tocar la de partida', () => {
+  const vacia = { id: null, name: '', criteria: [] };
+  assert.deepEqual([0, 3, -1].map((puesto) => colocarCriterio(vacia, 'age', puesto)), [{ id: null, name: '', criteria: ['age'] }, { id: null, name: '', criteria: ['age'] }, { id: null, name: '', criteria: ['age'] }]);
+  assert.deepEqual(vacia.criteria, []);
+});
+
 test('lo disponible es lo del catálogo que no está en la regla; la etiqueta, la del catálogo o, si no está, su id', () => {
   assert.deepEqual(disponibles(CATALOGO, { criteria: ['prio'] }).map((criterio) => criterio.id), ['recent', 'age']);
   assert.deepEqual(disponibles(CATALOGO, { criteria: [] }), CATALOGO);

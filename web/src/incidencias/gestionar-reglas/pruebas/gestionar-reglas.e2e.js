@@ -17,7 +17,7 @@ test('en Configuración → Priorización se crea una regla: de 61 caracteres o 
   assert.equal(await pagina.inputValue('[data-name]'), NOMBRE_LARGO);
   await pagina.fill('[data-name]', NOMBRE_DE_60);
   await pagina.click('[data-save]');
-  await pagina.getByText('Regla creada').waitFor();
+  await pagina.locator(`${conMarca('regla')}.on`, { hasText: NOMBRE_DE_60 }).waitFor();
   await pagina.click('[data-new]');
   await pagina.fill('[data-name]', 'U');
   await pagina.click('[data-save]');
@@ -38,12 +38,11 @@ test('una regla se reordena arrastrando y se guarda; se borra tras confirmarlo, 
   await pagina.dragAndDrop('[data-free] [data-chip="recent"]', '[data-chosen] [data-chip="age"]', { targetPosition: { x: 20, y: 4 } });
   await pagina.locator('[data-chosen] [data-chip]').first().filter({ hasText: 'Mes en curso' }).waitFor();
   await pagina.click('[data-save]');
-  await pagina.getByText('Regla guardada').waitFor();
+  await pagina.waitForSelector('[data-discard]:disabled');
   assert.deepEqual((await reglasDe(pedir))[1], ['Urgencias', ['recent', 'age', 'prio']]);
   const bajas = contar(pagina, 'DELETE');
   await pagina.dblclick('[data-delete]');
   await pagina.click(conMarca('aceptar'));
-  await pagina.getByText('Regla borrada').waitFor();
   await pagina.locator(conMarca('regla'), { hasText: 'Urgencias' }).waitFor({ state: 'detached' });
   assert.deepEqual(await reglasDe(pedir), [[REGLA_DE_SERIE.name, REGLA_DE_SERIE.criteria]]);
   assert.equal(bajas.length, 1);

@@ -4,7 +4,7 @@ import { asentar, tecla } from '../../../ui/pruebas/ayudantes-dom.js';
 import { pieza as enDialogo } from '../../../ui/pruebas/ayudantes-dialogo.js';
 import { sinRed } from '../../../ui/pruebas/ayudantes-red.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
-import { apagados, arrastre, conCajas, elegida, enLaRegla, ficha, hijos, libres, llamadasA, montar, motivo, nombre, pulsar, reglas } from './ayudantes.js';
+import { apagados, arrastre, conCajas, elegida, enLaRegla, ficha, hijos, libres, llamadasA, marcados, montar, motivo, nombre, pulsar, reglas } from './ayudantes.js';
 import { BASICA, CATALOGO, DE_CODIGO, DE_LA_BASE, ERROR_DEL_NOMBRE, NOMBRE_LARGO, URGENCIAS } from './constantes.js';
 
 test('al entrar: la básica de serie y las del equipo, con la primera elegida, su orden y lo disponible, sin cambios', async (t) => {
@@ -73,6 +73,16 @@ test('arrastrar un criterio a la regla lo pone en el puesto donde se suelta, con
   assert.deepEqual([enLaRegla(host), libres(host), host.querySelector(conMarca('puesto-al-soltar'))], [['1Mes en curso', '2Más antiguas <primero>', '3Priorizadas'], [], null]);
 });
 
+test('en una regla nueva, arrastrar un criterio a la regla vacía lo deja el primero, con la línea en el hueco', async (t) => {
+  const { host } = await montar(t);
+  await pulsar(host.querySelector('[data-new]'));
+  arrastre('dragstart', ficha(host, 'prio'));
+  const encima = arrastre('dragover', host.querySelector(conMarca('hueco-de-la-regla')), { y: 5 });
+  assert.deepEqual([encima.defaultPrevented, hijos(host.querySelector('[data-chosen]'))], [true, ['hueco-de-la-regla', 'puesto-al-soltar']]);
+  assert.equal(arrastre('drop', host.querySelector(conMarca('hueco-de-la-regla')), { y: 5 }).defaultPrevented, true);
+  assert.deepEqual([enLaRegla(host), libres(host), host.querySelector(conMarca('hueco-de-la-regla')), apagados(host)], [['1Priorizadas'], ['Mes en curso', 'Más antiguas <primero>'], null, [false, false]]);
+});
+
 test('dentro de la regla, un criterio se lleva a otro puesto; soltarlo en lo disponible lo saca', async (t) => {
   const { host } = await montar(t);
   arrastre('dragstart', ficha(host, 'prio'));
@@ -94,7 +104,7 @@ test('al acabar de arrastrar, sin soltar en una columna, todo queda como estaba 
   arrastre('dragover', host.querySelector('[data-chosen]'), { y: 500 });
   assert.equal(arrastre('dragover', host.querySelector(conMarca('regla')), { y: 5 }).defaultPrevented, false);
   arrastre('dragend', ficha(host, 'age'));
-  assert.deepEqual([host.querySelectorAll(`${conMarca('puesto-al-soltar')}, .over, .dragging`).length, enLaRegla(host)], [0, ['1Mes en curso', '2Priorizadas']]);
+  assert.deepEqual([host.querySelectorAll(conMarca('puesto-al-soltar')).length, marcados(host, '[data-col]', 'over'), marcados(host, '[data-chip]', 'dragging'), enLaRegla(host)], [0, [], [], ['1Mes en curso', '2Priorizadas']]);
   assert.equal(arrastre('dragover', host.querySelector('[data-chosen]'), { y: 5 }).defaultPrevented, false);
   assert.equal(arrastre('dragstart', host.querySelector('[data-name]')).defaultPrevented, false);
   assert.equal(arrastre('dragover', host.querySelector('[data-chosen]'), { y: 5 }).defaultPrevented, false);

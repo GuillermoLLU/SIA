@@ -1,8 +1,8 @@
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 
 export const abrirPriorizacion = async (pagina) => {
-  await pagina.click('.top-ini');
-  await pagina.click('.settings-box[data-pane="priorizacion"]');
+  await pagina.click(conMarca('abrir-configuracion'));
+  await pagina.click(conMarca('abrir-priorizacion'));
   await pagina.waitForSelector(`${conMarca('regla')}.on`);
 };
 

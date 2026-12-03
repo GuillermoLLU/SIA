@@ -1,7 +1,7 @@
 import { DIALOGO } from '../../../ui/pruebas/constantes-dialogo.js';
 
 export const API_BASE = 'http://bridge.test/api';
-export const HTML = `<div id="reglas"></div>${DIALOGO}`;
+export const HTML = `<div data-marca="priorizacion"></div>${DIALOGO}`;
 export const CATALOGO = [{ id: 'recent', label: 'Mes en curso' }, { id: 'prio', label: 'Priorizadas' }, { id: 'age', label: 'Más antiguas <primero>' }];
 export const BASICA = { id: 'b1', label: 'Regla básica', criteria: ['recent', 'prio'], builtin: true };
 export const URGENCIAS = { id: 'u1', label: 'Urgencias <b>', criteria: ['age'], builtin: false };

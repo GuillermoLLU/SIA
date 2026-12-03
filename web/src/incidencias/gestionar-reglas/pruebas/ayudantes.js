@@ -11,10 +11,10 @@ export const montar = async (t, rutas = {}) => {
   const llamadas = redFalsa(t, { ...CARGA, ...rutas });
   const avisos = [];
   const cambios = [];
-  const host = document.getElementById('reglas');
+  const host = document.querySelector(conMarca('priorizacion'));
   const vista = montarGestionDeReglas(host, {
     api: createApi(API_BASE, () => ({})),
-    dialogos: createDialogs(document.getElementById('dialog-overlay')),
+    dialogos: createDialogs(document.querySelector(conMarca('dialogo'))),
     avisar: (texto) => avisos.push(texto),
     alCambiar: () => cambios.push(true),
   });
@@ -61,5 +61,7 @@ export const elegida = (host) => host.querySelector(`${conMarca('regla')}.on`);
 export const motivo = (host) => host.querySelector(conMarca('motivo')).textContent;
 
 export const hijos = (lista) => [...lista.children].map((hijo) => hijo.dataset.chip ?? hijo.dataset.marca);
+
+export const marcados = (host, selector, clase) => [...host.querySelectorAll(selector)].filter((elemento) => elemento.classList.contains(clase));
 
 export const llamadasA = (llamadas, clave) => llamadas.filter((llamada) => llamada.clave === clave).map((llamada) => llamada.cuerpo);
