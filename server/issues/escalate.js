@@ -25,9 +25,10 @@ export const escalateCheck = (issue) => {
 export const ESCALABLE = new Set(['ASSIGNED', 'IN_PROGRESS', 'RESOLVED']);
 
 // Lo que escribe el técnico (escalate-form.js), todo texto, y el paso en el que va.
-// mins: lo mínimo del destino que ha confirmado, separado por comas; comment: lo que se comenta en
-// el ticket al unirla (nutrir).
-const FIELDS = ['dest', 'destOther', 'linked', 'linkedOther', 'reason', 'jiraPriority', 'sent', 'mins', 'comment'];
+// logs: los logs aportados con el motivo (opcionales); n3Call, artifact y version: lo que pide un N3
+// (#172: si se ha llamado a N3, yes/no, el artefacto y la versión del módulo); comment: lo que se
+// comenta en el ticket al unirla (nutrir).
+const FIELDS = ['dest', 'destOther', 'linked', 'linkedOther', 'reason', 'logs', 'jiraPriority', 'n3Call', 'artifact', 'version', 'sent', 'comment'];
 const MODES = ['escalate', 'link'];
 const STEPS = [1, 2, 3, 4, 5, 6];   // el 6: nutrir, al unir
 

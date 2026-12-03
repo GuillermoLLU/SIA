@@ -129,8 +129,8 @@ export const createEscalator = (root, { api, dialogs, toast, dests, tickets, onE
     showTicket(f, true);
   };
   // Lo que falta (stepMissing): en un campo de texto, el aviso en su centro, como en Resolver; en una
-  // lista (el ticket, el equipo, lo mínimo), en el centro del paso.
-  const LIST = { linked: '.iss-esc-open', dest: '[data-rstep="2"] .rv-text', mins: '[data-mins-box]' };
+  // lista (el ticket, el equipo, la prioridad, la llamada a N3, el artefacto), en el centro del paso.
+  const LIST = { linked: '.iss-esc-open', dest: '[data-rstep="2"] .rv-text', jiraPriority: '[data-esc-req="jiraPriority"]', n3Call: '[data-esc-req="n3Call"]', artifact: '[data-esc-req="artifact"]' };
   const flashMissing = (f, { field, text }) => {
     if (LIST[field]) return flashEmpty(f.querySelector(LIST[field]), f.querySelector('.rv-body'), text);
     const el = field === 'reason' ? editor(f) : f.elements[field];   // el motivo se escribe en su editor
@@ -191,8 +191,8 @@ export const createEscalator = (root, { api, dialogs, toast, dests, tickets, onE
     f.querySelector('[data-esc-other]').hidden = v.dest !== 'other';
     f.querySelector('[data-esc-reqs]').innerHTML = requirementsHtml(v, ctx());
   };
-  // Las casillas de lo mínimo van en un solo campo («form,logs»), que es el que guarda el borrador.
-  const syncMins = (f) => { f.elements.mins.value = [...f.querySelectorAll('[data-min]:checked')].map((c) => c.dataset.min).join(','); };
+  // Con «Sí» a la llamada a N3, el asunto del chat para copiarlo.
+  const syncN3Call = (f) => { const s = f.querySelector('[data-n3-subject]'); if (s) s.hidden = values(f).n3Call !== 'yes'; };
   const paintFiles = (f) => { f.querySelector('[data-esc-file-list]').innerHTML = filesHtml(files); };
 
   /* ── Escalar: lo de antes se va, las fases en el centro y queda el ticket a la vista ── */
@@ -310,13 +310,17 @@ export const createEscalator = (root, { api, dialogs, toast, dests, tickets, onE
       return;
     }
     const t = e.target;
-    // las ayudas aún no tienen nada detrás: la IA del chat y la documentación de cada destino llegarán después
+    // la ayuda de la IA aún no tiene nada detrás: llegará con el chat
     if (t.closest('[data-esc-help]')) return toast?.('Se abriría el chat de la incidencia para que la IA te ayude a elegir el destino.');
     const detail = t.closest('[data-ticket-detail]');   // dentro de la tarjeta: verlo no la elige
     if (detail) { e.preventDefault(); return openDetail(f, detail.dataset.ticketDetail); }
     if (t.closest('[data-detail-back]')) return closeDetail(f);
     const help = t.closest('[data-dest-help]');
-    if (help) { e.preventDefault(); return toast?.(`Aquí irá qué cubre ${dests.find((d) => d.id === help.dataset.destHelp)?.name}: la documentación está por hacer.`); }
+    if (help) {   // qué cubre, según el catálogo (#185)
+      e.preventDefault();
+      const d = dests.find((x) => x.id === help.dataset.destHelp);
+      return toast?.(d?.description ? `${d.name}: ${d.description}.` : `Aquí irá qué cubre ${d?.name}: la documentación está por hacer.`);
+    }
     if (t.closest('[data-esc-close]')) return finish();
     const copyBtn = t.closest('[data-copy]');
     if (copyBtn) return copy(copyBtn);
@@ -410,7 +414,7 @@ export const createEscalator = (root, { api, dialogs, toast, dests, tickets, onE
     if (t.name === 'linked' || t.name === 'linkedOther') setMode(f, chosen(f) ? 'link' : 'escalate');
     if (t.name === 'dest' || t.name === 'destOther') syncDest(f);
     if (t.name === 'dest' && t.value === 'other') f.elements.destOther.focus();   // fuera del mapa: a escribir su nombre
-    if (t.matches('[data-min]')) syncMins(f);
+    if (t.name === 'n3Call') syncN3Call(f);
     if (t.name === 'comment') f.querySelector('[data-meter="comment"]').outerHTML = noteMeter(t.value, 'comment');
     if (t.matches('[data-ed="reason"]')) {   // el editor lleva su texto al campo oculto, como en Resolver
       syncEditor(t);

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { escalateForm, requirementsHtml, draftPhases, filesHtml, ticketHtml, doneHtml, closePhases, linkedText, startValues, withoutLevel, searchingHtml, ticketDetailHtml } from './escalate-form.js';
 import { findEscalations } from './escalate.js';
 import { resolveBlocked } from './resolve-form.js';
-import { DESTINATIONS, OPEN_TICKETS } from './escalate-mock.js';
+import { DESTINATIONS } from './escalate-catalog.js';
+import { OPEN_TICKETS } from './escalate-mock.js';
 
 const issue = (o = {}) => ({ id: 'INC000027698079', priority: 'MEDIUM', status: 'IN_PROGRESS', vendorTicket: '', center: '100497', ...o });
 const note = (text) => ({ at: '2026-10-28 10:30', who: 'ANA', text });
@@ -57,7 +58,7 @@ test('el detalle de un ticket sugerido, sin salir de SIA: volver al listado, sus
   // una sola fila arriba: volver a la izquierda, el título en el centro y el ticket a la derecha
   assert.match(html, /^<header class="iss-esc-detail-h">\s*<button type="button" class="lab-btn iss-esc-detail-back" data-detail-back><svg[\s\S]*?<\/svg>Volver al listado<\/button>\s*<h3>Lentitud RFID en packing<\/h3>\s*<b class="iss-mono">SISUPAC-9211<\/b>\s*<\/header>/);
   assert.deepEqual([...html.matchAll(/<dt>([^<]+)<\/dt><dd>(.*?)<\/dd>/g)].map((m) => [m[1], m[2].replace(/<[^>]+>/g, '')]),
-    [['Estado', 'En curso'], ['Prioridad', 'Muy importante'], ['Equipo', 'SISUPAC · N3 SISU'], ['Abierto', '27/10 09:12'], ['Último movimiento', '29/10 11:40'], ['Esperando', '5 incidencias']]);
+    [['Estado', 'En curso'], ['Prioridad', 'Muy importante'], ['Equipo', 'SISUPAC · SISU Packing'], ['Abierto', '27/10 09:12'], ['Último movimiento', '29/10 11:40'], ['Esperando', '5 incidencias']]);
   assert.match(html, /<h4>Último comentario<\/h4><p><small>Equipo SISUPAC · 29\/10 11:40<\/small>Identificado un bloqueo/);
   assert.equal((html.match(/<li><span class="iss-mono">INC\d{12}<\/span> · \d+<\/li>/g) || []).length, 5);
   assert.doesNotMatch(html, /Jira ↗|target="_blank"|Nuevo escalado/, 'sin salir a Jira ni el pie del asistente');
@@ -93,18 +94,27 @@ test('si la foto trae un ticket, se propone unirla a él, de la lista o como otr
   assert.match(linkedText('itd: era-4170'), /se guardará como <b>ERA-4170/);
 });
 
-test('paso 2: los destinos en cajas por nivel, cada uno con su ayuda, y la ayuda de la IA', () => {
+test('paso 2: todos los destinos del catálogo (#185) en sus cajas, cada uno con su ayuda, y la ayuda de la IA', () => {
   const html = form({}, { mode: 'escalate', dest: 'returns' });
-  assert.deepEqual([...html.matchAll(/<section class="iss-esc-group">\s*<h4>([^<]+)/g)].map((m) => m[1]), ['N3 por SIGLO', 'N2 por IOP', 'Otros canales', 'Fuera del mapa']);
+  assert.deepEqual([...html.matchAll(/<section class="iss-esc-group">\s*<h4>([^<]+)/g)].map((m) => m[1]), ['N3 SGA', 'N3 Ambas (SGA y SISU)', 'N3 SISU', 'N2 (ITSMECOM)', 'Otros canales', 'Fuera del mapa']);
   assert.equal((html.match(/name="dest" value=/g) || []).length, DESTINATIONS.length + 1);
   assert.match(html, /<label class="iss-esc-seg"><input type="radio" class="iss-sr" name="dest" value="returns" checked \/><span>Soporte Returns<\/span><\/label>/);   // como el selector de idioma de Resolver
   // en N3 y N2 el grupo ya dice el nivel: el botón no lo repite; en «Otros canales», sí
   const names = (group) => [...html.split(`<h4>${group}</h4>`)[1].split('</section>')[0].matchAll(/<span>([^<]+)<\/span>/g)].map((m) => m[1]);
-  assert.deepEqual(names('N3 por SIGLO'), ['SISUPAC · SISU', 'SISUSTOCK · SISU', 'SGAEWMSAP · SGA', 'WOSPAC · SGA', 'ERA']);
-  assert.deepEqual(names('N2 por IOP'), ['Courier Support', 'Soporte Returns', 'Stock Solutions', 'Maestros']);
-  assert.deepEqual(names('Otros canales'), ['CHANGEMGT · N3', 'Teleco · N2', 'AS400 · N2', 'Operaciones/Implantaciones · N2']);
+  // en las cajas del catálogo, solo el módulo (sin el proyecto de Jira); la ayuda, con el nombre entero
+  assert.deepEqual(names('N3 SGA'), ['EWMS', 'MSR', 'MSS', 'EPAC', 'RCP', 'CAR', 'GLS', 'RFID Wh']);
+  assert.deepEqual(names('N3 Ambas (SGA y SISU)'), ['ESHP', 'RFID túnel Inbound', 'RFID túnel CAR', 'Fleet Manager', 'IMMS', 'E-commerce online returns']);
+  assert.equal(names('N3 SISU').length, 13);
+  assert.deepEqual(names('N3 SISU').slice(0, 2), ['SISU Inbound', 'SISU Packing']);
+  assert.match(html, /<span>SISU Packing<\/span><\/label><button type="button" class="iss-esc-info" data-dest-help="sisupac" aria-label="Qué cubre SISUPAC · SISU Packing"/);
+  assert.deepEqual(names('N2 (ITSMECOM)'), ['Stock Solutions', 'EcomAftersales Orders &amp; Returns', 'Courier Support', 'Commitment', 'Delivery Transport', 'Experiencias', 'EcomFFM Data', 'Soporte Returns']);
+  assert.deepEqual(names('Otros canales'), ['CHANGEMGT · N3', 'Maestros · N2', 'Teleco · N2', 'AS400 · N2', 'Operaciones/Implantaciones · N2']);
+  // los del catálogo, con qué cubren; PLOUTBND y SGARFIDIN, dos destinos en el mismo proyecto
+  assert.ok(DESTINATIONS.filter((d) => d.group).every((d) => d.opens === 'jira' && d.project && d.description));
+  assert.deepEqual(DESTINATIONS.filter((d) => d.project === 'SGARFIDIN').map((d) => d.id), ['sgarfidin-inbound', 'sgarfidin-car']);
+  assert.ok(DESTINATIONS.filter((d) => d.group === 'N2').every((d) => d.project === 'ITSMECOM'));
   assert.equal(withoutLevel('N2 Courier Support'), 'Courier Support');
-  assert.match(html, /data-dest-help="sisupac" aria-label="Qué cubre SISUPAC · N3 SISU"/);   // la ayuda, con el nombre entero
+  assert.match(html, /data-dest-help="sisupac" aria-label="Qué cubre SISUPAC · SISU Packing"/);   // la ayuda, con el nombre entero
   assert.doesNotMatch(html, /data-dest-help="other"/);
   assert.match(html, /data-esc-help>¿Dudas\? Pregúntale a la IA/);
   // el nombre del equipo de fuera del mapa, en la misma fila que su opción: su hueco está siempre
@@ -120,6 +130,9 @@ test('paso 3: «Motivo del escalado» empieza con la nota [ANALISIS], con «Rest
   assert.match(form({}, { mode: 'escalate', reason: 'Ver [imagen1]', step: 3 }), /Ver <span class="rv-chip"[^>]*data-n="1">\[imagen1\]<\/span>/);
   assert.match(html, /data-restore-note data-original="Timeouts de 8 a 12 s en el túnel RFID" disabled>.*Se completó el 28\/10 10:30 por ANA/);
   assert.match(form({}, { mode: 'escalate', reason: 'Lo mío', step: 3 }), /class="rv-done changed" data-restore-note/);
+  // debajo del motivo, los logs aportados, opcionales y de texto libre
+  assert.match(html, /<\/div>\s*<label class="iss-field iss-esc-logs" for="iss-f-logs"><span>Logs aportados <i>\(opcional\)<\/i><\/span><textarea class="rv-ed" id="iss-f-logs" name="logs"[^>]*><\/textarea><\/label>/);
+  assert.match(form({}, { mode: 'escalate', reason: 'x', logs: 'ERROR <timeout>', step: 3 }), /name="logs"[^>]*>ERROR &lt;timeout&gt;<\/textarea>/);
   assert.match(html, /<aside class="rv-dock" data-esc-dock>\s*<p class="rv-dock-hint">Suelta aquí los archivos<\/p>/);   // el muelle de Resolver
   assert.match(html, /<input type="file" multiple data-esc-files \/>.*<span>Archivos<\/span><small>Pulsa, pega o arrastra<\/small>/);
   // las imágenes, con su miniatura y su [imagenN] para arrastrarla al texto; los demás, en lista
@@ -129,26 +142,32 @@ test('paso 3: «Motivo del escalado» empieza con la nota [ANALISIS], con «Rest
   assert.equal(filesHtml([]), '');
 });
 
-test('paso 4: la prioridad en tarjetas con su explicación aparte, lo mínimo en casillas (TC-03)', () => {
-  const n3 = reqs({ dest: 'sisupac', jiraPriority: 'MEDIUM', mins: 'logs' });
+test('paso 4: la prioridad en tarjetas; en N3, la llamada, el artefacto y la versión; sin las casillas de antes (#172)', () => {
+  const n3 = reqs({ dest: 'sisupac', jiraPriority: 'MEDIUM', artifact: 'HHT', version: '2.4.1' });
   assert.match(n3, /<h4>Prioridad del Jira<\/h4>/);
   assert.match(n3, /name="jiraPriority" value="BLOCKER" \/><b>Bloqueo<\/b><small>Bug repetitivo/);
   assert.match(n3, /name="jiraPriority" value="MEDIUM" checked \/><b>Importante<\/b><em>La de su criticidad<\/em>/);
-  assert.match(n3, /<h4>Lo mínimo para SISUPAC · N3 SISU<\/h4>/);
-  // lo mínimo, como la lista de puntos del aviso de Resolver: una fila por punto, con su estado y,
-  // en el chat, el asunto para copiar
-  assert.match(n3, /<li><label><input type="checkbox" class="iss-sr" data-min="form" \/><i><svg.*<\/i><span><b>Formulario de SIGLO<\/b>Con el análisis y las evidencias\.<\/span><small data-on>Hecho<\/small><small data-off>Falta<\/small>/);
-  assert.match(n3, /data-min="logs" checked \/>/);
-  assert.match(n3, /<li class="opt"><label><input type="checkbox" class="iss-sr" data-min="chat" \/>.*<small data-off>Si aplica<\/small>/);
-  assert.match(n3, /<p class="iss-esc-subject"><code>N3 - &quot;SISUPAC&quot; - INC000027698079 - 100497<\/code><button type="button" class="rv-link" data-copy="N3 - &quot;SISUPAC&quot; - INC000027698079 - 100497">Copiar asunto<\/button><\/p>/);
+  assert.deepEqual([...n3.matchAll(/<h4>(.*?)<\/h4>/g)].map((m) => m[1].replace(/<[^>]+>/g, '')), ['Prioridad del Jira', '¿Has llamado a N3?', 'Artefacto', 'Versión del módulo (opcional)']);
+  // la llamada y el artefacto, como los destinos del paso 2: un botón por opción
+  assert.deepEqual([...n3.matchAll(/name="n3Call" value="(\w+)"/g)].map((m) => m[1]), ['yes', 'no']);
+  assert.deepEqual([...n3.matchAll(/name="artifact" value="(\w+)"/g)].map((m) => m[1]), ['SRV', 'WS', 'HHT', 'GUI', 'APK']);
+  assert.match(n3, /name="artifact" value="HHT" checked \/><span>HHT<\/span>/);
+  assert.match(n3, /<input id="iss-f-version" name="version" value="2\.4\.1"/);
+  // con «Sí», el asunto del chat N3 para copiarlo; sin él, oculto
+  assert.match(n3, /<p class="iss-esc-subject" data-n3-subject hidden><code>N3 - &quot;SISUPAC&quot; - INC000027698079 - 100497<\/code><button type="button" class="rv-link" data-copy="N3 - &quot;SISUPAC&quot; - INC000027698079 - 100497">Copiar asunto<\/button><\/p>/);
+  assert.match(reqs({ dest: 'sisupac', n3Call: 'yes' }), /name="n3Call" value="yes" checked[\s\S]*data-n3-subject><code>/);
+  assert.doesNotMatch(n3, /Formulario de SIGLO|data-min|name="mins"|Lo mínimo/, 'sin las casillas de antes (decisión del 20/11)');
   assert.match(n3, /<input type="hidden" name="sent"/);
-  assert.match(n3, /<input type="hidden" name="mins" value="logs" \/>/);
   assert.match(reqs({ dest: 'sisupac' }, { priority: 'HIGH' }), /value="HIGH" checked \/><b>Muy importante<\/b><em>/);
+  // N2: solo la prioridad; lo de N3 se guarda oculto, para no perderlo si se vuelve
+  const n2 = reqs({ dest: 'returns', jiraPriority: 'HIGH', artifact: 'SRV' });
+  assert.deepEqual([...n2.matchAll(/<h4>(.*?)<\/h4>/g)].map((m) => m[1]), ['Prioridad del Jira']);
+  assert.match(n2, /<input type="hidden" name="artifact" value="SRV" \/>/);
   const mail = reqs({ dest: 'operaciones', sent: 'Correo', jiraPriority: 'HIGH' });
   assert.match(mail, /<h4>¿Qué has enviado y por dónde\?<\/h4>\s*<textarea/);   // sin explicación: la pregunta basta
   assert.match(mail, /<textarea class="rv-ed iss-esc-sent" id="iss-f-sent" name="sent"[^>]*placeholder="Correo a las 10:12 con logs y captura">Correo</);
   assert.match(mail, /<input type="hidden" name="jiraPriority" value="HIGH" \/>/);
-  assert.doesNotMatch(mail, /Lo mínimo|Prioridad del Jira/);
+  assert.doesNotMatch(mail, /Prioridad del Jira|Artefacto|Has llamado/);
   assert.match(reqs({ dest: 'maestros' }), /No pide nada más/);   // N2 por IOP con incidencia de Remedy
 });
 
@@ -161,18 +180,20 @@ test('paso 5: como «Generar informe» de Resolver, SIA redacta el borrador y sa
 });
 
 test('antes de escalar, el borrador del ticket, como el informe de Resolver: lo escrito, las notas y los adjuntos', () => {
-  const t = ticketHtml({ mode: 'escalate', dest: 'sisupac', reason: 'Timeouts', jiraPriority: 'HIGH', mins: 'logs' },
+  const t = ticketHtml({ mode: 'escalate', dest: 'sisupac', reason: 'Timeouts', logs: 'ERROR 504', jiraPriority: 'HIGH', n3Call: 'yes', artifact: 'SRV', version: '' },
     { issue: issue({ text: 'No lee el túnel RFID' }), dests: DESTINATIONS, check: CHECK, files: [{ name: 'logs.zip', size: 4096 }] });
   assert.deepEqual([...t.matchAll(/<h5>([^<]+)<\/h5><p>([^<]*)<\/p>/g)].map((m) => [m[1], m[2]]), [
-    ['Destino', 'SISUPAC · N3 SISU · Jira de SISUPAC'], ['Prioridad del Jira', 'Muy importante'], ['Título', 'INC000027698079 · No lee el túnel RFID'],
-    ['Motivo del escalado', 'Timeouts'], ['Situación inicial', 'No lee el túnel'], ['Recurrencia', 'Ninguna abierta en el centro'], ['Análisis', ANALYSIS.text], ['Antecedentes', 'Sin KB ni Jira'], ['Lo mínimo', 'Logs'],
-  ]);
+    ['Destino', 'SISUPAC · SISU Packing · Jira de SISUPAC'], ['Prioridad del Jira', 'Muy importante'], ['Título', 'INC000027698079 · No lee el túnel RFID'],
+    ['Llamada a N3', 'Sí'], ['Artefacto', 'SRV'], ['Motivo del escalado', 'Timeouts'], ['Logs aportados', 'ERROR 504'],
+    ['Situación inicial', 'No lee el túnel'], ['Recurrencia', 'Ninguna abierta en el centro'], ['Análisis', ANALYSIS.text], ['Antecedentes', 'Sin KB ni Jira'],
+  ]);   // sin versión ni logs, sus filas no salen
+  assert.match(ticketHtml({ mode: 'escalate', dest: 'sisupac', reason: 'x', n3Call: 'no', artifact: 'GUI', version: '3.1' }, { issue: issue(), dests: DESTINATIONS, check: CHECK }), /<h5>Llamada a N3<\/h5><p>No<\/p><h5>Artefacto<\/h5><p>GUI<\/p><h5>Versión<\/h5><p>3\.1<\/p>/);
   assert.match(t, /contenteditable="true"[^>]*aria-label="Borrador del escalado"/);   // se puede retocar, como en Resolver
   assert.match(t, /<div class="rv-rep-att"><i><svg[^]*?<\/svg><\/i><div><b>logs\.zip<\/b><small>Adjunto · 4 KB<\/small>/);
   const mail = ticketHtml({ mode: 'escalate', dest: 'operaciones', reason: 'x', sent: 'Correo de las 10:12' }, { issue: issue(), dests: DESTINATIONS, check: CHECK });
   assert.match(mail, /<h5>Destino<\/h5><p>Operaciones\/Implantaciones · N2 · sin herramienta<\/p>/);
   assert.match(mail, /<h5>Evidencia<\/h5><p>Correo de las 10:12<\/p>/);
-  assert.doesNotMatch(mail, /Prioridad del Jira|Lo mínimo|rv-rep-att/);
+  assert.doesNotMatch(mail, /Prioridad del Jira|Llamada a N3|Artefacto|Logs aportados|rv-rep-att/);
   assert.match(form(), /<b>Borrador del escalado<\/b><\/div>/);   // sin «revísalo» ni «retócalo»: el título basta
   assert.doesNotMatch(t, /Puedes retocar/);
   // el análisis no se repite si el motivo ya es la nota de análisis

@@ -907,39 +907,25 @@ a.rv-id:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
    paso, con el icono de alerta del aviso de Resolver (.rb-icon); la lista no se enmarca en rojo */
 .iss-esc .rv-body > .rv-ed-note { display: flex; align-items: center; gap: 14px; padding: 18px 26px 18px 18px; font-size: 15px; color: var(--text); border-color: var(--border); box-shadow: 0 24px 64px rgba(0, 0, 0, .18); }
 .iss-esc .rv-body > .rv-ed-note::before { content: '!'; flex: none; display: grid; place-items: center; width: 36px; height: 36px; font-size: 18px; font-weight: 700; color: var(--iss-mid); background: color-mix(in srgb, var(--iss-mid) 14%, transparent); }
-.iss-esc :is(.rv-text, .iss-esc-open, [data-mins-box]).blink { animation: none; }
+.iss-esc :is(.rv-text, .iss-esc-open, [data-esc-req]).blink { animation: none; }
 /* Paso 4, sin herramienta: por qué se pide la evidencia, en una línea, y un campo de su tamaño */
 .iss-esc textarea.iss-esc-sent { flex: none; height: 160px; }
-/* Paso 4: la prioridad en tarjetas, con su explicación aparte; lo mínimo, en casillas */
+/* Paso 3: los logs aportados, opcionales, debajo del motivo y de alto fijo */
+.iss-esc-logs textarea { flex: none; height: 120px; resize: vertical; }
+/* Paso 4: la prioridad en tarjetas, con su explicación aparte */
 .iss-esc-req { display: flex; flex-direction: column; gap: 10px; }
 .iss-esc-req h4 { margin: 0; font-size: 13px; font-weight: 600; }
 .iss-esc-prios { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .iss-esc-prios .iss-esc-card { gap: 6px; padding: 14px; }
 .iss-esc-req .iss-esc-card em { align-self: flex-start; padding: 1px 6px; font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--iss-ok); background: color-mix(in srgb, var(--iss-ok) 12%, transparent); }
-/* lo mínimo, como la lista de puntos del aviso de Resolver (.rb-list): una fila por punto, pulsable;
-   lo que falta, en naranja; lo hecho, en verde; lo que es «si aplica», neutro */
-.iss-esc-mins { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--border); }
-.iss-esc-mins li { border-bottom: 1px solid var(--border); }
-.iss-esc-mins label { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 10px 4px; font-size: 14px; cursor: pointer; transition: background var(--motion-state); }
-.iss-esc-mins label:hover { background: color-mix(in srgb, var(--bg) 50%, var(--surface)); }
-.iss-esc-mins label:has(.iss-sr:focus-visible) { outline: 2px solid var(--focus); outline-offset: -2px; }
-.iss-esc-mins i { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border: 1.5px solid var(--iss-mid); border-radius: 50%; color: var(--iss-mid); background: color-mix(in srgb, var(--iss-mid) 12%, transparent); }
-.iss-esc-mins i svg { grid-area: 1 / 1; width: 13px; height: 13px; }
-.iss-esc-mins i svg:first-child { display: none; }
-.iss-esc-mins .opt i { color: var(--text-low); border-color: var(--border); background: none; }
-.iss-esc-mins .opt i svg { display: none; }
-.iss-esc-mins label:has(:checked) i { color: var(--surface); border-color: var(--iss-ok); background: var(--iss-ok); }
-.iss-esc-mins label:has(:checked) i svg:first-child { display: block; animation: iss-esc-check .3s cubic-bezier(.34, 1.56, .64, 1) both; }
-.iss-esc-mins label:has(:checked) i svg:last-child { display: none; }
-.iss-esc-mins span { flex: 1; min-width: 0; color: var(--text-low); }
-.iss-esc-mins span b { margin-right: 8px; font-weight: 600; color: var(--text); }
-.iss-esc-mins small { flex: none; font-size: 12px; white-space: nowrap; }
-.iss-esc-mins small[data-off] { font-weight: 600; color: var(--iss-high); }
-.iss-esc-mins .opt small[data-off] { font-weight: 400; color: var(--text-low); }
-.iss-esc-mins small[data-on], .iss-esc-mins label:has(:checked) small[data-off] { display: none; }
-.iss-esc-mins label:has(:checked) small[data-on] { display: inline; color: var(--iss-ok); font-weight: 600; }
-@media (prefers-reduced-motion: reduce) { .iss-esc-mins i svg { animation: none !important; } }
-.iss-esc-subject { display: flex; align-items: center; gap: 12px; margin: -4px 0 10px 40px; font-size: 12px; }
+/* Paso 4, N3: la llamada a N3 y el artefacto, como los destinos del paso 2 pero en una sola fila */
+.iss-esc-segs { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.iss-esc-segs .iss-esc-seg { min-height: 44px; padding: 8px 12px; }
+.iss-esc-segs[data-esc-segs="n3Call"] { max-width: 320px; }
+.iss-esc-req h4 i { font-style: normal; font-weight: 400; color: var(--text-low); }
+.iss-esc-req input { max-width: 320px; }
+.iss-esc-subject { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 12px; }
+.iss-esc-subject[hidden] { display: none; }
 .iss-esc-subject code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; color: var(--text-low); }
 .iss-esc-none { margin: auto; font-size: 13px; color: var(--text-low); }
 /* Paso 3: los archivos del motivo, en el muelle de Resolver (.rv-dock): las imágenes con su miniatura

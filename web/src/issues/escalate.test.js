@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseTickets, ticketCheck, jiraPriority, n3Subject, stepMissing, stepWarning, resumeStep, targetOf, minimumsOf, checkedMins, resultTicket, STEPS, FEED, nextOf, prevOf, titleOf, feedComment } from './escalate.js';
-import { DESTINATIONS } from './escalate-mock.js';
+import { parseTickets, ticketCheck, jiraPriority, n3Subject, stepMissing, stepWarning, resumeStep, targetOf, isN3, resultTicket, STEPS, FEED, nextOf, prevOf, titleOf, feedComment } from './escalate.js';
+import { DESTINATIONS } from './escalate-catalog.js';
 
 const dest = (id) => DESTINATIONS.find((d) => d.id === id);
 
@@ -66,16 +66,16 @@ test('paso 3: el motivo, siempre', () => {
   assert.equal(missing(3, { reason: 'Timeouts' }), null);
 });
 
-test('paso 4: lo mínimo del destino bloquea, salvo lo que es «si aplica»; la evidencia, si no queda rastro (TC-10)', () => {
-  assert.deepEqual(minimumsOf(ISSUE, dest('sisupac')).map((m) => [m.key, m.required]), [['form', true], ['chat', false], ['logs', true]]);
-  assert.deepEqual(minimumsOf(ISSUE, dest('sisupac')).map((m) => m.title), ['Formulario de SIGLO', 'Chat N3', 'Logs']);
-  assert.equal(minimumsOf(ISSUE, dest('sisupac'))[1].subject, 'N3 - "SISUPAC" - INC000027698079 - 100497');   // el asunto, para copiarlo
-  assert.deepEqual(minimumsOf(ISSUE, dest('returns')), []);   // solo N3 de desarrollo, de momento
-  assert.deepEqual(checkedMins({ mins: 'form,logs' }), ['form', 'logs']);
-  assert.deepEqual(checkedMins({}), []);
-  assert.deepEqual(missing(4, { dest: 'sisupac' }), { field: 'mins', text: 'Confirma lo mínimo para seguir' });
-  assert.deepEqual(missing(4, { dest: 'sisupac', mins: 'form' }), { field: 'mins', text: 'Confirma lo mínimo para seguir' });
-  assert.equal(missing(4, { dest: 'sisupac', mins: 'form,logs' }), null);   // sin el chat: no hubo llamada
+test('paso 4: la prioridad en todo Jira; en N3, la llamada y el artefacto; la versión no bloquea; la evidencia, si no queda rastro (TC-10)', () => {
+  assert.equal(DESTINATIONS.filter(isN3).length, 8 + 6 + 13 + 1);   // las tres cajas N3 de la #185 y CHANGEMGT
+  assert.equal(isN3(dest('ffmdata')), false);   // EcomFFM Data se escala como los N2, en ITSMECOM
+  assert.deepEqual(missing(4, { dest: 'sisupac' }), { field: 'jiraPriority', text: 'Elige la prioridad para seguir' });
+  assert.deepEqual(missing(4, { dest: 'sisupac', jiraPriority: 'MEDIUM' }), { field: 'n3Call', text: 'Di si has llamado a N3 para seguir' });
+  assert.deepEqual(missing(4, { dest: 'sisupac', jiraPriority: 'MEDIUM', n3Call: 'no' }), { field: 'artifact', text: 'Elige el artefacto para seguir' });
+  assert.deepEqual(missing(4, { dest: 'sisupac', jiraPriority: 'MEDIUM', n3Call: 'no', artifact: 'XX' }).field, 'artifact');
+  assert.equal(missing(4, { dest: 'sisupac', jiraPriority: 'MEDIUM', n3Call: 'yes', artifact: 'HHT' }), null);   // sin versión: no bloquea
+  assert.equal(missing(4, { dest: 'returns', jiraPriority: 'HIGH' }), null);   // N2: solo la prioridad
+  assert.equal(missing(4, { dest: 'returns' }).field, 'jiraPriority');
   assert.equal(missing(4, { dest: 'maestros' }), null);   // IOP abre su incidencia de Remedy
   for (const d of ['operaciones', 'as400', 'other']) assert.equal(missing(4, { dest: d }).field, 'sent');
   assert.equal(missing(4, { dest: 'operaciones', sent: 'Correo de las 10:12' }), null);
@@ -85,7 +85,8 @@ test('paso 4: lo mínimo del destino bloquea, salvo lo que es «si aplica»; la 
 test('el borrador se retoma en su paso si los de antes siguen completos (TC-04); al unir, en el 1', () => {
   assert.equal(resumeStep(null, CTX), 1);
   assert.equal(resumeStep({ mode: 'escalate', dest: 'sisupac', reason: 'x', step: '4' }, CTX), 4);
-  assert.equal(resumeStep({ mode: 'escalate', dest: 'sisupac', reason: 'x', step: 5 }, CTX), 4);   // falta lo mínimo
+  assert.equal(resumeStep({ mode: 'escalate', dest: 'sisupac', reason: 'x', step: 5 }, CTX), 4);   // faltan los requisitos
+  assert.equal(resumeStep({ mode: 'escalate', dest: 'sisupac', reason: 'x', jiraPriority: 'HIGH', n3Call: 'no', artifact: 'SRV', step: 5 }, CTX), 5);
   assert.equal(resumeStep({ mode: 'escalate', dest: 'sisupac', reason: '', step: 5 }, CTX), 3);
   assert.equal(resumeStep({ mode: 'link', linked: 'SISUPAC-9211', step: 3 }, CTX), 1);
   assert.equal(resumeStep({ mode: 'link', linked: 'SISUPAC-9211', step: 6 }, CTX), 6);   // nutriendo: vuelve al comentario

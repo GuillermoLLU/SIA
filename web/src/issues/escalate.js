@@ -34,26 +34,21 @@ export const JIRA_PRIORITIES = [
 ];
 export const jiraPriority = (priority) => (priority === 'CRITICAL' ? 'CRITICAL' : priority === 'HIGH' ? 'HIGH' : 'MEDIUM');
 
-// N3 de desarrollo: el asunto del chat obligatorio si se ha llamado.
+// N3: el asunto del chat, para copiarlo si se ha llamado.
 export const n3Subject = (issue, dest) => `N3 - "${dest?.project || 'MÓDULO'}" - ${issue.id} - ${issue.center || 'Almacén afectado'}`;
-const isDev = (dest) => dest?.level === 'N3' && dest.via === 'SIGLO';
+
+// Los requisitos de cada destino que abre un Jira (#172, campos de la #185). En todos, la prioridad;
+// en los N3, además, si se ha llamado a N3, el artefacto y la versión del módulo. La descripción es el
+// motivo (paso 3) y los logs aportados van con él, opcionales.
+export const isN3 = (dest) => dest?.level === 'N3' && dest.opens === 'jira';
+export const ARTIFACTS = ['SRV', 'WS', 'HHT', 'GUI', 'APK'];
+export const N3_CALL = [{ id: 'yes', label: 'Sí' }, { id: 'no', label: 'No' }];
+export const n3CallLabel = (id) => N3_CALL.find((c) => c.id === id)?.label || '';
 
 // El destino deja rastro en una herramienta (SIGLO o IOP abren su ticket). Si
 // no (correo, fuera del mapa), conviene dejar la evidencia de cómo se escaló.
 export const opensTicket = (dest) => !!dest && dest.opens !== 'none' && dest.via !== 'Correo';
 
-
-// Lo mínimo que pide el destino antes de escalar (proceso de soporte, 2.3): el técnico lo
-// confirma; lo que no es obligatorio («si has llamado») se enseña, pero no bloquea. De
-// momento solo está definido para N3 de desarrollo; el resto, cuando se complete el catálogo (#9).
-// subject: el asunto que se copia, si lo lleva.
-export const minimumsOf = (issue, dest) => (isDev(dest) ? [
-  { key: 'form', title: 'Formulario de SIGLO', text: 'Con el análisis y las evidencias.', required: true },
-  { key: 'chat', title: 'Chat N3', text: 'Si has llamado: con desarrollo, el responsable técnico y la referencia N3.', subject: n3Subject(issue, dest), required: false },
-  { key: 'logs', title: 'Logs', text: 'Copiados a soporteSGA.', required: true },
-] : []);
-// Las casillas marcadas van en un solo campo, separadas por comas: «form,logs».
-export const checkedMins = (v) => String(v.mins ?? '').split(',').filter(Boolean);
 
 // La búsqueda de escalados del mismo problema, al abrir Escalar (reunión del 17/11/2026): en SGA, del
 // mismo centro; en SISU, del mismo módulo; y con el resumen parecido. No es la nota [RECURRENCIA], que
@@ -99,9 +94,9 @@ const linkedRaw = (v) => text(v, v.linked === 'other' ? 'linkedOther' : 'linked'
 export const destOf = (v, dests) => dests.find((d) => d.id === v.dest) || null;
 
 // Lo que falta para salir del paso n → { field: el campo que se señala, text } | null.
-// Al unir, un ticket válido; al escalar, el destino, el motivo, lo mínimo del destino y, si no
-// queda rastro en una herramienta, la evidencia.
-export const stepMissing = (n, v, { dests, issue }) => {
+// Al unir, un ticket válido; al escalar, el destino, el motivo, los requisitos del Jira (la prioridad
+// y, en N3, la llamada y el artefacto) y, si no queda rastro en una herramienta, la evidencia.
+export const stepMissing = (n, v, { dests }) => {
   if (n === 1 && v.mode === 'link') {
     const field = v.linked === 'other' ? 'linkedOther' : 'linked';
     if (!linkedRaw(v)) return { field, text: 'Elige el escalado para seguir' };
@@ -112,8 +107,10 @@ export const stepMissing = (n, v, { dests, issue }) => {
   if (n === 2 && v.dest === 'other' && !text(v, 'destOther')) return { field: 'destOther', text: 'Escribe el equipo para seguir' };
   if (n === 3 && !text(v, 'reason')) return { field: 'reason', text: 'Cuenta el motivo para seguir' };
   if (n === 4) {
-    const dest = destOf(v, dests), checked = checkedMins(v);
-    if (minimumsOf(issue, dest).some((m) => m.required && !checked.includes(m.key))) return { field: 'mins', text: 'Confirma lo mínimo para seguir' };
+    const dest = destOf(v, dests);
+    if (dest?.opens === 'jira' && !JIRA_PRIORITIES.some((p) => p.id === v.jiraPriority)) return { field: 'jiraPriority', text: 'Elige la prioridad para seguir' };
+    if (isN3(dest) && !N3_CALL.some((c) => c.id === v.n3Call)) return { field: 'n3Call', text: 'Di si has llamado a N3 para seguir' };
+    if (isN3(dest) && !ARTIFACTS.includes(v.artifact)) return { field: 'artifact', text: 'Elige el artefacto para seguir' };
     if (!opensTicket(dest) && !text(v, 'sent')) return { field: 'sent', text: 'Cuenta qué has enviado para seguir' };
   }
   return null;

@@ -31,8 +31,8 @@ test('solo en críticas, también la evaluación de mayor incidente, después de
 });
 
 test('el borrador: solo texto y un modo y un paso conocidos', () => {
-  assert.deepEqual(cleanEscalate({ dest: 'era', step: '6', mins: 'form,logs', extra: 'x' }), { mode: 'escalate', dest: 'era', destOther: '', linked: '', linkedOther: '', reason: '', jiraPriority: '', sent: '', mins: 'form,logs', comment: '', step: 6 });
-  for (const bad of [null, [], { mode: 'otro' }, { step: '7' }, { reason: 7 }, { mins: ['form'] }]) assert.throws(() => cleanEscalate(bad), { status: 400 });
+  assert.deepEqual(cleanEscalate({ dest: 'era', step: '6', logs: 'ERROR x', n3Call: 'yes', artifact: 'SRV', version: '1.2', mins: 'form,logs', extra: 'x' }), { mode: 'escalate', dest: 'era', destOther: '', linked: '', linkedOther: '', reason: '', logs: 'ERROR x', jiraPriority: '', n3Call: 'yes', artifact: 'SRV', version: '1.2', sent: '', comment: '', step: 6 });   // lo que no es del borrador (las casillas de antes) se ignora
+  for (const bad of [null, [], { mode: 'otro' }, { step: '7' }, { reason: 7 }, { artifact: ['SRV'] }]) assert.throws(() => cleanEscalate(bad), { status: 400 });
   assert.throws(() => cleanEscalate({ reason: 'x'.repeat(20_001) }), /pasa de/);
 });
 

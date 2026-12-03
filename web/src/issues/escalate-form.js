@@ -1,8 +1,8 @@
 // Escalar, por pasos y uno solo a la vista, con el aspecto de Resolver (las clases rv-*):
 // 1) al abrir, unir a un ticket (se actualiza ese escalado con un comentario y acaba ahí) o un nuevo
 // escalado por los demás; 2) a quién, del catálogo; 3) el motivo, que empieza con la nota [ANALISIS]
-// de Remedy, con sus archivos; 4) lo que pide el destino (prioridad del Jira, lo mínimo y la
-// evidencia); y 5) el resumen: como «Generar informe» de Resolver, SIA lo redacta y queda el borrador.
+// de Remedy, con sus archivos y los logs aportados (opcionales); 4) lo que pide el destino (prioridad
+// del Jira; en N3, la llamada, el artefacto y la versión; sin herramienta, la evidencia); y 5) el resumen: como «Generar informe» de Resolver, SIA lo redacta y queda el borrador.
 // Al acabar se queda con el escalado a la vista. No se pasa de paso sin lo obligatorio (escalate.js).
 // Sin las notas del método no se abre: el mismo aviso que Resolver (resolveBlocked). La vista
 // (escalate-view.js) vuelve a pintar lo que depende de lo escrito: requirementsHtml, linkedText,
@@ -11,18 +11,22 @@ import { esc } from '../ui/html.js';
 import { BACK_ARROW } from '../ui/wizard.js';
 import { loaderHtml, phasesHtml } from '../ui/loader.js';
 import { when } from './format.js';
-import { ticketCheck, JIRA_PRIORITIES, jiraPriority, opensTicket, destOf, minimumsOf, checkedMins, priorityLabel, feedComment, STEPS, LAST, FEED, FLOWS } from './escalate.js';
-import { doneMark, noteMeter, localShort, issueRef, CHECK, MISSING } from './resolve-form.js';
+import { ticketCheck, JIRA_PRIORITIES, jiraPriority, opensTicket, destOf, isN3, n3Subject, ARTIFACTS, N3_CALL, n3CallLabel, priorityLabel, feedComment, STEPS, LAST, FEED, FLOWS } from './escalate.js';
+import { doneMark, noteMeter, localShort, issueRef } from './resolve-form.js';
 import { toHtml, imageTag } from './tag-editor.js';
 
-// [título, quién va, si el título ya dice el nivel]: entonces el botón no lo repite.
+// Las cajas de «A quién», en el orden del catálogo (#185): [título, quién va, si el título ya dice el
+// nivel]: entonces el botón no lo repite. Lo que no tiene caja, en «Otros canales».
+const BOXES = [['N3 SGA', 'N3 SGA'], ['N3 Ambas', 'N3 Ambas (SGA y SISU)'], ['N3 SISU', 'N3 SISU'], ['N2', 'N2 (ITSMECOM)']];
 const GROUPS = [
-  ['N3 por SIGLO', (d) => d.level === 'N3' && d.via === 'SIGLO', true],
-  ['N2 por IOP', (d) => d.via === 'IOP', true],
-  ['Otros canales', (d) => !(d.level === 'N3' && d.via === 'SIGLO') && d.via !== 'IOP', false],
+  ...BOXES.map(([group, title]) => [title, (d) => d.group === group, true]),
+  ['Otros canales', (d) => !BOXES.some(([group]) => d.group === group), false],
 ];
 // «SISUPAC · N3 SISU» → «SISUPAC · SISU»; «N2 Courier Support» → «Courier Support»; «ERA · N3» → «ERA».
 export const withoutLevel = (name) => name.replace(/\bN[23]\b\s*/g, '').replace(/\s*·\s*$/, '').trim();
+// En las cajas del catálogo, el botón lleva solo el módulo, sin el proyecto de Jira («SISUPAC · SISU
+// Packing» → «SISU Packing»); el nombre entero sigue en la ayuda y en el borrador.
+export const buttonName = (name) => withoutLevel(name).split(' · ').pop();
 
 // «Otro escalado», comprobado al teclear.
 export const linkedText = (raw) => {
@@ -57,7 +61,7 @@ const foundCard = (o, v, dests) => card('linked', o.ticket, v.linked === o.ticke
 
 // El detalle de un ticket sugerido, sin salir de SIA: ocupa todo el modal, sin su título, sus pasos
 // ni su pie; solo «Volver al listado» arriba (escalate-view.js). De momento, con los datos de prueba
-// (escalate-mock.js).
+// (escalate-mock.js), con los destinos del catálogo (escalate-catalog.js).
 const fact = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
 // Arriba, una sola fila: «Volver al listado» a la izquierda, el título centrado y el ticket a la derecha.
 export const ticketDetailHtml = (o, dests) => `<header class="iss-esc-detail-h">
@@ -82,41 +86,47 @@ const card = (name, value, checked, body, cls = '') => `<label class="iss-esc-ca
 const SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
 const INFO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>';
 
-// Paso 2: los destinos por nivel y canal, como el selector de idioma de Resolver: un botón por
-// destino, el elegido en negro. Cada uno con su ayuda (de momento sin documentación detrás).
+// Paso 2: los destinos del catálogo por cajas, como el selector de idioma de Resolver: un botón por
+// destino, el elegido en negro. Cada uno con su ayuda: qué cubre, según el catálogo.
 const destCards = (dests, v) => [
   ...GROUPS.map(([label, test, plain]) => [label, dests.filter(test), plain]),
   ['Fuera del mapa', [{ id: 'other', name: 'Otro equipo, fuera del mapa' }], false],
 ].map(([label, list, plain]) => `<section class="iss-esc-group">
             <h4>${label}</h4>
-            <div class="iss-esc-dests">${list.map((d) => `<div class="iss-esc-dest"><label class="iss-esc-seg"><input type="radio" class="iss-sr" name="dest" value="${esc(d.id)}"${v.dest === d.id ? ' checked' : ''} /><span>${esc(plain ? withoutLevel(d.name) : d.name)}</span></label>${d.id === 'other' ? ''
+            <div class="iss-esc-dests">${list.map((d) => `<div class="iss-esc-dest"><label class="iss-esc-seg"><input type="radio" class="iss-sr" name="dest" value="${esc(d.id)}"${v.dest === d.id ? ' checked' : ''} /><span>${esc(plain ? buttonName(d.name) : d.name)}</span></label>${d.id === 'other' ? ''
     : `<button type="button" class="iss-esc-info" data-dest-help="${esc(d.id)}" aria-label="Qué cubre ${esc(d.name)}" title="Qué cubre">${INFO}</button>`}</div>`).join('')}${list[0].id === 'other'
     ? `<label class="iss-field iss-esc-otherbox" for="iss-f-destOther" data-esc-other${v.dest === 'other' ? '' : ' hidden'}><input id="iss-f-destOther" name="destOther" value="${esc(v.destOther || '')}" placeholder="Equipo o proveedor" aria-label="Equipo o proveedor" /></label>` : ''}</div>
           </section>`).join('');
 
-// Paso 4: lo que pide el destino. La prioridad del Jira, en tarjetas con su explicación aparte; lo
-// mínimo, en casillas; la evidencia, si no queda rastro en una herramienta. Lo que no le toca va
-// oculto, para no perderlo si se cambia de destino.
+// Una opción corta (Sí/No, el artefacto), como los destinos del paso 2: botones pegados y el elegido en negro.
+const segs = (name, options, value) => `<div class="iss-esc-dests iss-esc-segs" data-esc-segs="${name}">${options.map(({ id, label }) => `<div class="iss-esc-dest"><label class="iss-esc-seg"><input type="radio" class="iss-sr" name="${name}" value="${esc(id)}"${value === id ? ' checked' : ''} /><span>${esc(label)}</span></label></div>`).join('')}</div>`;
+const req = (title, body, { optional = false, attrs = '' } = {}) => `<section class="iss-esc-req"${attrs}><h4>${title}${optional ? ' <i>(opcional)</i>' : ''}</h4>
+          ${body}
+        </section>`;
+
+// Paso 4: lo que pide el destino (#172, campos de la #185). En todo Jira, la prioridad, en tarjetas
+// con su explicación aparte y marcada la de su criticidad; en los N3, además, si se ha llamado a N3
+// (con «Sí», el asunto del chat para copiarlo), el artefacto y la versión del módulo. Sin herramienta,
+// la evidencia. Lo que no le toca va oculto, para no perderlo si se cambia de destino.
 export const requirementsHtml = (v, { issue, dests }) => {
-  const dest = destOf(v, dests), due = jiraPriority(issue.priority);
-  const mins = minimumsOf(issue, dest), checked = checkedMins(v);
+  const dest = destOf(v, dests), due = jiraPriority(issue.priority), n3 = isN3(dest);
   const prio = v.jiraPriority || due;
+  const subject = n3 ? n3Subject(issue, dest) : '';
   const parts = [
-    dest?.opens === 'jira' ? `<section class="iss-esc-req"><h4>Prioridad del Jira</h4>
-          <div class="iss-esc-prios">${JIRA_PRIORITIES.map((p) => card('jiraPriority', p.id, prio === p.id, `<b>${p.label}</b>${p.id === due ? '<em>La de su criticidad</em>' : ''}<small>${p.when}</small>`)).join('')}</div>
-        </section>` : '',
-    mins.length ? `<section class="iss-esc-req" data-mins-box><h4>Lo mínimo para ${esc(dest.name)}</h4>
-          <ul class="iss-esc-mins">${mins.map((m) => `<li${m.required ? '' : ' class="opt"'}><label><input type="checkbox" class="iss-sr" data-min="${m.key}"${checked.includes(m.key) ? ' checked' : ''} /><i>${CHECK}${MISSING}</i><span><b>${m.title}</b>${esc(m.text)}</span><small data-on>Hecho</small><small data-off>${m.required ? 'Falta' : 'Si aplica'}</small></label>${m.subject
-    ? `<p class="iss-esc-subject"><code>${esc(m.subject)}</code><button type="button" class="rv-link" data-copy="${esc(m.subject)}">Copiar asunto</button></p>` : ''}</li>`).join('')}</ul>
-        </section>` : '',
-    opensTicket(dest) ? '' : `<section class="iss-field iss-esc-req"><h4>¿Qué has enviado y por dónde?</h4>
+    dest?.opens === 'jira' && req('Prioridad del Jira', `<div class="iss-esc-prios">${JIRA_PRIORITIES.map((p) => card('jiraPriority', p.id, prio === p.id, `<b>${p.label}</b>${p.id === due ? '<em>La de su criticidad</em>' : ''}<small>${p.when}</small>`)).join('')}</div>`, { attrs: ' data-esc-req="jiraPriority"' }),
+    n3 && req('¿Has llamado a N3?', `${segs('n3Call', N3_CALL, v.n3Call)}
+          <p class="iss-esc-subject" data-n3-subject${v.n3Call === 'yes' ? '' : ' hidden'}><code>${esc(subject)}</code><button type="button" class="rv-link" data-copy="${esc(subject)}">Copiar asunto</button></p>`, { attrs: ' data-esc-req="n3Call"' }),
+    n3 && req('Artefacto', segs('artifact', ARTIFACTS.map((a) => ({ id: a, label: a })), v.artifact), { attrs: ' data-esc-req="artifact"' }),
+    n3 && `<section class="iss-field iss-esc-req"><h4><label for="iss-f-version">Versión del módulo</label> <i>(opcional)</i></h4>
+          <input id="iss-f-version" name="version" value="${esc(v.version || '')}" placeholder="La del módulo afectado" autocomplete="off" spellcheck="false" />
+        </section>`,
+    !opensTicket(dest) && `<section class="iss-field iss-esc-req"><h4>¿Qué has enviado y por dónde?</h4>
           <textarea class="rv-ed iss-esc-sent" id="iss-f-sent" name="sent" aria-label="Qué has enviado y por dónde" placeholder="Correo a las 10:12 con logs y captura">${esc(v.sent || '')}</textarea>
         </section>`,
   ].filter(Boolean);
+  const keep = (name, on) => (on ? '' : `<input type="hidden" name="${name}" value="${esc(v[name] || '')}" />`);
   return `${parts.join('') || '<p class="iss-esc-none">No pide nada más.</p>'}
-        ${dest?.opens === 'jira' ? '' : `<input type="hidden" name="jiraPriority" value="${esc(v.jiraPriority || '')}" />`}
-        ${opensTicket(dest) ? `<input type="hidden" name="sent" value="${esc(v.sent || '')}" />` : ''}
-        <input type="hidden" name="mins" value="${esc(v.mins || '')}" />`;
+        ${keep('jiraPriority', dest?.opens === 'jira')}${keep('n3Call', n3)}${keep('artifact', n3)}${keep('version', n3)}${keep('sent', !opensTicket(dest))}`;
 };
 
 // Los archivos del motivo (de momento solo se listan, como «Otros archivos» de Resolver: no salen de SIA).
@@ -139,17 +149,20 @@ const ticketKind = (dest) => (!dest ? 'sin herramienta' : dest.opens === 'jira' 
 const kb = (size) => `${Math.max(1, Math.round(size / 1024))} KB`;
 const noteOf = (check, key) => check.notes.find((n) => n.key === key)?.note?.text;
 export const ticketHtml = (v, { issue, dests, check, files = [] }) => {
-  const dest = destOf(v, dests), mins = minimumsOf(issue, dest), checked = checkedMins(v);
+  const dest = destOf(v, dests), n3 = isN3(dest);
   const rows = [
     ['Destino', `${dest?.name || v.destOther} · ${ticketKind(dest)}`],
     dest?.opens === 'jira' && ['Prioridad del Jira', priorityLabel(v.jiraPriority)],
     ['Título', `${issue.id} · ${issue.text || ''}`],
+    n3 && ['Llamada a N3', n3CallLabel(v.n3Call)],
+    n3 && ['Artefacto', v.artifact],
+    n3 && String(v.version ?? '').trim() && ['Versión', v.version],
     ['Motivo del escalado', v.reason],
+    String(v.logs ?? '').trim() && ['Logs aportados', v.logs],
     noteOf(check, 'initial') && ['Situación inicial', noteOf(check, 'initial')],
     noteOf(check, 'recurrence') && ['Recurrencia', noteOf(check, 'recurrence')],
     check.analysis && check.analysis.text.trim() !== String(v.reason ?? '').trim() && ['Análisis', check.analysis.text],
     check.background && ['Antecedentes', check.background.text],
-    mins.length && ['Lo mínimo', mins.filter((m) => checked.includes(m.key)).map((m) => m.title).join(' · ') || 'Nada confirmado'],
     !opensTicket(dest) && ['Evidencia', v.sent],
   ].filter(Boolean);
   return `<div class="rv-rpanel"><section class="rv-rep rv-rep-mail">
@@ -228,6 +241,7 @@ export const escalateForm = ({ issue, dests, found = [], check, saved = null, li
         <div class="rv-cap"><b>Motivo del escalado</b>${analysis ? doneMark(analysis, (v.reason ?? '') !== analysis.text) : ''}</div>
         <div class="rv-text">
           <div class="iss-field rv-grow"><div class="rv-ed" contenteditable="plaintext-only" id="iss-f-reason" data-ed="reason" role="textbox" aria-multiline="true" aria-label="Motivo del escalado">${toHtml(v.reason || '')}</div><input type="hidden" name="reason" value="${esc(v.reason || '')}" />${noteMeter(v.reason, 'reason')}</div>
+          <label class="iss-field iss-esc-logs" for="iss-f-logs"><span>Logs aportados <i>(opcional)</i></span><textarea class="rv-ed" id="iss-f-logs" name="logs" placeholder="Pega aquí los logs o di dónde están">${esc(v.logs || '')}</textarea></label>
         </div>
         <aside class="rv-dock" data-esc-dock>
           <p class="rv-dock-hint">Suelta aquí los archivos</p>
