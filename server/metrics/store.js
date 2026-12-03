@@ -23,7 +23,7 @@ export const createMetricsStore = (dir, { repo, source, jira = null, fs, now = (
   const publisher = createPublisher({ repo, dir, fs, now });
   const ms = () => now().getTime();
   let cache;            // undefined: sin leer aún; null: no hay datos
-  let loading = false;
+  let task = null;
   // Mientras se actualiza, por dónde va: { phase: 'prepare' (cargar el conector) | 'connect' | 'download' | 'compute' | 'jira', done, total }.
   let progress = null;
   // Lo que se puede cancelar: la descarga de Snowflake o la lectura de un CSV, hasta que lo nuevo entra en la base.
@@ -81,8 +81,8 @@ export const createMetricsStore = (dir, { repo, source, jira = null, fs, now = (
   // una transacción: si algo falla, no entra nada y la siguiente lo vuelve a pedir.
   // range: { from, to } solo con la base vacía (la primera carga con un periodo elegido); con datos, se ignora.
   const update = async (range = null) => {
-    if (loading) throw Object.assign(new Error('Ya se está actualizando: espera a que termine.'), { status: 409 });
-    loading = true;
+    if (task) throw Object.assign(new Error('Ya se está actualizando: espera a que termine.'), { status: 409 });
+    task = 'update';
     abort = new AbortController();
     const { signal } = abort;
     progress = { phase: 'prepare', done: 0, total: 0 };
@@ -119,7 +119,7 @@ export const createMetricsStore = (dir, { repo, source, jira = null, fs, now = (
         + (data.meta.jira.message ? ` · Jira: ${data.meta.jira.message}` : ` · ${num(data.meta.jira.tickets)} tickets de Jira`));
       return { meta: data.meta, counts, jira: data.meta.jira };
     } finally {
-      loading = false;
+      task = null;
       abort = null;
       progress = null;
     }
@@ -130,8 +130,8 @@ export const createMetricsStore = (dir, { repo, source, jira = null, fs, now = (
   // reciente. Una transacción, como la actualización; luego se recalcula el informe.
   // bytes: el tamaño del fichero (la cabecera Content-Length), para el avance; 0 si no se sabe.
   const importCsv = async (chunks, name, bytes = 0) => {
-    if (loading) throw Object.assign(new Error('Ya se está cargando: espera a que termine.'), { status: 409 });
-    loading = true;
+    if (task) throw Object.assign(new Error('Ya se está cargando: espera a que termine.'), { status: 409 });
+    task = 'csv';
     abort = new AbortController();
     const { signal } = abort;
     progress = { phase: 'download', done: 0, total: bytes, unit: 'bytes' };
@@ -158,7 +158,7 @@ export const createMetricsStore = (dir, { repo, source, jira = null, fs, now = (
       const data = await publish(name);
       return { meta: data.meta, counts };
     } finally {
-      loading = false;
+      task = null;
       abort = null;
       progress = null;
     }
@@ -167,8 +167,8 @@ export const createMetricsStore = (dir, { repo, source, jira = null, fs, now = (
   // Borra todo lo guardado en este ordenador (la base local y su copia calculada). Snowflake no se toca.
   // Con el avance de lo borrado (progress: { phase: 'clear', done, total }), igual que las otras tareas.
   const clear = async () => {
-    if (loading) throw Object.assign(new Error('Hay una carga en marcha: espera a que termine.'), { status: 409 });
-    loading = true;
+    if (task) throw Object.assign(new Error('Hay una carga en marcha: espera a que termine.'), { status: 409 });
+    task = 'clear';
     progress = { phase: 'clear', done: 0, total: repo.count() };
     try {
       await repo.clearAll((done, total) => { progress = { phase: 'clear', done, total }; });
@@ -176,11 +176,11 @@ export const createMetricsStore = (dir, { repo, source, jira = null, fs, now = (
       cache = null;
       return { cleared: true };
     } finally {
-      loading = false;
+      task = null;
       progress = null;
     }
   };
 
   // ¿Se puede actualizar desde Snowflake? Antes de enseñar el avance (la VPN): si no, el error que lo explica.
-  return { load, update, importCsv, cancel, clear, ready: () => source.ready(), progress: () => progress };
+  return { load, update, importCsv, cancel, clear, ready: () => source.ready(), progress: () => progress, task: () => task };
 };

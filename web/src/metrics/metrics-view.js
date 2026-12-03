@@ -28,6 +28,7 @@ import { applyTableSorts, toggleTableSort } from './table-sort.js';
 import { PHASES, CSV_PHASES, CLEAR_PHASES } from './progress.js';
 import { mountMetricsModals } from './metrics-modals.js';
 import { progressCover } from './progress-cover.js';
+import { phasesOf } from './reattach.js';
 import { isNetWarning } from '../ui/net-warning.js';
 import { netWarningHtml, shake } from '../ui/net-warning-view.js';
 import { COLORS, defaultColors, freeColor, dayOf, coverage, withoutSide, togglePerson, filterKey, anyFilter, clearFilters, pickOnly, pickBoth, pickSys, teamPeopleOf, sidesOfPeople } from './view.js';
@@ -376,6 +377,20 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
       : 'CSV cargado: nada nuevo respecto a lo guardado.');
   };
 
+  const untilIdle = async () => { while (await api.progress()) await new Promise((r) => setTimeout(r, POLL_MS)); };
+  const follow = async () => {
+    const phases = phasesOf(await api.running(), loading);
+    if (!phases) return;
+    loading = true;
+    try {
+      await track(phases, untilIdle);
+      await new Promise((r) => setTimeout(r, FINISH_MS));
+      start(await api.load());
+    } finally {
+      loading = false;
+    }
+  };
+
   // Borra lo guardado en este ordenador y vuelve a la pantalla de base vacía (Snowflake no se toca).
   const clearHistory = async () => {
     try {
@@ -693,8 +708,8 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
 
   return {
     // Al abrir la vista: siempre el menú, con una caja por vista.
-    show: () => ready().then(() => { if (m) { face = null; closePops(); renderHub(); } }).catch(failed),
+    show: () => ready().then(() => { if (m) { face = null; closePops(); renderHub(); } }).then(follow).catch(failed),
     // De vuelta de la gestión del equipo: la vista Equipo, en su pestaña.
-    showTeam: () => ready().then(() => { if (m) enterFace('equipo', team.id); }).catch(failed),
+    showTeam: () => ready().then(() => { if (m) enterFace('equipo', team.id); }).then(follow).catch(failed),
   };
 };

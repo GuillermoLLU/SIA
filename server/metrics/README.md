@@ -10,7 +10,7 @@ La mitad del bridge de Métricas: trae de Snowflake las incidencias de Remedy de
 |---|---|
 | `GET /api/metrics` | `{ data }`: el informe calculado (`null` si aún no hay nada guardado). |
 | `GET /api/metrics/ready` | Si se puede actualizar desde Snowflake; fuera de la VPN, 503 con `code: 'vpn'`, sin cargar el conector. |
-| `GET /api/metrics/progress` | Por dónde va la actualización en curso (`null`: ninguna). |
+| `GET /api/metrics/progress` | `{ progress, task }`: por dónde va la tarea en curso y cuál es (`update`, `csv` o `clear`; `null`: ninguna). |
 | `POST /api/metrics/update` | Pide a Snowflake lo nuevo y lo cambiado y lo suma al repositorio → `{ meta, counts }`. Con la base vacía admite `{ from, to }`: la primera carga de ese periodo. |
 | `POST /api/metrics/cancel` | Cancela la actualización o la carga de un CSV mientras no haya entrado nada. Corta al momento, también mientras Snowflake conecta o ejecuta la consulta. |
 | `POST /api/metrics/csv?name=` | Carga a mano el CSV de la consulta de Remedy. |

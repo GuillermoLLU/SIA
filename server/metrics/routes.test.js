@@ -16,10 +16,10 @@ test('GET /: los datos guardados, o null', async () => {
   assert.deepEqual((await setup({ load: () => ({ meta: 1 }) })('GET', [])).body, { data: { meta: 1 } });
 });
 
-test('GET /progress: por dónde va la actualización, o null', async () => {
-  assert.deepEqual((await setup({ progress: () => null })('GET', ['progress'])).body, { progress: null });
+test('GET /progress: por dónde va la tarea en curso y cuál es, o null', async () => {
+  assert.deepEqual((await setup({ progress: () => null, task: () => null })('GET', ['progress'])).body, { progress: null, task: null });
   const p = { phase: 'download', done: 3, total: 10 };
-  assert.deepEqual((await setup({ progress: () => p })('GET', ['progress'])).body, { progress: p });
+  assert.deepEqual((await setup({ progress: () => p, task: () => 'update' })('GET', ['progress'])).body, { progress: p, task: 'update' });
 });
 
 test('GET /ready: si se puede actualizar, ok; si falta la VPN, 503 con su code para que la web lo explique', async () => {

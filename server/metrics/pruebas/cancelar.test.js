@@ -25,9 +25,11 @@ test('cancelar mientras Snowflake aún no responde: la actualización acaba al m
   gates[1].open();
   await tick();
   assert.deepEqual(store.progress(), { phase: 'download', done: 1, total: 5 });
+  assert.equal(store.task(), 'update');
   assert.deepEqual(added, ['INC000000000001']);
 
   store.cancel();
   await assert.rejects(second, (e) => e.cancelled === true);
   assert.equal(store.progress(), null);
+  assert.equal(store.task(), null);
 });
