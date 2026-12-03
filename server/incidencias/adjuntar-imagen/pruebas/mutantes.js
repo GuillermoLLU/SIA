@@ -101,4 +101,6 @@ export const MUTANTES = [
   { fichero: '../ayudantes.js', busca: 'return nombre;', cambia: 'return null;', pruebas: ['./imagen.test.js'] },
   { fichero: '../ayudantes.js', busca: 'return datos;', cambia: 'return null;', pruebas: ['./imagen.test.js'] },
   { fichero: '../ayudantes.js', busca: 'return limpio;', cambia: 'return null;', pruebas: ['./imagen.test.js'] },
+  { fichero: '../ayudantes.js', busca: 'subarray(0, MIRAR_SVG)', cambia: 'subarray(0, MIRAR_SVG - 1)', pruebas: ['./imagen.test.js'] },
+  { fichero: '../ayudantes.js', busca: 'subarray(0, MIRAR_SVG)', cambia: 'subarray(0, MIRAR_SVG + 1)', pruebas: ['./imagen.test.js'] },
 ];
