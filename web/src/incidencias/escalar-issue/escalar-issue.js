@@ -1,3 +1,4 @@
+import '../compartido/ventana.css';
 import './escalar-issue.css';
 import { abrir, alPedirAyuda, cerrar, soltar } from './ayudantes-abrir.js';
 import { alAcabarDeArrastrar, alEmpezarAArrastrar, alPasarUnaFicha, alSalirConUnaFicha, alSoltarUnaFicha, prepararArrastre } from './ayudantes-arrastre.js';

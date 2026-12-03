@@ -1,3 +1,4 @@
+import '../compartido/ventana.css';
 import './traspasar-issue.css';
 import { abrir, alEnviar, alEscribir, alPulsar, cerrar } from './ayudantes-pantalla.js';
 

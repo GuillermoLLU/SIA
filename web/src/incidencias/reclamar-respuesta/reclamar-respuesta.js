@@ -1,3 +1,4 @@
+import '../compartido/ventana.css';
 import './reclamar-respuesta.css';
 import { abrir, alEnviar, alEscribir, cerrar } from './ayudantes-pantalla.js';
 

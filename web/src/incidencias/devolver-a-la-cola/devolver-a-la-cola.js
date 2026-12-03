@@ -1,3 +1,4 @@
+import '../compartido/ventana.css';
 import './devolver-a-la-cola.css';
 import { alClicar } from './ayudantes-devolver.js';
 

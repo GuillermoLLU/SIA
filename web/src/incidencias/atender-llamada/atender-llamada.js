@@ -1,3 +1,4 @@
+import '../compartido/ventana.css';
 import './atender-llamada.css';
 import { alClicar, alEscribir, alPulsarTecla, ocupada, soltar } from './ayudantes-buscador.js';
 import { TARJETA_HTML } from './constantes-vista.js';

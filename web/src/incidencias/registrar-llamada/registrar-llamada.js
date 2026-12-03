@@ -1,3 +1,4 @@
+import '../compartido/ventana.css';
 import './registrar-llamada.css';
 import { abrir, alEnviar, alEscribir, cerrar } from './ayudantes-pantalla.js';
 

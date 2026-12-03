@@ -1,3 +1,4 @@
+import '../compartido/ventana.css';
 import './contactar-centro.css';
 import { abrir, alEnviar, alEscribir, cerrar } from './ayudantes-pantalla.js';
 
