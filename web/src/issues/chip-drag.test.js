@@ -19,7 +19,7 @@ const target = (map) => ({ closest: (sel) => map[sel] ?? null });
 test('arrastrar la miniatura de una imagen: lleva su [imagenN], se copia y se atenúa', () => {
   const { on } = setup();
   const fig = fakeEl({ dataset: { img: '3' } }), d = dt();
-  on.dragstart({ target: target({ '[data-img]': fig }), dataTransfer: d });
+  on.dragstart({ target: target({ '[data-act-form="escalate"] [data-img]': fig }), dataTransfer: d });
   assert.equal(d.data['text/plain'], '[imagen3]');
   assert.equal(d.effectAllowed, 'copy');
   assert.equal(fig.cls.has('dragging'), true);
@@ -28,11 +28,11 @@ test('arrastrar la miniatura de una imagen: lleva su [imagenN], se copia y se at
 test('arrastrar una ficha del texto: se mueve; sobre un editor, la línea marca dónde caerá', () => {
   const { on, caret } = setup();
   const chip = fakeEl({ dataset: { n: '1' } }), d = dt();
-  on.dragstart({ target: target({ '.rv-chip': chip }), dataTransfer: d });
+  on.dragstart({ target: target({ '[data-act-form="escalate"] .rv-chip': chip }), dataTransfer: d });
   assert.deepEqual([d.data['text/plain'], d.effectAllowed], ['[imagen1]', 'move']);
   const ed = { getBoundingClientRect: () => ({ left: 100, top: 50 }) };
   let prevented = false;
-  on.dragover({ target: target({ '.rv-ed': ed }), dataTransfer: d, preventDefault: () => { prevented = true; }, clientX: 0, clientY: 0 });
+  on.dragover({ target: target({ '[data-act-form="escalate"] .rv-ed': ed }), dataTransfer: d, preventDefault: () => { prevented = true; }, clientX: 0, clientY: 0 });
   assert.deepEqual([prevented, d.dropEffect, caret.hidden, caret.style.left], [true, 'move', false, '110px']);   // editor vacío: al principio
   on.dragend({ target: target({ '.rv-chip, [data-img]': chip }) });
   assert.deepEqual([chip.cls.has('dragging'), caret.hidden], [false, true]);
@@ -43,9 +43,9 @@ test('los archivos del sistema no son fichas: los atiende cada asistente', () =>
   assert.equal(hasFiles({ dataTransfer: { types: ['Files'] } }), true);
   assert.equal(hasFiles({ dataTransfer: { types: ['text/plain'] } }), false);
   let prevented = false;
-  on.dragover({ target: target({ '.rv-ed': {} }), dataTransfer: dt(['Files']), preventDefault: () => { prevented = true; } });
+  on.dragover({ target: target({ '[data-act-form="escalate"] .rv-ed': {} }), dataTransfer: dt(['Files']), preventDefault: () => { prevented = true; } });
   assert.deepEqual([prevented, caret.hidden], [false, true]);
-  on.drop({ target: target({ '.rv-ed': {} }), dataTransfer: dt(['Files']), preventDefault: () => { prevented = true; } });
+  on.drop({ target: target({ '[data-act-form="escalate"] .rv-ed': {} }), dataTransfer: dt(['Files']), preventDefault: () => { prevented = true; } });
   assert.equal(prevented, false);
 });
 

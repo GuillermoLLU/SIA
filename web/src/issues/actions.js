@@ -11,16 +11,7 @@ import { thirdOf } from './format.js';
 
 export const ACTIONS = {
   resolve: {
-    label: 'Resolver', title: 'Resolver la incidencia', ok: 'Resolver',
-    // la nota interna y los tres puntos del mensaje al centro; el formulario
-    // es propio (resolve-form.js), aquí solo lo que hace falta para enviarlo
-    fields: [
-      { name: 'category', label: 'Categoría de cierre', kind: 'choice', required: true },
-      { name: 'note', label: 'Nota interna de resolución', kind: 'text', required: true },
-      { name: 'what', label: '¿Qué ha ocurrido?', kind: 'text', required: true },
-      { name: 'how', label: '¿Cómo se ha resuelto?', kind: 'text', required: true },
-      { name: 'prevent', label: '¿Qué se hará para que no se repita?', kind: 'text', required: true },
-    ],
+    label: 'Resolver',
   },
   // el asistente es propio (escalate-form.js y escalate-view.js), con sus pasos en escalate.js
   escalate: {

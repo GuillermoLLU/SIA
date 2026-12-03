@@ -1,7 +1,3 @@
-// Cliente de /api/issues: mi mesa, coger la siguiente, el detalle, devolverla,
-// traspasarla, las notas y el histórico en SIA, el equipo (para traspasar), el
-// borrador de Resolver, Escalar y cargar el CSV de la foto. `api`: el cliente del bridge (ui/api.js).
-
 export const createIssuesApi = (api) => {
   const id = (x) => encodeURIComponent(x);
   return {
@@ -15,14 +11,6 @@ export const createIssuesApi = (api) => {
     get: (issueId) => api(`/issues/${id(issueId)}`),
     release: (issueId) => api(`/issues/${id(issueId)}/release`, { method: 'POST', body: {} }),
     take: (issueId) => api(`/issues/${id(issueId)}/take`, { method: 'POST', body: {} }),
-    // Resolver: abrirlo ({ check, draft }) y confirmarlo; el bridge lo comprueba todo
-    startResolve: (issueId) => api(`/issues/${id(issueId)}/resolve`),
-    resolve: (issueId, fields) => api(`/issues/${id(issueId)}/resolve`, { method: 'POST', body: fields }),
-    // el borrador de Resolver, en la BBDD local: el texto y sus imágenes ({ name, type, data en base64 }, numeradas)
-    saveDraft: (issueId, fields) => api(`/issues/${id(issueId)}/draft`, { method: 'PUT', body: fields }),
-    saveDraftFile: (issueId, file) => api(`/issues/${id(issueId)}/draft/file`, { method: 'PUT', body: file }),
-    draftFile: (issueId, n) => api(`/issues/${id(issueId)}/draft/file/${n}`),
-    dropDraftFile: (issueId, n) => api(`/issues/${id(issueId)}/draft/file/${n}`, { method: 'DELETE' }),
     // Escalar: abrirlo ({ check, draft }), confirmarlo y su borrador; el bridge comprueba las notas
     startEscalate: (issueId) => api(`/issues/${id(issueId)}/escalate`),
     escalate: (issueId, fields) => api(`/issues/${id(issueId)}/escalate`, { method: 'POST', body: fields }),

@@ -559,11 +559,6 @@ a.rv-id:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .rv-steps[hidden] { display: none; }
 .rv-step-one { grid-template-columns: minmax(0, 1fr); }
 .rv-step[hidden] { display: none; }
-.rv-catbox { --pick-h: 40px; width: 100%; }
-.rv-catbox .pick-btn { cursor: text; }
-.rv-catbox .pick-btn::placeholder { color: var(--text-low); }
-.rv-catbox-none { color: var(--text-low); cursor: default; }
-.rv-catbox.blink { animation: rv-blink 1.8s ease both; }
 .rv-text { display: flex; flex-direction: column; gap: 14px; min-width: 0; min-height: 0; transition: filter .25s ease, opacity .25s ease; }
 .rv-grow { flex: 1; min-height: 0; }
 /* El editor de un campo (tag-editor.js): como un textarea, con las fichas [imagenN] dentro. El hueco de
@@ -606,49 +601,6 @@ a.rv-id:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .rv-done.changed:hover { background: color-mix(in srgb, var(--iss-mid) 22%, transparent); }
 .rv-done:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .rv-review { min-height: 0; display: flex; flex-direction: column; gap: 0; }
-/* Antes de redactar: a la izquierda lo escrito (extractos que llevan a su paso) y a la derecha
-   las opciones y «Generar informe». Sin cajas: llena el paso como los demás. */
-.rv-gen { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 0; height: 100%; min-height: 0; animation: ai-in .35s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-.rv-gen h4 { margin: 0; font-size: 16px; font-weight: 650; }
-.rv-gen-sum { display: flex; flex-direction: column; gap: 14px; min-height: 0; padding-right: 40px; }
-.rv-gen-sum ol { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--border); }
-/* las cuatro filas se reparten el alto del paso */
-.rv-gen-sum li { flex: 1 1 0; min-height: 0; display: flex; border-bottom: 1px solid var(--border); }
-.rv-gen-sum li:last-child { border-bottom: 0; }
-.rv-gen-sum button { display: flex; flex-direction: column; gap: 8px; width: 100%; min-height: 0; padding: 14px 10px; font: inherit; text-align: left; color: var(--text); background: none; border: 0; cursor: pointer; transition: background var(--motion-state); }
-.rv-gen-sum button:hover { background: color-mix(in srgb, var(--bg) 70%, var(--surface)); }
-.rv-gen-sum button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-.rv-sum-h { display: flex; align-items: baseline; gap: 10px; }
-.rv-sum-h b { font-size: 13.5px; font-weight: 650; }
-.rv-sum-h em { font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.rv-sum-h em[data-level="low"] { color: var(--iss-crit); }
-.rv-sum-h em[data-level="mid"] { color: var(--iss-mid); }
-.rv-sum-h em[data-level="good"] { color: var(--iss-good); }
-.rv-sum-h em[data-level="ok"] { color: var(--iss-ok); }
-/* cuántas imágenes lleva: una etiqueta azul, con su icono */
-.rv-sum-h small { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; padding: 2px 8px; font-size: 11px; font-weight: 600; color: var(--focus); background: color-mix(in srgb, var(--focus) 10%, transparent); }
-.rv-sum-h small svg { width: 13px; height: 13px; }
-.rv-sum-x { flex: 1; min-height: 0; overflow: hidden; font-size: 13px; line-height: 19px; color: var(--text-low); overflow-wrap: anywhere; }
-.rv-gen-opts { display: flex; flex-direction: column; gap: 22px; min-height: 0; padding-left: 40px; border-left: 1px solid var(--border); }
-.rv-gen-title { margin: 0; }
-.rv-gen-row { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; width: 100%; }
-.rv-gen-grow { flex: 1; min-height: 0; }
-.rv-gen-row > span { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-low); }
-/* el idioma, como las pestañas del DS: 40 px de alto, label-l en mayúsculas, borde de 1 px y la activa con fondo sólido (negro); sin sombras */
-.rv-gen .iss-lang::before { display: none; }
-.rv-gen .iss-lang { display: grid; grid-template-columns: 1fr 1fr; gap: 0; width: 100%; border: 1px solid var(--border); }
-.rv-gen .iss-lang label, .rv-gen .iss-lang label + label { justify-content: center; min-height: 40px; margin: 0; padding: 0 12px; font-size: 13px; line-height: 20px; letter-spacing: .4px; text-transform: uppercase; color: var(--text-low); background: var(--bg); border: 0; transition: color var(--motion-state), background var(--motion-state); }
-.rv-gen .iss-lang label:hover { color: var(--text); border-color: transparent; }
-.rv-gen .iss-lang label:has(:checked) { color: var(--surface); font-weight: 600; background: var(--accent); }
-.rv-gen .iss-lang label:has(:checked)::before { content: none; }
-/* otros archivos: un bloque ancho y suave, sin borde, que entero abre el selector */
-.rv-gen-files { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 120px; padding: 20px; text-align: center; color: var(--text); background: color-mix(in srgb, var(--bg) 70%, var(--surface)); border: 2px dashed color-mix(in srgb, var(--text) 18%, transparent); cursor: pointer; transition: background var(--motion-state), border-color var(--motion-state); }
-.rv-gen-files:hover { background: color-mix(in srgb, var(--text) 6%, var(--surface)); border-color: var(--accent); }
-.rv-gen-files svg { width: 32px; height: 32px; margin-bottom: 8px; color: var(--text); }
-.rv-gen-files b { font-size: 14px; font-weight: 600; }
-.rv-gen-files small { font-size: 12px; color: var(--text-low); }
-.rv-gen-files input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
-.rv-gen-files:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
 .rv-extras { display: flex; flex-direction: column; gap: 6px; width: 100%; max-height: 120px; overflow-y: auto; margin: 0; padding: 0; list-style: none; text-align: left; }
 .rv-extras:empty { display: none; }
 .rv-extras li { position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 12px; font-size: 13px; background: var(--surface); border: 1px solid var(--border); }
@@ -656,15 +608,12 @@ a.rv-id:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .rv-extras li small { color: var(--text-low); font-variant-numeric: tabular-nums; }
 .rv-extras li .rv-img-x { position: static; opacity: 1; width: 20px; height: 20px; font-size: 13px; }
 /* lo que se va (las opciones, el proceso) se difumina antes de desaparecer */
-.rv-gen.leaving, .ld.leaving, .rb.leaving, .rv-review.leaving, .rv-cap.leaving, .rv-warn.leaving { opacity: 0; filter: blur(6px); transition: opacity .3s ease, filter .3s ease; }
+.ld.leaving, .rb.leaving, .rv-review.leaving, .rv-cap.leaving { opacity: 0; filter: blur(6px); transition: opacity .3s ease, filter .3s ease; }
 /* Redactando y Resolviendo: el proceso compartido (ui/loader.js) */
 /* el borrador y su título entran con un fundido, en el sitio del proceso que se va */
 @keyframes rv-fade-in { from { opacity: 0; filter: blur(6px); } }
 .rv-review:not([hidden]), .rv-cap-final { animation: rv-fade-in .5s ease both; }
-@media (prefers-reduced-motion: reduce) { .rv-gen, .rv-review, .rv-cap-final { animation: none; } }
-/* el borrador del informe: el mensaje al centro, con «Descargar PDF» encima a la derecha */
-.rv-rtools { display: flex; align-items: center; justify-content: flex-end; gap: 16px; flex: none; }
-.rv-rtools small { font-size: 12px; color: var(--text-low); }
+@media (prefers-reduced-motion: reduce) { .rv-review, .rv-cap-final { animation: none; } }
 /* el texto del mensaje se puede retocar: al enfocar, un borde fino del foco */
 .rv-rep-edit { display: flex; flex-direction: column; gap: 10px; outline: none; }
 .rv-link { display: inline-flex; align-items: center; gap: 6px; padding: 0; font: inherit; font-size: 12px; font-weight: 500; color: var(--text); background: none; border: 0; cursor: pointer; animation: iss-show .25s ease both; }
@@ -676,10 +625,6 @@ a.rv-id:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .iss-modal.closing .iss-act-form { animation: rv-modal-out-box .4s ease both; }
 @keyframes rv-modal-out-box { to { transform: scale(.98); filter: blur(6px); } }
 .rv-rpanel { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; padding: 4px 0 0; }
-/* «Descargar PDF», discreto: texto con icono, sin caja */
-.rv-pdf { display: inline-flex; align-items: center; gap: 6px; height: 40px; margin-left: auto; padding: 0 4px; font-size: 12.5px; font-weight: 500; color: var(--text-low); background: none; border: 0; transition: color var(--motion-state); }
-.rv-pdf:hover { color: var(--text); background: none; }
-.rv-pdf svg { width: 15px; height: 15px; }
 /* el documento adjunto del mensaje (las imágenes, agrupadas) */
 .rv-rep-att { display: flex; align-items: center; gap: 12px; align-self: flex-start; margin-top: 8px; padding: 10px 14px 10px 12px; background: var(--surface); border: 1px solid var(--border); }
 .rv-rep-att > i { display: grid; place-items: center; width: 36px; height: 36px; color: var(--text); background: color-mix(in srgb, var(--bg) 70%, var(--surface)); }
@@ -690,7 +635,6 @@ a.rv-id:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .rv-rep-mail { border-left: 3px solid var(--accent); }
 .rv-rep h5 { margin: 8px 0 0; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-low); }
 .rv-rep p { margin: 0; font-size: 13.5px; line-height: 21px; }
-.rv-warn { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 12px 16px 12px 32px; font-size: 13px; line-height: 20px; color: var(--text-low); background: color-mix(in srgb, var(--bg) 60%, var(--surface)); border: 1px solid var(--border); }
 .rv-next { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 44px; padding: 0 24px; font-size: 14px; }
 .rv-next svg { width: 16px; height: 16px; }
 .rv > footer .lab-btn:not(.rv-next) { height: 44px; }
@@ -710,7 +654,7 @@ a.rv-id:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .rv.over .rv-dock :is(.rv-img, .rv-dock-add) { opacity: .25; }
 .rv-img { position: relative; flex: none; margin: 0; cursor: grab; }
 .rv-img:active { cursor: grabbing; }
-.rv-img img, .rv-img-wait { display: block; width: 100%; height: 110px; object-fit: cover; background: color-mix(in srgb, var(--bg) 60%, var(--surface)); border: 1px solid var(--border); }
+.rv-img img { display: block; width: 100%; height: 110px; object-fit: cover; background: color-mix(in srgb, var(--bg) 60%, var(--surface)); border: 1px solid var(--border); }
 .rv-img figcaption { margin-top: 4px; font-family: var(--font-mono); font-size: 11px; text-align: center; color: var(--text-low); }
 .rv-img-x { position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; padding: 0; font: inherit; font-size: 14px; line-height: 1; color: var(--surface); background: var(--text); border: 0; border-radius: 50%; cursor: pointer; opacity: 0; transition: opacity var(--motion-state); }
 .rv-img:hover .rv-img-x, .rv-img-x:focus-visible { opacity: 1; }
@@ -745,30 +689,7 @@ a.rv-id:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .rv-steps li.done i::before { content: '✓'; font-size: 13px; }
 .rv-steps li.done::after { background: var(--iss-ok); }
 .rv-steps li[aria-current].done i { color: var(--surface); background: var(--iss-ok); border-color: var(--iss-ok); }
-/* la línea suelta entre el grupo y el paso siguiente, a la altura de los círculos */
-.rv-steps-link { flex: 1 1 auto; align-self: flex-end; height: 1px; margin: 0 14px 14px; background: var(--border); }
-.rv-steps-link.done { background: var(--iss-ok); }
-/* el grupo: la etiqueta y el corchete (patillas hacia abajo) encima, y debajo sus pasos con líneas cortas y fijas */
-.rv-steps-group { flex: none; display: flex; flex-direction: column; }
-.rv-steps-group > ol { display: flex; margin: 0; padding: 0; list-style: none; }
-.rv-steps-group > ol > li[data-step-mark] { flex: none; }
-.rv-steps-group > ol > li[data-step-mark]::after { flex: none; width: 28px; }
-.rv-steps-group > ol > li[data-step-mark]:last-child::after { display: none; }
-.rv-steps-group > b { order: -1; position: relative; margin-bottom: 10px; padding-bottom: 6px; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; text-align: center; color: var(--text-low); border-bottom: 1px solid var(--border); }
-.rv-steps-group > b::before, .rv-steps-group > b::after { content: ''; position: absolute; top: 100%; width: 1px; height: 6px; margin-top: -1px; background: var(--border); }
-.rv-steps-group > b::before { left: 0; }
-.rv-steps-group > b::after { right: 0; }
 @media (max-width: 640px) { .rv-steps span { display: none; } .rv-steps li { gap: 0; } }
-.iss-lang { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 0; border: 0; }
-.iss-lang legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.iss-lang::before { content: 'Idioma'; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-low); }
-.iss-lang label { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 16px; font-size: 13px; color: var(--text); background: var(--bg); border: 1px solid var(--border); cursor: pointer; user-select: none; }
-.iss-lang label + label { margin-left: -9px; }
-.iss-lang label:hover { border-color: var(--text-low); }
-.iss-lang input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.iss-lang label:has(:checked) { z-index: 1; color: var(--bg); font-weight: 600; background: var(--accent); border-color: var(--accent); }
-.iss-lang label:has(:checked)::before { content: '✓'; }
-.iss-lang label:has(:focus-visible) { z-index: 2; outline: 2px solid var(--focus); outline-offset: 2px; }
 .iss-autosave { margin-right: auto; font-size: 12px; color: var(--text-low); }
 /* resolver, confirmación: lo que se envía, limpio y como se va a leer */
 /* «?»: la ayuda sale al pasar el ratón o al llegar con el teclado */

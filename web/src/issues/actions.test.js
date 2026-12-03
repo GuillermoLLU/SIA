@@ -29,11 +29,6 @@ test('reclamar al tercero: el mensaje es obligatorio', () => {
   assert.deepEqual(readAction('chase', { message: ' ¿Hay novedades? ' }), { values: { message: '¿Hay novedades?' } });
 });
 
-test('obligatorios: el primero que falte', () => {
-  assert.deepEqual(readAction('resolve', { category: 'bug', note: 'Se relanzó', what: '  ' }), { missing: '¿Qué ha ocurrido?' });
-  assert.deepEqual(readAction('resolve', { note: 'Se relanzó', what: 'Se paró' }), { missing: 'Categoría de cierre' });
-});
-
 test('el botón de enviar empieza apagado y solo se enciende con todos los obligatorios', () => {
   assert.match(actionForm('chase', 'INC1'), /type="submit"[^>]*disabled/);
   assert.equal(isComplete('chase', { message: '  ' }), false);

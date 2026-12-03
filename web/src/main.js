@@ -51,6 +51,7 @@ import { originOf } from './issues/origin.js';
 import { mountBacklogView } from './backlog/backlog-view.js';
 import { createBacklogApi } from './backlog/backlog-api.js';
 import { montarGestionDeReglas } from './incidencias/gestionar-reglas/gestionar-reglas.js';
+import { crearResolver } from './incidencias/resolver-issue/resolver-issue.js';
 import { mountWorkView } from './work/work-view.js';
 import { mountMetricsView } from './metrics/metrics-view.js';
 import { createMetricsApi } from './metrics/metrics-api.js';
@@ -159,6 +160,7 @@ settings.onPane((name) => { if (name === 'priorizacion') { settings.setFull(true
 const PANELS = [
   { name: 'issues', mount: (el) => mountIssuesView(el, {
     api: createIssuesApi(api), me: user, toast, dialogs,
+    crearResolver: (raiz, dependencias) => crearResolver(raiz, { ...dependencias, api }),
     openChat: (casa, issue) => montarChatDeIssue({ casa, issue: issue.id, origen: originOf(issue), api, dialogos: dialogs, hablar, crearAdjuntar, alEntrar: openProviders }),
   }) },
   { name: 'backlog', mount: (el) => mountBacklogView(el, { api: createBacklogApi(api), toast }) },

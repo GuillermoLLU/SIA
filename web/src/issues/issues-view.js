@@ -13,7 +13,6 @@ import { pickClick, openPicker, closePickers } from '../ui/picker.js';
 import { workScreen, releaseDialogHtml } from './work-screen.js';
 import { createNotes } from './notes-view.js';
 import { actionForm, readAction, isComplete, chaseNote, chaseTarget, contactNote } from './actions.js';
-import { createResolver } from './resolve-view.js';
 import { mountChipDrag } from './chip-drag.js';
 import { knowsOrigin, originOf } from './origin.js';
 import { crossfade } from '../ui/crossfade.js';
@@ -36,7 +35,7 @@ const ISSUE_ENTER_MS = 1000; // lo que dura la entrada de una issue (issues.css)
 // openChat(host, issue) → { dispose }: el chat de la issue (lo pone main.js).
 // dialogs: los diálogos de la app (ui/dialog.js), para confirmar antes de devolver.
 
-export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => {
+export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver }) => {
   const failed = (text) => (toast?.error || toast)?.(text);   // lo que falla, en rojo
   let data = null, now = new Date(), opened = null, onDesk = false, workTab = 'detail', chat = null, loading = false, picking = false;
   let issue = null; // la issue abierta: Escalar mira su criticidad, su estado y su ticket
@@ -305,11 +304,9 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
   // Acciones: su formulario encima de la pantalla de trabajo. De momento se
   // valida y se avisa: nada sale hacia Remedy hasta conectar SIGLO.
   let people = [], offEscape = null;
-  const closeAction = () => { resolver.close(); escalator.close(); root.querySelector('.iss-modal')?.remove(); offEscape?.(); offEscape = null; };
-  // Resolver vive en su módulo (resolve-view.js); al resolver, la ventana ya se ha ido y la mesa se pone al día con un cruce.
-  // Las fichas [imagenN] se mueven igual en los editores de Resolver y de Escalar (chip-drag.js).
+  const closeAction = () => { resolver.cerrar(); escalator.close(); root.querySelector('.iss-modal')?.remove(); offEscape?.(); offEscape = null; };
   const chipDrag = mountChipDrag(root);
-  const resolver = createResolver(root, { api, dialogs, toast, onResolved: async () => {
+  const resolver = crearResolver(root, { dialogos: dialogs, avisar: toast, alResolver: async () => {
     const fresh = await api.desk().catch(() => null);
     closeAction();
     crossfade(() => { if (fresh) { data = fresh; now = new Date(); } renderDesk(); root.scrollTop = 0; });
@@ -333,7 +330,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
     // Abrir WAR-ROOM: aún no hace nada; solo lo avisa
     if (key === 'warroom') return toast?.('Abrir WAR-ROOM aún no está disponible: llegará más adelante.');
     closeAction();
-    if (key === 'resolve') return resolver.open(opened, issue?.link || null, closeAction);
+    if (key === 'resolve') return resolver.abrir(opened, issue?.link || null, closeAction);
     if (key === 'split') return openSplit();
     // Escape: con la lista del selector abierta la cierra; si no, cierra la ventana
     if (key === 'escalate') return escalator.open(issue, issue?.link || null, () => (openPicker(root) ? closePickers(root) : closeAction()));
@@ -420,7 +417,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
     if (!form) return;
     e.preventDefault();
     const key = form.dataset.actForm;
-    if (key === 'resolve' || key === 'escalate') return;   // lo atienden resolve-view.js y escalate-view.js
+    if (key === 'resolve' || key === 'escalate') return;
     if (key === 'call') return saveCall(form, e.submitter?.value === 'answered');
     if (key === 'transfer') return saveTransfer(form);
     if (key === 'reassign') return reassign(form);
@@ -540,6 +537,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
 
   return {
     show: () => showDesk().catch((err) => { root.innerHTML = `<div class="iss-page"><p class="iss-empty">No se pudieron cargar las incidencias: ${esc(err.message)}</p></div>`; }),
-    dispose: () => { resolver.dispose(); escalator.close(); chipDrag.dispose(); notes.dispose(); incoming.dispose(); clearInterval(refresher); window.removeEventListener('focus', picked); closeChat(); },
+    dispose: () => { resolver.soltar(); escalator.close(); chipDrag.dispose(); notes.dispose(); incoming.dispose(); clearInterval(refresher); window.removeEventListener('focus', picked); closeChat(); },
   };
 };
