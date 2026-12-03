@@ -125,7 +125,7 @@ El código se pasa a VSA + dominio feature a feature (épica #192). Dónde vive 
 | Feature | `<raíz>/<dominio>/<feature>/`, con sus pruebas en `pruebas/` |
 | Compartido de un dominio | `<raíz>/<dominio>/compartido/` |
 | Compartido global | `web/src/ui/` y `server/shared/`; sus ayudantes de prueba, en su `pruebas/` |
-| Composición | `web/src/main.js`, `server/index.js`, `server/router.js` y `mcp/index.js` |
+| Composición | `web/src/main.js`, `server/index.js`, `server/router.js` y `mcp/index.js`; los ayudantes de `server/index.js`, en `server/ayudantes-composicion.js`, con sus pruebas en `server/pruebas/` |
 
 Las raíces son `web/src/`, `server/` y `mcp/` para el producto, donde las dos mitades de una feature llevan el mismo dominio y el mismo nombre, y `scripts/` para las herramientas del proyecto.
 

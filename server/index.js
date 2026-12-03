@@ -24,6 +24,7 @@ import { choosePair } from './shared/ports.js';
 import { trustSystemCerts, readSystemCerts } from './shared/certs.js';
 import { onVpn } from './shared/vpn.js';
 import { createRouter } from './router.js';
+import { rutaPorForma } from './ayudantes-composicion.js';
 import { createConfigStore } from './config/store.js';
 import { userEnv, cleanEnv, cleanSnowflake, cleanJira } from './config/config.js';
 import { configRoutes } from './config/routes.js';
@@ -355,9 +356,6 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['GET :id', rutaVerIssueDelBacklog(conLaFoto)],
     ['POST :id assign', rutaAsignarIssue(conLaFoto)],
   ]);
-  const claveDe = (req, partes) => [req.method, ...partes].join(' ');
-  const rutaDeIssues = (req, partes) => rutasIssues.get(claveDe(req, partes)) ?? rutasIssues.get(claveDe(req, partes.map((parte, i) => (i === 0 ? ':id' : parte.replace(/^\d+$/, ':n'))))) ?? noEncontrado;
-  const rutaDeBacklog = (req, partes) => rutasBacklog.get(claveDe(req, partes)) ?? rutasBacklog.get(claveDe(req, [':id', ...partes.slice(1)])) ?? rutasBacklog.get(claveDe(req, [partes[0], ':id', ...partes.slice(2)])) ?? noEncontrado;
   const rutasConocimiento = new Map([
     ['GET base', rutaVerBase(platform)],
     ['PUT people/:id/projects', rutaAsignarProyectos(fijarProyectos, ponerAlDiaClaves, (who) => recargarBaseAsignada(who.token))],
@@ -417,8 +415,8 @@ export const startBridge = async ({ env = process.env } = {}) => {
     providers: (req, res, [proveedor, accion]) => (rutasCopilot.get(`${req.method} ${proveedor}${accion === undefined ? '' : `/${accion}`}`) ?? noEncontrado)(req, res),
     users: (req, res, partes, who) => rutaDeEquipo(req, partes)(req, res, partes, who),
     knowledge: (req, res, partes, who) => (rutasConocimiento.get(`${req.method} ${partes.map((parte, i) => (i === 1 ? ':id' : parte)).join('/')}`) ?? noEncontrado)(req, res, partes, who),
-    issues: (req, res, partes, who, consulta) => rutaDeIssues(req, partes)(req, res, partes, who, consulta),
-    backlog: (req, res, partes, who, consulta) => rutaDeBacklog(req, partes)(req, res, partes, who, consulta),
+    issues: (req, res, partes, who, consulta) => (rutaPorForma(rutasIssues, req.method, partes) ?? noEncontrado)(req, res, partes, who, consulta),
+    backlog: (req, res, partes, who, consulta) => (rutaPorForma(rutasBacklog, req.method, partes) ?? noEncontrado)(req, res, partes, who, consulta),
     metrics: metricsRoutes(createMetricsStore(metricas, {
       repo: createRepository({ DatabaseSync, file: path.join(metricas, 'incidencias.sqlite'), fs }),
       source: createSnowflake({ loadSdk, config: () => cleanSnowflake(config.read().snowflake), certsHelpUrl: certsCfg.helpUrl, refreshCerts,

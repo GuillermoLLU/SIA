@@ -40,7 +40,8 @@ Un proceso Node por persona: sirve la API HTTP, abre los chats por WebSocket
 (Copilot, por el protocolo de su SDK) y habla con las dos bases. `index.js`
 solo monta las piezas (`startBridge()`, nada ocurre al importar) y `router.js`
 las encamina por capas: cortafuegos, web y ping, sesión y vista exigida, y
-las rutas de cada slice.
+las rutas de cada slice. `ayudantes-composicion.js` da con la ruta de Issues
+y del Backlog por su forma, con sus pruebas en `pruebas/`.
 
 | Carpeta | Qué es |
 |---|---|
