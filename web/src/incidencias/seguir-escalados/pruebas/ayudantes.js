@@ -17,7 +17,7 @@ export const montar = (t, { alAbrir = async () => {} } = {}) => {
     alReasignar: async (id) => { sucesos.push(['reasignar', id]); await alAbrir(); },
   });
   pintar();
-  return { raiz, escalados, sucesos, de: (selector) => raiz.querySelector(selector), elegida: () => raiz.querySelector('[aria-selected="true"]').dataset.follow };
+  return { raiz, escalados, sucesos, de: (selector) => raiz.querySelector(selector), elegida: () => raiz.querySelector('[data-follow][aria-selected="true"]').dataset.follow };
 };
 
 export const clicar = async (elemento) => {
@@ -31,4 +31,4 @@ export const fallaAlAbrir = async (mensaje) => {
 
 export const issue = (cambios = {}) => ({ ...PENDIENTE, ...cambios });
 
-export const filasDe = (html) => (html.match(/class="iss-esc-row"/g) || []).length;
+export const filasDe = (html) => (html.match(/ data-id="/g) || []).length;

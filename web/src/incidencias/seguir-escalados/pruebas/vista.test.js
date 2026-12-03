@@ -8,7 +8,7 @@ test('las mías: la tarjeta Seguimiento con su pista, Mías elegida, cuántas ha
   const html = tarjetaDeLasMiasHtml({ mias: [issue()], escalados: { checkedAt: null, items: [] }, ahora: AHORA }, REFRESCAR);
   assert.match(html, /^<section class="iss-card iss-col" data-list="waiting">\s*<div class="iss-card-h"><h3 title="Pendientes de terceros: lo tuyo o los escalados de todo el equipo">Seguimiento<\/h3>/);
   assert.match(html, /<div class="iss-follow" role="tablist" aria-label="De quién"><button type="button" role="tab" data-follow="mine" aria-selected="true">Mías<\/button><button type="button" role="tab" data-follow="team" aria-selected="false">Equipo<\/button><\/div><span>1<\/span><button type="button" data-refresh>Refrescar<\/button><\/div>/);
-  assert.doesNotMatch(html, /iss-foot/);
+  assert.match(html, /<\/div>\s*<\/section>$/);
   assert.equal(filasDe(html), 1);
 });
 

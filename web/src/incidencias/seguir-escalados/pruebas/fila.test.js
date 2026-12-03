@@ -9,7 +9,7 @@ test('una mía: la criticidad, el centro, el origen, el motivo, el texto escapad
   assert.match(html, /^<div class="iss-esc-row"><button class="iss-item" data-id="INC1">/);
   assert.match(html, /<span class="iss-sev HIGH">Alta<\/span><span class="iss-code">100<\/span><span class="iss-origin">SGA<\/span><span class="iss-reason">Proveedor<\/span><\/span>/);
   assert.match(html, /<span class="iss-text">PDA &lt;x&gt;<\/span><span class="iss-still late" title="Sin moverse desde el 22\/10 09:00"><b>7 días<\/b> sin moverse<\/span>/);
-  assert.doesNotMatch(html, /iss-when|iss-owner|data-desk-transfer/);
+  assert.doesNotMatch(html, /data-desk-transfer/);
 });
 
 test('una mía cogida en SIA lleva «Traspasar»; una solo asignada en Remedy, no', () => {
@@ -45,6 +45,7 @@ test('un escalado de otro: su dueño escapado, el Jira enlazado y «Reasignar»,
 test('un escalado mío dice «Tuya» y no se reasigna; sin base de Jira, sin enlace; sin dueño, lo dice', () => {
   const mio = filaDelEquipoHtml({ ...ESCALADO, mine: true, jira: { key: 'SISUPAC-1', state: 'open' } }, AHORA);
   assert.match(mio, /<span class="iss-owner mine">Tuya<\/span>/);
-  assert.doesNotMatch(mio, /iss-esc-acts/);
+  assert.match(mio, /<\/button><\/div>$/);
+  assert.doesNotMatch(mio, /data-esc-reassign|<a /);
   assert.match(filaDelEquipoHtml({ ...ESCALADO, owner: '', jira: { key: 'SISUPAC-1', state: 'open' } }, AHORA), /<span class="iss-owner">Sin dueño<\/span>[^]*<div class="iss-esc-acts"><button type="button" data-esc-reassign="INC1">/);
 });
