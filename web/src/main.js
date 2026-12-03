@@ -53,6 +53,7 @@ import { createBacklogApi } from './backlog/backlog-api.js';
 import { montarGestionDeReglas } from './incidencias/gestionar-reglas/gestionar-reglas.js';
 import { crearDivisor } from './incidencias/dividir-issue/dividir-issue.js';
 import { crearLlamada } from './incidencias/registrar-llamada/registrar-llamada.js';
+import { crearReasignacion } from './incidencias/reasignar-escalado/reasignar-escalado.js';
 import { crearTraspaso } from './incidencias/traspasar-issue/traspasar-issue.js';
 import { crearEscalador } from './incidencias/escalar-issue/escalar-issue.js';
 import { crearResolver } from './incidencias/resolver-issue/resolver-issue.js';
@@ -169,6 +170,7 @@ const PANELS = [
     crearDivisor,
     crearLlamada: (raiz, dependencias) => crearLlamada(raiz, { ...dependencias, api }),
     crearTraspaso: (raiz, dependencias) => crearTraspaso(raiz, { ...dependencias, api }),
+    crearReasignacion: (raiz, dependencias) => crearReasignacion(raiz, { ...dependencias, api }),
     openChat: (casa, issue) => montarChatDeIssue({ casa, issue: issue.id, origen: originOf(issue), api, dialogos: dialogs, hablar, crearAdjuntar, alEntrar: openProviders }),
   }) },
   { name: 'backlog', mount: (el) => mountBacklogView(el, { api: createBacklogApi(api), toast }) },

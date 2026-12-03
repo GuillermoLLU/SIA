@@ -10,7 +10,6 @@ export const createIssuesApi = (api) => {
     search: async (q) => (await api(`/issues/search?q=${encodeURIComponent(q)}`)).results,
     get: (issueId) => api(`/issues/${id(issueId)}`),
     release: (issueId) => api(`/issues/${id(issueId)}/release`, { method: 'POST', body: {} }),
-    take: (issueId) => api(`/issues/${id(issueId)}/take`, { method: 'POST', body: {} }),
     // visibility: 'private' | 'internal' (sin decirlo) | 'public' · tag: una etiqueta del método o null
     addNote: (issueId, body, { visibility, tag } = {}) => api(`/issues/${id(issueId)}/notes`, { method: 'POST', body: { body, visibility, tag } }),
     editNote: (issueId, noteId, body) => api(`/issues/${id(issueId)}/notes/${id(noteId)}`, { method: 'PUT', body: { body } }),

@@ -13,10 +13,8 @@ import { pickClick, openPicker, closePickers } from '../ui/picker.js';
 import { workScreen, releaseDialogHtml } from './work-screen.js';
 import { createNotes } from './notes-view.js';
 import { actionForm, readAction, isComplete, chaseNote, chaseTarget, contactNote } from './actions.js';
-import { knowsOrigin, originOf } from './origin.js';
 import { crossfade } from '../ui/crossfade.js';
 import { mountTips } from './tip.js';
-import { reassignForm, readReassign } from './transfer.js';
 import { createIncoming } from './incoming-view.js';
 import { incomingCardHtml } from './incoming.js';
 
@@ -29,7 +27,7 @@ const ISSUE_ENTER_MS = 1000; // lo que dura la entrada de una issue (issues.css)
 // openChat(host, issue) → { dispose }: el chat de la issue (lo pone main.js).
 // dialogs: los diálogos de la app (ui/dialog.js), para confirmar antes de devolver.
 
-export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso }) => {
+export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion }) => {
   const failed = (text) => (toast?.error || toast)?.(text);   // lo que falla, en rojo
   let data = null, now = new Date(), opened = null, onDesk = false, workTab = 'detail', chat = null, loading = false, picking = false;
   let issue = null; // la issue abierta: Escalar mira su criticidad, su estado y su ticket
@@ -295,8 +293,8 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
   });
   // Acciones: su formulario encima de la pantalla de trabajo. De momento se
   // valida y se avisa: nada sale hacia Remedy hasta conectar SIGLO.
-  let people = [], offEscape = null;
-  const closeAction = () => { resolver.cerrar(); escalador.cerrar(); divisor.cerrar(); llamada.cerrar(); traspaso.cerrar(); root.querySelector('.iss-modal')?.remove(); offEscape?.(); offEscape = null; };
+  let offEscape = null;
+  const closeAction = () => { resolver.cerrar(); escalador.cerrar(); divisor.cerrar(); llamada.cerrar(); traspaso.cerrar(); reasignacion.cerrar(); root.querySelector('.iss-modal')?.remove(); offEscape?.(); offEscape = null; };
   const resolver = crearResolver(root, { dialogos: dialogs, avisar: toast, alResolver: async () => {
     const fresh = await api.desk().catch(() => null);
     closeAction();
@@ -307,6 +305,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
   const divisor = crearDivisor(root, { avisar: toast });
   const llamada = crearLlamada(root, { avisar: toast, alRegistrar: () => notes.refresh() });
   const traspaso = crearTraspaso(root, { avisar: toast, alTraspasar: () => loadDesk(), alAnotar: () => notes.refresh() });
+  const reasignacion = crearReasignacion(root, { yo: me, avisar: toast, alQuedarmela: (id) => (onDesk ? loadDesk() : openIssue(id)) });
   const escalador = crearEscalador(root, { dialogos: dialogs, avisar: toast, alEscalar: async (target, mode) => {
     const rootCause = issue?.status === 'RESOLVED';
     const fresh = await api.desk().catch(() => null);
@@ -332,30 +331,17 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     // Escape: con la lista del selector abierta la cierra; si no, cierra el modal
     offEscape = onEscape(() => (openPicker(root) ? closePickers(root) : closeAction()));
   };
-  // Reasignar un escalado de otro (#136), desde Seguimiento · Equipo o al abrirlo: a quien tiene el
-  // conocimiento de su origen, sin su dueño, con la ventana de Traspasar solo a un compañero
-  // (transfer.js). La primera opción, yo («Nombre (a mí)»): pasa a mi mesa de verdad (api.take); a otro, de momento, de
-  // prueba (la base aún no mueve la issue de una persona a otra).
-  let reassigning = null;
-  const openReassign = async (id) => {
+  const openReassign = (id) => {
     const e = data?.escalations?.items.find((x) => x.id === id) || { ...issue, owner: issue?.claimedBy?.name || issue?.assignee || '' };
-    reassigning = id;
-    people = [
-      ...(knowsOrigin(me?.groups, e) && e.owner !== me?.name ? [{ id: me.id, name: `${me.name} (a mí)` }] : []),
-      ...(await api.teammates()).filter((p) => knowsOrigin(p.groups, e) && p.name !== e.owner),
-    ];
     closeAction();
-    root.insertAdjacentHTML('beforeend', `<div class="iss-modal">${reassignForm(id, { people, empty: `Nadie más tiene el conocimiento de ${originOf(e)}` })}</div>`);
-    root.querySelector('.iss-act-form textarea')?.focus();
-    offEscape = onEscape(() => (openPicker(root) ? closePickers(root) : closeAction()));
+    return reasignacion.abrir(e, closeAction);
   };
   // El botón de enviar, apagado hasta que estén todos los campos obligatorios.
   // Resolver y Escalar (por pasos) llevan su propia validación: aquí, los demás.
   const syncSubmit = (form) => {
     const key = form.dataset.actForm;
-    if (['resolve', 'escalate', 'split', 'call', 'transfer'].includes(key)) return;
+    if (['resolve', 'escalate', 'split', 'call', 'transfer', 'reassign'].includes(key)) return;
     const values = Object.fromEntries(new FormData(form));
-    if (key === 'reassign') { form.querySelector('[type=submit]').disabled = !!readReassign(values).missing; return; }
     form.querySelector('[type=submit]').disabled = !isComplete(key, values);
   };
   root.addEventListener('input', (e) => {
@@ -367,8 +353,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     if (!form) return;
     e.preventDefault();
     const key = form.dataset.actForm;
-    if (['resolve', 'escalate', 'split', 'call', 'transfer'].includes(key)) return;
-    if (key === 'reassign') return reassign(form);
+    if (['resolve', 'escalate', 'split', 'call', 'transfer', 'reassign'].includes(key)) return;
     const raw = Object.fromEntries(new FormData(form));
     const { missing, values } = readAction(key, raw);
     const err = form.querySelector('.iss-act-err');
@@ -391,28 +376,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
       toast?.(`Reclamación ${chaseTarget(issue)} anotada en Seguimiento. Aún no le llega: irá por SIGLO cuando lo conectemos.`);
     } catch (e2) { fail(e2.message); }
   });
-  // Reasignar: a mí, pasa a mi mesa (y el motivo queda como nota en su Seguimiento) y, si estaba
-  // abierta, se vuelve a abrir ya mía; a otra persona, de momento, de prueba: se avisa y no se mueve.
-  const reassign = async (form) => {
-    const { missing, values } = readReassign(Object.fromEntries(new FormData(form)));
-    const err = form.querySelector('.iss-act-err');
-    const btn = form.querySelector('[type=submit]');
-    const fail = (text) => { err.textContent = text; err.hidden = false; btn.disabled = false; };
-    if (missing) return fail(`Falta: ${missing}.`);
-    const id = reassigning;
-    if (values.to !== me?.id) {
-      closeAction();
-      return toast?.(`Reasignar a ${people.find((p) => p.id === values.to)?.name || 'un compañero'}: preparado, pero aún no se mueve (de prueba).`);
-    }
-    btn.disabled = true;
-    try {
-      await api.take(id);
-      await api.addNote(id, values.comment);
-      closeAction();
-      if (onDesk) await loadDesk(); else await openIssue(id);
-      toast?.(`${id} ya está en tu mesa.`);
-    } catch (e2) { fail(e2.message); }
-  };
   const upload = async (file) => {
     if (!file) return;
     loading = true;
