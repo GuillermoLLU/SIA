@@ -9,7 +9,7 @@ test('la ventana se abre en «A un compañero»: su selector a la vista, el de e
   assert.match(html, /<div class="tr-seg" role="group" aria-label="A quién se traspasa"><button type="button" data-transfer-mode="person" aria-pressed="true"><i><svg[^]*?<\/svg><\/i>A un compañero<\/button><button type="button" data-transfer-mode="team" aria-pressed="false"><i><svg[^]*?<\/svg><\/i>A otro equipo<\/button><\/div>/);
   assert.match(html, /<div class="iss-field" data-transfer-pane="person"><span>Compañero<\/span><div[^>]*data-pick[^]*?data-pick-opt="u1"[^>]*>Ana &lt;SGA&gt;<[^]*?data-pick-opt="u2"/);
   assert.match(html, /<div class="iss-field" data-transfer-pane="team" hidden><span>Equipo<\/span>/);
-  assert.match(html, /<label class="iss-field" for="iss-f-comment"><span>Motivo<\/span><textarea id="iss-f-comment" name="comment" rows="5"><\/textarea><\/label>/);
+  assert.match(html, /<label class="iss-field" for="iss-f-comment"><span>Motivo<\/span><textarea id="iss-f-comment" name="comment" rows="5" data-marca="motivo-del-traspaso"><\/textarea><\/label>/);
   assert.match(html, /<p class="iss-act-err" data-marca="error-del-traspaso" hidden><\/p>\s*<footer><button type="button" class="lab-btn" data-act-cancel>Cancelar<\/button><button type="submit" class="lab-btn primary" data-marca="traspasar">Traspasar<\/button><\/footer>/);
   assert.doesNotMatch(html, /Aún no se envía a Remedy/);
 });
