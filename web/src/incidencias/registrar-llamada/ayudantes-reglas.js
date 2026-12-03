@@ -2,13 +2,13 @@ import { CONTACTO, FALTA_EL_TELEFONO, FALTA_LO_HABLADO, LLAMADAS, SIN_RESPUESTA,
 
 export const esTelefono = (texto) => TELEFONO_ENTERO.test(texto.trim());
 
-const telefonoDe = (entrada) => (entrada.kind === 'note' && entrada.tag in LLAMADAS ? entrada.text.match(TELEFONO_DELANTE)?.[1].trim() : undefined);
+const telefonoDe = (entrada) => (entrada.kind === 'note' && entrada.tag in LLAMADAS ? entrada.text.match(TELEFONO_DELANTE)?.[1] : undefined);
 
 export const telefonoPropuesto = (entradas, descripcion) => {
   const ultimo = entradas.map(telefonoDe).findLast(Boolean);
   if (ultimo) return { phone: ultimo, from: 'last' };
   const contacto = (descripcion ?? '').match(CONTACTO);
-  return contacto ? { phone: contacto[1].trim(), from: 'contact' } : { phone: '', from: null };
+  return contacto ? { phone: contacto[1], from: 'contact' } : { phone: '', from: null };
 };
 
 export const faltaParaLlamar = ({ phone, comment }, atendida) => {
@@ -17,7 +17,7 @@ export const faltaParaLlamar = ({ phone, comment }, atendida) => {
 };
 
 export const notaDeLlamada = ({ phone, comment }, atendida) => ({
-  body: `${phone.trim()} ${comment.trim() || (atendida ? '' : SIN_RESPUESTA)}`.trim(),
+  body: [phone.trim(), comment.trim() || (!atendida && SIN_RESPUESTA)].filter(Boolean).join(' '),
   tag: atendida ? 'CALLOK' : 'CALLKO',
   visibility: 'internal',
 });
