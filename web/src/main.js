@@ -49,8 +49,8 @@ import { mountIssuesView } from './issues/issues-view.js';
 import { createIssuesApi } from './issues/issues-api.js';
 import { originOf } from './issues/origin.js';
 import { mountBacklogView } from './backlog/backlog-view.js';
-import { mountRulesView } from './backlog/rules-view.js';
 import { createBacklogApi } from './backlog/backlog-api.js';
+import { montarGestionDeReglas } from './incidencias/gestionar-reglas/gestionar-reglas.js';
 import { mountWorkView } from './work/work-view.js';
 import { mountMetricsView } from './metrics/metrics-view.js';
 import { createMetricsApi } from './metrics/metrics-api.js';
@@ -151,10 +151,9 @@ const usersView = canView(user, 'people')
   ? montarGestionPersonas($('settings-people'), { api, me: user, toast, dialogs, onMetrics: canView(user, 'metrics') ? () => { settings.close(); views.go('metrics'); PANELS.find((p) => p.name === 'metrics').ui?.showTeam(); } : undefined, onScreen: (sub) => settings.setFull(!!sub, sub?.back ?? null, sub?.parent ?? null), montarRoles: (host, dependencias) => montarGestionRoles(host, { ...dependencias, api }) })   // la ficha, el alta y los roles, a todo el ancho; la lista, con los enlaces
   : null;
 settings.onPane((name) => { if (name === 'equipo') { usersView.reset(); usersView.refresh(); } });
-// Priorización (backlog/): las reglas, en Configuración para quien tiene Backlog; a todo el ancho
 settings.showBox('priorizacion', canView(user, 'backlog'));
-const rulesView = canView(user, 'backlog') ? mountRulesView($('settings-rules'), { api: createBacklogApi(api), dialogs, toast, onChange: () => PANELS.find((p) => p.name === 'backlog')?.ui?.show?.() }) : null;
-settings.onPane((name) => { if (name === 'priorizacion') { settings.setFull(true); rulesView.refresh(); } });
+const priorizacion = canView(user, 'backlog') ? montarGestionDeReglas($('settings-rules'), { api, dialogos: dialogs, avisar: toast, alCambiar: () => PANELS.find((p) => p.name === 'backlog')?.ui?.show?.() }) : null;
+settings.onPane((name) => { if (name === 'priorizacion') { settings.setFull(true); priorizacion.mostrar(); } });
 // Paneles (Issues, Backlog, Métricas): una vista cada uno, sin base. Si
 // el panel devuelve show(), se llama al abrirlo (Issues recarga su foto).
 const PANELS = [

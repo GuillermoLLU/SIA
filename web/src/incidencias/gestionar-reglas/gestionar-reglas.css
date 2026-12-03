@@ -1,5 +1,3 @@
-/* «Priorización» (Configuración): la lista de reglas a la izquierda, en su pieza, y la elegida a la
-   derecha con su nombre como título y sus criterios en dos columnas; guardar abajo, de una vez. */
 .pr-pane:not([hidden]) { display: flex; flex-direction: column; min-height: 0; }
 .pr-layout { flex: 1; min-height: 0; display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 32px; padding-top: 4px; }
 .pr-list { display: flex; flex-direction: column; min-height: 0; border: 1px solid var(--border); background: var(--surface); }
@@ -17,7 +15,6 @@
 .pr-name:hover { border-color: var(--border); }
 .pr-name:focus { border-color: var(--accent); background: var(--surface); }
 .pr-name::placeholder { color: var(--text-low); font-weight: 400; }
-/* las dos columnas de criterios */
 .pr-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; }
 .pr-cols.one { grid-template-columns: minmax(0, 1fr); }
 .pr-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; }
@@ -25,7 +22,7 @@
 .pr-sec-h::after { content: ""; flex: 1; height: 1px; background: var(--border); }
 .pr-chips { flex: 1; min-height: 60px; display: flex; flex-direction: column; gap: 5px; margin: 0; padding: 2px; list-style: none; overflow-y: auto; }
 .pr-col.over .pr-chips { outline: 1px dashed var(--accent); outline-offset: 4px; }
-.pr-col.over .pr-chips-empty { display: none; }   /* mientras se arrastra, el hueco lo marca la línea */
+.pr-col.over .pr-chips-empty { display: none; }
 .pr-chip { display: flex; align-items: center; gap: 12px; min-height: 34px; padding: 0 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 13px; user-select: none; }
 .pr-chip.act { cursor: grab; }
 .pr-chip.act:hover { border-color: var(--text); }
@@ -37,7 +34,6 @@
 .pr-chip-l { flex: 1; }
 .pr-chips-empty { padding: 18px; font-size: 12.5px; color: var(--text-low); text-align: center; border: 1px dashed var(--border); }
 .pr-drop-line { position: relative; height: 0; margin: -4px 0; border-top: 2px solid var(--accent); list-style: none; }
-/* guardar, de una vez */
 .pr-save { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding-top: 16px; border-top: 1px solid var(--border); }
 .pr-save .lab-btn { height: 36px; padding: 0 16px; }
 .pr-msg { margin-right: auto; font-size: 12.5px; color: #f25f5c; }

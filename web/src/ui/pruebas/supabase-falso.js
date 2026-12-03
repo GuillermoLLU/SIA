@@ -64,7 +64,20 @@ supabase.intercept({ path: '/functions/v1/sia-users', method: 'POST', body: acci
 supabase.intercept({ path: '/functions/v1/sia-users', method: 'POST', body: accion('delete') }).reply(borrarPersona).persist();
 supabase.intercept({ path: '/functions/v1/sia-users', method: 'POST', body: accion('set_password') }).reply(200, { ok: true }).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_update_user', method: 'POST' }).reply(cambiarPersona).persist();
-supabase.intercept({ path: '/rest/v1/rpc/platform_list_rules', method: 'POST' }).reply(200, [REGLA_DE_SERIE]).persist();
+const reglas = new Map([[REGLA_DE_SERIE.id, REGLA_DE_SERIE]]);
+const guardarRegla = (opciones) => {
+  const { p_rule: id, p_name: nombre, p_criteria: criterios } = JSON.parse(opciones.body);
+  const regla = { ...reglas.get(id), id: id ?? randomUUID(), name: nombre, criteria: criterios };
+  reglas.set(regla.id, regla);
+  return { statusCode: 200, data: JSON.stringify(regla.id) };
+};
+const borrarRegla = (opciones) => {
+  reglas.delete(JSON.parse(opciones.body).p_rule);
+  return { statusCode: 204, data: '' };
+};
+supabase.intercept({ path: '/rest/v1/rpc/platform_list_rules', method: 'POST' }).reply(200, () => [...reglas.values()]).persist();
+supabase.intercept({ path: '/rest/v1/rpc/platform_save_rule', method: 'POST' }).reply(guardarRegla).persist();
+supabase.intercept({ path: '/rest/v1/rpc/platform_delete_rule', method: 'POST' }).reply(borrarRegla).persist();
 for (const lista of ['platform_list_bases', 'platform_base_access', 'platform_person_keys']) supabase.intercept({ path: `/rest/v1/rpc/${lista}`, method: 'POST' }).reply(200, []).persist();
 for (const lista of ['platform_issue_claims', 'platform_issue_events', 'platform_issue_notes', 'platform_my_transfers', 'platform_my_issue_events', 'platform_issue_teammates']) supabase.intercept({ path: `/rest/v1/rpc/${lista}`, method: 'POST' }).reply(200, []).persist();
 const base = JSON.parse(process.env.SIA_E2E_BASE ?? 'null');
