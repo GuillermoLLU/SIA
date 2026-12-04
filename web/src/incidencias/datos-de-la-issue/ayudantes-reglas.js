@@ -1,5 +1,4 @@
-import { MOTIVO } from '../compartido/constantes.js';
-import { ESTADO } from './constantes.js';
+import { ESTADO, MOTIVO } from '../compartido/constantes.js';
 
 export const estadoDe = (i) => ({
   nombre: ESTADO[i.status] || i.status || '—',

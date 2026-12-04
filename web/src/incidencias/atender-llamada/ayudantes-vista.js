@@ -3,8 +3,8 @@ import { cuando, hace } from '../compartido/ayudantes-fechas.js';
 import { cifrasDe } from './ayudantes-reglas.js';
 import { recientesHtml } from './ayudantes-vista-notas.js';
 import { TELEFONO } from './constantes-iconos.js';
-import { CRITICIDAD } from '../compartido/constantes.js';
-import { ENLACE_WEB, ESTADOS } from './constantes.js';
+import { CRITICIDAD, ESTADO } from '../compartido/constantes.js';
+import { ENLACE_WEB } from './constantes.js';
 
 const numeroMarcado = (id, cifras) => {
   const en = id.lastIndexOf(cifras);
@@ -13,7 +13,7 @@ const numeroMarcado = (id, cifras) => {
 
 const resultadoHtml = (r, k, activo, cifras) => `<button type="button" class="inc-hit" role="option" aria-selected="${k === activo}" data-incoming-open="${esc(r.id)}">
       <b class="inc-id">${numeroMarcado(r.id, cifras)}</b><span class="inc-t">${esc(r.text)}</span>
-      <small>Centro ${esc(r.center || '—')} · ${esc(ESTADOS[r.status] || r.status)} · ${r.holder ? esc(r.holder) : 'sin coger en SIA'}</small>
+      <small>Centro ${esc(r.center || '—')} · ${esc(ESTADO[r.status] || r.status)} · ${r.holder ? esc(r.holder) : 'sin coger en SIA'}</small>
     </button>`;
 
 export const resultadosHtml = (resultados, q, activo) => {
@@ -36,7 +36,7 @@ const fichaHtml = (i, ahora) => `<p class="inc-title">${esc(i.text)}</p>
         ${datoHtml('Criticidad', `${esc(CRITICIDAD[i.priority] || i.priority || '—')}${i.prio ? ' <small>priorizada</small>' : ''}`, `k-sev ${esc(i.priority || '')}`)}
         ${datoHtml('Origen', i.sisu ? 'SISU' : 'SGA', `k-origin${i.sisu ? ' sisu' : ''}`)}
         ${datoHtml('Centro', `<span class="iss-code">${esc(i.center || '—')}</span>`)}
-        ${datoHtml('Estado', esc(ESTADOS[i.status] || i.status || '—'))}
+        ${datoHtml('Estado', esc(ESTADO[i.status] || i.status || '—'))}
         ${datoHtml('La lleva', quienLaLleva(i))}
         ${datoHtml('Creada', `${esc(cuando(i.reported))} <small>hace ${hace(i.reported, ahora)}</small>`)}
       </dl>

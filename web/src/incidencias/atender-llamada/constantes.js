@@ -4,7 +4,6 @@ export const MIN_CIFRAS = 5;
 export const MIN_CIFRAS_PARA_BUSCAR = 4;
 export const ESPERA_AL_ESCRIBIR_MS = 180;
 export const RECIENTES = 6;
-export const ESTADOS = { ASSIGNED: 'Asignada', IN_PROGRESS: 'En curso', PENDING: 'Pendiente', RESOLVED: 'Resuelta', Assigned: 'Asignada', 'In Progress': 'En curso', Pending: 'Pendiente', Resolved: 'Resuelta', Closed: 'Cerrada', Cancelled: 'Cancelada' };
 export const SOLO_DE_LECTURA = {
   CALLOK: 'Llamada atendida',
   CALLKO: 'Llamada sin respuesta',
