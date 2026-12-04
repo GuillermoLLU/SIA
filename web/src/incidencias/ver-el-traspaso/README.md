@@ -13,7 +13,7 @@ Se esconde, y vuelve a su fila, al salir del icono (salvo hacia algo de dentro d
 
 ## De qué depende
 
-- La marca y su caja que pinta la fila (`traspasadaHtml`, en el compartido de incidencias, [compartido](../compartido/)), con sus estilos (`fila.css`): la caja está escondida hasta que lleva la clase `show`.
+- La marca y su caja que pinta la fila (`traspasadaHtml`, en el compartido de incidencias, [compartido](../compartido/)), con sus estilos (`fila.css`), que la dejan escondida.
 - Del navegador: dónde está el icono y cuánto mide la caja (`getBoundingClientRect`) y el ancho de la ventana.
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-marcas.js` (`conMarca`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con una issue tuya en el workspace del bridge y su traspaso (`SIA_E2E_TRASPASOS`).
 
@@ -22,3 +22,7 @@ Ya no está en `web/src/issues/tip.js`, que desaparece.
 La lógica pura (`ayudantes-reglas.js`: dónde va la caja) lleva unitarias y mutantes; enseñarla y esconderla, unitarias con el DOM simulado y el e2e.
 
 Las pruebas encuentran el icono y su caja por su marca `data-marca` (`traspaso`, `caja-del-traspaso`), que pone la fila del compartido. El e2e no mira textos.
+
+## Estilos
+
+`ver-el-traspaso.css`: la caja a la vista (con la clase `show`, que solo pone esta feature) y su entrada, un fundido corto. Ya no están en `web/src/incidencias/compartido/fila.css`, que sigue llevando la caja escondida y su aspecto.

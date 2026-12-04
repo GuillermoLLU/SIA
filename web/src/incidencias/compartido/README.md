@@ -33,7 +33,7 @@ Lo que usan tres o más features del dominio incidencias de la web, y nada más:
 | `origenHtml` (`ayudantes-piezas.js`) | El origen de una issue en su fila: SGA o SISU, con su color | Las mismas cuatro |
 | `traspasadaHtml` (`ayudantes-piezas.js`) | La marca de traspasada de una issue y, en su icono, quién te la traspasó, cuándo y por qué, con sus marcas `data-marca` (`traspaso` y `caja-del-traspaso`) | Las mismas cuatro, y [ver-el-traspaso](../ver-el-traspaso/), que coloca su caja |
 | `.iss-col` (`columna.css`) | Una columna de la mesa: su cabecera con cuántas hay y su lista con un scroll fino que solo se ve al pasar por encima | seguir-escalados, ver-en-curso y ver-resueltas |
-| `.iss-items`, `.iss-item`, `.iss-handed`, `.iss-tip` (`fila.css`) | La lista y la fila de una issue, y la marca de traspasada con su caja | Las mismas cuatro que las piezas |
+| `.iss-items`, `.iss-item`, `.iss-handed`, `.iss-tip` (`fila.css`) | La lista y la fila de una issue, y la marca de traspasada con su caja escondida (enseñarla es de [ver-el-traspaso](../ver-el-traspaso/)) | Las mismas cuatro que las piezas |
 
 Cada feature que usa `ventana.css`, `aparecer.css`, `pie-de-tarjeta.css`, `columna.css` o `fila.css` la importa antes que su propia hoja, así que sus reglas propias de la misma especificidad la refinan.
 
