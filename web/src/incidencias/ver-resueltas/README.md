@@ -4,7 +4,7 @@ La columna «Resueltas recientes» de la mesa, la de la izquierda, abajo: cuánt
 
 ## Cómo se invoca
 
-`resueltasHtml(issues)` devuelve la columna. La composición (`web/src/main.js`) se la da tal cual a la mesa (`web/src/issues/issues-view.js`, aún sin migrar), porque no usa el bridge ni escucha nada; la mesa la pinta con las que reparte en sus listas (`format.js`, `LISTS`) de lo que le da el bridge (`desk` de `GET /api/issues`, [ver-mesa](../../../../server/incidencias/ver-mesa/)). Abrir una al pulsar su fila (por su `data-id`), colocar la caja de la marca de traspasada (`web/src/issues/tip.js`), su sitio en la mesa (`data-list="resolved"`) y su entrada en cascada son de la mesa.
+`resueltasHtml(issues)` devuelve la columna. La composición (`web/src/main.js`) se la da tal cual a la mesa (`web/src/issues/issues-view.js`, aún sin migrar), porque no usa el bridge ni escucha nada; la mesa la pinta con las que reparte en sus listas (`format.js`, `LISTS`) de lo que le da el bridge (`desk` de `GET /api/issues`, [ver-mesa](../../../../server/incidencias/ver-mesa/)). Abrir una al pulsar su fila (por su `data-id`), su sitio en la mesa (`data-list="resolved"`) y su entrada en cascada son de la mesa. La caja de la marca de traspasada la coloca [ver-el-traspaso](../ver-el-traspaso/), que la mesa monta en su raíz.
 
 ## De qué depende
 
