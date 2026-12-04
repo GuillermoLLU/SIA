@@ -2,7 +2,7 @@
 
 La tarjeta de lo que Copilot pregunta o propone y cómo se contesta. Una pregunta lleva sus opciones como botones: pulsar una la contesta. «Ninguna» las descarta y Copilot espera a lo que se escriba. Un plan se aprueba o se rechaza mientras Copilot lo espera.
 
-Se contesta una vez aunque se pulse varias: al contestar, los botones se apagan, salvo que no se haya podido enviar. Ya contestada, dice la respuesta, que se descartó o lo que se decidió, con el detalle plegado.
+Se contesta una vez aunque se pulse varias: al contestar, los botones se apagan, salvo que no se haya podido enviar. Ya contestada, dice la respuesta, que se descartó o lo que se decidió, con el detalle plegado. Que un doble clic en «Ver detalle» lo abra o lo cierre una sola vez lo atiende el [hilo](../hilo/), que recibe los clics de la conversación.
 
 ## Cómo se invoca
 
