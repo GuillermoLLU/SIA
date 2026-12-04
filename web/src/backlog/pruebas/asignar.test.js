@@ -18,3 +18,8 @@ test('mientras asigna, Asignar se apaga y dice «Asignando…»; si no, está en
   const libre = assignHtml({ people: EQUIPO, busy: false, issue: SGA });
   assert.deepEqual([asignando.includes('<button type="submit" class="lab-btn primary" disabled>Asignando…</button>'), libre.includes('<button type="submit" class="lab-btn primary" >Asignar</button>')], [true, true]);
 });
+
+test('con el equipo vacío, el selector se apaga y dice que no hay nadie con el conocimiento del origen', () => {
+  const html = assignHtml({ people: [], busy: false, issue: SGA });
+  assert.deepEqual([opciones(html), html.includes('Nadie con el conocimiento de SGA'), html.includes('aria-expanded="false" disabled')], [[], true, true]);
+});
