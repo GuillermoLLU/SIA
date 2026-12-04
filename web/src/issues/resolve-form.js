@@ -1,29 +1,14 @@
-// Resolver, en cinco pasos y uno solo a la vista: 1) la nota interna (el equipo y la
-// auditoría); 2, 3 y 4) el mensaje al centro, una pregunta por paso (qué ocurrió,
-// cómo se resolvió, qué se hará para evitarlo), con sus imágenes; y 5) el informe:
-// «Generar informe» pide a la IA la redacción limpia, que se revisa antes de resolver. No se pasa de paso sin lo obligatorio. Lo escrito se guarda solo en la BBDD local (/api/issues/:id/draft).
-// `r`: lo que manda el bridge al abrir Resolver (resolveDraft, en
-// server/issues/resolve.js), que lo vuelve a comprobar todo al confirmar;
-// `saved`: el borrador, si lo hay ({ at, note, what, how, prevent, lang, step, images }).
-// Las imágenes van numeradas y en el texto como [imagenN]: el técnico las coloca
-// donde quiera (pegar, arrastrar la miniatura al texto) y la IA sabrá dónde van.
 import { esc } from '../ui/html.js';
 import { loaderHtml } from '../ui/loader.js';
 import { ACTIONS } from './actions.js';
 import { toHtml, imageTag, TAG } from './tag-editor.js';
 import { FULL, noteQuality } from './quality.js';
+import { categoryPicker } from './resolve-category.js';
+import { STEPS, LAST } from './resolve-step-list.js';
 
 // Los idiomas del mensaje al centro
 const LANGS = [{ key: 'es', label: 'Español' }, { key: 'en', label: 'English' }];
 
-export const STEPS = [
-  { n: 1, title: 'Nota interna', fields: ['note'] },
-  { n: 2, title: 'Causa', fields: ['what'], group: 'Mensaje al centro' },
-  { n: 3, title: 'Solución', fields: ['how'], group: 'Mensaje al centro' },
-  { n: 4, title: 'Prevención', fields: ['prevent'], group: 'Mensaje al centro' },
-  { n: 5, title: 'Informe', fields: [] },
-];
-export const LAST = STEPS.length;
 
 // Lo que falta para salir del paso n (la etiqueta del primer campo vacío) o null.
 export const stepMissing = (n, values) => {
@@ -31,6 +16,7 @@ export const stepMissing = (n, values) => {
   const f = ACTIONS.resolve.fields.find((x) => need.includes(x.name) && x.required && !String(values[x.name] ?? '').trim());
   return f ? f.label : null;
 };
+
 
 // El paso en el que se retoma un borrador: en el que se quedó, si los de antes
 // siguen completos. El último nunca: la redacción se hace al llegar.
@@ -102,11 +88,12 @@ const summaryItems = (v) => [['note', 1, 'Nota interna'], ['what', 2, 'Causa'], 
   return { n, title, excerpt: text.length > EXCERPT ? `${text.slice(0, EXCERPT - 1).trimEnd()}…` : text, label: q.label, level: q.level, images: (String(v[name] ?? '').match(TAG) || []).length };
 });
 export const summaryHtml = (v) => summaryItems(v).map((it) => `<li><button type="button" data-go="${it.n}" title="Volver a ${it.title}"><span class="rv-sum-h"><b>${it.title}</b><em data-level="${it.level}">${it.label}</em>${it.images ? `<small>${IMG_ICON}${it.images} ${it.images === 1 ? 'imagen' : 'imágenes'}</small>` : ''}</span><span class="rv-sum-x">${esc(it.excerpt)}</span></button></li>`).join('');
-const generatePanel = (saved) => `<div class="rv-gen" data-gen>
+const generatePanel = (categories, saved) => `<div class="rv-gen" data-gen>
             <section class="rv-gen-sum"><h4>Lo que has escrito</h4><ol data-summary></ol></section>
             <section class="rv-gen-opts">
               <h4 class="rv-gen-title">Preparar el informe</h4>
               <div class="rv-gen-row"><span>Idioma del mensaje al centro</span>${langChips(saved)}</div>
+              ${categoryPicker(categories, saved)}
               <div class="rv-gen-row rv-gen-grow"><span>Otros archivos</span>
                 <label class="rv-gen-files"><input type="file" multiple data-extra />${FILE_ICON}<b>Añadir archivos</b><small>Opcional · informes, zips…</small></label>
                 <ul class="rv-extras" data-extra-list></ul></div>
@@ -183,7 +170,7 @@ export const resolveBlocked = (issueId, r, { title = 'Aún no se puede resolver'
         <p><b>${esc(issueId)}</b></p>
       </div>
     </div>
-    <ul class="rb-list">${r.notes.filter((n) => n.key !== 'resolution').map(notePoint).join('')}${r.missing.includes('Categoría') ? `<li class="no"><i>${MISSING}</i><span>Categoría de la issue</span><small>Falta</small></li>` : ''}</ul>
+    <ul class="rb-list">${r.notes.filter((n) => n.key !== 'resolution').map(notePoint).join('')}</ul>
     <footer class="rb-foot">
       <button type="button" class="lab-btn primary" ${chat}>Completar con ayuda de la IA</button>
     </footer>
@@ -212,7 +199,7 @@ export const issueRef = (issueId, link) => (link
   ? `<a class="rv-id" href="${esc(link)}" target="_blank" rel="noopener" title="Abrir el ticket">${esc(issueId)}</a>`
   : `<span class="rv-id">${esc(issueId)}</span>`);
 
-export const resolveForm = (issueId, r, saved = null, link = null) => { const images = saved?.images || []; return `<form class="iss-act-form rv" data-act-form="resolve" data-step="1" novalidate>
+export const resolveForm = (issueId, r, categories, saved = null, link = null) => { const images = saved?.images || []; return `<form class="iss-act-form rv" data-act-form="resolve" data-step="1" novalidate>
     <header class="rv-head"><h3>Resolver incidencia</h3>${issueRef(issueId, link)}</header>
     ${steps()}
     <input type="hidden" name="step" value="1" />
@@ -230,7 +217,7 @@ export const resolveForm = (issueId, r, saved = null, link = null) => { const im
       <section class="rv-step rv-step-one" data-rstep="${LAST}" hidden>
         <div class="rv-cap rv-cap-center" data-gen-cap hidden><b data-gen-title></b><em data-gen-state hidden></em></div>
         <div class="rv-text">
-          ${generatePanel(saved)}
+          ${generatePanel(categories, saved)}
           ${loader()}
           <div class="rv-review" data-review hidden></div>
           ${r.warnings.length ? `<ul class="rv-warn" data-warn hidden>${r.warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
