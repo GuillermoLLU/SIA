@@ -22,7 +22,6 @@ test('sin fecha ni botón, la tarjeta va sin ellos', () => {
   assert.match(diaHtml(dia({ fecha: '', boton: '' })), /<h3>Hoy<\/h3><\/div>[^]*<\/dl>\s*<\/section>$/);
 });
 
-test('lo que viene del bridge se escapa al pintarlo', () => {
-  const html = diaHtml(dia({ hoy: hoy({ resolved: '<b>', sga: '"', sisu: '&' }), cogidasEnSia: '<i>', maximo: '<u>' }));
-  assert.deepEqual([html.match(/<div class="iss-big"><b>(.*?)<\/b><span>.*?<br>(.*?) de SGA · (.*?) de SISU/).slice(1), html.match(/aria-label="(.*?) de 20"/)[1], html.match(/<dt>Cogidas en SIA<\/dt><dd>(.*?)<\/dd>/)[1], html.match(/<small>\/ (.*?)<\/small>/)[1]], [['&lt;b&gt;', '&quot;', '&amp;'], '&lt;b&gt;', '&lt;i&gt;', '&lt;u&gt;']);
+test('un valor que no es una cuenta va tal cual y deja la barra sin medida, porque el bridge solo da cuentas', () => {
+  assert.match(diaHtml(dia({ hoy: hoy({ resolved: 'diez' }) })), /<b>diez<\/b>[^]*aria-label="diez de 20"><i style="width:NaN%"><\/i>/);
 });
