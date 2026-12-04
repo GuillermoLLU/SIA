@@ -27,7 +27,7 @@ test('cada panel lleva lo que le dan y solo el de la pestaña elegida está a la
 });
 
 test('la cabecera: Volver al panel, el título escapado con su title y la cabecera que le dan', () => {
-  assert.match(pantallaHtml(partes({ pestana: 'detail' })), /^<div class="iss-page iss-work-page" data-marca="pantalla-de-trabajo">\s*<header class="iss-work-h">\s*<button class="lab-btn primary" data-back>Volver al panel<\/button>\s*<h2 title="PDA &lt;sin red&gt;">PDA &lt;sin red&gt;<\/h2>\s*<div data-marca="cabecera"><\/div>\s*<\/header>/);
+  assert.match(pantallaHtml(partes({ pestana: 'detail' })), /^<div class="iss-work-page" data-marca="pantalla-de-trabajo">\s*<header class="iss-work-h">\s*<button class="lab-btn primary" data-back>Volver al panel<\/button>\s*<h2 title="PDA &lt;sin red&gt;">PDA &lt;sin red&gt;<\/h2>\s*<div data-marca="cabecera"><\/div>\s*<\/header>/);
 });
 
 test('el título vacío o muy largo va tal cual, escapado; el que lleva comillas no rompe su title', () => {

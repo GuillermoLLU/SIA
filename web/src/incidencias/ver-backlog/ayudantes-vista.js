@@ -33,7 +33,7 @@ const listaHtml = (vistas, c, b) => (vistas.length
 const barraHtml = (b, vistas, c) => `
         ${estaFiltrando(b.filtro) ? `<p class="bl-shown" data-marca="cuantas-se-ven"><b>${vistas.length}</b> de ${c.total} · <button class="bl-clear" data-key="all">Ver todas</button></p>` : ''}
         <div class="bl-order" title="Orden de la cola"><span>Ordenar por</span>${pickerHtml({ id: 'bl-rule', name: 'rule', value: b.datos.rule, inline: true, groups: [{ options: b.datos.rules.map((r) => ({ value: r.id, label: r.label })) }] })}</div>
-        <button type="button" class="iss-date bl-reload${deCuandoEs(b.datos.taken, b.ahora).stale ? ' stale' : ''}" data-reload title="Datos de Remedy: pulsa para actualizar el backlog"${b.cargando ? ' disabled' : ''}>${recargaHtml(b.cargando, deCuandoEs(b.datos.taken, b.ahora))}</button>`;
+        <button type="button" class="bl-reload${deCuandoEs(b.datos.taken, b.ahora).stale ? ' stale' : ''}" data-reload title="Datos de Remedy: pulsa para actualizar el backlog"${b.cargando ? ' disabled' : ''}>${recargaHtml(b.cargando, deCuandoEs(b.datos.taken, b.ahora))}</button>`;
 
 export const backlogHtml = (b) => {
   const c = cuentas(b.datos.issues, b.filtro);

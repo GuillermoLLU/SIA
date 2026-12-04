@@ -1,3 +1,10 @@
+.iss-prio { color: var(--iss-crit); font-weight: 600; }
+.iss-kv { display: grid; grid-template-columns: 120px 1fr; gap: 8px 16px; margin: 0; font-size: 13px; }
+.iss-kv dt { color: var(--text-low); }
+.iss-kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .iss-kv { grid-template-columns: 1fr; }
+}
 .iss-wl { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
 .iss-wl-card { background: color-mix(in srgb, var(--bg) 50%, var(--surface)); border: 1px solid var(--border); border-radius: 4px; }
 .iss-wl-card summary { display: flex; align-items: baseline; gap: 10px; min-width: 0; padding: 9px 12px; color: var(--text-low); cursor: pointer; list-style: none; }

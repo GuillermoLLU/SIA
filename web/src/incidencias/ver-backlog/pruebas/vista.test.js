@@ -36,7 +36,7 @@ test('el Backlog: las siete tarjetas con sus cuentas y la marcada, la lista y el
     (html.match(/class="bl-tile /g) || []).length, html.includes('data-key="severity" data-value="HIGH" aria-pressed="true"><span>Altas</span><b>1</b>'),
     html.includes('data-key="origin" data-value="sisu" aria-pressed="false"><span>SISU</span><b>0</b>'), (html.match(/class="bl-row/g) || []).length,
     html.includes('<b>1</b> de 3'), html.includes('data-key="all"'), html.includes('name="rule" value="basic"'), html.includes('Por centro'),
-    html.includes('class="iss-date bl-reload"'), html.includes(' disabled'), html.includes('data-side'),
+    html.includes('class="bl-reload"'), html.includes(' disabled'), html.includes('data-side'),
   ], [7, true, true, 1, true, true, true, true, true, false, false]);
 });
 

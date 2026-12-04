@@ -11,7 +11,7 @@ const chatHtml = () => `<aside class="iss-card iss-chat" aria-label="Resolución
       <div class="iss-chat-body" data-marca="hueco-del-chat"></div>
     </aside>`;
 
-export const pantallaHtml = ({ issue: i, delMismoCentro, pestana, pestanaDeSeguimiento, seguimiento, barra, datos, detalle, relacionadas, cabecera, grandes }) => `<div class="iss-page iss-work-page" data-marca="pantalla-de-trabajo">
+export const pantallaHtml = ({ issue: i, delMismoCentro, pestana, pestanaDeSeguimiento, seguimiento, barra, datos, detalle, relacionadas, cabecera, grandes }) => `<div class="iss-work-page" data-marca="pantalla-de-trabajo">
   <header class="iss-work-h">
     <button class="lab-btn primary" data-back>Volver al panel</button>
     <h2 title="${esc(i.text)}">${esc(i.text)}</h2>
