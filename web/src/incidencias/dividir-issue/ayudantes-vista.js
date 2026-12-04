@@ -1,11 +1,11 @@
 import { esc } from '../../ui/html.js';
-import { CRITICIDADES } from './constantes.js';
+import { CRITICIDAD } from '../compartido/constantes.js';
 
 const datoHtml = (etiqueta, valor, clase) => `<div${clase ? ` class="${clase}"` : ''}><dt>${etiqueta}</dt><dd>${valor}</dd></div>`;
 
 const datosHtml = (issue) => `<dl class="sp-facts">
         ${datoHtml('Centro', `<span class="iss-code">${esc(issue.center || '—')}</span>`, '')}
-        ${datoHtml('Criticidad', esc(CRITICIDADES[issue.priority] || issue.priority || '—'), `k-sev ${esc(issue.priority || '')}`)}
+        ${datoHtml('Criticidad', esc(CRITICIDAD[issue.priority] || issue.priority || '—'), `k-sev ${esc(issue.priority || '')}`)}
       </dl>`;
 
 const columnaHtml = (issue, lado) => {

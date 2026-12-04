@@ -1,6 +1,5 @@
 const R = ['./reglas.test.js'];
 const N = ['./notas.test.js'];
-const F = ['./fechas.test.js'];
 
 export const MUTANTES = [
   { fichero: '../ayudantes-reglas.js', busca: '/\\D/g', cambia: '/\\d/g', pruebas: R },
@@ -53,17 +52,4 @@ export const MUTANTES = [
   { fichero: '../ayudantes-notas.js', busca: 'atendida: LLAMADAS[nota.tag]', cambia: 'atendida: true', pruebas: N },
   { fichero: '../ayudantes-notas.js', busca: 'nota.text.slice(m[0].length)', cambia: 'nota.text', pruebas: N },
   { fichero: '../ayudantes-notas.js', busca: ': nota.text).trim()', cambia: ': nota.text)', pruebas: N },
-  { fichero: '../ayudantes-fechas.js', busca: "padStart(2, '0')", cambia: "padStart(1, '0')", pruebas: F },
-  { fichero: '../ayudantes-fechas.js', busca: 'minutos < 60', cambia: 'minutos <= 60', pruebas: F },
-  { fichero: '../ayudantes-fechas.js', busca: 'Math.max(0, Math.round(minutos))', cambia: 'Math.round(minutos)', pruebas: F },
-  { fichero: '../ayudantes-fechas.js', busca: 'minutos < 1440', cambia: 'minutos <= 1440', pruebas: F },
-  { fichero: '../ayudantes-fechas.js', busca: 'minutos / 60)', cambia: 'minutos / 61)', pruebas: F },
-  { fichero: '../ayudantes-fechas.js', busca: 'minutos / 1440)', cambia: 'minutos / 1000)', pruebas: F },
-  { fichero: '../ayudantes-fechas.js', busca: '(s ? ', cambia: '(true ? ', pruebas: F },
-  { fichero: '../ayudantes-fechas.js', busca: 's.slice(8, 10)', cambia: 's.slice(5, 7)', pruebas: F },
-  { fichero: '../ayudantes-fechas.js', busca: '60000', cambia: '6000', pruebas: F },
-  { fichero: '../ayudantes-fechas.js', busca: 'if (Number.isNaN(d.getTime()))', cambia: 'if (false)', pruebas: F },
-  { fichero: '../ayudantes-fechas.js', busca: 'd.toDateString() === ahora', cambia: 'd.toDateString() !== ahora', pruebas: F },
-  { fichero: '../ayudantes-fechas.js', busca: 'd.getFullYear() === ahora', cambia: 'd.getFullYear() !== ahora', pruebas: F },
-  { fichero: '../ayudantes-fechas.js', busca: 'd.getMonth() + 1', cambia: 'd.getMonth()', pruebas: F },
 ];

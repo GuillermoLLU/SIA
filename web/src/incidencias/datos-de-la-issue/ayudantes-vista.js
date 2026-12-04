@@ -1,7 +1,8 @@
 import { esc } from '../../ui/html.js';
-import { cuando, cuandoIso, estadoDe, hace } from './ayudantes-reglas.js';
+import { cuando, cuandoIso, hace } from '../compartido/ayudantes-fechas.js';
+import { CRITICIDAD } from '../compartido/constantes.js';
+import { estadoDe } from './ayudantes-reglas.js';
 import { FLECHA } from './constantes-iconos.js';
-import { CRITICIDAD } from './constantes.js';
 
 const estadoHtml = (i) => {
   const e = estadoDe(i);

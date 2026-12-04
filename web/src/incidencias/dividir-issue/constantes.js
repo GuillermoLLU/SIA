@@ -1,4 +1,3 @@
-export const CRITICIDADES = { CRITICAL: 'Crítica', HIGH: 'Alta', MEDIUM: 'Media', LOW: 'Baja' };
 export const NECESITA = [
   ['newDesc', 'lo que dice el centro en la nueva'],
   ['keepDesc', 'lo que dice el centro en la original'],

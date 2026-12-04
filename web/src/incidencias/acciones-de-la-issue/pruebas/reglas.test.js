@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { accionesDe, cuando, escaladaA, gruposDelMenu, pendienteDesde, quietud } from '../ayudantes-reglas.js';
+import { accionesDe, escaladaA, gruposDelMenu, pendienteDesde, quietud } from '../ayudantes-reglas.js';
 import { AHORA } from './constantes.js';
 
 test('pendiente de un tercero: reclamarle y, si es mía, traspasarla; si es de otro, reasignarla', () => {
@@ -34,10 +34,6 @@ test('desde cuándo espera: su último paso a Pendiente, se escriba como se escr
   const changes = [['2026-09-01 10:00', '', 'Pending'], ['2026-09-10 10:00', 'Pending', 'In Progress'], ['2026-09-15 08:30', 'In Progress', 'PENDING']];
   assert.deepEqual([pendienteDesde({ changes, modified: 'x' }), pendienteDesde({ changes: changes.slice(0, 2), modified: 'x' }), pendienteDesde({ changes: [['2026-09-01 10:00', '', 'ASSIGNED'], ['2026-09-02 10:00', '', 'Pendiente']], modified: '2026-09-20 09:00' }), pendienteDesde({ changes: [], modified: '2026-09-20 09:00' })],
     ['2026-09-15 08:30', '2026-09-01 10:00', '2026-09-20 09:00', '2026-09-20 09:00']);
-});
-
-test('cuándo, de una fecha de Remedy: el día y el mes y la hora; sin fecha, una raya; una que no lo es, troceada tal cual', () => {
-  assert.deepEqual([cuando('2026-10-04 11:44'), cuando(''), cuando(undefined), cuando('ayer')], ['04/10 11:44', '—', '—', '/ ']);
 });
 
 test('los días sin moverse: de 0 a 2 van bien, de 3 a 6 se alargan y desde 7 hay que mirarla; en singular solo uno; lo de después de ahora, cero', () => {

@@ -1,7 +1,9 @@
 import { esc } from '../../ui/html.js';
-import { cuando, cuandoIso, quietud } from './ayudantes-reglas.js';
+import { cuando, cuandoIso } from '../compartido/ayudantes-fechas.js';
+import { CRITICIDAD, MOTIVO } from '../compartido/constantes.js';
+import { quietud } from './ayudantes-reglas.js';
 import { INFO } from './constantes-iconos.js';
-import { CRITICIDAD, ESTADO_DEL_JIRA, MOTIVO } from './constantes.js';
+import { ESTADO_DEL_JIRA } from './constantes.js';
 
 const criticidadHtml = (p) => `<span class="iss-sev ${esc(p)}">${esc(CRITICIDAD[p] || p)}</span>`;
 

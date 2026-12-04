@@ -2,22 +2,6 @@ const R = ['./reglas.test.js'];
 const F = '../ayudantes-reglas.js';
 
 export const MUTANTES = [
-  { fichero: F, busca: "padStart(2, '0')", cambia: "padStart(1, '0')", pruebas: R },
-  { fichero: F, busca: 's.slice(8, 10)', cambia: 's.slice(8, 9)', pruebas: R },
-  { fichero: F, busca: 's.slice(5, 7)', cambia: 's.slice(5, 6)', pruebas: R },
-  { fichero: F, busca: 's.slice(11, 16)', cambia: 's.slice(11, 13)', pruebas: R },
-  { fichero: F, busca: 'fecha.getDate()', cambia: 'fecha.getDay()', pruebas: R },
-  { fichero: F, busca: 'fecha.getMonth() + 1', cambia: 'fecha.getMonth()', pruebas: R },
-  { fichero: F, busca: 'fecha.getHours()', cambia: 'fecha.getMinutes()', pruebas: R },
-  { fichero: F, busca: 'fecha.getMinutes()', cambia: 'fecha.getSeconds()', pruebas: R },
-  { fichero: F, busca: 'd.getHours()', cambia: 'd.getMinutes()', pruebas: R },
-  { fichero: F, busca: 'd.getMinutes()', cambia: 'd.getSeconds()', pruebas: R },
-  { fichero: F, busca: 'd.toDateString() === ahora.toDateString()', cambia: 'd.toDateString() !== ahora.toDateString()', pruebas: R },
-  { fichero: F, busca: '`HOY ${hora}`', cambia: 'hora', pruebas: R },
-  { fichero: F, busca: 'd.getDate()', cambia: 'd.getDay()', pruebas: R },
-  { fichero: F, busca: 'd.getMonth() + 1', cambia: 'd.getMonth()', pruebas: R },
-  { fichero: F, busca: 'd.getFullYear() !== ahora.getFullYear()', cambia: 'd.getFullYear() === ahora.getFullYear()', pruebas: R },
-  { fichero: F, busca: '`/${d.getFullYear()}`', cambia: "'/'", pruebas: R },
   { fichero: F, busca: 'Math.max(0, ', cambia: 'Math.max(-1, ', pruebas: R },
   { fichero: F, busca: 'Math.floor(', cambia: 'Math.round(', pruebas: R },
   { fichero: F, busca: '/ 86400000', cambia: '/ 3600000', pruebas: R },

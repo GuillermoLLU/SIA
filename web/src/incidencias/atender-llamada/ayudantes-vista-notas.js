@@ -1,6 +1,6 @@
 import { esc } from '../../ui/html.js';
 import { initials } from '../../ui/initials.js';
-import { cuandoFrenteA } from './ayudantes-fechas.js';
+import { cuandoFrenteA } from '../compartido/ayudantes-fechas.js';
 import { etiquetaDe, llamadaDe, primeraFrase, tieneMas } from './ayudantes-notas.js';
 import { DESPLEGAR, ICONO_DE } from '../compartido/constantes-iconos.js';
 import { QUIEN_LA_VE } from '../compartido/constantes.js';

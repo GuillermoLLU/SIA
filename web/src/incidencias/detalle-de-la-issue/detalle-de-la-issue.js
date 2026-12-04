@@ -1,6 +1,6 @@
 import './detalle-de-la-issue.css';
 import { esc } from '../../ui/html.js';
-import { cuando } from './ayudantes-reglas.js';
+import { cuando } from '../compartido/ayudantes-fechas.js';
 import { pasoHtml } from './ayudantes-vista.js';
 
 export const detalleHtml = (i) => `<h4 class="iss-sub">Lo que dice el centro <span class="iss-low">· ${cuando(i.reported)}</span></h4>

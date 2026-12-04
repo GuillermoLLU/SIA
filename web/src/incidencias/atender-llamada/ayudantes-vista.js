@@ -1,9 +1,10 @@
 import { esc } from '../../ui/html.js';
-import { cuando, hace } from './ayudantes-fechas.js';
+import { cuando, hace } from '../compartido/ayudantes-fechas.js';
 import { cifrasDe } from './ayudantes-reglas.js';
 import { recientesHtml } from './ayudantes-vista-notas.js';
 import { TELEFONO } from './constantes-iconos.js';
-import { CRITICIDADES, ENLACE_WEB, ESTADOS } from './constantes.js';
+import { CRITICIDAD } from '../compartido/constantes.js';
+import { ENLACE_WEB, ESTADOS } from './constantes.js';
 
 const numeroMarcado = (id, cifras) => {
   const en = id.lastIndexOf(cifras);
@@ -32,7 +33,7 @@ const enlaceHtml = (i) => (ENLACE_WEB.test(i.link) ? `<a href="${esc(i.link)}" t
 
 const fichaHtml = (i, ahora) => `<p class="inc-title">${esc(i.text)}</p>
       <dl class="inc-facts">
-        ${datoHtml('Criticidad', `${esc(CRITICIDADES[i.priority] || i.priority || '—')}${i.prio ? ' <small>priorizada</small>' : ''}`, `k-sev ${esc(i.priority || '')}`)}
+        ${datoHtml('Criticidad', `${esc(CRITICIDAD[i.priority] || i.priority || '—')}${i.prio ? ' <small>priorizada</small>' : ''}`, `k-sev ${esc(i.priority || '')}`)}
         ${datoHtml('Origen', i.sisu ? 'SISU' : 'SGA', `k-origin${i.sisu ? ' sisu' : ''}`)}
         ${datoHtml('Centro', `<span class="iss-code">${esc(i.center || '—')}</span>`)}
         ${datoHtml('Estado', esc(ESTADOS[i.status] || i.status || '—'))}

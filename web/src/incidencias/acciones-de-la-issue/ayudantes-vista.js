@@ -1,5 +1,6 @@
 import { esc } from '../../ui/html.js';
-import { accionesDe, cuando, escaladaA, gruposDelMenu, pendienteDesde } from './ayudantes-reglas.js';
+import { cuando } from '../compartido/ayudantes-fechas.js';
+import { accionesDe, escaladaA, gruposDelMenu, pendienteDesde } from './ayudantes-reglas.js';
 import { GRANDES } from './constantes-grandes.js';
 import { CAMPANA, FLECHA, ICONO } from './constantes-iconos.js';
 import { BOTON_PRINCIPAL, DE_HABLAR_CON_EL_CENTRO, ESCALADA, NOMBRE, PRINCIPALES } from './constantes.js';

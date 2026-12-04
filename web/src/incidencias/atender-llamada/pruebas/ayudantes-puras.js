@@ -12,10 +12,3 @@ export const conElBridge = () => {
   };
   return { api: createApi(API_BASE, () => CABECERAS, { fetch }), llamadas, direcciones };
 };
-
-const dos = (n) => String(n).padStart(2, '0');
-
-export const minutosAntes = (ahora, minutos) => {
-  const d = new Date(ahora.getTime() - minutos * 60000);
-  return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())} ${dos(d.getHours())}:${dos(d.getMinutes())}`;
-};

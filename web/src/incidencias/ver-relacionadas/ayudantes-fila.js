@@ -1,7 +1,7 @@
 import { esc } from '../../ui/html.js';
-import { cuandoIso, hace } from './ayudantes-reglas.js';
+import { cuandoIso, hace } from '../compartido/ayudantes-fechas.js';
+import { CRITICIDAD } from '../compartido/constantes.js';
 import { INFO } from './constantes-iconos.js';
-import { CRITICIDAD } from './constantes.js';
 
 const criticidadHtml = (p) => `<span class="iss-sev ${esc(p)}">${esc(CRITICIDAD[p] || p)}</span>`;
 

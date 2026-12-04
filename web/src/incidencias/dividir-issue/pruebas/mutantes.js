@@ -21,10 +21,10 @@ export const MUTANTES = [
   { fichero: '../ayudantes-vista.js', busca: 'original ? \'\' : \'<', cambia: 'original || true ? \'\' : \'<', pruebas: ['./vista.test.js'] },
   { fichero: '../ayudantes-vista.js', busca: '===', cambia: '!==', pruebas: ['./vista.test.js'] },
   { fichero: '../ayudantes-vista.js', busca: 'esc(issue.center || \'—\')', cambia: 'issue.center || \'—\'', pruebas: ['./vista.test.js'] },
-  { fichero: '../ayudantes-vista.js', busca: 'esc(CRITICIDADES[issue.priority] || issue.priority || \'—\')', cambia: 'CRITICIDADES[issue.priority] || issue.priority || \'—\'', pruebas: ['./vista.test.js'] },
   { fichero: '../ayudantes-vista.js', busca: 'esc(issue.priority || \'\')', cambia: 'issue.priority || \'\'', pruebas: ['./vista.test.js'] },
   { fichero: '../ayudantes-vista.js', busca: 'esc(issue.id) ', cambia: 'issue.id ', pruebas: ['./vista.test.js'] },
   { fichero: '../ayudantes-vista.js', busca: 'esc(issue.text || \'\')', cambia: 'issue.text || \'\'', pruebas: ['./vista.test.js'] },
   { fichero: '../ayudantes-vista.js', busca: 'esc(issue.notes || \'\')', cambia: 'issue.notes || \'\'', pruebas: ['./vista.test.js'] },
   { fichero: '../ayudantes-vista.js', busca: 'esc(issue.id)}', cambia: 'issue.id}', pruebas: ['./vista.test.js'] },
+  { fichero: '../ayudantes-vista.js', busca: 'esc(CRITICIDAD[issue.priority] || issue.priority || \'—\')', cambia: 'CRITICIDAD[issue.priority] || issue.priority || \'—\'', pruebas: ['./vista.test.js'] },
 ];

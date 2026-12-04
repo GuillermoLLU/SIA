@@ -1,5 +1,6 @@
 import { filaDelEquipoHtml, filaMiaHtml } from './ayudantes-fila.js';
-import { cuandoFrenteAHoy, lasMias, sinResolver } from './ayudantes-reglas.js';
+import { cuandoFrenteA } from '../compartido/ayudantes-fechas.js';
+import { lasMias, sinResolver } from './ayudantes-reglas.js';
 import { DE_QUIEN, MAXIMO_DE_MIAS, NADA_DEL_EQUIPO, NADA_MIO, PISTA, TITULO } from './constantes.js';
 
 const pestanasHtml = (elegida) => `<div class="iss-follow" role="tablist" aria-label="De quién">${DE_QUIEN.map(([clave, nombre]) =>
@@ -7,7 +8,7 @@ const pestanasHtml = (elegida) => `<div class="iss-follow" role="tablist" aria-l
 
 const listaHtml = (filas, nada) => `<div class="iss-items">${filas.join('') || `<p class="iss-empty">${nada}</p>`}</div>`;
 
-const pieHtml = (mirado, ahora) => `<p class="iss-foot">Jira de prueba · ${mirado ? `mirado ${cuandoFrenteAHoy(mirado, ahora)}` : 'aún sin mirar'} · se mira cada 30 min y al refrescar</p>`;
+const pieHtml = (mirado, ahora) => `<p class="iss-foot">Jira de prueba · ${mirado ? `mirado ${cuandoFrenteA(mirado, ahora)}` : 'aún sin mirar'} · se mira cada 30 min y al refrescar</p>`;
 
 const tarjetaHtml = ({ elegida, cuantas, refrescar, cuerpo, pie }) => `<section class="iss-card iss-col" data-list="waiting">
             <div class="iss-card-h"><h3 title="${PISTA}">${TITULO}</h3>${pestanasHtml(elegida)}<span>${cuantas}</span>${refrescar}</div>

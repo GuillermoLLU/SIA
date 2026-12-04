@@ -11,13 +11,6 @@ export const BOTON_PRINCIPAL = {
   escalate: '<button class="lab-btn" data-act="escalate">Escalar</button>',
 };
 export const ESCALADA = 'Pendiente de un tercero: resolver, escalar o devolverla no tiene sentido hasta que responda';
-export const MOTIVO = {
-  NO_FURTHER_ACTION_REQUIRED: 'Sin más acción', ESCALATED_ACCORDING_TO_PROCEDURE: 'Escalada',
-  THIRD_PARTY_VENDOR_ACTION_REQD: 'Proveedor', CLIENT_ACTION_REQUIRED: 'Cliente',
-  CUSTOMER_FOLLOW_UP_REQUIRED: 'Seguimiento del cliente', REQUEST_SSGG: 'SSGG', PURCHASE_ORDER_APPROVAL: 'Aprobación de pedido',
-  BAD_ASSIGNMENT: 'Mal asignada', SUPPLIER_DELIVERY: 'Entrega de proveedor', VERIFY_SOLUTION: 'Verificar solución',
-  LOCAL_SITE_ACTION_REQUIRED: 'Centro',
-};
 export const TERCERO = {
   THIRD_PARTY_VENDOR_ACTION_REQD: 'Proveedor', SUPPLIER_DELIVERY: 'Proveedor',
   CLIENT_ACTION_REQUIRED: 'Cliente', CUSTOMER_FOLLOW_UP_REQUIRED: 'Cliente',
