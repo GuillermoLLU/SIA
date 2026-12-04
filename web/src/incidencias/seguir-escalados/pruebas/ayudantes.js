@@ -17,7 +17,7 @@ export const montar = (t, { alAbrir = async () => {} } = {}) => {
     alReasignar: async (id) => { sucesos.push(['reasignar', id]); await alAbrir(); },
   });
   pintar();
-  return { raiz, escalados, sucesos, de: (selector) => raiz.querySelector(selector), elegida: () => raiz.querySelector('[data-follow][aria-selected="true"]').dataset.follow };
+  return { raiz, sucesos, de: (selector) => raiz.querySelector(selector), elegida: () => raiz.querySelector('[data-follow][aria-selected="true"]').dataset.follow };
 };
 
 export const clicar = async (elemento) => {

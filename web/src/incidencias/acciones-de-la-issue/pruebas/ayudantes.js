@@ -12,7 +12,7 @@ export const montar = (t, { alAbrir = async () => {} } = {}) => {
     alElegir: async (clave) => { sucesos.push(['elegida', clave]); await alAbrir(); },
   });
   raiz.querySelector(conMarca('cabecera')).innerHTML = acciones.cabeceraHtml(ISSUE, true);
-  return { raiz, acciones, sucesos, de: (selector) => raiz.querySelector(selector), abierto: () => raiz.querySelector('[data-more]').getAttribute('aria-expanded') };
+  return { raiz, sucesos, de: (selector) => raiz.querySelector(selector), abierto: () => raiz.querySelector('[data-more]').getAttribute('aria-expanded') };
 };
 
 export const clicar = async (elemento) => {

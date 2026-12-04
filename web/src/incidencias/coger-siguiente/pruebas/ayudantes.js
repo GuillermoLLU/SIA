@@ -18,7 +18,7 @@ export const montar = (t, { rutas = {} } = {}) => {
     abrirIssue: (id) => sucesos.push(['abierta', id]),
   });
   raiz.querySelector(conMarca('hoy')).innerHTML = cogida.botonHtml({ quedan: true, puedeCoger: true });
-  return { raiz, cogida, llamadas, sucesos, boton: () => raiz.querySelector('[data-take]') };
+  return { raiz, llamadas, sucesos, boton: () => raiz.querySelector('[data-take]') };
 };
 
 export const clicar = async (elemento) => {

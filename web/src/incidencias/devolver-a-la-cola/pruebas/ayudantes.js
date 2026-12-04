@@ -11,7 +11,7 @@ export const montar = (t, { rutas = {} } = {}) => {
   const llamadas = redFalsa(t, { ...RUTAS, ...rutas });
   const raiz = document.querySelector(conMarca('mesa'));
   const sucesos = [];
-  const devolucion = crearDevolucion(raiz, {
+  crearDevolucion(raiz, {
     api: createApi(API_BASE, () => ({})),
     dialogos: createDialogs(document.querySelector(conMarca('dialogo'))),
     avisar: (texto) => sucesos.push(['aviso', texto]),
@@ -19,7 +19,7 @@ export const montar = (t, { rutas = {} } = {}) => {
     alDevolver: async () => { sucesos.push(['devuelta']); },
     issueAbierta: () => ISSUE,
   });
-  return { raiz, devolucion, llamadas, sucesos, boton: () => raiz.querySelector(conMarca('devolver')) };
+  return { raiz, llamadas, sucesos, boton: () => raiz.querySelector(conMarca('devolver')) };
 };
 
 export const clicar = async (elemento) => {

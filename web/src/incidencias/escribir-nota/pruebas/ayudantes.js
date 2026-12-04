@@ -14,7 +14,6 @@ export const montar = (t, { rutas = {} } = {}) => {
   raiz.querySelector('[data-wpanel="notes"]').innerHTML = escritura.barraHtml(ID);
   return {
     raiz,
-    escritura,
     llamadas,
     sucesos,
     barra: () => raiz.querySelector('[data-note-form]'),

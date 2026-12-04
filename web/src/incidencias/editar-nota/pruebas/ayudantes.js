@@ -10,7 +10,7 @@ export const montar = (t, { rutas = {} } = {}) => {
   const llamadas = redFalsa(t, { ...RUTAS, ...rutas });
   const raiz = document.querySelector(conMarca('mesa'));
   const sucesos = [];
-  const edicion = crearEdicion(raiz, {
+  crearEdicion(raiz, {
     api: createApi(API_BASE, () => ({})),
     avisar: (texto) => sucesos.push(['aviso', texto]),
     issueAbierta: () => ({ id: ID }),
@@ -28,7 +28,6 @@ export const montar = (t, { rutas = {} } = {}) => {
   });
   return {
     raiz,
-    edicion,
     llamadas,
     sucesos,
     editor: () => raiz.querySelector('[data-note-edit]'),

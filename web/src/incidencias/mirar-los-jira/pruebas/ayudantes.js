@@ -17,7 +17,7 @@ export const montar = (t, { rutas = MIRADO, alMirar = async () => {} } = {}) => 
     alMirar: async () => { sucesos.push(['al día']); await alMirar(); },
   });
   raiz.querySelector(conMarca('seguimiento')).innerHTML = mirada.boton;
-  return { raiz, mirada, llamadas, sucesos, boton: () => raiz.querySelector('[data-refresh]') };
+  return { raiz, llamadas, sucesos, boton: () => raiz.querySelector('[data-refresh]') };
 };
 
 export const clicar = async (elemento) => {
