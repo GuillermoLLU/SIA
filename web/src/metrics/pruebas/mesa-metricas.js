@@ -16,7 +16,6 @@ const api = {
   progress: async () => null,
   cancel: async () => ({ cancelled: true }),
   uploadCsv: async () => { await pause(500); cleared = false; return { meta: data().meta, counts: { inserted: 5, updated: 0 } }; },
-  sql: async (from, to) => `SELECT * FROM remedy WHERE reported BETWEEN '${from}' AND '${to}'`,
 };
 
 paintCachedTheme();

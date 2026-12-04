@@ -1,6 +1,3 @@
-// Un modelo para el panel de periodo (period-panel.js, period.js) que no depende de lo guardado: desde el 1 de enero
-// de `startYear` hasta hoy, con las mismas medidas (minutos desde BASE) que el modelo de Métricas (model.js). Así el
-// constructor de SQL y la primera carga pueden elegir fechas aunque la base esté vacía.
 import { DAY } from './rules.js';
 
 const MIN_MS = 6e4;

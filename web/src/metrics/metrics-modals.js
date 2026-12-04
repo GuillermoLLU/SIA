@@ -1,8 +1,3 @@
-// Las ventanas de Métricas, para lo que se hace pocas veces: cargar un CSV de Remedy (arrastrarlo o elegirlo),
-// construir la consulta de un periodo para copiarla a Snowflake, elegir el periodo de la primera carga y borrar el
-// histórico (con confirmación). Son modales encima de la app: se cierran con Escape, con la × o con Cancelar, y lo
-// largo (la consulta) se desplaza dentro de la ventana, sin desbordarla. `api`: metrics-api.js; `onUpload(file)`:
-// la vista sube el CSV con su avance.
 import { esc } from '../ui/html.js';
 import { onEscape } from '../ui/dialog.js';
 import { mountPeriodPanel } from './period-panel.js';
@@ -11,19 +6,18 @@ import { DAY } from './rules.js';
 
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const UPLOAD = svg('<path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>');
-const SQL_FROM_YEAR = 2020;   // el constructor de SQL deja elegir desde este año
+const SQL_FROM_YEAR = 2020;
 
 // Un instante del modelo (minutos desde BASE) como día AAAA-MM-DD.
 const dayOf = (min, base) => new Date(base + min * 6e4).toISOString().slice(0, 10);
 
-export const mountMetricsModals = ({ api, toast, onUpload, onFirstLoad, onClear }) => {
+export const mountMetricsModals = ({ onUpload, onFirstLoad, onClear }) => {
   // Una ventana: título, cuerpo, pie y lo que se engancha a sus controles (setup). Devuelve cómo cerrarla.
-  // closable: si lleva la × (con Escape o un clic fuera se cierra igual).
-  const open = ({ title, body, foot, setup, wide = false, closable = true }) => {
+  const open = ({ title, body, foot, setup, wide = false }) => {
     const back = document.createElement('div');
     back.className = 'mt-modal-back';
     back.innerHTML = `<div class="mt-modal ${wide ? 'mt-modal-wide' : ''}" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="mt-modal-title">
-      <header class="mt-modal-head"><h3 id="mt-modal-title">${esc(title)}</h3>${closable ? '<button class="mt-modal-x" data-close aria-label="Cerrar">×</button>' : ''}</header>
+      <header class="mt-modal-head"><h3 id="mt-modal-title">${esc(title)}</h3><button class="mt-modal-x" data-close aria-label="Cerrar">×</button></header>
       <div class="mt-modal-body">${body}</div>
       <footer class="mt-modal-foot">${foot}</footer></div>`;
     document.body.append(back);
@@ -81,47 +75,6 @@ export const mountMetricsModals = ({ api, toast, onUpload, onFirstLoad, onClear 
     return () => ({ from: dayOf(model.S.d0, model.BASE), to: dayOf(model.S.d1 - DAY, model.BASE) });
   };
 
-  // Construir la consulta de un periodo: el panel de Métricas, con el año en curso al abrir y se puede cambiar de año.
-  // Solo texto: se copia para ejecutarlo en Snowflake; SIA no la ejecuta.
-  const sql = () => {
-    const model = calendarModel(SQL_FROM_YEAR);
-    open({
-      title: 'Construir la consulta de un periodo',
-      wide: true,
-      closable: false,   // sin la ×; se cierra con Escape o con un clic fuera
-      body: `<div class="mt-sql-cal" data-cal></div>
-        <p class="mt-modal-hint">Las incidencias del grupo AYS SOPORTE abiertas en ese periodo, con sus notas, hijas e historial. Se copia y se ejecuta en Snowflake con tu cuenta; SIA no la ejecuta.</p>
-        <p class="mt-modal-err" data-err hidden></p>
-        <pre class="mt-sql" data-out hidden></pre>`,
-      foot: `<button class="mt-btn" data-copy hidden>Copiar</button><button class="mt-btn mt-primary" data-build>Construir</button>`,
-      setup: (back) => {
-        const build = back.querySelector('[data-build]'), copy = back.querySelector('[data-copy]');
-        const out = back.querySelector('[data-out]'), err = back.querySelector('[data-err]');
-        // cambiar el periodo invalida la consulta que se enseña
-        const period = periodPanelIn(back.querySelector('[data-cal]'), model, () => { out.hidden = true; copy.hidden = true; err.hidden = true; });
-        build.addEventListener('click', async () => {
-          err.hidden = true;
-          const { from, to } = period();
-          build.disabled = true;
-          try {
-            out.textContent = await api.sql(from, to);
-            out.hidden = false;
-            copy.hidden = false;
-          } catch (e) {
-            err.textContent = e.message;
-            err.hidden = false;
-          } finally {
-            build.disabled = false;
-          }
-        });
-        copy.addEventListener('click', async () => {
-          await navigator.clipboard.writeText(out.textContent);
-          toast?.('Consulta copiada.');
-        });
-      },
-    });
-  };
-
   // La primera carga, con la base vacía: el periodo a traer (por defecto, desde el 1 de enero de 2025 hasta hoy, para comparar con el año anterior).
   const firstLoad = () => {
     // desde 2020, como el constructor de SQL; al abrir, el 1 de enero de 2025 (el año anterior al servicio, para comparar: #14)
@@ -168,5 +121,5 @@ export const mountMetricsModals = ({ api, toast, onUpload, onFirstLoad, onClear 
     },
   });
 
-  return { csv, sql, firstLoad, clear };
+  return { csv, firstLoad, clear };
 };

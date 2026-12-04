@@ -48,7 +48,7 @@ const CHEVRON = svg('<path d="m6 9 6 6 6-6"/>');
 // team: una pestaña más, que es otra vista con sus propios datos, periodo y filtros (Equipo soporte): { id, label,
 // mount(host) → { show() } }. Se monta una vez, al abrirla; sus clics y su tarjeta se quedan en ella.
 // setTitle(texto): el título de la barra de arriba de SIA («Métricas», o «Métricas - Servicio» dentro de una vista).
-export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team = null, themeVars = () => '' }) => {
+export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team = null, themeVars = () => '', abrirConstruirSql = null }) => {
   const teamHost = team && Object.assign(document.createElement('div'), { hidden: true });
   let teamView = null;
   for (const type of ['click', 'mousemove']) teamHost?.addEventListener(type, (e) => e.stopPropagation());
@@ -67,9 +67,7 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
   let colors = defaultColors();   // el color de cada lado
   const ui = { exp: {}, sort: {}, colSort: {} };
   const $ = (s) => root.querySelector(s);
-  // Las ventanas de «Cargar CSV» y «Construir SQL»: al cargar, se vuelven a leer los datos y se abren como siempre.
   const modals = mountMetricsModals({
-    api, toast,
     onUpload: (file) => uploadCsv(file).catch((e) => toast?.(e.name === 'AbortError' ? 'Cancelado: no ha entrado nada nuevo.' : e.message)),
     onFirstLoad: (range) => update(range),
     onClear: () => clearHistory(),
@@ -80,7 +78,7 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
   // encima de la vista. Sin datos (withClear: false), no hay histórico que borrar. Los informes y la lista de incidencias,
   // con los botones de la barra de filtros («Exportar PDF», exportTab; «Descargar incidencias», exportSheet).
   const moreMenu = (withClear = true) => `<div class="mt-menu"><button class="mt-btn mt-icon-btn mt-more" data-more aria-haspopup="menu" aria-expanded="false" aria-label="Más opciones" title="Más opciones"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
-    <div class="mt-pop mt-menu-pop" data-more-pop role="menu" hidden><button role="menuitem" data-open-csv>Cargar CSV…</button><button role="menuitem" data-open-sql>Construir SQL…</button>${withClear ? '<button role="menuitem" class="mt-danger-item" data-clear>Eliminar histórico…</button>' : ''}</div></div>`;
+    <div class="mt-pop mt-menu-pop" data-more-pop role="menu" hidden><button role="menuitem" data-open-csv>Cargar CSV…</button>${abrirConstruirSql ? '<button role="menuitem" data-open-sql>Construir SQL…</button>' : ''}${withClear ? '<button role="menuitem" class="mt-danger-item" data-clear>Eliminar histórico…</button>' : ''}</div></div>`;
   const setMenu = (on) => {
     const pop = $('[data-more-pop]');
     if (!pop) return;
@@ -515,7 +513,7 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
       if (item.hasAttribute('data-export-sheet')) return tab === team?.id ? teamView?.exportSheet() : exportSheet();
       if (item.hasAttribute('data-open-csv')) return modals.csv();
       if (item.hasAttribute('data-clear')) return modals.clear();
-      return modals.sql();
+      return abrirConstruirSql();
     }
     if (!e.target.closest('.mt-menu')) setMenu(false);
     if (!m || e.target.closest('a')) return;

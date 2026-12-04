@@ -767,13 +767,10 @@ i.mt-pq0 { background: var(--mt-pq0); } i.mt-pq1 { background: var(--mt-pq1); } 
 .mt-drop u { text-underline-offset: 2px; color: var(--text); }
 .mt-drop:hover, .mt-drop:focus-visible, .mt-drop.mt-drop-on { border-color: var(--accent); background: var(--mt-sel); outline: none; }
 
-/* El periodo de la consulta: el mismo panel que en Métricas, fijo arriba (sin scroll ni que lo tape nada). La consulta
-   va debajo, en su propia zona con scroll: nunca compite con el calendario por el espacio. */
 .mt-modal.mt-modal-wide { width: min(860px, 100%); max-height: min(88vh, 820px); }
 .mt-modal-wide .mt-modal-body { display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
 .mt-modal-wide .mt-modal-body > * { flex: none; }
 .mt-sql-cal { position: relative; z-index: 1; }
-.mt-sql { margin: 0; flex: 1 1 180px; min-height: 120px; overflow: auto; padding: 12px 14px; font: 12px/1.5 ui-monospace, Consolas, monospace; color: var(--text); background: var(--mt-soft); border: 1px solid var(--mt-line); white-space: pre; tab-size: 2; }
 
 /* Cancelar, dentro de la tarjeta de avance. */
 .mt-load-cancel { margin-top: 14px; height: 30px; padding: 0 14px; font-size: 13px; }

@@ -84,6 +84,7 @@ import { crearEscalador } from './incidencias/escalar-issue/escalar-issue.js';
 import { crearResolver } from './incidencias/resolver-issue/resolver-issue.js';
 import { mountWorkView } from './metrics/equipo/work-view.js';
 import { mountMetricsView } from './metrics/metrics-view.js';
+import { abrirConstruirSql } from './metricas/construir-sql/construir-sql.js';
 import { createMetricsApi } from './metrics/metrics-api.js';
 
 const $ = (id) => document.getElementById(id);
@@ -225,7 +226,7 @@ const PANELS = [
   { name: 'issues', mount: montarLaMesa },
   { name: 'backlog', mount: montarElBacklog },
   // Métricas: Equipo soporte es una de sus pestañas, con su propio periodo y sus filtros
-  { name: 'metrics', mount: (el) => mountMetricsView(el, { api: createMetricsApi(api), toast, setTitle: (t) => topbar.setTitle(t), themeVars: currentLightVars, team: {
+  { name: 'metrics', mount: (el) => mountMetricsView(el, { api: createMetricsApi(api), toast, setTitle: (t) => topbar.setTitle(t), themeVars: currentLightVars, abrirConstruirSql: () => abrirConstruirSql({ api, avisar: toast, ahora: () => new Date() }), team: {
     id: 'equipo', label: 'Equipo soporte',
     mount: (host) => mountWorkView(host, { api: createMetricsApi(api), toast }),
   } }) },
