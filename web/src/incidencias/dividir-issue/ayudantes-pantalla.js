@@ -1,9 +1,8 @@
 import { onEscape } from '../../ui/dialog.js';
+import { camposDe, esconderError, mostrarError } from '../compartido/ayudantes-ventana.js';
 import { avisoDeDivision, faltaParaDividir } from './ayudantes-reglas.js';
 import { formularioHtml } from './ayudantes-vista.js';
 import { FORMULARIO } from './constantes.js';
-
-const camposDe = (f) => Object.fromEntries(new FormData(f));
 
 export const abrir = (d, issue, alCerrar) => {
   Object.assign(d, { id: issue.id, alCerrar });
@@ -21,8 +20,7 @@ export const cerrar = (d) => {
 
 export const alEscribir = (evento) => {
   const f = evento.target.closest(FORMULARIO);
-  if (!f) return;
-  f.querySelector('.iss-act-err').hidden = true;
+  if (f) esconderError(f);
 };
 
 export const alEnviar = (d, evento) => {
@@ -30,12 +28,7 @@ export const alEnviar = (d, evento) => {
   if (!f) return;
   evento.preventDefault();
   const falta = faltaParaDividir(camposDe(f));
-  const error = f.querySelector('.iss-act-err');
-  if (falta) {
-    error.textContent = `Falta: ${falta}.`;
-    error.hidden = false;
-    return;
-  }
+  if (falta) return mostrarError(f, `Falta: ${falta}.`);
   const id = d.id;
   d.alCerrar();
   d.avisar(avisoDeDivision(id));

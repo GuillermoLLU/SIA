@@ -1,6 +1,7 @@
 import { resolverEnElBridge } from './ayudantes-bridge.js';
 import { guardarLoPendiente } from './ayudantes-borrador.js';
-import { mostrarError, valoresDe } from './ayudantes-formulario.js';
+import { camposDe } from '../compartido/ayudantes-ventana.js';
+import { mostrarError } from './ayudantes-formulario.js';
 import { terminarDeResolver } from './ayudantes-informe.js';
 import { siguiente } from './ayudantes-pasos.js';
 import { FORMULARIO, SIN_INFORME, ULTIMO } from './constantes.js';
@@ -8,7 +9,7 @@ import { FORMULARIO, SIN_INFORME, ULTIMO } from './constantes.js';
 const confirmar = async (r, f, boton) => {
   boton.disabled = true;
   const id = r.abierta;
-  const campos = valoresDe(f);
+  const campos = camposDe(f);
   guardarLoPendiente(r);
   await terminarDeResolver(r, f, r.guardando.then(() => resolverEnElBridge(r.api, id, campos)));
   boton.disabled = false;

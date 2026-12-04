@@ -2,13 +2,14 @@ import { esc } from '../../ui/html.js';
 import { flashEmpty, slideStep } from '../../ui/wizard.js';
 import { guardarYa } from './ayudantes-borrador.js';
 import { esconderTicket, prepararBorrador } from './ayudantes-borrador-del-ticket.js';
-import { contextoDe, editorDe, mostrarError, valoresDe } from './ayudantes-formulario.js';
+import { camposDe } from '../compartido/ayudantes-ventana.js';
+import { contextoDe, editorDe, mostrarError } from './ayudantes-formulario.js';
 import { pintarPie, yaAlcanzado } from './ayudantes-pie.js';
 import { anteriorDe, avisoDelPaso, faltaEnElPaso, flujoDe, siguienteDe } from './ayudantes-reglas.js';
 import { aQuien, enlazado } from './ayudantes-tickets.js';
 import { FEED, LISTAS, ULTIMO } from './constantes.js';
 
-export const elegido = (f) => enlazado(valoresDe(f));
+export const elegido = (f) => enlazado(camposDe(f));
 
 const marcarPasos = (f, n) => {
   const flujo = flujoDe(f.elements.mode.value);
@@ -30,7 +31,7 @@ const ponerEnElPaso = (f, n) => {
 
 const prepararElPaso = (e, f, n) => {
   if (n === 1 && elegido(f)) f.elements.mode.value = 'link';
-  if (n === FEED) f.querySelector('[data-esc-feed-ticket]').textContent = aQuien(valoresDe(f), e.destinos);
+  if (n === FEED) f.querySelector('[data-esc-feed-ticket]').textContent = aQuien(camposDe(f), e.destinos);
   f.querySelector('[data-step-back]').hidden = n === 1;
 };
 
@@ -62,13 +63,13 @@ const senalar = (f, { field, text }) => {
 };
 
 export const completo = (e, f, n) => {
-  const falta = faltaEnElPaso(n, valoresDe(f), contextoDe(e));
+  const falta = faltaEnElPaso(n, camposDe(f), contextoDe(e));
   if (falta) senalar(f, falta);
   return !falta;
 };
 
 const confirmado = async (e, f, n) => {
-  const aviso = avisoDelPaso(n, valoresDe(f), contextoDe(e));
+  const aviso = avisoDelPaso(n, camposDe(f), contextoDe(e));
   if (!aviso) return true;
   return await e.dialogos.open({ title: aviso.title, centered: true, okLabel: aviso.ok, bodyHTML: `<p class="iss-dlg-p">${esc(aviso.text)}</p>` }) && f.isConnected;
 };
@@ -84,7 +85,7 @@ export const saltarA = (e, f, destino) => {
   const flujo = flujoDe(f.elements.mode.value);
   if (destino === actual || !yaAlcanzado(f, destino)) return;
   if (flujo.indexOf(destino) < flujo.indexOf(actual)) return moverA(e, f, destino);
-  const valores = valoresDe(f);
+  const valores = camposDe(f);
   const pendiente = flujo.slice(flujo.indexOf(actual), flujo.indexOf(destino)).map((k) => [k, faltaEnElPaso(k, valores, contextoDe(e))]).find(([, falta]) => falta);
   if (!pendiente) return moverA(e, f, destino);
   if (pendiente[0] !== actual) moverA(e, f, pendiente[0]);

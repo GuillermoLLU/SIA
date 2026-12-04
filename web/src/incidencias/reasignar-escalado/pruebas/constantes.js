@@ -14,6 +14,5 @@ export const COMPANEROS = [
 export const RUTAS_DEL_BRIDGE = {
   'GET /api/issues/teammates': () => ({ status: 200, body: { teammates: COMPANEROS } }),
   'POST /api/issues/INC%209%2Fx/take': () => ({ status: 200, body: { ok: true } }),
-  'POST /api/issues/INC%209%2Fx/notes': () => ({ status: 200, body: { id: 'n1' } }),
   'POST /api/issues/INC2/take': () => ({ status: 409, body: { error: 'Ya la tiene otra persona.' } }),
 };

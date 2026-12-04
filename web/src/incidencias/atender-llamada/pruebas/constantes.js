@@ -1,6 +1,5 @@
 export const API_BASE = 'http://bridge.test/api';
 export const CABECERAS = { Authorization: 'Bearer prueba' };
-export const CON_CUERPO = { 'Content-Type': 'application/json', ...CABECERAS };
 export const HTML = '<div data-marca="mesa"><p data-marca="fuera">Fuera</p></div>';
 export const AHORA = new Date('2026-12-03T12:00:00');
 export const ID = 'INC000027680016';
@@ -21,7 +20,6 @@ export const ISSUE = { id: ID, text: 'PDA <sin> red', priority: 'CRITICAL', prio
 export const RUTAS_DEL_BRIDGE = {
   'GET /api/issues/search': () => ({ status: 200, body: { results: RESULTADOS } }),
   'GET /api/issues/INC%201%2Fx': () => ({ status: 200, body: { issue: ISSUE, timeline: [] } }),
-  'POST /api/issues/INC%201%2Fx/notes': () => ({ status: 200, body: { id: 'n1' } }),
   'GET /api/issues/INC2': () => ({ status: 404, body: { error: 'Esa incidencia ya no está en la foto.' } }),
 };
 export const RUTAS = {

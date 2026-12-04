@@ -1,7 +1,7 @@
 export const MUTANTES = [
-  { fichero: '../ayudantes-bridge.js', busca: 'encodeURIComponent(id)}', cambia: 'encodeURIComponent(null)}', pruebas: ['./bridge.test.js'] },
   { fichero: '../ayudantes-bridge.js', busca: '(id))', cambia: '(null))', pruebas: ['./bridge.test.js'] },
   { fichero: '../ayudantes-bridge.js', busca: 'deLaIssue(id)}', cambia: 'deLaIssue(null)}', pruebas: ['./bridge.test.js'] },
+  { fichero: '../ayudantes-bridge.js', busca: 'delEscalado(id)}/draft', cambia: 'delEscalado(null)}/draft', pruebas: ['./bridge.test.js'] },
   { fichero: '../ayudantes-bridge.js', busca: '(id),', cambia: '(null),', pruebas: ['./bridge.test.js'] },
   { fichero: '../ayudantes-bridge.js', busca: 'PUT\', body: campos });', cambia: 'PUT\', body: null });', pruebas: ['./bridge.test.js'] },
   { fichero: '../ayudantes-bridge.js', busca: 'POST\', body: campos });', cambia: 'POST\', body: null });', pruebas: ['./bridge.test.js'] },

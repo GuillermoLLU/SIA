@@ -1,7 +1,8 @@
 import { escalarEnElBridge } from './ayudantes-bridge.js';
 import { guardarLoPendiente } from './ayudantes-borrador.js';
 import { fases, fundir } from './ayudantes-borrador-del-ticket.js';
-import { mostrarError, valoresDe } from './ayudantes-formulario.js';
+import { camposDe } from '../compartido/ayudantes-ventana.js';
+import { mostrarError } from './ayudantes-formulario.js';
 import { completo, irAlPaso, siguiente } from './ayudantes-pasos.js';
 import { esUnir, pintarPie } from './ayudantes-pie.js';
 import { aQuien, ticketDelFinal } from './ayudantes-tickets.js';
@@ -43,7 +44,7 @@ const hecho = async (e, f, campos) => {
 const escalar = async (e, f, boton) => {
   const unir = esUnir(f);
   const id = e.abierta;
-  const campos = valoresDe(f);
+  const campos = camposDe(f);
   guardarLoPendiente(e);
   const resultado = e.guardando.then(() => escalarEnElBridge(e.api, id, campos)).then(() => null, (error) => error);
   f.querySelectorAll('footer .lab-btn').forEach((otro) => { otro.hidden = true; });

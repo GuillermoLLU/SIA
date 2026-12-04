@@ -1,5 +1,6 @@
 import { guardarBorrador } from './ayudantes-bridge.js';
-import { marcarElBorrador, valoresDe } from './ayudantes-formulario.js';
+import { camposDe } from '../compartido/ayudantes-ventana.js';
+import { marcarElBorrador } from './ayudantes-formulario.js';
 import { localCorta } from './ayudantes-reglas.js';
 import { AUTOGUARDADO_MS } from './constantes.js';
 
@@ -10,7 +11,7 @@ export const enCola = (r, trabajo) => {
 
 export const guardarYa = (r, f) => {
   const id = r.abierta;
-  const campos = valoresDe(f);
+  const campos = camposDe(f);
   return enCola(r, () => guardarBorrador(r.api, id, campos).then(({ at }) => marcarElBorrador(f, `Borrador guardado ${localCorta(at)}`), (error) => marcarElBorrador(f, `No se ha podido guardar el borrador: ${error.message}`)));
 };
 

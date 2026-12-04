@@ -1,4 +1,4 @@
-const deLaIssue = (id) => `/issues/${encodeURIComponent(id)}`;
+import { deLaIssue } from '../compartido/ayudantes-bridge.js';
 
 export const abrirEnElBridge = (api, id) => api(`${deLaIssue(id)}/resolve`);
 

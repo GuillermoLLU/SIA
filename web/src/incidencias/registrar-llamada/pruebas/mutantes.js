@@ -56,8 +56,6 @@ export const MUTANTES = [
   { fichero: '../ayudantes-vista.js', busca: ' ? ', cambia: ' || true ? ', pruebas: ['./vista.test.js'] },
   { fichero: '../ayudantes-vista.js', busca: 'esc(id)', cambia: 'id', pruebas: ['./vista.test.js'] },
   { fichero: '../ayudantes-vista.js', busca: 'esc(phone)', cambia: 'phone', pruebas: ['./vista.test.js'] },
-  { fichero: '../ayudantes-bridge.js', busca: 'id)', cambia: 'null)', pruebas: ['./bridge.test.js'] },
-  { fichero: '../ayudantes-bridge.js', busca: 'nota ', cambia: 'null ', pruebas: ['./bridge.test.js'] },
   { fichero: '../constantes.js', busca: 'MIN_CIFRAS = 5', cambia: 'MIN_CIFRAS = 4', pruebas: ['./reglas.test.js'] },
   { fichero: '../constantes.js', busca: 'MIN_CIFRAS = 5', cambia: 'MIN_CIFRAS = 6', pruebas: ['./reglas.test.js'] },
 ];

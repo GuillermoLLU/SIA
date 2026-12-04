@@ -1,1 +1,3 @@
-export const editarEnElBridge = (api, issue, nota, cambio) => api(`/issues/${encodeURIComponent(issue)}/notes/${encodeURIComponent(nota)}`, { method: 'PUT', body: cambio });
+import { deLaIssue } from '../compartido/ayudantes-bridge.js';
+
+export const editarEnElBridge = (api, issue, nota, cambio) => api(`${deLaIssue(issue)}/notes/${encodeURIComponent(nota)}`, { method: 'PUT', body: cambio });

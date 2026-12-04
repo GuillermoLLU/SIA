@@ -1,5 +1,6 @@
 import { onEscape } from '../../ui/dialog.js';
-import { anotarEnElBridge } from './ayudantes-bridge.js';
+import { anotarEnElBridge } from '../compartido/ayudantes-bridge.js';
+import { esconderError, mostrarError } from '../compartido/ayudantes-ventana.js';
 import { formularioHtml } from './ayudantes-vista.js';
 import { AVISO, FALTA_EL_MENSAJE, FORMULARIO, NO_SE_ENVIO } from './constantes.js';
 
@@ -17,13 +18,7 @@ export const cerrar = (c) => {
 
 export const alEscribir = (evento) => {
   const f = evento.target.closest(FORMULARIO);
-  if (f) f.querySelector('.iss-act-err').hidden = true;
-};
-
-const mostrarError = (f, texto) => {
-  const error = f.querySelector('.iss-act-err');
-  error.textContent = texto;
-  error.hidden = false;
+  if (f) esconderError(f);
 };
 
 const fallido = (c, f, boton, error) => {

@@ -1,4 +1,4 @@
-import { anotarEnElBridge } from './ayudantes-bridge.js';
+import { anotarEnElBridge } from '../compartido/ayudantes-bridge.js';
 import { nombreDeEtiqueta, notaNueva } from './ayudantes-reglas.js';
 import { elegidaHtml } from './ayudantes-vista.js';
 import { AVISO, BARRA, BOTONES_DE_MENU, CRECE_HASTA_PX, DE_LOS_MENUS, FALTA_LA_NOTA, MENUS } from './constantes.js';

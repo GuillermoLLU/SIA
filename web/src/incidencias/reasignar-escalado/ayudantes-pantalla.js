@@ -1,6 +1,8 @@
 import { onEscape } from '../../ui/dialog.js';
 import { closePickers, openPicker } from '../../ui/picker.js';
-import { anotarEnElBridge, companerosDelBridge, quedarmelaEnElBridge } from './ayudantes-bridge.js';
+import { anotarEnElBridge } from '../compartido/ayudantes-bridge.js';
+import { camposDe, esconderError, mostrarError } from '../compartido/ayudantes-ventana.js';
+import { companerosDelBridge, quedarmelaEnElBridge } from './ayudantes-bridge.js';
 import { avisoDeMiMesa, avisoDePrueba, candidatos, faltaParaReasignar, origenDe } from './ayudantes-reglas.js';
 import { formularioHtml } from './ayudantes-vista.js';
 import { FORMULARIO, NO_SE_REASIGNO } from './constantes.js';
@@ -20,13 +22,7 @@ export const cerrar = (r) => {
 
 export const alEscribir = (evento) => {
   const f = evento.target.closest(FORMULARIO);
-  if (f) f.querySelector('.iss-act-err').hidden = true;
-};
-
-const mostrarError = (f, texto) => {
-  const error = f.querySelector('.iss-act-err');
-  error.textContent = texto;
-  error.hidden = false;
+  if (f) esconderError(f);
 };
 
 const dePrueba = (r, campos) => {
@@ -47,7 +43,7 @@ const quedarmela = async (r, f, campos) => {
   boton.disabled = true;
   try {
     await quedarmelaEnElBridge(r.api, id);
-    await anotarEnElBridge(r.api, id, campos.comment.trim());
+    await anotarEnElBridge(r.api, id, { body: campos.comment.trim() });
   } catch (error) {
     return fallido(r, f, boton, error);
   }
@@ -60,7 +56,7 @@ export const alEnviar = (r, evento) => {
   const f = evento.target.closest(FORMULARIO);
   if (!f) return;
   evento.preventDefault();
-  const campos = Object.fromEntries(new FormData(f));
+  const campos = camposDe(f);
   const falta = faltaParaReasignar(campos);
   if (falta) return mostrarError(f, `Falta: ${falta}.`);
   if (campos.to !== r.yo.id) return dePrueba(r, campos);

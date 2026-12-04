@@ -225,7 +225,6 @@ export const MUTANTES = [
   { fichero: '../ayudantes-vista-informe.js', busca: '{esc(extra.name)}"', cambia: '{extra.name}"', pruebas: ['./vista.test.js'] },
   { fichero: '../ayudantes-vista-informe.js', busca: '>${esc(titulo)}</title', cambia: '>${titulo}</title', pruebas: ['./vista.test.js'] },
   { fichero: '../ayudantes-vista-informe.js', busca: '>${esc(titulo)}</h1', cambia: '>${titulo}</h1', pruebas: ['./vista.test.js'] },
-  { fichero: '../ayudantes-bridge.js', busca: 'encodeURIComponent(id)}', cambia: 'encodeURIComponent(null)}', pruebas: ['./bridge.test.js'] },
   { fichero: '../ayudantes-bridge.js', busca: '{deLaIssue(id)}/resolve`)', cambia: '{deLaIssue(null)}/resolve`)', pruebas: ['./bridge.test.js'] },
   { fichero: '../ayudantes-bridge.js', busca: 'deLaIssue(id)}/draft`', cambia: 'deLaIssue(null)}/draft`', pruebas: ['./bridge.test.js'] },
   { fichero: '../ayudantes-bridge.js', busca: '`${deLaIssue(id)}/draft/file`', cambia: '`${deLaIssue(null)}/draft/file`', pruebas: ['./bridge.test.js'] },

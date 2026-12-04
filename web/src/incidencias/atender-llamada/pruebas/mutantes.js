@@ -52,4 +52,5 @@ export const MUTANTES = [
   { fichero: '../ayudantes-notas.js', busca: 'atendida: LLAMADAS[nota.tag]', cambia: 'atendida: true', pruebas: N },
   { fichero: '../ayudantes-notas.js', busca: 'nota.text.slice(m[0].length)', cambia: 'nota.text', pruebas: N },
   { fichero: '../ayudantes-notas.js', busca: ': nota.text).trim()', cambia: ': nota.text)', pruebas: N },
+  { fichero: '../ayudantes-bridge.js', busca: 'api(deLaIssue(id))', cambia: 'api(deLaIssue(null))', pruebas: ['./bridge.test.js'] },
 ];

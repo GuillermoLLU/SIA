@@ -41,4 +41,5 @@ export const MUTANTES = [
   { fichero: '../ayudantes-notas.js', busca: 'e.byId === yoId', cambia: 'e.byId !== yoId', pruebas: N },
   { fichero: '../ayudantes-notas.js', busca: '<= PLAZO_PARA_EDITAR_MS', cambia: '< PLAZO_PARA_EDITAR_MS', pruebas: N },
   { fichero: '../ayudantes-notas.js', busca: 'ahora.getTime() - ms(e.at)', cambia: 'ms(e.at) - ahora.getTime()', pruebas: N },
+  { fichero: '../ayudantes-bridge.js', busca: 'deLaIssue(id)', cambia: 'deLaIssue(null)', pruebas: ['./bridge.test.js'] },
 ];

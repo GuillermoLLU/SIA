@@ -1,5 +1,6 @@
 import { onEscape } from '../../ui/dialog.js';
-import { anotarEnElBridge } from './ayudantes-bridge.js';
+import { anotarEnElBridge } from '../compartido/ayudantes-bridge.js';
+import { esconderError, mostrarError } from '../compartido/ayudantes-ventana.js';
 import { avisoDeReclamacion, notaDeReclamacion } from './ayudantes-reglas.js';
 import { formularioHtml } from './ayudantes-vista.js';
 import { FALTA_LO_RECLAMADO, FORMULARIO, NO_SE_RECLAMO } from './constantes.js';
@@ -18,13 +19,7 @@ export const cerrar = (r) => {
 
 export const alEscribir = (evento) => {
   const f = evento.target.closest(FORMULARIO);
-  if (f) f.querySelector('.iss-act-err').hidden = true;
-};
-
-const mostrarError = (f, texto) => {
-  const error = f.querySelector('.iss-act-err');
-  error.textContent = texto;
-  error.hidden = false;
+  if (f) esconderError(f);
 };
 
 const fallido = (r, f, boton, error) => {
@@ -38,7 +33,7 @@ const reclamar = async (r, f, mensaje) => {
   const boton = f.querySelector('[type=submit]');
   boton.disabled = true;
   try {
-    await anotarEnElBridge(r.api, issue.id, notaDeReclamacion(issue, mensaje));
+    await anotarEnElBridge(r.api, issue.id, { body: notaDeReclamacion(issue, mensaje) });
   } catch (error) {
     return fallido(r, f, boton, error);
   }

@@ -1,5 +1,6 @@
 import { fadeOut, runPhases } from '../../ui/wizard.js';
-import { contextoDe, valoresDe } from './ayudantes-formulario.js';
+import { camposDe } from '../compartido/ayudantes-ventana.js';
+import { contextoDe } from './ayudantes-formulario.js';
 import { pintarPie } from './ayudantes-pie.js';
 import { fasesDelBorradorHtml, ticketHtml } from './ayudantes-vista-ticket.js';
 
@@ -16,7 +17,7 @@ const mostrarTicket = (e, f) => {
   f.querySelector('[data-esc-cap]').hidden = false;
   const caja = f.querySelector('[data-esc-ticket]');
   caja.hidden = false;
-  caja.innerHTML = ticketHtml(valoresDe(f), { ...contextoDe(e), comprobado: e.comprobado, ficheros: e.ficheros });
+  caja.innerHTML = ticketHtml(camposDe(f), { ...contextoDe(e), comprobado: e.comprobado, ficheros: e.ficheros });
   pintarPie(f);
   f.querySelector('[data-confirm-send]').focus({ preventScroll: true });
 };

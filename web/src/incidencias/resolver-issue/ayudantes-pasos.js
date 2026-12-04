@@ -1,7 +1,8 @@
 import { BACK_ARROW, NEXT_ARROW, lockSteps, slideStep } from '../../ui/wizard.js';
 import { guardarYa } from './ayudantes-borrador.js';
 import { senalarLoQueFalta } from './ayudantes-falta.js';
-import { mostrarError, valoresDe } from './ayudantes-formulario.js';
+import { camposDe } from '../compartido/ayudantes-ventana.js';
+import { mostrarError } from './ayudantes-formulario.js';
 import { cancelarGenerado, mostrarGenerar } from './ayudantes-informe.js';
 import { dejaElInforme, esBreve, faltaEnElPaso } from './ayudantes-reglas.js';
 import { PASOS, ULTIMO } from './constantes.js';
@@ -77,7 +78,7 @@ const llegarA = async (r, f, n) => {
 
 export const siguiente = async (r, f) => {
   const n = Number(f.dataset.step);
-  const valores = valoresDe(f);
+  const valores = camposDe(f);
   if (faltaEnElPaso(n, valores)) return senalarLoQueFalta(f, n);
   if (esBreve(n, valores) && !await aunAsi(r, n)) return;
   return llegarA(r, f, n + 1);
@@ -89,7 +90,7 @@ export const saltarA = (r, f, destino) => {
   const actual = Number(f.dataset.step);
   if (destino === actual || destino > alcanzado(f)) return;
   if (destino < actual) return moverA(r, f, destino);
-  const falta = primeroQueFalta(actual, destino, valoresDe(f));
+  const falta = primeroQueFalta(actual, destino, camposDe(f));
   if (falta === undefined) return llegarA(r, f, destino);
   if (falta !== actual) moverA(r, f, falta);
   return siguiente(r, f);

@@ -36,8 +36,5 @@ export const MUTANTES = [
   { fichero: '../ayudantes-reglas.js', busca: 'yo.id', cambia: 'null', pruebas: ['./reglas.test.js'] },
   { fichero: '../ayudantes-vista.js', busca: 'esc(id)', cambia: 'id', pruebas: ['./vista.test.js'] },
   { fichero: '../ayudantes-bridge.js', busca: 'await ', cambia: '', pruebas: ['./bridge.test.js'] },
-  { fichero: '../ayudantes-bridge.js', busca: 'encodeURIComponent(id)}', cambia: 'encodeURIComponent(null)}', pruebas: ['./bridge.test.js'] },
   { fichero: '../ayudantes-bridge.js', busca: 'deLaIssue(id)}/take', cambia: 'deLaIssue(null)}/take', pruebas: ['./bridge.test.js'] },
-  { fichero: '../ayudantes-bridge.js', busca: 'deLaIssue(id)}/notes', cambia: 'deLaIssue(null)}/notes', pruebas: ['./bridge.test.js'] },
-  { fichero: '../ayudantes-bridge.js', busca: '{ body', cambia: '{ body: null', pruebas: ['./bridge.test.js'] },
 ];

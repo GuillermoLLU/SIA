@@ -1,7 +1,9 @@
-const deLaIssue = (id) => `/issues/${encodeURIComponent(id)}/escalate`;
+import { deLaIssue } from '../compartido/ayudantes-bridge.js';
 
-export const abrirEnElBridge = (api, id) => api(deLaIssue(id));
+const delEscalado = (id) => `${deLaIssue(id)}/escalate`;
 
-export const guardarBorrador = (api, id, campos) => api(`${deLaIssue(id)}/draft`, { method: 'PUT', body: campos });
+export const abrirEnElBridge = (api, id) => api(delEscalado(id));
 
-export const escalarEnElBridge = (api, id, campos) => api(deLaIssue(id), { method: 'POST', body: campos });
+export const guardarBorrador = (api, id, campos) => api(`${delEscalado(id)}/draft`, { method: 'PUT', body: campos });
+
+export const escalarEnElBridge = (api, id, campos) => api(delEscalado(id), { method: 'POST', body: campos });

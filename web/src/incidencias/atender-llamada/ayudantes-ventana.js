@@ -1,7 +1,9 @@
 import { onEscape } from '../../ui/dialog.js';
 import { pressStartedIn } from '../../ui/dom.js';
 import { ajustarNotas } from './ayudantes-ajustar.js';
-import { anotarEnElBridge, verEnElBridge } from './ayudantes-bridge.js';
+import { anotarEnElBridge } from '../compartido/ayudantes-bridge.js';
+import { camposDe, mostrarError } from '../compartido/ayudantes-ventana.js';
+import { verEnElBridge } from './ayudantes-bridge.js';
 import { recientesDe } from './ayudantes-notas.js';
 import { avisoDeLlamada, faltaParaGuardar, notaDeLlamada } from './ayudantes-reglas.js';
 import { notaAbiertaHtml, notaPlegadaHtml } from './ayudantes-vista-notas.js';
@@ -33,12 +35,6 @@ const alPulsarEnLaVentana = (evento) => {
   evento.target.click();
 };
 
-const mostrarError = (f, texto) => {
-  const error = f.querySelector('.iss-act-err');
-  error.textContent = texto;
-  error.hidden = false;
-};
-
 const fallido = (l, f, boton, error) => {
   if (!f.isConnected) return l.avisar(`${NO_SE_GUARDO}${error.message}`);
   boton.disabled = false;
@@ -68,7 +64,7 @@ const guardar = async (l, f, campos) => {
 const alGuardar = (l, evento) => {
   evento.preventDefault();
   const f = evento.target;
-  const campos = Object.fromEntries(new FormData(f));
+  const campos = camposDe(f);
   const falta = faltaParaGuardar(campos);
   return falta ? mostrarError(f, falta) : guardar(l, f, campos);
 };

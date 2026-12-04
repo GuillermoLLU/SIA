@@ -1,6 +1,7 @@
 import { fadeOut, runPhases } from '../../ui/wizard.js';
 import { senalarLoQueFalta } from './ayudantes-falta.js';
-import { mostrarError, valoresDe } from './ayudantes-formulario.js';
+import { camposDe } from '../compartido/ayudantes-ventana.js';
+import { mostrarError } from './ayudantes-formulario.js';
 import { faltaEnElPaso } from './ayudantes-reglas.js';
 import { fasesDeCierreHtml, fasesHtml, informeHtml, pdfHtml, resumenHtml } from './ayudantes-vista-informe.js';
 import { CIERRE_MS, IMPRESION_MS, PDF_BLOQUEADO, ULTIMO } from './constantes.js';
@@ -29,7 +30,7 @@ export const mostrarGenerar = (r, f) => {
   p.review.hidden = true;
   p.warn?.setAttribute('hidden', '');
   cabecera(p, '', '');
-  f.querySelector('[data-summary]').innerHTML = resumenHtml(valoresDe(f));
+  f.querySelector('[data-summary]').innerHTML = resumenHtml(camposDe(f));
   p.send.hidden = true;
   p.btn.hidden = false;
   p.btn.focus({ preventScroll: true });
@@ -73,7 +74,7 @@ const ensenarElInforme = (f, p) => {
 };
 
 export const generar = async (r, f) => {
-  if (faltaEnElPaso(ULTIMO, valoresDe(f))) return senalarLoQueFalta(f, ULTIMO);
+  if (faltaEnElPaso(ULTIMO, camposDe(f))) return senalarLoQueFalta(f, ULTIMO);
   const p = piezas(f);
   p.btn.hidden = true;
   cabecera(p, '', '');

@@ -1,6 +1,7 @@
 import { programarGuardado } from './ayudantes-borrador.js';
 import { aTexto, ponerTexto, volcarEditor } from './ayudantes-editor.js';
-import { contextoDe, editorDe, mostrarError, valoresDe } from './ayudantes-formulario.js';
+import { camposDe } from '../compartido/ayudantes-ventana.js';
+import { contextoDe, editorDe, mostrarError } from './ayudantes-formulario.js';
 import { cambiarModo, elegido } from './ayudantes-pasos.js';
 import { enlazadoHtml, medidorHtml } from './ayudantes-vista.js';
 import { requisitosHtml } from './ayudantes-vista-pasos.js';
@@ -25,7 +26,7 @@ const alBuscarTicket = (f, objetivo) => {
 };
 
 const alElegirDestino = (e, f, objetivo) => {
-  const valores = valoresDe(f);
+  const valores = camposDe(f);
   f.querySelector('[data-esc-other]').hidden = valores.dest !== 'other';
   f.querySelector('[data-esc-reqs]').innerHTML = requisitosHtml(valores, contextoDe(e));
   if (objetivo.name === 'dest' && objetivo.value === 'other') f.elements.destOther.focus();

@@ -1,1 +1,3 @@
-export const devolverEnElBridge = (api, id) => api(`/issues/${encodeURIComponent(id)}/release`, { method: 'POST', body: {} });
+import { deLaIssue } from '../compartido/ayudantes-bridge.js';
+
+export const devolverEnElBridge = (api, id) => api(`${deLaIssue(id)}/release`, { method: 'POST', body: {} });

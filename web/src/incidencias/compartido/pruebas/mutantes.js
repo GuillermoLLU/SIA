@@ -1,5 +1,7 @@
 const R = ['./fechas.test.js'];
 const F = '../ayudantes-fechas.js';
+const RB = ['./bridge.test.js'];
+const FB = '../ayudantes-bridge.js';
 
 export const MUTANTES = [
   { fichero: F, busca: "padStart(2, '0')", cambia: "padStart(1, '0')", pruebas: R },
@@ -35,4 +37,10 @@ export const MUTANTES = [
   { fichero: F, busca: 'd.getMinutes()', cambia: 'd.getSeconds()', pruebas: R },
   { fichero: F, busca: 'd.getFullYear() === ahora.getFullYear()', cambia: 'd.getFullYear() !== ahora.getFullYear()', pruebas: R },
   { fichero: F, busca: '`/${d.getFullYear()}`', cambia: "'/'", pruebas: R },
+  { fichero: FB, busca: 'encodeURIComponent(id)', cambia: 'id', pruebas: RB },
+  { fichero: FB, busca: '`/issues/', cambia: '`/issue/', pruebas: RB },
+  { fichero: FB, busca: '(id)}/notes', cambia: '(null)}/notes', pruebas: RB },
+  { fichero: FB, busca: '/notes`', cambia: '/note`', pruebas: RB },
+  { fichero: FB, busca: "'POST'", cambia: "'PUT'", pruebas: RB },
+  { fichero: FB, busca: 'body: nota', cambia: 'body: {}', pruebas: RB },
 ];

@@ -1,6 +1,8 @@
 import { onEscape } from '../../ui/dialog.js';
 import { closePickers, openPicker } from '../../ui/picker.js';
-import { anotarEnElBridge, companerosDelBridge, traspasarEnElBridge } from './ayudantes-bridge.js';
+import { anotarEnElBridge } from '../compartido/ayudantes-bridge.js';
+import { camposDe, esconderError, mostrarError } from '../compartido/ayudantes-ventana.js';
+import { companerosDelBridge, traspasarEnElBridge } from './ayudantes-bridge.js';
 import { avisoAlCompanero, avisoAlEquipo, conoceElOrigen, equipoDe, faltaParaTraspasar, notaDeTraspaso, origenDe } from './ayudantes-reglas.js';
 import { formularioHtml } from './ayudantes-vista.js';
 import { FORMULARIO, NO_SE_TRASPASO } from './constantes.js';
@@ -16,16 +18,6 @@ export const abrir = async (t, issue, alCerrar) => {
 export const cerrar = (t) => {
   t.alEscape?.();
   Object.assign(t, { id: null, alCerrar: null, alEscape: null, companeros: [] });
-};
-
-const esconderError = (f) => {
-  f.querySelector('.iss-act-err').hidden = true;
-};
-
-const mostrarError = (f, texto) => {
-  const error = f.querySelector('.iss-act-err');
-  error.textContent = texto;
-  error.hidden = false;
 };
 
 const cambiarModo = (f, modo) => {
@@ -74,14 +66,14 @@ const aUnCompanero = (t, f, campos) => guardar(t, f, {
 
 const aOtroEquipo = (t, f, campos) => {
   const equipo = equipoDe(campos.team);
-  return guardar(t, f, { enviar: () => anotarEnElBridge(t.api, t.id, notaDeTraspaso(equipo, campos.comment)), despues: t.alAnotar, aviso: avisoAlEquipo(equipo) });
+  return guardar(t, f, { enviar: () => anotarEnElBridge(t.api, t.id, { body: notaDeTraspaso(equipo, campos.comment) }), despues: t.alAnotar, aviso: avisoAlEquipo(equipo) });
 };
 
 export const alEnviar = (t, evento) => {
   const f = evento.target.closest(FORMULARIO);
   if (!f) return;
   evento.preventDefault();
-  const campos = Object.fromEntries(new FormData(f));
+  const campos = camposDe(f);
   const falta = faltaParaTraspasar(campos);
   if (falta) return mostrarError(f, `Falta: ${falta}.`);
   return (campos.mode === 'team' ? aOtroEquipo : aUnCompanero)(t, f, campos);
