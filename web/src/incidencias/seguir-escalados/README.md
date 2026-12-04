@@ -32,11 +32,13 @@ Abrir una issue al pulsar su fila lo hace la mesa, como en sus otras columnas (p
 - Compartido global: `ui/html.js` (`esc`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-marcas.js` (`conMarca`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con dos pendientes escaladas en el workspace del bridge, una tuya cogida (`cogidas`) y otra de un compañero.
 
-Son copias de la mesa (`web/src/issues/`, aún sin migrar), que las sigue usando en sus otras columnas, en la pantalla de trabajo y en el Backlog:
+Son copias de la mesa (`web/src/issues/`, aún sin migrar), que las sigue usando en sus otras columnas y en el Backlog:
 
 - la fila de una issue con su criticidad, su origen y la marca de traspasada (`ayudantes-fila.js`, de `parts.js`), que también copia [ver-relacionadas](../ver-relacionadas/);
 - los nombres de las criticidades y de los motivos (`constantes.js`, de `format.js`);
-- las fechas y los días sin moverse (`ayudantes-reglas.js`, de `format.js`).
+- las fechas (`ayudantes-reglas.js`, de `format.js`).
+
+Los días sin moverse con su nivel (`ayudantes-reglas.js`) ya no están en `format.js`: los usa también [acciones-de-la-issue](../acciones-de-la-issue/) en «Reclamar respuesta», que lleva su copia.
 
 La lógica pura (`ayudantes-reglas.js`: las fechas, los días sin moverse con su nivel, las mías con su Jira y sin las de Jira resuelto) lleva unitarias y mutantes.
 
