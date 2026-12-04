@@ -1,0 +1,39 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { cabeceraEscaladaHtml, cabeceraHtml, grandesHtml } from '../ayudantes-vista.js';
+import { issue, nombresDelMenu } from './ayudantes.js';
+import { AHORA, PENDIENTE } from './constantes.js';
+
+test('la cabecera: Resolver y Escalar a la vista y el resto en «Otras acciones», cerrado y con su flecha', () => {
+  const html = cabeceraHtml(issue(), true);
+  assert.match(html, /^<div class="iss-actions"><button class="lab-btn primary" data-act="resolve">Resolver<\/button><button class="lab-btn" data-act="escalate">Escalar<\/button><div class="iss-more"><button type="button" class="lab-btn" data-more aria-expanded="false" aria-controls="iss-more-menu">Otras acciones<svg/);
+  assert.deepEqual(nombresDelMenu(html), ['Llamada', 'Contactar con el centro', 'Abrir WAR-ROOM', 'Dividir la issue', 'Traspasar', 'Devolver a la cola']);
+});
+
+test('«Otras acciones»: cada una con su icono y su nombre, en grupos separados por una línea; Devolver, con su data-release', () => {
+  const html = cabeceraHtml(issue(), true);
+  assert.match(html, /<b>Contactar con el centro<\/b><\/button><hr><button type="button" data-act="warroom"><svg[^]*<b>Abrir WAR-ROOM<\/b><\/button><hr><button type="button" data-act="split">[^]*<b>Dividir la issue<\/b><\/button><hr><button type="button" data-act="transfer">[^]*<b>Traspasar<\/b><\/button><button type="button" data-release><svg[^]*<b>Devolver a la cola<\/b><\/button><\/div><\/div><\/div>$/);
+});
+
+test('sin cogerla en SIA no se divide, ni se traspasa ni se devuelve; una alta, sin WAR-ROOM', () => {
+  assert.deepEqual(nombresDelMenu(cabeceraHtml(issue(), false)), ['Llamada', 'Contactar con el centro', 'Abrir WAR-ROOM']);
+  assert.deepEqual(nombresDelMenu(cabeceraHtml(issue({ priority: 'HIGH' }), true)), ['Llamada', 'Contactar con el centro', 'Dividir la issue', 'Traspasar', 'Devolver a la cola']);
+});
+
+test('la cabecera de una pendiente: a quién está escalada y desde cuándo, y solo hablar con el centro en «Otras acciones»', () => {
+  const html = cabeceraEscaladaHtml(PENDIENTE);
+  assert.match(html, /^<div class="iss-actions"><span class="iss-escalated" title="Pendiente de un tercero: resolver, escalar o devolverla no tiene sentido hasta que responda"><svg[^]*<\/svg><b>Escalada a Proveedor<\/b><span>desde el 15\/09 08:30<\/span><\/span><div class="iss-more">/);
+  assert.deepEqual(nombresDelMenu(html), ['Llamada', 'Contactar con el centro']);
+  assert.match(cabeceraEscaladaHtml({ ...PENDIENTE, reason: '<x>', changes: [] }), /<b>Escalada<\/b><span>desde el 20\/09 09:00<\/span>/);
+});
+
+test('las grandes de una pendiente mía: Reclamar respuesta con sus días sin moverse en su color, y Traspasar', () => {
+  const html = grandesHtml(PENDIENTE, AHORA, true);
+  assert.match(html, /^<aside class="iss-card iss-pending-acts" aria-label="Qué hacer con ella">\s*<button class="iss-big-act primary" data-act="chase"><svg[^]*<\/svg><span>Reclamar respuesta<\/span><em class="iss-big-still late">39 días sin moverse<\/em><\/button><button class="iss-big-act" data-act="transfer"><svg[^]*<\/svg><span>Traspasar<\/span><\/button>\s*<\/aside>$/);
+});
+
+test('las grandes de una pendiente de otro: Reclamar y Reasignar, sin Traspasar', () => {
+  const html = grandesHtml({ ...PENDIENTE, modified: '2026-10-28 11:00' }, AHORA, false);
+  assert.match(html, /<em class="iss-big-still ok">1 día sin moverse<\/em><\/button><button class="iss-big-act" data-act="reassign"><svg[^]*<\/svg><span>Reasignar<\/span><\/button>/);
+  assert.doesNotMatch(html, /data-act="transfer"/);
+});

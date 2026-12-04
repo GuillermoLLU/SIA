@@ -1,7 +1,5 @@
-import { esc, svg } from '../ui/html.js';
-import { when, whenLabel, newestFirst, pendingSince, stillInfo, escalatedLabel } from './format.js';
-import { ACTIONS, actionsFor, CENTRE_ACTIONS } from './actions.js';
-import { PHONE } from './constantes-iconos.js';
+import { esc } from '../ui/html.js';
+import { whenLabel, newestFirst } from './format.js';
 
 const WORK_TABS = [
   { key: 'detail', label: 'Detalle' },
@@ -25,63 +23,11 @@ export const worklogHtml = (worklog, now = new Date()) => {
 
 const EXPAND = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
 
-// La cabecera: a la vista, Resolver (la principal) y Escalar; el resto de sus acciones
-// (actions.js actionsFor), en «Otras acciones»: un menú bajo el botón con lo de hablar con el
-// centro, abrir un WAR-ROOM, dividirla en dos y lo de soltarla (traspasar o devolver), cada grupo
-// separado por una línea. Lo abre y cierra issues-view.js.
-const MAIN = ['resolve', 'escalate'];
-const ACTION_BUTTON = {
-  resolve: '<button class="lab-btn primary" data-act="resolve">Resolver</button>',
-  escalate: '<button class="lab-btn" data-act="escalate">Escalar</button>',
-};
-const icon = (paths) => svg(paths, { width: 2, hidden: true });
-const HANDOFF_PATHS = '<path d="M17 3l4 4-4 4"/><path d="M3 7h18"/><path d="M7 21l-4-4 4-4"/><path d="M21 17H3"/>';
-// cada una con su nombre (el de actions.js; devolver no es una ventana, sino el diálogo de confirmar) y su
-// icono, sin más texto: el nombre ya dice qué hace
-const MORE_ITEM = {
-  call: { label: ACTIONS.call.label, icon: PHONE },
-  contact: { label: ACTIONS.contact.label, icon: icon('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>') },
-  warroom: { label: ACTIONS.warroom.label, icon: icon('<path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21a1 1 0 0 1-1-1v-1a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1z"/><path d="M21 12h1"/><path d="M18.5 4.5 18 5"/><path d="M2 12h1"/><path d="M12 2v1"/><path d="m4.929 4.929.707.707"/><path d="M12 12v6"/>') },
-  split: { label: ACTIONS.split.label, icon: icon('<path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/><path d="m15 9 6-6"/>') },
-  transfer: { label: ACTIONS.transfer.label, icon: icon(HANDOFF_PATHS) },
-  release: { label: 'Devolver a la cola', icon: icon('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>') },
-};
-const CHEV = icon('<path d="M6 9l6 6 6-6"/>');
-const moreItem = (key) => { const m = MORE_ITEM[key]; return `<button type="button" ${key === 'release' ? 'data-release' : `data-act="${key}"`}>${m.icon}<b>${m.label}</b></button>`; };
-// en grupos, separados por una línea: hablar con el centro, el WAR-ROOM, dividirla y soltarla
-const MORE_GROUPS = [CENTRE_ACTIONS, ['warroom'], ['split'], ['transfer', 'release']];
-const moreMenu = (keys) => {
-  const groups = MORE_GROUPS.map((g) => keys.filter((k) => g.includes(k))).filter((g) => g.length);
-  return `<div class="iss-more"><button type="button" class="lab-btn" data-more aria-expanded="false" aria-controls="iss-more-menu">Otras acciones${CHEV}</button><div class="iss-more-menu" id="iss-more-menu" hidden>${groups.map((g) => g.map(moreItem).join('')).join('<hr>')}</div></div>`;
-};
-const headerActions = (i, mine) => {
-  const acts = actionsFor(i, mine);
-  return `${acts.filter((k) => MAIN.includes(k)).map((k) => ACTION_BUTTON[k]).join('')}${moreMenu(acts.filter((k) => !MAIN.includes(k)))}`;
-};
-
-// Pendiente de un tercero no hay nada que resolver con la IA: en lugar del chat, sus dos acciones,
-// grandes (y fuera de la cabecera, para no repetirlas)
-const BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
-const HANDOFF = svg(HANDOFF_PATHS, { width: 1.6, hidden: true });
-// En la cabecera, donde irían Resolver y compañía: que ya está escalada, a quién y desde cuándo
-const escalatedTag = (i) => `<span class="iss-escalated" title="Pendiente de un tercero: resolver, escalar o devolverla no tiene sentido hasta que responda">${BELL}<b>${esc(escalatedLabel(i))}</b><span>desde el ${when(pendingSince(i))}</span></span>`;
-// Sus acciones (actionsFor), grandes. En «Reclamar», a modo de aviso, los días que lleva parada
-// (con el color de la mesa, stillLevel).
-const BIG_ACTION = {
-  chase: (i, now) => { const s = stillInfo(i, now); return `<button class="iss-big-act primary" data-act="chase">${BELL}<span>Reclamar respuesta</span><em class="iss-big-still ${s.level}">${s.label} sin moverse</em></button>`; },
-  transfer: () => `<button class="iss-big-act" data-act="transfer">${HANDOFF}<span>Traspasar</span></button>`,
-  // la de otra persona, en el sitio de Traspasar: reasignarla (también a mí, a mi mesa)
-  reassign: () => `<button class="iss-big-act" data-act="reassign">${HANDOFF}<span>${ACTIONS.reassign.label}</span></button>`,
-};
-const pendingActs = (i, now, mine) => `<aside class="iss-card iss-pending-acts" aria-label="Qué hacer con ella">
-      ${actionsFor(i, mine).map((key) => BIG_ACTION[key](i, now)).join('')}
-    </aside>`;
-
-export const workScreen = ({ issue: i, sameCenter, now, mine, tab = 'detail', pestana, seguimiento, barra, datos, detalle, relacionadas }) => `<div class="iss-page iss-work-page">
+export const workScreen = ({ issue: i, sameCenter, tab = 'detail', pestana, seguimiento, barra, datos, detalle, relacionadas, cabecera, grandes }) => `<div class="iss-page iss-work-page">
   <header class="iss-work-h">
     <button class="lab-btn primary" data-back>Volver al panel</button>
     <h2 title="${esc(i.text)}">${esc(i.text)}</h2>
-    <div class="iss-actions">${i.status === 'PENDING' ? `${escalatedTag(i)}${moreMenu(CENTRE_ACTIONS)}` : headerActions(i, mine)}</div>
+    ${cabecera}
   </header>
 
   <div class="iss-work">
@@ -106,7 +52,7 @@ export const workScreen = ({ issue: i, sameCenter, now, mine, tab = 'detail', pe
 
     <div class="iss-side">
     ${datos}
-    ${i.status === 'PENDING' ? pendingActs(i, now, mine) : `<aside class="iss-card iss-chat" aria-label="Resolución asistida por IA">
+    ${i.status === 'PENDING' ? grandes : `<aside class="iss-card iss-chat" aria-label="Resolución asistida por IA">
       <button type="button" class="iss-chat-expand" data-chat-expand title="Ampliar el chat" aria-label="Ampliar el chat">${EXPAND}</button>
       <div class="iss-chat-body"></div>
     </aside>`}

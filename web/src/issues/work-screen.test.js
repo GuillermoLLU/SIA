@@ -29,12 +29,6 @@ test('Seguimiento abierta: la pestaña y el panel con lo que le dan, a la vista'
   assert.match(html, /data-wpanel="detail" hidden/);
 });
 
-test('mía y cogida en SIA: se puede devolver', () => {
-  const html = workScreen({ issue: issue({ claimedBy: { id: 'u', name: 'Ana', at: '2026-10-01T10:30:00Z' } }), sameCenter: [], now, mine: true, tab: 'detail' });
-  assert.match(html, /data-release/);
-  assert.match(html, /data-wtab="detail" aria-selected="true"/);
-});
-
 test('las notas de Remedy en tarjetas (el panel del Backlog): con quién y cuándo, escapadas; vacías o sin columna, su aviso', () => {
   const wl = [{ at: '2026-10-06 14:40', who: 'ANA <L>', text: 'Llamada <al> centro' }, { at: '2026-10-06 15:10', who: 'LUIS', text: 'Sin respuesta' }];
   const html = worklogHtml(wl);
@@ -55,43 +49,15 @@ test('la primera línea de una nota, recortada a 90', () => {
   assert.equal(firstLine('x'.repeat(95)), 'x'.repeat(90) + '…');
 });
 
-test('la cabecera de la issue: volver al panel, el título en una línea con su title, y las acciones', () => {
-  const html = workScreen({ issue: issue({ text: 'Cola <llena>', priority: 'CRITICAL' }), sameCenter: [], now, mine: true });
-  assert.match(html, /<header class="iss-work-h">\s*<button class="lab-btn primary" data-back>Volver al panel<\/button>\s*<h2 title="Cola &lt;llena&gt;">Cola &lt;llena&gt;<\/h2>/);
-  assert.match(html, /<div class="iss-actions"><button class="lab-btn primary" data-act="resolve">Resolver<\/button><button class="lab-btn" data-act="escalate">Escalar<\/button><div class="iss-more">/, 'a la vista, Resolver y Escalar');
-  assert.match(html, /data-more aria-expanded="false" aria-controls="iss-more-menu">Otras acciones<svg/);
-  const menu = html.match(/<div class="iss-more-menu" id="iss-more-menu" hidden>([\s\S]*?)<\/div><\/div>/)[1];
-  assert.deepEqual([...menu.matchAll(/<b>([^<]+)<\/b>/g)].map((m) => m[1]), ['Llamada', 'Contactar con el centro', 'Abrir WAR-ROOM', 'Dividir la issue', 'Traspasar', 'Devolver a la cola'], 'el resto, en «Otras acciones»');
-  assert.match(menu, /<b>Contactar con el centro<\/b><\/button><hr><button type="button" data-act="warroom">[\s\S]*<b>Abrir WAR-ROOM<\/b><\/button><hr><button type="button" data-act="split">[\s\S]*<b>Dividir la issue<\/b><\/button><hr><button type="button" data-act="transfer">/, 'hablar con el centro, el WAR-ROOM, dividirla y soltarla, separados por una línea');
-  assert.doesNotMatch(menu, /<small>/, 'solo el nombre de cada una, sin más texto');
-  assert.match(menu, /data-release>/);
+test('la cabecera de la issue: volver al panel, el título en una línea con su title, y las acciones que le dan', () => {
+  const html = workScreen({ issue: issue({ text: 'Cola <llena>' }), sameCenter: [], cabecera: '<div data-acciones></div>' });
+  assert.match(html, /<header class="iss-work-h">\s*<button class="lab-btn primary" data-back>Volver al panel<\/button>\s*<h2 title="Cola &lt;llena&gt;">Cola &lt;llena&gt;<\/h2>\s*<div data-acciones><\/div>\s*<\/header>/);
   assert.doesNotMatch(html, /Mi mesa|iss-state/);
-  const notMine = workScreen({ issue: issue({ priority: 'CRITICAL' }), sameCenter: [], now, mine: false });
-  assert.doesNotMatch(notMine, /data-act="split"|data-act="transfer"|data-release/, 'sin cogerla en SIA no se divide, ni se traspasa ni se devuelve');
-  assert.match(notMine, /data-act="call">[\s\S]*data-act="contact">[\s\S]*<\/button><hr><button type="button" data-act="warroom">[\s\S]*<\/button><\/div><\/div>/, 'sin la línea de soltarla');
-  const high = workScreen({ issue: issue({ priority: 'HIGH' }), sameCenter: [], now, mine: true });
-  assert.doesNotMatch(high, /data-act="warroom"/, 'una alta, sin WAR-ROOM');
-  assert.match(high, /<b>Contactar con el centro<\/b><\/button><hr><button type="button" data-act="split">[\s\S]*<\/button><hr><button type="button" data-act="transfer">/, 'y sin su grupo: del centro a dividirla y soltarla');
 });
 
-test('una issue pendiente de un tercero: en lugar del chat, reclamarle y traspasar, grandes', () => {
-  const html = workScreen({ issue: issue({ status: 'PENDING' }), sameCenter: [], now, mine: true });
-  assert.match(html, /iss-pending-acts[\s\S]*data-act="chase">[\s\S]*Reclamar respuesta<\/span><em class="iss-big-still \w+">\d+ días? sin moverse<\/em>[\s\S]*data-act="transfer">[\s\S]*Traspasar/);
-  assert.doesNotMatch(html, /data-act="resolve"|data-act="escalate"|data-release|iss-chat-body/);
-  assert.match(html, /iss-escalated[\s\S]*<div class="iss-more">[\s\S]*data-act="call">[\s\S]*data-act="contact">[\s\S]*<\/div><\/div><\/div>/, 'pendiente: a quién se escaló y, al lado, hablar con el centro en «Otras acciones»');
-  assert.equal((html.match(/data-act="transfer"/g) || []).length, 1, 'Traspasar, solo el grande');
-  assert.doesNotMatch(html, /data-act="warroom"/, 'pendiente de un tercero, sin WAR-ROOM');
-  assert.match(html, /<div class="iss-actions"><span class="iss-escalated"[\s\S]*Escalada[\s\S]*desde el/, 'en la cabecera, que ya está escalada y desde cuándo');
-  const notMine = workScreen({ issue: issue({ status: 'PENDING' }), sameCenter: [], now, mine: false });
-  assert.match(notMine, /data-act="chase"/);
-  assert.doesNotMatch(notMine, /data-act="transfer"/, 'sin cogerla en SIA, solo reclamar');
-});
-
-test('la cabecera de una pendiente: a quién está escalada, desde que pasó a Pendiente, y los días en su color', () => {
-  const pending = issue({ status: 'PENDING', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD', modified: '2026-09-20 09:00',
-    changes: [['2026-09-01 10:00', '', 'ASSIGNED'], ['2026-09-15 08:30', 'ASSIGNED', 'PENDING']] });
-  const html = workScreen({ issue: pending, sameCenter: [], now, mine: true });
-  assert.match(html, /<b>Escalada a Proveedor<\/b><span>desde el 15\/09 08:30<\/span>/);
-  assert.match(html, /<em class="iss-big-still late">11 días sin moverse<\/em>/, 'siete días o más: hay que mirarla');
-  assert.match(workScreen({ issue: { ...pending, reason: 'ESCALATED_ACCORDING_TO_PROCEDURE' }, sameCenter: [], now, mine: true }), /<b>Escalada<\/b>/);
+test('una issue pendiente de un tercero: en lugar del chat, las acciones grandes que le dan', () => {
+  const html = workScreen({ issue: issue({ status: 'PENDING' }), sameCenter: [], grandes: '<aside data-grandes></aside>' });
+  assert.match(html, /<aside data-grandes><\/aside>/);
+  assert.doesNotMatch(html, /iss-chat-body/);
+  assert.doesNotMatch(workScreen({ issue: issue(), sameCenter: [], grandes: '<aside data-grandes></aside>' }), /data-grandes/);
 });

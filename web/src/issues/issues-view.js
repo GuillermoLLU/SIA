@@ -7,7 +7,6 @@ import './issues.css';
 import { esc } from '../ui/html.js';
 import { LISTS, snapshotInfo, duration, weekBars } from './format.js';
 import { item } from './parts.js';
-import { onEscape } from '../ui/dialog.js';
 import { pressStartedIn } from '../ui/dom.js';
 import { pickClick, openPicker, closePickers } from '../ui/picker.js';
 import { workScreen } from './work-screen.js';
@@ -23,7 +22,7 @@ const ISSUE_ENTER_MS = 1000; // lo que dura la entrada de una issue (issues.css)
 // openChat(host, issue) → { dispose }: el chat de la issue (lo pone main.js).
 // dialogs: los diálogos de la app (ui/dialog.js).
 
-export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion, crearSeguimiento, crearDevolucion, crearCogida, crearCarga, crearMirada, crearSeguimientoDeEscalados, crearDatos, detalleHtml, relacionadasHtml }) => {
+export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion, crearSeguimiento, crearDevolucion, crearCogida, crearCarga, crearMirada, crearSeguimientoDeEscalados, crearDatos, detalleHtml, relacionadasHtml, crearAcciones }) => {
   const failed = (text) => (toast?.error || toast)?.(text);   // lo que falla, en rojo
   let data = null, now = new Date(), opened = null, onDesk = false, workTab = 'detail', chat = null;
   let issue = null; // la issue abierta: Escalar mira su criticidad, su estado y su ticket
@@ -111,7 +110,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     hideTip();
     now = new Date(); // el histórico y las edades, a la hora de abrirla
     const panel = seguimiento.mostrar(i, timeline);
-    root.innerHTML = workScreen({ issue: i, sameCenter, now, mine, tab: workTab, pestana: seguimiento.pestana(), seguimiento: panel, barra: escritura.barraHtml(i.id), datos: datos.tarjetaHtml(i, now), detalle: detalleHtml(i), relacionadas: relacionadasHtml(i, sameCenter, now) });
+    root.innerHTML = workScreen({ issue: i, sameCenter, tab: workTab, pestana: seguimiento.pestana(), seguimiento: panel, barra: escritura.barraHtml(i.id), datos: datos.tarjetaHtml(i, now), detalle: detalleHtml(i), relacionadas: relacionadasHtml(i, sameCenter, now), cabecera: i.status === 'PENDING' ? acciones.cabeceraEscaladaHtml(i) : acciones.cabeceraHtml(i, mine), grandes: i.status === 'PENDING' ? acciones.grandesHtml(i, now, mine) : '' });
     animateEnter(root.querySelector('.iss-work-page'), 'iss-opening', ISSUE_ENTER_MS);
     if (workTab === 'notes') seguimiento.alEnsenar();
     const chatHost = root.querySelector('.iss-chat-body');   // pendiente de un tercero no hay chat
@@ -187,39 +186,13 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     if (b) { b.title = wide ? 'Volver al tamaño normal' : 'Ampliar el chat'; b.setAttribute('aria-label', b.title); }
   };
 
-  // «Otras acciones»: el menú bajo el botón de la cabecera. Otro clic (también en una de sus
-  // acciones, que además se abre) o Escape lo cierra.
-  let offMore = null;
-  const closeMore = () => {
-    const btn = root.querySelector('[data-more][aria-expanded="true"]');
-    if (btn) { btn.setAttribute('aria-expanded', 'false'); btn.nextElementSibling.hidden = true; }
-    offMore?.(); offMore = null;
-  };
-  const toggleMore = (btn) => {
-    const open = btn.getAttribute('aria-expanded') === 'true';
-    closeMore();
-    if (open) return;
-    btn.setAttribute('aria-expanded', 'true');
-    btn.nextElementSibling.hidden = false;
-    offMore = onEscape(closeMore);
-  };
-
   root.addEventListener('click', async (e) => {
     const t = e.target;
     if (pickClick(root, t)) return;
-    const more = t.closest('[data-more]');
-    if (more) return toggleMore(more);
-    closeMore();
     if (t.closest('[data-chat-expand]')) return widenChat(!root.querySelector('.iss-work-page')?.classList.contains('chat-wide'));
     try {
       const wt = t.closest('[data-wtab]');
       if (wt) return showTab(wt.dataset.wtab);
-      const act = t.closest('[data-act]');
-      if (act) {
-        if (act.disabled) return;   // un segundo clic mientras se abre: un solo modal
-        act.disabled = true;
-        try { return await openAction(act.dataset.act); } finally { act.disabled = false; }
-      }
       if (t.closest('[data-act-cancel]') || (t.classList.contains('iss-modal') && !pressedInModal())) return closeAction();
       const r = t.closest('[data-id]');
       if (r) return openIssue(r.dataset.id);
@@ -265,6 +238,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     if (key === 'contact') return contacto.abrir(opened, closeAction);
     return reclamacion.abrir(issue, closeAction);
   };
+  const acciones = crearAcciones(root, { avisarDelFallo: failed, alElegir: openAction });
   const openReassign = (id) => {
     const e = data?.escalations?.items.find((x) => x.id === id) || { ...issue, owner: issue?.claimedBy?.name || issue?.assignee || '' };
     closeAction();
@@ -284,6 +258,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
 
   return {
     show: () => showDesk().catch((err) => { root.innerHTML = `<div class="iss-page"><p class="iss-empty">No se pudieron cargar las incidencias: ${esc(err.message)}</p></div>`; }),
-    dispose: () => { resolver.soltar(); escalador.soltar(); seguimiento.soltar(); escritura.soltar(); edicion.soltar(); devolucion.soltar(); cogida.soltar(); carga.soltar(); mirada.soltar(); escalados.soltar(); datos.soltar(); atencion.soltar(); clearInterval(refresher); closeChat(); },
+    dispose: () => { resolver.soltar(); escalador.soltar(); seguimiento.soltar(); escritura.soltar(); edicion.soltar(); devolucion.soltar(); cogida.soltar(); carga.soltar(); mirada.soltar(); escalados.soltar(); datos.soltar(); acciones.soltar(); atencion.soltar(); clearInterval(refresher); closeChat(); },
   };
 };
