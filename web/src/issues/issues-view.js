@@ -1,15 +1,14 @@
 // Vista «Issues»: la mesa de cada persona. Arriba, cómo trabaja en general y la cola; debajo, lo
 // suyo: En curso y Resueltas a la izquierda, Seguimiento a la derecha. A la derecha del todo, su
 // día, con el botón de asignar la siguiente (la cola de la base evita que dos cojan la misma), y
-// su histórico medido en SIA (se llena con el uso). Al abrir una, la pantalla de trabajo
-// (work-screen.js). La mesa se refresca sola.
+// su histórico medido en SIA (se llena con el uso). Al abrir una, la pantalla de trabajo.
+// La mesa se refresca sola.
 import './issues.css';
 import { esc } from '../ui/html.js';
 import { LISTS, snapshotInfo, duration, weekBars } from './format.js';
 import { item } from './parts.js';
 import { pressStartedIn } from '../ui/dom.js';
 import { pickClick, openPicker, closePickers } from '../ui/picker.js';
-import { workScreen } from './work-screen.js';
 import { crossfade } from '../ui/crossfade.js';
 import { mountTips } from './tip.js';
 
@@ -17,14 +16,13 @@ const GOAL = { min: 15, max: 20 }; // resueltas por turno, lo que dice el equipo
 const REFRESH_MS = 15000;
 
 const DESK_ENTER_MS = 1800; // lo que dura la cascada de entrada, con la espera a la barra (issues.css, app/intro.js)
-const ISSUE_ENTER_MS = 1000; // lo que dura la entrada de una issue (issues.css)
 
 // openChat(host, issue) → { dispose }: el chat de la issue (lo pone main.js).
 // dialogs: los diálogos de la app (ui/dialog.js).
 
-export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion, crearSeguimiento, crearDevolucion, crearCogida, crearCarga, crearMirada, crearSeguimientoDeEscalados, crearDatos, detalleHtml, relacionadasHtml, crearAcciones }) => {
+export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion, crearSeguimiento, crearDevolucion, crearCogida, crearCarga, crearMirada, crearSeguimientoDeEscalados, crearDatos, detalleHtml, relacionadasHtml, crearAcciones, crearPantalla }) => {
   const failed = (text) => (toast?.error || toast)?.(text);   // lo que falla, en rojo
-  let data = null, now = new Date(), opened = null, onDesk = false, workTab = 'detail', chat = null;
+  let data = null, now = new Date(), opened = null, onDesk = false, chat = null;
   let issue = null; // la issue abierta: Escalar mira su criticidad, su estado y su ticket
   const closeChat = () => { chat?.dispose(); chat = null; };
   const seguimiento = crearSeguimiento(root, { yo: me });
@@ -35,6 +33,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
   const atencion = crearAtenderLlamada(root, { avisar: toast });
   // el tooltip de «Traspasada» se saca al body: al repintar, fuera, o se quedaría flotando
   const hideTip = mountTips(root);
+  const pantalla = crearPantalla(root, { alEnsenarSeguimiento: seguimiento.alEnsenar, alVolver: () => { renderDesk(); root.scrollTop = 0; } });
 
   const kpi = (label, value, hint) => `<div class="iss-kpi" title="${hint}"><span>${label}</span><b>${value}</b><small>${hint}</small></div>`;
 
@@ -102,7 +101,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
   const renderIssue = ({ issue: i, sameCenter, timeline }) => {
     onDesk = false;
     const mine = i.claimedBy && data?.desk.some((d) => d.id === i.id && d.claimed);
-    if (opened !== i.id) workTab = 'detail';
     opened = i.id;
     issue = i;
     closeChat();
@@ -110,10 +108,8 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     hideTip();
     now = new Date(); // el histórico y las edades, a la hora de abrirla
     const panel = seguimiento.mostrar(i, timeline);
-    root.innerHTML = workScreen({ issue: i, sameCenter, tab: workTab, pestana: seguimiento.pestana(), seguimiento: panel, barra: escritura.barraHtml(i.id), datos: datos.tarjetaHtml(i, now), detalle: detalleHtml(i), relacionadas: relacionadasHtml(i, sameCenter, now), cabecera: i.status === 'PENDING' ? acciones.cabeceraEscaladaHtml(i) : acciones.cabeceraHtml(i, mine), grandes: i.status === 'PENDING' ? acciones.grandesHtml(i, now, mine) : '' });
-    animateEnter(root.querySelector('.iss-work-page'), 'iss-opening', ISSUE_ENTER_MS);
-    if (workTab === 'notes') seguimiento.alEnsenar();
-    const chatHost = root.querySelector('.iss-chat-body');   // pendiente de un tercero no hay chat
+    pantalla.abrir({ issue: i, delMismoCentro: sameCenter, pestanaDeSeguimiento: seguimiento.pestana(), seguimiento: panel, barra: escritura.barraHtml(i.id), datos: datos.tarjetaHtml(i, now), detalle: detalleHtml(i), relacionadas: relacionadasHtml(i, sameCenter, now), cabecera: i.status === 'PENDING' ? acciones.cabeceraEscaladaHtml(i) : acciones.cabeceraHtml(i, mine), grandes: i.status === 'PENDING' ? acciones.grandesHtml(i, now, mine) : '' });
+    const chatHost = pantalla.huecoDelChat();   // pendiente de un tercero no hay chat
     chatHost?.addEventListener('chat-open', datos.plegar); // con el chat en marcha, los datos se pliegan a su resumen
     chat = chatHost ? openChat?.(chatHost, i) || null : null;
     root.scrollTop = 0;
@@ -152,7 +148,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
       animateEnter(root, 'iss-enter', DESK_ENTER_MS);
       return;
     }
-    if (!onDesk && opened) { const page = root.querySelector('.iss-work-page'); if (page) animateEnter(page, 'iss-opening', ISSUE_ENTER_MS); return; }
+    if (!onDesk && opened) return pantalla.volverAEntrar();
     now = new Date();
     renderDesk();
     animateEnter(root, 'iss-enter', DESK_ENTER_MS);
@@ -161,42 +157,15 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
   const openIssue = async (id) => renderIssue(await api.get(id));
   const cogida = crearCogida(root, { avisar: toast, avisarDelFallo: failed, alCoger: loadDesk, abrirIssue: openIssue });
 
-  // Las pestañas de la pantalla de trabajo.
-  const showTab = (key) => {
-    workTab = key;
-    root.querySelectorAll('[data-wtab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.wtab === key)));
-    root.querySelectorAll('[data-wpanel]').forEach((p) => { p.hidden = p.dataset.wpanel !== key; });
-    if (key === 'notes') seguimiento.alEnsenar(); // las notas van como una conversación: abajo, en lo último
-  };
   // Pulsar el fondo cierra la ventana de una acción; soltar fuera tras seleccionar texto dentro, no.
   const pressedInModal = pressStartedIn(root, (t) => !!t.closest('.iss-modal > *'));
-  // el chat ampliado a toda la pantalla de trabajo (o no)
-  // (el cuadro de datos se recoge animando su alto real, que el CSS no conoce: de lo que mide a 0, y vuelta)
-  const widenChat = (wide) => {
-    const page = root.querySelector('.iss-work-page');
-    if (!page) return;
-    const keys = page.querySelector('.iss-keys');
-    if (keys) {
-      keys.style.maxHeight = `${wide ? keys.offsetHeight : keys.scrollHeight}px`;
-      if (wide) requestAnimationFrame(() => { keys.style.maxHeight = '0px'; });
-      else keys.addEventListener('transitionend', function done(e) { if (e.propertyName !== 'max-height') return; keys.style.maxHeight = ''; keys.removeEventListener('transitionend', done); });
-    }
-    page.classList.toggle('chat-wide', wide);
-    const b = page.querySelector('[data-chat-expand]');
-    if (b) { b.title = wide ? 'Volver al tamaño normal' : 'Ampliar el chat'; b.setAttribute('aria-label', b.title); }
-  };
-
   root.addEventListener('click', async (e) => {
     const t = e.target;
     if (pickClick(root, t)) return;
-    if (t.closest('[data-chat-expand]')) return widenChat(!root.querySelector('.iss-work-page')?.classList.contains('chat-wide'));
     try {
-      const wt = t.closest('[data-wtab]');
-      if (wt) return showTab(wt.dataset.wtab);
       if (t.closest('[data-act-cancel]') || (t.classList.contains('iss-modal') && e.detail < 2 && !pressedInModal())) return closeAction();
       const r = t.closest('[data-id]');
       if (r) return openIssue(r.dataset.id);
-      if (t.closest('[data-back]')) { renderDesk(); root.scrollTop = 0; return; }
     } catch (err) { failed(err.message); }
   });
   // Acciones: su formulario encima de la pantalla de trabajo. De momento se
@@ -258,6 +227,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
 
   return {
     show: () => showDesk().catch((err) => { root.innerHTML = `<div class="iss-page"><p class="iss-empty">No se pudieron cargar las incidencias: ${esc(err.message)}</p></div>`; }),
-    dispose: () => { resolver.soltar(); escalador.soltar(); seguimiento.soltar(); escritura.soltar(); edicion.soltar(); devolucion.soltar(); cogida.soltar(); carga.soltar(); mirada.soltar(); escalados.soltar(); datos.soltar(); acciones.soltar(); atencion.soltar(); clearInterval(refresher); closeChat(); },
+    dispose: () => { resolver.soltar(); escalador.soltar(); seguimiento.soltar(); escritura.soltar(); edicion.soltar(); devolucion.soltar(); cogida.soltar(); carga.soltar(); mirada.soltar(); escalados.soltar(); datos.soltar(); acciones.soltar(); atencion.soltar(); pantalla.soltar(); clearInterval(refresher); closeChat(); },
   };
 };

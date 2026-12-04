@@ -305,5 +305,4 @@ a.rv-id:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .iss-field textarea:disabled { opacity: .55; cursor: not-allowed; }
 @layer copia-de-la-mesa {
   .iss-modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: safe center; padding: 16px; overflow-y: auto; background: rgba(0, 0, 0, .32); }
-  @keyframes iss-show { from { opacity: 0; } }
 }

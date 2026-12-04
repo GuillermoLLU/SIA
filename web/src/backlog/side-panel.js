@@ -6,7 +6,7 @@
 import { esc } from '../ui/html.js';
 import { SEVERITY_ES, STATUS_ES, REASON_ES, when, whenIso, age } from '../issues/format.js';
 import { sev, origin } from '../issues/parts.js';
-import { worklogHtml } from '../issues/work-screen.js';
+import { worklogHtml } from './worklog.js';
 import { peoplePicker } from '../ui/picker.js';
 import { knowsOrigin, originOf } from '../issues/origin.js';
 
