@@ -3,9 +3,12 @@ import { EventEmitter } from 'node:events';
 import fs from 'node:fs';
 import http from 'node:http';
 import net from 'node:net';
+import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Agent, fetch as fetchUndici } from 'undici';
 import { baseFalsa } from '../ayudantes-falso.js';
+import { COPILOT_FALSO } from '../constantes.js';
 import { BASE, OCUPADOS } from './constantes.js';
 
 export const puertoLibre = () => new Promise((listo) => {
@@ -46,6 +49,27 @@ export const lanzarRevision = (t, orden, puerto) => {
   proceso.stderr.on('data', (trozo) => { proceso.errores += trozo; });
   t.after(() => proceso.kill('SIGTERM'));
   return proceso;
+};
+
+export const lanzarElFalso = (t, modo, casa) => {
+  const proceso = spawn(process.execPath, [fileURLToPath(COPILOT_FALSO), modo], { stdio: ['pipe', 'pipe', 'pipe'], env: { ...process.env, HOME: casa } });
+  proceso.salida = '';
+  proceso.errores = '';
+  proceso.stdout.on('data', (trozo) => { proceso.salida += trozo; });
+  proceso.stderr.on('data', (trozo) => { proceso.errores += trozo; });
+  t.after(() => proceso.kill('SIGTERM'));
+  return proceso;
+};
+
+export const casaTemporal = (t) => {
+  const casa = fs.mkdtempSync(path.join(os.tmpdir(), 'copilot-revision-'));
+  t.after(() => fs.rmSync(casa, { recursive: true, force: true }));
+  return casa;
+};
+
+export const enTramaPara = (mensaje) => {
+  const texto = JSON.stringify(mensaje);
+  return `Content-Length: ${Buffer.byteLength(texto)}\r\n\r\n${texto}`;
 };
 
 export const hastaQueDiga = (proceso, patron, espera) => new Promise((listo, falla) => {
