@@ -17,7 +17,7 @@ Todo empieza plegado: cada caja es una línea con la primera frase (con «…» 
 - `ponerseAlDia()`: vuelve a pedir el seguimiento de la issue, repinta la conversación (lo nuevo, plegado), cuenta en la pestaña las notas que pinta y baja al final; la composición se lo da a las features que anotan, llaman, contactan, reclaman, traspasan a otro equipo o editan una nota, que lo llaman después. Sin issue abierta, no hace nada.
 - `alEnsenar()`: al enseñar la pestaña, mide las notas y baja al final.
 - `entrada(clave)`, `abrir(clave)` y `repintar()`: la nota, desplegarla y volver a pintar la conversación (sin tocar la pestaña), que la composición da a editar-nota.
-- `entradas()`: la conversación, que la composición da a [registrar-llamada](../registrar-llamada/) para proponer el teléfono.
+- `entradas()`: la conversación, que la composición da a [abrir-las-acciones](../abrir-las-acciones/) (`entradasDeSeguimiento`) para que la Llamada ([registrar-llamada](../registrar-llamada/)) proponga el teléfono.
 
 ## De qué depende
 

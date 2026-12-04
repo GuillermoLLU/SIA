@@ -12,7 +12,7 @@ Mientras pregunta y mientras la devuelve, el botón se apaga, así que va una so
 
 - El bridge: `POST /api/issues/:id/release` ([devolver-a-la-cola](../../../../server/incidencias/devolver-a-la-cola/)), por el cliente que le pasa la app.
 - Compartido de incidencias ([compartido](../compartido/)): la ruta de la issue en el bridge (`ayudantes-bridge.js`) y la frase de los diálogos (`ventana.css`).
-- Compartido global: `ui/html.js` (`esc`) y los diálogos de la app (`ui/dialog.js`), que le pasa la mesa.
+- Compartido global: `ui/html.js` (`esc`) y los diálogos de la app (`ui/dialog.js`), que le pasa la composición.
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado), `ayudantes-red.js` (el bridge falso por red), `ayudantes-marcas.js` (`conMarca`), `ayudantes-dialogo.js` y `constantes-dialogo.js` (el hueco de los diálogos), y `ui/api.js` (`createApi`) y `ui/dialog.js` (`createDialogs`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con la issue en el workspace del bridge y la da por cogida con `cogidas`.
 
 La llamada al bridge (`ayudantes-bridge.js`: la ruta de la issue, con su id escapado, y lo que lleva) tiene unitarias y mutantes; el cuerpo del diálogo y el cableado no son lógica pura y llevan unitarias con el DOM simulado y el e2e.
