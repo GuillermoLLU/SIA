@@ -38,22 +38,10 @@
 .iss-date.stale { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; font-weight: 600; color: var(--iss-crit); background: color-mix(in srgb, var(--iss-crit) 12%, transparent); transition: background var(--motion-state); }
 .iss-date.stale:hover { color: var(--iss-crit); text-decoration: none; background: color-mix(in srgb, var(--iss-crit) 20%, transparent); }
 .iss-date svg { flex: none; width: 13px; height: 13px; }
-.iss-big { display: flex; justify-content: center; align-items: center; gap: 12px; text-align: center; }
-.iss-big b { font-size: 40px; line-height: 44px; font-weight: 400; letter-spacing: -2px; font-variant-numeric: tabular-nums; }
-.iss-big span { font-size: 13px; color: var(--text-low); }
-.iss-progress { position: relative; height: 8px; background: var(--iss-track); }
-.iss-progress i { position: absolute; inset: 0 auto 0 0; background: var(--iss-ok); }
-.iss-progress em { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--text-low); }
-.iss-today dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 4px 0 0; font-size: 13px; }
-.iss-today dt { color: var(--text-low); }
-.iss-today dd { margin: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
-.iss-today dd small { font-size: 12px; font-weight: 400; color: var(--text-low); }
 
 /* Sin alto, antes las semanas que la nota, y un «Hoy» más apretado */
 @media (max-height: 900px) {
   .iss-rail .iss-today { gap: 6px; }
-  .iss-today .iss-big b { font-size: 32px; line-height: 36px; }
-  .iss-today dl { gap: 2px 12px; margin: 0; }
 }
 
 /* seguimiento: a la izquierda, en curso arriba y las resueltas debajo; a la derecha, a toda altura, las pendientes de terceros */

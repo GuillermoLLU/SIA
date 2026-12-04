@@ -12,7 +12,6 @@ import { pickClick, openPicker, closePickers } from '../ui/picker.js';
 import { crossfade } from '../ui/crossfade.js';
 import { mountTips } from './tip.js';
 
-const GOAL = { min: 15, max: 20 }; // resueltas por turno, lo que dice el equipo
 const REFRESH_MS = 15000;
 
 const DESK_ENTER_MS = 1800; // lo que dura la cascada de entrada, con la espera a la barra (issues.css, app/intro.js)
@@ -20,7 +19,7 @@ const DESK_ENTER_MS = 1800; // lo que dura la cascada de entrada, con la espera 
 // openChat(host, issue) → { dispose }: el chat de la issue (lo pone main.js).
 // dialogs: los diálogos de la app (ui/dialog.js).
 
-export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion, crearSeguimiento, crearDevolucion, crearCogida, crearCarga, crearMirada, crearSeguimientoDeEscalados, crearDatos, detalleHtml, relacionadasHtml, crearAcciones, crearPantalla, cifrasHtml, historicoHtml }) => {
+export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion, crearSeguimiento, crearDevolucion, crearCogida, crearCarga, crearMirada, crearSeguimientoDeEscalados, crearDatos, detalleHtml, relacionadasHtml, crearAcciones, crearPantalla, cifrasHtml, historicoHtml, diaHtml }) => {
   const failed = (text) => (toast?.error || toast)?.(text);   // lo que falla, en rojo
   let data = null, now = new Date(), opened = null, onDesk = false, chat = null;
   let issue = null; // la issue abierta: Escalar mira su criticidad, su estado y su ticket
@@ -59,13 +58,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
         </div>
         </div>
         <aside class="iss-rail">
-        <section class="iss-card iss-today">
-          <div class="iss-card-h"><h3>Hoy</h3>${carga.fechaHtml(snapshotInfo(data.taken, now))}</div>
-          <div class="iss-big"><b>${today.resolved}</b><span>resueltas · objetivo ${GOAL.min}–${GOAL.max}<br>${today.sga} de SGA · ${today.sisu} de SISU</span></div>
-          <div class="iss-progress" role="img" aria-label="${today.resolved} de ${GOAL.max}"><i style="width:${Math.min(100, today.resolved / GOAL.max * 100)}%"></i><em style="left:${GOAL.min / GOAL.max * 100}%"></em></div>
-          <dl><dt>Cogidas en SIA</dt><dd>${history.claimedToday}</dd><dt>En curso</dt><dd>${count('doing')} <small>/ ${data.maxDoing}</small></dd><dt>Pendientes de terceros</dt><dd>${count('waiting')}</dd></dl>
-          ${cogida.botonHtml({ quedan: Boolean(next), puedeCoger: data.canTake })}
-        </section>
+        ${diaHtml({ hoy: today, cogidasEnSia: history.claimedToday, enCurso: count('doing'), maximo: data.maxDoing, pendientes: count('waiting'), fecha: carga.fechaHtml(snapshotInfo(data.taken, now)), boton: cogida.botonHtml({ quedan: Boolean(next), puedeCoger: data.canTake }) })}
         ${atencion.tarjeta}
         ${historicoHtml(history.weeks)}
         </aside>
