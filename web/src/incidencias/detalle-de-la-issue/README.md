@@ -13,11 +13,9 @@ La pestaña Detalle de la pantalla de trabajo de una issue, la que sale al abrir
 
 ## De qué depende
 
-- Compartido de incidencias ([compartido](../compartido/)): la fecha (`ayudantes-fechas.js`).
+- Compartido de incidencias ([compartido](../compartido/)): los nombres de los estados (`constantes.js`) y la fecha (`ayudantes-fechas.js`).
 - Compartido global: `ui/html.js` (`esc`).
 - Compartido global, solo en las pruebas: en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) y `ayudantes-marcas.js` (`conMarca`), con la foto de una issue tuya con dos cambios de estado en el workspace del bridge.
-
-Los nombres de los estados (`constantes.js`) son copia de `web/src/issues/format.js`, que la mesa y el Backlog siguen usando, y los usa también [datos-de-la-issue](../datos-de-la-issue/), con su copia.
 
 La lógica pura (`ayudantes-reglas.js`: el nombre de un estado) lleva unitarias y mutantes; la de la fecha, en el compartido; lo demás, unitarias de lo que pinta.
 

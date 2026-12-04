@@ -10,6 +10,7 @@ Lo que usan tres o más features del dominio incidencias de la web, y nada más:
 | `LLAMADAS` (`constantes.js`) | Las etiquetas de llamada de Remedy: CALLOK (atendida) y CALLKO (sin respuesta) | ver-seguimiento, atender-llamada y registrar-llamada |
 | `ICONO_DE` (`constantes-iconos.js`) | El icono de quién ve una nota | ver-seguimiento, escribir-nota y atender-llamada |
 | `DESPLEGAR` (`constantes-iconos.js`) | La flecha de desplegar | ver-seguimiento, escribir-nota y atender-llamada |
+| `ESTADO` (`constantes.js`) | Los nombres de los estados de Remedy, en sus dos formatos (ASSIGNED o Assigned: Asignada) | [atender-llamada](../atender-llamada/), [datos-de-la-issue](../datos-de-la-issue/) y [detalle-de-la-issue](../detalle-de-la-issue/) |
 | `CRITICIDAD` (`constantes.js`) | Los nombres de las criticidades de Remedy: Crítica, Alta, Media y Baja | [seguir-escalados](../seguir-escalados/), [datos-de-la-issue](../datos-de-la-issue/), [ver-relacionadas](../ver-relacionadas/), [atender-llamada](../atender-llamada/) y [dividir-issue](../dividir-issue/) |
 | `MOTIVO` (`constantes.js`) | Los nombres de los motivos de Remedy por los que una issue está pendiente | seguir-escalados, datos-de-la-issue y [acciones-de-la-issue](../acciones-de-la-issue/) |
 | `cuando` (`ayudantes-fechas.js`) | El día y la hora de una fecha de Remedy («04/10 11:44»); sin fecha, una raya | atender-llamada, datos-de-la-issue, [detalle-de-la-issue](../detalle-de-la-issue/), acciones-de-la-issue y seguir-escalados |
