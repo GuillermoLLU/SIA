@@ -75,6 +75,7 @@ import { historicoHtml } from './incidencias/ver-mi-historico/ver-mi-historico.j
 import { diaHtml } from './incidencias/ver-mi-dia/ver-mi-dia.js';
 import { enCursoHtml } from './incidencias/ver-en-curso/ver-en-curso.js';
 import { resueltasHtml } from './incidencias/ver-resueltas/ver-resueltas.js';
+import { crearCajaDeTraspaso } from './incidencias/ver-el-traspaso/ver-el-traspaso.js';
 import { crearTraspaso } from './incidencias/traspasar-issue/traspasar-issue.js';
 import { crearEscalador } from './incidencias/escalar-issue/escalar-issue.js';
 import { crearResolver } from './incidencias/resolver-issue/resolver-issue.js';
@@ -213,6 +214,7 @@ const PANELS = [
     diaHtml,
     enCursoHtml,
     resueltasHtml,
+    crearCajaDeTraspaso,
     openChat: (casa, issue) => montarChatDeIssue({ casa, issue: issue.id, origen: originOf(issue), api, dialogos: dialogs, hablar, crearAdjuntar, alEntrar: openProviders }),
   }) },
   { name: 'backlog', mount: (el) => mountBacklogView(el, { api: createBacklogApi(api), toast }) },

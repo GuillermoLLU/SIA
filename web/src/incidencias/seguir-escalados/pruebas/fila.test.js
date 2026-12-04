@@ -30,7 +30,7 @@ test('sin motivo no dice a quién espera; un motivo, una criticidad o un centro 
 
 test('traspasada: la marca y, en el icono, quién, cuándo y por qué, escapado; sin quién ni por qué, lo dice', () => {
   const html = filaMiaHtml(issue({ transferred: TRASPASO }), AHORA);
-  assert.match(html, /<span class="iss-tag-handed">Traspasada<\/span><span class="iss-tip" tabindex="0" aria-label="De Luis &lt;x&gt;: Es de &lt;tu&gt; centro\.">/);
+  assert.match(html, /<span class="iss-tag-handed">Traspasada<\/span><span class="iss-tip" data-marca="traspaso" tabindex="0" aria-label="De Luis &lt;x&gt;: Es de &lt;tu&gt; centro\.">/);
   assert.match(html, /<b>Luis &lt;x&gt;<\/b> te la traspasó el 29\/10 10:30<i>Es de &lt;tu&gt; centro\.<\/i>/);
   const sinDatos = filaMiaHtml(issue({ transferred: { from: '', at: TRASPASO.at, reason: null } }), AHORA);
   assert.match(sinDatos, /aria-label="De alguien: sin motivo"[^]*<b>Alguien<\/b> te la traspasó el 29\/10 10:30<\/span>/);

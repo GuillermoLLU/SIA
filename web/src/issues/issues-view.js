@@ -9,7 +9,6 @@ import { LISTS, snapshotInfo } from './format.js';
 import { pressStartedIn } from '../ui/dom.js';
 import { pickClick, openPicker, closePickers } from '../ui/picker.js';
 import { crossfade } from '../ui/crossfade.js';
-import { mountTips } from './tip.js';
 
 const REFRESH_MS = 15000;
 
@@ -18,7 +17,7 @@ const DESK_ENTER_MS = 1800; // lo que dura la cascada de entrada, con la espera 
 // openChat(host, issue) → { dispose }: el chat de la issue (lo pone main.js).
 // dialogs: los diálogos de la app (ui/dialog.js).
 
-export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion, crearSeguimiento, crearDevolucion, crearCogida, crearCarga, crearMirada, crearSeguimientoDeEscalados, crearDatos, detalleHtml, relacionadasHtml, crearAcciones, crearPantalla, cifrasHtml, historicoHtml, diaHtml, enCursoHtml, resueltasHtml }) => {
+export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion, crearSeguimiento, crearDevolucion, crearCogida, crearCarga, crearMirada, crearSeguimientoDeEscalados, crearDatos, detalleHtml, relacionadasHtml, crearAcciones, crearPantalla, cifrasHtml, historicoHtml, diaHtml, enCursoHtml, resueltasHtml, crearCajaDeTraspaso }) => {
   const failed = (text) => (toast?.error || toast)?.(text);   // lo que falla, en rojo
   let data = null, now = new Date(), opened = null, onDesk = false, chat = null;
   let issue = null; // la issue abierta: Escalar mira su criticidad, su estado y su ticket
@@ -30,12 +29,12 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
   const edicion = crearEdicion(root, { avisar: toast, issueAbierta: () => opened, notaDe: seguimiento.entrada, alAbrir: seguimiento.abrir, alCancelar: seguimiento.repintar, alEditar: seguimiento.ponerseAlDia });
   const atencion = crearAtenderLlamada(root, { avisar: toast });
   // el tooltip de «Traspasada» se saca al body: al repintar, fuera, o se quedaría flotando
-  const hideTip = mountTips(root);
+  const cajaDeTraspaso = crearCajaDeTraspaso(root);
   const pantalla = crearPantalla(root, { alEnsenarSeguimiento: seguimiento.alEnsenar, alVolver: () => { renderDesk(); root.scrollTop = 0; } });
 
   const renderDesk = () => {
     closeChat();
-    hideTip();
+    cajaDeTraspaso.esconder();
     onDesk = true;
     if (!data.taken) {
       root.innerHTML = `<div class="iss-page">
@@ -75,7 +74,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     issue = i;
     closeChat();
     closeAction();
-    hideTip();
+    cajaDeTraspaso.esconder();
     now = new Date(); // el histórico y las edades, a la hora de abrirla
     const panel = seguimiento.mostrar(i, timeline);
     pantalla.abrir({ issue: i, delMismoCentro: sameCenter, pestanaDeSeguimiento: seguimiento.pestana(), seguimiento: panel, barra: escritura.barraHtml(i.id), datos: datos.tarjetaHtml(i, now), detalle: detalleHtml(i), relacionadas: relacionadasHtml(i, sameCenter, now), cabecera: i.status === 'PENDING' ? acciones.cabeceraEscaladaHtml(i) : acciones.cabeceraHtml(i, mine), grandes: i.status === 'PENDING' ? acciones.grandesHtml(i, now, mine) : '' });
@@ -197,6 +196,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
 
   return {
     show: () => showDesk().catch((err) => { root.innerHTML = `<div class="iss-page"><p class="iss-empty">No se pudieron cargar las incidencias: ${esc(err.message)}</p></div>`; }),
-    dispose: () => { resolver.soltar(); escalador.soltar(); seguimiento.soltar(); escritura.soltar(); edicion.soltar(); devolucion.soltar(); cogida.soltar(); carga.soltar(); mirada.soltar(); escalados.soltar(); datos.soltar(); acciones.soltar(); atencion.soltar(); pantalla.soltar(); clearInterval(refresher); closeChat(); },
+    dispose: () => { resolver.soltar(); escalador.soltar(); seguimiento.soltar(); escritura.soltar(); edicion.soltar(); devolucion.soltar(); cogida.soltar(); carga.soltar(); mirada.soltar(); escalados.soltar(); datos.soltar(); acciones.soltar(); atencion.soltar(); pantalla.soltar(); cajaDeTraspaso.soltar(); clearInterval(refresher); closeChat(); },
   };
 };
