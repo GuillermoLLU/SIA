@@ -22,7 +22,7 @@ Solo es texto: SIA no ejecuta la consulta.
 - El bridge: la consulta de un periodo (`GET /api/metrics/sql?from=&to=`, [construir-sql](../../../../server/metricas/construir-sql/)), con su acceso (`ayudantes-bridge.js`: `consultaDelBridge`, con las fechas escapadas).
 - Del navegador: el portapapeles (`navigator.clipboard`).
 - Compartido global: `ui/dialog.js` (`onEscape`).
-- Compartido global, solo en las pruebas: `ui/api.js` (`createApi`), `ui/pruebas/ayudantes-dom.js` (`conDom`, `asentar` y `tecla`) y `ayudantes-marcas.js` (`conMarca`), en las unitarias, con una red falsa propia que apunta lo que se pide (`pruebas/ayudantes.js`, `redQueApunta`) y un portapapeles falso (`conPortapapeles`); y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, `abrirSia`), `conMarca` y `E2E` (`ui/pruebas/constantes.js`).
+- Compartido global, solo en las pruebas: `ui/api.js` (`createApi`), `ui/pruebas/ayudantes-dom.js` (`conDom`, `asentar` y `tecla`) y `ayudantes-marcas.js` (`conMarca`), en las unitarias, con una red falsa propia que apunta lo que se pide, con la que abre la ventana `abrirLaConsulta` (`pruebas/ayudantes.js`) y un portapapeles falso (`conPortapapeles`); y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, `abrirSia`), `conMarca` y `E2E` (`ui/pruebas/constantes.js`).
 
 El marco de la ventana, el modelo del calendario, el panel del periodo y sus estilos los usa también `web/src/metrics` (la ventana de la primera carga y la barra de Métricas), que aún no está migrada: cada uno lleva su copia. La de aquí solo tiene lo que usa esta ventana.
 
