@@ -13,6 +13,16 @@ test('pulsar la cabecera la pliega y volver a pulsarla la despliega', async (t) 
   assert.deepEqual(estados, ['true', 'false', 'true']);
 });
 
+test('un doble clic en la cabecera la pliega o la despliega una sola vez: el segundo clic no cuenta', async (t) => {
+  const m = montar(t);
+  await clicar(m.boton(), 1);
+  await clicar(m.boton(), 2);
+  const plegada = m.boton().getAttribute('aria-expanded');
+  await clicar(m.boton(), 1);
+  await clicar(m.boton(), 2);
+  assert.deepEqual([plegada, m.boton().getAttribute('aria-expanded')], ['false', 'true']);
+});
+
 test('plegar la deja plegada aunque ya lo esté, y sin la tarjeta en pantalla no hace nada', async (t) => {
   const m = montar(t);
   m.datos.plegar();

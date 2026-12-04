@@ -7,7 +7,7 @@ const ponerPlegada = (tarjeta, plegada) => {
 
 export const alPulsar = (evento) => {
   const boton = evento.target.closest(BOTON);
-  if (boton) ponerPlegada(boton.closest(TARJETA), boton.getAttribute('aria-expanded') === 'true');
+  if (boton && evento.detail < 2) ponerPlegada(boton.closest(TARJETA), boton.getAttribute('aria-expanded') === 'true');
 };
 
 export const plegarEn = (raiz) => {

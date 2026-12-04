@@ -32,7 +32,7 @@ export const montar = (t, { rutas = {}, issue = ISSUE } = {}) => {
   };
 };
 
-export const clicar = (elemento) => elemento.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }));
+export const clicar = (elemento, detail = 0) => elemento.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true, detail }));
 
 export const pliegue = (m, clave) => m.nota(clave).querySelector('[data-note-fold]');
 

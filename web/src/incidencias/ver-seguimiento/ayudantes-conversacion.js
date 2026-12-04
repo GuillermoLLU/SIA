@@ -81,7 +81,7 @@ export const alEnsenar = (s) => bajarAlFinal(ajustar(s));
 
 export const alClicar = (s, evento) => {
   const pliegue = evento.target.closest(`${LISTA} [data-note-fold]`);
-  if (pliegue) alternar(s, pliegue.closest('[data-note-key]').dataset.noteKey);
+  if (pliegue && evento.detail < 2) alternar(s, pliegue.closest('[data-note-key]').dataset.noteKey);
 };
 
 export const alPulsar = (s, evento) => {

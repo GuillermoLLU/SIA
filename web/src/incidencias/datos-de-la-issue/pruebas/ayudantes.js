@@ -11,8 +11,8 @@ export const montar = (t) => {
   return { raiz, datos, boton: () => raiz.querySelector('[data-keys-toggle]') };
 };
 
-export const clicar = async (elemento) => {
-  elemento.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }));
+export const clicar = async (elemento, detail = 0) => {
+  elemento.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true, detail }));
   await asentar();
 };
 

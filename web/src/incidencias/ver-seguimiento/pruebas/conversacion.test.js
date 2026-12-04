@@ -26,6 +26,17 @@ test('pulsar una nota la despliega y otra vez la pliega; con Intro o espacio tam
   assert.deepEqual(m.abiertas(), ['n7']);
 });
 
+test('un doble clic en una nota la despliega o la pliega una sola vez: el segundo clic no cuenta', (t) => {
+  const m = montar(t);
+  m.pintar();
+  clicar(pliegue(m, 'r0'), 1);
+  clicar(pliegue(m, 'r0'), 2);
+  const abiertas = m.abiertas();
+  clicar(pliegue(m, 'r0'), 1);
+  clicar(pliegue(m, 'r0'), 2);
+  assert.deepEqual([abiertas, m.abiertas()], [['r0'], []]);
+});
+
 test('si se está seleccionando texto, pulsar no despliega ni pliega', (t) => {
   const m = montar(t);
   m.pintar();
