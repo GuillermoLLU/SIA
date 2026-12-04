@@ -56,7 +56,7 @@ import { createIssuesSource } from './issues/source.js';
 import { createIssuesService } from './issues/service.js';
 import { issuesRoutes } from './issues/routes.js';
 import { createJiraWatch } from './issues/jira-watch.js';
-import { createJiraMock } from './issues/jira-mock.js';
+import { createJiraStates } from './issues/jira-states.js';
 import { createBacklogService } from './backlog/service.js';
 import { createWsAuth } from './chats/ws-auth.js';
 import { backlogRoutes } from './backlog/routes.js';
@@ -66,6 +66,8 @@ import { createRepository } from './metrics/repository.js';
 import { metricsRoutes } from './metrics/routes.js';
 import { createSnowflake } from './metrics/snowflake.js';
 import { createJira } from './metrics/jira.js';
+import { createJiraSimilar } from './issues/jira-similar.js';
+import { withEscalated } from './issues/escalated.js';
 import { createChatBridge } from './chats/bridge.js';
 import { createCopilotAuth } from './providers/copilot-auth.js';
 import { providersRoutes } from './providers/routes.js';
@@ -133,11 +135,14 @@ export const startBridge = async ({ env = process.env } = {}) => {
   let drafts = null;
   try { drafts = createResolveDrafts({ DatabaseSync, file: path.join(workspace.issuesDir, 'borradores.sqlite'), fs }); }
   catch (e) { console.warn(`[sia] no se pudo abrir la BBDD de borradores de Resolver: ${e.message}`); }
-  const issuesSource = createIssuesSource(workspace.issuesDir); // la foto, una sola para Issues y Backlog
-  // los Jira de los escalados del equipo, cada media hora (de momento, un Jira de prueba)
-  const jiraWatch = createJiraWatch({ source: issuesSource, jira: createJiraMock({ file: path.join(workspace.issuesDir, 'jira-prueba.json'), fs }), log: console.warn });
+  // la foto, una sola para Issues y Backlog, con lo escalado desde SIA encima hasta escribir en Remedy (escalated.js)
+  const issuesSource = withEscalated(createIssuesSource(workspace.issuesDir), drafts);
+  // los Jira de los escalados del equipo, cada media hora y al refrescar: Jira de verdad, SOLO LECTURA (jira-states.js)
+  const jiraWatch = createJiraWatch({ source: issuesSource, jira: createJiraStates({ config: () => cleanJira(config.read().jira) }), log: console.warn });
   jiraWatch.start();
-  const issues = createIssuesService({ source: issuesSource, platform, drafts, jira: jiraWatch, jiraUrl: () => config.read().jira?.baseUrl || '' });
+  // los escalados parecidos al abrir Escalar: Jira de verdad, con el token de la persona y SOLO LECTURA (un GET de búsqueda)
+  const similar = createJiraSimilar({ config: () => cleanJira(config.read().jira) });
+  const issues = createIssuesService({ source: issuesSource, platform, drafts, jira: jiraWatch, similar, jiraUrl: () => config.read().jira?.baseUrl || '' });
   const backlog = createBacklogService({ source: issuesSource, platform });
   const wsAuth = createWsAuth({ auth, isLoopback });   // quién entra por el socket de los chats
   // la cuenta de Copilot (Configuración → Proveedores IA): la suya, sin ninguna clave de GitHub en el entorno;

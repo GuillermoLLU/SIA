@@ -7,7 +7,8 @@ import { key } from './text.js';
 
 export const COMPANY = { INDRA: 0, OTHER: 1, OUT: 2 };
 
-const INDRA = new Set(['EMILIANOSAB', 'CONCHIBG', 'RICARDOEB', 'JAVIERED', 'JUANMFL', 'RAMONFA', 'JAVIERGSANCH', 'RUBENMU', 'MARIOPV',
+// También la usa Escalar: solo cuentan los Jira que abrió alguien del equipo (issues/jira-similar.js).
+export const INDRA = new Set(['EMILIANOSAB', 'CONCHIBG', 'RICARDOEB', 'JAVIERED', 'JUANMFL', 'RAMONFA', 'JAVIERGSANCH', 'RUBENMU', 'MARIOPV',
   'JOSEMSSEG', 'IVANBOR', 'ALEJANDROCSANM', 'ISRAELHC', 'AUGUSTOGNV', 'EMILIOJRS', 'ELVISMT', 'JAVIERVGON',
   'YOLANDAGLO', 'KYRIAMG', 'ANNERO', 'MAURORP', 'CARLABAZ', 'PABLOMFP']);
 const CLIENT = new Set(['JOSEMFGOR']);

@@ -6,6 +6,7 @@
 //                          history: lo medido en SIA, 12 semanas)
 //                         (escalations: { checkedAt, items }, los escalados del equipo con su Jira)
 //   POST /escalations/check → { checkedAt }  (mirar los Jira ahora, sin esperar a la media hora)
+//   GET  /escalations/:clave → { ticket }  (el detalle de un escalado del seguimiento: su Jira, SOLO LECTURA)
 //   GET  /:id           → { issue, sameCenter, timeline }
 //                         (timeline: su histórico en SIA, movimientos y notas por orden)
 //   GET  /:id/timeline  → { timeline }
@@ -30,6 +31,10 @@
 //   POST /:id/escalate  { mode, dest, …, step } → { ok, sent: false }
 //                         (lo comprueba otra vez y borra el borrador)
 //   PUT  /:id/escalate/draft { mode, dest, …, step } → { at }
+//   GET  /:id/escalate/similar?projects=A,B&near=C → { tickets }  (escalados parecidos en Jira, SOLO
+//                         LECTURA: jira-similar.js; projects y near, del catálogo de la web)
+//   GET  /:id/escalate/review?project=P&team=T → { tickets }  (la segunda revisión: lo abierto ahora en el
+//                         proyecto, de todos los centros, SOLO LECTURA; team: su Equipo Asignado en ITSMECOM)
 //   POST /:id/transfer  { to, comment } → { ok }  (a un compañero; el motivo, obligatorio, queda como nota)
 //   POST /:id/notes     { body, visibility?, tag? } → { id }  (una nota: privada, interna
 //                       —la de serie— o pública, con una etiqueta del método opcional; notes.js)
@@ -54,6 +59,7 @@ export const issuesRoutes = (issues, { json, readBody }) => async (req, res, [id
     if (!id && req.method === 'GET') return json(res, 200, await issues.desk(who));
     if (id === 'teammates' && !action && req.method === 'GET') return json(res, 200, { teammates: await issues.teammates(who) });
     if (id === 'escalations' && action === 'check' && req.method === 'POST') return json(res, 200, await issues.checkJira());
+    if (id === 'escalations' && action && !part && req.method === 'GET') return json(res, 200, await issues.escalationDetail(who, action));
     if (id === 'search' && !action && req.method === 'GET') return json(res, 200, { results: await issues.search(who, query.get('q') || '') });
     if (id === 'next' && !action && req.method === 'POST') return json(res, 200, { id: await issues.next(who) });
     if (!ISSUE_ID.test(id || '')) return json(res, 404, { error: 'No existe.' });
@@ -69,6 +75,13 @@ export const issuesRoutes = (issues, { json, readBody }) => async (req, res, [id
     if (action === 'escalate' && !part) {
       if (req.method === 'GET') return json(res, 200, await issues.startEscalate(who, id));
       if (req.method === 'POST') return json(res, 200, await issues.escalate(who, id, await readBody(req)));
+    }
+    if (action === 'escalate' && part === 'similar' && !sub && req.method === 'GET') {
+      const list = (k) => (query.get(k) || '').split(',').map((p) => p.trim()).filter(Boolean).slice(0, 60);
+      return json(res, 200, await issues.similarEscalations(who, id, { projects: list('projects'), near: list('near') }));
+    }
+    if (action === 'escalate' && part === 'review' && !sub && req.method === 'GET') {
+      return json(res, 200, await issues.reviewEscalations(who, id, { project: query.get('project') || '', team: query.get('team') || '' }));
     }
     if (action === 'escalate' && part === 'draft' && !sub && req.method === 'PUT') return json(res, 200, await issues.saveEscalateDraft(who, id, await readBody(req)));
     if (action === 'draft' && part === 'file') {

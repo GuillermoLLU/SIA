@@ -25,11 +25,17 @@ export const escalateCheck = (issue) => {
 export const ESCALABLE = new Set(['ASSIGNED', 'IN_PROGRESS', 'RESOLVED']);
 
 // Lo que escribe el técnico (escalate-form.js), todo texto, y el paso en el que va.
-// mins: lo mínimo del destino que ha confirmado, separado por comas; comment: lo que se comenta en
-// el ticket al unirla (nutrir).
-const FIELDS = ['dest', 'destOther', 'linked', 'linkedOther', 'reason', 'jiraPriority', 'sent', 'mins', 'comment'];
+// logs: los logs aportados con el motivo (opcionales); n3Call, artifact y version: lo que pide un N3
+// (#172: si se ha llamado a N3, yes/no, el artefacto y la versión del módulo); comment: lo que se
+// comenta en el ticket al unirla (nutrir); formTicket: el ticket de Remedy creado con el formulario de un destino que se
+// escala así (Maestros), sin los pasos de SIA (va al ticket de proveedor como «MAE: INC…»).
+// vendorTicket: el nº de ticket de proveedor externo con su etiqueta («ITD: SISUPAC-1234»), lo calcula la web al
+// confirmar (escalated.js lo guarda para la foto).
+// ticket: el ticket al que se escala (el Jira, o el Remedy creado), para la nota «Escalado a …».
+const FIELDS = ['dest', 'destOther', 'linked', 'linkedOther', 'reason', 'logs', 'jiraPriority', 'n3Call', 'artifact', 'version', 'sent', 'comment', 'formTicket', 'vendorTicket', 'ticket'];
+const REMEDY = /^INC\d{12}$/;
 const MODES = ['escalate', 'link'];
-const STEPS = [1, 2, 3, 4, 5, 6];   // el 6: nutrir, al unir
+const STEPS = [1, 2, 3, 4, 5, 6, 7];   // el 6: nutrir, al unir; el 7: la segunda revisión
 
 // body del formulario → { mode, …FIELDS, step }. Lo que no cuadra se rechaza, como en Resolver.
 export const cleanEscalate = (body) => {
@@ -59,6 +65,10 @@ export const checkEscalate = (issue, f) => {
     return f;
   }
   if (!s('dest') || (f.dest === 'other' && !s('destOther'))) throw fail('Falta: a qué equipo se escala.');
+  if (s('formTicket')) {   // escalado con el formulario del destino: basta el ticket de Remedy creado
+    if (!REMEDY.test(s('formTicket'))) throw fail('El ticket de Remedy tiene que ser INC y 12 dígitos.');
+    return f;
+  }
   if (!s('reason')) throw fail('Falta: qué pasa.');
   return f;
 };

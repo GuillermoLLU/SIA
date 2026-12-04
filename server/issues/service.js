@@ -15,6 +15,8 @@ import { editProblem } from './notes.js';
 import { forGroups, originArg } from './origin.js';
 import { teamEscalations } from './escalations.js';
 import { searchIssues } from './search.js';
+import { markOf } from './escalated.js';
+import { jiraKey } from '../shared/jira.js';
 
 const WEEKS = 12;
 
@@ -23,8 +25,13 @@ const WEEKS = 12;
 // now: el reloj (inyectable en pruebas). «Ahora» es ahora: la foto de Remedy
 // solo dice de cuándo son los datos (taken); lo medido en SIA se mide a día de hoy.
 const NO_JIRA = { states: () => new Map(), checkedAt: () => null, check: async () => {} };
+// sin buscador de Jira (pruebas): Escalar abre sin escalados parecidos
+const NO_SIMILAR = { similar: async () => [], review: async () => [], detail: async () => null };
+// Lo que se le dice al centro al escalar (nota pública), con el ticket al que se ha escalado si lo hay.
+export const centerMessage = (ticket) => `Hola, hemos escalado el problema al equipo responsable para que lo analice${ticket ? `, con el ticket ${ticket}` : ''}. Os iremos informando de cualquier novedad. Un saludo.`;
 
-export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, jiraUrl = () => '', now = () => new Date() }) => {
+// similar: los escalados parecidos en Jira al abrir Escalar, SOLO LECTURA (jira-similar.js).
+export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, similar = NO_SIMILAR, jiraUrl = () => '', now = () => new Date() }) => {
   // la foto, lo cogido en SIA y las reglas de priorización
   const snapshot = async (jwt) => {
     const { taken, issues } = source.load();
@@ -193,11 +200,51 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
     async startEscalate(who, id) {
       return { check: escalateCheck(await escalable(who, id)), draft: quiet((d) => d.getEscalate(who.user.id, id), null) };
     },
+    // Los escalados parecidos en Jira, al abrir Escalar (solo lectura, jira-similar.js) → { tickets }.
+    // projects y near: del catálogo de la web (dónde buscar y los del módulo de la incidencia). Cada ticket,
+    // con las incidencias de la foto que ya lo esperan (su ticket de proveedor).
+    async similarEscalations(who, id, { projects, near }) {
+      const issue = await escalable(who, id);
+      const { issues } = source.load();
+      const waitingOf = (key) => issues.filter((i) => OPEN.has(i.status) && jiraKey(i.vendorTicket)?.key === key).map((i) => ({ id: i.id, center: i.center }));
+      return { tickets: await similar.similar(issue, { projects, near }, waitingOf) };
+    },
+    // El detalle de un escalado del seguimiento de la mesa: su Jira, leído ahora (solo lectura), con las incidencias de
+    // la foto que lo esperan → { ticket }. 404 si no existe o no se puede ver.
+    async escalationDetail(who, key) {
+      const { issues } = source.load();
+      const waitingOf = (k) => issues.filter((i) => OPEN.has(i.status) && jiraKey(i.vendorTicket)?.key === k).map((i) => ({ id: i.id, center: i.center }));
+      const ticket = await similar.detail(String(key || '').toUpperCase(), waitingOf);
+      if (!ticket) throw fail('Ese Jira no existe o no se puede ver.', 404);
+      return { ticket };
+    },
+    // La segunda revisión al escalar: lo abierto ahora en Jira en el proyecto elegido, de todos los centros (solo
+    // lectura) → { tickets }. team: su Equipo Asignado (ITSMECOM).
+    async reviewEscalations(who, id, { project, team }) {
+      await escalable(who, id);
+      const { issues } = source.load();
+      const waitingOf = (key) => issues.filter((i) => OPEN.has(i.status) && jiraKey(i.vendorTicket)?.key === key).map((i) => ({ id: i.id, center: i.center }));
+      return { tickets: await similar.review({ project, team }, waitingOf) };
+    },
     // Confirmar Escalar o Unir: se comprueba otra vez y se borra el borrador. Aún no
     // sale nada hacia Remedy (falta SIGLO) → { ok, sent: false }
     async escalate(who, id, body) {
-      checkEscalate(await escalable(who, id), cleanEscalate(body));
+      const issue = await escalable(who, id), fields = cleanEscalate(body);
+      checkEscalate(issue, fields);
+      // hasta escribir en Remedy, SIA recuerda cómo queda la incidencia (escalated.js)
+      quiet((d) => d.setEscalated(id, markOf(issue, fields, now().toISOString())));
       quiet((d) => d.dropEscalate(who.user.id, id));
+      // la nota de escalado, en el histórico de SIA del equipo: «Escalado a <ticket>», con la etiqueta ESCALADO; y el
+      // mensaje público al centro de que se ha escalado. Si la plataforma falla, el escalado sigue hecho.
+      const to = fields.ticket.trim();
+      const notes = [
+        to && { p_body: `Escalado a ${to}`, p_visibility: 'internal', p_tag: 'ESCALADO' },
+        { p_body: centerMessage(to), p_visibility: 'public', p_tag: null },
+      ].filter(Boolean);
+      for (const n of notes) {
+        try { await platform.rpc(who.accessToken, 'platform_add_issue_note', { p_issue: id, ...n }); }
+        catch (e) { console.warn(`[sia] no se pudo dejar la nota (${n.p_visibility}) del escalado de ${id}: ${e.message}`); }
+      }
       return { ok: true, sent: false };
     },
     async saveEscalateDraft(who, id, body) {

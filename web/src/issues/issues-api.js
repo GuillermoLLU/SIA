@@ -8,6 +8,8 @@ export const createIssuesApi = (api) => {
     desk: () => api('/issues'),
     // mirar los Jira de los escalados del equipo ahora, sin esperar a la media hora
     checkJira: () => api('/issues/escalations/check', { method: 'POST', body: {} }),
+    // el detalle de un escalado del seguimiento: su Jira, leído ahora (solo lectura)
+    escalationDetail: async (key) => (await api(`/issues/escalations/${encodeURIComponent(key)}`)).ticket,
     next: () => api('/issues/next', { method: 'POST', body: {} }),
     teammates: async () => (await api('/issues/teammates')).teammates,
     // por su número de Remedy, sea de quien sea (atender la llamada de un centro)
@@ -26,6 +28,10 @@ export const createIssuesApi = (api) => {
     // Escalar: abrirlo ({ check, draft }), confirmarlo y su borrador; el bridge comprueba las notas
     startEscalate: (issueId) => api(`/issues/${id(issueId)}/escalate`),
     escalate: (issueId, fields) => api(`/issues/${id(issueId)}/escalate`, { method: 'POST', body: fields }),
+    // escalados parecidos en Jira (solo lectura): projects y near, del catálogo (escalate.js searchScope)
+    similarEscalations: (issueId, { projects, near }) => api(`/issues/${id(issueId)}/escalate/similar?projects=${encodeURIComponent(projects.join(','))}&near=${encodeURIComponent(near.join(','))}`),
+    // la segunda revisión: lo abierto en Jira en el proyecto (solo lectura); scope: escalate.js reviewScope
+    reviewEscalations: (issueId, { project, team }) => api(`/issues/${id(issueId)}/escalate/review?project=${encodeURIComponent(project)}&team=${encodeURIComponent(team)}`),
     saveEscalateDraft: (issueId, fields) => api(`/issues/${id(issueId)}/escalate/draft`, { method: 'PUT', body: fields }),
     transfer: (issueId, to, comment) => api(`/issues/${id(issueId)}/transfer`, { method: 'POST', body: { to, comment } }),
     // visibility: 'private' | 'internal' (sin decirlo) | 'public' · tag: una etiqueta del método o null

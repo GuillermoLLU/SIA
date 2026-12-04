@@ -3,19 +3,20 @@
 // el borrador solo en la BBDD local y el cierre por fases. Al acabar se queda con el ticket a la
 // vista hasta cerrar. De momento no sale nada hacia Remedy ni Jira: al cerrar, la vista avisa (onEscalated).
 import { onEscape } from '../ui/dialog.js';
+import logoUrl from '../logo.png';
 import { esc } from '../ui/html.js';
 import { BACK_ARROW, NEXT_ARROW, slideStep, lockSteps, flashEmpty, fadeOut as fade, runPhases } from '../ui/wizard.js';
-import { escalateForm, requirementsHtml, linkedText, filesHtml, ticketHtml, doneHtml, closePhases, draftPhases, searchingHtml, ticketDetailHtml } from './escalate-form.js';
+import { escalateForm, recoTag, requirementsHtml, linkedText, filesHtml, ticketHtml, doneHtml, closePhases, draftPhases, searchingHtml, ticketDetailHtml, foundListHtml, reviewListHtml, reviewScopeText, formDialogHtml, formPhases } from './escalate-form.js';
 import { resolveBlocked, noteMeter, localShort } from './resolve-form.js';
-import { stepMissing, stepWarning, resumeStep, resultTicket, targetOf, titleOf, nextOf, prevOf, findEscalations, LAST, FEED, FLOWS } from './escalate.js';
+import { stepMissing, stepWarning, resumeStep, resultTicket, teamsReport, targetOf, titleOf, nextOf, prevOf, escalationGroup, vendorTicketOf, reviewScope, byForm, formTicketCheck, destOf, searchScope, destOfTicket, recommendDests, LAST, FEED, REVIEW, FLOWS } from './escalate.js';
 import { syncEditor, setEditorText, toText, insertChip, removeChips } from './tag-editor.js';
 import { hasFiles } from './chip-drag.js';
 
 const AUTOSAVE_MS = 800;   // el mismo que Resolver
 
-// root: la vista de Issues; api: issues-api.js; dialogs: ui/dialog.js (los avisos); dests y tickets: el
-// catálogo y los escalados abiertos (de prueba), sobre los que se buscan las coincidencias; onEscalated(target, mode): ya escalada o unida, al cerrar.
-export const createEscalator = (root, { api, dialogs, toast, dests, tickets, onEscalated }) => {
+// root: la vista de Issues; api: issues-api.js; dialogs: ui/dialog.js (los avisos); dests: el catálogo; onEscalated(target,
+// mode): ya escalada o unida, al cerrar. Las coincidencias del paso 1 son escalados parecidos de Jira (solo lectura).
+export const createEscalator = (root, { api, dialogs, toast, dests, onEscalated }) => {
   let opened = null, issue = null, check = null, found = [], offEscape = null, closeIt = null, timer = null, done = null;
   // los del motivo: de momento solo se listan (no van al borrador ni salen de SIA); las imágenes van
   // numeradas, como en Resolver, para colocarlas en el texto como [imagenN]
@@ -70,9 +71,13 @@ export const createEscalator = (root, { api, dialogs, toast, dests, tickets, onE
     next.hidden = !to;
     // al abrir no se avanza de paso, se empieza algo: sin flecha
     if (to) next.innerHTML = n === 1 ? (link ? 'Unir al ticket' : 'Nuevo escalado') : `${titleOf(to)}${NEXT_ARROW}`;
+    // un destino que se escala con formulario (Maestros): desde «A quién», el aviso; sin los demás pasos
+    if (n === 2 && byForm(destOf(values(f), dests))) next.innerHTML = 'Escalar con el formulario';
+    // en la segunda revisión, con una elegida: unirse a ella, como desde el paso 1
+    if (n === REVIEW && chosen(f)) next.innerHTML = 'Unir al ticket';
     send.hidden = !((n === LAST && viewing) || n === FEED);
     send.textContent = n === FEED ? titleOf(FEED) : 'Crear escalado';
-    if (n > 1) f.querySelector('[data-step-back]').innerHTML = `${BACK_ARROW}${titleOf(prevOf(mode, n))}`;   // a la izquierda, adónde se vuelve
+    if (n > 1) f.querySelector('[data-step-back]').innerHTML = `${BACK_ARROW}${titleOf(n === FEED && f.dataset.linkFrom ? REVIEW : prevOf(mode, n))}`;   // a la izquierda, adónde se vuelve
   };
   // El borrador del ticket ocupa el paso, con su título centrado y sin la barra de pasos, como el
   // informe de Resolver; al salir del paso se quita.
@@ -106,6 +111,7 @@ export const createEscalator = (root, { api, dialogs, toast, dests, tickets, onE
     back.hidden = n === 1;
     syncFoot(f);
     if (n === LAST) prepareDraft(f);
+    if (n === REVIEW) loadReview(f);
     f.querySelector('.rv-body').scrollTop = 0;
     // sin desplazar: enfocar mientras entra deslizándose se vería como un salto
     if (n !== LAST) f.querySelector(`[data-rstep="${n}"] :is(.rv-ed, textarea, input:checked, input:not([type=hidden]):not([type=file]))`)?.focus({ preventScroll: true });
@@ -129,8 +135,8 @@ export const createEscalator = (root, { api, dialogs, toast, dests, tickets, onE
     showTicket(f, true);
   };
   // Lo que falta (stepMissing): en un campo de texto, el aviso en su centro, como en Resolver; en una
-  // lista (el ticket, el equipo, lo mínimo), en el centro del paso.
-  const LIST = { linked: '.iss-esc-open', dest: '[data-rstep="2"] .rv-text', mins: '[data-mins-box]' };
+  // lista (el ticket, el equipo, la prioridad, la llamada a N3, el artefacto), en el centro del paso.
+  const LIST = { linked: '.iss-esc-open', dest: '[data-rstep="2"] .rv-text', jiraPriority: '[data-esc-req="jiraPriority"]', n3Call: '[data-esc-req="n3Call"]', artifact: '[data-esc-req="artifact"]' };
   const flashMissing = (f, { field, text }) => {
     if (LIST[field]) return flashEmpty(f.querySelector(LIST[field]), f.querySelector('.rv-body'), text);
     const el = field === 'reason' ? editor(f) : f.elements[field];   // el motivo se escribe en su editor
@@ -158,6 +164,14 @@ export const createEscalator = (root, { api, dialogs, toast, dests, tickets, onE
   // En el 1, «Nuevo escalado» va al paso de a quién y «Unir al ticket», al comentario.
   const stepNext = async (f) => {
     const n = Number(f.dataset.step);
+    // unirse desde la segunda revisión: al comentario del escalado, como desde el paso 1; «Atrás» vuelve aquí
+    if (n === REVIEW && chosen(f)) {
+      f.dataset.linkFrom = String(REVIEW);
+      f.dataset.reachedBefore = f.dataset.reached || '';
+      f.elements.mode.value = 'link';
+      return moveTo(f, FEED);
+    }
+    if (n === 2 && complete(f, 2) && byForm(destOf(values(f), dests))) return escalateByForm(f);
     const to = nextOf(f.elements.mode.value, n);
     if (to && complete(f, n) && await confirmed(f, n)) moveTo(f, to);
   };
@@ -185,14 +199,8 @@ export const createEscalator = (root, { api, dialogs, toast, dests, tickets, onE
     mark.classList.toggle('changed', changed);
     mark.disabled = !changed;
   };
-  // El destino decide lo que se pide en el paso 4; el de fuera del mapa, su nombre.
-  const syncDest = (f) => {
-    const v = values(f);
-    f.querySelector('[data-esc-other]').hidden = v.dest !== 'other';
-    f.querySelector('[data-esc-reqs]').innerHTML = requirementsHtml(v, ctx());
-  };
-  // Las casillas de lo mínimo van en un solo campo («form,logs»), que es el que guarda el borrador.
-  const syncMins = (f) => { f.elements.mins.value = [...f.querySelectorAll('[data-min]:checked')].map((c) => c.dataset.min).join(','); };
+  // El destino decide lo que se pide en el paso 4.
+  const syncDest = (f) => { f.querySelector('[data-esc-reqs]').innerHTML = requirementsHtml(values(f), ctx()); };
   const paintFiles = (f) => { f.querySelector('[data-esc-file-list]').innerHTML = filesHtml(files); };
 
   /* ── Escalar: lo de antes se va, las fases en el centro y queda el ticket a la vista ── */
@@ -208,6 +216,10 @@ export const createEscalator = (root, { api, dialogs, toast, dests, tickets, onE
     send.disabled = true;
     if (link && !complete(f, FEED)) { send.disabled = false; return; }
     const id = opened, fields = values(f);
+    // el ticket que queda y, con él, el nº de ticket de proveedor externo: el bridge lo guarda para la mesa
+    const result = resultTicket(fields, dests);
+    fields.vendorTicket = vendorTicketOf(fields, dests, result?.ticket, [...found, ...review]);
+    fields.ticket = result?.ticket || targetOf(fields, dests);   // para la nota «Escalado a …»
     if (autosave) { clearTimeout(autosave); autosave = null; saveNow(f); }
     const work = (async () => { await saving; await api.escalate(id, fields); })();
     work.catch(() => {});
@@ -242,11 +254,64 @@ export const createEscalator = (root, { api, dialogs, toast, dests, tickets, onE
     await fadeOut(loader);
     done = { target: targetOf(fields, dests), mode: fields.mode };
     const box = f.querySelector('[data-esc-done]');
-    box.innerHTML = doneHtml(resultTicket(fields, dests), done.target, done.mode, issue.status === 'RESOLVED');
+    box.innerHTML = doneHtml(result, done.target, done.mode, issue.status === 'RESOLVED', teamsReport(fields, dests, issue, result?.ticket), escalationGroup(fields, dests, issue, result?.ticket));
     box.hidden = false;
     const closeBtn = f.querySelector('[data-esc-close]');
     closeBtn.hidden = false;
     f.querySelector('[data-autosave]').hidden = true;   // el borrador ya se ha borrado
+    closeBtn.focus({ preventScroll: true });
+  };
+  // Escalar con un formulario (Maestros): un aviso con lo que hay que hacer, el enlace y el ticket de Remedy creado,
+  // que se comprueba (si no vale, el aviso vuelve con el porqué). Con él, se cierra como un escalado: las fases y lo
+  // hecho, con el ticket de proveedor («MAE: INC…»). Sin los pasos de motivo, requisitos y resumen.
+  const escalateByForm = async (f) => {
+    const dest = destOf(values(f), dests);
+    let raw = '', error = '', check;
+    for (;;) {
+      const got = await dialogs.open({ title: `Escalar a ${dest.name}`, centered: true, okLabel: 'Escalar', bodyHTML: formDialogHtml(dest, error),
+        input: { placeholder: 'Ticket de Remedy creado: INC000000000000', value: raw } });
+      if (got === null || !f.isConnected) return;   // cancelado: sigue en «A quién»
+      raw = got;
+      check = formTicketCheck(dest, raw);
+      if (check.ok) break;
+      error = check.text;
+    }
+    f.elements.formTicket.value = check.value;
+    const id = opened, fields = values(f);
+    fields.vendorTicket = vendorTicketOf(fields, dests, check.value);
+    fields.ticket = check.value;   // el Remedy creado, para la nota «Escalado a …»
+    if (autosave) { clearTimeout(autosave); autosave = null; }
+    const work = (async () => { await saving; await api.escalate(id, fields); })();
+    work.catch(() => {});
+    for (const b of f.querySelectorAll('footer .lab-btn')) b.hidden = true;
+    f.querySelector('.rv-steps').hidden = true;
+    await fadeOut(f.querySelector('[data-rstep="2"]'));
+    if (!f.isConnected) return;
+    f.querySelector(`[data-rstep="${LAST}"]`).hidden = false;
+    const loader = f.querySelector('[data-loader]');
+    loader.hidden = false;
+    try {
+      await Promise.all([work, runPhases(loader, `Escalando a ${dest.name}`, formPhases(), { alive: () => f.isConnected, track })]);
+    } catch (err) {
+      if (!f.isConnected) return;
+      clearTimeout(timer);
+      loader.hidden = true;
+      f.elements.formTicket.value = '';
+      goStep(f, 2);   // de vuelta a «A quién», con el porqué
+      for (const b of f.querySelectorAll('footer [data-step-next], footer [data-step-back]')) b.hidden = false;
+      syncFoot(f);
+      return showErr(f, err.message);
+    }
+    if (!f.isConnected) return;
+    await fadeOut(loader);
+    done = { target: targetOf(fields, dests), mode: fields.mode };
+    const box = f.querySelector('[data-esc-done]');
+    const result = resultTicket(fields, dests);
+    box.innerHTML = doneHtml(result, done.target, done.mode, issue.status === 'RESOLVED');
+    box.hidden = false;
+    const closeBtn = f.querySelector('[data-esc-close]');
+    closeBtn.hidden = false;
+    f.querySelector('[data-autosave]').hidden = true;
     closeBtn.focus({ preventScroll: true });
   };
   // Cerrar tras escalar: la ventana se funde y la vista avisa.
@@ -257,7 +322,7 @@ export const createEscalator = (root, { api, dialogs, toast, dests, tickets, onE
     await new Promise((ok) => setTimeout(ok, 400));
     onEscalated(d.target, d.mode);
   };
-  // Copiar el ticket o el asunto del chat N3: el botón lo confirma un momento y vuelve a su texto.
+  // Copiar el ticket o el mensaje para Teams: el botón lo confirma un momento y vuelve a su texto.
   const copy = async (btn) => {
     try {
       await navigator.clipboard.writeText(btn.dataset.copy);
@@ -273,7 +338,7 @@ export const createEscalator = (root, { api, dialogs, toast, dests, tickets, onE
   const DETAIL_OUT_MS = 250;   // lo que tarda en irse (issues.css)
   let offDetail = null, detailTimer = null;
   const openDetail = (f, ticket) => {
-    const o = found.find((x) => x.ticket === ticket);
+    const o = found.find((x) => x.ticket === ticket) || review.find((x) => x.ticket === ticket);   // del paso 1 o de la segunda revisión
     if (!o) return;
     clearTimeout(detailTimer);
     const box = f.querySelector('[data-esc-detail]');
@@ -310,13 +375,17 @@ export const createEscalator = (root, { api, dialogs, toast, dests, tickets, onE
       return;
     }
     const t = e.target;
-    // las ayudas aún no tienen nada detrás: la IA del chat y la documentación de cada destino llegarán después
+    // la ayuda de la IA aún no tiene nada detrás: llegará con el chat
     if (t.closest('[data-esc-help]')) return toast?.('Se abriría el chat de la incidencia para que la IA te ayude a elegir el destino.');
     const detail = t.closest('[data-ticket-detail]');   // dentro de la tarjeta: verlo no la elige
     if (detail) { e.preventDefault(); return openDetail(f, detail.dataset.ticketDetail); }
     if (t.closest('[data-detail-back]')) return closeDetail(f);
     const help = t.closest('[data-dest-help]');
-    if (help) { e.preventDefault(); return toast?.(`Aquí irá qué cubre ${dests.find((d) => d.id === help.dataset.destHelp)?.name}: la documentación está por hacer.`); }
+    if (help) {   // qué cubre, según el catálogo (#185)
+      e.preventDefault();
+      const d = dests.find((x) => x.id === help.dataset.destHelp);
+      return toast?.(d?.description ? `${d.name}: ${d.description}.` : `Aquí irá qué cubre ${d?.name}: la documentación está por hacer.`);
+    }
     if (t.closest('[data-esc-close]')) return finish();
     const copyBtn = t.closest('[data-copy]');
     if (copyBtn) return copy(copyBtn);
@@ -334,7 +403,15 @@ export const createEscalator = (root, { api, dialogs, toast, dests, tickets, onE
     const mark = t.closest('[data-step-mark]');
     if (mark) return jumpTo(f, Number(mark.dataset.stepMark));
     // desde el borrador del escalado, «atrás» vuelve a los requisitos
-    if (t.closest('[data-step-back]')) return moveTo(f, prevOf(f.elements.mode.value, Number(f.dataset.step)));
+    if (t.closest('[data-step-back]')) {
+      if (Number(f.dataset.step) === FEED && f.dataset.linkFrom) {   // unido desde la segunda revisión: de vuelta a ella
+        f.elements.mode.value = 'escalate';
+        f.dataset.reached = f.dataset.reachedBefore || String(REVIEW);
+        delete f.dataset.linkFrom;
+        return moveTo(f, REVIEW);
+      }
+      return moveTo(f, prevOf(f.elements.mode.value, Number(f.dataset.step)));
+    }
     if (t.closest('[data-restore-note]')) {
       const ed = editor(f);
       setEditorText(ed, f.querySelector('[data-restore-note]').dataset.original);
@@ -407,10 +484,13 @@ export const createEscalator = (root, { api, dialogs, toast, dests, tickets, onE
       f.querySelector('[name="linked"][value="other"]').checked = !!t.value.trim();
       f.querySelector('[data-esc-linked]').innerHTML = linkedText(t.value);
     }
-    if (t.name === 'linked' || t.name === 'linkedOther') setMode(f, chosen(f) ? 'link' : 'escalate');
-    if (t.name === 'dest' || t.name === 'destOther') syncDest(f);
-    if (t.name === 'dest' && t.value === 'other') f.elements.destOther.focus();   // fuera del mapa: a escribir su nombre
-    if (t.matches('[data-min]')) syncMins(f);
+    // elegir en la segunda revisión no cambia de flujo hasta pulsar «Unir al ticket»; en el paso 1, sí
+    if (t.name === 'linked' || t.name === 'linkedOther') {
+      if (Number(f.dataset.step) === REVIEW) syncFoot(f);
+      else { delete f.dataset.linkFrom; setMode(f, chosen(f) ? 'link' : 'escalate'); }
+    }
+    if (t.name === 'dest') { syncDest(f); syncFoot(f); }   // con formulario (Maestros), el botón cambia
+    if (t.name === 'n3Call') { const s = f.querySelector('[data-n3-steps]'); if (s) s.hidden = t.value !== 'yes'; }   // con «Sí», los pasos
     if (t.name === 'comment') f.querySelector('[data-meter="comment"]').outerHTML = noteMeter(t.value, 'comment');
     if (t.matches('[data-ed="reason"]')) {   // el editor lleva su texto al campo oculto, como en Resolver
       syncEditor(t);
@@ -432,18 +512,59 @@ export const createEscalator = (root, { api, dialogs, toast, dests, tickets, onE
     if (done) { const d = done; done = null; onEscalated(d.target, d.mode); }
   };
 
-  // Empezar por el paso 1: el modal ya está abierto y en su cuerpo, antes que nada, se buscan los
-  // escalados del mismo problema (searchingHtml); mientras, la barra de pasos, el paso y los botones
-  // no se ven (.searching). Al acabar, el cargador se difumina y entran (.arriving).
-  const SEARCH_MS = 1800;  // lo que dura la búsqueda (de momento, un simulacro)
-  const ARRIVE_MS = 450;   // lo que tardan en entrar (issues.css)
+  // Empezar por el paso 1: el modal ya está abierto y en su cuerpo, antes que nada, se buscan en Jira los
+  // escalados del mismo problema (solo lectura; searchingHtml); mientras, la barra de pasos, el paso y los
+  // botones no se ven (.searching). Al acabar, el cargador se difumina y entran (.arriving) con lo encontrado.
+  // Si Jira falla, se dice en la lista y se sigue: se puede escalar igual.
+  const MIN_SEARCH_MS = 700;  // que el cargador no parpadee si Jira responde enseguida
+  const ARRIVE_MS = 450;      // lo que tardan en entrar (issues.css)
+  // La segunda revisión: al entrar en el paso, lo abierto en Jira en el proyecto elegido (solo lectura). Se guarda
+  // por destino: volver al paso no vuelve a preguntar a Jira, cambiar de destino sí.
+  let review = [], reviewKey = '';
+  const loadReview = async (f) => {
+    const dest = destOf(values(f), dests), scope = reviewScope(issue, dest), box = f.querySelector('[data-esc-revision]');
+    const key = dest ? `${dest.id}` : '';
+    if (key === reviewKey && review.length) return;
+    reviewKey = key;
+    f.querySelector('[data-esc-revision-scope]').textContent = scope ? reviewScopeText(dest, scope) : '';
+    box.innerHTML = reviewListHtml({ state: scope ? 'loading' : 'done', dest, scope });
+    if (!scope) return;
+    const id = opened;
+    try {
+      const res = await api.reviewEscalations(id, scope);
+      if (opened !== id || !f.isConnected || reviewKey !== key) return;
+      review = res.tickets;
+      box.innerHTML = reviewListHtml({ state: 'done', tickets: review, dest, scope, linked: values(f).linked });
+    } catch (e) {
+      if (opened !== id || !f.isConnected || reviewKey !== key) return;
+      reviewKey = '';
+      box.innerHTML = reviewListHtml({ state: 'error', error: e.message, dest, scope });
+    }
+  };
+  // Los escalados parecidos de Jira → found y la lista del paso 1. Si Jira falla, la lista lo dice.
+  const loadSimilar = async (f, id) => {
+    let error = '';
+    const res = await api.similarEscalations(id, searchScope(issue, dests)).catch((e) => { error = e.message; return { tickets: [] }; });
+    if (opened !== id || !f.isConnected) return;
+    found = res.tickets.map((t) => ({ ...t, dest: destOfTicket(t, dests)?.id || '' }));
+    f.querySelector('.iss-esc-open').innerHTML = foundListHtml(found, values(f), dests, error);
+    paintReco(f);   // con los escalados parecidos, la recomendación de equipo puede cambiar
+  };
+  // La recomendación de equipo de «A quién» (recommendDests): «Recomendado» en el botón de cada destino recomendado.
+  const paintReco = (f) => {
+    const recos = recommendDests(issue, dests, found, check?.analysis?.text);
+    f.querySelectorAll('[data-rstep="2"] .iss-esc-dest').forEach((el) => {
+      const id = el.querySelector('[name="dest"]')?.value, tag = el.querySelector('[data-reco-tag]');
+      if (tag) tag.outerHTML = recoTag(recos.find((r) => r.id === id));
+    });
+  };
   const searchFirst = async (f, id) => {
     f.classList.add('searching');
     f.setAttribute('aria-busy', 'true');
-    f.querySelector('.rv-body').insertAdjacentHTML('afterbegin', searchingHtml());
+    f.querySelector('.rv-body').insertAdjacentHTML('afterbegin', searchingHtml(logoUrl));
     const box = f.querySelector('.iss-esc-searching');
     const loader = box.querySelector('[data-loader]');
-    await new Promise((done) => track(setTimeout(done, SEARCH_MS)));   // al cerrar se para (close: timer)
+    await Promise.all([loadSimilar(f, id), new Promise((done) => track(setTimeout(done, MIN_SEARCH_MS)))]);
     if (opened !== id || !f.isConnected) return;
     await fadeOut(loader);
     if (!f.isConnected) return;
@@ -461,7 +582,7 @@ export const createEscalator = (root, { api, dialogs, toast, dests, tickets, onE
     async open(theIssue, link, onClose) {
       await saving;   // lo que se guardaba al cerrar, antes de leer el borrador
       const start = await api.startEscalate(theIssue.id);
-      opened = theIssue.id; issue = theIssue; check = start.check; found = findEscalations(theIssue, tickets); closeIt = onClose; files = []; lastImage = 0; done = null;
+      opened = theIssue.id; issue = theIssue; check = start.check; found = []; review = []; reviewKey = ''; closeIt = onClose; files = []; lastImage = 0; done = null;
       offEscape = onEscape(onClose);
       if (start.check.missing.length) {
         root.insertAdjacentHTML('beforeend', `<div class="iss-modal">${resolveBlocked(issue.id, start.check, { title: 'Aún no se puede escalar', chat: 'data-escalate-chat' })}</div>`);
@@ -472,7 +593,8 @@ export const createEscalator = (root, { api, dialogs, toast, dests, tickets, onE
       root.insertAdjacentHTML('beforeend', `<div class="iss-modal">${escalateForm({ issue, dests, found, check: start.check, saved: start.draft, link })}</div>`);
       const f = form();
       syncFoot(f);
-      if (resume > 1) return goStep(f, resume);
+      // retomando un borrador más adelante: la búsqueda va por detrás, para volver al paso 1 con ella hecha
+      if (resume > 1) { goStep(f, resume); return loadSimilar(f, theIssue.id); }
       await searchFirst(f, theIssue.id);
       if (f.isConnected) f.querySelector('[name="linked"]:checked, [name="linked"]')?.focus();
     },

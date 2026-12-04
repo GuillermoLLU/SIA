@@ -5,7 +5,7 @@
 // (work-screen.js). La mesa se refresca sola.
 import './issues.css';
 import { esc } from '../ui/html.js';
-import { LISTS, snapshotInfo, duration, weekBars, whenLabel, stillOpen, withJira } from './format.js';
+import { LISTS, snapshotInfo, duration, weekBars, whenLabel, stillOpen } from './format.js';
 import { item, teamItem, mineWaitingItem, REFRESH_ICON } from './parts.js';
 import { onEscape } from '../ui/dialog.js';
 import { pressStartedIn } from '../ui/dom.js';
@@ -19,7 +19,9 @@ import { knowsOrigin, originOf } from './origin.js';
 import { crossfade } from '../ui/crossfade.js';
 import { mountTips } from './tip.js';
 import { createEscalator } from './escalate-view.js';
-import { DESTINATIONS, OPEN_TICKETS } from './escalate-mock.js';
+import { DESTINATIONS } from './escalate-catalog.js';
+import { ticketDetailHtml } from './escalate-form.js';
+import { destOfTicket } from './escalate.js';
 import { callForm, callReady, callNote, suggestedPhone } from './call.js';
 import { transferForm, reassignForm, readTransfer, transferNote } from './transfer.js';
 import { splitForm, readSplit, splitNotice } from './split.js';
@@ -79,10 +81,10 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
     const { today, history, next } = data;
     const lists = LISTS.map((l) => ({ ...l, items: data.desk.filter(l.test).sort(l.sort) }));
     const count = (key) => lists.find((l) => l.key === key).items.length;
-    // Seguimiento: lo mío (con su Jira, si lo tiene) o los escalados de todo el equipo; las que tienen
-    // el Jira resuelto se cierran solas y no salen
+    // Seguimiento: las escaladas a Jira con el Remedy abierto de nuestro lado; mías, las que tengo asignadas en
+    // Remedy; del equipo, todas. Las que tienen el Jira resuelto se cierran solas y no salen
     const team = stillOpen(data.escalations.items);
-    const mineWaiting = stillOpen(withJira(lists.find((l) => l.key === 'waiting').items, data.escalations.items));
+    const mineWaiting = team.filter((e) => e.mine);
     const waiting = follow === 'team' ? team : mineWaiting;
     const shown = (l) => (l.key !== 'waiting' ? l.items.slice(0, 12).map((i) => item(i, l.key, now))
       : follow === 'team' ? team.map((e) => teamItem(e, now))
@@ -102,7 +104,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
           ${lists.map((l) => `<section class="iss-card iss-col" data-list="${l.key}">
             <div class="iss-card-h"><h3${l.hint ? ` title="${l.hint}"` : ''}>${l.label}</h3>${l.key === 'waiting' ? followTabs() : ''}<span>${l.key === 'waiting' ? waiting.length : l.items.length}</span>${l.key === 'waiting' ? `<button type="button" class="iss-refresh" data-refresh title="Volver a leer la mesa y mirar los Jira">${REFRESH_ICON}Refrescar</button>` : ''}</div>
             <div class="iss-items">${shown(l).join('') || `<p class="iss-empty">${l.key === 'waiting' && follow === 'team' ? 'Nadie del equipo espera a un Jira.' : l.empty}</p>`}</div>
-            ${l.key === 'waiting' && follow === 'team' ? `<p class="iss-foot">Jira de prueba · ${data.escalations.checkedAt ? `mirado ${whenLabel(data.escalations.checkedAt, now)}` : 'aún sin mirar'} · se mira cada 30 min y al refrescar</p>` : ''}
+            ${l.key === 'waiting' && follow === 'team' ? `<p class="iss-foot">Jira ${data.escalations.checkedAt ? `mirado ${whenLabel(data.escalations.checkedAt, now)}` : 'aún sin mirar'} · se mira cada 30 min y al refrescar</p>` : ''}
           </section>`).join('')}
         </div>
         </div>
@@ -265,6 +267,8 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
       // Seguimiento: reasignar el escalado de otro (Equipo) o traspasar uno mío (Mías), sin abrirlo
       const reas = t.closest('[data-esc-reassign]');
       if (reas) return openReassign(reas.dataset.escReassign);
+      const det = t.closest('[data-esc-detail]');
+      if (det) return openEscDetail(det.dataset.escDetail);
       const handOff = t.closest('[data-desk-transfer]');
       if (handOff) { opened = handOff.dataset.deskTransfer; issue = data.desk.find((d) => d.id === opened); return openAction('transfer'); }
 
@@ -316,10 +320,10 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
     toast?.('Informe enviado e incidencia resuelta. De momento no sale hacia Remedy (falta conectar SIGLO).');
   } });
 
-  // Escalar vive en su módulo (escalate-view.js), con el catálogo y los tickets abiertos de prueba
-  // (escalate-mock.js). Al cerrar tras escalar, la incidencia ya está tratada: se vuelve a la mesa, como
+  // Escalar vive en su módulo (escalate-view.js), con el catálogo (escalate-catalog.js); los escalados
+  // parecidos los busca en Jira el bridge, solo lectura. Al cerrar tras escalar, la incidencia ya está tratada: se vuelve a la mesa, como
   // al resolver (aún no sale hacia Remedy, así que la mesa no cambia).
-  const escalator = createEscalator(root, { api, dialogs, toast, dests: DESTINATIONS, tickets: OPEN_TICKETS, onEscalated: async (target, mode) => {
+  const escalator = createEscalator(root, { api, dialogs, toast, dests: DESTINATIONS, onEscalated: async (target, mode) => {
     const rootCause = issue?.status === 'RESOLVED';
     const fresh = await api.desk().catch(() => null);
     closeAction();
@@ -372,6 +376,24 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
   // conocimiento de su origen, sin su dueño, con la ventana de Traspasar solo a un compañero
   // (transfer.js). La primera opción, yo («Nombre (a mí)»): pasa a mi mesa de verdad (api.take); a otro, de momento, de
   // prueba (la base aún no mueve la issue de una persona a otra).
+  // El detalle de un escalado del seguimiento (Mías o Equipo): su Jira, leído ahora de Jira (solo lectura), en una
+  // ventana con el mismo detalle que en Escalar; «Cerrar» o Escape la cierran.
+  const openEscDetail = async (key) => {
+    closeAction();
+    root.insertAdjacentHTML('beforeend', `<div class="iss-modal"><div class="iss-act-form rv iss-esc iss-esc-board"><section class="iss-esc-detail" data-esc-board-detail><p class="iss-esc-none">Buscando ${esc(key)} en Jira…</p></section></div></div>`);
+    offEscape = onEscape(() => closeAction());
+    const box = root.querySelector('[data-esc-board-detail]');
+    try {
+      const t = await api.escalationDetail(key);
+      if (!box.isConnected) return;
+      box.innerHTML = ticketDetailHtml({ ...t, dest: destOfTicket(t, DESTINATIONS)?.id || '' }, DESTINATIONS, { close: true });
+    } catch (err) {
+      if (!box.isConnected) return;
+      box.innerHTML = `<header class="iss-esc-detail-h"><button type="button" class="lab-btn iss-esc-detail-back" data-detail-back>Cerrar</button><h3>${esc(key)}</h3><span></span></header><p class="iss-esc-none">No se ha podido leer el escalado de Jira. ${esc(err.message)}</p>`;
+    }
+    box.querySelector('[data-detail-back]')?.focus({ preventScroll: true });
+  };
+  root.addEventListener('click', (e) => { if (e.target.closest?.('[data-esc-board-detail] [data-detail-back]')) closeAction(); });
   let reassigning = null;
   const openReassign = async (id) => {
     const e = data?.escalations?.items.find((x) => x.id === id) || { ...issue, owner: issue?.claimedBy?.name || issue?.assignee || '' };

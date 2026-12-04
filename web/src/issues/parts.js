@@ -40,10 +40,18 @@ export const item = (i, key, now) => {
 // reasigna (también a mí, que la paso a mi mesa); el Jira se abre si hay base de Jira.
 // Una de las mías en Seguimiento: la fila y, bajo sus días, «Traspasar», solo al pasar por encima y si
 // la tengo cogida en SIA (la base no traspasa una que no tienes).
-export const mineWaitingItem = (i, now) => `<div class="iss-esc-row">${item(i, 'waiting', now)}${i.claimed ? `<div class="iss-esc-acts"><button type="button" data-desk-transfer="${esc(i.id)}">Traspasar</button></div>` : ''}</div>`;
+// En las dos, «Detalle»: el del escalado (su Jira), sin salir de SIA; y «Jira ↗», si hay base de Jira.
+const jiraActs = (e) => [
+  e.jira?.key ? `<button type="button" data-esc-detail="${esc(e.jira.key)}">Detalle</button>` : '',
+  e.jira?.url ? `<a href="${esc(e.jira.url)}" target="_blank" rel="noopener" title="Abrir ${esc(e.jira.key)} en Jira">Jira ↗</a>` : '',
+];
+export const mineWaitingItem = (i, now) => {
+  const acts = [...jiraActs(i), i.claimed ? `<button type="button" data-desk-transfer="${esc(i.id)}">Traspasar</button>` : ''].join('');
+  return `<div class="iss-esc-row">${item(i, 'waiting', now)}${acts ? `<div class="iss-esc-acts">${acts}</div>` : ''}</div>`;
+};
 export const teamItem = (e, now) => {
   const acts = [
-    e.jira.url ? `<a href="${esc(e.jira.url)}" target="_blank" rel="noopener" title="Abrir ${esc(e.jira.key)} en Jira">Jira ↗</a>` : '',
+    ...jiraActs(e),
     e.mine ? '' : `<button type="button" data-esc-reassign="${esc(e.id)}">Reasignar</button>`,
   ].join('');
   return `<div class="iss-esc-row">${item(e, 'team', now)}${acts ? `<div class="iss-esc-acts">${acts}</div>` : ''}</div>`;

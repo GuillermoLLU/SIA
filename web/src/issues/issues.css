@@ -809,6 +809,14 @@ a.rv-id:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
    mismo problema; la barra de pasos, el paso y los botones entran al acabar (escalate-view.js) */
 .iss-esc.searching :is(.rv-steps, .rv-body > .rv-step, footer) { visibility: hidden; }
 .iss-esc-searching { position: absolute; inset: 0; display: flex; }
+/* la búsqueda en Jira: la S de SIA latiendo (como al cargar Métricas, .mt-boot-logo), «Buscando en Jira» y, debajo,
+   qué se busca. El logo es un PNG negro: como máscara, pintado con el color del texto del tema */
+.iss-esc-search-box { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.iss-esc-search-box b { margin-top: 6px; font-size: 16px; font-weight: 600; color: var(--text); }
+.iss-esc-search-box small { font-size: 12.5px; color: var(--text-low); }
+.iss-esc-search-logo { width: 64px; height: 64px; background: var(--text); -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; animation: iss-esc-search-pulse 1.2s ease-in-out infinite; }
+@keyframes iss-esc-search-pulse { 50% { opacity: .35; transform: scale(.94); } }
+@media (prefers-reduced-motion: reduce) { .iss-esc-search-logo { animation: none; opacity: .6; } }
 .iss-esc.arriving :is(.rv-steps, .rv-body > .rv-step:not([hidden]), footer) { animation: rv-fade-in .45s ease both; }
 @media (prefers-reduced-motion: reduce) { .iss-esc.arriving :is(.rv-steps, .rv-body > .rv-step, footer) { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .rb { animation: none; } }
@@ -846,7 +854,8 @@ a.rv-id:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 /* Al abrir Escalar (no es un paso): arriba, el buscador de tickets de Jira; debajo, los del mismo
    problema, que se marcan y desmarcan pulsándolos */
 .iss-esc-pick { grid-template-rows: auto auto minmax(0, 1fr); }
-.iss-esc-pick > .rv-text { grid-row: 3; }
+.iss-esc-pick > .rv-text { grid-row: 3; padding-right: 4px; }   /* la lista se desplaza; el hueco, para la barra */
+.iss-esc-card .iss-esc-reco-tag { margin-left: 8px; vertical-align: 1px; }
 .iss-esc-find { position: relative; display: flex; flex-direction: column; gap: 6px; }
 .iss-esc-find > i { position: absolute; top: 13px; left: 14px; display: inline-flex; width: 16px; height: 16px; color: var(--text-low); pointer-events: none; }
 .iss-esc-find > i svg { width: 100%; height: 100%; }
@@ -898,49 +907,57 @@ a.rv-id:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .iss-esc-dest:hover .iss-esc-info, .iss-esc-dest:has(:focus-visible) .iss-esc-info { opacity: 1; }
 .iss-esc-info:hover { color: var(--text); }
 .iss-esc-dest:has(:checked) .iss-esc-info { color: var(--surface); }
-/* el nombre del equipo de fuera del mapa, en su misma fila: el hueco está siempre, el campo sale al elegirlo */
-.iss-esc-otherbox { grid-column: span 3; margin: 0 -1px -1px 0; }
-.iss-esc .iss-esc-otherbox[hidden] { display: flex !important; visibility: hidden; }
-.iss-esc-otherbox input { height: 100%; min-height: 60px; padding: 0 16px; font-size: 14px; background: var(--surface); }
+/* Paso 2: «Recomendado» en verde y pequeño, debajo del nombre, en el botón de los destinos que recomienda SIA */
+.iss-esc-dests:not(.iss-esc-segs) .iss-esc-seg { flex-direction: column; gap: 2px; }
+/* con el mismo aspecto que «La de su criticidad» de la prioridad (.iss-esc-req .iss-esc-card em) */
+.iss-esc-reco-tag { padding: 1px 6px; font-size: 10px; line-height: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--iss-ok); background: color-mix(in srgb, var(--iss-ok) 12%, transparent); }
+.iss-esc-reco-tag[hidden] { display: none; }
+.iss-esc-dest:has(:checked) .iss-esc-reco-tag { color: var(--surface); background: var(--iss-ok); }
 .iss-esc-info svg { width: 16px; height: 16px; }
 /* Lo que falta en una lista (el ticket, el equipo, lo mínimo): el aviso, más grande y en el centro del
    paso, con el icono de alerta del aviso de Resolver (.rb-icon); la lista no se enmarca en rojo */
 .iss-esc .rv-body > .rv-ed-note { display: flex; align-items: center; gap: 14px; padding: 18px 26px 18px 18px; font-size: 15px; color: var(--text); border-color: var(--border); box-shadow: 0 24px 64px rgba(0, 0, 0, .18); }
 .iss-esc .rv-body > .rv-ed-note::before { content: '!'; flex: none; display: grid; place-items: center; width: 36px; height: 36px; font-size: 18px; font-weight: 700; color: var(--iss-mid); background: color-mix(in srgb, var(--iss-mid) 14%, transparent); }
-.iss-esc :is(.rv-text, .iss-esc-open, [data-mins-box]).blink { animation: none; }
+.iss-esc :is(.rv-text, .iss-esc-open, [data-esc-req]).blink { animation: none; }
 /* Paso 4, sin herramienta: por qué se pide la evidencia, en una línea, y un campo de su tamaño */
 .iss-esc textarea.iss-esc-sent { flex: none; height: 160px; }
-/* Paso 4: la prioridad en tarjetas, con su explicación aparte; lo mínimo, en casillas */
+/* Paso 4: los logs aportados, opcionales, ocupan justo lo que queda hasta abajo (crecen y encogen con el hueco),
+   para que el paso quepa entero sin desplazarse */
+.iss-esc-req.iss-esc-logs { flex: 1 1 0; min-height: 96px; }
+.iss-esc-logs textarea { flex: 1; min-height: 64px; resize: none; }
+/* Paso 4, sin desplazarse: más juntos que los demás pasos */
+[data-esc-reqs] { gap: 12px; }
+/* el aviso de los que se escalan con un formulario (Maestros): qué hacer, el enlace y por qué no vale el ticket */
+.iss-esc-formsteps { display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; padding-left: 20px; font-size: 13.5px; line-height: 20px; }
+.iss-esc-formsteps a { font-weight: 600; color: var(--focus); }
+.iss-esc-formsteps code { padding: 1px 5px; font-family: var(--font-mono); font-size: 12px; border: 1px solid var(--border); }
+.iss-esc-formerr { margin: -4px 0 10px; font-size: 12.5px; font-weight: 600; color: var(--iss-crit); }
+/* Paso 4: la prioridad en tarjetas, con su explicación aparte */
 .iss-esc-req { display: flex; flex-direction: column; gap: 10px; }
 .iss-esc-req h4 { margin: 0; font-size: 13px; font-weight: 600; }
 .iss-esc-prios { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.iss-esc-prios .iss-esc-card { gap: 6px; padding: 14px; }
+.iss-esc-prios .iss-esc-card { gap: 4px; padding: 10px 12px; }
 .iss-esc-req .iss-esc-card em { align-self: flex-start; padding: 1px 6px; font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--iss-ok); background: color-mix(in srgb, var(--iss-ok) 12%, transparent); }
-/* lo mínimo, como la lista de puntos del aviso de Resolver (.rb-list): una fila por punto, pulsable;
-   lo que falta, en naranja; lo hecho, en verde; lo que es «si aplica», neutro */
-.iss-esc-mins { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--border); }
-.iss-esc-mins li { border-bottom: 1px solid var(--border); }
-.iss-esc-mins label { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 10px 4px; font-size: 14px; cursor: pointer; transition: background var(--motion-state); }
-.iss-esc-mins label:hover { background: color-mix(in srgb, var(--bg) 50%, var(--surface)); }
-.iss-esc-mins label:has(.iss-sr:focus-visible) { outline: 2px solid var(--focus); outline-offset: -2px; }
-.iss-esc-mins i { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border: 1.5px solid var(--iss-mid); border-radius: 50%; color: var(--iss-mid); background: color-mix(in srgb, var(--iss-mid) 12%, transparent); }
-.iss-esc-mins i svg { grid-area: 1 / 1; width: 13px; height: 13px; }
-.iss-esc-mins i svg:first-child { display: none; }
-.iss-esc-mins .opt i { color: var(--text-low); border-color: var(--border); background: none; }
-.iss-esc-mins .opt i svg { display: none; }
-.iss-esc-mins label:has(:checked) i { color: var(--surface); border-color: var(--iss-ok); background: var(--iss-ok); }
-.iss-esc-mins label:has(:checked) i svg:first-child { display: block; animation: iss-esc-check .3s cubic-bezier(.34, 1.56, .64, 1) both; }
-.iss-esc-mins label:has(:checked) i svg:last-child { display: none; }
-.iss-esc-mins span { flex: 1; min-width: 0; color: var(--text-low); }
-.iss-esc-mins span b { margin-right: 8px; font-weight: 600; color: var(--text); }
-.iss-esc-mins small { flex: none; font-size: 12px; white-space: nowrap; }
-.iss-esc-mins small[data-off] { font-weight: 600; color: var(--iss-high); }
-.iss-esc-mins .opt small[data-off] { font-weight: 400; color: var(--text-low); }
-.iss-esc-mins small[data-on], .iss-esc-mins label:has(:checked) small[data-off] { display: none; }
-.iss-esc-mins label:has(:checked) small[data-on] { display: inline; color: var(--iss-ok); font-weight: 600; }
-@media (prefers-reduced-motion: reduce) { .iss-esc-mins i svg { animation: none !important; } }
-.iss-esc-subject { display: flex; align-items: center; gap: 12px; margin: -4px 0 10px 40px; font-size: 12px; }
-.iss-esc-subject code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; color: var(--text-low); }
+/* Paso 4, N3: la llamada a N3 y el artefacto, como los destinos del paso 2 pero en una sola fila */
+.iss-esc-segs { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.iss-esc-segs .iss-esc-seg { min-height: 44px; padding: 8px 12px; }
+.iss-esc-segs[data-esc-segs="n3Call"] { max-width: 320px; }
+/* con «Sí» a la llamada a N3: los pasos a seguir, numerados, con lo que se copia en monoespaciada */
+.iss-esc-callsteps { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 8px 12px 8px 30px; font-size: 13px; background: color-mix(in srgb, var(--focus) 6%, var(--surface)); border-left: 3px solid var(--focus); }
+/* a la derecha del Sí/No; ocultos guardan su sitio, para que el paso no cambie de alto al elegir */
+.iss-esc-callrow { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; align-items: start; }
+.iss-esc-callrow .iss-esc-segs { max-width: none; }
+.iss-esc .iss-esc-callrow .iss-esc-callsteps[hidden] { display: flex !important; visibility: hidden; }
+@media (max-width: 720px) { .iss-esc-callrow { grid-template-columns: minmax(0, 1fr); } }
+.iss-esc-callsteps li { padding-left: 2px; }
+.iss-esc-callsteps li > * { vertical-align: middle; }
+.iss-esc-callsteps code { margin: 0 8px; padding: 1px 6px; background: var(--surface); border: 1px solid var(--border); }
+.iss-esc-req h4 i { font-style: normal; font-weight: 400; color: var(--text-low); }
+.iss-esc-req input { max-width: 320px; }
+/* Paso 4, N3: el artefacto y la versión del módulo en una sola fila (en estrecho, uno debajo de otro) */
+.iss-esc-req-row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+.iss-esc-req-row .iss-esc-req input { max-width: none; height: 44px; }
+@media (max-width: 720px) { .iss-esc-req-row { grid-template-columns: minmax(0, 1fr); } }
 .iss-esc-none { margin: auto; font-size: 13px; color: var(--text-low); }
 /* Paso 3: los archivos del motivo, en el muelle de Resolver (.rv-dock): las imágenes con su miniatura
    y su [imagenN], que se arrastra al texto; los demás, en lista */
@@ -961,6 +978,18 @@ a.rv-id:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .iss-esc-ticket { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding: 10px 12px 10px 16px; border: 1px solid var(--border); background: color-mix(in srgb, var(--bg) 60%, var(--surface)); }
 .iss-esc-ticket span { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-low); }
 .iss-esc-ticket code { font-size: 15px; font-weight: 600; }
+/* al acabar, en un problema de SISU urgente: el mensaje para el canal de Incidencias de Teams */
+.iss-esc-teams-done { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 10px; max-width: 100%; }
+.iss-esc-teams-done p { color: var(--text); }
+.iss-esc-teams-done a { font-weight: 600; color: var(--focus); }
+.iss-esc-teams-done .iss-esc-ticket { margin-top: 0; max-width: 100%; }
+.iss-esc-teams-done code { min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
+/* al acabar, en SGA y Ambas críticas o muy importantes: el grupo de escalado que hay que crear en Teams */
+.iss-esc-group-rule { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 14px; max-width: 560px; }
+.iss-esc-group-rule p { color: var(--text); }
+.iss-esc-group-rule .iss-esc-ticket { margin-top: 0; max-width: 100%; }
+.iss-esc-group-rule code { min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
+.iss-esc-group-rule ul { align-self: stretch; margin: 0; padding: 10px 14px 10px 30px; font-size: 13px; line-height: 20px; text-align: left; color: var(--text); background: color-mix(in srgb, var(--bg) 60%, var(--surface)); border: 1px solid var(--border); }
 .iss-take:focus-visible, .iss-item:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 /* la issue en el diálogo de confirmación (devolver a la cola) */
 .iss-dlg-issue { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; background: color-mix(in srgb, var(--bg) 60%, var(--surface)); border: 1px solid var(--border); }
