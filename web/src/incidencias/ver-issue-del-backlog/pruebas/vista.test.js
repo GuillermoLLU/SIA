@@ -1,11 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { panelHtml } from '../ayudantes-vista.js';
 import { MOTIVO } from '../../compartido/constantes.js';
-import { asignacionFalsa } from './ayudantes-puras.js';
-import { AHORA, COGIDA, DETALLE } from './constantes.js';
-
-const panel = (detalle) => panelHtml({ detalle, ahora: AHORA, asignacion: asignacionFalsa() });
+import { panel } from './ayudantes-puras.js';
+import { COGIDA, DETALLE } from './constantes.js';
 
 test('el panel de una issue libre: su código, el enlace a Remedy, el título escapado, su línea, el error y el formulario de asignar con Priorizar, lo que dice el centro, la ficha y sus notas', () => {
   const html = panel(DETALLE);

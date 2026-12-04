@@ -1,14 +1,16 @@
 import { panelHtml } from './ayudantes-vista.js';
 import { CARGANDO_HTML, CERRAR, DESPLEGABLE, LATERAL, PRIORIZAR, SIN_ABRIR, SIN_PRIORIZAR } from './constantes.js';
 
+const contenido = (p) => (p.detalle ? panelHtml({ detalle: p.detalle, ahora: p.ahora, asignacion: p.asignacion }) : CARGANDO_HTML);
+
 export const html = (p, ahora) => {
   p.ahora = ahora;
-  return p.detalle ? panelHtml({ detalle: p.detalle, ahora, asignacion: p.asignacion }) : CARGANDO_HTML;
+  return contenido(p);
 };
 
 export const repintar = (p) => {
   const lateral = p.raiz.querySelector(LATERAL);
-  if (lateral) lateral.innerHTML = html(p, p.ahora);
+  if (lateral) lateral.innerHTML = contenido(p);
 };
 
 export const cerrar = (p) => {
