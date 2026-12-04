@@ -1,4 +1,4 @@
-import { CABECERA } from './constantes.js';
+import { CABECERA } from './constantes-copilot.js';
 
 export const trama = (mensaje) => {
   const cuerpo = JSON.stringify({ jsonrpc: '2.0', ...mensaje });

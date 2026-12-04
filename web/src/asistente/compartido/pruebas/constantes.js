@@ -1,11 +1,2 @@
-export const CABECERA = /^Content-Length: (\d+)\r\n\r\n/;
-export const RECIBIDO = 'copilot-falso.jsonl';
-export const RESPUESTAS = 'copilot-falso-respuestas.json';
-export const CON_SESION = { 'auth.getStatus': { isAuthenticated: true, login: 'lola' } };
 export const QUIEN_CHATEA = { id: 'u-e2e', email: 'e2e@sia.test', name: 'Lola', views: ['chat'] };
-export const ESPERA = { interval: 50, timeout: 15_000 };
-export const ACABADO = ['session.idle', {}];
-export const SALIR = 'salir';
-export const PARADA_MS = 600;
-export const SONDEO_MS = 50;
 export const SIN_ARRANCAR = { 'session.create': null };

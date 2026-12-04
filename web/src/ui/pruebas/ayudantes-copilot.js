@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { trama } from './ayudantes-tramas.js';
-import { ACABADO, CON_SESION, PARADA_MS, RECIBIDO, RESPUESTAS, SALIR, SONDEO_MS } from './constantes.js';
+import { ACABADO, CON_SESION, PARADA_MS, RECIBIDO, RESPUESTAS, SALIR, SONDEO_MS } from './constantes-copilot.js';
 
 const enCasa = (nombre) => path.join(process.env.HOME, nombre);
 

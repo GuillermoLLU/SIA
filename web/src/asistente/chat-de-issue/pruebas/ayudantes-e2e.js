@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
-import { abrirConCopilot, enOtraPestana } from '../../compartido/pruebas/ayudantes-e2e.js';
+import { abrirConCopilot } from '../../../ui/pruebas/ayudantes-e2e-copilot.js';
+import { enOtraPestana } from '../../compartido/pruebas/ayudantes-e2e.js';
 import { BASE, FOTO, QUIEN_RESUELVE } from './constantes.js';
 
 const ponerFoto = (casa) => {

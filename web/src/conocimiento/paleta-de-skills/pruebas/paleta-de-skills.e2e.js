@@ -1,12 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { abrirSia } from '../../../ui/pruebas/ayudantes-e2e.js';
+import { abrirConCopilot } from '../../../ui/pruebas/ayudantes-e2e-copilot.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { E2E, USUARIO } from '../../../ui/pruebas/constantes.js';
 
 test('en la portada del Chat, el atajo abre la paleta, que dice que aún no hay chat, también al describir lo que se busca; Escape la cierra', E2E, async (t) => {
-  const { pagina, errores } = await abrirSia(t, { usuario: { ...USUARIO, views: ['chat'] } });
-  await pagina.locator('[data-ask]').waitFor();
+  const { pagina, errores } = await abrirConCopilot(t, { usuario: { ...USUARIO, views: ['chat'] } });
+  await pagina.locator(conMarca('preguntar')).waitFor();
   await pagina.keyboard.press('ControlOrMeta+k');
   await pagina.locator(conMarca('aviso-de-la-paleta')).waitFor();
   await pagina.fill(conMarca('describir-skill'), 'algo');
