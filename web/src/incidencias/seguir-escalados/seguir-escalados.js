@@ -1,6 +1,8 @@
 import '../compartido/tarjeta.css';
+import '../compartido/codigo.css';
 import '../compartido/columna.css';
 import '../compartido/fila.css';
+import '../compartido/linea.css';
 import '../compartido/pie-de-tarjeta.css';
 import '../compartido/vacio.css';
 import './seguir-escalados.css';

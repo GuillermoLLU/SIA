@@ -1,3 +1,5 @@
+import '../compartido/codigo.css';
+import '../compartido/linea.css';
 import './ver-backlog.css';
 import { alBuscar, alElegirRegla, alPulsar, ensenar, pintar, ponerseAlDia } from './ayudantes-backlog.js';
 import { BASICA, SIN_FILTRO } from './constantes.js';

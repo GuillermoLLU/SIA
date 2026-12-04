@@ -32,6 +32,3 @@
 .iss-keys-grid .k-origin b { color: var(--accent); }
 .iss-keys-grid .k-origin.sisu b { color: var(--iss-sisu); }
 @media (prefers-reduced-motion: reduce) { .iss-keys, .iss-keys-fold, .iss-keys-grid { transition: none; } .iss-keys-sum, .iss-keys-title { animation: none; } }
-@layer copia-de-la-mesa {
-  .iss-code { font-family: var(--font-mono); font-size: 12px; color: var(--text-low); }
-}

@@ -1,3 +1,4 @@
+import '../compartido/codigo.css';
 import '../compartido/ventana.css';
 import './dividir-issue.css';
 import { abrir, alEnviar, alEscribir, cerrar } from './ayudantes-pantalla.js';
