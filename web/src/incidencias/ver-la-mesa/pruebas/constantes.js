@@ -1,3 +1,4 @@
+export const API_BASE = 'http://bridge.test/api';
 export const AHORA = new Date('2026-10-29T12:00:00');
 export const MESA = [
   { id: 'C2', status: 'IN_PROGRESS', reported: '2026-10-29 09:00', modified: '2026-10-29 09:30', resolved: '' },

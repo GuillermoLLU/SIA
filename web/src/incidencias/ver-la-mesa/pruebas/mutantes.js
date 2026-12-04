@@ -33,4 +33,5 @@ export const MUTANTES = [
   { fichero: FP, busca: 'p.historico(history.weeks)', cambia: 'p.historico([])', pruebas: P },
   { fichero: FV, busca: '${enCurso}${seguimiento}${resueltas}', cambia: '${resueltas}${seguimiento}${enCurso}', pruebas: V },
   { fichero: FV, busca: '${cargar}', cambia: '', pruebas: V },
+  { fichero: '../ayudantes-bridge.js', busca: "'/issues'", cambia: "'/issue'", pruebas: ['./bridge.test.js'] },
 ];

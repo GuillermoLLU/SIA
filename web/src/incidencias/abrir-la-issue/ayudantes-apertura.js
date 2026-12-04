@@ -1,3 +1,4 @@
+import { issueDelBridge } from './ayudantes-bridge.js';
 import { partesDe } from './ayudantes-partes.js';
 import { AL_ARRANCAR_EL_CHAT, FILA } from './constantes.js';
 
@@ -21,7 +22,7 @@ const pintar = (a, abierta) => {
   a.raiz.scrollTop = 0;
 };
 
-export const abrir = async (a, id) => pintar(a, await a.api.get(id));
+export const abrir = async (a, id) => pintar(a, await issueDelBridge(a.api, id));
 
 export const alPulsar = (a, e) => {
   const fila = e.target.closest(FILA);

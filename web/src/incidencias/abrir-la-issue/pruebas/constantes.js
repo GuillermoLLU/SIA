@@ -1,3 +1,4 @@
+export const API_BASE = 'http://bridge.test/api';
 export const ISSUE = { id: 'INC1', status: 'ASSIGNED', claimedBy: { name: 'Lola' } };
 export const MESA = { desk: [{ id: 'INC1', claimed: true }, { id: 'INC2', claimed: false }] };
 export const ABIERTA = { issue: ISSUE, sameCenter: [{ id: 'INC9' }], timeline: [{ type: 'note' }] };

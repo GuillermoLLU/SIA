@@ -18,4 +18,5 @@ export const MUTANTES = [
   { fichero: FP, busca: 'p.cabecera(i, mia)', cambia: 'p.cabecera(i, true)', pruebas: P },
   { fichero: FP, busca: 'p.grandes(i, ahora, mia)', cambia: 'p.grandes(i, ahora, true)', pruebas: P },
   { fichero: FP, busca: "p.grandes(i, ahora, mia) : ''", cambia: "p.grandes(i, ahora, mia) : 'x'", pruebas: P },
+  { fichero: '../ayudantes-bridge.js', busca: 'api(deLaIssue(id))', cambia: "api(deLaIssue(''))", pruebas: ['./bridge.test.js'] },
 ];

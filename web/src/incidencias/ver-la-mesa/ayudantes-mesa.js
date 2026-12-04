@@ -1,6 +1,7 @@
 import { esc } from '../../ui/html.js';
 import { crossfade } from '../../ui/crossfade.js';
 import { openPicker } from '../../ui/picker.js';
+import { mesaDelBridge } from './ayudantes-bridge.js';
 import { piezasDe } from './ayudantes-piezas.js';
 import { hayQueRepintar } from './ayudantes-reglas.js';
 import { mesaHtml, vaciaHtml } from './ayudantes-vista.js';
@@ -13,7 +14,7 @@ export const pintar = (m) => {
 };
 
 export const ponerseAlDia = async (m) => {
-  m.datos = await m.api.desk();
+  m.datos = await mesaDelBridge(m.api);
   m.ahora = new Date();
   pintar(m);
 };
@@ -41,7 +42,7 @@ const alLlegar = (m, nuevos) => {
 
 const refrescar = (m) => {
   if (quieta(m)) return;
-  m.api.desk().then((nuevos) => alLlegar(m, nuevos)).catch(() => {});
+  mesaDelBridge(m.api).then((nuevos) => alLlegar(m, nuevos)).catch(() => {});
 };
 
 export const alTic = (m) => {
@@ -69,7 +70,7 @@ const ensenar = async (m) => {
 export const ensenarONoPoder = (m) => ensenar(m).catch((err) => { m.raiz.innerHTML = `<div class="iss-page"><p class="iss-empty">No se pudieron cargar las incidencias: ${esc(err.message)}</p></div>`; });
 
 export const volverConLoNuevo = async (m, alTenerlo) => {
-  const nuevos = await m.api.desk().catch(() => null);
+  const nuevos = await mesaDelBridge(m.api).catch(() => null);
   alTenerlo();
   crossfade(() => {
     if (nuevos) {

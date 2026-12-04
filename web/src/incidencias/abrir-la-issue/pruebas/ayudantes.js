@@ -1,7 +1,10 @@
-import { conDom, pulsar, vaciarColas } from '../../../ui/pruebas/ayudantes-dom.js';
+import { createApi } from '../../../ui/api.js';
+import { asentar, conDom, pulsar } from '../../../ui/pruebas/ayudantes-dom.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { crearApertura } from '../abrir-la-issue.js';
-import { ABIERTA, HTML, MESA, PIEZAS } from './constantes.js';
+import { ABIERTA, API_BASE, HTML, MESA, PIEZAS } from './constantes.js';
+
+const respuesta = (cuerpo, status = 200) => new Response(JSON.stringify(cuerpo), { status });
 
 export const montar = (t, { conHueco = true } = {}) => {
   conDom(t, HTML);
@@ -10,7 +13,7 @@ export const montar = (t, { conHueco = true } = {}) => {
   const sucesos = [];
   const pedidas = [];
   const apertura = crearApertura(raiz, {
-    api: { get: (id) => new Promise((llega, falla) => { sucesos.push(['pide', id]); pedidas.push({ llega, falla }); }) },
+    api: createApi(API_BASE, () => ({}), { fetch: (url) => new Promise((llega) => { sucesos.push(['pide', decodeURIComponent(new URL(url).pathname.split('/').pop())]); pedidas.push(llega); }) }),
     pantalla: { abrir: (partes) => sucesos.push(['pinta', partes.issue.id]), huecoDelChat: () => (conHueco ? hueco : null) },
     seguimiento: { mostrar: () => '', pestana: () => '' },
     piezas: Object.fromEntries(PIEZAS.map((nombre) => [nombre, () => ''])),
@@ -20,8 +23,8 @@ export const montar = (t, { conHueco = true } = {}) => {
     alAbrir: () => sucesos.push(['al-abrir', apertura.abierta().id]),
     avisarDelFallo: (mensaje) => sucesos.push(['fallo', mensaje]),
   });
-  const llega = async () => { pedidas.shift().llega(ABIERTA); await vaciarColas(); };
-  const falla = async (mensaje) => { pedidas.shift().falla(new Error(mensaje)); await vaciarColas(); };
+  const llega = async () => { pedidas.shift()(respuesta(ABIERTA)); await asentar(); };
+  const falla = async (mensaje) => { pedidas.shift()(respuesta({ error: mensaje }, 500)); await asentar(); };
   return { raiz, hueco, sucesos, apertura, llega, falla };
 };
 
