@@ -5,11 +5,12 @@ Abrir una issue desde la mesa: al pulsar su fila (en En curso, Resueltas, Seguim
 - **Una vez:** mientras se abre una, pulsar otra vez una fila (o una doble pulsación) no la vuelve a pedir.
 - **Si falla:** avisa en rojo con su motivo y se queda donde estaba.
 - **Al abrirla:** cierra antes el chat de la que estaba abierta, sube la mesa arriba del todo y, si no espera a un tercero, monta el chat de la issue en su hueco. Cuando el chat arranca, lo avisa para que la tarjeta de datos se pliegue.
+- **La issue abierta:** la última que ha abierto, que da `abierta()`; ninguna hasta abrir una y, si la siguiente no se puede abrir, sigue la que estaba.
 - **Si es tuya:** la cogió alguien en SIA y está en tu mesa como cogida por ti; con eso, la cabecera y las acciones grandes enseñan lo que puedes hacer.
 
 ## Cómo se invoca
 
-`crearApertura(raiz, { api, pantalla, seguimiento, piezas, alArrancarElChat, abrirChat, laMesa, alAbrir, avisarDelFallo })` devuelve `{ abrir(id), cerrarElChat(), soltar() }`. La composición (`web/src/main.js`) se la da tal cual a la mesa heredada (`web/src/issues/issues-view.js`, aún sin migrar), que la crea con:
+`crearApertura(raiz, { api, pantalla, seguimiento, piezas, alArrancarElChat, abrirChat, laMesa, alAbrir, avisarDelFallo })` devuelve `{ abrir(id), abierta(), cerrarElChat(), soltar() }`. La composición (`web/src/main.js`) se la da tal cual a la mesa heredada (`web/src/issues/issues-view.js`, aún sin migrar), que la crea con:
 
 - `api`: el cliente de la mesa del bridge (`get`, `GET /api/issues/:id`, [ver-issue](../../../../server/incidencias/ver-issue/)).
 - `pantalla`: la pantalla de trabajo ([pantalla-de-trabajo](../pantalla-de-trabajo/)), que pinta lo que le da y tiene el hueco del chat.
@@ -18,10 +19,10 @@ Abrir una issue desde la mesa: al pulsar su fila (en En curso, Resueltas, Seguim
 - `alArrancarElChat`: plegar la tarjeta de datos.
 - `abrirChat(hueco, issue)`: el chat de la issue ([chat-de-issue](../../asistente/chat-de-issue/)), que devuelve `{ dispose }`.
 - `laMesa()`: la mesa que tiene el panel ([ver-la-mesa](../ver-la-mesa/)), para saber si la issue es tuya.
-- `alAbrir(issue)`: lo que hace la mesa heredada al abrirla: dejar el panel, apuntar la issue abierta, cerrar la ventana de una acción y esconder la caja de [ver-el-traspaso](../ver-el-traspaso/).
+- `alAbrir()`: lo que hace la mesa heredada al abrirla, con la issue ya en `abierta()`: dejar el panel, cerrar la ventana de una acción y esconder la caja de [ver-el-traspaso](../ver-el-traspaso/).
 - `avisarDelFallo(mensaje)`: el aviso en rojo.
 
-Lo que devuelve lo usa la mesa heredada: `abrir(id)` para abrir la que le toca al coger la siguiente ([coger-siguiente](../coger-siguiente/)) y volver a abrir la que me quedo con la issue abierta ([reasignar-escalado](../reasignar-escalado/)); `cerrarElChat()` antes de pintar el panel y al salir de Issues; y `soltar()` al salir de Issues, para dejar de escuchar.
+Lo que devuelve lo usa la mesa heredada: `abrir(id)` para abrir la que le toca al coger la siguiente ([coger-siguiente](../coger-siguiente/)) y volver a abrir la que me quedo con la issue abierta ([reasignar-escalado](../reasignar-escalado/)); `abierta()`, para darle la issue abierta a [devolver-a-la-cola](../devolver-a-la-cola/), [editar-nota](../editar-nota/) y [abrir-las-acciones](../abrir-las-acciones/); `cerrarElChat()` antes de pintar el panel y al salir de Issues; y `soltar()` al salir de Issues, para dejar de escuchar.
 
 ## De qué depende
 
