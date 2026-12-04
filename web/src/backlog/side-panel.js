@@ -44,6 +44,6 @@ export const sidePanel = ({ detail, people, busy, error, now }) => {
         <dt>Reportada</dt><dd>${when(i.reported)}</dd>
         <dt>Último cambio</dt><dd>${when(i.modified)}</dd>
       </dl>
-      <details class="bl-side-wl"><summary>Notas de Remedy${i.worklog?.length ? ` <span>${i.worklog.length}</span>` : ''}</summary>${worklogHtml(i.worklog, now)}</details>
+      <details class="bl-side-wl" data-marca="notas-de-remedy"><summary>Notas de Remedy${i.worklog?.length ? ` <span>${i.worklog.length}</span>` : ''}</summary>${worklogHtml(i.worklog, now)}</details>
     </div>`;
 };
