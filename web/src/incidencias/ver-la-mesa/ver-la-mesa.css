@@ -2,7 +2,7 @@
 .iss-none b { font-size: 15px; color: var(--text); }
 .iss-none span { max-width: 460px; }
 .iss-desk-page { height: 100%; padding-bottom: 24px; }
-.iss-desk { flex: 1; min-height: 640px; display: grid; grid-template-columns: minmax(0, 1fr) var(--iss-rail-w); gap: 24px; }
+.iss-desk { flex: 1; min-height: 640px; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; }
 .iss-main { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 24px; container-type: inline-size; }
 .iss-rail { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
 .iss-rail .iss-card { padding: 16px 20px; gap: 12px; }

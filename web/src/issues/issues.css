@@ -9,7 +9,6 @@
   --iss-sisu: var(--series2);
   --iss-mid: #e8761b;   /* el naranja de aviso de Resolver: «corta», puntos que faltan, la nota ya escrita */
   --iss-good: #c99a06;  /* el ámbar de «bien» */
-  --iss-rail-w: 320px;
   overflow-y: auto; color: var(--text);
 }
 .iss-page { flex: none; width: 100%; min-height: 100%; margin: 0 auto; padding: 24px 32px; display: flex; flex-direction: column; gap: 24px; }
