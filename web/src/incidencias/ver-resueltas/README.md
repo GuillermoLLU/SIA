@@ -1,0 +1,24 @@
+# ver-resueltas (web)
+
+La columna «Resueltas recientes» de la mesa, la de la izquierda, abajo: cuántas hay y una fila por cada una de tus issues resueltas, de la última a la primera, hasta doce. Cada fila lleva su criticidad, su centro, su origen, la marca de traspasada si alguien te la traspasó (con quién, cuándo y por qué en su icono), cuándo se resolvió (sin fecha, una raya) y su texto. Sin ninguna, lo dice: «Aún no hay resueltas.». La lista hace scroll dentro de la columna, con una barra fina que solo se ve al pasar por encima.
+
+## Cómo se invoca
+
+`resueltasHtml(issues)` devuelve la columna. La composición (`web/src/main.js`) se la da tal cual a la mesa (`web/src/issues/issues-view.js`, aún sin migrar), porque no usa el bridge ni escucha nada; la mesa la pinta con las que reparte en sus listas (`format.js`, `LISTS`) de lo que le da el bridge (`desk` de `GET /api/issues`, [ver-mesa](../../../../server/incidencias/ver-mesa/)). Abrir una al pulsar su fila (por su `data-id`), colocar la caja de la marca de traspasada (`web/src/issues/tip.js`), su sitio en la mesa (`data-list="resolved"`) y su entrada en cascada son de la mesa.
+
+## De qué depende
+
+- El bridge, por la mesa: las issues vienen con la mesa (`GET /api/issues`).
+- Compartido de incidencias ([compartido](../compartido/)): el día y la hora de una fecha de Remedy (`ayudantes-fechas.js`), la criticidad, el origen y la marca de traspasada de una fila (`ayudantes-piezas.js`), y los estilos de la columna (`columna.css`) y de la lista y la fila (`fila.css`).
+- Compartido global: `ui/html.js` (`esc`).
+- Compartido global, solo en las pruebas: en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) y `ayudantes-marcas.js` (`conMarca`), con la foto de una issue tuya en el workspace del bridge.
+
+La columna es la misma que la de [ver-en-curso](../ver-en-curso/), que lleva su copia.
+
+La fila (`ayudantes-vista.js`) lleva unitarias y mutantes; la columna, unitarias de lo que pinta.
+
+Las pruebas encuentran la columna por su marca `data-marca` (`resueltas`) y sus filas por su `data-id`. El e2e no mira textos.
+
+## Estilos
+
+`ver-resueltas.css`: la tarjeta y su cabecera, la línea de la fila con su criticidad, su centro, su origen, su tiempo y su texto, y el vacío son copia de `web/src/issues/issues.css`, que los sigue usando con el Backlog; van en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras la mesa esté en `web/src/issues/`, mandan los suyos y una copia no la pisa. La columna, la lista, la fila y la marca de traspasada con su caja vienen del compartido.
