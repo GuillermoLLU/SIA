@@ -12,7 +12,7 @@ Dividir una issue que trae dos problemas, desde «Otras acciones» de su pantall
 
 - Ningún endpoint del bridge: de momento solo avisa.
 - Del navegador: `FormData`.
-- Compartido de incidencias ([compartido](../compartido/)): los nombres de las criticidades (`constantes.js`), el aviso de lo que falta y los campos de la ventana (`ayudantes-ventana.js`), la letra fija de un código (`codigo.css`) y el fondo y los estilos del formulario de las ventanas (`ventana.css`).
+- Compartido de incidencias ([compartido](../compartido/)): los nombres de las criticidades (`constantes.js`), el aviso de lo que falta y los campos de la ventana (`ayudantes-ventana.js`), la letra fija de un código (`codigo.css`) y el fondo y los estilos del formulario de las ventanas (`ventana.css`); y los colores de las vistas de incidencias (`vista.css`, que cargan [ver-la-mesa](../ver-la-mesa/) y [ver-backlog](../ver-backlog/) para las vistas en las que se pinta).
 - Compartido global: `ui/html.js` (`esc`) y `ui/dialog.js` (`onEscape`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-marcas.js` (`conMarca`) en las unitarias, y en el e2e el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con la issue en el workspace del bridge y la da por cogida con `cogidas`, y `ayudantes-marcas.js`.
 

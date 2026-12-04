@@ -15,7 +15,7 @@ Al abrir una issue, [abrir-la-issue](../abrir-la-issue/), a la que se las pasa, 
 
 ## De qué depende
 
-- Compartido de incidencias ([compartido](../compartido/)): los nombres de los motivos (`constantes.js`), la fecha (`ayudantes-fechas.js`) y los estilos de la tarjeta (`tarjeta.css`) y de la entrada de un menú (`menu.css`).
+- Compartido de incidencias ([compartido](../compartido/)): los nombres de los motivos (`constantes.js`), la fecha (`ayudantes-fechas.js`) y los estilos de la tarjeta (`tarjeta.css`) y de la entrada de un menú (`menu.css`); y los colores de las vistas de incidencias (`vista.css`, que cargan [ver-la-mesa](../ver-la-mesa/) y [ver-backlog](../ver-backlog/) para las vistas en las que se pinta).
 - Compartido global: `ui/html.js` (`esc` y `svg`) y `ui/dialog.js` (`onEscape`, para cerrar el menú con Escape).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado y las teclas) y `ayudantes-marcas.js` (`conMarca`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con una issue crítica tuya y otra pendiente en el workspace del bridge y da la crítica por cogida con `cogidas`.
 

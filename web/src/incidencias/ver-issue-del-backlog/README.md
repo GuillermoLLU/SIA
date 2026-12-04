@@ -23,7 +23,7 @@ Lo que devuelve lo usa la vista heredada: `abierta()` y `html(ahora)` se los da 
 ## De qué depende
 
 - El bridge: la issue (`GET /api/backlog/:id`, [ver-issue-del-backlog](../../../../server/incidencias/ver-issue-del-backlog/)), por el cliente que le pasa la vista heredada.
-- Compartido de incidencias ([compartido](../compartido/)): la criticidad y el origen de una fila (`ayudantes-piezas.js`), el día y la hora, cuánto hace y cuándo frente a hoy (`ayudantes-fechas.js`), los nombres de los estados, las criticidades y los motivos (`constantes.js`), la línea de la issue y su código (`linea.css` y `codigo.css`), los subtítulos (`subtitulo.css`), la caja de lo que dice el centro (`caja-de-texto.css`) y el vacío de sus notas (`vacio.css`).
+- Compartido de incidencias ([compartido](../compartido/)): la criticidad y el origen de una fila (`ayudantes-piezas.js`), el día y la hora, cuánto hace y cuándo frente a hoy (`ayudantes-fechas.js`), los nombres de los estados, las criticidades y los motivos (`constantes.js`), la línea de la issue y su código (`linea.css` y `codigo.css`), los subtítulos (`subtitulo.css`), la caja de lo que dice el centro (`caja-de-texto.css`) y el vacío de sus notas (`vacio.css`); y los colores de las vistas de incidencias (`vista.css`, que cargan [ver-la-mesa](../ver-la-mesa/) y [ver-backlog](../ver-backlog/) para las vistas en las que se pinta).
 - Compartido global: `ui/html.js` (`esc`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-marcas.js` (`conMarca`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), con la foto de una issue libre con dos notas en el workspace del bridge.
 

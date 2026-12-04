@@ -17,7 +17,7 @@ Sin alto, el número grande y las cuentas se aprietan.
 ## De qué depende
 
 - El bridge, por la mesa: lo de hoy viene con la mesa (`GET /api/issues`).
-- Compartido de incidencias ([compartido](../compartido/)): los estilos de la tarjeta (`tarjeta.css`).
+- Compartido de incidencias ([compartido](../compartido/)): los estilos de la tarjeta (`tarjeta.css`); y los colores de las vistas de incidencias (`vista.css`, que cargan [ver-la-mesa](../ver-la-mesa/) y [ver-backlog](../ver-backlog/) para las vistas en las que se pinta).
 - Compartido global, solo en las pruebas: en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) y `ayudantes-marcas.js` (`conMarca`), con la foto de una issue tuya en el workspace del bridge; encuentra la fecha por la marca de cargar-foto (`fecha-de-la-foto`) y el botón por el `data-take` de coger-siguiente.
 
 La lógica pura (`ayudantes-reglas.js`: cuánto se llena la barra) y dónde empieza el objetivo (`constantes.js`) llevan unitarias y mutantes; la tarjeta, unitarias de lo que pinta.

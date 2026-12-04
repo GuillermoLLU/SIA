@@ -11,7 +11,7 @@ Intro guarda (Mayúsculas e Intro salta de línea) y Guardar también; Escape o 
 ## De qué depende
 
 - El bridge: `PUT /api/issues/:id/notes/:nota` ([editar-nota](../../../../server/incidencias/editar-nota/)), que comprueba que la nota es tuya y que está en plazo, por el cliente que le pasa la app.
-- Compartido de incidencias ([compartido](../compartido/)): la ruta de la issue en el bridge (`ayudantes-bridge.js`).
+- Compartido de incidencias ([compartido](../compartido/)): la ruta de la issue en el bridge (`ayudantes-bridge.js`); y los colores de las vistas de incidencias (`vista.css`, que cargan [ver-la-mesa](../ver-la-mesa/) y [ver-backlog](../ver-backlog/) para las vistas en las que se pinta).
 - Compartido global: `ui/html.js` (`esc`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado), `ayudantes-red.js` (el bridge falso por red) y `ayudantes-marcas.js` (`conMarca`), y `ui/api.js` (`createApi`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con la issue en el workspace del bridge y le da una nota propia recién escrita con la opción `notas`, y `ayudantes-marcas.js`.
 
