@@ -1,6 +1,6 @@
 # incidencias (bridge)
 
-La mitad del bridge del dominio incidencias: las issues del servicio que trabaja el equipo. La foto de las issues (de momento, del CSV de la consulta de Remedy), la mesa de cada persona con lo medido en SIA y los escalados de todo el equipo con su Jira, coger, devolver, pasar a su mesa y traspasar issues, sus notas, Resolver y Escalar con sus borradores, el Backlog y las reglas de priorización. Lo que pasa con una issue dentro de SIA lo guarda la base de la instancia (`platform_*`); la foto y los borradores, este ordenador. La mitad web está en [web/src/incidencias](../../web/src/incidencias/): de momento, Priorización y Resolver; el resto aún es `web/src/issues` y `web/src/backlog`.
+La mitad del bridge del dominio incidencias: las issues del servicio que trabaja el equipo. La foto de las issues (de momento, del CSV de la consulta de Remedy), la mesa de cada persona con lo medido en SIA y los escalados de todo el equipo con su Jira, coger, devolver, pasar a su mesa y traspasar issues, sus notas, Resolver y Escalar con sus borradores, el Backlog y las reglas de priorización. Lo que pasa con una issue dentro de SIA lo guarda la base de la instancia (`platform_*`); la foto y los borradores, este ordenador. La mitad web está en [web/src/incidencias](../../web/src/incidencias/): la mesa, la pantalla de trabajo de una issue con sus acciones, el Backlog y Priorización; de `web/src/issues` queda el cliente de la mesa del bridge.
 
 | Feature | Entrada |
 |---|---|
