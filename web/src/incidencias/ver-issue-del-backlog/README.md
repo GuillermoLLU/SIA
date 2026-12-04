@@ -16,9 +16,9 @@ El panel lateral de una issue del Backlog, a la derecha de la lista. Es la mitad
 - `api`: el cliente del Backlog del bridge (`get(id)`, `GET /api/backlog/:id`).
 - `avisar`: el aviso de la app.
 - `alCambiar()`: volver a pintar la lista ([ver-backlog](../ver-backlog/)) al abrirlo o cerrarlo, porque el panel va dentro de ella.
-- `asignacion`: lo de asignar la issue, que el panel pinta en sus acciones: `preparar()`, que se espera junto con la issue (pide el equipo); `errorHtml()`, el error de asignar; `formularioHtml(issue)`, el formulario; y `olvidar()`, que lo deja limpio al abrir o cerrar.
+- `asignacion`: lo de asignar la issue ([asignar-issue](../asignar-issue/)), que el panel pinta en sus acciones: `preparar()`, que se espera junto con la issue (pide el equipo); `errorHtml()`, el error de asignar; `formularioHtml(issue)`, el formulario; y `olvidar()`, que lo deja limpio al abrir o cerrar.
 
-Lo que devuelve lo usa la vista heredada: `abierta()` y `html(ahora)` se los da a ver-backlog como `lateral`, y `alternar(id)` como `alPulsarFila`; `repintar()` mientras asigna y si falla; `cerrar()` al asignarla; y `abierta()` para saber cuál asigna.
+Lo que devuelve lo usa la vista heredada: `abierta()` y `html(ahora)` se los da a ver-backlog como `lateral`, y `alternar(id)` como `alPulsarFila`; y a asignar-issue, `abierta()` para saber cuál asigna, `repintar()` mientras asigna y si falla, y `cerrar()` al asignarla.
 
 ## De qué depende
 
@@ -33,4 +33,4 @@ Las pruebas encuentran el panel, si ya la tiene alguien, las notas y cada nota p
 
 ## Estilos
 
-`ver-issue-del-backlog.css`: el lateral con su cabecera, el enlace a Remedy y la ×, el cuerpo con su scroll, el título, la línea, la caja de quién la tiene, las acciones en dos columnas con la de Priorizar, las notas de Remedy desplegables en tarjetas y el «Cargando…». Ya no están en `web/src/backlog/backlog.css`, que se queda con el formulario de asignar. Las cajas de las acciones (`.bl-act`, su título y su nota) las lleva también, como copia, ese formulario; y el «Cargando…» (`.bl-empty`) es copia del vacío de [ver-backlog](../ver-backlog/).
+`ver-issue-del-backlog.css`: el lateral con su cabecera, el enlace a Remedy y la ×, el cuerpo con su scroll, el título, la línea, la caja de quién la tiene, las acciones en dos columnas con la de Priorizar, las notas de Remedy desplegables en tarjetas y el «Cargando…». Ya no están en `web/src/backlog/backlog.css`, que desaparece. Las cajas de las acciones (`.bl-act`, su título y su nota) las lleva también, como copia, el formulario de asignar ([asignar-issue](../asignar-issue/)); y el «Cargando…» (`.bl-empty`) es copia del vacío de [ver-backlog](../ver-backlog/).
