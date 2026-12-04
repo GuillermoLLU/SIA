@@ -15,7 +15,7 @@ Abrir una del mismo centro al pulsar su fila lo hace [abrir-la-issue](../abrir-l
 ## De qué depende
 
 - El bridge, por la mesa: las del mismo centro vienen al abrir la issue (`GET /api/issues/:id`, [ver-issue](../../../../server/incidencias/ver-issue/)).
-- Compartido de incidencias ([compartido](../compartido/)): cuánto hace (`ayudantes-fechas.js`), la criticidad, el origen y la marca de traspasada de una fila (`ayudantes-piezas.js`) y los estilos de la lista y la fila (`fila.css`), de la línea de una issue (`linea.css`), de su código (`codigo.css`) y del vacío (`vacio.css`).
+- Compartido de incidencias ([compartido](../compartido/)): cuánto hace (`ayudantes-fechas.js`), la criticidad, el origen y la marca de traspasada de una fila (`ayudantes-piezas.js`) y los estilos de la lista y la fila (`fila.css`), de la línea de una issue (`linea.css`), de su código (`codigo.css`), de los subtítulos (`subtitulo.css`) y del vacío (`vacio.css`).
 - Compartido global: `ui/html.js` (`esc`).
 - Compartido global, solo en las pruebas: en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) y `ayudantes-marcas.js` (`conMarca`), con la foto de dos issues tuyas del mismo centro, una con dos enlazadas, en el workspace del bridge.
 
@@ -27,4 +27,4 @@ Las pruebas encuentran las enlazadas y las del mismo centro por su marca `data-m
 
 ## Estilos
 
-`ver-relacionadas.css`: las enlazadas en sus cajas, la etiqueta de «Por conectar» y el aviso de las parecidas. Ya no están en `web/src/issues/issues.css`. Los subtítulos (`.iss-sub` y `.iss-low`) son copia de `issues.css`, que los sigue usando con el Backlog; van en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras se cargue `issues.css`, que importa el Backlog, mandan los suyos y una copia no la pisa. La línea de la fila con sus piezas y el vacío vienen del compartido de incidencias (`compartido/linea.css`, `compartido/codigo.css` y `compartido/vacio.css`).
+`ver-relacionadas.css`: las enlazadas en sus cajas, la etiqueta de «Por conectar» y el aviso de las parecidas. Ya no están en `web/src/issues/issues.css`. Los subtítulos (`.iss-sub` y `.iss-low`), la línea de la fila con sus piezas y el vacío vienen del compartido de incidencias (`compartido/subtitulo.css`, `compartido/linea.css`, `compartido/codigo.css` y `compartido/vacio.css`).

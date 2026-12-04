@@ -13,7 +13,7 @@ La pestaña Detalle de la pantalla de trabajo de una issue, la que sale al abrir
 
 ## De qué depende
 
-- Compartido de incidencias ([compartido](../compartido/)): los nombres de los estados (`constantes.js`) y la fecha (`ayudantes-fechas.js`).
+- Compartido de incidencias ([compartido](../compartido/)): los nombres de los estados (`constantes.js`), la fecha (`ayudantes-fechas.js`) y los estilos de los subtítulos (`subtitulo.css`) y de la caja de un texto largo (`caja-de-texto.css`).
 - Compartido global: `ui/html.js` (`esc`).
 - Compartido global, solo en las pruebas: en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) y `ayudantes-marcas.js` (`conMarca`), con la foto de una issue tuya con dos cambios de estado en el workspace del bridge.
 
@@ -23,4 +23,4 @@ Las pruebas encuentran el historial por su marca `data-marca` (`historial`) y la
 
 ## Estilos
 
-`detalle-de-la-issue.css`: la ficha y el historial en dos columnas (una sola en pantallas estrechas), y cada paso del historial con su hora. Ya no están en `web/src/issues/issues.css`. Los subtítulos (`.iss-sub` con `.iss-low`), las cajas de texto (`.iss-notes`) y la lista de la ficha (`.iss-kv`) son copia de `issues.css`, porque los usan también el Backlog y la Llamada de un centro; van en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras se cargue `issues.css`, que importa el Backlog, mandan los suyos y una copia no la pisa.
+`detalle-de-la-issue.css`: la ficha y el historial en dos columnas (una sola en pantallas estrechas), y cada paso del historial con su hora. Ya no están en `web/src/issues/issues.css`. La lista de la ficha (`.iss-kv`) es copia de `issues.css`, porque la usa también el panel del Backlog; va en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras se cargue `issues.css`, que importa el Backlog, manda la suya y la copia no la pisa. Los subtítulos (`.iss-sub` con `.iss-low`) y las cajas de texto (`.iss-notes`) vienen del compartido de incidencias (`compartido/subtitulo.css` y `compartido/caja-de-texto.css`).

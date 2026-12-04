@@ -16,7 +16,7 @@ Intro envía (Mayúsculas e Intro salta de línea) y Enviar también: está siem
 ## De qué depende
 
 - El bridge: `POST /api/issues/:id/notes` ([anotar-issue](../../../../server/incidencias/anotar-issue/)), por el cliente que le pasa la app.
-- Compartido de incidencias ([compartido](../compartido/)): quién ve una nota y sus iconos, la flecha de desplegar, las etiquetas del método y la nota en el bridge (`ayudantes-bridge.js`).
+- Compartido de incidencias ([compartido](../compartido/)): quién ve una nota y sus iconos, la flecha de desplegar, las etiquetas del método, la nota en el bridge (`ayudantes-bridge.js`) y la entrada de un menú (`menu.css`).
 - Compartido global: `ui/html.js` (`esc` y `svg`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado), `ayudantes-red.js` (el bridge falso por red) y `ayudantes-marcas.js` (`conMarca`), y `ui/api.js` (`createApi`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con la issue en el workspace del bridge, y `ayudantes-marcas.js`.
 
@@ -24,4 +24,4 @@ Las pruebas encuentran cada pieza por su marca `data-marca` (`la-nota`, `enviar-
 
 ## Estilos
 
-`escribir-nota.css`: la barra, el botón de quién la verá (en negro con Pública), la ficha de la etiqueta, el texto, el botón de etiquetas, Enviar, el aviso de pública, el de lo que falta y los dos menús, encima de la barra. Ya no están en `web/src/issues/issues.css`, salvo la entrada de los menús (`nt-menu-in`), de la que lleva copia; la copia va en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa.
+`escribir-nota.css`: la barra, el botón de quién la verá (en negro con Pública), la ficha de la etiqueta, el texto, el botón de etiquetas, Enviar, el aviso de pública, el de lo que falta y los dos menús, encima de la barra. Ya no están en `web/src/issues/issues.css`. La entrada de los menús (`nt-menu-in`) viene del compartido de incidencias (`compartido/menu.css`).
