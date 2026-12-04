@@ -36,16 +36,16 @@ test('Seguimiento: con Jira, su clave y estado en lugar del motivo', () => {
   assert.match(open, /<b>7 días<\/b> sin moverse/);
 });
 
-test('escalado del equipo: dueño, el Jira enlazado y, si es de otro, Reasignar (un solo botón)', () => {
+test('escalado del equipo: dueño, Detalle, el Jira enlazado y, si es de otro, Reasignar', () => {
   const e = (o) => issue({ status: 'PENDING', modified: '2026-10-28 11:00', owner: 'Luis <x>', mine: false, jira: { key: 'SISUPAC-1', state: 'open', url: 'https://jira/browse/SISUPAC-1' }, ...o });
   const other = teamItem(e(), now);
   assert.match(other, /<span class="iss-owner">Luis &lt;x&gt;<\/span>/);
-  assert.match(other, /<div class="iss-esc-acts"><a href="https:\/\/jira\/browse\/SISUPAC-1" target="_blank" rel="noopener" title="Abrir SISUPAC-1 en Jira">Jira ↗<\/a>/);
+  assert.match(other, /<div class="iss-esc-acts"><button type="button" data-esc-detail="SISUPAC-1">Detalle<\/button><a href="https:\/\/jira\/browse\/SISUPAC-1" target="_blank" rel="noopener" title="Abrir SISUPAC-1 en Jira">Jira ↗<\/a>/);
   assert.match(other, /<button type="button" data-esc-reassign="INC1">Reasignar<\/button><\/div>/);
   assert.doesNotMatch(other, /data-esc-take/);
   const mine = teamItem(e({ mine: true, jira: { key: 'SISUPAC-1', state: 'open' } }), now);
   assert.match(mine, /<span class="iss-owner mine">Tuya<\/span>/);
-  assert.doesNotMatch(mine, /iss-esc-acts/);
+  assert.match(mine, /<div class="iss-esc-acts"><button type="button" data-esc-detail="SISUPAC-1">Detalle<\/button><\/div>/);   // la mía: solo su detalle (sin base de Jira, sin enlace)
   assert.match(teamItem(e({ owner: '' }), now), /Sin dueño/);
 });
 
@@ -53,4 +53,9 @@ test('Seguimiento · Mías: «Traspasar» bajo los días, solo si la tengo cogid
   const mine = (o) => mineWaitingItem(issue({ status: 'PENDING', modified: '2026-10-28 11:00', ...o }), now);
   assert.match(mine({ claimed: true }), /^<div class="iss-esc-row"><button class="iss-item" data-id="INC1">[\s\S]*<div class="iss-esc-acts"><button type="button" data-desk-transfer="INC1">Traspasar<\/button><\/div><\/div>$/);
   assert.doesNotMatch(mine({ claimed: false }), /data-desk-transfer/, 'asignada en Remedy sin cogerla en SIA: la base no la traspasa');
+});
+
+test('una de las mías en Seguimiento: Detalle de su escalado, el Jira enlazado y Traspasar si la tengo cogida', () => {
+  const html = mineWaitingItem(issue({ status: 'PENDING', modified: '2026-10-28 11:00', claimed: true, jira: { key: 'SISUPAC-1', state: 'open', url: 'https://jira/browse/SISUPAC-1' } }), now);
+  assert.match(html, /<div class="iss-esc-acts"><button type="button" data-esc-detail="SISUPAC-1">Detalle<\/button><a href="https:\/\/jira\/browse\/SISUPAC-1"[^>]*>Jira ↗<\/a><button type="button" data-desk-transfer="INC1">Traspasar<\/button><\/div>/);
 });

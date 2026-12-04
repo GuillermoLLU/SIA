@@ -8,6 +8,8 @@ export const createIssuesApi = (api) => {
     desk: () => api('/issues'),
     // mirar los Jira de los escalados del equipo ahora, sin esperar a la media hora
     checkJira: () => api('/issues/escalations/check', { method: 'POST', body: {} }),
+    // el detalle de un escalado del seguimiento: su Jira, leído ahora (solo lectura)
+    escalationDetail: async (key) => (await api(`/issues/escalations/${encodeURIComponent(key)}`)).ticket,
     next: () => api('/issues/next', { method: 'POST', body: {} }),
     teammates: async () => (await api('/issues/teammates')).teammates,
     // por su número de Remedy, sea de quien sea (atender la llamada de un centro)

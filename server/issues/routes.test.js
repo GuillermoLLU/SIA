@@ -203,7 +203,7 @@ test('GET /: los escalados del equipo, de todos, con el estado de su Jira y cuá
   const { body } = await setup([{ issue_id: 'INC5', user_id: 'u-luis', user_name: 'Luis' }], { issues, jira, jiraUrl: () => 'https://jira.ejemplo' }).call('GET', []);
   assert.equal(body.escalations.checkedAt, '2026-10-04T10:30:00.000Z');
   assert.deepEqual(body.escalations.items.map((e) => [e.id, e.owner, e.mine, e.jira.key, e.jira.state]),
-    [['INC5', 'Luis', false, 'SISUPAC-9300', 'resolved'], ['INC4', 'LUIS PEREZ', false, 'SISUPAC-9211', 'open']]);
+    [['INC5', '', false, 'SISUPAC-9300', 'resolved'], ['INC4', 'LUIS PEREZ', false, 'SISUPAC-9211', 'open']]);
   assert.equal(body.escalations.items[0].jira.url, 'https://jira.ejemplo/browse/SISUPAC-9300');
 });
 
@@ -424,4 +424,10 @@ test('al escalar, la nota de escalado («Escalado a <ticket>», ESCALADO) y el m
   await other.call('POST', ['INC7', 'escalate'], ESC);
   assert.deepEqual(other.calls.filter(([fn]) => fn === 'platform_add_issue_note').map(([, a]) => a.p_body),
     ['Hola, hemos escalado el problema al equipo responsable para que lo analice. Os iremos informando de cualquier novedad. Un saludo.']);
+});
+
+test('Seguimiento: el detalle de un escalado, su Jira (sin buscador de Jira, 404)', async () => {
+  const { call } = setup();
+  const got = await call('GET', ['escalations', 'SISUPAC-1']);
+  assert.deepEqual([got.status, got.body.error], [404, 'Ese Jira no existe o no se puede ver.']);
 });

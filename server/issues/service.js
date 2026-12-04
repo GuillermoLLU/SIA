@@ -26,7 +26,7 @@ const WEEKS = 12;
 // solo dice de cuándo son los datos (taken); lo medido en SIA se mide a día de hoy.
 const NO_JIRA = { states: () => new Map(), checkedAt: () => null, check: async () => {} };
 // sin buscador de Jira (pruebas): Escalar abre sin escalados parecidos
-const NO_SIMILAR = { similar: async () => [], review: async () => [] };
+const NO_SIMILAR = { similar: async () => [], review: async () => [], detail: async () => null };
 // Lo que se le dice al centro al escalar (nota pública), con el ticket al que se ha escalado si lo hay.
 export const centerMessage = (ticket) => `Hola, hemos escalado el problema al equipo responsable para que lo analice${ticket ? `, con el ticket ${ticket}` : ''}. Os iremos informando de cualquier novedad. Un saludo.`;
 
@@ -208,6 +208,15 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       const { issues } = source.load();
       const waitingOf = (key) => issues.filter((i) => OPEN.has(i.status) && jiraKey(i.vendorTicket)?.key === key).map((i) => ({ id: i.id, center: i.center }));
       return { tickets: await similar.similar(issue, { projects, near }, waitingOf) };
+    },
+    // El detalle de un escalado del seguimiento de la mesa: su Jira, leído ahora (solo lectura), con las incidencias de
+    // la foto que lo esperan → { ticket }. 404 si no existe o no se puede ver.
+    async escalationDetail(who, key) {
+      const { issues } = source.load();
+      const waitingOf = (k) => issues.filter((i) => OPEN.has(i.status) && jiraKey(i.vendorTicket)?.key === k).map((i) => ({ id: i.id, center: i.center }));
+      const ticket = await similar.detail(String(key || '').toUpperCase(), waitingOf);
+      if (!ticket) throw fail('Ese Jira no existe o no se puede ver.', 404);
+      return { ticket };
     },
     // La segunda revisión al escalar: lo abierto ahora en Jira en el proyecto elegido, de todos los centros (solo
     // lectura) → { tickets }. team: su Equipo Asignado (ITSMECOM).

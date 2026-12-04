@@ -77,3 +77,15 @@ test('solo los Jira abiertos por el equipo: su informador, del equipo Indra (la 
     assert.match(jql, / AND created >= -90d AND /);   // y de los últimos tres meses
   }
 });
+
+test('el detalle de un escalado del seguimiento: un Jira por su clave, solo un GET; si no existe o la clave no vale, nada', async () => {
+  const calls = [];
+  const fetch = async (url, opts) => { calls.push({ url, opts }); return { ok: true, json: async () => ({ issues: url.includes('SISUPAC-1') ? [jiraIssue('SISUPAC-1', 'x')] : [] }) }; };
+  const j = createJiraSimilar({ config: CONFIG, fetch });
+  const t = await j.detail('SISUPAC-1', () => [{ id: 'INC1', center: '1' }]);
+  assert.deepEqual([t.ticket, t.state, t.issues, t.why], ['SISUPAC-1', 'En Curso', 1, []]);
+  assert.deepEqual([calls[0].opts.method, calls[0].opts.body, decodeURIComponent(calls[0].url).includes('jql=key = SISUPAC-1')], ['GET', undefined, true]);
+  assert.equal(await j.detail('SISUPAC-2'), null);
+  assert.equal(await j.detail('key = x OR 1=1'), null);
+  assert.equal(calls.length, 2, 'la clave que no vale ni se pregunta');
+});

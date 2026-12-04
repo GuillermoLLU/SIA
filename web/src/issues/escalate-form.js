@@ -76,8 +76,9 @@ const foundCard = (o, v, dests, reco = null) => card('linked', o.ticket, v.linke
 // del catálogo (escalate-catalog.js).
 const fact = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
 // Arriba, una sola fila: «Volver al listado» a la izquierda, el título centrado y el ticket a la derecha.
-export const ticketDetailHtml = (o, dests) => `<header class="iss-esc-detail-h">
-      <button type="button" class="lab-btn iss-esc-detail-back" data-detail-back>${BACK_ARROW}Volver al listado</button>
+// close: fuera de Escalar (el seguimiento de la mesa), «Cerrar» en lugar de «Volver al listado».
+export const ticketDetailHtml = (o, dests, { close = false } = {}) => `<header class="iss-esc-detail-h">
+      <button type="button" class="lab-btn iss-esc-detail-back" data-detail-back>${close ? 'Cerrar' : `${BACK_ARROW}Volver al listado`}</button>
       <h3>${esc(o.title)}</h3>
       <b class="iss-mono">${esc(o.ticket)}</b>
     </header>

@@ -137,5 +137,17 @@ export const createJiraSimilar = ({ config, fetch = globalThis.fetch, timeoutMs 
     return found.map((x) => { const { score, ...t } = ticketOf(x, { center: '', near: [], words: [], waiting: waitingOf(x.key) }); return { ...t, why: [] }; });
   };
 
-  return { ready, similar, review };
+  // El detalle de un escalado del seguimiento: un Jira por su clave (solo lectura) → ticket (como ticketOf) | null.
+  const KEY = /^[A-Z][A-Z0-9]{1,20}-\d{1,8}$/;
+  const detail = async (key, waitingOf = () => []) => {
+    if (!ready()) throw fail('Configura Jira en ⚙️ Credenciales → Jira para ver el detalle del escalado.', 400);
+    if (!KEY.test(key || '')) return null;
+    let found;
+    try { found = await search(`key = ${key}`, 1); } catch (e) { throw explain(e); }
+    if (!found.length) return null;
+    const { score, ...t } = ticketOf(found[0], { center: '', near: [], words: [], waiting: waitingOf(found[0].key) });
+    return { ...t, why: [] };
+  };
+
+  return { ready, similar, review, detail };
 };

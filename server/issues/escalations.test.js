@@ -5,18 +5,22 @@ import { pendingKeys, teamEscalations } from './escalations.js';
 const issue = (id, over = {}) => ({ id, status: 'PENDING', vendorTicket: '', assignee: '', modified: '2026-11-10 09:00', ...over });
 const me = { id: 'u-ana', name: 'Ana López' };
 
-test('los Jira que hay que mirar: de las pendientes, sin repetir', () => {
+test('los Jira que hay que mirar: de las que siguen abiertas en Remedy, sin repetir', () => {
   const issues = [issue('INC1', { vendorTicket: 'TEC: SGAEWMSAP-7037' }), issue('INC2', { vendorTicket: 'SGAEWMSAP-7037' }),
-    issue('INC3', { vendorTicket: 'llamado' }), issue('INC4', { status: 'IN_PROGRESS', vendorTicket: 'SISUPAC-1' })];
-  assert.deepEqual(pendingKeys(issues), ['SGAEWMSAP-7037']);
+    issue('INC3', { vendorTicket: 'llamado' }), issue('INC4', { status: 'IN_PROGRESS', vendorTicket: 'SISUPAC-1' }),
+    issue('INC5', { status: 'RESOLVED', vendorTicket: 'SISUPAC-2' })];
+  assert.deepEqual(pendingKeys(issues), ['SGAEWMSAP-7037', 'SISUPAC-1']);
 });
 
-test('los escalados del equipo: de todos, con su dueño y si es mío', () => {
-  const issues = [issue('INC1', { vendorTicket: 'SISUPAC-1', assignee: 'ANA LOPEZ GARCIA' }), issue('INC2', { vendorTicket: 'SISUPAC-2' }), issue('INC3', { vendorTicket: 'SISUPAC-3', assignee: 'LUIS PEREZ' })];
-  const claims = [{ issue_id: 'INC2', user_id: 'u-javi', user_name: 'Javier Varela' }];
+test('el seguimiento: escaladas a Jira con el Remedy abierto, de todos; mías, las que tengo asignadas en Remedy', () => {
+  const issues = [issue('INC1', { vendorTicket: 'ITD: SISUPAC-1', assignee: 'ANA LOPEZ GARCIA', status: 'IN_PROGRESS' }), issue('INC2', { vendorTicket: 'SISUPAC-2' }),
+    issue('INC3', { vendorTicket: 'SISUPAC-3', assignee: 'LUIS PEREZ' }), issue('INC4', { vendorTicket: 'SISUPAC-4', assignee: 'ANA LOPEZ GARCIA', status: 'RESOLVED' }),
+    issue('INC5', { vendorTicket: 'ITS: MAE: INC000027778368', assignee: 'ANA LOPEZ GARCIA' })];
+  // cogida en SIA por otra persona: sigue siendo de quien la tiene asignada en Remedy
+  const claims = [{ issue_id: 'INC2', user_id: 'u-javi', user_name: 'Javier Varela' }, { issue_id: 'INC1', user_id: 'u-ana', user_name: 'Ana López' }];
   const list = teamEscalations(issues, claims, new Map(), me);
-  assert.deepEqual(list.map((e) => [e.id, e.owner, e.mine, e.jira.state]),
-    [['INC1', 'ANA LOPEZ GARCIA', true, 'open'], ['INC2', 'Javier Varela', false, 'open'], ['INC3', 'LUIS PEREZ', false, 'open']]);
+  assert.deepEqual(list.map((e) => [e.id, e.owner, e.mine, e.claimed]),
+    [['INC1', 'ANA LOPEZ GARCIA', true, true], ['INC2', '', false, false], ['INC3', 'LUIS PEREZ', false, false]]);   // ni la resuelta ni la escalada sin Jira
 });
 
 test('los escalados del equipo: primero los Jira resueltos y luego lo más parado', () => {
