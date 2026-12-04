@@ -1,11 +1,11 @@
 import path from 'node:path';
 import { crearInforme } from './informe.js';
 import { GRUPO } from './constantes.js';
-import { SIN_COPIA_GUARDADA } from './constantes-copia.js';
-import { copiasEn, leerLaGuardada, nombreDeLaCopia, recorrer, sinDatos } from './ayudantes-copia.js';
+import { NOMBRE_DE_LA_COPIA, SIN_COPIA_GUARDADA } from './constantes-copia.js';
+import { copiasEn, leerLaGuardada, recorrer, sinDatos } from './ayudantes-copia.js';
 
 export const crearCopia = ({ repositorio, carpeta, fs, ahora, registrar }) => {
-  const fichero = path.join(carpeta, nombreDeLaCopia());
+  const fichero = path.join(carpeta, NOMBRE_DE_LA_COPIA);
   const estado = { datos: SIN_COPIA_GUARDADA };
 
   const metaDeJira = (mensaje = '') => ({ at: repositorio.ultimaDeJira(), tickets: [...repositorio.ticketsDeJira().values()].filter((ticket) => ticket.found).length, message: mensaje });

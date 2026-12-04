@@ -213,7 +213,7 @@ test('borrarTodo de una base vacía: no avisa de nada', async () => {
 });
 
 test('sin reloj, la hora de verdad', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sia-repo-')), repo = crearRepositorio({ DatabaseSync, fichero: path.join(dir, 'x.sqlite'), fs });
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sia-repo-')), repo = crearRepositorio({ DatabaseSync, fichero: path.join(dir, 'x.sqlite'), fs, ahora: () => new Date() });
   guardar(repo, filaDelGrupo());
   assert.match(todas(repo)[0].LASTUPDATE_BBDD, /^\d{4}-\d\d-\d\dT/);
   repo.cerrar();

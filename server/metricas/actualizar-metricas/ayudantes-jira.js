@@ -10,7 +10,7 @@ export const explicar = (error) => {
   return falla(`Jira: ${error?.message || 'error desconocido'}`);
 };
 
-export const ticketDe = (clave, campos = {}, historial = null) => ({
+export const ticketDe = (clave, campos = {}, historial) => ({
   key: clave, created: enHoraDeMadrid(campos.created), resolved: enHoraDeMadrid(campos.resolutiondate), status: campos.status?.name || '',
   team: campos[CAMPO_DE_EQUIPO]?.displayName || campos[CAMPO_DE_EQUIPO]?.name || '',
   moves: historial ? saltosDe(historial).length : null, hops: historial ? saltosDe(historial) : null,

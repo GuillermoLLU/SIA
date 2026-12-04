@@ -1,7 +1,7 @@
 import { GUARDAR_TICKET, ID, LOTE_DE_BORRADO } from './constantes-repositorio.js';
 import { abrirBase, borrarLote, ceder, columnasDe, crearTransaccion, enTransaccion, vaciosANada } from './ayudantes-repositorio.js';
 
-export const crearRepositorio = ({ DatabaseSync, fichero, fs, ahora = () => new Date() }) => {
+export const crearRepositorio = ({ DatabaseSync, fichero, fs, ahora }) => {
   const db = abrirBase({ DatabaseSync, fichero, fs });
   const tiene = (...columnas) => columnas.every((columna) => columnasDe(db, 'incidents').includes(columna));
 

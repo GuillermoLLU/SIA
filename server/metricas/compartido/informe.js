@@ -85,7 +85,7 @@ export const crearInforme = ({ start }) => {
     return out;
   };
 
-  const build = ({ file, generated, tickets = new Map(), jira: jiraMeta = null }) => {
+  const build = ({ file, generated, tickets, jira: jiraMeta }) => {
     if (!cols.id.length) throw new ErrorDeDatos(`No hay incidencias del grupo ${GRUPO} en los datos cargados.`);
     Object.assign(cols, escalations(tickets));
     cols.ce = centreNames(centres).map((name) => D.centre.id(name));

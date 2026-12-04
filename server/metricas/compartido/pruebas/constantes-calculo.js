@@ -38,3 +38,5 @@ export const EXAMPLES = [
   ['Devoluciones', 'devolución no procesada'],
   ['Despliegues, versiones y migraciones', 'nueva versión del launcher'],
 ];
+
+export const SIN_JIRA = { tickets: new Map(), jira: null };

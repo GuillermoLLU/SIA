@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { actualizarMetricas } from '../actualizar.js';
 import { PRIMERA_CARGA } from '../constantes-consulta.js';
 import { FORMATO } from '../../compartido/constantes.js';
-import { nombreDeLaCopia } from '../../compartido/ayudantes-copia.js';
+import { NOMBRE_DE_LA_COPIA } from '../../compartido/constantes-copia.js';
 import { filaDeRemedy } from '../../compartido/pruebas/ayudantes.js';
 import { INCIDENCIA } from '../../compartido/pruebas/constantes.js';
 import { filasQueSeQuedan, jiraFalso, snowflakeFalso } from './ayudantes.js';
@@ -19,7 +19,7 @@ test('la primera actualización, con el repositorio vacío: todo desde la primer
     snapshot: undefined, first: undefined, last: undefined, generated: '2026-10-14T08:00:00.000Z', jira: { at: null, tickets: 0, message: '' } });
   assert.deepEqual([counts, jira], [{ inserted: 1, updated: 0, unchanged: 0, kept: 0 }, meta.jira]);
   assert.deepEqual((await d.copia.leer()).cols.id, [7]);
-  assert.deepEqual(fs.readdirSync(d.carpeta).filter((f) => !/-(wal|shm)$/.test(f)).sort(), [nombreDeLaCopia(), 'incidencias.sqlite']);
+  assert.deepEqual(fs.readdirSync(d.carpeta).filter((f) => !/-(wal|shm)$/.test(f)).sort(), [NOMBRE_DE_LA_COPIA, 'incidencias.sqlite']);
 });
 
 test('las siguientes piden solo lo cambiado y aplican los criterios de siempre: nueva, más reciente, idéntica y más antigua', async (t) => {

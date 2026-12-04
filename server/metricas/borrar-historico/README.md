@@ -16,4 +16,4 @@
 
 - Compartido de métricas: la carga en curso, la copia y el repositorio local.
 - Compartido global: `shared/http.js` (`json` y `failed`).
-- Solo en las pruebas: un repositorio con una incidencia, su copia y un ticket de Jira (`pruebas/ayudantes.js`, `conUna`); de métricas, `abrirMetricas`, `servirRuta`, `INCIDENCIA`, `nombreDeLaCopia` y el arnés de e2e (`abrirConMetricas`); del global, `pedir`, `E2E`.
+- Solo en las pruebas: un repositorio con una incidencia, su copia y un ticket de Jira (`pruebas/ayudantes.js`, `conUna`); de métricas, `abrirMetricas`, `servirRuta`, `INCIDENCIA`, `NOMBRE_DE_LA_COPIA` y el arnés de e2e (`abrirConMetricas`); del global, `pedir`, `E2E`.

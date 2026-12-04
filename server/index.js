@@ -416,9 +416,9 @@ export const startBridge = async ({ env = process.env } = {}) => {
   let snowflakeSdk = null;
   const loadSdk = async () => (snowflakeSdk ??= (await import('snowflake-sdk')).default);
   loadSdk().catch((e) => console.error(`[sia] conector de Snowflake sin cargar (se reintenta al actualizar): ${e.message}`));
-  const repositorioDeMetricas = crearRepositorio({ DatabaseSync, fichero: path.join(metricas, 'incidencias.sqlite'), fs });
-  const cargaDeMetricas = crearCarga();
   const ahora = () => new Date();
+  const repositorioDeMetricas = crearRepositorio({ DatabaseSync, fichero: path.join(metricas, 'incidencias.sqlite'), fs, ahora });
+  const cargaDeMetricas = crearCarga();
   const copiaDeMetricas = crearCopia({ repositorio: repositorioDeMetricas, carpeta: metricas, fs, ahora, registrar: console.log });
   const enLaVpnDelCliente = async () => !vpnCfg.probeHost || onVpn(lookup, vpnCfg.probeHost);
   const dependenciasDeMetricas = { carga: cargaDeMetricas, copia: copiaDeMetricas, repositorio: repositorioDeMetricas, ahora, registrar: console.log };

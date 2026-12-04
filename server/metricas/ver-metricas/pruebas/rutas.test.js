@@ -28,7 +28,7 @@ test('con incidencias guardadas: las métricas calculadas', async (t) => {
 test('un fallo inesperado al leerlas: 500 sin detalles', async (t) => {
   const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'sia-metricas-'));
   t.after(() => fs.rmSync(carpeta, { recursive: true }));
-  const repositorio = crearRepositorio({ DatabaseSync, fichero: path.join(carpeta, 'incidencias.sqlite'), fs });
+  const repositorio = crearRepositorio({ DatabaseSync, fichero: path.join(carpeta, 'incidencias.sqlite'), fs, ahora: () => new Date() });
   repositorio.cerrar();
   const copia = crearCopia({ repositorio, carpeta, fs, ahora: () => new Date(), registrar: () => {} });
   const errores = t.mock.method(console, 'error', () => {});

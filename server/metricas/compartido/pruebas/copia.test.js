@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { crearCopia } from '../copia.js';
-import { nombreDeLaCopia } from '../ayudantes-copia.js';
 import { FORMATO } from '../constantes.js';
 import { fsFalso, repositorioFalso } from './ayudantes.js';
 import { filaDelInforme } from './ayudantes-calculo.js';
@@ -16,10 +15,6 @@ test('publicar calcula, escribe en un temporal y renombra, y la deja para leer',
   assert.equal(await copia.leer(), datos);
 });
 
-test('el nombre de la copia lleva su formato', () => {
-  assert.equal(nombreDeLaCopia(), `datos-f${FORMATO}.json`);
-  assert.equal(nombreDeLaCopia(4), 'datos-f4.json');
-});
 
 test('al calcular solo se cuentan las incidencias que entran en el informe; sin sincronizar, meta.jira es lo guardado', async () => {
   let contadas = 0;

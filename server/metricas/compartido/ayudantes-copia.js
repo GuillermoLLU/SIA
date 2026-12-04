@@ -1,9 +1,7 @@
 import path from 'node:path';
 import { FORMATO } from './constantes.js';
-import { COPIA_DE_ANTES, COPIAS, LOTE_DEL_CALCULO } from './constantes-copia.js';
+import { COPIA_DE_ANTES, COPIAS, LOTE_DEL_CALCULO, NOMBRE_DE_LA_COPIA } from './constantes-copia.js';
 import { ErrorDeDatos } from './error-de-datos.js';
-
-export const nombreDeLaCopia = (formato = FORMATO) => `datos-f${formato}.json`;
 
 const ceder = () => new Promise((listo) => setImmediate(listo));
 
@@ -24,11 +22,11 @@ const leerUna = (fs, fichero) => {
   }
 };
 
-export const leerLaGuardada = (fs, carpeta) => leerUna(fs, path.join(carpeta, nombreDeLaCopia())) || leerUna(fs, path.join(carpeta, COPIA_DE_ANTES));
+export const leerLaGuardada = (fs, carpeta) => leerUna(fs, path.join(carpeta, NOMBRE_DE_LA_COPIA)) || leerUna(fs, path.join(carpeta, COPIA_DE_ANTES));
 
 export const copiasEn = (fs, carpeta) => {
   const deLaCarpeta = fs.existsSync(carpeta) ? fs.readdirSync(carpeta).filter((nombre) => COPIAS.test(nombre)) : [];
-  return [...new Set([nombreDeLaCopia(), COPIA_DE_ANTES, ...deLaCarpeta])];
+  return [...new Set([NOMBRE_DE_LA_COPIA, COPIA_DE_ANTES, ...deLaCarpeta])];
 };
 
 export const sinDatos = (error) => {
