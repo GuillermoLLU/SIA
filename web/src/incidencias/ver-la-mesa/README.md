@@ -31,7 +31,7 @@ De cuándo son los datos y si están al día (`deCuandoEs`) es copia de `snapsho
 
 La lógica pura (`ayudantes-reglas.js`: las listas, si hay que repintar y de cuándo son los datos), lo que da a cada pieza (`ayudantes-piezas.js`) y el panel que pinta (`ayudantes-vista.js`) llevan unitarias y mutantes; pintarse, ponerse al día, entrar y volver, unitarias con el DOM simulado y relojes falsos, y el e2e.
 
-Las pruebas encuentran el panel por su marca `data-marca` (`la-mesa`) y sus piezas por las suyas. El e2e no mira textos.
+Las pruebas encuentran el panel y la mesa vacía por su marca `data-marca` (`la-mesa`, `mesa-vacia`) y sus piezas por las suyas. El e2e no mira textos.
 
 ## Estilos
 
