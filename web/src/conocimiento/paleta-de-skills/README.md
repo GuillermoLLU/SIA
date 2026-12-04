@@ -15,7 +15,7 @@ Cada vez que se abre empieza de cero, con la primera elegida.
 ## De qué depende
 
 - Compartido global: `ui/html.js` (`esc` y `fold`).
-- Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-marcas.js` (`conMarca`), `ui/pruebas/ayudantes-dom.js` (el DOM simulado) en las unitarias y el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) en el e2e.
+- Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-marcas.js` (`conMarca`), `ui/pruebas/ayudantes-dom.js` (el DOM simulado) en las unitarias y, en el e2e, el arnés de e2e de pantalla con el Copilot falso (`ui/pruebas/ayudantes-e2e-copilot.js`, `abrirConCopilot`, sobre `ayudantes-e2e.js` con `supabase-falso.js` y sus constantes), para que la portada del Chat salga con una cuenta conectada sin tocar la real.
 
 El e2e se queda en la portada del Chat: que una orden llegue a un chat en marcha lo prueba el e2e de [chat](../../asistente/chat/), con un Copilot falso.
 

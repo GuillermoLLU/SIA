@@ -14,7 +14,7 @@ Mientras arranca dice «Iniciando agente…» y, ya en pie, «Leyendo la issue�
 - El bridge: `GET /api/access/projects`, los proyectos que ve quien llama, del dominio conocimiento ([listar-proyectos-visibles](../../../../server/conocimiento/listar-proyectos-visibles/)), por el cliente que le pasa la app; y el chat ([empezar-chat](../../../../server/asistente/empezar-chat/), [abrir-chat-de-issue](../../../../server/asistente/abrir-chat-de-issue/) y [reenganchar-chat](../../../../server/asistente/reenganchar-chat/)).
 - Compartido global: `ui/html.js` (`esc`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-marcas.js` (`conMarca`) y `ui/pruebas/constantes.js` (`E2E`), en el e2e.
-- Compartido del dominio, solo en las pruebas: `compartido/pruebas/ayudantes-e2e.js` (`abrirConCopilot`, `conCortes`, `enOtraPestana` y `escribir`) y `constantes.js` (`SIN_ARRANCAR`), en el e2e.
+- Compartido del dominio, solo en las pruebas: `compartido/pruebas/ayudantes-e2e.js` (`conCortes`, `enOtraPestana` y `escribir`) y `constantes.js` (`SIN_ARRANCAR`), en el e2e; y del compartido global, `ui/pruebas/ayudantes-e2e-copilot.js` (`abrirConCopilot`).
 
 El aviso de que el agente arranca lo lleva aquí y en [portada](../portada/), y el de que Copilot no está instalado, aquí y en [panel-de-chat](../panel-de-chat/), cada uno con su copia.
 

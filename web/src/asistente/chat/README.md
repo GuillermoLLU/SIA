@@ -14,7 +14,7 @@ Con cada lista de chats decide qué hacer con los suyos: reenganchar el que se p
 
 - [panel-de-chat](../panel-de-chat/), [portada](../portada/), [hablar-con-el-chat](../hablar-con-el-chat/), [seguir-los-chats](../seguir-los-chats/) y [adjuntar](../adjuntar/), que le da la composición.
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-marcas.js` (`conMarca`) y `ui/pruebas/constantes.js` (`E2E`), en el e2e.
-- Compartido del dominio, solo en las pruebas: `compartido/pruebas/ayudantes-e2e.js` (`abrirChat`, `abrirConCopilot`, `abrirPortada`, `conCortes`, `enOtraPestana`, `escribir` y `preguntar`) y `constantes.js` (`QUIEN_CHATEA` y `SIN_ARRANCAR`), en el e2e.
+- Compartido del dominio, solo en las pruebas: `compartido/pruebas/ayudantes-e2e.js` (`abrirChat`, `abrirPortada`, `conCortes`, `enOtraPestana`, `escribir` y `preguntar`) y `constantes.js` (`QUIEN_CHATEA` y `SIN_ARRANCAR`), en el e2e; y del compartido global, `ui/pruebas/ayudantes-e2e-copilot.js` (`abrirConCopilot`).
 
 ## Estilos
 

@@ -14,7 +14,7 @@ Solo repinta las filas que cambian, y lo desplegado sigue desplegado.
 - Compartido del dominio: `compartido/markdown.js` (`MARKDOWN`) y `markdown.css`.
 - Compartido global: `ui/html.js` (`esc`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-marcas.js` (`conMarca`) y `ui/pruebas/constantes.js` (`E2E`), en el e2e.
-- Compartido del dominio, solo en las pruebas: `compartido/pruebas/ayudantes-e2e.js` (`abrirChat` y `escribir`) y `constantes.js` (`ACABADO`), en el e2e.
+- Compartido del dominio, solo en las pruebas: `compartido/pruebas/ayudantes-e2e.js` (`abrirChat` y `escribir`), en el e2e; y del compartido global, `ui/pruebas/constantes-copilot.js` (`ACABADO`, el fin de un turno del Copilot falso).
 
 Qué extensiones son de imagen lo dice aquí y en [adjuntar](../adjuntar/), y el nombre sin su turno lo quita aquí y en [caja-de-escribir](../caja-de-escribir/), cada uno con su copia. La burbuja de Copilot se dibuja aquí y en [en-directo](../en-directo/), cada uno con sus estilos.
 
