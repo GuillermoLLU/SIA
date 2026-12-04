@@ -10,11 +10,10 @@ import { pickClick, openPicker, closePickers } from '../ui/picker.js';
 // openChat(host, issue) → { dispose }: el chat de la issue (lo pone main.js).
 // dialogs: los diálogos de la app (ui/dialog.js).
 
-export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion, crearSeguimiento, crearDevolucion, crearCogida, crearCarga, crearMirada, crearSeguimientoDeEscalados, crearDatos, detalleHtml, relacionadasHtml, crearAcciones, crearPantalla, cifrasHtml, historicoHtml, diaHtml, enCursoHtml, resueltasHtml, crearCajaDeTraspaso, crearMesa }) => {
+export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion, crearSeguimiento, crearDevolucion, crearCogida, crearCarga, crearMirada, crearSeguimientoDeEscalados, crearDatos, detalleHtml, relacionadasHtml, crearAcciones, crearPantalla, cifrasHtml, historicoHtml, diaHtml, enCursoHtml, resueltasHtml, crearCajaDeTraspaso, crearMesa, crearApertura }) => {
   const failed = (text) => (toast?.error || toast)?.(text);   // lo que falla, en rojo
-  let opened = null, chat = null;
+  let opened = null;
   let issue = null; // la issue abierta: Escalar mira su criticidad, su estado y su ticket
-  const closeChat = () => { chat?.dispose(); chat = null; };
   const seguimiento = crearSeguimiento(root, { yo: me });
   const datos = crearDatos(root);
   const escritura = crearEscritura(root, { avisar: toast, alAnotar: seguimiento.ponerseAlDia });
@@ -25,27 +24,9 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
   const cajaDeTraspaso = crearCajaDeTraspaso(root);
   const pantalla = crearPantalla(root, { alEnsenarSeguimiento: seguimiento.alEnsenar, alVolver: () => mesa.volverAlPanel() });
 
-  const renderIssue = ({ issue: i, sameCenter, timeline }) => {
-    mesa.dejarPorUnaIssue();
-    const mine = i.claimedBy && mesa.datos()?.desk.some((d) => d.id === i.id && d.claimed);
-    opened = i.id;
-    issue = i;
-    closeChat();
-    closeAction();
-    cajaDeTraspaso.esconder();
-    const ahora = new Date();
-    const panel = seguimiento.mostrar(i, timeline);
-    pantalla.abrir({ issue: i, delMismoCentro: sameCenter, pestanaDeSeguimiento: seguimiento.pestana(), seguimiento: panel, barra: escritura.barraHtml(i.id), datos: datos.tarjetaHtml(i, ahora), detalle: detalleHtml(i), relacionadas: relacionadasHtml(i, sameCenter, ahora), cabecera: i.status === 'PENDING' ? acciones.cabeceraEscaladaHtml(i) : acciones.cabeceraHtml(i, mine), grandes: i.status === 'PENDING' ? acciones.grandesHtml(i, ahora, mine) : '' });
-    const chatHost = pantalla.huecoDelChat();   // pendiente de un tercero no hay chat
-    chatHost?.addEventListener('chat-open', datos.plegar); // con el chat en marcha, los datos se pliegan a su resumen
-    chat = chatHost ? openChat?.(chatHost, i) || null : null;
-    root.scrollTop = 0;
-  };
-
   const carga = crearCarga(root, { avisar: toast, avisarDelFallo: failed, alEmpezar: () => mesa.pintar(), alCargar: () => mesa.ponerseAlDia() });
   const mirada = crearMirada(root, { avisar: toast, avisarDelFallo: failed, alMirar: () => mesa.ponerseAlDia() });
-  const openIssue = async (id) => renderIssue(await api.get(id));
-  const cogida = crearCogida(root, { avisar: toast, avisarDelFallo: failed, alCoger: () => mesa.ponerseAlDia(), abrirIssue: openIssue });
+  const cogida = crearCogida(root, { avisar: toast, avisarDelFallo: failed, alCoger: () => mesa.ponerseAlDia(), abrirIssue: (id) => apertura.abrir(id) });
 
   // Pulsar el fondo cierra la ventana de una acción; soltar fuera tras seleccionar texto dentro, no.
   const pressedInModal = pressStartedIn(root, (t) => !!t.closest('.iss-modal > *'));
@@ -54,8 +35,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     if (pickClick(root, t)) return;
     try {
       if (t.closest('[data-act-cancel]') || (t.classList.contains('iss-modal') && e.detail < 2 && !pressedInModal())) return closeAction();
-      const r = t.closest('[data-id]');
-      if (r) return openIssue(r.dataset.id);
     } catch (err) { failed(err.message); }
   });
   // Acciones: su formulario encima de la pantalla de trabajo. De momento se
@@ -71,7 +50,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
   const traspaso = crearTraspaso(root, { avisar: toast, alTraspasar: () => mesa.ponerseAlDia(), alAnotar: seguimiento.ponerseAlDia });
   const contacto = crearContacto(root, { avisar: toast, alAnotar: seguimiento.ponerseAlDia });
   const reclamacion = crearReclamacion(root, { avisar: toast, alAnotar: seguimiento.ponerseAlDia });
-  const reasignacion = crearReasignacion(root, { yo: me, avisar: toast, alQuedarmela: (id) => (mesa.enLaMesa() ? mesa.ponerseAlDia() : openIssue(id)) });
+  const reasignacion = crearReasignacion(root, { yo: me, avisar: toast, alQuedarmela: (id) => (mesa.enLaMesa() ? mesa.ponerseAlDia() : apertura.abrir(id)) });
   const escalador = crearEscalador(root, { dialogos: dialogs, avisar: toast, alEscalar: async (target, mode) => {
     const rootCause = issue?.status === 'RESOLVED';
     await mesa.volverConLoNuevo(closeAction);
@@ -105,10 +84,11 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     return openAction('transfer');
   } });
 
-  const mesa = crearMesa(root, { api, piezas: { cifras: cifrasHtml, enCurso: enCursoHtml, seguimiento: escalados.tarjetaHtml, resueltas: resueltasHtml, dia: diaHtml, fecha: carga.fechaHtml, boton: cogida.botonHtml, llamada: () => atencion.tarjeta, historico: historicoHtml, cargar: carga.botonHtml }, ocupadas: [carga.eligiendo, atencion.ocupada], alPintar: () => { closeChat(); cajaDeTraspaso.esconder(); }, alVolverConLaIssue: pantalla.volverAEntrar });
+  const apertura = crearApertura(root, { api, pantalla, seguimiento, piezas: { barra: escritura.barraHtml, datos: datos.tarjetaHtml, detalle: detalleHtml, relacionadas: relacionadasHtml, cabecera: acciones.cabeceraHtml, cabeceraEscalada: acciones.cabeceraEscaladaHtml, grandes: acciones.grandesHtml }, alArrancarElChat: datos.plegar, abrirChat: openChat, laMesa: () => mesa.datos(), alAbrir: (i) => { mesa.dejarPorUnaIssue(); opened = i.id; issue = i; closeAction(); cajaDeTraspaso.esconder(); }, avisarDelFallo: failed });
+  const mesa = crearMesa(root, { api, piezas: { cifras: cifrasHtml, enCurso: enCursoHtml, seguimiento: escalados.tarjetaHtml, resueltas: resueltasHtml, dia: diaHtml, fecha: carga.fechaHtml, boton: cogida.botonHtml, llamada: () => atencion.tarjeta, historico: historicoHtml, cargar: carga.botonHtml }, ocupadas: [carga.eligiendo, atencion.ocupada], alPintar: () => { apertura.cerrarElChat(); cajaDeTraspaso.esconder(); }, alVolverConLaIssue: pantalla.volverAEntrar });
 
   return {
     show: () => mesa.ensenar(),
-    dispose: () => { resolver.soltar(); escalador.soltar(); seguimiento.soltar(); escritura.soltar(); edicion.soltar(); devolucion.soltar(); cogida.soltar(); carga.soltar(); mirada.soltar(); escalados.soltar(); datos.soltar(); acciones.soltar(); atencion.soltar(); pantalla.soltar(); cajaDeTraspaso.soltar(); mesa.soltar(); closeChat(); },
+    dispose: () => { resolver.soltar(); escalador.soltar(); seguimiento.soltar(); escritura.soltar(); edicion.soltar(); devolucion.soltar(); cogida.soltar(); carga.soltar(); mirada.soltar(); escalados.soltar(); datos.soltar(); acciones.soltar(); atencion.soltar(); pantalla.soltar(); cajaDeTraspaso.soltar(); apertura.soltar(); mesa.soltar(); apertura.cerrarElChat(); },
   };
 };

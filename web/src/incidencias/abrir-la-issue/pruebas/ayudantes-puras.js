@@ -1,0 +1,15 @@
+import { ABIERTA, ISSUE, MESA } from './constantes.js';
+
+export const issue = (cambios) => ({ ...ISSUE, ...cambios });
+
+export const abierta = (cambios) => ({ ...ABIERTA, issue: issue(cambios) });
+
+export const aperturaQueApunta = (mesa = MESA) => {
+  const llamadas = [];
+  const pieza = (nombre) => (...args) => { llamadas.push([nombre, ...args]); return nombre; };
+  const seguimiento = { mostrar: pieza('mostrar'), pestana: pieza('pestana') };
+  const piezas = Object.fromEntries(['barra', 'datos', 'detalle', 'relacionadas', 'cabecera', 'cabeceraEscalada', 'grandes'].map((n) => [n, pieza(n)]));
+  return { llamadas, a: { seguimiento, piezas, laMesa: () => mesa } };
+};
+
+export const argumentosDe = (llamadas, nombre) => llamadas.find(([pieza]) => pieza === nombre).slice(1);
