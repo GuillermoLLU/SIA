@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
-import { entrando, montar, pintada, tic } from './ayudantes.js';
+import { entrando, montar, pedidasEn, pintada, tic } from './ayudantes.js';
 import { datos } from './ayudantes-puras.js';
 import { DATOS } from './constantes.js';
 
@@ -71,14 +71,13 @@ test('si al ponerse al día salen listas que antes no estaban, empiezan arriba d
 test('no se pone al día escondida, con una pieza ocupada, con una ventana o un selector abiertos, ni con una issue abierta', async (t) => {
   const { raiz, mesa, sucesos, ocupacion } = montar(t);
   await mesa.ensenar();
-  const pedidas = () => sucesos.filter((s) => s === 'pedida').length;
   const cuantas = [];
-  raiz.hidden = true; await tic(t); cuantas.push(pedidas()); raiz.hidden = false;
-  ocupacion.ocupada = true; await tic(t); cuantas.push(pedidas()); ocupacion.ocupada = false;
-  raiz.insertAdjacentHTML('beforeend', '<div class="iss-modal" data-marca="ventana"></div>'); await tic(t); cuantas.push(pedidas()); raiz.querySelector(conMarca('ventana')).remove();
-  raiz.insertAdjacentHTML('beforeend', '<div data-pick data-marca="selector"><button aria-expanded="true"></button></div>'); await tic(t); cuantas.push(pedidas()); raiz.querySelector(conMarca('selector')).remove();
-  Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); await tic(t); cuantas.push(pedidas()); delete document.visibilityState;
-  mesa.dejarPorUnaIssue(); await tic(t); cuantas.push(pedidas());
+  raiz.hidden = true; await tic(t); cuantas.push(pedidasEn(sucesos)); raiz.hidden = false;
+  ocupacion.ocupada = true; await tic(t); cuantas.push(pedidasEn(sucesos)); ocupacion.ocupada = false;
+  raiz.insertAdjacentHTML('beforeend', '<div class="iss-modal" data-marca="ventana"></div>'); await tic(t); cuantas.push(pedidasEn(sucesos)); raiz.querySelector(conMarca('ventana')).remove();
+  raiz.insertAdjacentHTML('beforeend', '<div data-pick data-marca="selector"><button aria-expanded="true"></button></div>'); await tic(t); cuantas.push(pedidasEn(sucesos)); raiz.querySelector(conMarca('selector')).remove();
+  Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); await tic(t); cuantas.push(pedidasEn(sucesos)); delete document.visibilityState;
+  mesa.dejarPorUnaIssue(); await tic(t); cuantas.push(pedidasEn(sucesos));
   assert.deepEqual(cuantas, [1, 1, 1, 1, 1, 1]);
 });
 

@@ -24,3 +24,5 @@ export const tic = async (t) => {
 };
 
 export const entrando = (raiz) => raiz.classList.contains('iss-enter');
+
+export const pedidasEn = (sucesos) => sucesos.filter((suceso) => suceso === 'pedida').length;
