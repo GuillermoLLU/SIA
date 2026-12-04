@@ -12,7 +12,7 @@ Dividir una issue que trae dos problemas, desde «Otras acciones» de su pantall
 
 - Ningún endpoint del bridge: de momento solo avisa.
 - Del navegador: `FormData`.
-- Compartido de incidencias ([compartido](../compartido/)): los nombres de las criticidades (`constantes.js`), el aviso de lo que falta y los campos de la ventana (`ayudantes-ventana.js`) y el fondo y los estilos del formulario de las ventanas (`ventana.css`).
+- Compartido de incidencias ([compartido](../compartido/)): los nombres de las criticidades (`constantes.js`), el aviso de lo que falta y los campos de la ventana (`ayudantes-ventana.js`), la letra fija de un código (`codigo.css`) y el fondo y los estilos del formulario de las ventanas (`ventana.css`).
 - Compartido global: `ui/html.js` (`esc`) y `ui/dialog.js` (`onEscape`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-marcas.js` (`conMarca`) en las unitarias, y en el e2e el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con la issue en el workspace del bridge y la da por cogida con `cogidas`, y `ayudantes-marcas.js`.
 
@@ -20,4 +20,4 @@ Las pruebas encuentran cada pieza por su marca `data-marca` (`ventana-de-dividir
 
 ## Estilos
 
-`dividir-issue.css`: la ventana grande con sus dos columnas, la fila del título y los datos, lo que dice el centro con el aviso de la nueva vacía, y el pie. La letra fija del número (`.iss-code`) es copia de `web/src/issues/issues.css` y va en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras se cargue `issues.css`, que importa el Backlog, manda el suyo y la copia no lo pisa. El fondo de la ventana (`.iss-modal`) y las del formulario (`.iss-act-form` y `.iss-act-err`) vienen del compartido de incidencias (`compartido/ventana.css`).
+`dividir-issue.css`: la ventana grande con sus dos columnas, la fila del título y los datos, lo que dice el centro con el aviso de la nueva vacía, y el pie. La letra fija del número (`.iss-code`) viene del compartido de incidencias (`compartido/codigo.css`), y el fondo de la ventana (`.iss-modal`) y las del formulario (`.iss-act-form` y `.iss-act-err`), de su `compartido/ventana.css`.

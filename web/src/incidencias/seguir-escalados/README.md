@@ -29,7 +29,7 @@ Abrir una issue al pulsar su fila lo hace [abrir-la-issue](../abrir-la-issue/), 
 ## De qué depende
 
 - El bridge, por la mesa: los escalados vienen con la mesa (`GET /api/issues`, [ver-mesa](../../../../server/incidencias/ver-mesa/)).
-- Compartido de incidencias ([compartido](../compartido/)): los nombres de los motivos (`constantes.js`), las fechas (`ayudantes-fechas.js`: el día y la hora de una fecha de Remedy y cuándo frente a hoy), la criticidad, el origen y la marca de traspasada de una fila (`ayudantes-piezas.js`), y los estilos de la tarjeta (`tarjeta.css`), de la columna (`columna.css`), de la lista y la fila (`fila.css`), del pie de una tarjeta (`pie-de-tarjeta.css`) y del vacío (`vacio.css`).
+- Compartido de incidencias ([compartido](../compartido/)): los nombres de los motivos (`constantes.js`), las fechas (`ayudantes-fechas.js`: el día y la hora de una fecha de Remedy y cuándo frente a hoy), la criticidad, el origen y la marca de traspasada de una fila (`ayudantes-piezas.js`), y los estilos de la tarjeta (`tarjeta.css`), de la columna (`columna.css`), de la lista y la fila (`fila.css`), de la línea de una issue (`linea.css`), de su código (`codigo.css`), del pie de una tarjeta (`pie-de-tarjeta.css`) y del vacío (`vacio.css`).
 - Compartido global: `ui/html.js` (`esc`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-marcas.js` (`conMarca`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con dos pendientes escaladas en el workspace del bridge, una tuya cogida (`cogidas`) y otra de un compañero.
 
@@ -44,7 +44,6 @@ Las pruebas encuentran las pestañas por su `data-follow`, los botones por su `d
 `seguir-escalados.css`:
 
 - Son suyos, y ya no están en `web/src/issues/issues.css`: las pestañas, el motivo, el Jira, el dueño, los días sin moverse, las filas de Seguimiento y sus acciones al pasar por encima.
-- Son copia de los de `web/src/issues/issues.css`, que los sigue usando con el Backlog: la línea de la fila, su criticidad, su centro, su origen y su texto. Van en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras se cargue `issues.css`, que importa el Backlog, mandan los suyos, así que una copia no pisa nunca una regla de la mesa (como el aviso en rojo de coger-siguiente o el relleno de sus columnas).
-- Vienen del compartido de incidencias: la tarjeta y su cabecera (`tarjeta.css`), la columna (`columna.css`), la lista y la fila (`fila.css`), el pie (`pie-de-tarjeta.css`) y el vacío (`vacio.css`).
+- Vienen del compartido de incidencias: la tarjeta y su cabecera (`tarjeta.css`), la columna (`columna.css`), la lista y la fila (`fila.css`), la línea de la fila con su criticidad, su origen y su texto (`linea.css`), su centro (`codigo.css`), el pie (`pie-de-tarjeta.css`) y el vacío (`vacio.css`).
 
 Dónde va la tarjeta en la rejilla de la mesa (`[data-list="waiting"]`) lo decide la mesa.

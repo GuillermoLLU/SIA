@@ -18,7 +18,7 @@ La feature escucha en la raíz de la mesa el clic en su cabecera. Recogerla ente
 
 ## De qué depende
 
-- Compartido de incidencias ([compartido](../compartido/)): los nombres de los estados, de las criticidades y de los motivos (`constantes.js`), las fechas y cuánto hace (`ayudantes-fechas.js`), la entrada del resumen (`aparecer.css`) y los estilos de la tarjeta (`tarjeta.css`).
+- Compartido de incidencias ([compartido](../compartido/)): los nombres de los estados, de las criticidades y de los motivos (`constantes.js`), las fechas y cuánto hace (`ayudantes-fechas.js`), la entrada del resumen (`aparecer.css`) y los estilos de la tarjeta (`tarjeta.css`) y de la letra fija de un código (`codigo.css`).
 - Compartido global: `ui/html.js` (`esc`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-marcas.js` (`conMarca`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con una issue tuya en el workspace del bridge.
 
@@ -30,4 +30,4 @@ Las pruebas encuentran la cabecera por su `data-keys-toggle` y si está desplega
 
 ## Estilos
 
-`datos-de-la-issue.css`: la tarjeta plegada y desplegada, su cabecera con el título o el resumen y la flecha, la rejilla con cada dato y sus colores, y sin animaciones si se piden menos. Ya no están en `web/src/issues/issues.css`. La letra fija del centro (`.iss-code`) es copia de `issues.css` y va en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras se cargue `issues.css`, que importa el Backlog, manda la suya y la copia no la pisa. La tarjeta (`.iss-card`) viene del compartido de incidencias (`compartido/tarjeta.css`).
+`datos-de-la-issue.css`: la tarjeta plegada y desplegada, su cabecera con el título o el resumen y la flecha, la rejilla con cada dato y sus colores, y sin animaciones si se piden menos. Ya no están en `web/src/issues/issues.css`. La tarjeta (`.iss-card`) y la letra fija del centro (`.iss-code`) vienen del compartido de incidencias (`compartido/tarjeta.css` y `compartido/codigo.css`).

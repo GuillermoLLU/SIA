@@ -9,7 +9,7 @@ La columna «En curso» de la mesa, la de la izquierda, arriba: cuántas hay y u
 ## De qué depende
 
 - El bridge, por la mesa: las issues vienen con la mesa (`GET /api/issues`).
-- Compartido de incidencias ([compartido](../compartido/)): cuánto hace (`ayudantes-fechas.js`), la criticidad, el origen y la marca de traspasada de una fila (`ayudantes-piezas.js`), y los estilos de la tarjeta (`tarjeta.css`), de la columna (`columna.css`), de la lista y la fila (`fila.css`) y del vacío (`vacio.css`).
+- Compartido de incidencias ([compartido](../compartido/)): cuánto hace (`ayudantes-fechas.js`), la criticidad, el origen y la marca de traspasada de una fila (`ayudantes-piezas.js`), y los estilos de la tarjeta (`tarjeta.css`), de la columna (`columna.css`), de la lista y la fila (`fila.css`), de la línea de una issue (`linea.css`), de su código (`codigo.css`) y del vacío (`vacio.css`).
 - Compartido global: `ui/html.js` (`esc`).
 - Compartido global, solo en las pruebas: en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) y `ayudantes-marcas.js` (`conMarca`), con la foto de una issue tuya en el workspace del bridge.
 
@@ -21,4 +21,4 @@ Las pruebas encuentran la columna por su marca `data-marca` (`en-curso`) y sus f
 
 ## Estilos
 
-`ver-en-curso.css`: la línea de la fila con su criticidad, su centro, su origen, su tiempo y su texto es copia de `web/src/issues/issues.css`, que la sigue usando con el Backlog; va en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras se cargue `issues.css`, que importa el Backlog, manda la suya y la copia no la pisa. La tarjeta y su cabecera, la columna, la lista, la fila con la marca de traspasada y su caja, y el vacío vienen del compartido.
+No tiene hoja propia: la tarjeta y su cabecera, la columna, la lista, la fila con la marca de traspasada y su caja, la línea con su criticidad, su centro, su origen, su tiempo y su texto, y el vacío vienen del compartido de incidencias.

@@ -24,7 +24,7 @@ Lo que devuelve lo usa la vista heredada: `ensenar()` al entrar en el Backlog; `
 ## De qué depende
 
 - El bridge: la cola (`GET /api/backlog?rule=`, [ver-backlog](../../../../server/incidencias/ver-backlog/)), por el cliente que le pasa la vista heredada.
-- Compartido de incidencias ([compartido](../compartido/)): la criticidad y el origen de una fila (`ayudantes-piezas.js`), cuánto hace y el día y la hora de una fecha ISO (`ayudantes-fechas.js`) y el icono de recargar (`constantes-iconos.js`).
+- Compartido de incidencias ([compartido](../compartido/)): la criticidad y el origen de una fila (`ayudantes-piezas.js`), cuánto hace y el día y la hora de una fecha ISO (`ayudantes-fechas.js`) el icono de recargar (`constantes-iconos.js`) y los estilos de la línea de una issue (`linea.css`) y de su código (`codigo.css`).
 - Compartido global: `ui/html.js` (`esc` y `fold`) y `ui/picker.js` (el selector de la regla y los clics de los selectores).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-marcas.js` (`conMarca`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), con la foto de tres issues libres en el workspace del bridge.
 
@@ -36,4 +36,4 @@ Las pruebas encuentran la página, las tarjetas, la lista, el vacío, la falta d
 
 ## Estilos
 
-`ver-backlog.css`: la página, las tarjetas con el punto de su color y la marcada, la cabecera con el buscador, cuántas se ven, el orden y la fecha que recarga, la lista con su propio scroll y sus filas (la abierta, marcada), y el vacío. Ya no están en `web/src/backlog/backlog.css`. El vacío (`.bl-empty`) lo lleva también, como copia, [ver-issue-del-backlog](../ver-issue-del-backlog/) para su «Cargando…».
+`ver-backlog.css`: la página, las tarjetas con el punto de su color y la marcada, la cabecera con el buscador, cuántas se ven, el orden y la fecha que recarga, la lista con su propio scroll y sus filas (la abierta, marcada), y el vacío. Ya no están en `web/src/backlog/backlog.css`. El vacío (`.bl-empty`) lo lleva también, como copia, [ver-issue-del-backlog](../ver-issue-del-backlog/) para su «Cargando…». La línea de cada fila con su criticidad, su centro, su origen, cuánto hace y su texto viene del compartido de incidencias (`compartido/linea.css` y `compartido/codigo.css`); la marca de priorizada (`.iss-prio`) y la fecha que recarga (`.iss-date`) aún salen de `web/src/issues/issues.css`, que importa la vista heredada del Backlog.

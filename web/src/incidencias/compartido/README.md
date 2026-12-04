@@ -1,6 +1,6 @@
 # compartido de incidencias (web)
 
-Lo que usan tres o más features del dominio incidencias de la web, y nada más: constantes, estilos (la tarjeta de la mesa, el vacío de una lista, la columna, la fila, el pie de una tarjeta y las ventanas), una animación, las fechas de una issue, su origen, las piezas de su fila, sus rutas en el bridge y el aviso y los campos de las ventanas. Las fechas, el origen, las piezas de la fila y las rutas del bridge llevan sus unitarias y sus mutantes en `pruebas/`; el aviso y los campos de las ventanas, sus unitarias con el DOM simulado; las constantes y los estilos los prueban las features que los usan.
+Lo que usan tres o más features del dominio incidencias de la web, y nada más: constantes, estilos (la tarjeta de la mesa, el vacío de una lista, la columna, la fila, la línea de una issue, la letra de un código, el pie de una tarjeta y las ventanas), una animación, las fechas de una issue, su origen, las piezas de su fila, sus rutas en el bridge y el aviso y los campos de las ventanas. Las fechas, el origen, las piezas de la fila y las rutas del bridge llevan sus unitarias y sus mutantes en `pruebas/`; el aviso y los campos de las ventanas, sus unitarias con el DOM simulado; las constantes y los estilos los prueban las features que los usan.
 
 | Pieza | Qué es | Quién lo usa |
 |---|---|---|
@@ -36,6 +36,9 @@ Lo que usan tres o más features del dominio incidencias de la web, y nada más:
 | `.iss-card h3`, `.iss-card-h` (`tarjeta.css`) | El título de una tarjeta, en mayúsculas, y su cabecera | atender-llamada, seguir-escalados, ver-en-curso, ver-mi-dia, ver-mi-historico y ver-resueltas |
 | `.iss-card-h > span` (`tarjeta.css`) | La cifra de la derecha de la cabecera | seguir-escalados, ver-en-curso, ver-mi-historico y ver-resueltas |
 | `.iss-empty` (`vacio.css`) | El vacío de una lista: el aviso centrado y apagado de que no hay nada | seguir-escalados, ver-en-curso, ver-la-mesa, [ver-relacionadas](../ver-relacionadas/), ver-resueltas y [ver-issue-del-backlog](../ver-issue-del-backlog/) |
+| `.iss-line`, `.iss-when`, `.iss-text` (`linea.css`) | La línea de una issue en una lista, con cuánto hace a la derecha y su texto en una línea que se corta con puntos suspensivos | seguir-escalados, ver-en-curso, ver-relacionadas, ver-resueltas, [ver-backlog](../ver-backlog/) y ver-issue-del-backlog; cuánto hace, todas menos seguir-escalados, y el texto, todas menos ver-issue-del-backlog |
+| `.iss-sev`, `.iss-origin` (`linea.css`) | El color de la criticidad (crítica y alta) y del origen (SGA o SISU) que pintan `criticidadHtml` y `origenHtml` | Las mismas seis que la línea |
+| `.iss-code` (`codigo.css`) | La letra fija de un código o de un centro | atender-llamada, datos-de-la-issue, [dividir-issue](../dividir-issue/), seguir-escalados, ver-en-curso, ver-relacionadas, ver-resueltas, ver-backlog y ver-issue-del-backlog |
 | `.iss-foot` (`pie-de-tarjeta.css`) | El pie de una tarjeta de la mesa: una nota pequeña y apagada | [coger-siguiente](../coger-siguiente/), [seguir-escalados](../seguir-escalados/) y [ver-mi-historico](../ver-mi-historico/) |
 | `criticidadHtml` (`ayudantes-piezas.js`) | La criticidad de una issue en su fila, con su nombre y su color | [seguir-escalados](../seguir-escalados/), [ver-relacionadas](../ver-relacionadas/), [ver-en-curso](../ver-en-curso/), [ver-resueltas](../ver-resueltas/), [ver-backlog](../ver-backlog/) y [ver-issue-del-backlog](../ver-issue-del-backlog/) |
 | `origenHtml` (`ayudantes-piezas.js`) | El origen de una issue en su fila: SGA o SISU, con su color | Las mismas seis |
@@ -43,7 +46,7 @@ Lo que usan tres o más features del dominio incidencias de la web, y nada más:
 | `.iss-col` (`columna.css`) | Una columna de la mesa: su cabecera con cuántas hay y su lista con un scroll fino que solo se ve al pasar por encima | seguir-escalados, ver-en-curso y ver-resueltas |
 | `.iss-items`, `.iss-item`, `.iss-handed`, `.iss-tip` (`fila.css`) | La lista y la fila de una issue, y la marca de traspasada con su caja escondida (enseñarla es de [ver-el-traspaso](../ver-el-traspaso/)) | Las mismas cuatro que las piezas |
 
-Cada feature que usa `tarjeta.css`, `vacio.css`, `ventana.css`, `aparecer.css`, `pie-de-tarjeta.css`, `columna.css` o `fila.css` la importa antes que su propia hoja, así que sus reglas propias de la misma especificidad la refinan. `tarjeta.css` va la primera, porque `columna.css` refina la tarjeta con la misma especificidad (su relleno y su título).
+Cada feature que usa `tarjeta.css`, `vacio.css`, `linea.css`, `codigo.css`, `ventana.css`, `aparecer.css`, `pie-de-tarjeta.css`, `columna.css` o `fila.css` la importa antes que su propia hoja, así que sus reglas propias de la misma especificidad la refinan. `tarjeta.css` va la primera, porque `columna.css` refina la tarjeta con la misma especificidad (su relleno y su título).
 
 Escalar y Resolver llevan su propio `mostrarError`, que con un texto ausente deja el aviso vacío, porque solo lo usan ellas dos.
 
