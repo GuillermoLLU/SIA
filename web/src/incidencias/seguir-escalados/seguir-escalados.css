@@ -31,34 +31,12 @@
   .iss-card-h { display: flex; align-items: baseline; gap: 12px; }
   .iss-card-h > span { margin-left: auto; font-size: 12px; color: var(--text-low); font-variant-numeric: tabular-nums; }
   .iss-empty { margin: 0; padding: 20px 0; text-align: center; color: var(--text-low); font-size: 13px; }
-  .iss-col { min-height: 0; gap: 8px; padding: 14px 20px 8px; }
-  .iss-col .iss-card-h { padding-bottom: 8px; border-bottom: 1px solid var(--border); }
-  .iss-col h3 { font-size: 11px; line-height: 16px; letter-spacing: .6px; color: var(--text-low); }
-  .iss-col .iss-card-h > span { font-size: 11px; }
-  .iss-col .iss-items { flex: 1; min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: transparent transparent; transition: scrollbar-color .25s ease; }
-  .iss-col .iss-items:hover { scrollbar-color: var(--border) transparent; }
   .iss-origin { font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .4px; color: var(--accent); }
   .iss-origin.sisu { color: var(--iss-sisu); }
-  .iss-items { display: flex; flex-direction: column; margin: -4px -8px 0; }
-  .iss-item { display: flex; flex-direction: column; gap: 4px; padding: 10px 8px; font: inherit; text-align: left; color: var(--text); background: none; border: 0; border-bottom: 1px solid var(--border); cursor: pointer; }
-  .iss-item:last-child { border-bottom: 0; }
-  .iss-item:hover { background: var(--bg); }
   .iss-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; font-size: 12px; color: var(--text-low); }
   .iss-text { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .iss-sev { font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; color: var(--text-low); }
   .iss-sev.CRITICAL { color: var(--iss-crit); }
   .iss-sev.HIGH { color: var(--iss-high); }
   .iss-code { font-family: var(--font-mono); font-size: 12px; color: var(--text-low); }
-  .iss-handed { display: inline-flex; align-items: center; gap: 6px; }
-  .iss-tag-handed { padding: 0 8px; font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .4px; color: var(--text); background: var(--bg); }
-  .iss-tip { position: relative; display: inline-flex; color: var(--text-low); outline: none; }
-  .iss-tip:hover, .iss-tip:focus-visible { color: var(--accent); }
-  .iss-tip-box { display: none; position: fixed; z-index: 60; width: max-content; max-width: 320px; padding: 10px 12px; font-size: 12px; font-weight: 400; line-height: 1.45; color: var(--text); text-align: left; white-space: normal; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0, 0, 0, .18); pointer-events: none; }
-  .iss-tip-box.show { display: block; animation: iss-tip-in .12s ease; }
-  @keyframes iss-tip-in { from { opacity: 0; } }
-  .iss-tip-box i { display: block; margin-top: 6px; padding-top: 6px; font-style: normal; color: var(--text-low); border-top: 1px solid var(--border); }
-  .iss-item:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
-  @media (max-width: 1100px) {
-    .iss-col .iss-items { overflow-y: visible; }
-  }
 }

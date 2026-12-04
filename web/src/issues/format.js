@@ -17,11 +17,11 @@ export const REASON_ES = {
 // La mesa: en qué estoy, qué espera a otros (lo que más tiempo lleva sin
 // moverse, arriba) y lo último que he resuelto.
 export const LISTS = [
-  { key: 'doing', label: 'En curso', empty: 'Nada en curso. Coge la siguiente.', test: (i) => i.status === 'ASSIGNED' || i.status === 'IN_PROGRESS',
+  { key: 'doing', test: (i) => i.status === 'ASSIGNED' || i.status === 'IN_PROGRESS',
     sort: (a, b) => a.reported.localeCompare(b.reported) },
   { key: 'waiting', test: (i) => i.status === 'PENDING',
     sort: (a, b) => a.modified.localeCompare(b.modified) },
-  { key: 'resolved', label: 'Resueltas recientes', empty: 'Aún no hay resueltas.', test: (i) => i.status === 'RESOLVED',
+  { key: 'resolved', test: (i) => i.status === 'RESOLVED',
     sort: (a, b) => b.resolved.localeCompare(a.resolved) },
 ];
 
@@ -59,6 +59,3 @@ export const duration = (m) => (m < 60 ? `${Math.max(0, Math.round(m))} min` : m
 
 // Tiempo entre una fecha («YYYY-MM-DD HH:MM», hora local) y ahora, legible.
 export const age = (s, now) => duration((now - new Date(s.replace(' ', 'T'))) / 60000);
-
-// Qué tiempo enseña una issue en En curso y Resueltas: cuánto hace que entró, o cuándo se resolvió
-export const since = (i, key, now) => (key === 'resolved' ? when(i.resolved) : `hace ${age(i.reported, now)}`);

@@ -1,3 +1,5 @@
+import '../compartido/columna.css';
+import '../compartido/fila.css';
 import '../compartido/pie-de-tarjeta.css';
 import './seguir-escalados.css';
 import { alPulsarPestana, alPulsarReasignar, alPulsarTraspasar } from './ayudantes-escalados.js';

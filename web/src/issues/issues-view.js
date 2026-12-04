@@ -6,7 +6,6 @@
 import './issues.css';
 import { esc } from '../ui/html.js';
 import { LISTS, snapshotInfo } from './format.js';
-import { item } from './parts.js';
 import { pressStartedIn } from '../ui/dom.js';
 import { pickClick, openPicker, closePickers } from '../ui/picker.js';
 import { crossfade } from '../ui/crossfade.js';
@@ -19,7 +18,7 @@ const DESK_ENTER_MS = 1800; // lo que dura la cascada de entrada, con la espera 
 // openChat(host, issue) → { dispose }: el chat de la issue (lo pone main.js).
 // dialogs: los diálogos de la app (ui/dialog.js).
 
-export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion, crearSeguimiento, crearDevolucion, crearCogida, crearCarga, crearMirada, crearSeguimientoDeEscalados, crearDatos, detalleHtml, relacionadasHtml, crearAcciones, crearPantalla, cifrasHtml, historicoHtml, diaHtml }) => {
+export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion, crearSeguimiento, crearDevolucion, crearCogida, crearCarga, crearMirada, crearSeguimientoDeEscalados, crearDatos, detalleHtml, relacionadasHtml, crearAcciones, crearPantalla, cifrasHtml, historicoHtml, diaHtml, enCursoHtml, resueltasHtml }) => {
   const failed = (text) => (toast?.error || toast)?.(text);   // lo que falla, en rojo
   let data = null, now = new Date(), opened = null, onDesk = false, chat = null;
   let issue = null; // la issue abierta: Escalar mira su criticidad, su estado y su ticket
@@ -45,20 +44,17 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     }
     const { today, history, next } = data;
     const lists = LISTS.map((l) => ({ ...l, items: data.desk.filter(l.test).sort(l.sort) }));
-    const count = (key) => lists.find((l) => l.key === key).items.length;
+    const de = (key) => lists.find((l) => l.key === key).items;
     root.innerHTML = `<div class="iss-page iss-desk-page">
       <div class="iss-desk">
         <div class="iss-main">
           ${cifrasHtml(history, data.free)}
         <div class="iss-cols">
-          ${lists.map((l) => (l.key === 'waiting' ? escalados.tarjetaHtml({ mias: l.items, escalados: data.escalations, ahora: now }) : `<section class="iss-card iss-col" data-list="${l.key}">
-            <div class="iss-card-h"><h3>${l.label}</h3><span>${l.items.length}</span></div>
-            <div class="iss-items">${l.items.slice(0, 12).map((i) => item(i, l.key, now)).join('') || `<p class="iss-empty">${l.empty}</p>`}</div>
-          </section>`)).join('')}
+          ${enCursoHtml(de('doing'), now)}${escalados.tarjetaHtml({ mias: de('waiting'), escalados: data.escalations, ahora: now })}${resueltasHtml(de('resolved'))}
         </div>
         </div>
         <aside class="iss-rail">
-        ${diaHtml({ hoy: today, cogidasEnSia: history.claimedToday, enCurso: count('doing'), maximo: data.maxDoing, pendientes: count('waiting'), fecha: carga.fechaHtml(snapshotInfo(data.taken, now)), boton: cogida.botonHtml({ quedan: Boolean(next), puedeCoger: data.canTake }) })}
+        ${diaHtml({ hoy: today, cogidasEnSia: history.claimedToday, enCurso: de('doing').length, maximo: data.maxDoing, pendientes: de('waiting').length, fecha: carga.fechaHtml(snapshotInfo(data.taken, now)), boton: cogida.botonHtml({ quedan: Boolean(next), puedeCoger: data.canTake }) })}
         ${atencion.tarjeta}
         ${historicoHtml(history.weeks)}
         </aside>

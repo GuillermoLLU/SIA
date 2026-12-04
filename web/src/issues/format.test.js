@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LISTS, when, whenIso, whenLabel, newestFirst, snapshotInfo, age, stamp, duration, since } from './format.js';
+import { LISTS, when, whenIso, whenLabel, newestFirst, snapshotInfo, age, stamp, duration } from './format.js';
 
 const NOW = new Date('2026-10-04T11:44:00');
 
@@ -28,11 +28,6 @@ test('seguimiento: lo que más tiempo lleva sin moverse, arriba', () => {
   assert.deepEqual(list.sort(w.sort).map((i) => i.id), ['b', 'a']);
 });
 
-test('since: el tiempo que toca a cada lista', () => {
-  const i = { reported: '2026-10-04 11:14', modified: '2026-10-04 08:44', resolved: '2026-10-04 11:00' };
-  assert.equal(since(i, 'doing', NOW), 'hace 30 min');
-  assert.equal(since(i, 'resolved', NOW), '04/10 11:00');
-});
 
 test('una fecha ISO de la base sale en hora local con el formato de la mesa', () => {
   assert.equal(whenIso('2026-10-29T10:12:42+00:00'), when(stamp(new Date('2026-10-29T10:12:42+00:00'))));

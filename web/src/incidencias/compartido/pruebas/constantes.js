@@ -8,3 +8,4 @@ export const RUTAS_DEL_BRIDGE = {
   'POST /api/issues/INC2/notes': () => ({ status: 403, body: { error: 'Solo puedes anotar tus incidencias.' } }),
 };
 export const VENTANA = '<form data-marca="ventana"><input name="motivo" value="Sin red" /><textarea name="comment"> Lleva dos días </textarea><p class="iss-act-err" data-marca="aviso" hidden></p></form><form data-marca="vacia"><p class="iss-act-err"></p></form>';
+export const TRASPASO = { from: 'Luis <x>', at: '2026-10-29T10:30:00', reason: 'Es de <tu> centro.' };

@@ -2,6 +2,8 @@ const R = ['./fechas.test.js'];
 const F = '../ayudantes-fechas.js';
 const RB = ['./bridge.test.js'];
 const FB = '../ayudantes-bridge.js';
+const RP = ['./piezas.test.js'];
+const FP = '../ayudantes-piezas.js';
 
 export const MUTANTES = [
   { fichero: F, busca: "padStart(2, '0')", cambia: "padStart(1, '0')", pruebas: R },
@@ -43,4 +45,19 @@ export const MUTANTES = [
   { fichero: FB, busca: '/notes`', cambia: '/note`', pruebas: RB },
   { fichero: FB, busca: "'POST'", cambia: "'PUT'", pruebas: RB },
   { fichero: FB, busca: 'body: nota', cambia: 'body: {}', pruebas: RB },
+  { fichero: FP, busca: 'CRITICIDAD[p] || p', cambia: 'CRITICIDAD[p]', pruebas: RP },
+  { fichero: FP, busca: '${esc(CRITICIDAD[p] || p)}', cambia: '${CRITICIDAD[p] || p}', pruebas: RP },
+  { fichero: FP, busca: 'iss-sev ${esc(p)}', cambia: 'iss-sev ${p}', pruebas: RP },
+  { fichero: FP, busca: "${i.sisu ? ' sisu' : ''}", cambia: "${i.sisu ? '' : ' sisu'}", pruebas: RP },
+  { fichero: FP, busca: "${i.sisu ? 'SISU' : 'SGA'}", cambia: "${i.sisu ? 'SGA' : 'SISU'}", pruebas: RP },
+  { fichero: FP, busca: "(t ? `", cambia: "(true ? `", pruebas: RP },
+  { fichero: FP, busca: "t.from || 'alguien'", cambia: 't.from', pruebas: RP },
+  { fichero: FP, busca: "t.reason || 'sin motivo'", cambia: 't.reason', pruebas: RP },
+  { fichero: FP, busca: "t.from || 'Alguien'", cambia: 't.from', pruebas: RP },
+  { fichero: FP, busca: '${esc(t.from || \'alguien\')}', cambia: '${t.from || \'alguien\'}', pruebas: RP },
+  { fichero: FP, busca: '${esc(t.reason || \'sin motivo\')}', cambia: '${t.reason || \'sin motivo\'}', pruebas: RP },
+  { fichero: FP, busca: '<b>${esc(t.from || \'Alguien\')}</b>', cambia: '<b>${t.from || \'Alguien\'}</b>', pruebas: RP },
+  { fichero: FP, busca: 'cuandoIso(t.at)', cambia: 't.at', pruebas: RP },
+  { fichero: FP, busca: '${t.reason ? `<i>', cambia: '${true ? `<i>', pruebas: RP },
+  { fichero: FP, busca: '<i>${esc(t.reason)}</i>', cambia: '<i>${t.reason}</i>', pruebas: RP },
 ];
