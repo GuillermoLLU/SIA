@@ -1,0 +1,1 @@
+export const DIA = { hoy: { resolved: 10, sga: 7, sisu: 3 }, cogidasEnSia: 4, enCurso: 2, maximo: 5, pendientes: 1, fecha: '<button data-marca="fecha"></button>', boton: '<button data-marca="coger"></button>' };

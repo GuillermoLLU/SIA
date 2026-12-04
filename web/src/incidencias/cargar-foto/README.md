@@ -11,7 +11,7 @@ Mientras se elige el fichero, la mesa no se repinta sola: el fichero llegaría a
 `crearCarga(raiz, { api, avisar, avisarDelFallo, alEmpezar, alCargar })` devuelve `{ botonHtml(), fechaHtml({ date, stale }), eligiendo(), soltar() }`. La composición (`web/src/main.js`) se la da a la mesa (`web/src/issues/issues-view.js`, aún sin migrar) como `crearCarga`, con el cliente del bridge; la mesa le pasa su raíz, su aviso y el de los fallos, cómo repintarse al empezar a cargar (`alEmpezar`) y cómo ponerse al día al acabar (`alCargar`).
 
 - `botonHtml()`: «Cargar CSV», que la mesa pinta cuando aún no hay incidencias.
-- `fechaHtml({ date, stale })`: la fecha de los datos, que la mesa pinta en Hoy con de cuándo es la foto y si no es de hoy, que saca de su mesa.
+- `fechaHtml({ date, stale })`: la fecha de los datos, con de cuándo es la foto y si no es de hoy, que la mesa saca de su mesa y da a la tarjeta Hoy ([ver-mi-dia](../ver-mi-dia/)) para su título.
 - `eligiendo()`: si se está eligiendo un fichero, para que la mesa no se repinte sola mientras tanto.
 - `soltar()`: al salir de Issues, deja de escuchar la mesa y la ventana (con una sola señal de parada).
 

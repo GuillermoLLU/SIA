@@ -1,0 +1,19 @@
+.iss-big { display: flex; justify-content: center; align-items: center; gap: 12px; text-align: center; }
+.iss-big b { font-size: 40px; line-height: 44px; font-weight: 400; letter-spacing: -2px; font-variant-numeric: tabular-nums; }
+.iss-big span { font-size: 13px; color: var(--text-low); }
+.iss-progress { position: relative; height: 8px; background: var(--iss-track); }
+.iss-progress i { position: absolute; inset: 0 auto 0 0; background: var(--iss-ok); }
+.iss-progress em { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--text-low); }
+.iss-today dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 4px 0 0; font-size: 13px; }
+.iss-today dt { color: var(--text-low); }
+.iss-today dd { margin: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
+.iss-today dd small { font-size: 12px; font-weight: 400; color: var(--text-low); }
+@media (max-height: 900px) {
+  .iss-today .iss-big b { font-size: 32px; line-height: 36px; }
+  .iss-today dl { gap: 2px 12px; margin: 0; }
+}
+@layer copia-de-la-mesa {
+  .iss-card { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 24px; background: var(--surface); border: 1px solid var(--border); }
+  .iss-card h3 { margin: 0; font-size: 13px; line-height: 20px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; color: var(--text); }
+  .iss-card-h { display: flex; align-items: baseline; gap: 12px; }
+}
