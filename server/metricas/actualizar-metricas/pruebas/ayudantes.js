@@ -1,4 +1,5 @@
-import { abrirMetricas, servirRuta } from '../../compartido/pruebas/ayudantes.js';
+import { abrirMetricas, filaDeRemedy, servirRuta } from '../../compartido/pruebas/ayudantes.js';
+import { INCIDENCIA } from '../../compartido/pruebas/constantes.js';
 import { rutaActualizarMetricas } from '../rutas.js';
 
 export const snowflakeFalso = (...tandas) => {
@@ -15,6 +16,23 @@ export const snowflakeFalso = (...tandas) => {
       }
     },
   };
+};
+
+export const snowflakeSinTotal = (filas) => ({
+  filas: async function* () { yield* filas; },
+});
+
+export const filasDelGrupo = (cuantas) => Array.from({ length: cuantas }, (_, i) => filaDeRemedy({ ...INCIDENCIA, INCIDENTNUMBER: `INC${String(i + 1).padStart(12, '0')}` }));
+
+export const vigilarElCalculo = (carga) => {
+  const vigia = { vistos: [], acabado: false };
+  const mirar = () => {
+    const avance = carga.avance();
+    if (avance?.phase === 'compute') vigia.vistos.push({ ...avance });
+    if (!vigia.acabado) setImmediate(mirar);
+  };
+  mirar();
+  return vigia;
 };
 
 export const jiraFalso = (conocidos, fallo) => {

@@ -4,7 +4,7 @@ import { COLUMNAS_OBLIGATORIAS } from '../../compartido/constantes.js';
 import { abrirMetricas } from '../../compartido/pruebas/ayudantes.js';
 import { INCIDENCIA } from '../../compartido/pruebas/constantes.js';
 import { cargarCsv } from '../cargar-csv.js';
-import { csvDe, trozosDe } from './ayudantes.js';
+import { abrirMirandoElAvance, csvDe, trozosDe } from './ayudantes.js';
 
 test('una foto a mano pasa por las reglas de siempre; lo más reciente guardado no se pisa', async (t) => {
   const d = abrirMetricas(t);
@@ -49,4 +49,10 @@ test('cancelar a mitad de la lectura: no entra nada', async (t) => {
   const trozos = (async function* () { yield csvDe(INCIDENCIA); d.carga.cancelar(); yield ''; })();
   await assert.rejects(cargarCsv(d, trozos, 'issues.csv', 0), (e) => e.cancelled === true && e.status === 409 && e.message === 'Cancelado: no ha entrado nada nuevo.');
   assert.deepEqual([d.repositorio.cuantas(), d.carga.avance()], [0, null]);
+});
+
+test('mientras calcula, el avance cuenta lo que entra en el informe frente a todas las del grupo', async (t) => {
+  const d = abrirMirandoElAvance(t);
+  await cargarCsv(d, trozosDe(csvDe(INCIDENCIA)), 'issues.csv', 0);
+  assert.deepEqual(d.vistos.filter((avance) => avance.phase === 'compute').at(-1), { phase: 'compute', done: 1, total: 1 });
 });

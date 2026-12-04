@@ -30,15 +30,15 @@ export const filaDeRemedy = (o) => ({ ...Object.fromEntries(COLUMNAS_OBLIGATORIA
 
 export const AHORA = () => new Date('2026-10-14T08:00:00Z');
 
-export const abrirMetricas = (t, { registrar = () => {} } = {}) => {
+export const abrirMetricas = (t, { registrar = () => {}, ahora = AHORA } = {}) => {
   const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'sia-metricas-'));
-  const repositorio = crearRepositorio({ DatabaseSync, fichero: path.join(carpeta, 'incidencias.sqlite'), fs, ahora: AHORA });
+  const repositorio = crearRepositorio({ DatabaseSync, fichero: path.join(carpeta, 'incidencias.sqlite'), fs, ahora });
   t.after(() => {
     repositorio.cerrar();
     fs.rmSync(carpeta, { recursive: true });
   });
-  const copia = crearCopia({ repositorio, carpeta, fs, ahora: AHORA, registrar });
-  return { carpeta, repositorio, copia, carga: crearCarga(), ahora: AHORA, registrar };
+  const copia = crearCopia({ repositorio, carpeta, fs, ahora, registrar });
+  return { carpeta, repositorio, copia, carga: crearCarga(), ahora, registrar };
 };
 
 export const servirRuta = (t, ruta) => servir(t, (req, res) => {

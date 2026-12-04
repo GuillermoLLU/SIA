@@ -4,10 +4,10 @@ import fs from 'node:fs';
 import { actualizarMetricas } from '../actualizar.js';
 import { PRIMERA_CARGA } from '../constantes-consulta.js';
 import { FORMATO } from '../../compartido/constantes.js';
-import { NOMBRE_DE_LA_COPIA } from '../../compartido/constantes-copia.js';
+import { LOTE_DEL_CALCULO, NOMBRE_DE_LA_COPIA } from '../../compartido/constantes-copia.js';
 import { filaDeRemedy } from '../../compartido/pruebas/ayudantes.js';
 import { INCIDENCIA } from '../../compartido/pruebas/constantes.js';
-import { filasQueSeQuedan, jiraFalso, snowflakeFalso } from './ayudantes.js';
+import { filasDelGrupo, filasQueSeQuedan, jiraFalso, snowflakeFalso, snowflakeSinTotal, vigilarElCalculo } from './ayudantes.js';
 import { con } from './ayudantes.js';
 import { ESCALADA, TICKET } from './constantes.js';
 
@@ -71,6 +71,20 @@ test('cada actualización apunta en el registro cuánto tardó cada fase', async
   await actualizarMetricas(con(t, snowflakeFalso([INCIDENCIA]), { registrar: (l) => lineas.push(l) }));
   assert.equal(lineas.length, 1);
   assert.match(lineas[0], /^\[sia\] métricas actualizadas en \d+,\d s: conector \d+,\d s · conexión y consulta \d+,\d s · 1 incidencias de Snowflake \(1 nuevas, 0 actualizadas, 0 quitadas por salir del grupo\) en \d+,\d s · informe de 1 incidencias y Jira en \d+,\d s · 0 tickets de Jira$/);
+});
+
+test('una fuente que no dice cuántas filas llegan: en el registro, la consulta cuenta hasta lo guardado', async (t) => {
+  const lineas = [];
+  await actualizarMetricas(con(t, snowflakeSinTotal([INCIDENCIA]), { registrar: (l) => lineas.push(l) }));
+  assert.match(lineas[0], / · conexión y consulta 0,0 s · 1 incidencias de Snowflake \(1 nuevas, 0 actualizadas, 0 quitadas por salir del grupo\) en 0,0 s · /);
+});
+
+test('mientras calcula, el avance cuenta lo que entra en el informe frente a todas las del grupo', async (t) => {
+  const d = con(t, snowflakeFalso(filasDelGrupo(LOTE_DEL_CALCULO + 1)));
+  const vigia = vigilarElCalculo(d.carga);
+  await actualizarMetricas(d);
+  vigia.acabado = true;
+  assert.deepEqual(vigia.vistos[0], { phase: 'compute', done: LOTE_DEL_CALCULO, total: LOTE_DEL_CALCULO + 1 });
 });
 
 test('con un fallo de Jira, el registro lo dice en vez de los tickets', async (t) => {
