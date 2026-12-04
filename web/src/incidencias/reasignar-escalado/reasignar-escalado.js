@@ -1,5 +1,4 @@
 import '../compartido/ventana.css';
-import './reasignar-escalado.css';
 import { abrir, alEnviar, alEscribir, cerrar } from './ayudantes-pantalla.js';
 
 export const crearReasignacion = (raiz, { api, yo, avisar, alQuedarmela }) => {
