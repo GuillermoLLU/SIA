@@ -1,3 +1,5 @@
+import '../compartido/tarjeta.css';
+import '../compartido/vacio.css';
 import './ver-la-mesa.css';
 import { alTic, dejarPorUnaIssue, ensenarONoPoder, pintar, ponerseAlDia, ponerseAlDiaOVolverALaIssue, volverAlPanel, volverConLoNuevo } from './ayudantes-mesa.js';
 import { REFRESCO_MS } from './constantes.js';

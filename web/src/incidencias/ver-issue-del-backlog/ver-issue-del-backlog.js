@@ -1,3 +1,4 @@
+import '../compartido/vacio.css';
 import './ver-issue-del-backlog.css';
 import { alPulsar, alternar, cerrar, html, repintar } from './ayudantes-panel.js';
 

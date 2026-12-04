@@ -1,4 +1,5 @@
 import '../compartido/fila.css';
+import '../compartido/vacio.css';
 import './ver-relacionadas.css';
 import { esc } from '../../ui/html.js';
 import { filaHtml } from './ayudantes-fila.js';

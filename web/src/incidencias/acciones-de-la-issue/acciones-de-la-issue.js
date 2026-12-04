@@ -1,3 +1,4 @@
+import '../compartido/tarjeta.css';
 import './acciones-de-la-issue.css';
 import { alPulsarAccion } from './ayudantes-acciones.js';
 import { alApretar, alPulsarFuera, alPulsarMas } from './ayudantes-menu.js';

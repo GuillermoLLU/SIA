@@ -5,7 +5,6 @@
 @layer copia-de-la-mesa {
   .iss-low { font-weight: 400; color: var(--text-low); }
   .iss-sub { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-size: 12px; font-weight: 600; color: var(--text); }
-  .iss-empty { margin: 0; padding: 20px 0; text-align: center; color: var(--text-low); font-size: 13px; }
   .iss-origin { font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .4px; color: var(--accent); }
   .iss-origin.sisu { color: var(--iss-sisu); }
   .iss-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; font-size: 12px; color: var(--text-low); }

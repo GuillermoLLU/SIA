@@ -55,7 +55,6 @@ body.top-nav:not(.brand-nav) .iss-work-page { padding-top: calc(var(--topbar-h) 
 }
 @layer copia-de-la-mesa {
   .iss-page { flex: none; width: 100%; min-height: 100%; margin: 0 auto; padding: 24px 32px; display: flex; flex-direction: column; gap: 24px; }
-  .iss-card { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 24px; background: var(--surface); border: 1px solid var(--border); }
   body.top-nav:not(.brand-nav) .iss-page { padding-top: calc(var(--topbar-h) + 24px); }
   @media (max-width: 640px) {
     .iss-page { padding: 20px 16px 32px; }

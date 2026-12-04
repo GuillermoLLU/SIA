@@ -1,9 +1,4 @@
 @layer copia-de-la-mesa {
-  .iss-card { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 24px; background: var(--surface); border: 1px solid var(--border); }
-  .iss-card h3 { margin: 0; font-size: 13px; line-height: 20px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; color: var(--text); }
-  .iss-card-h { display: flex; align-items: baseline; gap: 12px; }
-  .iss-card-h > span { margin-left: auto; font-size: 12px; color: var(--text-low); font-variant-numeric: tabular-nums; }
-  .iss-empty { margin: 0; padding: 20px 0; text-align: center; color: var(--text-low); font-size: 13px; }
   .iss-origin { font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .4px; color: var(--accent); }
   .iss-origin.sisu { color: var(--iss-sisu); }
   .iss-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; font-size: 12px; color: var(--text-low); }

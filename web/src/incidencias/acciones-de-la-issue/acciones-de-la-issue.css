@@ -28,6 +28,5 @@
 .iss-big-still.late { background: var(--iss-high); }
 @media (prefers-reduced-motion: reduce) { .iss-more > .lab-btn svg { transition: none; } .iss-more-menu { animation: none; } }
 @layer copia-de-la-mesa {
-  .iss-card { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 24px; background: var(--surface); border: 1px solid var(--border); }
   @keyframes nt-menu-in { from { opacity: 0; transform: translateY(4px); } }
 }

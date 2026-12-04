@@ -1,5 +1,7 @@
+import '../compartido/tarjeta.css';
 import '../compartido/columna.css';
 import '../compartido/fila.css';
+import '../compartido/vacio.css';
 import './ver-en-curso.css';
 import { filaHtml } from './ayudantes-vista.js';
 import { A_LA_VISTA, VACIA } from './constantes.js';

@@ -1,3 +1,4 @@
+import '../compartido/tarjeta.css';
 import '../compartido/aparecer.css';
 import './pantalla-de-trabajo.css';
 import { entrar } from './ayudantes-entrada.js';

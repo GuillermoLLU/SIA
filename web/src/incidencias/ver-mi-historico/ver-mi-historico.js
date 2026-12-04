@@ -1,3 +1,4 @@
+import '../compartido/tarjeta.css';
 import '../compartido/pie-de-tarjeta.css';
 import './ver-mi-historico.css';
 import { medido } from './ayudantes-reglas.js';

@@ -1,3 +1,4 @@
+import '../compartido/tarjeta.css';
 import './ver-mi-dia.css';
 import { relleno } from './ayudantes-reglas.js';
 import { EMPIEZA_EL_OBJETIVO, OBJETIVO } from './constantes.js';
