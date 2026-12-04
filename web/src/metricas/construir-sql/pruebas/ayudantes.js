@@ -4,7 +4,7 @@ import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { abrirConstruirSql } from '../construir-sql.js';
 import { AHORA, API_BASE } from './constantes.js';
 
-export const redQueApunta = (t, responder) => {
+const redQueApunta = (t, responder) => {
   const pedidas = [];
   t.mock.method(globalThis, 'fetch', async (url) => {
     pedidas.push(new URL(url).search);
