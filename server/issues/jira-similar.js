@@ -7,7 +7,8 @@
 // (los escalados llevan el centro en el título: «INC… - 100814 High …») o que hablen de lo mismo (las palabras del
 // problema, todas a la vez: text ~ "a b"). Después se ordenan aquí: mismo centro, mismo módulo (los proyectos «near»
 // que manda la web: los del módulo de la incidencia) y cuántas palabras del problema comparten.
-
+
+import { INDRA } from '../metrics/companies.js';
 const PROJECT = /^[A-Z][A-Z0-9]{1,20}$/;
 const CENTER = /^\d{4,7}$/;
 export const FETCH = 30;   // los que se piden a Jira; se ordenan aquí
@@ -34,12 +35,34 @@ export const keywordsOf = (issue) => {
   return [...new Set(words)].slice(0, KEYWORDS);
 };
 
+// Solo incidencias: en los N3, el tipo «Incidencia» (id 1: el nombre de JQL no es el que se ve) y, de esas, las de
+// soporte (SIGLO_INC); en ITSMECOM, que no tiene ese tipo, su equivalente, «Incidente». Ni historias ni tareas.
+const SUPPORT_INCIDENTS = '((labels = SIGLO_INC AND issuetype = 1) OR (project = ITSMECOM AND issuetype = Incidente))';
+// Y solo los abiertos desde un Remedy del equipo: su informador es el técnico que lo escaló (su usuario de Remedy es el
+// de Jira), y tiene que ser del equipo Indra (la lista de Métricas, metrics/companies.js). Los de otros equipos, o vivos
+// por error, no cuentan.
+const BY_TEAM = `reporter in (${[...INDRA].map((u) => u.toLowerCase()).join(', ')})`;
+// Y abiertos hace como mucho tres meses: los más antiguos pueden seguir vivos por error de otros equipos.
+export const RECENT = 'created >= -90d';
+
+// La segunda revisión (paso «Segunda revisión» de Escalar): todo lo abierto ahora en el proyecto elegido, para que el
+// técnico vea lo que hay, de todos los centros. Solo incidencias (tipo 1, «Incidencia», en los N3; «Incidente» en
+// ITSMECOM); en ITSMECOM, solo las del Equipo Asignado del destino.
+const TEAM_CODE = /^[a-z0-9_.-]{3,80}$/i;
+export const REVIEW_LIMIT = 100;
+export const reviewJql = ({ project, team = '' }) => {
+  if (!PROJECT.test(project || '')) return null;
+  const parts = [`project = ${project}`, 'statusCategory != Done', RECENT, BY_TEAM, project === 'ITSMECOM' ? 'issuetype = Incidente' : 'issuetype = 1'];
+  if (TEAM_CODE.test(team)) parts.push(`cf[18260] = ${quote(team)}`);
+  return `${parts.join(' AND ')} ORDER BY updated DESC`;
+};
+
 // La consulta → texto JQL. projects: dónde buscar; center: el centro de la incidencia; words: keywordsOf.
-const quote = (s) => `"${String(s).replace(/["\\]/g, '')}"`;
+const quote = (s) => `"${String(s).replace(/["\\]/g, '')}"`;   // también la usa reviewJql, más arriba
 export const jqlOf = ({ projects, center, words }) => {
   const match = [CENTER.test(center || '') && `summary ~ ${quote(center)}`, words.length && `text ~ ${quote(words.join(' '))}`].filter(Boolean);
   if (!projects.length || !match.length) return null;
-  return `project in (${projects.join(', ')}) AND statusCategory != Done AND (labels = SIGLO_INC OR issuetype = Incidente)`
+  return `project in (${projects.join(', ')}) AND statusCategory != Done AND ${RECENT} AND ${BY_TEAM} AND ${SUPPORT_INCIDENTS}`
     + ` AND (${match.join(' OR ')}) ORDER BY updated DESC`;
 };
 
@@ -80,9 +103,9 @@ const explain = (e) => {
 export const createJiraSimilar = ({ config, fetch = globalThis.fetch, timeoutMs = 15000 }) => {
   const ready = () => { const { baseUrl, token } = config(); return !!(baseUrl && token); };
   // Solo lectura: la única llamada, un GET a la búsqueda.
-  const search = async (jql) => {
+  const search = async (jql, max = FETCH) => {
     const { baseUrl, token } = config();
-    const url = `${baseUrl.replace(/\/+$/, '')}/rest/api/2/search?jql=${encodeURIComponent(jql)}&fields=${FIELDS}&maxResults=${FETCH}&validateQuery=warn`;
+    const url = `${baseUrl.replace(/\/+$/, '')}/rest/api/2/search?jql=${encodeURIComponent(jql)}&fields=${FIELDS}&maxResults=${max}&validateQuery=warn`;
     const res = await fetch(url, { method: 'GET', headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' }, signal: AbortSignal.timeout(timeoutMs) });
     if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status });
     return (await res.json()).issues || [];
@@ -104,5 +127,15 @@ export const createJiraSimilar = ({ config, fetch = globalThis.fetch, timeoutMs 
       .map(({ score, ...t }) => t);
   };
 
-  return { ready, similar };
+  // La segunda revisión: lo abierto en un proyecto (reviewJql) → [ticket] (como ticketOf, sin por qué ni score).
+  const review = async ({ project, team }, waitingOf = () => []) => {
+    if (!ready()) throw fail('Configura Jira en ⚙️ Credenciales → Jira para ver lo abierto en el proyecto.', 400);
+    const jql = reviewJql({ project, team });
+    if (!jql) return [];
+    let found;
+    try { found = await search(jql, REVIEW_LIMIT); } catch (e) { throw explain(e); }
+    return found.map((x) => { const { score, ...t } = ticketOf(x, { center: '', near: [], words: [], waiting: waitingOf(x.key) }); return { ...t, why: [] }; });
+  };
+
+  return { ready, similar, review };
 };

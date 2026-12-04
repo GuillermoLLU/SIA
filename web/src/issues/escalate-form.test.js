@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { escalateForm, formDialogHtml, foundListHtml, requirementsHtml, draftPhases, filesHtml, ticketHtml, doneHtml, closePhases, linkedText, startValues, withoutLevel, searchingHtml, ticketDetailHtml } from './escalate-form.js';
+import { escalateForm, formDialogHtml, reviewListHtml, reviewScopeText, foundListHtml, requirementsHtml, draftPhases, filesHtml, ticketHtml, doneHtml, closePhases, linkedText, startValues, withoutLevel, searchingHtml, ticketDetailHtml } from './escalate-form.js';
 import { findEscalations } from './escalate.js';
 import { resolveBlocked } from './resolve-form.js';
 import { DESTINATIONS } from './escalate-catalog.js';
@@ -14,7 +14,7 @@ const CHECK = { notes: NOTES, missing: [], analysis: ANALYSIS, background: NOTES
 const FOUND = findEscalations(issue(), OPEN_TICKETS);   // SGA, centro 100497: SISUPAC-9211 e ITSMECOM-5804475
 const form = (o = {}, saved = null, found = FOUND) => escalateForm({ issue: issue(o), dests: DESTINATIONS, found, check: CHECK, saved });
 const reqs = (v, o) => requirementsHtml({ mode: 'escalate', ...v }, { issue: issue(o), dests: DESTINATIONS });
-const steps = (html) => [...html.matchAll(/data-step-mark="\d"(?:(?! hidden)[^>])*><i>\d<\/i><span>([^<]+)/g)].map((m) => m[1]);
+const steps = (html) => [...html.matchAll(/data-step-mark="\d"(?:(?! hidden)[^>])*><i>\d<\/i><span>([^<]+)/g)].map((m) => m[1]);   // en el orden de la barra
 
 test('el asistente: el aspecto de Resolver, los pasos de cada flujo y sin texto de más', () => {
   const html = form();
@@ -22,8 +22,8 @@ test('el asistente: el aspecto de Resolver, los pasos de cada flujo y sin texto 
   assert.match(html, /<h3>Escalar incidencia<\/h3><span class="rv-id">INC000027698079<\/span>/);
   // la decisión del principio (unir o nuevo) no es un paso: la barra no la lleva y empieza oculta
   assert.match(html, /<ol class="rv-steps" hidden>/);
-  assert.deepEqual(steps(html), ['A quién', 'Motivo', 'Requisitos', 'Resumen']);
-  assert.deepEqual([...html.matchAll(/data-step-mark="(\d)"[^>]*><i>(\d)<\/i>/g)].filter((m) => m[1] !== '6').map((m) => m[2]), ['1', '2', '3', '4'], 'numerados del 1 al 4');
+  assert.deepEqual(steps(html), ['A quién', 'Segunda revisión', 'Motivo', 'Requisitos', 'Resumen']);
+  assert.deepEqual([...html.matchAll(/data-step-mark="(\d)"[^>]*><i>(\d)<\/i>/g)].filter((m) => m[1] !== '6').map((m) => m[2]), ['1', '2', '3', '4', '5'], 'numerados del 1 al 5');
   assert.doesNotMatch(html, /data-step-mark="1"|aria-current/);
   assert.deepEqual(steps(form({ vendorTicket: 'SISUPAC-9211' })), ['Actualizar escalado']);   // al unir, solo el comentario
   assert.match(form({ vendorTicket: 'SISUPAC-9211' }), /data-step-mark="6" class="last"><i>1<\/i><span>Actualizar escalado/);
@@ -44,7 +44,7 @@ test('al abrir por el paso 1, la búsqueda en Jira va dentro del modal: el logo 
 test('al abrir: arriba el buscador de tickets de Jira y debajo las coincidencias, con por qué ha salido cada una', () => {
   const html = form();
   assert.match(html, /<section class="rv-step rv-step-one iss-esc-pick" data-rstep="1">\s*<div class="iss-esc-find">\s*<input type="radio" class="iss-sr" name="linked" value="other"[^>]*\/>\s*<i><svg[\s\S]*?<\/i>\s*<input name="linkedOther"[^>]*placeholder="Busca un ticket de Jira: PROYECTO-número o INC…" aria-label="Buscar un ticket de Jira"/, 'el buscador, lo primero');
-  assert.match(html, /<\/div>\s*<div class="rv-cap"><b>Tickets que pueden tener similitud con esta incidencia<\/b><\/div>\s*<div class="rv-text">\s*<fieldset class="iss-esc-open">/, 'debajo, las coincidencias');
+  assert.match(html, /<\/div>\s*<div class="rv-cap"><b>Tickets que pueden tener similitud con esta incidencia<\/b><\/div>\s*<div class="rv-text iss-esc-scroll">\s*<fieldset class="iss-esc-open">/, 'debajo, las coincidencias');
   assert.deepEqual([...html.matchAll(/name="linked" value="([^"]+)"/g)].map((m) => m[1]), ['other', 'SISUPAC-9211', 'ITSMECOM-5804475']);
   assert.match(html, /5 issues esperando/);
   assert.match(html, /<span class="iss-esc-why"><small>Mismo centro · Resumen parecido<\/small><button type="button" class="rv-link" data-ticket-detail="SISUPAC-9211">Ver detalle<\/button><\/span>/);
@@ -278,12 +278,6 @@ test('paso 2: lo que recomienda SIA va en el propio botón, «Recomendado» en v
   assert.equal((reco.match(/data-reco-tag title=/g) || []).length, 1);
 });
 
-test('al acabar, si requiere llamada a N3: crear el grupo en Teams; si no, nada', () => {
-  const html = doneHtml({ ticket: 'SISUBCKSTK-1234', sample: true }, 'SISUBCKSTK · SISU Backstock', 'escalate', false, null, 'https://teams.microsoft.com/l/chat/0/0?users=a%40x.com&topicName=N3');
-  assert.match(html, /<div class="iss-esc-group-call"><a class="lab-btn" href="https:\/\/teams\.microsoft\.com\/l\/chat\/0\/0\?users=a%40x\.com&amp;topicName=N3" target="_blank" rel="noopener">Crear grupo de la llamada a N3<\/a>/);
-  assert.doesNotMatch(doneHtml({ ticket: 'SISUBCKSTK-1234', sample: true }, 'X', 'escalate', false), /Crear grupo/);
-});
-
 test('requisitos: con «Sí» a la llamada a N3, los pasos (MoninBot en SISU, el teléfono de la guardia en SGA); con «No», ocultos', () => {
   const yes = reqs({ dest: 'sisupac', n3Call: 'yes' });
   assert.match(yes, /<ol class="iss-esc-callsteps" data-n3-steps><li><span>Ejecuta en MoninBot el comando<\/span><code>create alert<\/code><\/li><li><span>Alerta al equipo SISU Packing con su tag de escalado<\/span><code>Sisu_Packing<\/code><\/li><\/ol>/);
@@ -308,16 +302,40 @@ test('Maestros: el aviso con lo que hay que hacer, el enlace al formulario y có
 });
 
 test('al acabar, en SGA y Ambas críticas o muy importantes: el nombre del grupo de escalado para copiarlo y quién va', () => {
-  const html = doneHtml({ ticket: 'WOSPAC-1234', sample: true }, 'WOSPAC · EPAC', 'escalate', false, null, null, { name: 'N3 - EPAC - WOSPAC-1234 - INC1', people: ['José Manuel Ferro Gorís', 'Rubén Muiño'] });
+  const html = doneHtml({ ticket: 'WOSPAC-1234', sample: true }, 'WOSPAC · EPAC', 'escalate', false, null, { name: 'N3 - EPAC - WOSPAC-1234 - INC1', people: ['José Manuel Ferro Gorís', 'Rubén Muiño'] });
   assert.match(html, /<div class="iss-esc-group-rule"><p><b>Crea el grupo de escalado en Teams<\/b>, por su prioridad, con este nombre:<\/p>\s*<div class="iss-esc-ticket"><code>N3 - EPAC - WOSPAC-1234 - INC1<\/code><button type="button" class="lab-btn" data-copy="N3 - EPAC - WOSPAC-1234 - INC1">Copiar<\/button><\/div>\s*<p>Y, como mínimo, con:<\/p><ul><li>José Manuel Ferro Gorís<\/li><li>Rubén Muiño<\/li><\/ul>/);
   assert.doesNotMatch(doneHtml({ ticket: 'WOSPAC-1234', sample: true }, 'X', 'escalate', false), /iss-esc-group-rule/);
 });
 
-test('al acabar, cómo queda en Remedy: Pendiente por Acc. de proveedor externo y el nº de ticket de proveedor externo', () => {
-  const remedy = { pending: true, reason: 'Acc. de proveedor externo', vendor: 'ITD: SISUPAC-1234' };
-  const html = doneHtml({ ticket: 'SISUPAC-1234', sample: true }, 'SISUPAC · SISU Packing', 'escalate', false, null, null, null, remedy);
-  assert.match(html, /<p>A SISUPAC · SISU Packing · Registrado en Remedy · Pendiente \(Acc\. de proveedor externo\) · Centro avisado<\/p>/);
-  assert.match(html, /<div class="iss-esc-remedy"><p><b>En Remedy:<\/b> Pendiente · Acc\. de proveedor externo<\/p><div class="iss-esc-ticket"><span>Nº ticket de proveedor externo<\/span><code>ITD: SISUPAC-1234<\/code><button type="button" class="lab-btn" data-copy="ITD: SISUPAC-1234">Copiar<\/button><\/div>/);
-  assert.match(html, /Hasta conectar Remedy, ponlo a mano/);
-  assert.match(doneHtml(null, 'X', 'escalate', true, null, null, null, { ...remedy, pending: false, vendor: '' }), /<b>En Remedy:<\/b> sigue Resuelta<\/p>\s*<small>/);
+test('las coincidencias se desplazan; la recomendada por SIA lleva «Recomendado», con el porqué al pasar por encima', () => {
+  const t = { ticket: 'SISUARCH-1', project: 'SISUARCH', dest: 'sisuarch', title: 'x', since: '2026-11-20 10:15', issues: 0, why: ['Mismo centro', 'Resumen parecido (rfid)'] };
+  const html = foundListHtml([t, { ...t, ticket: 'SISUARCH-2', why: ['Mismo centro'] }], {}, DESTINATIONS);
+  assert.match(html, /SISUARCH-1<\/b> · SISUARCH · SISU Arquitectura <small class="iss-esc-reco-tag" title="Mismo centro · Resumen parecido \(rfid\)">Recomendado<\/small><\/span>/);
+  assert.equal((html.match(/Recomendado/g) || []).length, 1);
+  assert.doesNotMatch(foundListHtml([{ ...t, why: ['Mismo centro'] }], {}, DESTINATIONS), /Recomendado/);
+});
+
+test('segunda revisión: lo abierto en Jira en el proyecto, para mirarlo y unirse a uno, con su detalle; y si no hay nada o Jira falla', () => {
+  const d = DESTINATIONS.find((x) => x.id === 'sisubckstk'), scope = { project: 'SISUBCKSTK', team: '' };
+  const t = { ticket: 'SISUBCKSTK-2597', state: 'Backlog', priority: 'B (Importante)', title: 'INC1 - 101037 Medium ALMACEN REOP', since: '2026-11-28 10:00', moved: '2026-12-01 09:00', issues: 1 };
+  const html = reviewListHtml({ state: 'done', tickets: [t], dest: d, scope });
+  assert.match(html, /<label class="iss-esc-card iss-esc-review-item"><input type="radio" class="iss-sr" name="linked" value="SISUBCKSTK-2597" \/><span><b class="iss-mono">SISUBCKSTK-2597<\/b> · Backlog · B \(Importante\)<\/span>/);
+  // se elige como en el paso 1 (el mismo campo): para unir la incidencia a ella
+  assert.match(reviewListHtml({ state: 'done', tickets: [t], dest: d, scope, linked: 'SISUBCKSTK-2597' }), /name="linked" value="SISUBCKSTK-2597" checked \/>/);
+  assert.match(html, /INC1 - 101037 Medium ALMACEN REOP · 1 issue esperando · abierto el 28\/11 10:00/);
+  assert.match(html, /data-ticket-detail="SISUBCKSTK-2597">Ver detalle/);
+  assert.equal(reviewScopeText(d, scope), 'SISUBCKSTK · todos los centros');
+  assert.equal(reviewScopeText(DESTINATIONS.find((x) => x.id === 'returns'), { project: 'ITSMECOM', team: 'jsdsoportereturns' }), 'ITSMECOM · N2 Soporte Returns · todos los centros');
+  assert.match(reviewListHtml({ state: 'done', tickets: [], dest: d, scope }), /No hay nada abierto en SISUBCKSTK · todos los centros\./);
+  assert.match(reviewListHtml({ state: 'loading', dest: d, scope }), /Buscando en Jira lo abierto en el proyecto…/);
+  assert.match(reviewListHtml({ state: 'error', error: 'Sin VPN.', dest: d, scope }), /No se ha podido consultar Jira\. Sin VPN\./);
+  assert.match(reviewListHtml({ dest: null, scope: null }), /Este destino no abre Jira/);
+  assert.match(form(), /<section class="rv-step rv-step-one" data-rstep="7" hidden>[\s\S]*?data-esc-revision>/);
+});
+
+test('la confirmación: solo el Jira y lo de Teams, sin el grupo de la llamada a N3 ni lo de Remedy', () => {
+  const html = doneHtml({ ticket: 'SISUPAC-1234', sample: true }, 'SISUPAC · SISU Packing', 'escalate', false, 'P1 - SISUPAC-1234 - INC1 - x');
+  assert.match(html, /<span>Jira<\/span><code>SISUPAC-1234<\/code>/);
+  assert.match(html, /Repórtalo por <a[^>]*>Teams<\/a> como:/);
+  assert.doesNotMatch(html, /Crear grupo de la llamada a N3|En Remedy|ticket de proveedor externo/);
 });

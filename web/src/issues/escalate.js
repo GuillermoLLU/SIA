@@ -99,6 +99,22 @@ export const searchScope = (issue, dests) => {
 // El destino del catálogo de un ticket de Jira: por su proyecto y, en ITSMECOM, por su Equipo Asignado.
 export const destOfTicket = (t, dests) => dests.find((d) => d.project === t.project && (!d.team || d.team === t.team)) || null;
 
+// La recomendación de escalado al que unirse, entre los parecidos de Jira (los del paso 1): solo uno y solo con
+// confianza suficiente: del mismo centro y con el resumen parecido, o del mismo módulo y con al menos dos palabras del
+// problema en común. Y claramente por delante del siguiente (si empatan, no se recomienda ninguno).
+// found: [{ ticket, why: ['Mismo centro', 'Mismo módulo', 'Resumen parecido (a, b)'] }] → { ticket, reasons } | null
+const wordsIn = (why) => { const r = why.find((w) => w.startsWith('Resumen parecido')); return !r ? 0 : (r.match(/\((.*)\)/)?.[1].split(',').length ?? 1); };
+export const recommendTicket = (found) => {
+  const scored = found.map((o) => {
+    const why = o.why || [], center = why.includes('Mismo centro'), module = why.includes('Mismo módulo'), words = wordsIn(why);
+    const sure = (center && words >= 1) || (module && words >= 2);
+    return { o, sure, score: (center ? 4 : 0) + (module ? 2 : 0) + words };
+  }).sort((a, b) => b.score - a.score);
+  const [first, second] = scored;
+  if (!first?.sure || (second && second.score >= first.score)) return null;
+  return { ticket: first.o.ticket, reasons: first.o.why };
+};
+
 // La recomendación de equipo en «A quién»: SIA puntúa cada destino con lo que sabe y solo recomienda los que
 // pasan el umbral de confianza (si ninguno llega, no recomienda nada). Las señales, de más a menos fuerte:
 // - su módulo: el del destino sale en la categoría o en el resumen de Remedy de la incidencia (+3);
@@ -151,15 +167,18 @@ export const recommendDests = (issue, dests, found = [], analysis = '') => {
 // los dos con el mismo aspecto: si alguna coincidencia es el mismo problema, se actualiza ese escalado
 // con un comentario; si no, uno nuevo por los pasos 2 a 5.
 export const FEED = 6;
+export const REVIEW = 7;   // la segunda revisión: lo abierto en Jira en el proyecto elegido, tras «A quién»
+// En el orden en que se recorren (la barra los enseña así).
 export const STEPS = [
   { n: 1, title: 'Coincidencias' },   // ¿alguna es el mismo problema? Sí: actualizar; no: nuevo
   { n: 2, title: 'A quién' },
+  { n: REVIEW, title: 'Segunda revisión' },
   { n: 3, title: 'Motivo' },
   { n: 4, title: 'Requisitos' },
   { n: 5, title: 'Resumen' },
   { n: FEED, title: 'Actualizar escalado' },
 ];
-export const FLOWS = { link: [1, FEED], escalate: [1, 2, 3, 4, 5] };
+export const FLOWS = { link: [1, FEED], escalate: [1, 2, REVIEW, 3, 4, 5] };
 export const LAST = 5;   // el resumen del escalado
 export const titleOf = (n) => STEPS.find((s) => s.n === n)?.title;
 const flowOf = (mode) => FLOWS[mode === 'link' ? 'link' : 'escalate'];
@@ -233,13 +252,17 @@ export const stepWarning = (n, v, { dests, issue, found = [] }) => {
 export const resumeStep = (saved, ctx) => {
   if (!saved) return 1;
   if (saved.mode === 'link') return Number(saved.step) === FEED && !stepMissing(1, saved, ctx) ? FEED : 1;
-  const step = Math.min(Number(saved.step) || 1, LAST);
-  for (let n = 1; n < step; n++) if (stepMissing(n, saved, ctx)) return n;
+  const flow = FLOWS.escalate, step = flow.includes(Number(saved.step)) ? Number(saved.step) : 1;
+  for (const n of flow.slice(0, flow.indexOf(step))) if (stepMissing(n, saved, ctx)) return n;
   return step;
 };
 
 // A quién va, para el aviso del final: el equipo o el ticket (ya limpio).
 export const targetOf = (v, dests) => (v.mode === 'link' ? ticketCheck(linkedRaw(v)).value : destOf(v, dests)?.name || '');
+
+// La segunda revisión: qué se mira en Jira del destino elegido (solo los que abren Jira): todo el proyecto, de todos
+// los centros; en ITSMECOM, solo lo de su Equipo Asignado. → { project, team } | null
+export const reviewScope = (issue, dest) => (dest?.opens !== 'jira' || !dest.project ? null : { project: dest.project, team: dest.team || '' });
 
 // Los destinos que se escalan creando un Remedy (Maestros, con su formulario; Teleco): sin los pasos de SIA, un aviso
 // con lo que hay que hacer y el Remedy creado, que va al nº de ticket de proveedor externo («ITS: MAE: INC…»).
@@ -272,6 +295,7 @@ export const vendorTicketOf = (v, dests, ticket, found = []) => {
   if (byForm(dest)) return text(v, 'formTicket') ? `${dest.vendorPrefix}: ${text(v, 'formTicket')}` : '';
   return dest.opens === 'jira' && ticket ? `${jiraTag(dest)}: ${ticket}` : '';
 };
+// (Aún no se enseña ni se escribe: es lo que hará SIA cuando escriba en Remedy.)
 export const remedyUpdate = (v, dests, ticket, rootCause, found = []) => ({ pending: v.mode === 'link' || !rootCause, reason: PENDING_REASON, vendor: vendorTicketOf(v, dests, ticket, found) });
 
 // El ticket que queda al acabar → { ticket, sample } | null. Al unir, el elegido. Al escalar,
@@ -284,18 +308,6 @@ export const resultTicket = (v, dests, random = Math.random) => {
   if (dest?.opens === 'jira') return { ticket: `${dest.project}-${1000 + Math.floor(random() * 9000)}`, sample: true };
   if (dest?.opens === 'remedy') return { ticket: 'INC000000000000', sample: true };
   return null;
-};
-
-// Al crear un escalado N3 que requiere llamada a N3: el enlace de Teams que abre un chat de grupo nuevo con el
-// equipo de desarrollo del destino (#185) y el tema con el formato del proceso: N3 - "PROYECTO" - INC - centro.
-// El mensaje lleva la clave del Jira. → url | null (sin llamada, no es N3 o sin equipo de desarrollo)
-// En SGA y Ambas (salvo ERA) el grupo lo marca escalationGroup, por la prioridad: aquí, solo los de SISU y ERA.
-export const n3GroupLink = (v, dests, issue, ticket) => {
-  const dest = destOf(v, dests);
-  if (v.mode === 'link' || v.n3Call !== 'yes' || !isN3(dest) || !dest.devs?.length || !isSisuTeam(dest)) return null;
-  const topic = `N3 - "${dest.project}" - ${issue.id} - ${issue.center || 'Almacén afectado'}`;
-  return `https://teams.microsoft.com/l/chat/0/0?users=${dest.devs.map(encodeURIComponent).join(',')}&topicName=${encodeURIComponent(topic)}`
-    + (ticket ? `&message=${encodeURIComponent(`Escalado ${ticket} (${issue.id})`)}` : '');
 };
 
 // Al crear un escalado N3 de SGA o de Ambas (salvo ERA, que va como SISU) Crítico o Muy importante (o Bloqueo): el

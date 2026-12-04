@@ -28,7 +28,9 @@ export const createIssuesApi = (api) => {
     escalate: (issueId, fields) => api(`/issues/${id(issueId)}/escalate`, { method: 'POST', body: fields }),
     // escalados parecidos en Jira (solo lectura): projects y near, del catálogo (escalate.js searchScope)
     similarEscalations: (issueId, { projects, near }) => api(`/issues/${id(issueId)}/escalate/similar?projects=${encodeURIComponent(projects.join(','))}&near=${encodeURIComponent(near.join(','))}`),
-    saveEscalateDraft:(issueId, fields) => api(`/issues/${id(issueId)}/escalate/draft`, { method: 'PUT', body: fields }),
+    // la segunda revisión: lo abierto en Jira en el proyecto (solo lectura); scope: escalate.js reviewScope
+    reviewEscalations: (issueId, { project, team }) => api(`/issues/${id(issueId)}/escalate/review?project=${encodeURIComponent(project)}&team=${encodeURIComponent(team)}`),
+    saveEscalateDraft: (issueId, fields) => api(`/issues/${id(issueId)}/escalate/draft`, { method: 'PUT', body: fields }),
     transfer: (issueId, to, comment) => api(`/issues/${id(issueId)}/transfer`, { method: 'POST', body: { to, comment } }),
     // visibility: 'private' | 'internal' (sin decirlo) | 'public' · tag: una etiqueta del método o null
     addNote: (issueId, body, { visibility, tag } = {}) => api(`/issues/${id(issueId)}/notes`, { method: 'POST', body: { body, visibility, tag } }),

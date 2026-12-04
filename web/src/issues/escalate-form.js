@@ -11,7 +11,7 @@ import { esc } from '../ui/html.js';
 import { BACK_ARROW } from '../ui/wizard.js';
 import { loaderHtml, phasesHtml } from '../ui/loader.js';
 import { when } from './format.js';
-import { ticketCheck, JIRA_PRIORITIES, jiraPriority, opensTicket, destOf, isN3, ARTIFACTS, N3_CALL, n3CallSteps, n3CallLabel, recommendDests, TEAMS_INCIDENTS, PENDING_REASON, priorityLabel, feedComment, STEPS, LAST, FEED, FLOWS } from './escalate.js';
+import { ticketCheck, JIRA_PRIORITIES, jiraPriority, opensTicket, destOf, isN3, ARTIFACTS, N3_CALL, n3CallSteps, n3CallLabel, recommendDests, recommendTicket, TEAMS_INCIDENTS, PENDING_REASON, priorityLabel, feedComment, STEPS, LAST, FEED, REVIEW, FLOWS } from './escalate.js';
 import { doneMark, noteMeter, localShort, issueRef } from './resolve-form.js';
 import { toHtml, imageTag } from './tag-editor.js';
 
@@ -66,8 +66,9 @@ export const searchingHtml = (logo = '') => `<div class="iss-esc-searching" role
 const teamOf = (o, dests) => dests.find((d) => d.id === o.dest)?.name || o.team || o.project || '';
 // Paso 1: una coincidencia (los escalados parecidos de Jira, jira-similar.js en el bridge): el escalado, por qué ha
 // salido y abrirlo para comparar. Las incidencias que esperan, solo si hay alguna.
-const foundCard = (o, v, dests) => card('linked', o.ticket, v.linked === o.ticket,
-  `<span><b class="iss-mono">${esc(o.ticket)}</b> · ${esc(teamOf(o, dests))}</span><small>${esc(o.title)}${o.issues ? ` · ${o.issues} ${o.issues === 1 ? 'issue' : 'issues'} esperando` : ''}${o.state ? ` · ${esc(o.state)}` : ''} · abierto el ${when(o.since)}</small>
+// reco: el que recomienda SIA (recommendTicket), con «Recomendado» como en «A quién».
+const foundCard = (o, v, dests, reco = null) => card('linked', o.ticket, v.linked === o.ticket,
+  `<span><b class="iss-mono">${esc(o.ticket)}</b> · ${esc(teamOf(o, dests))}${reco?.ticket === o.ticket ? ` <small class="iss-esc-reco-tag" title="${esc(reco.reasons.join(' · '))}">Recomendado</small>` : ''}</span><small>${esc(o.title)}${o.issues ? ` · ${o.issues} ${o.issues === 1 ? 'issue' : 'issues'} esperando` : ''}${o.state ? ` · ${esc(o.state)}` : ''} · abierto el ${when(o.since)}</small>
               <span class="iss-esc-why"><small>${o.why.map(esc).join(' · ')}</small><button type="button" class="rv-link" data-ticket-detail="${esc(o.ticket)}">Ver detalle</button></span>`);
 
 // El detalle de un ticket sugerido, sin salir de SIA: ocupa todo el modal, sin su título, sus pasos
@@ -94,7 +95,7 @@ export const ticketDetailHtml = (o, dests) => `<header class="iss-esc-detail-h">
 
 // La lista de coincidencias del paso 1: las tarjetas o, sin ninguna, por qué (error: lo que ha dicho Jira).
 export const foundListHtml = (found, v, dests, error = '') => (error ? `<p class="iss-esc-none">No se han podido buscar escalados parecidos. ${esc(error)}</p>`
-  : found.length ? found.map((o) => foundCard(o, v, dests)).join('') : '<p class="iss-esc-none">Ningún escalado del mismo problema</p>');
+  : found.length ? found.map((o, _, all) => foundCard(o, v, dests, recommendTicket(all))).join('') : '<p class="iss-esc-none">Ningún escalado del mismo problema</p>');
 
 // Una opción que se elige pulsando la tarjeta entera; el radio no se ve.
 const card = (name, value, checked, body, cls = '') => `<label class="iss-esc-card${cls}"><input type="radio" class="iss-sr" name="${name}" value="${esc(value)}"${checked ? ' checked' : ''} />${body}</label>`;
@@ -151,6 +152,20 @@ export const requirementsHtml = (v, { issue, dests }) => {
 };
 
 // Los archivos del motivo (de momento solo se listan, como «Otros archivos» de Resolver: no salen de SIA).
+// La segunda revisión: lo abierto ahora en Jira en el proyecto elegido, de todos los centros, para mirarlo antes de
+// seguir y, como en las coincidencias, elegir uno para unir la incidencia a él (con «Ver detalle»). state: loading |
+// error | done; scope: reviewScope; linked: el ticket elegido (el mismo campo que el paso 1).
+export const reviewScopeText = (dest, scope) => (!scope ? '' : `${dest.project}${scope.team ? ` · ${dest.name}` : ''} · todos los centros`);
+const reviewItem = (o, linked) => card('linked', o.ticket, linked === o.ticket, `<span><b class="iss-mono">${esc(o.ticket)}</b>${o.state ? ` · ${esc(o.state)}` : ''}${o.priority ? ` · ${esc(o.priority)}` : ''}</span>
+              <small>${esc(o.title)}${o.issues ? ` · ${o.issues} ${o.issues === 1 ? 'issue' : 'issues'} esperando` : ''} · abierto el ${when(o.since)}</small>
+              <span class="iss-esc-why"><small>Último movimiento: ${o.moved ? when(o.moved) : '—'}</small><button type="button" class="rv-link" data-ticket-detail="${esc(o.ticket)}">Ver detalle</button></span>`, ' iss-esc-review-item');
+export const reviewListHtml = ({ state, tickets = [], error = '', dest, scope, linked = '' }) => {
+  if (!scope) return '<p class="iss-esc-none">Este destino no abre Jira: no hay nada que revisar.</p>';
+  if (state === 'loading') return '<p class="iss-esc-none">Buscando en Jira lo abierto en el proyecto…</p>';
+  if (state === 'error') return `<p class="iss-esc-none">No se ha podido consultar Jira. ${esc(error)}</p>`;
+  return tickets.length ? tickets.map((o) => reviewItem(o, linked)).join('') : `<p class="iss-esc-none">No hay nada abierto en ${esc(reviewScopeText(dest, scope))}.</p>`;
+};
+
 // Las imágenes, como en Resolver: su miniatura con su [imagenN], que se arrastra al texto para
 // colocarla (chip-drag.js); los demás archivos, en lista. files: [{ name, size, n?, url? }] (n y url, solo las imágenes).
 export const filesHtml = (files) => {
@@ -201,19 +216,14 @@ export const formPhases = () => phasesHtml(['Registrando en Remedy', 'Poniendo e
 // Al acabar: lo que se ha hecho y el escalado, para copiar su clave. Hasta conectar Jira, el nuevo es
 // de ejemplo y se dice. result: resultTicket; teams: teamsReport (escalate.js), el mensaje para el canal
 // de Incidencias de Teams en un problema de SISU con prioridad Muy importante o más.
-// group: n3GroupLink, el enlace para crear en Teams el grupo de la llamada a N3 (solo si la requiere). escalation:
-// escalationGroup, el grupo de escalado que hay que crear en Teams (SGA y Ambas, críticas o muy importantes). remedy:
-// remedyUpdate, cómo queda la incidencia en Remedy (Pendiente, su motivo y el nº de ticket de proveedor externo).
-export const doneHtml = (result, target, mode, rootCause, teams = null, group = null, escalation = null, remedy = null) => `<i class="iss-esc-done-ok" aria-hidden="true">✓</i>
+// Solo el Jira y lo que hay que hacer en Teams. escalation: escalationGroup, el grupo de escalado que hay que crear en
+// Teams (SGA y Ambas, críticas o muy importantes).
+export const doneHtml = (result, target, mode, rootCause, teams = null, escalation = null) => `<i class="iss-esc-done-ok" aria-hidden="true">✓</i>
           <h4>${mode === 'link' ? 'Escalado actualizado' : 'Problema escalado'}</h4>
           <p>${mode === 'link' ? `Comentado en Jira y en Remedy · Pendiente (${PENDING_REASON})` : `A ${esc(target)} · ${!rootCause ? `Registrado en Remedy · Pendiente (${PENDING_REASON}) · Centro avisado` : 'Registrado en Remedy · Sigue Resuelta'}`}</p>
           ${result ? `<div class="iss-esc-ticket"><span>${result.ticket.startsWith('INC') ? 'Escalado' : 'Jira'}</span><code>${esc(result.ticket)}</code><button type="button" class="lab-btn" data-copy="${esc(result.ticket)}">Copiar</button></div>
           ${result.sample ? '<small>De ejemplo hasta conectar Jira</small>' : ''}` : ''}
-          ${remedy ? `<div class="iss-esc-remedy"><p><b>En Remedy:</b> ${remedy.pending ? `Pendiente · ${esc(remedy.reason)}` : 'sigue Resuelta'}</p>${remedy.vendor
-    ? `<div class="iss-esc-ticket"><span>Nº ticket de proveedor externo</span><code>${esc(remedy.vendor)}</code><button type="button" class="lab-btn" data-copy="${esc(remedy.vendor)}">Copiar</button></div>` : ''}
-            <small>Hasta conectar Remedy, ponlo a mano</small></div>` : ''}
           ${teams ? `<div class="iss-esc-teams-done"><p>Repórtalo por <a href="${esc(TEAMS_INCIDENTS)}" target="_blank" rel="noopener">Teams</a> como:</p><div class="iss-esc-ticket"><code>${esc(teams)}</code><button type="button" class="lab-btn" data-copy="${esc(teams)}">Copiar</button></div></div>` : ''}
-          ${group ? `<div class="iss-esc-group-call"><a class="lab-btn" href="${esc(group)}" target="_blank" rel="noopener">Crear grupo de la llamada a N3</a><small>Se abre Teams con el equipo de desarrollo y el tema ya puesto</small></div>` : ''}
           ${escalation ? `<div class="iss-esc-group-rule"><p><b>Crea el grupo de escalado en Teams</b>, por su prioridad, con este nombre:</p>
             <div class="iss-esc-ticket"><code>${esc(escalation.name)}</code><button type="button" class="lab-btn" data-copy="${esc(escalation.name)}">Copiar</button></div>
             <p>Y, como mínimo, con:</p><ul>${escalation.people.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></div>` : ''}`;
@@ -228,9 +238,11 @@ export const closePhases = (v, rootCause) => phasesHtml(v.mode === 'link'
 // La barra lleva los pasos de los dos flujos; la vista enseña los del elegido (FLOWS) y marca su último.
 // La barra de pasos: la decisión del principio (unir o nuevo, el 1) no es un paso, así que no sale y
 // el nuevo escalado se numera del 1 al 4. Al abrir no se ve; la enseña escalate-view.js en el flujo elegido.
+// El número de cada paso, su sitio en su flujo (sin el 1).
 const stepper = (mode) => {
   const flow = FLOWS[mode === 'link' ? 'link' : 'escalate'];
-  return `<ol class="rv-steps" hidden>${STEPS.filter((s) => s.n !== 1).map((s) => `<li data-step-mark="${s.n}"${s.n === flow.at(-1) ? ' class="last"' : ''}${flow.includes(s.n) ? '' : ' hidden'}><i>${s.n === FEED ? 1 : s.n - 1}</i><span>${s.title}</span></li>`).join('')}</ol>`;
+  const numOf = (n) => (FLOWS.escalate.includes(n) ? FLOWS.escalate : FLOWS.link).indexOf(n);
+  return `<ol class="rv-steps" hidden>${STEPS.filter((s) => s.n !== 1).map((s) => `<li data-step-mark="${s.n}"${s.n === flow.at(-1) ? ' class="last"' : ''}${flow.includes(s.n) ? '' : ' hidden'}><i>${numOf(s.n)}</i><span>${s.title}</span></li>`).join('')}</ol>`;
 };
 const FILE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
 
@@ -256,7 +268,7 @@ export const escalateForm = ({ issue, dests, found = [], check, saved = null, li
           <span data-esc-linked>${linkedText(v.linkedOther)}</span>
         </div>
         <div class="rv-cap"><b>Tickets que pueden tener similitud con esta incidencia</b></div>
-        <div class="rv-text">
+        <div class="rv-text iss-esc-scroll">
           <fieldset class="iss-esc-open">
             ${foundListHtml(found, v, dests)}
           </fieldset>
@@ -275,6 +287,11 @@ export const escalateForm = ({ issue, dests, found = [], check, saved = null, li
         <div class="rv-text iss-esc-scroll">
           ${destCards(dests, v, issue, recommendDests(issue, dests, found, check.analysis?.text))}
         </div>
+      </section>
+
+      <section class="rv-step rv-step-one" data-rstep="${REVIEW}" hidden>
+        <div class="rv-cap"><b>Lo abierto ahora en Jira</b><small class="iss-esc-from"><span data-esc-revision-scope></span> · elige una para unir la incidencia a ella, o sigue con un escalado nuevo</small></div>
+        <div class="rv-text iss-esc-scroll"><div class="iss-esc-open iss-esc-review" data-esc-revision></div></div>
       </section>
 
       <section class="rv-step" data-rstep="3" hidden>

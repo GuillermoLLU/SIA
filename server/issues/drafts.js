@@ -11,7 +11,9 @@ const SCHEMA = `
   CREATE TABLE IF NOT EXISTS resolve_draft_images (user_id TEXT NOT NULL, issue_id TEXT NOT NULL, n INTEGER NOT NULL,
     name TEXT NOT NULL, type TEXT, data BLOB NOT NULL, PRIMARY KEY (user_id, issue_id, n));
   CREATE TABLE IF NOT EXISTS escalate_drafts (user_id TEXT NOT NULL, issue_id TEXT NOT NULL, at TEXT NOT NULL,
-    fields TEXT NOT NULL, PRIMARY KEY (user_id, issue_id));`;
+    fields TEXT NOT NULL, PRIMARY KEY (user_id, issue_id));
+  CREATE TABLE IF NOT EXISTS escalated (issue_id TEXT PRIMARY KEY, at TEXT NOT NULL, mark TEXT NOT NULL);`;
+// escalated: lo escalado desde SIA, por issue, hasta que SIA escriba en Remedy (escalated.js).
 // El de Escalar va en su tabla, con lo escrito en un JSON (cleanEscalate, escalate.js): sin
 // imágenes. Una BBDD de antes la crea al abrirse (IF NOT EXISTS).
 // v2: el idioma de la nota externa; v3: el paso en el que se quedó; v4: las imágenes,
@@ -52,6 +54,8 @@ export const createResolveDrafts = ({ DatabaseSync, file, fs, now = () => new Da
   const getEsc = db.prepare('SELECT at, fields FROM escalate_drafts WHERE user_id = ? AND issue_id = ?');
   const setEsc = db.prepare('INSERT OR REPLACE INTO escalate_drafts (user_id, issue_id, at, fields) VALUES (?, ?, ?, ?)');
   const dropEsc = db.prepare('DELETE FROM escalate_drafts WHERE user_id = ? AND issue_id = ?');
+  const setMark = db.prepare('INSERT OR REPLACE INTO escalated (issue_id, at, mark) VALUES (?, ?, ?)');
+  const allMarks = db.prepare('SELECT issue_id, mark FROM escalated');
 
   return {
     // → { at, note, what, how, prevent, lang, step, images: [{ n, name, type, size }] } | null
@@ -87,6 +91,9 @@ export const createResolveDrafts = ({ DatabaseSync, file, fs, now = () => new Da
       return at;
     },
     drop: (user, issue) => { drop.run(user, issue); dropImages.run(user, issue); },
+    // Lo escalado desde SIA (escalated.js markOf): guardarlo y todo lo guardado → Map issue → mark
+    setEscalated(issue, mark) { setMark.run(issue, mark.at, JSON.stringify(mark)); },
+    escalated: () => new Map(allMarks.all().map((r) => [r.issue_id, JSON.parse(r.mark)])),
     // Escalar → { at, ...fields } | null
     getEscalate: (user, issue) => { const r = getEsc.get(user, issue); return r ? { at: r.at, ...JSON.parse(r.fields) } : null; },
     // fields: cleanEscalate(…) → at

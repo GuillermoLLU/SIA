@@ -345,7 +345,7 @@ test('abrir Escalar: las notas que pide y las que faltan; el borrador va y vuelv
   assert.equal((await call('GET', ['INC8', 'escalate'])).body.check.analysis.text, 'hecho');
   assert.equal((await call('POST', ['INC10', 'escalate'], ESC)).status, 409);
   assert.deepEqual((await call('PUT', ['INC7', 'escalate', 'draft'], ESC)).body, { at: 'at' });
-  assert.deepEqual((await call('GET', ['INC7', 'escalate'])).body.draft, { mode: 'escalate', dest: 'sisupac', destOther: '', linked: '', linkedOther: '', reason: 'Timeouts', logs: '', jiraPriority: '', n3Call: '', artifact: '', version: '', sent: '', comment: '', formTicket: '', step: 4 });
+  assert.deepEqual((await call('GET', ['INC7', 'escalate'])).body.draft, { mode: 'escalate', dest: 'sisupac', destOther: '', linked: '', linkedOther: '', reason: 'Timeouts', logs: '', jiraPriority: '', n3Call: '', artifact: '', version: '', sent: '', comment: '', formTicket: '', vendorTicket: '', ticket: '', step: 4 });
   assert.equal((await call('GET', ['INC7', 'resolve'])).body.draft, null);   // el de Resolver es otro
   assert.equal((await call('PUT', ['INC7', 'escalate', 'draft'], { step: '9' })).status, 400);
   assert.equal((await call('POST', ['INC7', 'escalate'], { ...ESC, reason: ' ' })).status, 400);
@@ -401,4 +401,27 @@ test('Escalar: los escalados parecidos de Jira, solo en una issue mía (sin busc
   const { call } = setup([], { issues: ESC_ISSUES });
   assert.deepEqual((await call('GET', ['INC7', 'escalate', 'similar'])).body, { tickets: [] });
   assert.equal((await call('GET', ['INC999', 'escalate', 'similar'])).status, 404);
+});
+
+test('Escalar: la segunda revisión, solo en una issue mía (sin Jira, nada)', async () => {
+  const { call } = setup([], { issues: ESC_ISSUES });
+  const got = await call('GET', ['INC7', 'escalate', 'review'], undefined, 'project=SISUPAC');
+  assert.deepEqual(Object.keys(got.body), ['tickets']);
+  assert.deepEqual(got.body.tickets, []);
+  assert.equal((await call('GET', ['INC999', 'escalate', 'review'])).status, 404);
+});
+
+test('al escalar, la nota de escalado («Escalado a <ticket>», ESCALADO) y el mensaje público al centro', async () => {
+  const { call, calls } = setup([], { issues: ESC_ISSUES });
+  assert.deepEqual((await call('POST', ['INC7', 'escalate'], { ...ESC, ticket: 'SISUPAC-1234', vendorTicket: 'ITD: SISUPAC-1234' })).body, { ok: true, sent: false });
+  const notes = calls.filter(([fn]) => fn === 'platform_add_issue_note').map(([, a]) => a);
+  assert.deepEqual(notes, [
+    { p_issue: 'INC7', p_body: 'Escalado a SISUPAC-1234', p_visibility: 'internal', p_tag: 'ESCALADO' },
+    { p_issue: 'INC7', p_body: 'Hola, hemos escalado el problema al equipo responsable para que lo analice, con el ticket SISUPAC-1234. Os iremos informando de cualquier novedad. Un saludo.', p_visibility: 'public', p_tag: null },
+  ]);   // y el mensaje público al centro, con el ticket
+  // sin ticket (un destino sin herramienta), el mensaje sin él
+  const other = setup([], { issues: ESC_ISSUES });
+  await other.call('POST', ['INC7', 'escalate'], ESC);
+  assert.deepEqual(other.calls.filter(([fn]) => fn === 'platform_add_issue_note').map(([, a]) => a.p_body),
+    ['Hola, hemos escalado el problema al equipo responsable para que lo analice. Os iremos informando de cualquier novedad. Un saludo.']);
 });

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { keywordsOf, jqlOf, ticketOf, createJiraSimilar, LIMIT } from './jira-similar.js';
+import { keywordsOf, jqlOf, ticketOf, createJiraSimilar, LIMIT, reviewJql } from './jira-similar.js';
 
 const ISSUE = { id: 'INC000099990003', center: '100814', text: 'TALLER REOP JAPON ECOM ONLINE RETURNS',
   notes: 'Incidencia de prueba para revisar Escalar. El centro reporta lentitud en las lecturas de RFID en SISU Backstock.' };
@@ -14,7 +14,7 @@ test('las palabras del problema: tras « - » y lo que escribe el centro, sin re
 
 test('la consulta: escalados de soporte abiertos de los proyectos dados, del mismo centro o con las mismas palabras', () => {
   assert.equal(jqlOf({ projects: ['SISUBCKSTK', 'ITSMECOM'], center: '100814', words: ['lentitud', 'rfid'] }),
-    'project in (SISUBCKSTK, ITSMECOM) AND statusCategory != Done AND (labels = SIGLO_INC OR issuetype = Incidente) AND (summary ~ "100814" OR text ~ "lentitud rfid") ORDER BY updated DESC');
+    'project in (SISUBCKSTK, ITSMECOM) AND statusCategory != Done AND created >= -90d AND reporter in (emilianosab, conchibg, ricardoeb, javiered, juanmfl, ramonfa, javiergsanch, rubenmu, mariopv, josemsseg, ivanbor, alejandrocsanm, israelhc, augustognv, emiliojrs, elvismt, javiervgon, yolandaglo, kyriamg, annero, maurorp, carlabaz, pablomfp) AND ((labels = SIGLO_INC AND issuetype = 1) OR (project = ITSMECOM AND issuetype = Incidente)) AND (summary ~ "100814" OR text ~ "lentitud rfid") ORDER BY updated DESC');
   assert.match(jqlOf({ projects: ['ERA'], center: '', words: ['x"y'] }), /AND \(text ~ "xy"\) ORDER/);   // sin centro; sin comillas sueltas
   assert.equal(jqlOf({ projects: [], center: '100814', words: [] }), null);
   assert.equal(jqlOf({ projects: ['ERA'], center: 'abc', words: [] }), null);
@@ -55,4 +55,25 @@ test('sin Jira configurado, o si Jira falla, un error que la persona entiende', 
   await assert.rejects(failing(401), /rechazado el token/);
   await assert.rejects(createJiraSimilar({ config: CONFIG, fetch: async () => { throw Object.assign(new Error('fetch failed'), { cause: { code: 'ENOTFOUND' } }); } }).similar(ISSUE, { projects: ['ERA'] }), /VPN/);
   assert.equal(LIMIT, 8);
+});
+
+test('segunda revisión: lo abierto en el proyecto (incidencias), de todos los centros, del equipo en ITSMECOM; solo un GET', async () => {
+  assert.equal(reviewJql({ project: 'SISUBCKSTK' }), 'project = SISUBCKSTK AND statusCategory != Done AND created >= -90d AND reporter in (emilianosab, conchibg, ricardoeb, javiered, juanmfl, ramonfa, javiergsanch, rubenmu, mariopv, josemsseg, ivanbor, alejandrocsanm, israelhc, augustognv, emiliojrs, elvismt, javiervgon, yolandaglo, kyriamg, annero, maurorp, carlabaz, pablomfp) AND issuetype = 1 ORDER BY updated DESC');
+  assert.equal(reviewJql({ project: 'SGAEWMSAP' }), 'project = SGAEWMSAP AND statusCategory != Done AND created >= -90d AND reporter in (emilianosab, conchibg, ricardoeb, javiered, juanmfl, ramonfa, javiergsanch, rubenmu, mariopv, josemsseg, ivanbor, alejandrocsanm, israelhc, augustognv, emiliojrs, elvismt, javiervgon, yolandaglo, kyriamg, annero, maurorp, carlabaz, pablomfp) AND issuetype = 1 ORDER BY updated DESC');
+  assert.equal(reviewJql({ project: 'ITSMECOM', team: 'jsdsoportereturns' }),
+    'project = ITSMECOM AND statusCategory != Done AND created >= -90d AND reporter in (emilianosab, conchibg, ricardoeb, javiered, juanmfl, ramonfa, javiergsanch, rubenmu, mariopv, josemsseg, ivanbor, alejandrocsanm, israelhc, augustognv, emiliojrs, elvismt, javiervgon, yolandaglo, kyriamg, annero, maurorp, carlabaz, pablomfp) AND issuetype = Incidente AND cf[18260] = "jsdsoportereturns" ORDER BY updated DESC');
+  assert.equal(reviewJql({ project: 'bad project' }), null);
+  const calls = [];
+  const fetch = async (url, opts) => { calls.push({ url, opts }); return { ok: true, json: async () => ({ issues: [jiraIssue('SISUBCKSTK-1', 'x', { description: '' })] }) }; };
+  const got = await createJiraSimilar({ config: CONFIG, fetch }).review({ project: 'SISUBCKSTK' }, () => [{ id: 'INC1', center: '1' }]);
+  assert.deepEqual([calls.length, calls[0].opts.method, calls[0].opts.body], [1, 'GET', undefined]);
+  assert.match(calls[0].url, /maxResults=100/);
+  assert.deepEqual([got[0].ticket, got[0].why, got[0].issues, 'score' in got[0]], ['SISUBCKSTK-1', [], 1, false]);
+});
+
+test('solo los Jira abiertos por el equipo: su informador, del equipo Indra (la lista de Métricas)', () => {
+  for (const jql of [reviewJql({ project: 'SISUPAC' }), jqlOf({ projects: ['SISUPAC'], center: '100497', words: [] })]) {
+    assert.match(jql, / AND reporter in \(emilianosab, [^)]*javiervgon[^)]*\) AND /);
+    assert.match(jql, / AND created >= -90d AND /);   // y de los últimos tres meses
+  }
 });

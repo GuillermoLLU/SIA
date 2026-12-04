@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseTickets, ticketCheck, jiraPriority, stepMissing, stepWarning, resumeStep, targetOf, isN3, reportsToTeams, resultTicket, teamsReport, n3GroupLink, escalationGroup, vendorTicketOf, remedyUpdate, byForm, formTicketCheck, n3CallSteps, searchScope, destOfTicket, recommendDests, problemWords, RECO_MIN, STEPS, FEED, nextOf, prevOf, titleOf, feedComment } from './escalate.js';
+import { parseTickets, ticketCheck, jiraPriority, stepMissing, stepWarning, resumeStep, targetOf, isN3, reportsToTeams, resultTicket, teamsReport, recommendTicket, escalationGroup, vendorTicketOf, remedyUpdate, byForm, formTicketCheck, n3CallSteps, searchScope, destOfTicket, recommendDests, problemWords, RECO_MIN, STEPS, FEED, REVIEW, reviewScope, nextOf, prevOf, titleOf, feedComment } from './escalate.js';
 import { DESTINATIONS } from './escalate-catalog.js';
 
 const dest = (id) => DESTINATIONS.find((d) => d.id === id);
@@ -30,10 +30,12 @@ const CTX = { dests: DESTINATIONS, issue: ISSUE };
 const missing = (n, v) => stepMissing(n, { mode: 'escalate', ...v }, CTX);
 
 test('dos flujos con el mismo aspecto: actualizar el escalado, o uno nuevo hasta el resumen', () => {
-  assert.deepEqual(STEPS.map((s) => s.title), ['Coincidencias', 'A quién', 'Motivo', 'Requisitos', 'Resumen', 'Actualizar escalado']);
+  assert.deepEqual(STEPS.map((s) => s.title), ['Coincidencias', 'A quién', 'Segunda revisión', 'Motivo', 'Requisitos', 'Resumen', 'Actualizar escalado']);
   assert.deepEqual([nextOf('link', 1), nextOf('link', FEED), prevOf('link', FEED)], [FEED, null, 1]);
   assert.deepEqual([nextOf('escalate', 1), nextOf('escalate', 4), nextOf('escalate', 5), prevOf('escalate', 2)], [2, 5, null, 1]);
   assert.equal(titleOf(FEED), 'Actualizar escalado');
+  // la segunda revisión, entre «A quién» y «Motivo»
+  assert.deepEqual([nextOf('escalate', 2), nextOf('escalate', REVIEW), prevOf('escalate', 3), prevOf('escalate', REVIEW)], [REVIEW, 3, REVIEW, 2]);
 });
 
 test('actualizar escalado: el comentario empieza con lo nuevo de la incidencia y no se une sin él', () => {
@@ -171,22 +173,6 @@ test('recomendar equipo: solo con confianza suficiente, por su módulo, escalado
   assert.ok(recos.length <= 3);
 });
 
-test('el grupo de la llamada a N3: solo con «Sí», en N3 y con el equipo de desarrollo del destino', () => {
-  const issue = { id: 'INC000099990003', center: '100814' };
-  const link = n3GroupLink({ mode: 'escalate', dest: 'sisubckstk', n3Call: 'yes' }, DESTINATIONS, issue, 'SISUBCKSTK-1234');
-  const url = new URL(link);
-  assert.equal(`${url.origin}${url.pathname}`, 'https://teams.microsoft.com/l/chat/0/0');
-  assert.equal(url.searchParams.get('users'), 'lddsisubackstock@inditex.com');
-  assert.equal(url.searchParams.get('topicName'), 'N3 - "SISUBCKSTK" - INC000099990003 - 100814');
-  assert.equal(url.searchParams.get('message'), 'Escalado SISUBCKSTK-1234 (INC000099990003)');
-  assert.equal(new URL(n3GroupLink({ mode: 'escalate', dest: 'era', n3Call: 'yes' }, DESTINATIONS, issue, 'X-1')).searchParams.get('users'), 'lddsisubackstock@inditex.com');   // ERA, como SISU
-  assert.equal(n3GroupLink({ mode: 'escalate', dest: 'wosinbrcp', n3Call: 'yes' }, DESTINATIONS, issue, 'X-1'), null);   // SGA: el grupo, por prioridad (escalationGroup)
-  assert.equal(n3GroupLink({ mode: 'escalate', dest: 'sisubckstk', n3Call: 'no' }, DESTINATIONS, issue, 'X-1'), null);
-  assert.equal(n3GroupLink({ mode: 'escalate', dest: 'returns', n3Call: 'yes' }, DESTINATIONS, issue, 'X-1'), null);   // N2
-  assert.equal(n3GroupLink({ mode: 'link', dest: 'sisubckstk', n3Call: 'yes' }, DESTINATIONS, issue, 'X-1'), null);
-  assert.ok(DESTINATIONS.filter(isN3).filter((d) => d.group).every((d) => d.devs.length), 'todos los N3 del catálogo con su equipo de desarrollo');
-});
-
 test('llamada a N3 en SISU: create alert en MoninBot con el tag de escalado del equipo', () => {
   assert.deepEqual(n3CallSteps(dest('sisupac')), [{ text: 'Ejecuta en MoninBot el comando', copy: 'create alert' }, { text: 'Alerta al equipo SISU Packing con su tag de escalado', copy: 'Sisu_Packing' }]);
   const tags = Object.fromEntries(['sisustock', 'sisustockg', 'sisusort', 'sisupick', 'sisuorderm', 'sisuordt', 'sisuinbnd', 'sisuarch'].map((id) => [id, n3CallSteps(dest(id))[1].copy]));
@@ -262,4 +248,26 @@ test('una vez escalada: Remedy, Pendiente por Acc. de proveedor externo, con el 
   // Pendiente, salvo la Resuelta por la causa raíz
   assert.deepEqual(remedyUpdate({ mode: 'escalate', dest: 'sisupac' }, DESTINATIONS, 'SISUPAC-1', false), { pending: true, reason: 'Acc. de proveedor externo', vendor: 'ITD: SISUPAC-1' });
   assert.equal(remedyUpdate({ mode: 'escalate', dest: 'sisupac' }, DESTINATIONS, 'SISUPAC-1', true).pending, false);
+});
+
+test('escalado al que unirse: SIA recomienda uno solo y solo con confianza (centro y resumen, o módulo y dos palabras), y si destaca', () => {
+  const t = (ticket, why) => ({ ticket, why });
+  assert.deepEqual(recommendTicket([t('A-1', ['Mismo centro', 'Resumen parecido (rfid)']), t('A-2', ['Mismo centro'])]), { ticket: 'A-1', reasons: ['Mismo centro', 'Resumen parecido (rfid)'] });
+  assert.equal(recommendTicket([t('A-1', ['Mismo módulo', 'Resumen parecido (lentitud, rfid)'])]).ticket, 'A-1');
+  // sin confianza: solo el centro, una palabra en otro centro, o el módulo con una palabra
+  assert.equal(recommendTicket([t('A-1', ['Mismo centro']), t('A-2', ['Resumen parecido (lentitud)'])]), null);
+  assert.equal(recommendTicket([t('A-1', ['Mismo módulo', 'Resumen parecido (rfid)'])]), null);
+  // empatados: ninguno
+  assert.equal(recommendTicket([t('A-1', ['Mismo centro', 'Resumen parecido (rfid)']), t('A-2', ['Mismo centro', 'Resumen parecido (lentitud)'])]), null);
+  assert.equal(recommendTicket([]), null);
+});
+
+test('segunda revisión: lo abierto en el proyecto elegido, de todos los centros, sea de SISU o de SGA', () => {
+  assert.deepEqual(reviewScope({ sisu: true, center: '100814' }, dest('sisubckstk')), { project: 'SISUBCKSTK', team: '' });
+  assert.deepEqual(reviewScope({ sisu: false, center: '100537' }, dest('sgaewmsap')), { project: 'SGAEWMSAP', team: '' });
+  assert.deepEqual(reviewScope({ sisu: false }, dest('returns')), { project: 'ITSMECOM', team: 'jsdsoportereturns' });   // ITSMECOM: su equipo
+  assert.equal(reviewScope({}, dest('as400')), null);   // no abre Jira
+  // el borrador se retoma también en la segunda revisión
+  assert.equal(resumeStep({ mode: 'escalate', dest: 'sisupac', step: String(REVIEW) }, CTX), REVIEW);
+  assert.equal(resumeStep({ mode: 'escalate', step: String(REVIEW) }, CTX), 2);   // sin destino, a «A quién»
 });

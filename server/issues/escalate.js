@@ -29,10 +29,13 @@ export const ESCALABLE = new Set(['ASSIGNED', 'IN_PROGRESS', 'RESOLVED']);
 // (#172: si se ha llamado a N3, yes/no, el artefacto y la versión del módulo); comment: lo que se
 // comenta en el ticket al unirla (nutrir); formTicket: el ticket de Remedy creado con el formulario de un destino que se
 // escala así (Maestros), sin los pasos de SIA (va al ticket de proveedor como «MAE: INC…»).
-const FIELDS = ['dest', 'destOther', 'linked', 'linkedOther', 'reason', 'logs', 'jiraPriority', 'n3Call', 'artifact', 'version', 'sent', 'comment', 'formTicket'];
+// vendorTicket: el nº de ticket de proveedor externo con su etiqueta («ITD: SISUPAC-1234»), lo calcula la web al
+// confirmar (escalated.js lo guarda para la foto).
+// ticket: el ticket al que se escala (el Jira, o el Remedy creado), para la nota «Escalado a …».
+const FIELDS = ['dest', 'destOther', 'linked', 'linkedOther', 'reason', 'logs', 'jiraPriority', 'n3Call', 'artifact', 'version', 'sent', 'comment', 'formTicket', 'vendorTicket', 'ticket'];
 const REMEDY = /^INC\d{12}$/;
 const MODES = ['escalate', 'link'];
-const STEPS = [1, 2, 3, 4, 5, 6];   // el 6: nutrir, al unir
+const STEPS = [1, 2, 3, 4, 5, 6, 7];   // el 6: nutrir, al unir; el 7: la segunda revisión
 
 // body del formulario → { mode, …FIELDS, step }. Lo que no cuadra se rechaza, como en Resolver.
 export const cleanEscalate = (body) => {
