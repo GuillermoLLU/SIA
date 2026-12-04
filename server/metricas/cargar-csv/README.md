@@ -23,4 +23,4 @@ Si no entra, lo apunta en el registro con el nombre del fichero y el motivo, y n
 - Compartido de métricas: la carga en curso, la copia, el repositorio local, el grupo y el error de datos.
 - Compartido global: `shared/http.js` (`json` y `failed`) y `shared/csv.js` (`csvReader` e `isCsvName`).
 - El aviso de cancelado es copia del de [actualizar-metricas](../actualizar-metricas/).
-- Solo en las pruebas: `pruebas/ayudantes.js` (`subir`, `trozosDe` y el CSV de unas filas, `csvDe`, con las columnas de la consulta del compartido); de métricas, `abrirMetricas`, `INCIDENCIA`, `servirRuta` y el arnés de e2e (`abrirConMetricas`); del global, `E2E`.
+- Solo en las pruebas: `pruebas/ayudantes.js` (`subir`, `trozosDe`, el CSV de unas filas, `csvDe`, con las columnas de la consulta del compartido, y `abrirMirandoElAvance`, que apunta el avance cada vez que se pregunta la hora, para ver el del cálculo); de métricas, `abrirMetricas`, `INCIDENCIA`, `servirRuta` y el arnés de e2e (`abrirConMetricas`); del global, `E2E`.
