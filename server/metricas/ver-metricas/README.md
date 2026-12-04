@@ -16,4 +16,4 @@
 
 - Compartido de métricas: la copia (`copia.js`).
 - Compartido global: `shared/http.js` (`json` y `failed`).
-- Solo en las pruebas: quien no tiene la vista Métricas (`pruebas/constantes.js`, `SIN_METRICAS`); de métricas, `abrirMetricas`, `servirRuta`, `INCIDENCIA` y el arnés de e2e (`abrirConMetricas`); del global, `pedir`, `E2E`. Su e2e también comprueba el 404 de lo que no es una ruta de Métricas y el 403 sin la vista.
+- Solo en las pruebas: quien no tiene la vista Métricas (`pruebas/constantes.js`, `SIN_METRICAS`, a partir del usuario de prueba `ELENA`); de métricas, `abrirMetricas`, el repositorio y la copia de verdad (`crearRepositorio`, `crearCopia`), `servirRuta`, `INCIDENCIA` y el arnés de e2e (`abrirConMetricas`); del global, `pedir`, `E2E`. Su e2e también comprueba el 404 de lo que no es una ruta de Métricas y el 403 sin la vista.

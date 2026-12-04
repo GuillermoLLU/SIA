@@ -10,4 +10,4 @@
 
 - Compartido de métricas: la carga en curso (`carga.js`).
 - Compartido global: `shared/http.js` (`json`).
-- Solo en las pruebas: de métricas, `servirRuta` y el arnés de e2e (`abrirConMetricas`); del global, `pedir`, `E2E`.
+- Solo en las pruebas: de métricas, la carga en curso (`crearCarga`), `servirRuta` y el arnés de e2e (`abrirConMetricas`); del global, `pedir`, `E2E`.
