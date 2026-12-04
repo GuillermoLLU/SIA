@@ -15,7 +15,7 @@ Reclamar respuesta al tercero de una issue pendiente, con el botón grande «Rec
 - Compartido global: `ui/html.js` (`esc`) y `ui/dialog.js` (`onEscape`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado), `ayudantes-red.js` (el bridge falso por red) y `ayudantes-marcas.js` (`conMarca`), y `ui/api.js` (`createApi`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con la issue pendiente en el workspace del bridge, y `ayudantes-marcas.js`.
 
-A quién se reclama según el motivo es una copia de lo que dice `web/src/issues/format.js` (`thirdOf`), que aún usa la cabecera de la pantalla de trabajo.
+A quién se reclama según el motivo es una copia de lo que usa [acciones-de-la-issue](../acciones-de-la-issue/) para decir a quién está escalada una pendiente (`TERCERO`).
 
 Las pruebas encuentran cada pieza por su marca `data-marca` (`ventana-de-la-reclamacion`, `lo-que-se-reclama`, `reclamar`, `error-de-la-reclamacion`); el aviso de la app, por la suya (`aviso`). El e2e no mira textos.
 

@@ -6,7 +6,7 @@ Mientras pregunta y mientras la devuelve, el botón se apaga, así que va una so
 
 ## Cómo se invoca
 
-`crearDevolucion(raiz, { api, dialogos, avisar, avisarDelFallo, alDevolver, issueAbierta })` devuelve `{ soltar() }`. La composición (`web/src/main.js`) se la da a la mesa (`web/src/issues/issues-view.js`, aún sin migrar) como `crearDevolucion`, con el cliente del bridge; la mesa le pasa su raíz, los diálogos de la app, su aviso y el de los fallos, cómo ponerse al día (`alDevolver`) y la issue abierta (`issueAbierta`, con su id y su título). «Devolver a la cola» lo pinta la pantalla de trabajo (`web/src/issues/work-screen.js`) en «Otras acciones» cuando la issue es tuya; la feature escucha en la raíz de la mesa el clic en él, y `soltar()`, al salir de Issues, deja de escuchar.
+`crearDevolucion(raiz, { api, dialogos, avisar, avisarDelFallo, alDevolver, issueAbierta })` devuelve `{ soltar() }`. La composición (`web/src/main.js`) se la da a la mesa (`web/src/issues/issues-view.js`, aún sin migrar) como `crearDevolucion`, con el cliente del bridge; la mesa le pasa su raíz, los diálogos de la app, su aviso y el de los fallos, cómo ponerse al día (`alDevolver`) y la issue abierta (`issueAbierta`, con su id y su título). «Devolver a la cola» lo pinta [acciones-de-la-issue](../acciones-de-la-issue/) en «Otras acciones» cuando la issue es tuya; la feature escucha en la raíz de la mesa el clic en él, y `soltar()`, al salir de Issues, deja de escuchar.
 
 ## De qué depende
 
