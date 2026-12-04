@@ -2,7 +2,7 @@
 
 Prueba que las unitarias de una feature detectan los cambios en su lógica pura (módulos sin interfaz, red, ficheros ni temporizadores). Busca en las carpetas indicadas los ficheros de mutantes (`pruebas/mutantes.js`) y, por cada mutante, vuelve a cargar el módulo con su cambio y ejecuta las unitarias a las que apunta: si alguna falla o no termina en 2 segundos, está cazado; si pasan todas, sobrevive. Los e2e no se ejecutan.
 
-Va en un solo proceso, sin arrancar el producto ni otros procesos, y no escribe nada en el repositorio: el cambio se hace al cargar el módulo.
+Va en un solo proceso, sin arrancar el producto ni otros procesos, y no escribe nada en el repositorio: el cambio se hace al cargar el módulo. Las hojas `.css` que importa el código se cargan vacías, como en las unitarias y la cobertura, para poder mutar también el módulo que pinta una vista con su hoja.
 
 ## Cómo se invoca
 
@@ -21,4 +21,4 @@ Las unitarias a las que apuntan los mutantes usan `test` con un nombre y una fun
 ## De qué depende
 
 - Del compartido de `calidad`: `validarCarpetas`.
-- De `node:module` (`registerHooks`), con el que se marca lo que importa cada unitaria (`ganchos.js`), se recogen sus casos (`registro.js`) y se carga el módulo cambiado.
+- De `node:module` (`registerHooks`), con el que se marca lo que importa cada unitaria (`ganchos.js`), se recogen sus casos (`registro.js`), se carga el módulo cambiado y se cargan vacías las hojas de estilos.

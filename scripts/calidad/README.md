@@ -25,7 +25,7 @@ Cada e2e prueba solo lo suyo: lo que ya prueba otro (entrar, crear lo que necesi
 
 `compartido/` valida las carpetas que llegan por la línea de órdenes (`validarCarpetas`, que usan las cuatro órdenes de prueba), arma un patrón por carpeta (`globs`) y lanza `node --test` en la carpeta de trabajo y devuelve su código de salida (`ejecutarOrden`, con sus ayudantes y `corte.js`; los dos los usan unitarias, e2e y cobertura). También fija los caracteres que admite una carpeta (`CARACTERES`), con los que `afectadas` deja fuera las que las órdenes no admitirían.
 
-Unitarias y cobertura llevan cada una su gancho de estilos (`sin-estilos.js`): importar una hoja `.css` da un módulo vacío, para que las vistas que importan sus estilos se puedan probar en Node. En el navegador los estilos los pone Vite.
+Unitarias y cobertura llevan cada una su gancho de estilos (`sin-estilos.js`), y la mutación lo hace en sus propios ganchos (`ganchos.js`): importar una hoja `.css` da un módulo vacío, para que las vistas que importan sus estilos se puedan probar y mutar en Node. En el navegador los estilos los pone Vite.
 
 Una carpeta vale si es relativa, está dentro del proyecto, existe y solo lleva letras, números, `_`, `-`, `.` y `/` (o `\` en Windows), con 200 caracteres como mucho. Se admiten 200 carpetas por orden.
 

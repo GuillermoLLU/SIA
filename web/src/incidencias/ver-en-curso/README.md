@@ -15,7 +15,7 @@ La columna «En curso» de la mesa, la de la izquierda, arriba: cuántas hay y u
 
 La fila (`ayudantes-vista.js`, con cuánto hace que entró) es la misma que la de las del mismo centro de [ver-relacionadas](../ver-relacionadas/), que lleva su copia; y la columna, la misma que la de [ver-resueltas](../ver-resueltas/), que lleva la suya.
 
-La fila (`ayudantes-vista.js`) lleva unitarias y mutantes; la columna, unitarias de lo que pinta.
+La fila (`ayudantes-vista.js`) y la columna, con cuántas enseña, cuántas cuenta y el vacío, llevan unitarias y mutantes.
 
 Las pruebas encuentran la columna por su marca `data-marca` (`en-curso`) y sus filas por su `data-id`. El e2e no mira textos.
 

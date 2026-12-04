@@ -15,7 +15,7 @@ La columna «Resueltas recientes» de la mesa, la de la izquierda, abajo: cuánt
 
 La columna es la misma que la de [ver-en-curso](../ver-en-curso/), que lleva su copia.
 
-La fila (`ayudantes-vista.js`) lleva unitarias y mutantes; la columna, unitarias de lo que pinta.
+La fila (`ayudantes-vista.js`) y la columna, con cuántas enseña, cuántas cuenta y el vacío, llevan unitarias y mutantes.
 
 Las pruebas encuentran la columna por su marca `data-marca` (`resueltas`) y sus filas por su `data-id`. El e2e no mira textos.
 
