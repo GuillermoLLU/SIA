@@ -10,7 +10,7 @@ La pestaña Relacionadas de la pantalla de trabajo de una issue:
 
 `relacionadasHtml(issue, delMismoCentro, ahora)` devuelve el contenido de la pestaña. La composición (`web/src/main.js`) se la da tal cual a la mesa (`web/src/issues/issues-view.js`, aún sin migrar), porque no usa el bridge ni escucha nada; la mesa se la pasa a [abrir-la-issue](../abrir-la-issue/), que la llama al abrir una issue con las del mismo centro que le da el bridge, y la pantalla de trabajo ([pantalla-de-trabajo](../pantalla-de-trabajo/)) pinta lo que devuelve dentro del panel de la pestaña. Las pestañas, con cuántas hay del mismo centro, y su panel son de la pantalla de trabajo.
 
-Abrir una del mismo centro al pulsar su fila lo hace la mesa, como en sus columnas (por su `data-id`). La caja de la marca de traspasada la coloca [ver-el-traspaso](../ver-el-traspaso/), que la mesa monta en su raíz y lo hace con todas las de la raíz.
+Abrir una del mismo centro al pulsar su fila lo hace [abrir-la-issue](../abrir-la-issue/), como en las columnas de la mesa (por su `data-id`). La caja de la marca de traspasada la coloca [ver-el-traspaso](../ver-el-traspaso/), que la mesa monta en su raíz y lo hace con todas las de la raíz.
 
 ## De qué depende
 

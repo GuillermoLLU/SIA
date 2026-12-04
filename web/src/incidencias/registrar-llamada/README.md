@@ -8,7 +8,7 @@ La llamada queda como una nota interna con la etiqueta de llamada de Remedy (ate
 
 ## Cómo se invoca
 
-`crearLlamada(raiz, { api, avisar, alRegistrar })` devuelve `{ abrir(id, entradas, descripcion, alCerrar), cerrar() }`. La composición (`web/src/main.js`) se la da a la mesa (`web/src/issues/issues-view.js`, aún sin migrar) como `crearLlamada`, con el cliente del bridge; la mesa le pasa su aviso y, en `alRegistrar`, pone al día Seguimiento. `abrir` recibe las entradas de Seguimiento de la issue (para el teléfono de la última llamada) y su descripción, pinta la ventana en `raiz` (con Escape, `alCerrar`) y `cerrar` suelta el Escape. Cerrar la ventana (Cancelar, pulsar fuera sin haber empezado a pulsar dentro, o al guardar) lo hace la mesa, como con el resto de sus ventanas, y llama a `cerrar`.
+`crearLlamada(raiz, { api, avisar, alRegistrar })` devuelve `{ abrir(id, entradas, descripcion, alCerrar), cerrar() }`. La composición (`web/src/main.js`) se la da a la mesa (`web/src/issues/issues-view.js`, aún sin migrar) como `crearLlamada`, con el cliente del bridge; la mesa le pasa su aviso y, en `alRegistrar`, pone al día Seguimiento. `abrir` recibe las entradas de Seguimiento de la issue (para el teléfono de la última llamada) y su descripción, pinta la ventana en `raiz` (con Escape, `alCerrar`) y `cerrar` suelta el Escape. Cerrar la ventana (Cancelar, pulsar fuera sin haber empezado a pulsar dentro, o al guardar) lo hace [abrir-las-acciones](../abrir-las-acciones/), que es quien la abre, como con el resto de las ventanas de la mesa, y llama a `cerrar`.
 
 ## De qué depende
 

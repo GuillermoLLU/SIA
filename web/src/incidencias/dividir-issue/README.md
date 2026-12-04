@@ -6,7 +6,7 @@ Dividir una issue que trae dos problemas, desde «Otras acciones» de su pantall
 
 ## Cómo se invoca
 
-`crearDivisor(raiz, { avisar })` devuelve `{ abrir(issue, alCerrar), cerrar() }`. La composición (`web/src/main.js`) se la da a la mesa (`web/src/issues/issues-view.js`, aún sin migrar) como `crearDivisor`; la mesa le pasa su aviso. `abrir` pinta la ventana en `raiz` (con Escape, `alCerrar`) y `cerrar` suelta el Escape. Cerrar la ventana (Cancelar, pulsar fuera sin haber empezado a pulsar dentro, o al generar) lo hace la mesa, como con el resto de sus ventanas, y llama a `cerrar`.
+`crearDivisor(raiz, { avisar })` devuelve `{ abrir(issue, alCerrar), cerrar() }`. La composición (`web/src/main.js`) se la da a la mesa (`web/src/issues/issues-view.js`, aún sin migrar) como `crearDivisor`; la mesa le pasa su aviso. `abrir` pinta la ventana en `raiz` (con Escape, `alCerrar`) y `cerrar` suelta el Escape. Cerrar la ventana (Cancelar, pulsar fuera sin haber empezado a pulsar dentro, o al generar) lo hace [abrir-las-acciones](../abrir-las-acciones/), que es quien la abre, como con el resto de las ventanas de la mesa, y llama a `cerrar`.
 
 ## De qué depende
 

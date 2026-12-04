@@ -9,7 +9,7 @@ Traspasar una issue tuya, desde «Otras acciones» de su pantalla de trabajo o d
 
 ## Cómo se invoca
 
-`crearTraspaso(raiz, { api, avisar, alTraspasar, alAnotar })` devuelve `{ abrir(issue, alCerrar), cerrar() }`. La composición (`web/src/main.js`) se la da a la mesa (`web/src/issues/issues-view.js`, aún sin migrar) como `crearTraspaso`, con el cliente del bridge; la mesa le pasa su aviso y, en `alTraspasar`, recarga su mesa y, en `alAnotar`, pone al día Seguimiento. `abrir` pide los compañeros, pinta la ventana en `raiz` y atiende Escape; `cerrar` suelta Escape. Cerrar la ventana (Cancelar, pulsar fuera sin haber empezado a pulsar dentro, o al traspasar) lo hace la mesa, como con el resto de sus ventanas, y llama a `cerrar`. Los selectores los atiende la mesa, como los de todas sus ventanas.
+`crearTraspaso(raiz, { api, avisar, alTraspasar, alAnotar })` devuelve `{ abrir(issue, alCerrar), cerrar() }`. La composición (`web/src/main.js`) se la da a la mesa (`web/src/issues/issues-view.js`, aún sin migrar) como `crearTraspaso`, con el cliente del bridge; la mesa le pasa su aviso y, en `alTraspasar`, recarga su mesa y, en `alAnotar`, pone al día Seguimiento. `abrir` pide los compañeros, pinta la ventana en `raiz` y atiende Escape; `cerrar` suelta Escape. Cerrar la ventana (Cancelar, pulsar fuera sin haber empezado a pulsar dentro, o al traspasar) lo hace [abrir-las-acciones](../abrir-las-acciones/), que es quien la abre, como con el resto de las ventanas de la mesa, y llama a `cerrar`. Los selectores los atiende abrir-las-acciones, como los de todas las ventanas de la mesa.
 
 ## De qué depende
 

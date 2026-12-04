@@ -6,7 +6,7 @@ Escribir al centro desde «Otras acciones» de la pantalla de trabajo de una iss
 
 ## Cómo se invoca
 
-`crearContacto(raiz, { api, avisar, alAnotar })` devuelve `{ abrir(id, alCerrar), cerrar() }`. La composición (`web/src/main.js`) se la da a la mesa (`web/src/issues/issues-view.js`, aún sin migrar) como `crearContacto`, con el cliente del bridge; la mesa le pasa su aviso y, en `alAnotar`, pone al día Seguimiento. `abrir` pinta la ventana en `raiz` (con Escape, `alCerrar`) y `cerrar` suelta Escape. Cerrar la ventana (Cancelar, pulsar fuera sin haber empezado a pulsar dentro, o al enviar) lo hace la mesa, como con el resto de sus ventanas, y llama a `cerrar`.
+`crearContacto(raiz, { api, avisar, alAnotar })` devuelve `{ abrir(id, alCerrar), cerrar() }`. La composición (`web/src/main.js`) se la da a la mesa (`web/src/issues/issues-view.js`, aún sin migrar) como `crearContacto`, con el cliente del bridge; la mesa le pasa su aviso y, en `alAnotar`, pone al día Seguimiento. `abrir` pinta la ventana en `raiz` (con Escape, `alCerrar`) y `cerrar` suelta Escape. Cerrar la ventana (Cancelar, pulsar fuera sin haber empezado a pulsar dentro, o al enviar) lo hace [abrir-las-acciones](../abrir-las-acciones/), que es quien la abre, como con el resto de las ventanas de la mesa, y llama a `cerrar`.
 
 ## De qué depende
 
