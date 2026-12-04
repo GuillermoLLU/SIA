@@ -56,7 +56,7 @@ import { createIssuesSource } from './issues/source.js';
 import { createIssuesService } from './issues/service.js';
 import { issuesRoutes } from './issues/routes.js';
 import { createJiraWatch } from './issues/jira-watch.js';
-import { createJiraMock } from './issues/jira-mock.js';
+import { createJiraStates } from './issues/jira-states.js';
 import { createBacklogService } from './backlog/service.js';
 import { createWsAuth } from './chats/ws-auth.js';
 import { backlogRoutes } from './backlog/routes.js';
@@ -137,8 +137,8 @@ export const startBridge = async ({ env = process.env } = {}) => {
   catch (e) { console.warn(`[sia] no se pudo abrir la BBDD de borradores de Resolver: ${e.message}`); }
   // la foto, una sola para Issues y Backlog, con lo escalado desde SIA encima hasta escribir en Remedy (escalated.js)
   const issuesSource = withEscalated(createIssuesSource(workspace.issuesDir), drafts);
-  // los Jira de los escalados del equipo, cada media hora (de momento, un Jira de prueba)
-  const jiraWatch = createJiraWatch({ source: issuesSource, jira: createJiraMock({ file: path.join(workspace.issuesDir, 'jira-prueba.json'), fs }), log: console.warn });
+  // los Jira de los escalados del equipo, cada media hora y al refrescar: Jira de verdad, SOLO LECTURA (jira-states.js)
+  const jiraWatch = createJiraWatch({ source: issuesSource, jira: createJiraStates({ config: () => cleanJira(config.read().jira) }), log: console.warn });
   jiraWatch.start();
   // los escalados parecidos al abrir Escalar: Jira de verdad, con el token de la persona y SOLO LECTURA (un GET de búsqueda)
   const similar = createJiraSimilar({ config: () => cleanJira(config.read().jira) });
