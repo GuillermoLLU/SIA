@@ -1,4 +1,5 @@
 import { filaHtml } from './ayudantes-vista.js';
+import { TITULO_DE_DESPLEGABLE } from './constantes.js';
 
 const nodoDe = (e, fila, nueva) => {
   const nodo = document.createElement('div');
@@ -35,8 +36,9 @@ export const pintar = (e, filas) => {
   for (const sobra of [...e.casa.children].slice(e.puestas.size)) sobra.remove();
 };
 
-export const alPulsar = (e, { target }) => {
-  const id = target.closest('.cv-row')?.dataset.id;
+export const alPulsar = (e, evento) => {
+  if (evento.detail > 1 && evento.target.closest(TITULO_DE_DESPLEGABLE)) return evento.preventDefault();
+  const id = evento.target.closest('.cv-row')?.dataset.id;
   const fila = e.puestas.get(id)?.fila;
-  e.tarjetas[fila?.tipo]?.alPulsar(target, fila);
+  e.tarjetas[fila?.tipo]?.alPulsar(evento.target, fila);
 };
