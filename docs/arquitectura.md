@@ -23,7 +23,6 @@ API y su vista:
 | Carpeta | Qué es |
 |---|---|
 | `app/` | Descubrir el bridge, la navegación (`nav.js`, puro: qué iconos lleva el dock de cada persona, cómo va la barra de arriba, con qué vista se abre y a cuál se vuelve desde el Chat), qué vista se ve (`views.js`), la barra de arriba, el dock y la relectura de permisos (`perms.js`) |
-| `issues/` | Lo que queda de la antigua mesa, que ya montan la composición y las features de `incidencias/`: el cliente de la mesa del bridge (`issues-api.js`), que la composición da al panel y a abrir una issue |
 | `metrics/` | Métricas: reglas (`rules.js`) y cálculo por pestaña en módulos puros; el HTML de cada pestaña en `metrics/tabs/` |
 | `work/` | Equipo soporte: una pestaña de Métricas, sobre su dominio |
 | `users/` | El catálogo de vistas con su etiqueta y su icono (`views.js`), que usan la navegación y el dock; Equipo ya está en `acceso/` |
