@@ -1,9 +1,10 @@
 import { onEscape } from '../../ui/dialog.js';
 import { closePickers, openPicker } from '../../ui/picker.js';
 import { anotarEnElBridge } from '../compartido/ayudantes-bridge.js';
+import { origenDe } from '../compartido/ayudantes-origen.js';
 import { camposDe, esconderError, mostrarError } from '../compartido/ayudantes-ventana.js';
 import { companerosDelBridge, quedarmelaEnElBridge } from './ayudantes-bridge.js';
-import { avisoDeMiMesa, avisoDePrueba, candidatos, faltaParaReasignar, origenDe } from './ayudantes-reglas.js';
+import { avisoDeMiMesa, avisoDePrueba, candidatos, faltaParaReasignar } from './ayudantes-reglas.js';
 import { formularioHtml } from './ayudantes-vista.js';
 import { FORMULARIO, NO_SE_REASIGNO } from './constantes.js';
 

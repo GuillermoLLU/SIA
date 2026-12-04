@@ -1,6 +1,4 @@
-export const origenDe = (escalado) => (escalado.sisu ? 'SISU' : 'SGA');
-
-export const conoceElOrigen = (grupos, escalado) => !Array.isArray(grupos) || grupos.some((grupo) => grupo.trim().toUpperCase() === origenDe(escalado));
+import { conoceElOrigen } from '../compartido/ayudantes-origen.js';
 
 const puedeLlevarlo = (persona, escalado) => conoceElOrigen(persona.groups, escalado) && persona.name !== escalado.owner;
 

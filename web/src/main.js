@@ -46,10 +46,11 @@ import { VIEWS } from './users/views.js';
 import { montarGestionRoles } from './acceso/gestionar-roles/gestionar-roles.js';
 import { montarGestionPersonas } from './acceso/gestionar-personas/gestionar-personas.js';
 import { createIssuesApi } from './issues/issues-api.js';
-import { originOf } from './issues/origin.js';
+import { origenDe } from './incidencias/compartido/ayudantes-origen.js';
 import { mountBacklogView } from './backlog/backlog-view.js';
 import { crearBacklog } from './incidencias/ver-backlog/ver-backlog.js';
 import { crearPanelDeLaIssue } from './incidencias/ver-issue-del-backlog/ver-issue-del-backlog.js';
+import { crearAsignacion } from './incidencias/asignar-issue/asignar-issue.js';
 import { createBacklogApi } from './backlog/backlog-api.js';
 import { montarGestionDeReglas } from './incidencias/gestionar-reglas/gestionar-reglas.js';
 import { crearDivisor } from './incidencias/dividir-issue/dividir-issue.js';
@@ -210,7 +211,7 @@ const montarLaMesa = (root) => {
   const ventanas = crearVentanas(root, { asistentes: { resolver, escalador, divisor, llamada, traspaso, reasignacion, contacto, reclamacion }, laIssue: () => apertura.abierta(), laMesa: () => mesa.datos(), entradasDeSeguimiento: seguimiento.entradas, avisar: toast });
   const acciones = crearAcciones(root, { avisarDelFallo: toast.error, alElegir: ventanas.elegir });
   const escalados = crearSeguimientoDeEscalados(root, { refrescar: mirada.boton, avisarDelFallo: toast.error, alElegir: () => mesa.pintar(), alReasignar: ventanas.reasignar, alTraspasar: ventanas.traspasar });
-  const apertura = crearApertura(root, { api: issuesApi, pantalla, seguimiento, piezas: { barra: escritura.barraHtml, datos: datos.tarjetaHtml, detalle: detalleHtml, relacionadas: relacionadasHtml, cabecera: acciones.cabeceraHtml, cabeceraEscalada: acciones.cabeceraEscaladaHtml, grandes: acciones.grandesHtml }, alArrancarElChat: datos.plegar, abrirChat: (casa, issue) => montarChatDeIssue({ casa, issue: issue.id, origen: originOf(issue), api, dialogos: dialogs, hablar, crearAdjuntar, alEntrar: openProviders }), laMesa: () => mesa.datos(), alAbrir: () => { mesa.dejarPorUnaIssue(); ventanas.cerrar(); cajaDeTraspaso.esconder(); }, avisarDelFallo: toast.error });
+  const apertura = crearApertura(root, { api: issuesApi, pantalla, seguimiento, piezas: { barra: escritura.barraHtml, datos: datos.tarjetaHtml, detalle: detalleHtml, relacionadas: relacionadasHtml, cabecera: acciones.cabeceraHtml, cabeceraEscalada: acciones.cabeceraEscaladaHtml, grandes: acciones.grandesHtml }, alArrancarElChat: datos.plegar, abrirChat: (casa, issue) => montarChatDeIssue({ casa, issue: issue.id, origen: origenDe(issue), api, dialogos: dialogs, hablar, crearAdjuntar, alEntrar: openProviders }), laMesa: () => mesa.datos(), alAbrir: () => { mesa.dejarPorUnaIssue(); ventanas.cerrar(); cajaDeTraspaso.esconder(); }, avisarDelFallo: toast.error });
   const mesa = crearMesa(root, { api: issuesApi, piezas: { cifras: cifrasHtml, enCurso: enCursoHtml, seguimiento: escalados.tarjetaHtml, resueltas: resueltasHtml, dia: diaHtml, fecha: carga.fechaHtml, boton: cogida.botonHtml, llamada: () => atencion.tarjeta, historico: historicoHtml, cargar: carga.botonHtml }, ocupadas: [carga.eligiendo, atencion.ocupada], alPintar: () => { apertura.cerrarElChat(); cajaDeTraspaso.esconder(); }, alVolverConLaIssue: pantalla.volverAEntrar });
   return { show: () => mesa.ensenar() };
 };
@@ -218,7 +219,7 @@ const montarLaMesa = (root) => {
 // el panel devuelve show(), se llama al abrirlo (Issues recarga su foto).
 const PANELS = [
   { name: 'issues', mount: montarLaMesa },
-  { name: 'backlog', mount: (el) => mountBacklogView(el, { api: createBacklogApi(api), toast, crearBacklog, crearPanelDeLaIssue }) },
+  { name: 'backlog', mount: (el) => mountBacklogView(el, { api: createBacklogApi(api), toast, crearBacklog, crearPanelDeLaIssue, crearAsignacion }) },
   // Métricas: Equipo soporte es una de sus pestañas, con su propio periodo y sus filtros
   { name: 'metrics', mount: (el) => mountMetricsView(el, { api: createMetricsApi(api), toast, setTitle: (t) => topbar.setTitle(t), team: {
     id: 'equipo', label: 'Equipo soporte',

@@ -1,19 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { avisoDeMiMesa, avisoDePrueba, candidatos, conoceElOrigen, faltaParaReasignar, origenDe } from '../ayudantes-reglas.js';
+import { avisoDeMiMesa, avisoDePrueba, candidatos, faltaParaReasignar } from '../ayudantes-reglas.js';
 import { COMPANEROS, ESCALADO, ESCALADO_SISU, YO } from './constantes.js';
-
-test('el origen de un escalado: SISU o, si no, SGA', () => {
-  assert.deepEqual([origenDe(ESCALADO_SISU), origenDe(ESCALADO), origenDe({})], ['SISU', 'SGA', 'SGA']);
-});
-
-test('quién conoce el origen: el que lo tiene entre sus grupos, sin mayúsculas ni espacios de más; sin lista de grupos, cualquiera', () => {
-  assert.equal(conoceElOrigen([' sga '], ESCALADO), true);
-  assert.equal(conoceElOrigen(['X', 'SISU'], ESCALADO_SISU), true);
-  assert.equal(conoceElOrigen(['SISU', 'S GA'], ESCALADO), false);
-  assert.equal(conoceElOrigen([], ESCALADO), false);
-  assert.equal(conoceElOrigen(undefined, ESCALADO), true);
-});
 
 test('a quién se puede reasignar: primero yo («a mí»), si conozco su origen y no soy quien lo lleva; después, los compañeros que lo conocen, sin quien lo lleva', () => {
   assert.deepEqual(candidatos(YO, ESCALADO, COMPANEROS), [{ id: 'u-yo', name: 'Lola (a mí)' }, COMPANEROS[0], COMPANEROS[3]]);

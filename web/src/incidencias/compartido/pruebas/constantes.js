@@ -9,3 +9,5 @@ export const RUTAS_DEL_BRIDGE = {
 };
 export const VENTANA = '<form data-marca="ventana"><input name="motivo" value="Sin red" /><textarea name="comment"> Lleva dos días </textarea><p class="iss-act-err" data-marca="aviso" hidden></p></form><form data-marca="vacia"><p class="iss-act-err"></p></form>';
 export const TRASPASO = { from: 'Luis <x>', at: '2026-10-29T10:30:00', reason: 'Es de <tu> centro.' };
+export const DE_SGA = { id: 'INC1', sisu: false };
+export const DE_SISU = { id: 'INC2', sisu: true };

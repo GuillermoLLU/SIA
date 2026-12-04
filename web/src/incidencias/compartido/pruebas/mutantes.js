@@ -4,6 +4,8 @@ const RB = ['./bridge.test.js'];
 const FB = '../ayudantes-bridge.js';
 const RP = ['./piezas.test.js'];
 const FP = '../ayudantes-piezas.js';
+const RO = ['./origen.test.js'];
+const FO = '../ayudantes-origen.js';
 
 export const MUTANTES = [
   { fichero: F, busca: "padStart(2, '0')", cambia: "padStart(1, '0')", pruebas: R },
@@ -60,4 +62,20 @@ export const MUTANTES = [
   { fichero: FP, busca: 'cuandoIso(t.at)', cambia: 't.at', pruebas: RP },
   { fichero: FP, busca: '${t.reason ? `<i>', cambia: '${true ? `<i>', pruebas: RP },
   { fichero: FP, busca: '<i>${esc(t.reason)}</i>', cambia: '<i>${t.reason}</i>', pruebas: RP },
+  { fichero: FO, busca: "issue.sisu ? 'SISU' : 'SGA'", cambia: "issue.sisu ? 'SGA' : 'SISU'", pruebas: RO },
+  { fichero: FO, busca: "? 'SISU' :", cambia: '? undefined :', pruebas: RO },
+  { fichero: FO, busca: '!Array.isArray(proyectos) || ', cambia: '', pruebas: RO },
+  { fichero: FO, busca: '!Array.isArray(proyectos) ||', cambia: 'Array.isArray(proyectos) ||', pruebas: RO },
+  { fichero: FO, busca: '|| proyectos.some(', cambia: '&& proyectos.some(', pruebas: RO },
+  { fichero: FO, busca: '.some(', cambia: '.every(', pruebas: RO },
+  { fichero: FO, busca: 'String(proyecto)', cambia: 'proyecto', pruebas: RO },
+  { fichero: FO, busca: '.trim()', cambia: '', pruebas: RO },
+  { fichero: FO, busca: '.trim()', cambia: '.trimStart()', pruebas: RO },
+  { fichero: FO, busca: '.trim()', cambia: '.trimEnd()', pruebas: RO },
+  { fichero: FO, busca: '.toUpperCase()', cambia: '', pruebas: RO },
+  { fichero: FO, busca: '.toUpperCase()', cambia: '.toLowerCase()', pruebas: RO },
+  { fichero: FO, busca: '=== origenDe(issue)', cambia: '!== origenDe(issue)', pruebas: RO },
+  { fichero: FO, busca: '=== origenDe(issue)', cambia: '.includes(origenDe(issue))', pruebas: RO },
+  { fichero: FO, busca: 'isArray(proyectos)', cambia: 'isArray(null)', pruebas: RO },
+  { fichero: FO, busca: 'origenDe(issue))', cambia: 'origenDe(null))', pruebas: RO },
 ];

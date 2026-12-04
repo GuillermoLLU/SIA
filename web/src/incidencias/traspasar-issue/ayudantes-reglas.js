@@ -1,9 +1,5 @@
 import { EQUIPOS } from './constantes.js';
 
-export const origenDe = (issue) => (issue.sisu ? 'SISU' : 'SGA');
-
-export const conoceElOrigen = (grupos, issue) => !Array.isArray(grupos) || grupos.some((grupo) => grupo.trim().toUpperCase() === origenDe(issue));
-
 export const equipoDe = (id) => EQUIPOS.find((equipo) => equipo.id === id);
 
 const destinoQueFalta = (campos) => {

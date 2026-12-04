@@ -1,23 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { avisoAlCompanero, avisoAlEquipo, conoceElOrigen, equipoDe, faltaParaTraspasar, notaDeTraspaso, origenDe } from '../ayudantes-reglas.js';
+import { avisoAlCompanero, avisoAlEquipo, equipoDe, faltaParaTraspasar, notaDeTraspaso } from '../ayudantes-reglas.js';
 import { EQUIPOS } from '../constantes.js';
-import { AVISO_EQUIPO, COMPLETO, ISSUE, ISSUE_SISU } from './constantes.js';
-
-test('el origen de una issue: SISU o, si no, SGA', () => {
-  assert.deepEqual([origenDe(ISSUE_SISU), origenDe(ISSUE), origenDe({})], ['SISU', 'SGA', 'SGA']);
-});
-
-test('quién conoce el origen: el que lo tiene entre sus grupos, sin mayúsculas ni espacios de más; sin lista de grupos, cualquiera', () => {
-  assert.equal(conoceElOrigen(['SGA'], ISSUE), true);
-  assert.equal(conoceElOrigen([' sga '], ISSUE), true);
-  assert.equal(conoceElOrigen(['X', 'sisu'], ISSUE_SISU), true);
-  assert.equal(conoceElOrigen(['SISU'], ISSUE), false);
-  assert.equal(conoceElOrigen(['SGAX', 'S GA'], ISSUE), false);
-  assert.equal(conoceElOrigen([], ISSUE), false);
-  assert.equal(conoceElOrigen(undefined, ISSUE), true);
-  assert.equal(conoceElOrigen(null, ISSUE_SISU), true);
-});
+import { AVISO_EQUIPO, COMPLETO } from './constantes.js';
 
 test('los equipos de prueba: ids únicos, cada uno con su nombre y su grupo; se buscan por su id', () => {
   assert.equal(new Set(EQUIPOS.map((equipo) => equipo.id)).size, EQUIPOS.length);
