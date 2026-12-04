@@ -11,9 +11,8 @@ Mientras tanto, el botón se apaga y su icono gira, así que mira una sola vez a
 ## De qué depende
 
 - El bridge: `POST /api/issues/escalations/check` ([mirar-los-jira](../../../../server/incidencias/mirar-los-jira/)), por el cliente que le pasa la app.
+- Compartido de incidencias ([compartido](../compartido/)): el icono de recargar (`RECARGAR`, en `constantes-iconos.js`), que comparte con [cargar-foto](../cargar-foto/) y [ver-backlog](../ver-backlog/).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado), `ayudantes-red.js` (el bridge falso por red) y `ayudantes-marcas.js` (`conMarca`), y `ui/api.js` (`createApi`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con una issue pendiente en el workspace del bridge.
-
-El icono de recargar (`constantes-iconos.js`) es una copia del de `web/src/issues/parts.js`, que usa el Backlog; [cargar-foto](../cargar-foto/) lleva otra.
 
 No tiene lógica pura (solo el botón, la llamada al bridge y el cableado), así que no lleva mutantes.
 

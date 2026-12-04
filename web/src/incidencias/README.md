@@ -4,6 +4,7 @@ La mitad web del dominio incidencias: las issues del servicio que trabaja el equ
 
 | Feature | Qué hace | Dónde |
 |---|---|---|
+| [ver-backlog](ver-backlog/) | La lista del Backlog: las tarjetas que filtran, el buscador, la cola en el orden de la regla y la fecha de la foto que recarga | El Backlog |
 | [gestionar-reglas](gestionar-reglas/) | Lista las reglas de priorización y las crea, edita, reordena y borra | Configuración → Priorización |
 | [resolver-issue](resolver-issue/) | Resolver una issue: la nota interna, el mensaje al centro con sus imágenes, la categoría de cierre y el informe | La pantalla de trabajo de una issue → «Resolver» |
 | [dividir-issue](dividir-issue/) | Dividir una issue que trae dos problemas: la original y la nueva, con lo que dice el centro repartido | La pantalla de trabajo de una issue → «Otras acciones» → «Dividir la issue» |
@@ -40,6 +41,7 @@ La mitad web del dominio incidencias: las issues del servicio que trabaja el equ
 `web/src/main.js` monta cada feature con lo que necesita de la app (el cliente del bridge, los diálogos y los avisos) y enlaza lo que una provoca en otra, sin reglas ni cálculos:
 
 - **Priorización:** a gestionar-reglas le dice cuándo se entra en Priorización y, cuando cambian las reglas, recarga el Backlog.
+- **El Backlog:** da ver-backlog a la vista heredada del Backlog (`web/src/backlog`), que la crea con su cliente del bridge y su panel lateral.
 - **El panel de Issues** (`montarLaMesa`): crea el panel (ver-la-mesa) con las piezas de las demás: las cifras (ver-mis-cifras), las columnas En curso y Resueltas (ver-en-curso y ver-resueltas), la tarjeta Hoy (ver-mi-dia) con la fecha de los datos y «Cargar CSV» de cargar-foto y el botón de coger-siguiente, la tarjeta Seguimiento (seguir-escalados) con el «Refrescar» de mirar-los-jira, la Llamada de un centro (atender-llamada) y el histórico (ver-mi-historico). El panel no se repinta solo mientras la Llamada está ocupada o se elige el CSV, y se pone al día tras coger, devolver, traspasar a un compañero, mirar los Jira o cargar el CSV.
 - **Abrir una issue:** abrir-la-issue, con el cliente de la mesa, la pantalla de trabajo, la conversación (ver-seguimiento), las piezas de la pantalla (escribir-nota, datos-de-la-issue, detalle-de-la-issue, ver-relacionadas y acciones-de-la-issue) y el chat de la issue (chat-de-issue, de asistente), abre la que se pulsa, la que toca al coger la siguiente y la que me quedo con ella abierta; al abrirla, el panel la deja, se cierra la ventana de una acción y se esconde la caja de la marca Traspasada (ver-el-traspaso), que también se esconde, con el chat, antes de pintar el panel. La issue abierta la leen devolver-a-la-cola, editar-nota y abrir-las-acciones.
 - **La pantalla de trabajo:** pantalla-de-trabajo pinta lo que le da abrir-la-issue, le da el hueco del chat, avisa a la conversación al enseñar Seguimiento y vuelve al panel con «Volver al panel».
