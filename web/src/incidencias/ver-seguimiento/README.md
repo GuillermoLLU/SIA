@@ -6,7 +6,7 @@ La conversación de la pestaña Seguimiento de la pantalla de trabajo de una iss
 - **Una llamada:** una nota con la etiqueta de llamada de Remedy (CALLOK o CALLKO), con el teléfono en el sitio del avatar (tachado si no respondieron), la etiqueta tal cual y, en su caja, el número y lo que se habló; sin respuesta y sin más, «No responden.».
 - **Un movimiento:** un hito con su icono y su frase; asignar, traspasar y pasar a una mesa van marcados. El motivo de un traspaso, en su caja, como una nota.
 
-Todo empieza plegado: cada caja es una línea con la primera frase (con «…» si sigue) y quién la ve. Se despliega y se pliega al pulsarla, con Intro o con espacio, salvo si se está seleccionando texto; la de una frase que cabe en su línea no se despliega, y se vuelve a medir si la lista cambia de ancho. Si la foto no trae las notas de Remedy, lo avisa arriba; sin nada, dice que todavía no hay notas.
+Todo empieza plegado: cada caja es una línea con la primera frase (con «…» si sigue) y quién la ve. Se despliega y se pliega al pulsarla (una sola vez con un doble clic), con Intro o con espacio, salvo si se está seleccionando texto; la de una frase que cabe en su línea no se despliega, y se vuelve a medir si la lista cambia de ancho. Si la foto no trae las notas de Remedy, lo avisa arriba; sin nada, dice que todavía no hay notas.
 
 ## Cómo se invoca
 

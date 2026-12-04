@@ -5,7 +5,7 @@ La tarjeta «Datos de la issue» de la pantalla de trabajo, en la columna de la 
 - **Desplegada** (como se abre): el título y la rejilla con su estado (desde cuándo o, si está pendiente, a quién espera), la criticidad (y si está priorizada por negocio), el origen (SGA o SISU), el centro, el enlace a Remedy con su número, cuándo se creó y cuánto hace, quién la cogió en SIA y cuándo, cuánto lleva abierta y su último movimiento.
 - **Plegada:** una línea con la criticidad, el origen, el centro y el número de Remedy, con el color de la criticidad alta o crítica y el del origen.
 
-Pulsar su cabecera la pliega o la despliega. Al arrancar el chat de la issue se pliega sola, para dejarle sitio.
+Pulsar su cabecera la pliega o la despliega, una sola vez con un doble clic (el segundo clic no cuenta). Al arrancar el chat de la issue se pliega sola, para dejarle sitio.
 
 ## Cómo se invoca
 
