@@ -12,11 +12,9 @@ Dividir una issue que trae dos problemas, desde «Otras acciones» de su pantall
 
 - Ningún endpoint del bridge: de momento solo avisa.
 - Del navegador: `FormData`.
-- Compartido de incidencias ([compartido](../compartido/)): los estilos del formulario de las ventanas (`ventana.css`).
+- Compartido de incidencias ([compartido](../compartido/)): los nombres de las criticidades (`constantes.js`) y los estilos del formulario de las ventanas (`ventana.css`).
 - Compartido global: `ui/html.js` (`esc`) y `ui/dialog.js` (`onEscape`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-marcas.js` (`conMarca`) en las unitarias, y en el e2e el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con la issue en el workspace del bridge y la da por cogida con `cogidas`, y `ayudantes-marcas.js`.
-
-Los nombres de las criticidades (`CRITICIDADES`, en `constantes.js`) son una copia de los de `web/src/issues/format.js`, que aún no está migrado.
 
 Las pruebas encuentran cada pieza por su marca `data-marca` (`ventana-de-dividir`, `generar-division`, `error-de-dividir`) o por el nombre de sus campos; el aviso de la app, por la suya (`aviso`, en `web/index.html`). El e2e no mira textos.
 

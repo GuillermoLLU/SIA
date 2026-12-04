@@ -29,18 +29,17 @@ Abrir una issue al pulsar su fila lo hace la mesa, como en sus otras columnas (p
 ## De qué depende
 
 - El bridge, por la mesa: los escalados vienen con la mesa (`GET /api/issues`, [ver-mesa](../../../../server/incidencias/ver-mesa/)).
+- Compartido de incidencias ([compartido](../compartido/)): los nombres de las criticidades y de los motivos (`constantes.js`) y las fechas (`ayudantes-fechas.js`: el día y la hora de una fecha de Remedy y de una ISO, y cuándo frente a hoy).
 - Compartido global: `ui/html.js` (`esc`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-marcas.js` (`conMarca`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con dos pendientes escaladas en el workspace del bridge, una tuya cogida (`cogidas`) y otra de un compañero.
 
-Son copias de la mesa (`web/src/issues/`, aún sin migrar), que las sigue usando en sus otras columnas y en el Backlog:
+Es copia de la mesa (`web/src/issues/`, aún sin migrar), que la sigue usando en sus otras columnas:
 
-- la fila de una issue con su criticidad, su origen y la marca de traspasada (`ayudantes-fila.js`, de `parts.js`), que también copia [ver-relacionadas](../ver-relacionadas/);
-- los nombres de las criticidades y de los motivos (`constantes.js`, de `format.js`);
-- las fechas (`ayudantes-reglas.js`, de `format.js`).
+- la fila de una issue con su criticidad, su origen y la marca de traspasada (`ayudantes-fila.js`, de `parts.js`), que también copia [ver-relacionadas](../ver-relacionadas/).
 
 Los días sin moverse con su nivel (`ayudantes-reglas.js`) ya no están en `format.js`: los usa también [acciones-de-la-issue](../acciones-de-la-issue/) en «Reclamar respuesta», que lleva su copia.
 
-La lógica pura (`ayudantes-reglas.js`: las fechas, los días sin moverse con su nivel, las mías con su Jira y sin las de Jira resuelto) lleva unitarias y mutantes.
+La lógica pura (`ayudantes-reglas.js`: los días sin moverse con su nivel, las mías con su Jira y sin las de Jira resuelto) lleva unitarias y mutantes; la de las fechas, en el compartido.
 
 Las pruebas encuentran las pestañas por su `data-follow`, los botones por su `data-desk-transfer` y `data-esc-reassign`, las filas por su `data-id` dentro de `data-list="waiting"`, y la ventana del traspaso por su marca `data-marca` (`ventana-del-traspaso`). El e2e no mira textos.
 

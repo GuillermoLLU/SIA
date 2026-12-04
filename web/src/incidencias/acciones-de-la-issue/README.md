@@ -15,12 +15,13 @@ Al abrir una issue, la mesa le pide la cabecera (`cabeceraHtml` o, si está pend
 
 ## De qué depende
 
+- Compartido de incidencias ([compartido](../compartido/)): los nombres de los motivos (`constantes.js`) y la fecha (`ayudantes-fechas.js`).
 - Compartido global: `ui/html.js` (`esc` y `svg`) y `ui/dialog.js` (`onEscape`, para cerrar el menú con Escape).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado y las teclas) y `ayudantes-marcas.js` (`conMarca`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con una issue crítica tuya y otra pendiente en el workspace del bridge y da la crítica por cogida con `cogidas`.
 
-Los nombres de los motivos (`MOTIVO`) y los días sin moverse son copia de los de [seguir-escalados](../seguir-escalados/), y a quién espera según el motivo (`TERCERO`), de lo que usa [reclamar-respuesta](../reclamar-respuesta/), que lleva su copia; todos salían de `web/src/issues/format.js`.
+Los días sin moverse son copia de los de [seguir-escalados](../seguir-escalados/), y a quién espera según el motivo (`TERCERO`), de lo que usa [reclamar-respuesta](../reclamar-respuesta/), que lleva su copia; los dos salían de `web/src/issues/format.js`.
 
-La lógica pura (`ayudantes-reglas.js`: qué acciones tiene, cómo se agrupan en el menú, a quién está escalada, desde cuándo, la fecha y los días sin moverse) lleva unitarias y mutantes; lo demás, unitarias de lo que pinta y de cómo se abre el menú y se pide cada acción. La de Escape va en su propio fichero (`escape.test.js`), porque `onEscape` escucha en el primer documento que ve.
+La lógica pura (`ayudantes-reglas.js`: qué acciones tiene, cómo se agrupan en el menú, a quién está escalada, desde cuándo y los días sin moverse) lleva unitarias y mutantes; la de la fecha, en el compartido; lo demás, unitarias de lo que pinta y de cómo se abre el menú y se pide cada acción. La de Escape va en su propio fichero (`escape.test.js`), porque `onEscape` escucha en el primer documento que ve.
 
 Las pruebas encuentran el menú por su `data-more`, cada acción por su `data-act` o su `data-release` y las ventanas de Escalar, Contactar y Reclamar por su marca `data-marca` (`ventana-de-escalar`, `ventana-del-contacto` y `ventana-de-la-reclamacion`). El e2e no mira textos.
 

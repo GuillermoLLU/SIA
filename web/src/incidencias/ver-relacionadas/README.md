@@ -15,15 +15,15 @@ Abrir una del mismo centro al pulsar su fila lo hace la mesa, como en sus column
 ## De qué depende
 
 - El bridge, por la mesa: las del mismo centro vienen al abrir la issue (`GET /api/issues/:id`, [ver-issue](../../../../server/incidencias/ver-issue/)).
+- Compartido de incidencias ([compartido](../compartido/)): los nombres de las criticidades (`constantes.js`) y las fechas y cuánto hace (`ayudantes-fechas.js`).
 - Compartido global: `ui/html.js` (`esc`).
 - Compartido global, solo en las pruebas: en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) y `ayudantes-marcas.js` (`conMarca`), con la foto de dos issues tuyas del mismo centro, una con dos enlazadas, en el workspace del bridge.
 
-Son copias de la mesa (`web/src/issues/`, aún sin migrar), que las sigue usando en sus columnas y en el Backlog:
+Es copia de la mesa (`web/src/issues/`, aún sin migrar), que la sigue usando en sus columnas:
 
-- la fila de una issue con su criticidad, su origen y la marca de traspasada (`ayudantes-fila.js`, de `parts.js`), que también copia [seguir-escalados](../seguir-escalados/);
-- los nombres de las criticidades (`constantes.js`) y las fechas y el «hace…» (`ayudantes-reglas.js`), de `format.js`.
+- la fila de una issue con su criticidad, su origen y la marca de traspasada (`ayudantes-fila.js`, de `parts.js`), que también copia [seguir-escalados](../seguir-escalados/).
 
-La lógica pura (`ayudantes-reglas.js`: las fechas, cuánto hace y las enlazadas de Remedy) lleva unitarias y mutantes; lo demás, unitarias de lo que pinta.
+La lógica pura (`ayudantes-reglas.js`: las enlazadas de Remedy) lleva unitarias y mutantes; la de las fechas, en el compartido; lo demás, unitarias de lo que pinta.
 
 Las pruebas encuentran las enlazadas y las del mismo centro por su marca `data-marca` (`enlazadas`, `del-mismo-centro`), sus filas por su `data-id` y la pestaña por su `data-wtab` y su `data-wpanel`. El e2e no mira textos.
 
