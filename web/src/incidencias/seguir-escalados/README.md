@@ -43,7 +43,7 @@ Las pruebas encuentran las pestañas por su `data-follow`, los botones por su `d
 
 `seguir-escalados.css`:
 
-- Son suyos, y ya no están en `web/src/issues/issues.css`: las pestañas, el motivo, el Jira, el dueño, los días sin moverse, las filas de Seguimiento y sus acciones al pasar por encima.
+- Son suyos: las pestañas, el motivo, el Jira, el dueño, los días sin moverse, las filas de Seguimiento y sus acciones al pasar por encima.
 - Vienen del compartido de incidencias: la tarjeta y su cabecera (`tarjeta.css`), la columna (`columna.css`), la lista y la fila (`fila.css`), la línea de la fila con su criticidad, su origen y su texto (`linea.css`), su centro (`codigo.css`), el pie (`pie-de-tarjeta.css`) y el vacío (`vacio.css`).
 
 Dónde va la tarjeta en la rejilla de la mesa (`[data-list="waiting"]`) lo decide la mesa.

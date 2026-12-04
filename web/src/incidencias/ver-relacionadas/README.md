@@ -27,4 +27,4 @@ Las pruebas encuentran las enlazadas y las del mismo centro por su marca `data-m
 
 ## Estilos
 
-`ver-relacionadas.css`: las enlazadas en sus cajas, la etiqueta de «Por conectar» y el aviso de las parecidas. Ya no están en `web/src/issues/issues.css`. Los subtítulos (`.iss-sub` y `.iss-low`), la línea de la fila con sus piezas y el vacío vienen del compartido de incidencias (`compartido/subtitulo.css`, `compartido/linea.css`, `compartido/codigo.css` y `compartido/vacio.css`).
+`ver-relacionadas.css`: las enlazadas en sus cajas, la etiqueta de «Por conectar» y el aviso de las parecidas. Los subtítulos (`.iss-sub` y `.iss-low`), la línea de la fila con sus piezas y el vacío vienen del compartido de incidencias (`compartido/subtitulo.css`, `compartido/linea.css`, `compartido/codigo.css` y `compartido/vacio.css`).

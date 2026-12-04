@@ -19,4 +19,4 @@ Las pruebas encuentran cada pieza por su marca `data-marca` (`nota-editada`, `gu
 
 ## Estilos
 
-`editar-nota.css`: el editor (su texto, el aviso de lo que falta y el pie con Cancelar y Guardar) y su margen dentro de una nota. Ya no están en `web/src/issues/issues.css`; «Editar», que pinta la conversación, sigue allí.
+`editar-nota.css`: el editor (su texto, el aviso de lo que falta y el pie con Cancelar y Guardar) y su margen dentro de una nota. «Editar» lo pinta la conversación ([ver-seguimiento](../ver-seguimiento/)), con sus estilos.

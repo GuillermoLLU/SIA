@@ -26,4 +26,4 @@ Las pruebas encuentran la tarjeta por su marca `data-marca` (`mi-dia`). El e2e n
 
 ## Estilos
 
-`ver-mi-dia.css`: las resueltas en grande con su explicación, la barra con la marca del objetivo y las cuentas, y más apretadas sin alto. Ya no están en `web/src/issues/issues.css`. La tarjeta (`.iss-card`) y su cabecera (`.iss-card h3` y `.iss-card-h`) vienen del compartido de incidencias (`compartido/tarjeta.css`).
+`ver-mi-dia.css`: las resueltas en grande con su explicación, la barra con la marca del objetivo y las cuentas, y más apretadas sin alto. La tarjeta (`.iss-card`) y su cabecera (`.iss-card h3` y `.iss-card-h`) vienen del compartido de incidencias (`compartido/tarjeta.css`).

@@ -24,4 +24,4 @@ Las pruebas encuentran cada pieza por su marca `data-marca` (`la-nota`, `enviar-
 
 ## Estilos
 
-`escribir-nota.css`: la barra, el botón de quién la verá (en negro con Pública), la ficha de la etiqueta, el texto, el botón de etiquetas, Enviar, el aviso de pública, el de lo que falta y los dos menús, encima de la barra. Ya no están en `web/src/issues/issues.css`. La entrada de los menús (`nt-menu-in`) viene del compartido de incidencias (`compartido/menu.css`).
+`escribir-nota.css`: la barra, el botón de quién la verá (en negro con Pública), la ficha de la etiqueta, el texto, el botón de etiquetas, Enviar, el aviso de pública, el de lo que falta y los dos menús, encima de la barra. La entrada de los menús (`nt-menu-in`) viene del compartido de incidencias (`compartido/menu.css`).

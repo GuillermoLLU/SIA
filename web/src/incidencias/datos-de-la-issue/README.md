@@ -30,4 +30,4 @@ Las pruebas encuentran la cabecera por su `data-keys-toggle` y si está desplega
 
 ## Estilos
 
-`datos-de-la-issue.css`: la tarjeta plegada y desplegada, su cabecera con el título o el resumen y la flecha, la rejilla con cada dato y sus colores, y sin animaciones si se piden menos. Ya no están en `web/src/issues/issues.css`. La tarjeta (`.iss-card`) y la letra fija del centro (`.iss-code`) vienen del compartido de incidencias (`compartido/tarjeta.css` y `compartido/codigo.css`).
+`datos-de-la-issue.css`: la tarjeta plegada y desplegada, su cabecera con el título o el resumen y la flecha, la rejilla con cada dato y sus colores, y sin animaciones si se piden menos. La tarjeta (`.iss-card`) y la letra fija del centro (`.iss-code`) vienen del compartido de incidencias (`compartido/tarjeta.css` y `compartido/codigo.css`).

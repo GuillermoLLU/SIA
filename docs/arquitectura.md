@@ -23,7 +23,7 @@ API y su vista:
 | Carpeta | Qué es |
 |---|---|
 | `app/` | Descubrir el bridge, la navegación (`nav.js`, puro: qué iconos lleva el dock de cada persona, cómo va la barra de arriba, con qué vista se abre y a cuál se vuelve desde el Chat), qué vista se ve (`views.js`), la barra de arriba, el dock y la relectura de permisos (`perms.js`) |
-| `issues/` | Lo que queda de la antigua mesa, que ya montan la composición y las features de `incidencias/`: el cliente de la mesa del bridge (`issues-api.js`), que la composición da al panel y a abrir una issue, y la hoja `issues.css`, que carga el Backlog |
+| `issues/` | Lo que queda de la antigua mesa, que ya montan la composición y las features de `incidencias/`: el cliente de la mesa del bridge (`issues-api.js`), que la composición da al panel y a abrir una issue |
 | `backlog/` | Backlog: la cola del equipo entera para quien reparte. Su lista (tarjetas que filtran, orden por regla y buscador), el panel lateral de una issue con sus notas de Remedy y asignarla los recibe de `incidencias/` (`ver-backlog`, `ver-issue-del-backlog` y `asignar-issue`), y aquí solo los enlaza; queda su cliente del bridge. Sus reglas se editan en `incidencias/` |
 | `metrics/` | Métricas: reglas (`rules.js`) y cálculo por pestaña en módulos puros; el HTML de cada pestaña en `metrics/tabs/` |
 | `work/` | Equipo soporte: una pestaña de Métricas, sobre su dominio |

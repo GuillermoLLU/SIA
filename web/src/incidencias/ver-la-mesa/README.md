@@ -24,7 +24,7 @@ Lo que devuelve lo usa la composición: `ensenar()` al entrar en Issues; `pintar
 ## De qué depende
 
 - El bridge: la mesa (`GET /api/issues`), por el cliente de la mesa que le pasa la composición (`web/src/issues/issues-api.js`).
-- Compartido de incidencias ([compartido](../compartido/)): el día y la hora de una fecha ISO (`ayudantes-fechas.js`, `cuandoIso`), y los estilos de la tarjeta (`tarjeta.css`) y del vacío (`vacio.css`).
+- Compartido de incidencias ([compartido](../compartido/)): el día y la hora de una fecha ISO (`ayudantes-fechas.js`, `cuandoIso`), y los estilos de la tarjeta (`tarjeta.css`), del vacío (`vacio.css`) y de las vistas de incidencias (`vista.css`).
 - Compartido global: `ui/html.js` (`esc`), `ui/crossfade.js` (el fundido al volver con lo nuevo) y `ui/picker.js` (`openPicker`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-marcas.js` (`conMarca`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), con y sin la foto de una issue tuya en el workspace del bridge.
 
@@ -36,4 +36,4 @@ Las pruebas encuentran el panel y la mesa vacía por su marca `data-marca` (`la-
 
 ## Estilos
 
-`ver-la-mesa.css`: el panel, sus dos columnas, la de la derecha de 320 px con sus tarjetas más apretadas, dónde va cada columna de issues, la mesa vacía, la entrada en cascada (con la barra de Hoy y el histórico creciendo, y en pausa mientras entra la barra de navegación) todo en una columna en pantallas estrechas y, en las de móvil, más margen abajo. Ya no están en `web/src/issues/issues.css`. La página (`.iss-page`) es copia de `issues.css`, que aún la tiene y la carga con el Backlog; va en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras se cargue `issues.css`, que importa el Backlog, manda la suya y la copia no la pisa. La tarjeta (`.iss-card`) y el vacío (`.iss-empty`) vienen del compartido de incidencias (`compartido/tarjeta.css` y `compartido/vacio.css`).
+`ver-la-mesa.css`: el panel, sus dos columnas, la de la derecha de 320 px con sus tarjetas más apretadas, dónde va cada columna de issues, la mesa vacía, la entrada en cascada (con la barra de Hoy y el histórico creciendo, y en pausa mientras entra la barra de navegación) todo en una columna en pantallas estrechas y, en las de móvil, más margen abajo. La página (`.iss-page`) es suya: la pantalla de trabajo lleva la suya (`.iss-work-page`). La tarjeta (`.iss-card`) y el vacío (`.iss-empty`) vienen del compartido de incidencias (`compartido/tarjeta.css` y `compartido/vacio.css`).

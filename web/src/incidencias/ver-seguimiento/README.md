@@ -33,4 +33,4 @@ Las pruebas encuentran cada pieza por su marca `data-marca` (`primera-frase`, `f
 
 ## Estilos
 
-`ver-seguimiento.css`: la conversación con su scroll, cada entrada con su avatar o su icono y la línea que las une, la caja de cada nota (plegada, desplegada y la de una sola frase), quién la ve (en el borde de la caja: pública en negro, privada discontinua), la etiqueta, «Editar», los movimientos, las llamadas, el aviso de las notas de Remedy y el de vacía. Ya no están en `web/src/issues/issues.css`; el panel de la pestaña, sí.
+`ver-seguimiento.css`: la conversación con su scroll, cada entrada con su avatar o su icono y la línea que las une, la caja de cada nota (plegada, desplegada y la de una sola frase), quién la ve (en el borde de la caja: pública en negro, privada discontinua), la etiqueta, «Editar», los movimientos, las llamadas, el aviso de las notas de Remedy y el de vacía. El panel de la pestaña es de la pantalla de trabajo ([pantalla-de-trabajo](../pantalla-de-trabajo/)).

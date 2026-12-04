@@ -25,4 +25,4 @@ Las pruebas encuentran la tarjeta y cada semana por su marca `data-marca` (`mi-h
 
 ## Estilos
 
-`ver-mi-historico.css`: la tarjeta en el resto del alto de su columna, su título, la leyenda, las semanas en vertical con la última arriba y sus barras, la nota escondida sin alto y, en pantallas estrechas, las semanas con un alto fijo. Ya no están en `web/src/issues/issues.css`. La tarjeta (`.iss-card`) y su cabecera (`.iss-card h3`, `.iss-card-h` y `.iss-card-h > span`) vienen del compartido de incidencias (`compartido/tarjeta.css`).
+`ver-mi-historico.css`: la tarjeta en el resto del alto de su columna, su título, la leyenda, las semanas en vertical con la última arriba y sus barras, la nota escondida sin alto y, en pantallas estrechas, las semanas con un alto fijo. La tarjeta (`.iss-card`) y su cabecera (`.iss-card h3`, `.iss-card-h` y `.iss-card-h > span`) vienen del compartido de incidencias (`compartido/tarjeta.css`).

@@ -1,6 +1,6 @@
 # incidencias (web)
 
-La mitad web del dominio incidencias: las issues del servicio que trabaja el equipo. La mesa de cada persona ya está entera en sus features, y la monta la composición; de la carpeta suelta `web/src/issues` quedan el cliente de la mesa del bridge y la hoja que aún carga el Backlog, cuyas features se enlazan todavía en `web/src/backlog` hasta migrarlo; la otra mitad, en el bridge, está en [server/incidencias](../../../server/incidencias/).
+La mitad web del dominio incidencias: las issues del servicio que trabaja el equipo. La mesa de cada persona ya está entera en sus features, y la monta la composición; de la carpeta suelta `web/src/issues` queda el cliente de la mesa del bridge, y las features del Backlog se enlazan todavía en `web/src/backlog` hasta migrarlo; la otra mitad, en el bridge, está en [server/incidencias](../../../server/incidencias/).
 
 | Feature | Qué hace | Dónde |
 |---|---|---|
@@ -51,12 +51,12 @@ La mitad web del dominio incidencias: las issues del servicio que trabaja el equ
 
 ## Compartido
 
-Las reglas de estilo que una feature comparte todavía con `web/src/issues/issues.css`, que sigue cargándose porque la importa el Backlog, las lleva como copia dentro de la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: una copia sin capa se carga después y pisa las reglas de la mesa con la misma especificidad, como pasaba con el relleno de sus columnas y de la pantalla de trabajo.
+Una regla de estilo que usan dos features la lleva cada una como copia, sin capa, si ninguna de las dos la refina con la misma especificidad (la marca de priorizada y la ficha). Si la refinan, cada una lleva la suya con su propia clase (la página de la mesa y la de la pantalla de trabajo; la fecha de la foto y el botón de recargar del Backlog): una copia que se carga después pisaría las reglas de la otra, como pasó con el relleno de las columnas de la mesa y de la pantalla de trabajo.
 
-Las que usan tres o más features van, sin capa, a su hoja del compartido (`ventana.css`, `tarjeta.css`, `vacio.css`, `linea.css`, `codigo.css`, `subtitulo.css`, `caja-de-texto.css` y `menu.css`), aunque `issues.css` aún tenga una igual: dicen lo mismo, y cada feature importa la hoja del compartido antes que la suya (y `tarjeta.css` antes que `columna.css`, que la refina), así que no pisan ninguna regla de la mesa.
+Las que usan tres o más features van, sin capa, a su hoja del compartido (`vista.css`, `ventana.css`, `tarjeta.css`, `vacio.css`, `linea.css`, `codigo.css`, `subtitulo.css`, `caja-de-texto.css` y `menu.css`), y cada feature importa la hoja del compartido antes que la suya (y `tarjeta.css` antes que `columna.css`, que la refina), así que sus reglas propias de la misma especificidad la refinan.
 
 
-[compartido](compartido/): lo que usan tres o más features del dominio (quién ve una nota y sus iconos, la flecha de desplegar, las etiquetas del método, el teléfono delante de una nota de llamada, qué etiquetas son de llamada, los nombres de los estados, de las criticidades y de los motivos, las fechas de una issue, su origen y quién lo conoce, su ruta en el bridge y dejarle una nota, el aviso y los campos de las ventanas, el fondo y los estilos del formulario de las ventanas y la frase de los diálogos, la tarjeta de la mesa con su cabecera, la línea de una issue con sus piezas, la letra de un código, los subtítulos, la caja de un texto largo, la entrada de un menú, y el vacío de una lista). Lo que usa con otros dominios es del compartido global de la web, en `web/src/ui/` y, para las pruebas, en [web/src/ui/pruebas](../ui/pruebas/).
+[compartido](compartido/): lo que usan tres o más features del dominio (los colores de las vistas de incidencias, quién ve una nota y sus iconos, la flecha de desplegar, las etiquetas del método, el teléfono delante de una nota de llamada, qué etiquetas son de llamada, los nombres de los estados, de las criticidades y de los motivos, las fechas de una issue, su origen y quién lo conoce, su ruta en el bridge y dejarle una nota, el aviso y los campos de las ventanas, el fondo y los estilos del formulario de las ventanas y la frase de los diálogos, la tarjeta de la mesa con su cabecera, la línea de una issue con sus piezas, la letra de un código, los subtítulos, la caja de un texto largo, la entrada de un menú, y el vacío de una lista). Lo que usa con otros dominios es del compartido global de la web, en `web/src/ui/` y, para las pruebas, en [web/src/ui/pruebas](../ui/pruebas/).
 
 ## Datos
 

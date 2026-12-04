@@ -28,4 +28,4 @@ Las pruebas encuentran la fila y cada cifra por su marca `data-marca` (`mis-cifr
 
 ## Estilos
 
-`ver-mis-cifras.css`: la fila de cinco cajas y cada caja con su nombre, su valor y su explicación, y más apretadas, sin la explicación, cuando la mesa no tiene ancho. Ya no están en `web/src/issues/issues.css`.
+`ver-mis-cifras.css`: la fila de cinco cajas y cada caja con su nombre, su valor y su explicación, y más apretadas, sin la explicación, cuando la mesa no tiene ancho.

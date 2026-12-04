@@ -20,4 +20,4 @@ Las pruebas encuentran el botón por su `data-refresh` y el aviso de la app por 
 
 ## Estilos
 
-`mirar-los-jira.css`: el botón (encima, apagado y con el icono girando mientras mira), en la cabecera de una tarjeta de la mesa. Ya no están en `web/src/issues/issues.css`.
+`mirar-los-jira.css`: el botón (encima, apagado y con el icono girando mientras mira), en la cabecera de una tarjeta de la mesa.

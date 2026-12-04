@@ -21,4 +21,4 @@ Las pruebas encuentran cada pieza por su marca `data-marca` o por el `data-relea
 
 ## Estilos
 
-`devolver-a-la-cola.css`: el cuerpo del diálogo (la issue en su caja, con el número en letra fija, y la frase de debajo). Ya no están en `web/src/issues/issues.css`. La frase (`.iss-dlg-p`) viene del compartido de incidencias (`compartido/ventana.css`), porque la usan también resolver-issue y escalar-issue.
+`devolver-a-la-cola.css`: el cuerpo del diálogo (la issue en su caja, con el número en letra fija, y la frase de debajo). La frase (`.iss-dlg-p`) viene del compartido de incidencias (`compartido/ventana.css`), porque la usan también resolver-issue y escalar-issue.
