@@ -19,7 +19,7 @@ export const alPulsarPestana = (p, e) => {
 };
 
 export const alPulsarAmpliar = (p, e) => {
-  if (!e.target.closest('[data-chat-expand]')) return;
+  if (!e.target.closest('[data-chat-expand]') || e.detail > 1) return;
   const pagina = p.raiz.querySelector(PAGINA);
   if (pagina.classList.contains(AMPLIADO)) devolverElChat(pagina);
   else ampliarElChat(pagina);

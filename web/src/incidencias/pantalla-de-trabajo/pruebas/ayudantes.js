@@ -15,6 +15,8 @@ export const montar = (t, conPartes = PARTES) => {
 
 export const clicar = (elemento) => pulsar(elemento, 'click');
 
+export const dobleClic = (elemento) => [1, 2].forEach((detail) => elemento.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true, detail })));
+
 export const pestana = (raiz, clave) => raiz.querySelector(`[data-wtab="${clave}"]`);
 
 export const pestanas = (raiz) => [...raiz.querySelectorAll('[data-wtab]')].map((b) => `${b.dataset.wtab}:${b.getAttribute('aria-selected')}`);

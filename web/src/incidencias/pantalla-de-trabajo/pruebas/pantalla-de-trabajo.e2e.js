@@ -17,11 +17,13 @@ test('Pantalla de trabajo: cada pestaña enseña su panel y, al volver al panel 
   assert.deepEqual([alAbrir, enSeguimiento, await panelesALaVista(pagina), errores], [['detail'], ['notes'], ['notes'], []]);
 });
 
-test('Pantalla de trabajo: ampliar el chat amplía la pantalla y pulsarlo otra vez la devuelve', E2E, async (t) => {
+test('Pantalla de trabajo: ampliar el chat amplía la pantalla, pulsarlo otra vez la devuelve y una doble pulsación la amplía una sola vez', E2E, async (t) => {
   const { pagina, errores } = await abrirSia(t, { usuario: QUIEN_MIRA, entorno: conFoto });
   await abrirLaIssue(pagina);
   await pagina.click('[data-chat-expand]');
   const alAmpliar = await ampliada(pagina);
   await pagina.click('[data-chat-expand]');
-  assert.deepEqual([alAmpliar, await ampliada(pagina), errores], [true, false, []]);
+  const alDevolver = await ampliada(pagina);
+  await pagina.dblclick('[data-chat-expand]');
+  assert.deepEqual([alAmpliar, alDevolver, await ampliada(pagina), errores], [true, false, true, []]);
 });

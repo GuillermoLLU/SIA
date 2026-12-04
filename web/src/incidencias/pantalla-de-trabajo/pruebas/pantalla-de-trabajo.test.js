@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { AMPLIADO, AMPLIAR, DEVOLVER, DURA_LA_ENTRADA_MS, ENTRANDO } from '../constantes.js';
-import { acabarTransicion, clicar, medir, montar, otroFotograma, panelesALaVista, pestana, pestanas, rotulo } from './ayudantes.js';
+import { acabarTransicion, clicar, dobleClic, medir, montar, otroFotograma, panelesALaVista, pestana, pestanas, rotulo } from './ayudantes.js';
 import { issue, partes } from './ayudantes-puras.js';
 import { ALTO, ALTO_ENTERO } from './constantes.js';
 
@@ -74,6 +74,16 @@ test('devolver el chat despliega los datos hasta su alto entero y, al acabar de 
   datos().style.maxHeight = '7px';
   acabarTransicion(datos(), 'max-height');
   assert.deepEqual([alPulsar, trasOtra, alCrecer, datos().style.maxHeight], [[`${ALTO_ENTERO}px`, false, [AMPLIAR, AMPLIAR]], `${ALTO_ENTERO}px`, '', '7px']);
+});
+
+test('una doble pulsación en ampliar el chat lo amplía una sola vez, y otra doble pulsación lo devuelve', (t) => {
+  const { raiz, pagina, datos } = montar(t);
+  medir(datos());
+  const boton = raiz.querySelector('[data-chat-expand]');
+  dobleClic(boton);
+  const ampliado = [pagina().classList.contains(AMPLIADO), rotulo(boton)];
+  dobleClic(boton);
+  assert.deepEqual([ampliado, pagina().classList.contains(AMPLIADO), rotulo(boton)], [[true, [DEVOLVER, DEVOLVER]], false, [AMPLIAR, AMPLIAR]]);
 });
 
 test('Volver al panel lo avisa; pulsar fuera de las pestañas, del chat y de volver no hace nada', (t) => {
