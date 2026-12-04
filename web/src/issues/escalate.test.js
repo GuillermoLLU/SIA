@@ -202,8 +202,7 @@ test('llamada a N3 en SISU: create alert en MoninBot con el tag de escalado del 
     { text: 'Solo si falla MoninBot, llama a la guardia', copy: '608 460 023' }]);
   for (const id of ['sgarfidin-inbound', 'sgarfidin-car']) assert.equal(n3CallSteps(dest(id))[0].copy, '689 253 220');
   assert.deepEqual(n3CallSteps(dest('fleetmngr')), [{ text: 'Llama a la guardia N3 de Fleet Manager (APL)', copy: '692 961 159' }, { text: 'Llama a la guardia N3 de Fleet Manager (Cloud)', copy: '698 166 588' }]);
-  assert.deepEqual(n3CallSteps(dest('techottimms')), [{ text: 'Ejecuta en MoninBot el comando', copy: 'create alert' }, { text: 'Alerta al equipo IMMS con su tag de escalado', copy: 'Logistics_IMMSWEB' }]);
-  assert.deepEqual(n3CallSteps({ ...dest('techottimms'), alertTag: undefined, noGuard: true }), [{ text: 'IMMS no tiene guardia N3' }]);   // un equipo sin guardia, se dice
+  assert.deepEqual(n3CallSteps(dest('techottimms')), [{ text: 'IMMS no tiene guardia N3' }]);   // sin guardia, se dice
   assert.equal(n3CallSteps(dest('era'))[1].copy, 'Sisu_Backstock');
   // todos los N3 del catálogo, con su guardia mapeada (o sin ella a propósito)
   assert.ok(DESTINATIONS.filter((d) => d.group?.startsWith('N3')).every((d) => d.alertTag || d.guardPhones || d.noGuard || d.lowImpact));

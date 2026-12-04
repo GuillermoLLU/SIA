@@ -67,7 +67,7 @@ export const DESTINATIONS = [
 // Sisu Shipment (Sisu_Shipments), Sisu Auth (Sisu_Login) y Sisu Cloud (Sisu_Cloud) no tienen destino en el catálogo
 // de la #185.
 const ALERT_TAGS = {
-  wosshpeshp: 'Ships_eCOM', era: 'Sisu_Backstock', techottimms: 'Logistics_IMMSWEB', ioplplat: 'Logistics_Platform', sisubckstk: 'SISU_Backstock', sisustock: 'Sisu_Stock', sisustockg: 'Sisu_Stock', sisusort: 'Sisu_Sorting', sisupick: 'Sisu_Picking', sisupac: 'Sisu_Packing',
+  wosshpeshp: 'Ships_eCOM', era: 'Sisu_Backstock', ioplplat: 'Logistics_Platform', sisubckstk: 'SISU_Backstock', sisustock: 'Sisu_Stock', sisustockg: 'Sisu_Stock', sisusort: 'Sisu_Sorting', sisupick: 'Sisu_Picking', sisupac: 'Sisu_Packing',
   sisuorderm: 'Sisu_Ordermanagement', sisuordt: 'Sisu_Ordermanagement', sisuinbnd: 'Sisu_Inbound', sisuarch: 'SISU_Architecture',
 };
 // Los teléfonos de la guardia N3 de cada equipo, para la llamada a N3 fuera de horario de oficina: [{ phone, label?,
@@ -80,8 +80,8 @@ const GUARD_PHONES = {
   'sgarfidin-inbound': [{ phone: '689 253 220' }], 'sgarfidin-car': [{ phone: '689 253 220' }],
   fleetmngr: [{ phone: '692 961 159', label: 'APL' }, { phone: '698 166 588', label: 'Cloud' }],
 };
-// Sin guardia N3 (ahora mismo, ninguno).
-const NO_GUARD = new Set([]);
+// Sin guardia N3.
+const NO_GUARD = new Set(['techottimms']);   // IMMS
 
 // Sin tag a propósito (de momento): módulos sin impacto operacional importante, así que su alerta no debe ser importante.
 const LOW_IMPACT = new Set(['sisuvmngr', 'sisuperfor']);
