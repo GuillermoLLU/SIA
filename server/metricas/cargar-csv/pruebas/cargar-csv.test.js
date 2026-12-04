@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { COLUMNAS_OBLIGATORIAS } from '../../compartido/constantes.js';
-import { abrirMetricas, csvDe } from '../../compartido/pruebas/ayudantes.js';
+import { abrirMetricas } from '../../compartido/pruebas/ayudantes.js';
 import { INCIDENCIA } from '../../compartido/pruebas/constantes.js';
 import { cargarCsv } from '../cargar-csv.js';
-import { trozosDe } from './ayudantes.js';
+import { csvDe, trozosDe } from './ayudantes.js';
 
 test('una foto a mano pasa por las reglas de siempre; lo más reciente guardado no se pisa', async (t) => {
   const d = abrirMetricas(t);

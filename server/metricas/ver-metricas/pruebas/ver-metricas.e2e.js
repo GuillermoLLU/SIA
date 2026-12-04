@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { E2E } from '../../../shared/pruebas/constantes.js';
 import { abrirConMetricas } from '../../compartido/pruebas/ayudantes-e2e.js';
-import { SIN_METRICAS } from '../../compartido/pruebas/constantes-e2e.js';
+import { SIN_METRICAS } from './constantes.js';
 import { INCIDENCIA } from '../../compartido/pruebas/constantes.js';
 
 test('quien tiene Métricas las ve: sin nada cargado, null; tras actualizar, las calculadas', E2E, async (t) => {

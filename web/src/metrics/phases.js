@@ -1,13 +1,3 @@
-// En qué se va el tiempo (sin DOM): el tiempo de las resueltas en tramos que se apilan, por separado las escaladas y
-// las que no (#48), y la gráfica que lo pinta (en Resolución, con los lados de arriba: empresas o personas).
-// m: el modelo (model.js).
-//   escaladas      THesc (hasta escalar) partido por estados como lo que no se escala (en cola, en curso, esperando al
-//                  centro: server/metrics/dataset.js, hQ/hI/hPc; sin ellos, todo a la cola), el escalado (Tesc, más las otras
-//                  esperas de antes del Jira, hPo: pueden ser de otros escalados sin Jira) y Tcr (de la solución en Jira al cierre en Remedy); solo las que tienen los tres. Las demás, en out, por qué no: ligadas a un ticket previo, mal
-//                  escaladas, cerradas con el Jira abierto, cerradas en Remedy antes que su Jira o sin datos de Jira.
-//   sin escalar    en cola (Asignada, y lo de antes del primer cambio de estado), en curso (Tan), esperando al centro
-//                  (Tpc) y otras esperas; suman su TTR. Sin Tesc: no se escalaron.
-// En Análisis tiempos, también lo actual (phasesNowOf): lo que llevan hasta la última carga las que siguen abiertas.
 import { esc } from '../ui/html.js';
 import { num, pct, dur } from './format.js';
 import { tescOf } from './resolution.js';
@@ -106,9 +96,6 @@ export const groupTimes = (m, list, now = false, col = 'mo') => {
 };
 export const modulesTimes = (m, list, now = false) => groupTimes(m, list, now, 'mo');
 
-// Problemas comunes (server/metrics/problems.js, cols.pc): lo de cada uno (resuelto del periodo o, now, abierto ahora),
-// de más a menos incidencias, con su tiempo (el de resolución o, abierta, lo que lleva) y sus módulos principales. El 0
-// (sin clasificar), aparte. Cada uno, { k, n, total, mean, modules: [[módulo, n]] }; total y n, de todos.
 export const problemsTimes = (m, list, now = false) => {
   const { C, OPEN, SNAP } = m, by = new Map();
   for (const i of list) {

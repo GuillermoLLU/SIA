@@ -46,4 +46,3 @@ export const servirRuta = (t, ruta) => servir(t, (req, res) => {
   return ruta(req, res, url.pathname.split('/').filter(Boolean), QUIEN, url.searchParams);
 });
 
-export const csvDe = (...filas) => [COLUMNAS_OBLIGATORIAS.join(','), ...filas.map((fila) => COLUMNAS_OBLIGATORIAS.map((c) => `"${String(fila[c] ?? '').replaceAll('"', '""')}"`).join(','))].join('\n') + '\n';

@@ -1,8 +1,3 @@
-// Datos inventados para las pruebas de las Métricas: lo que calcula el bridge (server/metrics/dataset.js) con
-// cinco issues (minutos desde el 1 de enero; la foto, en el minuto 100.000):
-// 1 Indra crítica, en curso a los 10 min · 2 T-Systems alta, en curso a los 100 min
-// 3 Indra media, abierta y sin iniciar · 4 Indra baja, cerrada sin pasar por En curso
-// 5 sin responsable
 export const SNAP = 100000;
 export const data = () => ({
   meta: { file: 'x.csv', start: 2026, first: 1000, last: 99800, group: 'AYS SOPORTE', rows: 5, total: 5, snapshot: SNAP, generated: '2026-10-14T08:00:00Z' },

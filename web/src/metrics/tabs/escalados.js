@@ -103,9 +103,6 @@ export const escaladosTab = (t) => {
     // lo que se ve de la pestaña: sin proyectos elegidos, todo; con ellos, solo lo suyo
     const inPicked = (i) => !cmp.picked.length || cmp.picked.includes(m.C.vp[i]);
     const byAge = (a, b) => m.C.rep[a] - m.C.rep[b];
-    // Sin Jira: sin ningún ticket Jira (ni en Vendor Ticket Number ni en sus notas: server/metrics/remedy.js). En Activas,
-    // las que están ahora en Pendiente de un tercero (Espera tercero); en Histórico, lo escalado y resuelto del periodo.
-    // Pincharlas filtra por ellas la pestaña; no tienen proyecto Jira, así que elegir uno quita ese filtro (metrics-view.js).
     const isNoJira = (i) => (now ? OPEN[i] && m.DIMS.sit.get(i) === 3 : keep(i)) && !m.C.vk[i];
     const noJira = pool().filter(isNoJira), only = ui.escNoJira ? isNoJira : () => true;
     const list = pool().filter((i) => keep(i) && inPicked(i) && only(i)).sort(byAge);

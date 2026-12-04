@@ -1,6 +1,3 @@
-// La IA de las Métricas (sin DOM): las marcas de IA de cada issue y las cifras de una lista.
-// Las marcas vienen de Remedy (server/metrics/remedy.js, FLAG): en TAGS (IA_SOLVED…, IA_FAIL) y en las notas ([ACT IA], [INFORME IA],
-// [HITL_REVIEW_OK], [HITL_REVIEW_NOT_OK], [IA_FAIL]…).
 export const IA_MARKS = 32 | 64 | 2048 | 4096 | 8192;
 const IA_SOLVED = 32, IA_FAILS = 64 | 8192, HITL_OK = 4096;
 export const IA_NAMES = ['Revisada OK', 'Con fallo', 'Sin revisar', 'Sin IA'];

@@ -1,12 +1,3 @@
-// Análisis tiempos: en qué se va el tiempo de lo que se mira (phases.js): las dos barras, sin escalar y escalado, con
-// lo que pasa cada fase de media. Comparando, una fila por lado en cada barra (con personas, una empresa es todo su
-// equipo). Antes, arriba de Resolución. Dos vistas (ui.timesNow; metrics-view.js, data-times-mode):
-//   Actual     lo que sigue abierto, a fecha de la última carga y sea cual sea el periodo: lo que llevan hasta hoy
-//   Histórico  lo resuelto de lo recibido en el periodo (de partida)
-// Debajo, el desglose por módulo afectado (phases.js, modulesTimes): de más a menos tiempo total, para ver qué nos ocupa
-// más, con su parte del total, su media y en qué se le va; sigue el mismo selector. Clic en un módulo, filtrar por él.
-// Y los problemas comunes (phases.js, problemsTimes; server/metrics/problems.js): qué problemas afectan más, por lo que
-// dice el centro al abrir y el título, de más a menos incidencias, con su tiempo y sus módulos. Clic, filtrar por él.
 import { esc } from '../../ui/html.js';
 import { periodLabel } from '../period.js';
 import { SHEET_COLS } from '../sheet.js';

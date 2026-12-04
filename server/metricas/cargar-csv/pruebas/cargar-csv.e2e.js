@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { E2E } from '../../../shared/pruebas/constantes.js';
 import { abrirConMetricas } from '../../compartido/pruebas/ayudantes-e2e.js';
-import { csvDe } from '../../compartido/pruebas/ayudantes.js';
+import { csvDe } from './ayudantes.js';
 import { INCIDENCIA } from '../../compartido/pruebas/constantes.js';
 
 test('carga un CSV de la consulta de Remedy y calcula el informe con él', E2E, async (t) => {

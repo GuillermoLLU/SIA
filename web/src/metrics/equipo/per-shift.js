@@ -1,10 +1,3 @@
-// Lo que hace cada técnico por turno (sin DOM), para Equipo soporte: resueltas (RPT), escaladas a proveedor (EPPT) y
-// pasadas a pendiente de cliente (PCPT), entre sus turnos, partidas en entrantes (RPTe, EPPTe, PCPTe) y backlog (RPTb,
-// EPPTb, PCPTb). Como en la #48: los turnos salen de sus sesiones de actividad (data.sessions, server/metrics/sessions.js)
-// y cada paso (cols.sp: tipo, instante y persona) es de quien lo hizo. m: el modelo de las Métricas.
-//
-// Una sesión cuenta entera en el periodo si termina dentro de él, y sus pasos con ella. Un paso es entrante si la issue se
-// abrió en el turno en que se actuó: las 8 h que terminan con la última acción de la sesión, o la sesión si dura más.
 import { REOPENED } from '../model.js';
 
 const TURN = 8 * 60;

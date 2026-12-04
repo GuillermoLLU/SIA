@@ -1,28 +1,20 @@
-// Las Métricas en memoria (sin DOM): los datos que calcula el bridge
-// (server/metrics/dataset.js), lo que se deriva de cada issue, los filtros
-// y los indicadores de cualquier grupo de issues.
 import { MONTHS, DOWS, nice, title, dur } from './format.js';
 import { SHIFTS, SHIFT_HOURS, DAYS, slotOf, weekendOf, typeOf, slotsIn, carry, shiftWork } from './shifts.js';
 import { IA_MARKS, IA_NAMES, iaKind } from './ia.js';
 import { SISU_SHIFTS, SISU_SHIFT_HOURS, shiftOf as sisuShiftOf } from './sisu-shifts.js';
 
 export const COMPANIES = ['Indra', 'T-Systems', 'Sin asignar / fuera'];
-// ámbitos (server/metrics/remedy.js, SCOPE): los filtros de Remedy con los que el equipo de Indra ve su backlog
 export const SCOPE = { OUT: 0, SGA: 1, SISU: 2, REQUEST: 3 };
 // de quién son esas búsquedas: lo que cae en ellas (SGA, SISU o PRIO) y no tiene técnico es de Indra (TEAM): cuenta
 // en su lado en todas las pestañas, como en Equipo soporte
 export const SEARCH_OWNER = 0;
-// Marcas de una issue: los bits de server/metrics/remedy.js (FLAG). Las de IA, en ia.js.
 export const MAJOR = 256;
 const PRIO = 2, NO_RESOLUTION = 32768;
 export const REOPENED = 512;
 // escalada (#48): ha estado en Pendiente con motivo Third Party Vendor Action Reqd, tenga o no ticket
 export const THIRD_PARTY = 131072;
-// cerrada en Remedy con su Jira aún abierto (server/metrics/escalation.js, jiraOpen): su Tesc, hasta la resolución en
-// Remedy (resolution.js, tescOf)
 export const JIRA_OPEN = 524288;
 export const isEscalated = (C, i) => (C.fl[i] & THIRD_PARTY) !== 0;
-// mal escalada: algún Jira suyo se descartó o pasó de un equipo a otro (server/metrics/escalation.js, misrouted)
 export const MISROUTED = 2097152, JIRA_DISCARDED = 4194304, JIRA_MOVED = 8388608;
 // SISU o SGA, por el módulo (como lo reparte el equipo): estos módulos son de SISU; el resto, de SGA. Es otra cosa que
 // las tarjetas (CARDS), que salen de los filtros de Remedy.
@@ -33,10 +25,6 @@ const SYSTEMS = ['SISU', 'SGA'];
 // etiqueta de priorizada por negocio, que va además de su SGA o SISU. 3: sin tarjeta.
 export const CARDS = ['SGA', 'SISU', 'PRIO', 'Sin tarjeta'];
 
-// Situación de cada issue, como la mira el equipo: abierta en curso; en Asignada sin tocar (ningún cambio de
-// estado desde que se abrió ni ticket de tercero) o devuelta a Asignada (ya se trabajó antes); en espera
-// (Pendiente) de un tercero, del cliente o por otro motivo; o cerrada.
-// Los motivos que son esperar a un tercero o al cliente vienen con los datos (server/metrics/states.js).
 export const SITUATIONS = ['En curso', 'Sin tocar', 'Devuelta a Asignada', 'Espera tercero', 'Espera cliente', 'Espera otro motivo', 'Cerrada'];
 
 // Tramos de tiempo de resolución y de antigüedad (minutos).
@@ -158,7 +146,6 @@ export const createModel = (data) => {
     age: { name: 'Antigüedad', get: (i) => AGE_LIMITS.findIndex((l) => SNAP - C.rep[i] < l), label: (k) => AGE_NAMES[k] },
     tb: { name: 'Tiempo de resolución', get: (i) => TB[i], label: (k) => TTR_NAMES[k] },
     de: { name: 'Problema', get: (i) => C.de[i], label: (k) => DI.problem[k] || '(título sin descripción del problema)' },
-    // el problema común (server/metrics/problems.js: por el título y la descripción del centro; 0, sin clasificar)
     pc: { name: 'Problema común', get: (i) => C.pc?.[i] ?? 0, label: (k) => data.problems?.[k] || 'Sin clasificar' },
     th: { name: 'Tema', multi: true, label: (k) => data.themes[k] || 'Sin tema detectado',
       get: (i) => { const t = C.th[i], o = []; if (!t) return [data.themes.length]; for (let j = 0; j < data.themes.length; j++) if (t >> j & 1) o.push(j); return o; } },

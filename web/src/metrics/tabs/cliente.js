@@ -1,19 +1,3 @@
-// Pendiente de cliente: lo que está ahora en Pendiente del centro o del cliente (situación «Espera cliente»: model.js,
-// SITUATIONS), a fecha de la última carga y sea cual sea el periodo. Arriba, sus KPIs; debajo, por qué se espera al
-// cliente (el motivo de nuestra última nota pública: server/metrics/pending-reason.js), por módulo afectado y por
-// centro y, abajo del todo, la sábana.
-//   Pendientes de cliente     cuántas
-//   MTTR                      el de estas incidencias (resolution.js, mttrOf); al estar todas abiertas, lo que llevan
-//                             abiertas de media
-//   Tiempo en pendiente       lo que llevan en Pendiente de cliente, sumando todas las veces, de media (tPc, hasta la
-//                             última modificación, más lo de desde entonces: siguen en ese estado)
-//   Sin reclamar > 24 h       sin nota pública nuestra en las últimas 24 h (o ninguna): no le hemos vuelto a escribir
-//   Rebotes                   las que han pasado a Pendiente de cliente 2 veces o más (nC)
-//   IDMTTR                    lo que mueven el MTTR del periodo (resolution.js, idmttrOf)
-// Lo público se aproxima (la consulta no dice si una nota es pública): ver pending-reason.js. Comparando, los KPIs de
-// cada lado; el motivo y la sábana, del primero. La definición de cada KPI, al pasar el ratón. Pinchar «Sin reclamar»,
-// «Rebotes» o una barra del motivo filtra la sábana (ui.cliFilter: 'quiet', 'reb' o 'r:<motivo>'; metrics-view.js,
-// data-cli-f); otro clic, o «Quitar filtro», lo quita.
 import { esc } from '../../ui/html.js';
 import { num, pct, dur, signedDur } from '../format.js';
 import { mttrOf, hoursOf, idmttr, idmttrOf } from '../resolution.js';

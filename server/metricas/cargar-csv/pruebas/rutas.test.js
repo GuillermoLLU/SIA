@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { abrirMetricas, csvDe, servirRuta } from '../../compartido/pruebas/ayudantes.js';
+import { abrirMetricas, servirRuta } from '../../compartido/pruebas/ayudantes.js';
 import { INCIDENCIA } from '../../compartido/pruebas/constantes.js';
 import { rutaCargarCsv } from '../rutas.js';
-import { subir } from './ayudantes.js';
+import { csvDe, subir } from './ayudantes.js';
 
 test('un .csv de la consulta: cuentas y meta del informe', async (t) => {
   const { status, body } = await subir(await servirRuta(t, rutaCargarCsv(abrirMetricas(t))), 'consulta ñ.csv', csvDe(INCIDENCIA));

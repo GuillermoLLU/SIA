@@ -1,5 +1,3 @@
-// La pantalla de carga de «Actualizar y generar informe» y de «Cargar CSV» (dominio puro): del avance que da el bridge
-// ({ phase, done, total, unit }, server/metrics/store.js) a cuánto queda, el porcentaje, el texto y los pasos.
 import { esc } from '../ui/html.js';
 import { num } from './format.js';
 
