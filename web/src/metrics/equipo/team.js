@@ -183,7 +183,7 @@ export const teamPanel = (m, ch, ui) => {
     const week = weekdayAverages(flowAt, [S.d0, S.d1], (t) => m.clock(t)[0], inDays);
     const max = Math.max(1, ...week.flatMap((w) => [w.in || 0, w.out || 0]));
     const avg = (v) => (v == null ? '—' : dec(v));
-    return `<div class="wk-cols wk-days">${week.map((w, k) => `<div class="wk-col" data-tip="${esc(`${WEEKDAYS[k]} (${num(w.days)} en el periodo)\nNuevas: ${avg(w.in)} de media\nResueltas: ${avg(w.out)} de media`)}">
+    return `<div class="wk-cols wk-days" data-marca="volumen-por-dia">${week.map((w, k) => `<div class="wk-col" data-tip="${esc(`${WEEKDAYS[k]} (${num(w.days)} en el periodo)\nNuevas: ${avg(w.in)} de media\nResueltas: ${avg(w.out)} de media`)}">
         <span class="wk-pair"><i class="mt-c2" style="height:${((w.in || 0) / max * 100).toFixed(1)}%"></i><i class="mt-c${k0}" style="height:${((w.out || 0) / max * 100).toFixed(1)}%"></i></span>
         <span class="wk-col-x">${DOWS[k]}</span><span class="wk-col-n">${avg(w.in)}</span><span class="wk-col-n"><b>${avg(w.out)}</b></span></div>`).join('')}</div>`;
   };

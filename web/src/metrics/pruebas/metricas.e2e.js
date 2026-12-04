@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { startMesa } from './mesa-server.js';
 import { lightVars } from '../../theme/print-vars-helpers.js';
+import { conMarca } from '../../ui/pruebas/ayudantes-marcas.js';
 
 let mesa, browser;
 before(async () => {
@@ -91,9 +92,9 @@ test('Métricas: un doble clic en los tres puntos abre su menú una sola vez', a
 
 test('Equipo soporte: un doble clic en «Ver por mes» de Volumen cambia la vista una sola vez', async () => {
   const { page, errors } = await open('equipo');
-  await page.waitForSelector('[data-chart="volumeMonths"]');
+  await page.waitForSelector(conMarca('volumen-por-dia'));
   await page.dblclick('[data-chart="volumeMonths"]');
-  assert.equal(await page.getAttribute('[data-chart="volumeMonths"]', 'title'), 'Ver por día de la semana');
+  assert.equal(await page.locator(conMarca('volumen-por-dia')).count(), 0);
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -103,7 +104,7 @@ test('Equipo soporte: un doble clic en un día de la actividad lo elige una sola
   await page.waitForSelector('[data-act-day]');
   await page.locator('[data-act-day]').nth(1).dblclick();
   await page.waitForSelector('[data-range-clear]');
-  assert.equal(await page.locator('[data-act-day]:not(.wk-act-out)').count(), 1);
+  assert.equal(await page.locator(conMarca('dia-elegido')).count(), 1);
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -118,7 +119,7 @@ test('Equipo soporte: arrastrar por la actividad elige los días del tramo', asy
   await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 5 });
   await page.mouse.up();
   await page.waitForSelector('[data-range-clear]');
-  assert.equal(await page.locator('[data-act-day]:not(.wk-act-out)').count(), 3);
+  assert.equal(await page.locator(conMarca('dia-elegido')).count(), 3);
   assert.deepEqual(errors, []);
   await page.close();
 });

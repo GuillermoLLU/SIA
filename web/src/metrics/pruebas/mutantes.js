@@ -9,4 +9,7 @@ export const MUTANTES = [
   { fichero: '../phases.js', busca: "C.fl[i] & BAD_ESCALATION ? 'bad' : C.fl[i] & JIRA_OPEN", cambia: "C.fl[i] & CLOSED_BEFORE_JIRA ? 'bad' : C.fl[i] & JIRA_OPEN", pruebas: ['./phases-out.test.js', '../phases.test.js'] },
   { fichero: '../phases.js', busca: "C.fl[i] & CLOSED_BEFORE_JIRA ? 'early'", cambia: "C.fl[i] & BAD_ESCALATION ? 'early'", pruebas: ['./phases-out.test.js', '../phases.test.js'] },
   { fichero: '../phases.js', busca: "out[the === PREVIOUS ? 'previous' : C.fl[i] & BAD_ESCALATION ? 'bad' : 'none']", cambia: "out[the === PREVIOUS ? 'previous' : 'none']", pruebas: ['./phases-out.test.js', '../phases.test.js'] },
+  { fichero: '../equipo/activity.js', busca: `sel?.includes(d.day) ? ' data-marca="dia-elegido"' : ''`, cambia: "''", pruebas: ['../equipo/activity.test.js'] },
+  { fichero: '../equipo/activity.js', busca: 'sel?.includes(d.day) ?', cambia: '!sel?.includes(d.day) ?', pruebas: ['../equipo/activity.test.js'] },
+  { fichero: '../equipo/team.js', busca: ' data-marca="volumen-por-dia"', cambia: '', pruebas: ['../equipo/team.test.js'] },
 ];

@@ -109,7 +109,7 @@ export const activityPanel = (days, { title, dayName, axis = dayName, sel = null
     ? `<span class="wk-act-hint">${sel.length <= 3 ? sel.map((d) => esc(dayName(d))).join(', ') : `${num(sel.length)} días, de ${esc(dayName(sel[0]))} a ${esc(dayName(sel[sel.length - 1]))}`}</span><button class="wk-block-link wk-act-clear" data-range-clear>Quitar selección</button>`
     : `<span class="wk-act-hint">${what}</span>`;
   const height = (v) => (v / (max * HEADROOM) * 100).toFixed(2);
-  const column = (d, k, tip, marks, label) => `<div class="wk-act-day${inSel(d) ? '' : ' wk-act-out'}" data-act-day="${d.day}" data-tip="${esc(tip)}">
+  const column = (d, k, tip, marks, label) => `<div class="wk-act-day${inSel(d) ? '' : ' wk-act-out'}" data-act-day="${d.day}" data-tip="${esc(tip)}"${sel?.includes(d.day) ? ' data-marca="dia-elegido"' : ''}>
       <span class="wk-act-bar">${marks}${labelled && label ? `<span class="wk-act-n">${label}</span>` : ''}</span>
       <span class="wk-act-x">${k % every ? '' : axisText(d.day)}</span></div>`;
   const byTurn = compare?.per === 'turno';

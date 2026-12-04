@@ -1,4 +1,4 @@
-import test from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createModel } from '../model.js';
 import { createCharts } from '../charts.js';
@@ -129,7 +129,7 @@ test('Volumen: la media por día de la semana, de todos los de ese tipo del peri
   assert.match(tip('Viernes'), /Nuevas: 5,0 de media\s+Resueltas: 0,0 de media/);
   assert.match(tip('Miércoles'), /Nuevas: 0,0 de media\s+Resueltas: 5,0 de media/);
   assert.match(tip('Lunes'), /Nuevas: 0,0 de media\s+Resueltas: 0,0 de media/);
-  assert.equal((h.match(/class="wk-cols wk-days"/g) || []).length, 1);   // solo en Volumen
+  assert.equal((h.match(/class="wk-cols wk-days" data-marca="volumen-por-dia"/g) || []).length, 1);   // solo en Volumen
   assert.match(h, /data-chart="volumeMonths" title="Ver por mes"/);
   const months = render([{ company: 0 }, null], new Set(['volumeMonths']));
   assert.doesNotMatch(months, /wk-days/);

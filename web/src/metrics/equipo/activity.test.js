@@ -1,4 +1,4 @@
-import test from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dailyActivity, turnsByDay, comparePerDay, pickDays, activityPanel, axisDay } from './activity.js';
 
@@ -50,13 +50,15 @@ test('la barra apila las tres series a escala, con su total, y el detalle sale a
   assert.match(h, /wk-act-n">8</);
   assert.match(h, /Resueltas <b>8</);
   assert.match(h, /Pincha un día para verlo y otra vez para quitarlo; Ctrl \+ clic/);
-  assert.doesNotMatch(h, /undefined|NaN|wk-act-out|data-range-clear/);
+  assert.doesNotMatch(h, /undefined|NaN|wk-act-out|data-range-clear|dia-elegido/);
 });
 
 test('con días elegidos: lo demás se atenúa, la leyenda suma solo lo elegido y se puede quitar', () => {
   const h = activityPanel(days, { title: 'A', dayName, sel: [DAY] });
   assert.match(h, /wk-act-out" data-act-day="0"/);
   assert.doesNotMatch(h, /wk-act-out" data-act-day="1440"/);
+  assert.equal((h.match(/data-marca="dia-elegido"/g) || []).length, 1);
+  assert.match(h, /data-act-day="1440" data-tip="[^"]*" data-marca="dia-elegido"/);
   assert.match(h, /Resueltas <b>6</);
   assert.match(h, /data-range-clear/);
 });
