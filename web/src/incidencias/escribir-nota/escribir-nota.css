@@ -38,6 +38,3 @@
 @media (prefers-reduced-motion: reduce) {
   .nt-pick-chev, .nt-menu { transition: none; animation: none; }
 }
-@layer copia-de-la-mesa {
-  @keyframes nt-menu-in { from { opacity: 0; transform: translateY(4px); } }
-}

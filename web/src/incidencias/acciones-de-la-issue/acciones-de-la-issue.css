@@ -27,6 +27,3 @@
 .iss-big-still.slow { background: color-mix(in srgb, var(--iss-high) 80%, var(--accent)); }
 .iss-big-still.late { background: var(--iss-high); }
 @media (prefers-reduced-motion: reduce) { .iss-more > .lab-btn svg { transition: none; } .iss-more-menu { animation: none; } }
-@layer copia-de-la-mesa {
-  @keyframes nt-menu-in { from { opacity: 0; transform: translateY(4px); } }
-}

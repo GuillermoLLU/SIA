@@ -1,6 +1,7 @@
 import '../compartido/codigo.css';
 import '../compartido/fila.css';
 import '../compartido/linea.css';
+import '../compartido/subtitulo.css';
 import '../compartido/vacio.css';
 import './ver-relacionadas.css';
 import { esc } from '../../ui/html.js';

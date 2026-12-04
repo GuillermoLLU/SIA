@@ -1,3 +1,4 @@
+import '../compartido/menu.css';
 import './escribir-nota.css';
 import { alClicarEnLaBarra, alClicarFuera, alEnviar, alEscribir, alPulsarEscape, alPulsarIntro } from './ayudantes-barra.js';
 import { barraHtml } from './ayudantes-vista.js';

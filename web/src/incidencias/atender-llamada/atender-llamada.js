@@ -1,5 +1,8 @@
 import '../compartido/tarjeta.css';
+import '../compartido/caja-de-texto.css';
 import '../compartido/codigo.css';
+import '../compartido/menu.css';
+import '../compartido/subtitulo.css';
 import '../compartido/ventana.css';
 import './atender-llamada.css';
 import { alClicar, alEscribir, alPulsarTecla, ocupada } from './ayudantes-buscador.js';

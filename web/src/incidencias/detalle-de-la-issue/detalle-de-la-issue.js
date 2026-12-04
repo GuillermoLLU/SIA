@@ -1,3 +1,5 @@
+import '../compartido/caja-de-texto.css';
+import '../compartido/subtitulo.css';
 import './detalle-de-la-issue.css';
 import { esc } from '../../ui/html.js';
 import { cuando } from '../compartido/ayudantes-fechas.js';
