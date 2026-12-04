@@ -70,6 +70,7 @@ import { detalleHtml } from './incidencias/detalle-de-la-issue/detalle-de-la-iss
 import { relacionadasHtml } from './incidencias/ver-relacionadas/ver-relacionadas.js';
 import { crearAcciones } from './incidencias/acciones-de-la-issue/acciones-de-la-issue.js';
 import { crearPantalla } from './incidencias/pantalla-de-trabajo/pantalla-de-trabajo.js';
+import { cifrasHtml } from './incidencias/ver-mis-cifras/ver-mis-cifras.js';
 import { crearTraspaso } from './incidencias/traspasar-issue/traspasar-issue.js';
 import { crearEscalador } from './incidencias/escalar-issue/escalar-issue.js';
 import { crearResolver } from './incidencias/resolver-issue/resolver-issue.js';
@@ -203,6 +204,7 @@ const PANELS = [
     relacionadasHtml,
     crearAcciones,
     crearPantalla,
+    cifrasHtml,
     openChat: (casa, issue) => montarChatDeIssue({ casa, issue: issue.id, origen: originOf(issue), api, dialogos: dialogs, hablar, crearAdjuntar, alEntrar: openProviders }),
   }) },
   { name: 'backlog', mount: (el) => mountBacklogView(el, { api: createBacklogApi(api), toast }) },
