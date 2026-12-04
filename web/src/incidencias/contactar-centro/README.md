@@ -11,7 +11,7 @@ Escribir al centro desde «Otras acciones» de la pantalla de trabajo de una iss
 ## De qué depende
 
 - El bridge: `POST /api/issues/:id/notes` ([anotar-issue](../../../../server/incidencias/anotar-issue/)), por el cliente que le pasa la app.
-- Compartido de incidencias ([compartido](../compartido/)): la nota en el bridge (`ayudantes-bridge.js`), el aviso de lo que falta (`ayudantes-ventana.js`) y los estilos del formulario de las ventanas (`ventana.css`).
+- Compartido de incidencias ([compartido](../compartido/)): la nota en el bridge (`ayudantes-bridge.js`), el aviso de lo que falta (`ayudantes-ventana.js`) y el fondo y los estilos del formulario de las ventanas (`ventana.css`).
 - Compartido global: `ui/html.js` (`esc`) y `ui/dialog.js` (`onEscape`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado), `ayudantes-red.js` (el bridge falso por red) y `ayudantes-marcas.js` (`conMarca`), y `ui/api.js` (`createApi`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con la issue en el workspace del bridge, y `ayudantes-marcas.js`.
 
@@ -19,4 +19,4 @@ Las pruebas encuentran cada pieza por su marca `data-marca` (`ventana-del-contac
 
 ## Estilos
 
-`contactar-centro.css`: la ventana, el mensaje con su aviso y el pie. El fondo de la ventana (`.iss-modal`) es copia del de `web/src/issues/issues.css` y va en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras se cargue `issues.css`, que importa el Backlog, manda el suyo y la copia no lo pisa. Las del formulario (`.iss-act-form`, `.iss-act-err` y `.iss-field`) vienen del compartido de incidencias (`compartido/ventana.css`).
+`contactar-centro.css`: la ventana, el mensaje con su aviso y el pie. El fondo de la ventana (`.iss-modal`) y las del formulario (`.iss-act-form`, `.iss-act-err` y `.iss-field`) vienen del compartido de incidencias (`compartido/ventana.css`).
