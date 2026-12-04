@@ -1,3 +1,4 @@
+import '../compartido/pie-de-tarjeta.css';
 import './seguir-escalados.css';
 import { alPulsarPestana, alPulsarReasignar, alPulsarTraspasar } from './ayudantes-escalados.js';
 import { tarjetaDeLasMiasHtml } from './ayudantes-vista.js';

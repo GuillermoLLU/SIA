@@ -62,10 +62,3 @@ export const age = (s, now) => duration((now - new Date(s.replace(' ', 'T'))) / 
 
 // Qué tiempo enseña una issue en En curso y Resueltas: cuánto hace que entró, o cuándo se resolvió
 export const since = (i, key, now) => (key === 'resolved' ? when(i.resolved) : `hace ${age(i.reported, now)}`);
-
-// Las barras de cogidas por semana: a qué altura (%) va cada parte, con un
-// techo mínimo de 5 para que una semana floja no llene la gráfica.
-export const weekBars = (weeks) => {
-  const max = Math.max(5, ...weeks.map((w) => w.sga + w.sisu));
-  return weeks.map((w) => ({ ...w, total: w.sga + w.sisu, sgaPct: w.sga / max * 100, sisuPct: w.sisu / max * 100 }));
-};

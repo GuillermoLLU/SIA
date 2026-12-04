@@ -30,7 +30,6 @@
   .iss-card h3 { margin: 0; font-size: 13px; line-height: 20px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; color: var(--text); }
   .iss-card-h { display: flex; align-items: baseline; gap: 12px; }
   .iss-card-h > span { margin-left: auto; font-size: 12px; color: var(--text-low); font-variant-numeric: tabular-nums; }
-  .iss-foot { margin: 0; font-size: 12px; line-height: 18px; color: var(--text-low); }
   .iss-empty { margin: 0; padding: 20px 0; text-align: center; color: var(--text-low); font-size: 13px; }
   .iss-col { min-height: 0; gap: 8px; padding: 14px 20px 8px; }
   .iss-col .iss-card-h { padding-bottom: 8px; border-bottom: 1px solid var(--border); }

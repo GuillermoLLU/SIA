@@ -23,7 +23,6 @@
 .iss-card h3 { margin: 0; font-size: 13px; line-height: 20px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; color: var(--text); }
 .iss-card-h { display: flex; align-items: baseline; gap: 12px; }
 .iss-card-h > span { margin-left: auto; font-size: 12px; color: var(--text-low); font-variant-numeric: tabular-nums; }
-.iss-foot { margin: 0; font-size: 12px; line-height: 18px; color: var(--text-low); }
 
 /* La mesa: a la izquierda las cifras y sus listas; a la derecha, asignar y su día.
    Ocupa justo la ventana: lo que no cabe se desplaza dentro de su columna */
@@ -50,27 +49,12 @@
 .iss-today dd { margin: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
 .iss-today dd small { font-size: 12px; font-weight: 400; color: var(--text-low); }
 
-/* el histórico, en el resto del alto */
-.iss-hist { flex: 1 0 auto; }
-.iss-hist h3 { font-size: 12px; white-space: nowrap; }
-.iss-hist .iss-legend { margin-left: auto; font-size: 11px; white-space: nowrap; }
 /* Sin alto, antes las semanas que la nota, y un «Hoy» más apretado */
 @media (max-height: 900px) {
-  .iss-hist .iss-foot { display: none; }
   .iss-rail .iss-today { gap: 6px; }
   .iss-today .iss-big b { font-size: 32px; line-height: 36px; }
   .iss-today dl { gap: 2px 12px; margin: 0; }
 }
-.iss-legend { display: inline-flex; align-items: center; gap: 6px; }
-.iss-legend i { display: inline-block; width: 10px; height: 10px; background: var(--accent); }
-.iss-legend i.sisu { margin-left: 6px; background: var(--iss-sisu); }
-/* el histórico en vertical: una fila por semana que crece hacia la derecha; la última, arriba */
-.iss-weeks { flex: 1; min-height: 168px; display: flex; flex-direction: column-reverse; }
-.iss-week { flex: 1 1 0; min-height: 14px; display: grid; grid-template-columns: 38px minmax(0, 1fr) 18px; align-items: center; gap: 8px; font-size: 11px; color: var(--text-low); font-variant-numeric: tabular-nums; }
-.iss-week small { font-size: 11px; text-align: right; color: var(--text); }
-.iss-week-bar { height: calc(100% - 4px); max-height: 18px; display: flex; border-left: 1px solid var(--text-low); }
-.iss-week-bar i { display: block; background: var(--accent); }
-.iss-week-bar i.sisu { background: var(--iss-sisu); }
 
 /* seguimiento: a la izquierda, en curso arriba y las resueltas debajo; a la derecha, a toda altura, las pendientes de terceros */
 .iss-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 24px; }
@@ -154,7 +138,6 @@ body.top-nav:not(.brand-nav) .iss-page { padding-top: calc(var(--topbar-h) + 24p
   .iss-desk { min-height: 0; }
   .iss-cols { flex: none; }
   .iss-col .iss-items { overflow-y: visible; }
-  .iss-weeks { height: 320px; flex: none; }
 }
 @media (max-width: 640px) {
   .iss-page { padding: 20px 16px 32px; }

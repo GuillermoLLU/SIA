@@ -5,7 +5,7 @@
 // La mesa se refresca sola.
 import './issues.css';
 import { esc } from '../ui/html.js';
-import { LISTS, snapshotInfo, weekBars } from './format.js';
+import { LISTS, snapshotInfo } from './format.js';
 import { item } from './parts.js';
 import { pressStartedIn } from '../ui/dom.js';
 import { pickClick, openPicker, closePickers } from '../ui/picker.js';
@@ -20,7 +20,7 @@ const DESK_ENTER_MS = 1800; // lo que dura la cascada de entrada, con la espera 
 // openChat(host, issue) → { dispose }: el chat de la issue (lo pone main.js).
 // dialogs: los diálogos de la app (ui/dialog.js).
 
-export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion, crearSeguimiento, crearDevolucion, crearCogida, crearCarga, crearMirada, crearSeguimientoDeEscalados, crearDatos, detalleHtml, relacionadasHtml, crearAcciones, crearPantalla, cifrasHtml }) => {
+export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion, crearSeguimiento, crearDevolucion, crearCogida, crearCarga, crearMirada, crearSeguimientoDeEscalados, crearDatos, detalleHtml, relacionadasHtml, crearAcciones, crearPantalla, cifrasHtml, historicoHtml }) => {
   const failed = (text) => (toast?.error || toast)?.(text);   // lo que falla, en rojo
   let data = null, now = new Date(), opened = null, onDesk = false, chat = null;
   let issue = null; // la issue abierta: Escalar mira su criticidad, su estado y su ticket
@@ -35,12 +35,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
   const hideTip = mountTips(root);
   const pantalla = crearPantalla(root, { alEnsenarSeguimiento: seguimiento.alEnsenar, alVolver: () => { renderDesk(); root.scrollTop = 0; } });
 
-  // Cogidas por semana (SGA / SISU), lo medido en SIA: una fila por semana, la última arriba.
-  const weeksChart = (weeks) => `<div class="iss-weeks" role="img" aria-label="Incidencias cogidas por semana, últimas ${weeks.length} semanas">
-      ${weekBars(weeks).map(({ week, sga, sisu, total, sgaPct, sisuPct }) => `<div class="iss-week" title="Semana del ${week.slice(8)}/${week.slice(5, 7)}: ${total} (SGA ${sga}, SISU ${sisu})">
-          <span>${+week.slice(8)}/${+week.slice(5, 7)}</span><div class="iss-week-bar"><i style="width:${sgaPct}%"></i><i class="sisu" style="width:${sisuPct}%"></i></div><small>${total || ''}</small></div>`).join('')}
-    </div>`;
-
   const renderDesk = () => {
     closeChat();
     hideTip();
@@ -53,7 +47,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     const { today, history, next } = data;
     const lists = LISTS.map((l) => ({ ...l, items: data.desk.filter(l.test).sort(l.sort) }));
     const count = (key) => lists.find((l) => l.key === key).items.length;
-    const used = history.weeks.some((w) => w.sga + w.sisu);
     root.innerHTML = `<div class="iss-page iss-desk-page">
       <div class="iss-desk">
         <div class="iss-main">
@@ -74,11 +67,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
           ${cogida.botonHtml({ quedan: Boolean(next), puedeCoger: data.canTake })}
         </section>
         ${atencion.tarjeta}
-        <section class="iss-card iss-hist">
-          <div class="iss-card-h"><h3>Histórico semanal</h3><span class="iss-legend"><i></i>SGA <i class="sisu"></i>SISU</span></div>
-          ${weeksChart(history.weeks)}
-          <p class="iss-foot">${used ? 'Medido con el uso de SIA.' : 'Se irá llenando con el uso de SIA: cada incidencia que cojas cuenta.'} Las resueltas se sumarán cuando se resuelva desde SIA.</p>
-        </section>
+        ${historicoHtml(history.weeks)}
         </aside>
       </div>
     </div>`;

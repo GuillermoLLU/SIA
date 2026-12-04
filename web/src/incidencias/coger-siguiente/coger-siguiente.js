@@ -1,3 +1,4 @@
+import '../compartido/pie-de-tarjeta.css';
 import './coger-siguiente.css';
 import { alClicar } from './ayudantes-coger.js';
 import { botonHtml } from './ayudantes-vista.js';
