@@ -1,4 +1,4 @@
-import { ACABADO } from '../../../ui/pruebas/constantes-copilot.js';
+import { ACABADO } from '../../compartido/pruebas/constantes.js';
 
 export const PIENSA = [['assistant.reasoning_delta', { deltaContent: 'a' }]];
 export const ESCRIBE = [['assistant.message_delta', { deltaContent: '**Esto' }], ['assistant.message_delta', { deltaContent: '** es' }]];

@@ -1,4 +1,4 @@
-import { ACABADO } from '../../../ui/pruebas/constantes-copilot.js';
+import { ACABADO } from '../../compartido/pruebas/constantes.js';
 
 export const CONTADO = [
   ['tool.execution_start', { toolCallId: 't1', toolName: 'view', arguments: { path: '/a.txt' } }],
