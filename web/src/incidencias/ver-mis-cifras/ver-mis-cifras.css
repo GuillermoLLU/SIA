@@ -1,0 +1,11 @@
+.iss-kpis { flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; }
+.iss-kpi { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; gap: 0 12px; padding: 14px 24px; background: var(--surface); border: 1px solid var(--border); }
+.iss-kpi span { font-size: 12px; color: var(--text-low); }
+.iss-kpi b { grid-row: span 2; align-self: center; font-size: 22px; line-height: 28px; font-weight: 400; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.iss-kpi small { font-size: 11px; line-height: 16px; color: var(--text-low); }
+@container (max-width: 1300px) {
+  .iss-kpis { gap: 16px; }
+  .iss-kpi { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 2px; padding: 12px 16px; }
+  .iss-kpi b { grid-row: auto; }
+  .iss-kpi small { display: none; }
+}
