@@ -1,0 +1,8 @@
+export const tarjetas = (html) => [...html.matchAll(/<details class="iss-wl-card" data-marca="nota-de-remedy"( open)?>\s*<summary><b>(.*?)<\/b><span class="iss-wl-peek">(.*?)<\/span><time>(.*?)<\/time><\/summary>\s*<p>([^]*?)<\/p>/g)].map((m) => [Boolean(m[1]), m[2], m[3], m[4], m[5]]);
+
+export const asignacionFalsa = (sucesos = []) => ({
+  preparar: async () => { sucesos.push(['prepara']); },
+  errorHtml: () => '<p data-marca="error-de-asignar">E</p>',
+  formularioHtml: (issue) => `<form data-marca="asignar">${issue.id}</form>`,
+  olvidar: () => sucesos.push(['olvida']),
+});

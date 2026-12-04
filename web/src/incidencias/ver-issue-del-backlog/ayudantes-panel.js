@@ -1,0 +1,43 @@
+import { panelHtml } from './ayudantes-vista.js';
+import { CARGANDO_HTML, CERRAR, LATERAL, PRIORIZAR, SIN_ABRIR, SIN_PRIORIZAR } from './constantes.js';
+
+export const html = (p, ahora) => {
+  p.ahora = ahora;
+  return p.detalle ? panelHtml({ detalle: p.detalle, ahora, asignacion: p.asignacion }) : CARGANDO_HTML;
+};
+
+export const repintar = (p) => {
+  const lateral = p.raiz.querySelector(LATERAL);
+  if (lateral) lateral.innerHTML = html(p, p.ahora);
+};
+
+export const cerrar = (p) => {
+  p.abierta = null;
+  p.detalle = null;
+  p.asignacion.olvidar();
+  p.alCambiar();
+};
+
+const abrir = async (p, id) => {
+  p.abierta = id;
+  p.detalle = null;
+  p.asignacion.olvidar();
+  p.alCambiar();
+  try {
+    const [detalle] = await Promise.all([p.api.get(id), p.asignacion.preparar()]);
+    if (p.abierta !== id) return;
+    p.detalle = detalle;
+    repintar(p);
+  } catch (error) {
+    if (p.abierta !== id) return;
+    p.avisar(`${SIN_ABRIR}${error.message}`);
+    cerrar(p);
+  }
+};
+
+export const alternar = (p, id) => (id === p.abierta ? cerrar(p) : abrir(p, id));
+
+export const alPulsar = (p, e) => {
+  if (e.target.closest(CERRAR)) return cerrar(p);
+  if (e.target.closest(PRIORIZAR)) p.avisar(SIN_PRIORIZAR);
+};

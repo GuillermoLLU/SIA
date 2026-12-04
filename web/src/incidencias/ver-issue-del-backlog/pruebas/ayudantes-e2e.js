@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { conMarca } from '../../ui/pruebas/ayudantes-marcas.js';
+import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { FOTO } from './constantes-e2e.js';
 
 export const conFoto = (casa) => {
