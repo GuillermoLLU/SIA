@@ -67,6 +67,19 @@ export const casaTemporal = (t) => {
   return casa;
 };
 
+export const conHomeTemporal = (t) => {
+  const antes = process.env.HOME;
+  process.env.HOME = casaTemporal(t);
+  t.after(() => { process.env.HOME = antes; });
+};
+
+export const chatQueApunta = () => {
+  const mandados = [];
+  return { chat: { mandar: (mensaje) => mandados.push(mensaje), vueltas: 0, sesion: null }, mandados };
+};
+
+export const tiposDe = (mandados) => mandados.map((m) => m.params?.event?.type ?? m.method ?? `respuesta ${m.id}`);
+
 export const enTramaPara = (mensaje) => {
   const texto = JSON.stringify(mensaje);
   return `Content-Length: ${Buffer.byteLength(texto)}\r\n\r\n${texto}`;
