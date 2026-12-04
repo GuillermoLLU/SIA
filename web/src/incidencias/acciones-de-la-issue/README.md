@@ -11,7 +11,7 @@ Las acciones de la pantalla de trabajo de una issue, según de quién es y su es
 
 `crearAcciones(raiz, { avisarDelFallo, alElegir })` devuelve `{ cabeceraHtml(issue, mia), cabeceraEscaladaHtml(issue), grandesHtml(issue, ahora, mia), soltar() }`. La composición (`web/src/main.js`) se la da tal cual a la mesa (`web/src/issues/issues-view.js`, aún sin migrar), porque no usa el bridge; la mesa le pasa su raíz, su aviso de fallos y cómo abrir la ventana de cada acción (`alElegir(clave)`, que abre Resolver, Escalar, Dividir, la Llamada, Contactar, Reclamar, Traspasar, Reasignar o avisa de que el WAR-ROOM aún no está).
 
-Al abrir una issue, la mesa le pide la cabecera (`cabeceraHtml` o, si está pendiente, `cabeceraEscaladaHtml`) y, si está pendiente, las grandes (`grandesHtml`), y la pantalla de trabajo (`web/src/issues/work-screen.js`) las pinta: la cabecera junto al título y las grandes en el sitio del chat. La feature escucha en la raíz de la mesa dónde se aprieta y los clics en «Otras acciones», fuera de él y en cada acción, y `soltar()`, al salir de Issues, deja de escuchar.
+Al abrir una issue, la mesa le pide la cabecera (`cabeceraHtml` o, si está pendiente, `cabeceraEscaladaHtml`) y, si está pendiente, las grandes (`grandesHtml`), y la pantalla de trabajo ([pantalla-de-trabajo](../pantalla-de-trabajo/)) las pinta: la cabecera junto al título y las grandes en el sitio del chat. La feature escucha en la raíz de la mesa dónde se aprieta y los clics en «Otras acciones», fuera de él y en cada acción, y `soltar()`, al salir de Issues, deja de escuchar.
 
 ## De qué depende
 

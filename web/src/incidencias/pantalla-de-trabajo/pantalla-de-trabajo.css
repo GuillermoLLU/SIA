@@ -1,0 +1,63 @@
+.iss-work-page { height: 100%; padding-top: 16px; padding-bottom: 16px; gap: 16px; }
+.iss-work-h { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr); align-items: center; gap: 12px 16px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); }
+.iss-work-h h2 { min-width: 0; margin: 0; font-size: 18px; font-weight: 650; line-height: 1.3; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.iss-work-h > .lab-btn { justify-self: start; }
+.iss-work-h .iss-actions { justify-self: end; }
+@media (max-width: 800px) { .iss-work-h { grid-template-columns: minmax(0, 1fr); } .iss-work-h .iss-actions { justify-self: start; } }
+.iss-work { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(360px, 1fr); grid-template-rows: minmax(0, 1fr); gap: 16px; flex: 1; min-height: 480px; }
+.iss-work-main { gap: 0; padding: 0; min-height: 0; }
+.iss-wtabs { display: flex; gap: 24px; padding: 0 22px; border-bottom: 1px solid var(--border); }
+.iss-wtabs button { display: inline-flex; gap: 8px; align-items: baseline; padding: 14px 0 12px; margin-bottom: -1px; font: inherit; font-size: 13px; color: var(--text-low); background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer; }
+.iss-wtabs button[aria-selected="true"] { color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }
+.iss-wtabs span { font-size: 12px; color: var(--text-low); font-variant-numeric: tabular-nums; }
+.iss-wpanel { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 12px; }
+.iss-wpanel.nt-panel { padding: 0; gap: 0; overflow: hidden; }
+.iss-side { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+.iss-side:has(.iss-keys.folded) { gap: 8px; }
+.iss-side { transition: gap .35s cubic-bezier(.4, 0, .2, 1); }
+.iss-chat { position: relative; flex: 1; min-height: 0; gap: 0; padding: 0; overflow: hidden; }
+.iss-chat-expand { position: absolute; top: 10px; right: 10px; z-index: 5; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: 1px solid var(--border); background: var(--surface); color: var(--text-low); cursor: pointer; transition: color var(--motion-state), border-color var(--motion-state); }
+.iss-chat-expand:hover { color: var(--text); border-color: var(--text); }
+.iss-work { transition: grid-template-columns .4s cubic-bezier(.4, 0, .2, 1), gap .4s cubic-bezier(.4, 0, .2, 1); }
+.iss-work-main { overflow: hidden; transition: opacity .3s ease, border-color .3s ease; }
+.iss-work-page.chat-wide .iss-work { grid-template-columns: minmax(0, 0fr) minmax(360px, 1fr); gap: 0; }
+.iss-work-page.chat-wide .iss-work-main { opacity: 0; border-color: transparent; pointer-events: none; }
+.iss-work-page.chat-wide .iss-work-main > * { min-width: 560px; }
+.iss-work-page.chat-wide .iss-keys { opacity: 0; margin-bottom: -16px; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .iss-work, .iss-work-main { transition: none; } }
+.iss-chat-body { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+@media (prefers-reduced-motion: no-preference) {
+  .iss-opening :where(.iss-work-h, .iss-work-main, .iss-keys, .iss-chat, .iss-pending-acts) { animation: ai-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .iss-opening :where(.iss-work-h > .lab-btn, .iss-work-h h2, .iss-actions > *, .iss-wtabs, .iss-wpanel, .iss-keys-grid > *) { animation: iss-show 0.4s ease both; }
+  .iss-opening .iss-work-h > :is(.lab-btn, h2) { animation-delay: 60ms; }
+  .iss-opening .iss-actions > :nth-child(1) { animation-delay: 60ms; }
+  .iss-opening .iss-actions > :nth-child(2) { animation-delay: 120ms; }
+  .iss-opening .iss-actions > :nth-child(3) { animation-delay: 160ms; }
+  .iss-opening .iss-actions > :nth-child(4) { animation-delay: 200ms; }
+  .iss-opening .iss-work-main { animation-delay: 160ms; }
+  .iss-opening .iss-wtabs { animation-delay: 260ms; }
+  .iss-opening .iss-wpanel { animation-delay: 320ms; }
+  .iss-opening .iss-keys { animation-delay: 240ms; }
+  .iss-opening .iss-keys-grid > * { animation-delay: 340ms; }
+  .iss-opening .iss-keys-grid > :nth-child(n+5) { animation-delay: 400ms; }
+  .iss-opening :is(.iss-chat, .iss-pending-acts) { animation-delay: 320ms; }
+}
+body.top-nav:not(.brand-nav) .iss-work-page { padding-top: calc(var(--topbar-h) + 16px); }
+@media (max-width: 1100px) {
+  .iss-work { grid-template-columns: 1fr; }
+  .iss-work-page { height: auto; }
+  .iss-work { flex: none; grid-template-rows: none; }
+  .iss-work-main { max-height: 70vh; }
+  .iss-chat { flex: none; height: 420px; }
+}
+@media (max-width: 640px) {
+  .iss-work-page { padding-top: 20px; padding-bottom: 32px; }
+}
+@layer copia-de-la-mesa {
+  .iss-page { flex: none; width: 100%; min-height: 100%; margin: 0 auto; padding: 24px 32px; display: flex; flex-direction: column; gap: 24px; }
+  .iss-card { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 24px; background: var(--surface); border: 1px solid var(--border); }
+  body.top-nav:not(.brand-nav) .iss-page { padding-top: calc(var(--topbar-h) + 24px); }
+  @media (max-width: 640px) {
+    .iss-page { padding: 20px 16px 32px; }
+  }
+}

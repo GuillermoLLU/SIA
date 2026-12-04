@@ -11,7 +11,7 @@ Intro envía (Mayúsculas e Intro salta de línea) y Enviar también: está siem
 
 ## Cómo se invoca
 
-`crearEscritura(raiz, { api, avisar, alAnotar })` devuelve `{ barraHtml(id), soltar() }`. La composición (`web/src/main.js`) se la da a la mesa (`web/src/issues/issues-view.js`, aún sin migrar) como `crearEscritura`, con el cliente del bridge; la mesa le pasa su raíz, su aviso y, en `alAnotar`, cómo poner al día Seguimiento. La pantalla de trabajo (`web/src/issues/work-screen.js`) pinta, bajo la conversación, la barra que le da `barraHtml(id)` con el id de la issue abierta, que la barra lleva consigo; la feature escucha en la raíz de la mesa lo que se pulsa, se teclea, se escribe y se envía en ella, y `soltar()`, al salir de Issues, deja de escuchar.
+`crearEscritura(raiz, { api, avisar, alAnotar })` devuelve `{ barraHtml(id), soltar() }`. La composición (`web/src/main.js`) se la da a la mesa (`web/src/issues/issues-view.js`, aún sin migrar) como `crearEscritura`, con el cliente del bridge; la mesa le pasa su raíz, su aviso y, en `alAnotar`, cómo poner al día Seguimiento. La pantalla de trabajo ([pantalla-de-trabajo](../pantalla-de-trabajo/)) pinta, bajo la conversación, la barra que le da `barraHtml(id)` con el id de la issue abierta, que la barra lleva consigo; la feature escucha en la raíz de la mesa lo que se pulsa, se teclea, se escribe y se envía en ella, y `soltar()`, al salir de Issues, deja de escuchar.
 
 ## De qué depende
 

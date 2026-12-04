@@ -1,6 +1,6 @@
 # compartido de incidencias (web)
 
-Lo que usan tres o más features del dominio incidencias de la web, y nada más: constantes, estilos, las fechas de una issue, sus rutas en el bridge y el aviso y los campos de las ventanas. Las fechas y las rutas del bridge llevan sus unitarias y sus mutantes en `pruebas/`; el aviso y los campos de las ventanas, sus unitarias con el DOM simulado; las constantes y los estilos los prueban las features que los usan.
+Lo que usan tres o más features del dominio incidencias de la web, y nada más: constantes, estilos, una animación, las fechas de una issue, sus rutas en el bridge y el aviso y los campos de las ventanas. Las fechas y las rutas del bridge llevan sus unitarias y sus mutantes en `pruebas/`; el aviso y los campos de las ventanas, sus unitarias con el DOM simulado; las constantes y los estilos los prueban las features que los usan.
 
 | Pieza | Qué es | Quién lo usa |
 |---|---|---|
@@ -26,8 +26,9 @@ Lo que usan tres o más features del dominio incidencias de la web, y nada más:
 | `.iss-act-err` (`ventana.css`) | El aviso en rojo de lo que falta o de lo que ha fallado | Las mismas nueve que `.iss-act-form` |
 | `.iss-field` (`ventana.css`) | Un campo con su etiqueta, su caja de texto y su foco | Las mismas que `.iss-act-form`, menos dividir-issue |
 | `.iss-dlg-p` (`ventana.css`) | La frase bajo la issue de un diálogo de confirmación | [devolver-a-la-cola](../devolver-a-la-cola/), resolver-issue y escalar-issue |
+| `iss-show` (`aparecer.css`) | La entrada de lo que aparece: de transparente a visible | [datos-de-la-issue](../datos-de-la-issue/), escalar-issue, [pantalla-de-trabajo](../pantalla-de-trabajo/) y resolver-issue |
 
-Cada feature que usa `ventana.css` la importa antes que su propia hoja, así que sus reglas propias de la misma especificidad la refinan.
+Cada feature que usa `ventana.css` o `aparecer.css` la importa antes que su propia hoja, así que sus reglas propias de la misma especificidad la refinan.
 
 Escalar y Resolver llevan su propio `mostrarError`, que con un texto ausente deja el aviso vacío, porque solo lo usan ellas dos.
 

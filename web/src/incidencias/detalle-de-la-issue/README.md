@@ -9,7 +9,7 @@ La pestaña Detalle de la pantalla de trabajo de una issue, la que sale al abrir
 
 ## Cómo se invoca
 
-`detalleHtml(issue)` devuelve el contenido de la pestaña. La composición (`web/src/main.js`) se la da tal cual a la mesa (`web/src/issues/issues-view.js`, aún sin migrar), porque no usa el bridge ni escucha nada; la mesa la llama al abrir una issue y la pantalla de trabajo (`web/src/issues/work-screen.js`) pinta lo que devuelve dentro del panel de la pestaña. Las pestañas y su panel son de la pantalla de trabajo.
+`detalleHtml(issue)` devuelve el contenido de la pestaña. La composición (`web/src/main.js`) se la da tal cual a la mesa (`web/src/issues/issues-view.js`, aún sin migrar), porque no usa el bridge ni escucha nada; la mesa la llama al abrir una issue y la pantalla de trabajo ([pantalla-de-trabajo](../pantalla-de-trabajo/)) pinta lo que devuelve dentro del panel de la pestaña. Las pestañas y su panel son de la pantalla de trabajo.
 
 ## De qué depende
 
