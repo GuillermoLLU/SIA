@@ -9,7 +9,7 @@ Traspasar una issue tuya, desde «Otras acciones» de su pantalla de trabajo o d
 
 ## Cómo se invoca
 
-`crearTraspaso(raiz, { api, avisar, alTraspasar, alAnotar })` devuelve `{ abrir(issue, alCerrar), cerrar() }`. La composición (`web/src/main.js`) se la da a la mesa (`web/src/issues/issues-view.js`, aún sin migrar) como `crearTraspaso`, con el cliente del bridge; la mesa le pasa su aviso y, en `alTraspasar`, recarga su mesa y, en `alAnotar`, pone al día Seguimiento. `abrir` pide los compañeros, pinta la ventana en `raiz` y atiende Escape; `cerrar` suelta Escape. Cerrar la ventana (Cancelar, pulsar fuera sin haber empezado a pulsar dentro, o al traspasar) lo hace [abrir-las-acciones](../abrir-las-acciones/), que es quien la abre, como con el resto de las ventanas de la mesa, y llama a `cerrar`. Los selectores los atiende abrir-las-acciones, como los de todas las ventanas de la mesa.
+`crearTraspaso(raiz, { api, avisar, alTraspasar, alAnotar })` devuelve `{ abrir(issue, alCerrar), cerrar() }`. La composición (`web/src/main.js`) la crea al montar la mesa, con el cliente del bridge, y le pasa su aviso y, en `alTraspasar`, recarga la mesa y, en `alAnotar`, pone al día Seguimiento. `abrir` pide los compañeros, pinta la ventana en `raiz` y atiende Escape; `cerrar` suelta Escape. Cerrar la ventana (Cancelar, pulsar fuera sin haber empezado a pulsar dentro, o al traspasar) lo hace [abrir-las-acciones](../abrir-las-acciones/), que es quien la abre, como con el resto de las ventanas de la mesa, y llama a `cerrar`. Los selectores los atiende abrir-las-acciones, como los de todas las ventanas de la mesa.
 
 ## De qué depende
 
@@ -25,4 +25,4 @@ Las pruebas encuentran cada pieza por su marca `data-marca` (`ventana-del-traspa
 
 ## Estilos
 
-`traspasar-issue.css`: la ventana, las dos opciones de arriba (la elegida, en negro), los paneles de cada opción, el motivo y el pie. El fondo de la ventana (`.iss-modal`) es copia del de `web/src/issues/issues.css` y va en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras la mesa esté en `web/src/issues/`, manda el suyo y la copia no lo pisa. Las del formulario (`.iss-act-form`, `.iss-act-err` y `.iss-field`) vienen del compartido de incidencias (`compartido/ventana.css`).
+`traspasar-issue.css`: la ventana, las dos opciones de arriba (la elegida, en negro), los paneles de cada opción, el motivo y el pie. El fondo de la ventana (`.iss-modal`) es copia del de `web/src/issues/issues.css` y va en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras se cargue `issues.css`, que importa el Backlog, manda el suyo y la copia no lo pisa. Las del formulario (`.iss-act-form`, `.iss-act-err` y `.iss-field`) vienen del compartido de incidencias (`compartido/ventana.css`).

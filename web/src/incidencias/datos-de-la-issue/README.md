@@ -9,10 +9,10 @@ Pulsar su cabecera la pliega o la despliega. Al arrancar el chat de la issue se 
 
 ## Cómo se invoca
 
-`crearDatos(raiz)` devuelve `{ tarjetaHtml(issue, ahora), plegar() }`. La composición (`web/src/main.js`) se la da tal cual a la mesa (`web/src/issues/issues-view.js`, aún sin migrar), porque no usa el bridge; la mesa le pasa su raíz.
+`crearDatos(raiz)` devuelve `{ tarjetaHtml(issue, ahora), plegar() }`. La composición (`web/src/main.js`) la usa tal cual al montar la mesa, porque no usa el bridge; le pasa la raíz de la mesa.
 
 - `tarjetaHtml(issue, ahora)`: la tarjeta de la issue que se abre, que le pide [abrir-la-issue](../abrir-la-issue/) y la pantalla de trabajo ([pantalla-de-trabajo](../pantalla-de-trabajo/)) pinta en su columna de la derecha.
-- `plegar()`: la pliega; la mesa se la pasa a [abrir-la-issue](../abrir-la-issue/), que la llama cuando el chat de la issue avisa de que ha arrancado (`chat-open`). Sin la tarjeta en pantalla (si ya se volvió a la mesa), no hace nada.
+- `plegar()`: la pliega; se la pasa a [abrir-la-issue](../abrir-la-issue/), que la llama cuando el chat de la issue avisa de que ha arrancado (`chat-open`). Sin la tarjeta en pantalla (si ya se volvió a la mesa), no hace nada.
 
 La feature escucha en la raíz de la mesa el clic en su cabecera. Recogerla entera al ampliar el chat, moverla al abrir la issue y el hueco de la columna cuando está plegada son de la pantalla de trabajo.
 
@@ -30,4 +30,4 @@ Las pruebas encuentran la cabecera por su `data-keys-toggle` y si está desplega
 
 ## Estilos
 
-`datos-de-la-issue.css`: la tarjeta plegada y desplegada, su cabecera con el título o el resumen y la flecha, la rejilla con cada dato y sus colores, y sin animaciones si se piden menos. Ya no están en `web/src/issues/issues.css`. La tarjeta (`.iss-card`) y la letra fija del centro (`.iss-code`) son copia de `issues.css` y van en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras la mesa esté en `web/src/issues/`, mandan los suyos y una copia no la pisa.
+`datos-de-la-issue.css`: la tarjeta plegada y desplegada, su cabecera con el título o el resumen y la flecha, la rejilla con cada dato y sus colores, y sin animaciones si se piden menos. Ya no están en `web/src/issues/issues.css`. La tarjeta (`.iss-card`) y la letra fija del centro (`.iss-code`) son copia de `issues.css` y van en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras se cargue `issues.css`, que importa el Backlog, mandan los suyos y una copia no la pisa.

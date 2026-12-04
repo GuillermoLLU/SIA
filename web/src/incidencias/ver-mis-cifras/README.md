@@ -12,7 +12,7 @@ Sin sitio, las cajas se estrechan y dejan la explicación solo al pasar el rató
 
 ## Cómo se invoca
 
-`cifrasHtml(historico, libres)` devuelve la fila de las cinco. La composición (`web/src/main.js`) se la da tal cual a la mesa (`web/src/issues/issues-view.js`, aún sin migrar), porque no usa el bridge ni escucha nada; el panel de la mesa ([ver-la-mesa](../ver-la-mesa/)), al que se la pasa la mesa, la pinta arriba con lo que le da el bridge (`history` y `free` de `GET /api/issues`, [ver-mesa](../../../../server/incidencias/ver-mesa/)), y su entrada en cascada al llegar a la mesa es de la mesa.
+`cifrasHtml(historico, libres)` devuelve la fila de las cinco. La composición (`web/src/main.js`) la usa tal cual al montar la mesa, porque no usa el bridge ni escucha nada; el panel de la mesa ([ver-la-mesa](../ver-la-mesa/)), al que se la pasa, la pinta arriba con lo que le da el bridge (`history` y `free` de `GET /api/issues`, [ver-mesa](../../../../server/incidencias/ver-mesa/)), y su entrada en cascada al llegar a la mesa es de la mesa.
 
 ## De qué depende
 

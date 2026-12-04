@@ -12,7 +12,7 @@ Sin alto, el número grande y las cuentas se aprietan.
 
 ## Cómo se invoca
 
-`diaHtml({ hoy, cogidasEnSia, enCurso, maximo, pendientes, fecha, boton })` devuelve la tarjeta. La composición (`web/src/main.js`) se la da tal cual a la mesa (`web/src/issues/issues-view.js`, aún sin migrar), porque no usa el bridge ni escucha nada. El panel de la mesa ([ver-la-mesa](../ver-la-mesa/)), al que se la pasa la mesa, la pinta con lo que le da el bridge (`today`, `history.claimedToday` y `maxDoing` de `GET /api/issues`, [ver-mesa](../../../../server/incidencias/ver-mesa/)), las en curso y las pendientes que cuenta en sus listas, la fecha de los datos que le da [cargar-foto](../cargar-foto/) y el botón que le da [coger-siguiente](../coger-siguiente/). Su sitio y su hueco en la columna, y su entrada en cascada con la barra creciendo al llegar a la mesa, son de la mesa.
+`diaHtml({ hoy, cogidasEnSia, enCurso, maximo, pendientes, fecha, boton })` devuelve la tarjeta. La composición (`web/src/main.js`) la usa tal cual al montar la mesa, porque no usa el bridge ni escucha nada. El panel de la mesa ([ver-la-mesa](../ver-la-mesa/)), al que se la pasa, la pinta con lo que le da el bridge (`today`, `history.claimedToday` y `maxDoing` de `GET /api/issues`, [ver-mesa](../../../../server/incidencias/ver-mesa/)), las en curso y las pendientes que cuenta en sus listas, la fecha de los datos que le da [cargar-foto](../cargar-foto/) y el botón que le da [coger-siguiente](../coger-siguiente/). Su sitio y su hueco en la columna, y su entrada en cascada con la barra creciendo al llegar a la mesa, son de la mesa.
 
 ## De qué depende
 
@@ -25,4 +25,4 @@ Las pruebas encuentran la tarjeta por su marca `data-marca` (`mi-dia`). El e2e n
 
 ## Estilos
 
-`ver-mi-dia.css`: las resueltas en grande con su explicación, la barra con la marca del objetivo y las cuentas, y más apretadas sin alto. Ya no están en `web/src/issues/issues.css`. La tarjeta (`.iss-card`) y su cabecera (`.iss-card h3` y `.iss-card-h`) son copia de `issues.css`, que las sigue usando en sus otras tarjetas; van en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras la mesa esté en `web/src/issues/`, mandan los suyos y una copia no la pisa.
+`ver-mi-dia.css`: las resueltas en grande con su explicación, la barra con la marca del objetivo y las cuentas, y más apretadas sin alto. Ya no están en `web/src/issues/issues.css`. La tarjeta (`.iss-card`) y su cabecera (`.iss-card h3` y `.iss-card-h`) son copia de `issues.css`, que aún las tiene y las carga con el Backlog; van en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras se cargue `issues.css`, que importa el Backlog, mandan los suyos y una copia no la pisa.

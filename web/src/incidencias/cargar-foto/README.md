@@ -8,7 +8,7 @@ Mientras se elige el fichero, la mesa no se repinta sola: el fichero llegaría a
 
 ## Cómo se invoca
 
-`crearCarga(raiz, { api, avisar, avisarDelFallo, alEmpezar, alCargar })` devuelve `{ botonHtml(), fechaHtml({ date, stale }), eligiendo() }`. La composición (`web/src/main.js`) se la da a la mesa (`web/src/issues/issues-view.js`, aún sin migrar) como `crearCarga`, con el cliente del bridge; la mesa le pasa su raíz, su aviso y el de los fallos, cómo repintarse al empezar a cargar (`alEmpezar`) y cómo ponerse al día al acabar (`alCargar`).
+`crearCarga(raiz, { api, avisar, avisarDelFallo, alEmpezar, alCargar })` devuelve `{ botonHtml(), fechaHtml({ date, stale }), eligiendo() }`. La composición (`web/src/main.js`) la crea al montar la mesa, con el cliente del bridge, y le pasa la raíz de la mesa, su aviso y el de los fallos, cómo repintarse al empezar a cargar (`alEmpezar`) y cómo ponerse al día al acabar (`alCargar`).
 
 - `botonHtml()`: «Cargar CSV», que el panel de la mesa ([ver-la-mesa](../ver-la-mesa/)) pinta cuando aún no hay incidencias.
 - `fechaHtml({ date, stale })`: la fecha de los datos, con de cuándo es la foto y si no es de hoy, que el panel de la mesa saca de la mesa y da a la tarjeta Hoy ([ver-mi-dia](../ver-mi-dia/)) para su título.
@@ -28,4 +28,4 @@ Las pruebas encuentran cada etiqueta por su marca `data-marca` (`cargar-csv`, `f
 
 ## Estilos
 
-`cargar-foto.css`: «Cargar CSV» de la mesa vacía (también encima), la fecha de los datos (al día y sin actualizar, también encima) y las dos mientras cargan (más claras; «Cargar CSV», además, con el cursor de espera). Ya no están en `web/src/issues/issues.css`, salvo la fecha, de la que lleva copia porque el Backlog la usa también en su botón de recargar. La copia va en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras la mesa esté en `web/src/issues/`, manda la suya y la copia no pisa el botón del Backlog.
+`cargar-foto.css`: «Cargar CSV» de la mesa vacía (también encima), la fecha de los datos (al día y sin actualizar, también encima) y las dos mientras cargan (más claras; «Cargar CSV», además, con el cursor de espera). Ya no están en `web/src/issues/issues.css`, salvo la fecha, de la que lleva copia porque el Backlog la usa también en su botón de recargar. La copia va en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras se cargue `issues.css`, que importa el Backlog, manda la suya y la copia no pisa el botón del Backlog.

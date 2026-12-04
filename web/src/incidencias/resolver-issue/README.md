@@ -12,7 +12,7 @@ En el informe se eligen el idioma del mensaje al centro y la categoría de cierr
 
 ## Cómo se invoca
 
-`crearResolver(raiz, { api, dialogos, avisar, alResolver })` devuelve `{ abrir(id, enlace, alCerrar), cerrar() }`. La composición (`web/src/main.js`) se la da a la mesa (`web/src/issues/issues-view.js`, aún sin migrar) como `crearResolver`, con el cliente del bridge; la mesa le pasa sus diálogos y su aviso y, en `alResolver`, cómo volver con lo nuevo cerrando la ventana, que espera antes de avisar. La abre [abrir-las-acciones](../abrir-las-acciones/) al elegir «Resolver», con la issue abierta. `abrir` pinta la ventana en `raiz` (con Escape, `alCerrar`), `cerrar` guarda lo pendiente y para lo que esté en marcha.
+`crearResolver(raiz, { api, dialogos, avisar, alResolver })` devuelve `{ abrir(id, enlace, alCerrar), cerrar() }`. La composición (`web/src/main.js`) la crea al montar la mesa, con el cliente del bridge, y le pasa sus diálogos y su aviso y, en `alResolver`, cómo volver con lo nuevo cerrando la ventana, que espera antes de avisar. La abre [abrir-las-acciones](../abrir-las-acciones/) al elegir «Resolver», con la issue abierta. `abrir` pinta la ventana en `raiz` (con Escape, `alCerrar`), `cerrar` guarda lo pendiente y para lo que esté en marcha.
 
 ## De qué depende
 
@@ -28,4 +28,4 @@ En las unitarias, el DOM simulado no dibuja ni mide: las pruebas dan la posició
 
 ## Estilos
 
-`resolver-issue.css`: la ventana, los pasos, los editores con sus fichas y su barra, el muelle de imágenes, el panel de preparar el informe con la categoría, las fases y el borrador del informe, el aviso de lo que falta y el fundido del proceso de la IA al irse. El fondo de la ventana (`.iss-modal`) es copia de `web/src/issues/issues.css` y va en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras la mesa esté en `web/src/issues/`, mandan los suyos y una copia no la pisa. Las del formulario (`.iss-act-form`, `.iss-act-err` y `.iss-field`) y la frase de los diálogos (`.iss-dlg-p`) vienen del compartido de incidencias (`compartido/ventana.css`), y la entrada de la ventana (`iss-show`), de su `compartido/aparecer.css`.
+`resolver-issue.css`: la ventana, los pasos, los editores con sus fichas y su barra, el muelle de imágenes, el panel de preparar el informe con la categoría, las fases y el borrador del informe, el aviso de lo que falta y el fundido del proceso de la IA al irse. El fondo de la ventana (`.iss-modal`) es copia de `web/src/issues/issues.css` y va en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras se cargue `issues.css`, que importa el Backlog, mandan los suyos y una copia no la pisa. Las del formulario (`.iss-act-form`, `.iss-act-err` y `.iss-field`) y la frase de los diálogos (`.iss-dlg-p`) vienen del compartido de incidencias (`compartido/ventana.css`), y la entrada de la ventana (`iss-show`), de su `compartido/aparecer.css`.

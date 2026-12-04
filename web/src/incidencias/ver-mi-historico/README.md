@@ -8,7 +8,7 @@ La tarjeta «Histórico semanal» de la mesa, en su columna de la derecha, debaj
 
 ## Cómo se invoca
 
-`historicoHtml(semanas)` devuelve la tarjeta. La composición (`web/src/main.js`) se la da tal cual a la mesa (`web/src/issues/issues-view.js`, aún sin migrar), porque no usa el bridge ni escucha nada; el panel de la mesa ([ver-la-mesa](../ver-la-mesa/)), al que se la pasa la mesa, la pinta en su columna de la derecha con las semanas que le da el bridge (`history.weeks` de `GET /api/issues`, [ver-mesa](../../../../server/incidencias/ver-mesa/)). Su sitio en la columna, su relleno y su entrada en cascada al llegar a la mesa son de la mesa.
+`historicoHtml(semanas)` devuelve la tarjeta. La composición (`web/src/main.js`) la usa tal cual al montar la mesa, porque no usa el bridge ni escucha nada; el panel de la mesa ([ver-la-mesa](../ver-la-mesa/)), al que se la pasa, la pinta en su columna de la derecha con las semanas que le da el bridge (`history.weeks` de `GET /api/issues`, [ver-mesa](../../../../server/incidencias/ver-mesa/)). Su sitio en la columna, su relleno y su entrada en cascada al llegar a la mesa son de la mesa.
 
 ## De qué depende
 
@@ -25,4 +25,4 @@ Las pruebas encuentran la tarjeta y cada semana por su marca `data-marca` (`mi-h
 
 ## Estilos
 
-`ver-mi-historico.css`: la tarjeta en el resto del alto de su columna, su título, la leyenda, las semanas en vertical con la última arriba y sus barras, la nota escondida sin alto y, en pantallas estrechas, las semanas con un alto fijo. Ya no están en `web/src/issues/issues.css`. La tarjeta (`.iss-card`) y su cabecera (`.iss-card h3`, `.iss-card-h` y `.iss-card-h > span`) son copia de `issues.css`, que las sigue usando en sus otras tarjetas; van en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras la mesa esté en `web/src/issues/`, mandan los suyos y una copia no la pisa.
+`ver-mi-historico.css`: la tarjeta en el resto del alto de su columna, su título, la leyenda, las semanas en vertical con la última arriba y sus barras, la nota escondida sin alto y, en pantallas estrechas, las semanas con un alto fijo. Ya no están en `web/src/issues/issues.css`. La tarjeta (`.iss-card`) y su cabecera (`.iss-card h3`, `.iss-card-h` y `.iss-card-h > span`) son copia de `issues.css`, que aún las tiene y las carga con el Backlog; van en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras se cargue `issues.css`, que importa el Backlog, mandan los suyos y una copia no la pisa.

@@ -11,7 +11,7 @@ El panel de la mesa de cada persona, la vista Issues: arriba sus cifras; debajo,
 
 ## Cómo se invoca
 
-`crearMesa(raiz, { api, piezas, ocupadas, alPintar, alVolverConLaIssue })` devuelve `{ ensenar(), pintar(), ponerseAlDia(), volverAlPanel(), volverConLoNuevo(alTenerla), dejarPorUnaIssue(), ponerseAlDiaOVolverALaIssue(volver), datos() }`. La composición (`web/src/main.js`) se la da tal cual a la mesa heredada (`web/src/issues/issues-view.js`, aún sin migrar), que la crea con:
+`crearMesa(raiz, { api, piezas, ocupadas, alPintar, alVolverConLaIssue })` devuelve `{ ensenar(), pintar(), ponerseAlDia(), volverAlPanel(), volverConLoNuevo(alTenerla), dejarPorUnaIssue(), ponerseAlDiaOVolverALaIssue(volver), datos() }`. La composición (`web/src/main.js`) la crea al montar la mesa con:
 
 - `api`: el cliente de la mesa del bridge (`desk`, `GET /api/issues`, [ver-mesa](../../../../server/incidencias/ver-mesa/)).
 - `piezas`: lo que pinta cada feature: las cifras ([ver-mis-cifras](../ver-mis-cifras/)), En curso ([ver-en-curso](../ver-en-curso/)), Seguimiento ([seguir-escalados](../seguir-escalados/)), Resueltas ([ver-resueltas](../ver-resueltas/)), Hoy ([ver-mi-dia](../ver-mi-dia/)) con la fecha de los datos y el botón de cargar ([cargar-foto](../cargar-foto/)) y el de coger la siguiente ([coger-siguiente](../coger-siguiente/)), la Llamada de un centro ([atender-llamada](../atender-llamada/)) y el histórico ([ver-mi-historico](../ver-mi-historico/)).
@@ -19,11 +19,11 @@ El panel de la mesa de cada persona, la vista Issues: arriba sus cifras; debajo,
 - `alPintar`: lo que hay que cerrar antes de pintarla (el chat de la issue, con [abrir-la-issue](../abrir-la-issue/), y la caja de [ver-el-traspaso](../ver-el-traspaso/)).
 - `alVolverConLaIssue`: volver a la issue abierta ([pantalla-de-trabajo](../pantalla-de-trabajo/)).
 
-Lo que devuelve lo usa la mesa heredada: `ensenar()` al entrar en Issues; `pintar()` al cambiar de pestaña en Seguimiento o al empezar a cargar el CSV; `ponerseAlDia()` tras coger, devolver, traspasar, mirar los Jira o cargar el CSV; `ponerseAlDiaOVolverALaIssue(volver)` al quedarse un escalado de otro ([reasignar-escalado](../reasignar-escalado/)), con cómo volver a abrir la issue; `volverAlPanel()` desde la pantalla de trabajo; `volverConLoNuevo(alTenerla)` al resolver o escalar, con lo que cierra la ventana cuando llega la mesa; `dejarPorUnaIssue()` al abrir una issue; `datos()` para que [abrir-la-issue](../abrir-la-issue/) sepa si la issue es tuya y [abrir-las-acciones](../abrir-las-acciones/) saque de la mesa el escalado o la issue de una fila.
+Lo que devuelve lo usa la composición: `ensenar()` al entrar en Issues; `pintar()` al cambiar de pestaña en Seguimiento o al empezar a cargar el CSV; `ponerseAlDia()` tras coger, devolver, traspasar, mirar los Jira o cargar el CSV; `ponerseAlDiaOVolverALaIssue(volver)` al quedarse un escalado de otro ([reasignar-escalado](../reasignar-escalado/)), con cómo volver a abrir la issue; `volverAlPanel()` desde la pantalla de trabajo; `volverConLoNuevo(alTenerla)` al resolver o escalar, con lo que cierra la ventana cuando llega la mesa; `dejarPorUnaIssue()` al abrir una issue; `datos()` para que [abrir-la-issue](../abrir-la-issue/) sepa si la issue es tuya y [abrir-las-acciones](../abrir-las-acciones/) saque de la mesa el escalado o la issue de una fila.
 
 ## De qué depende
 
-- El bridge: la mesa (`GET /api/issues`), por el cliente que le pasa la mesa heredada.
+- El bridge: la mesa (`GET /api/issues`), por el cliente de la mesa que le pasa la composición (`web/src/issues/issues-api.js`).
 - Compartido de incidencias ([compartido](../compartido/)): el día y la hora de una fecha ISO (`ayudantes-fechas.js`, `cuandoIso`).
 - Compartido global: `ui/html.js` (`esc`), `ui/crossfade.js` (el fundido al volver con lo nuevo) y `ui/picker.js` (`openPicker`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-marcas.js` (`conMarca`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), con y sin la foto de una issue tuya en el workspace del bridge.
@@ -36,4 +36,4 @@ Las pruebas encuentran el panel y la mesa vacía por su marca `data-marca` (`la-
 
 ## Estilos
 
-`ver-la-mesa.css`: el panel, sus dos columnas, la de la derecha de 320 px con sus tarjetas más apretadas, dónde va cada columna de issues, la mesa vacía, la entrada en cascada (con la barra de Hoy y el histórico creciendo, y en pausa mientras entra la barra de navegación) todo en una columna en pantallas estrechas y, en las de móvil, más margen abajo. Ya no están en `web/src/issues/issues.css`. La página (`.iss-page`), el vacío (`.iss-empty`) y la tarjeta (`.iss-card`) son copia de `issues.css`, que los sigue usando; van en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras la mesa esté en `web/src/issues/`, mandan los suyos y una copia no la pisa.
+`ver-la-mesa.css`: el panel, sus dos columnas, la de la derecha de 320 px con sus tarjetas más apretadas, dónde va cada columna de issues, la mesa vacía, la entrada en cascada (con la barra de Hoy y el histórico creciendo, y en pausa mientras entra la barra de navegación) todo en una columna en pantallas estrechas y, en las de móvil, más margen abajo. Ya no están en `web/src/issues/issues.css`. La página (`.iss-page`), el vacío (`.iss-empty`) y la tarjeta (`.iss-card`) son copia de `issues.css`, que aún los tiene y los carga con el Backlog; van en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras se cargue `issues.css`, que importa el Backlog, mandan los suyos y una copia no la pisa.

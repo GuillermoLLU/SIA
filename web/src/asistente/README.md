@@ -22,7 +22,7 @@ La mitad web del dominio asistente: lo que se ve y se hace en la web con Copilot
 | [buscar-en-la-conversacion](buscar-en-la-conversacion/) | Buscar en la conversación | ⌘F o Ctrl+F |
 | [adjuntar](adjuntar/) | Subir lo que se elige, se pega o se arrastra y ponerlo en la caja | El Chat y el chat de una issue |
 
-`web/src/main.js` monta cada feature con lo que necesita de la app (el cliente del bridge, Configuración, los avisos y los diálogos). Une la conversación con sus piezas y se la da a hablar-con-el-chat, y esta, con adjuntar, al Chat y al chat de una issue. Al Chat le da además el panel, la portada y cómo seguir la lista, y qué hacer con el candado, con las skills que llegan y con lo primero que se ve; y a la paleta de skills, si el Chat admite órdenes y cómo mandarle una. El chat de una issue se lo da a la mesa de issues (`web/src/issues`), con el origen de cada una.
+`web/src/main.js` monta cada feature con lo que necesita de la app (el cliente del bridge, Configuración, los avisos y los diálogos). Une la conversación con sus piezas y se la da a hablar-con-el-chat, y esta, con adjuntar, al Chat y al chat de una issue. Al Chat le da además el panel, la portada y cómo seguir la lista, y qué hacer con el candado, con las skills que llegan y con lo primero que se ve; y a la paleta de skills, si el Chat admite órdenes y cómo mandarle una. El chat de una issue se lo da, al montar la mesa de Issues, a abrir-la-issue (`web/src/incidencias`), con el origen de cada una.
 
 ## Compartido
 

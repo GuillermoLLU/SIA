@@ -10,7 +10,7 @@ Abrir una issue desde la mesa: al pulsar su fila (en En curso, Resueltas, Seguim
 
 ## Cómo se invoca
 
-`crearApertura(raiz, { api, pantalla, seguimiento, piezas, alArrancarElChat, abrirChat, laMesa, alAbrir, avisarDelFallo })` devuelve `{ abrir(id), abierta(), cerrarElChat() }`. La composición (`web/src/main.js`) se la da tal cual a la mesa heredada (`web/src/issues/issues-view.js`, aún sin migrar), que la crea con:
+`crearApertura(raiz, { api, pantalla, seguimiento, piezas, alArrancarElChat, abrirChat, laMesa, alAbrir, avisarDelFallo })` devuelve `{ abrir(id), abierta(), cerrarElChat() }`. La composición (`web/src/main.js`) la crea al montar la mesa con:
 
 - `api`: el cliente de la mesa del bridge (`get`, `GET /api/issues/:id`, [ver-issue](../../../../server/incidencias/ver-issue/)).
 - `pantalla`: la pantalla de trabajo ([pantalla-de-trabajo](../pantalla-de-trabajo/)), que pinta lo que le da y tiene el hueco del chat.
@@ -19,14 +19,14 @@ Abrir una issue desde la mesa: al pulsar su fila (en En curso, Resueltas, Seguim
 - `alArrancarElChat`: plegar la tarjeta de datos.
 - `abrirChat(hueco, issue)`: el chat de la issue ([chat-de-issue](../../asistente/chat-de-issue/)), que devuelve `{ dispose }`.
 - `laMesa()`: la mesa que tiene el panel ([ver-la-mesa](../ver-la-mesa/)), para saber si la issue es tuya.
-- `alAbrir()`: lo que hace la mesa heredada al abrirla, con la issue ya en `abierta()`: dejar el panel, cerrar la ventana de una acción y esconder la caja de [ver-el-traspaso](../ver-el-traspaso/).
+- `alAbrir()`: lo que hace la composición al abrirla, con la issue ya en `abierta()`: dejar el panel, cerrar la ventana de una acción y esconder la caja de [ver-el-traspaso](../ver-el-traspaso/).
 - `avisarDelFallo(mensaje)`: el aviso en rojo.
 
-Lo que devuelve lo usa la mesa heredada: `abrir(id)` para abrir la que le toca al coger la siguiente ([coger-siguiente](../coger-siguiente/)) y volver a abrir la que me quedo con la issue abierta ([reasignar-escalado](../reasignar-escalado/)); `abierta()`, para darle la issue abierta a [devolver-a-la-cola](../devolver-a-la-cola/), [editar-nota](../editar-nota/) y [abrir-las-acciones](../abrir-las-acciones/); y `cerrarElChat()` antes de pintar el panel.
+Lo que devuelve lo usa la composición: `abrir(id)` para abrir la que le toca al coger la siguiente ([coger-siguiente](../coger-siguiente/)) y volver a abrir la que me quedo con la issue abierta ([reasignar-escalado](../reasignar-escalado/)); `abierta()`, para darle la issue abierta a [devolver-a-la-cola](../devolver-a-la-cola/), [editar-nota](../editar-nota/) y [abrir-las-acciones](../abrir-las-acciones/); y `cerrarElChat()` antes de pintar el panel.
 
 ## De qué depende
 
-- El bridge: una issue con las del mismo centro y su seguimiento (`GET /api/issues/:id`), por el cliente que le pasa la mesa heredada.
+- El bridge: una issue con las del mismo centro y su seguimiento (`GET /api/issues/:id`), por el cliente de la mesa que le pasa la composición (`web/src/issues/issues-api.js`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-marcas.js` (`conMarca`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), con la foto de una issue tuya en el workspace del bridge.
 
 La lógica pura (`ayudantes-reglas.js`: si es tuya) y lo que da a la pantalla (`ayudantes-partes.js`) llevan unitarias y mutantes; abrirla al pulsar una fila, el chat, el fallo y no repetir, unitarias con el DOM simulado y el e2e, que cuenta las peticiones de la issue al bridge.

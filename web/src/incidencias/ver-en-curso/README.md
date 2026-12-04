@@ -4,7 +4,7 @@ La columna «En curso» de la mesa, la de la izquierda, arriba: cuántas hay y u
 
 ## Cómo se invoca
 
-`enCursoHtml(issues, ahora)` devuelve la columna. La composición (`web/src/main.js`) se la da tal cual a la mesa (`web/src/issues/issues-view.js`, aún sin migrar), porque no usa el bridge ni escucha nada; el panel de la mesa ([ver-la-mesa](../ver-la-mesa/)), al que se la pasa la mesa, la pinta con las que reparte en sus listas de lo que le da el bridge (`desk` de `GET /api/issues`, [ver-mesa](../../../../server/incidencias/ver-mesa/)). Abrir una al pulsar su fila (por su `data-id`), su sitio en la mesa (`data-list="doing"`) y su entrada en cascada son de la mesa. La caja de la marca de traspasada la coloca [ver-el-traspaso](../ver-el-traspaso/), que la mesa monta en su raíz.
+`enCursoHtml(issues, ahora)` devuelve la columna. La composición (`web/src/main.js`) la usa tal cual al montar la mesa, porque no usa el bridge ni escucha nada; el panel de la mesa ([ver-la-mesa](../ver-la-mesa/)), al que se la pasa, la pinta con las que reparte en sus listas de lo que le da el bridge (`desk` de `GET /api/issues`, [ver-mesa](../../../../server/incidencias/ver-mesa/)). Abrir una al pulsar su fila (por su `data-id`), su sitio en la mesa (`data-list="doing"`) y su entrada en cascada son de la mesa. La caja de la marca de traspasada la coloca [ver-el-traspaso](../ver-el-traspaso/), que la composición monta en la raíz de la mesa.
 
 ## De qué depende
 
@@ -21,4 +21,4 @@ Las pruebas encuentran la columna por su marca `data-marca` (`en-curso`) y sus f
 
 ## Estilos
 
-`ver-en-curso.css`: la tarjeta y su cabecera, la línea de la fila con su criticidad, su centro, su origen, su tiempo y su texto, y el vacío son copia de `web/src/issues/issues.css`, que los sigue usando con el Backlog; van en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras la mesa esté en `web/src/issues/`, mandan los suyos y una copia no la pisa. La columna, la lista, la fila y la marca de traspasada con su caja vienen del compartido.
+`ver-en-curso.css`: la tarjeta y su cabecera, la línea de la fila con su criticidad, su centro, su origen, su tiempo y su texto, y el vacío son copia de `web/src/issues/issues.css`, que los sigue usando con el Backlog; van en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras se cargue `issues.css`, que importa el Backlog, mandan los suyos y una copia no la pisa. La columna, la lista, la fila y la marca de traspasada con su caja vienen del compartido.

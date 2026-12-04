@@ -8,7 +8,7 @@ La llamada queda como una nota interna con la etiqueta de llamada de Remedy (ate
 
 ## Cómo se invoca
 
-`crearLlamada(raiz, { api, avisar, alRegistrar })` devuelve `{ abrir(id, entradas, descripcion, alCerrar), cerrar() }`. La composición (`web/src/main.js`) se la da a la mesa (`web/src/issues/issues-view.js`, aún sin migrar) como `crearLlamada`, con el cliente del bridge; la mesa le pasa su aviso y, en `alRegistrar`, pone al día Seguimiento. `abrir` recibe las entradas de Seguimiento de la issue (para el teléfono de la última llamada) y su descripción, pinta la ventana en `raiz` (con Escape, `alCerrar`) y `cerrar` suelta el Escape. Cerrar la ventana (Cancelar, pulsar fuera sin haber empezado a pulsar dentro, o al guardar) lo hace [abrir-las-acciones](../abrir-las-acciones/), que es quien la abre, como con el resto de las ventanas de la mesa, y llama a `cerrar`.
+`crearLlamada(raiz, { api, avisar, alRegistrar })` devuelve `{ abrir(id, entradas, descripcion, alCerrar), cerrar() }`. La composición (`web/src/main.js`) la crea al montar la mesa, con el cliente del bridge, y le pasa su aviso y, en `alRegistrar`, pone al día Seguimiento. `abrir` recibe las entradas de Seguimiento de la issue (para el teléfono de la última llamada) y su descripción, pinta la ventana en `raiz` (con Escape, `alCerrar`) y `cerrar` suelta el Escape. Cerrar la ventana (Cancelar, pulsar fuera sin haber empezado a pulsar dentro, o al guardar) lo hace [abrir-las-acciones](../abrir-las-acciones/), que es quien la abre, como con el resto de las ventanas de la mesa, y llama a `cerrar`.
 
 ## De qué depende
 
@@ -24,4 +24,4 @@ Las pruebas encuentran cada pieza por su marca `data-marca` (`ventana-de-la-llam
 
 ## Estilos
 
-`registrar-llamada.css`: la ventana, sus campos y el pie, con «Guardar llamada» a la derecha aunque va primero en el código (es el que manda Intro) y Cancelar a la izquierda. El fondo de la ventana (`.iss-modal`) es copia del de `web/src/issues/issues.css` y va en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras la mesa esté en `web/src/issues/`, manda el suyo y la copia no lo pisa. Las del formulario (`.iss-act-form`, `.iss-act-err` y `.iss-field`) vienen del compartido de incidencias (`compartido/ventana.css`).
+`registrar-llamada.css`: la ventana, sus campos y el pie, con «Guardar llamada» a la derecha aunque va primero en el código (es el que manda Intro) y Cancelar a la izquierda. El fondo de la ventana (`.iss-modal`) es copia del de `web/src/issues/issues.css` y va en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras se cargue `issues.css`, que importa el Backlog, manda el suyo y la copia no lo pisa. Las del formulario (`.iss-act-form`, `.iss-act-err` y `.iss-field`) vienen del compartido de incidencias (`compartido/ventana.css`).

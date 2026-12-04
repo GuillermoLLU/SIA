@@ -6,7 +6,7 @@ Escribir al centro desde «Otras acciones» de la pantalla de trabajo de una iss
 
 ## Cómo se invoca
 
-`crearContacto(raiz, { api, avisar, alAnotar })` devuelve `{ abrir(id, alCerrar), cerrar() }`. La composición (`web/src/main.js`) se la da a la mesa (`web/src/issues/issues-view.js`, aún sin migrar) como `crearContacto`, con el cliente del bridge; la mesa le pasa su aviso y, en `alAnotar`, pone al día Seguimiento. `abrir` pinta la ventana en `raiz` (con Escape, `alCerrar`) y `cerrar` suelta Escape. Cerrar la ventana (Cancelar, pulsar fuera sin haber empezado a pulsar dentro, o al enviar) lo hace [abrir-las-acciones](../abrir-las-acciones/), que es quien la abre, como con el resto de las ventanas de la mesa, y llama a `cerrar`.
+`crearContacto(raiz, { api, avisar, alAnotar })` devuelve `{ abrir(id, alCerrar), cerrar() }`. La composición (`web/src/main.js`) la crea al montar la mesa, con el cliente del bridge, y le pasa su aviso y, en `alAnotar`, pone al día Seguimiento. `abrir` pinta la ventana en `raiz` (con Escape, `alCerrar`) y `cerrar` suelta Escape. Cerrar la ventana (Cancelar, pulsar fuera sin haber empezado a pulsar dentro, o al enviar) lo hace [abrir-las-acciones](../abrir-las-acciones/), que es quien la abre, como con el resto de las ventanas de la mesa, y llama a `cerrar`.
 
 ## De qué depende
 
@@ -19,4 +19,4 @@ Las pruebas encuentran cada pieza por su marca `data-marca` (`ventana-del-contac
 
 ## Estilos
 
-`contactar-centro.css`: la ventana, el mensaje con su aviso y el pie. El fondo de la ventana (`.iss-modal`) es copia del de `web/src/issues/issues.css` y va en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras la mesa esté en `web/src/issues/`, manda el suyo y la copia no lo pisa. Las del formulario (`.iss-act-form`, `.iss-act-err` y `.iss-field`) vienen del compartido de incidencias (`compartido/ventana.css`).
+`contactar-centro.css`: la ventana, el mensaje con su aviso y el pie. El fondo de la ventana (`.iss-modal`) es copia del de `web/src/issues/issues.css` y va en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras se cargue `issues.css`, que importa el Backlog, manda el suyo y la copia no lo pisa. Las del formulario (`.iss-act-form`, `.iss-act-err` y `.iss-field`) vienen del compartido de incidencias (`compartido/ventana.css`).

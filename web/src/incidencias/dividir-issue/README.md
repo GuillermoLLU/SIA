@@ -6,7 +6,7 @@ Dividir una issue que trae dos problemas, desde «Otras acciones» de su pantall
 
 ## Cómo se invoca
 
-`crearDivisor(raiz, { avisar })` devuelve `{ abrir(issue, alCerrar), cerrar() }`. La composición (`web/src/main.js`) se la da a la mesa (`web/src/issues/issues-view.js`, aún sin migrar) como `crearDivisor`; la mesa le pasa su aviso. `abrir` pinta la ventana en `raiz` (con Escape, `alCerrar`) y `cerrar` suelta el Escape. Cerrar la ventana (Cancelar, pulsar fuera sin haber empezado a pulsar dentro, o al generar) lo hace [abrir-las-acciones](../abrir-las-acciones/), que es quien la abre, como con el resto de las ventanas de la mesa, y llama a `cerrar`.
+`crearDivisor(raiz, { avisar })` devuelve `{ abrir(issue, alCerrar), cerrar() }`. La composición (`web/src/main.js`) la crea al montar la mesa y le pasa el aviso de la app. `abrir` pinta la ventana en `raiz` (con Escape, `alCerrar`) y `cerrar` suelta el Escape. Cerrar la ventana (Cancelar, pulsar fuera sin haber empezado a pulsar dentro, o al generar) lo hace [abrir-las-acciones](../abrir-las-acciones/), que es quien la abre, como con el resto de las ventanas de la mesa, y llama a `cerrar`.
 
 ## De qué depende
 
@@ -20,4 +20,4 @@ Las pruebas encuentran cada pieza por su marca `data-marca` (`ventana-de-dividir
 
 ## Estilos
 
-`dividir-issue.css`: la ventana grande con sus dos columnas, la fila del título y los datos, lo que dice el centro con el aviso de la nueva vacía, y el pie. El fondo de la ventana (`.iss-modal`) y la letra fija del número (`.iss-code`) son copia de `web/src/issues/issues.css` y van en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras la mesa esté en `web/src/issues/`, mandan los suyos y una copia no la pisa. Las del formulario (`.iss-act-form` y `.iss-act-err`) vienen del compartido de incidencias (`compartido/ventana.css`).
+`dividir-issue.css`: la ventana grande con sus dos columnas, la fila del título y los datos, lo que dice el centro con el aviso de la nueva vacía, y el pie. El fondo de la ventana (`.iss-modal`) y la letra fija del número (`.iss-code`) son copia de `web/src/issues/issues.css` y van en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras se cargue `issues.css`, que importa el Backlog, mandan los suyos y una copia no la pisa. Las del formulario (`.iss-act-form` y `.iss-act-err`) vienen del compartido de incidencias (`compartido/ventana.css`).
