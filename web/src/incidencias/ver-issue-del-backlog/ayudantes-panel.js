@@ -1,5 +1,5 @@
 import { panelHtml } from './ayudantes-vista.js';
-import { CARGANDO_HTML, CERRAR, LATERAL, PRIORIZAR, SIN_ABRIR, SIN_PRIORIZAR } from './constantes.js';
+import { CARGANDO_HTML, CERRAR, DESPLEGABLE, LATERAL, PRIORIZAR, SIN_ABRIR, SIN_PRIORIZAR } from './constantes.js';
 
 export const html = (p, ahora) => {
   p.ahora = ahora;
@@ -38,6 +38,7 @@ const abrir = async (p, id) => {
 export const alternar = (p, id) => (id === p.abierta ? cerrar(p) : abrir(p, id));
 
 export const alPulsar = (p, e) => {
+  if (e.detail > 1 && e.target.closest(DESPLEGABLE)) return e.preventDefault();
   if (e.target.closest(CERRAR)) return cerrar(p);
   if (e.target.closest(PRIORIZAR)) p.avisar(SIN_PRIORIZAR);
 };

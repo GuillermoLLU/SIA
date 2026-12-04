@@ -7,3 +7,4 @@ export const SIN_PRIORIZAR = 'Pendiente: priorizar es poner la etiqueta PRIO en 
 export const LATERAL = '[data-side]';
 export const CERRAR = '[data-side-close]';
 export const PRIORIZAR = '[data-prioritize]';
+export const DESPLEGABLE = '[data-side] summary';

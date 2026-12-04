@@ -63,3 +63,16 @@ test('repintar pinta en el lateral con la hora de la lista; sin lateral, no hace
   await asentar();
   assert.deepEqual([repintado, panel.abierta(), panel.html(new Date())], [true, null, '<p class="bl-empty">Cargando…</p>']);
 });
+
+test('un doble clic en un desplegable del panel (las notas de Remedy o una nota) lo abre una sola vez: el segundo clic no cuenta', async (t) => {
+  const { raiz, panel } = montar(t, { INC1: DETALLE });
+  await panel.alternar('INC1');
+  const resumen = raiz.querySelector(`${conMarca('notas-de-remedy')} summary`);
+  const [primero, segundo] = [1, 2].map((detail) => { const e = new window.MouseEvent('click', { bubbles: true, cancelable: true, detail }); resumen.dispatchEvent(e); return e.defaultPrevented; });
+  const nota = raiz.querySelector(`${conMarca('nota-de-remedy')} summary`);
+  const enNota = new window.MouseEvent('click', { bubbles: true, cancelable: true, detail: 2 });
+  nota.dispatchEvent(enNota);
+  const fuera = new window.MouseEvent('click', { bubbles: true, cancelable: true, detail: 2 });
+  raiz.querySelector(conMarca('fuera')).dispatchEvent(fuera);
+  assert.deepEqual([primero, segundo, enNota.defaultPrevented, fuera.defaultPrevented], [false, true, true, false]);
+});

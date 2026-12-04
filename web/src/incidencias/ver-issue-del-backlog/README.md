@@ -6,6 +6,7 @@ El panel lateral de una issue del Backlog, a la derecha de la lista. Es la mitad
 - **La issue:** su código con el enlace a Remedy (si lo trae), el título, su línea (criticidad, centro, origen, si está priorizada por negocio y cuánto hace), lo que dice el centro (o «Sin descripción.»), la ficha (estado y motivo, criticidad, categoría, responsable en Remedy, cuándo se reportó y su último cambio) y las notas de Remedy.
 - **Las notas de Remedy:** plegadas bajo «Notas de Remedy» con cuántas son; al desplegarlas, en tarjetas de la más reciente a la más antigua, solo la primera abierta, con quién, su primera línea (hasta 90 caracteres, con «…» si sigue), cuándo y el texto. Sin notas lo dice, y si la foto no las trae pide un CSV nuevo.
 - **Si ya la tiene alguien:** lo dice, con quién y desde cuándo, y no ofrece acciones.
+- **Un doble clic en un desplegable** (las notas de Remedy o una nota) lo abre o lo cierra una sola vez: el segundo clic no cuenta.
 - **Priorizar:** «Priorizar», o «Ya priorizada» apagado si ya lo está; pulsarlo avisa de que aún no está, porque es la etiqueta PRIO de Remedy y SIA no puede escribirla.
 
 ## Cómo se invoca
@@ -28,7 +29,7 @@ Lo que devuelve lo usa la vista heredada: `abierta()` y `html(ahora)` se los da 
 
 La lógica pura (`ayudantes-reglas.js`: la primera línea de una nota) y lo que pinta (`ayudantes-vista.js`: el panel y las notas) llevan unitarias y mutantes; abrir, cerrar, el fallo, la que llega tarde y Priorizar, unitarias con el DOM simulado y el e2e.
 
-Las pruebas encuentran el panel, si ya la tiene alguien, las notas y cada nota por su marca `data-marca` (`panel-de-la-issue`, `ya-la-tiene`, `notas-de-remedy` y `nota-de-remedy`), la × por su `data-side-close`, Priorizar por su `data-prioritize` y el lateral por su `data-side`. El e2e no mira textos.
+Las pruebas encuentran el panel, si ya la tiene alguien, las notas y cada nota por su marca `data-marca` (`panel-de-la-issue`, `ya-la-tiene`, `notas-de-remedy` y `nota-de-remedy`), la × por su `data-side-close`, Priorizar por su `data-prioritize`, el lateral por su `data-side` y cada desplegable por su `summary`. El e2e no mira textos.
 
 ## Estilos
 

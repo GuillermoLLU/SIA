@@ -24,3 +24,11 @@ test('Ver una issue del Backlog: pulsar su fila abre su panel, la × lo cierra y
   await pagina.waitForSelector(conMarca('panel-de-la-issue'), { state: 'detached' });
   assert.deepEqual([await pagina.$('[data-side]'), errores], [null, []]);
 });
+
+test('Ver una issue del Backlog: un doble clic en «Notas de Remedy» las abre una sola vez', E2E, async (t) => {
+  const { pagina, errores } = await abrirSia(t, { usuario: QUIEN_REPARTE, entorno: conFoto });
+  await pagina.click(FILA);
+  await pagina.dblclick(`${conMarca('notas-de-remedy')} summary`);
+  await pagina.waitForSelector(conMarca('nota-de-remedy'));
+  assert.deepEqual([await pagina.$eval(conMarca('notas-de-remedy'), (d) => d.open), errores], [true, []]);
+});
