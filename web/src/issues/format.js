@@ -1,5 +1,4 @@
-// Textos de las issues (sin DOM): criticidad, estados, motivos, fechas y
-// cómo se reparten en las pestañas de la mesa.
+// Textos de las issues (sin DOM): criticidad, estados, motivos y fechas.
 
 export const SEVERITY_ES = { CRITICAL: 'Crítica', HIGH: 'Alta', MEDIUM: 'Media', LOW: 'Baja' };
 
@@ -13,18 +12,6 @@ export const REASON_ES = {
   BAD_ASSIGNMENT: 'Mal asignada', SUPPLIER_DELIVERY: 'Entrega de proveedor', VERIFY_SOLUTION: 'Verificar solución',
   LOCAL_SITE_ACTION_REQUIRED: 'Centro',
 };
-
-// La mesa: en qué estoy, qué espera a otros (lo que más tiempo lleva sin
-// moverse, arriba) y lo último que he resuelto.
-export const LISTS = [
-  { key: 'doing', test: (i) => i.status === 'ASSIGNED' || i.status === 'IN_PROGRESS',
-    sort: (a, b) => a.reported.localeCompare(b.reported) },
-  { key: 'waiting', test: (i) => i.status === 'PENDING',
-    sort: (a, b) => a.modified.localeCompare(b.modified) },
-  { key: 'resolved', test: (i) => i.status === 'RESOLVED',
-    sort: (a, b) => b.resolved.localeCompare(a.resolved) },
-];
-
 
 // Una fecha como las de las issues: «YYYY-MM-DD HH:MM», hora local.
 const pad = (n) => String(n).padStart(2, '0');

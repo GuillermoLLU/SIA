@@ -4,127 +4,48 @@
 // su histórico medido en SIA (se llena con el uso). Al abrir una, la pantalla de trabajo.
 // La mesa se refresca sola.
 import './issues.css';
-import { esc } from '../ui/html.js';
-import { LISTS, snapshotInfo } from './format.js';
 import { pressStartedIn } from '../ui/dom.js';
 import { pickClick, openPicker, closePickers } from '../ui/picker.js';
-import { crossfade } from '../ui/crossfade.js';
-
-const REFRESH_MS = 15000;
-
-const DESK_ENTER_MS = 1800; // lo que dura la cascada de entrada, con la espera a la barra (issues.css, app/intro.js)
 
 // openChat(host, issue) → { dispose }: el chat de la issue (lo pone main.js).
 // dialogs: los diálogos de la app (ui/dialog.js).
 
-export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion, crearSeguimiento, crearDevolucion, crearCogida, crearCarga, crearMirada, crearSeguimientoDeEscalados, crearDatos, detalleHtml, relacionadasHtml, crearAcciones, crearPantalla, cifrasHtml, historicoHtml, diaHtml, enCursoHtml, resueltasHtml, crearCajaDeTraspaso }) => {
+export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crearResolver, crearEscalador, crearDivisor, crearLlamada, crearTraspaso, crearReasignacion, crearContacto, crearReclamacion, crearAtenderLlamada, crearEscritura, crearEdicion, crearSeguimiento, crearDevolucion, crearCogida, crearCarga, crearMirada, crearSeguimientoDeEscalados, crearDatos, detalleHtml, relacionadasHtml, crearAcciones, crearPantalla, cifrasHtml, historicoHtml, diaHtml, enCursoHtml, resueltasHtml, crearCajaDeTraspaso, crearMesa }) => {
   const failed = (text) => (toast?.error || toast)?.(text);   // lo que falla, en rojo
-  let data = null, now = new Date(), opened = null, onDesk = false, chat = null;
+  let opened = null, chat = null;
   let issue = null; // la issue abierta: Escalar mira su criticidad, su estado y su ticket
   const closeChat = () => { chat?.dispose(); chat = null; };
   const seguimiento = crearSeguimiento(root, { yo: me });
   const datos = crearDatos(root);
   const escritura = crearEscritura(root, { avisar: toast, alAnotar: seguimiento.ponerseAlDia });
-  const devolucion = crearDevolucion(root, { dialogos: dialogs, avisar: toast, avisarDelFallo: failed, alDevolver: () => loadDesk(), issueAbierta: () => issue });
+  const devolucion = crearDevolucion(root, { dialogos: dialogs, avisar: toast, avisarDelFallo: failed, alDevolver: () => mesa.ponerseAlDia(), issueAbierta: () => issue });
   const edicion = crearEdicion(root, { avisar: toast, issueAbierta: () => opened, notaDe: seguimiento.entrada, alAbrir: seguimiento.abrir, alCancelar: seguimiento.repintar, alEditar: seguimiento.ponerseAlDia });
   const atencion = crearAtenderLlamada(root, { avisar: toast });
   // el tooltip de «Traspasada» se saca al body: al repintar, fuera, o se quedaría flotando
   const cajaDeTraspaso = crearCajaDeTraspaso(root);
-  const pantalla = crearPantalla(root, { alEnsenarSeguimiento: seguimiento.alEnsenar, alVolver: () => { renderDesk(); root.scrollTop = 0; } });
-
-  const renderDesk = () => {
-    closeChat();
-    cajaDeTraspaso.esconder();
-    onDesk = true;
-    if (!data.taken) {
-      root.innerHTML = `<div class="iss-page">
-        <div class="iss-none"><b>Aún no hay incidencias</b><span>De momento se cargan con el CSV de la consulta de Remedy (vale el mismo que el de Métricas); cuando SIA lea de Remedy, saldrán de ahí.</span>${carga.botonHtml()}</div></div>`;
-      return;
-    }
-    const { today, history, next } = data;
-    const lists = LISTS.map((l) => ({ ...l, items: data.desk.filter(l.test).sort(l.sort) }));
-    const de = (key) => lists.find((l) => l.key === key).items;
-    root.innerHTML = `<div class="iss-page iss-desk-page">
-      <div class="iss-desk">
-        <div class="iss-main">
-          ${cifrasHtml(history, data.free)}
-        <div class="iss-cols">
-          ${enCursoHtml(de('doing'), now)}${escalados.tarjetaHtml({ mias: de('waiting'), escalados: data.escalations, ahora: now })}${resueltasHtml(de('resolved'))}
-        </div>
-        </div>
-        <aside class="iss-rail">
-        ${diaHtml({ hoy: today, cogidasEnSia: history.claimedToday, enCurso: de('doing').length, maximo: data.maxDoing, pendientes: de('waiting').length, fecha: carga.fechaHtml(snapshotInfo(data.taken, now)), boton: cogida.botonHtml({ quedan: Boolean(next), puedeCoger: data.canTake }) })}
-        ${atencion.tarjeta}
-        ${historicoHtml(history.weeks)}
-        </aside>
-      </div>
-    </div>`;
-  };
-
-  // La cascada de entrada, solo mientras dura: una animación activa encerraría los desplegables.
-  const animateEnter = (el, cls, ms) => {
-    el.classList.add(cls);
-    setTimeout(() => el.classList.remove(cls), ms);
-  };
+  const pantalla = crearPantalla(root, { alEnsenarSeguimiento: seguimiento.alEnsenar, alVolver: () => mesa.volverAlPanel() });
 
   const renderIssue = ({ issue: i, sameCenter, timeline }) => {
-    onDesk = false;
-    const mine = i.claimedBy && data?.desk.some((d) => d.id === i.id && d.claimed);
+    mesa.dejarPorUnaIssue();
+    const mine = i.claimedBy && mesa.datos()?.desk.some((d) => d.id === i.id && d.claimed);
     opened = i.id;
     issue = i;
     closeChat();
     closeAction();
     cajaDeTraspaso.esconder();
-    now = new Date(); // el histórico y las edades, a la hora de abrirla
+    const ahora = new Date();
     const panel = seguimiento.mostrar(i, timeline);
-    pantalla.abrir({ issue: i, delMismoCentro: sameCenter, pestanaDeSeguimiento: seguimiento.pestana(), seguimiento: panel, barra: escritura.barraHtml(i.id), datos: datos.tarjetaHtml(i, now), detalle: detalleHtml(i), relacionadas: relacionadasHtml(i, sameCenter, now), cabecera: i.status === 'PENDING' ? acciones.cabeceraEscaladaHtml(i) : acciones.cabeceraHtml(i, mine), grandes: i.status === 'PENDING' ? acciones.grandesHtml(i, now, mine) : '' });
+    pantalla.abrir({ issue: i, delMismoCentro: sameCenter, pestanaDeSeguimiento: seguimiento.pestana(), seguimiento: panel, barra: escritura.barraHtml(i.id), datos: datos.tarjetaHtml(i, ahora), detalle: detalleHtml(i), relacionadas: relacionadasHtml(i, sameCenter, ahora), cabecera: i.status === 'PENDING' ? acciones.cabeceraEscaladaHtml(i) : acciones.cabeceraHtml(i, mine), grandes: i.status === 'PENDING' ? acciones.grandesHtml(i, ahora, mine) : '' });
     const chatHost = pantalla.huecoDelChat();   // pendiente de un tercero no hay chat
     chatHost?.addEventListener('chat-open', datos.plegar); // con el chat en marcha, los datos se pliegan a su resumen
     chat = chatHost ? openChat?.(chatHost, i) || null : null;
     root.scrollTop = 0;
   };
 
-  const loadDesk = async () => {
-    data = await api.desk();
-    now = new Date();
-    renderDesk();
-  };
-  const carga = crearCarga(root, { avisar: toast, avisarDelFallo: failed, alEmpezar: renderDesk, alCargar: loadDesk });
-  const mirada = crearMirada(root, { avisar: toast, avisarDelFallo: failed, alMirar: loadDesk });
-  // La mesa al día sin que se note: solo si se está viendo y sin un selector abierto.
-  const refreshQuietly = () => {
-    // ni con una ventana abierta ni con el buscador de llamadas en uso
-    const still = () => !onDesk || carga.eligiendo() || openPicker(root) || root.querySelector('.iss-modal') || atencion.ocupada();
-    if (still()) return;
-    api.desk().then((d) => {
-      if (still()) return;
-      const before = now;
-      const changed = JSON.stringify(d) !== JSON.stringify(data); // igual y en el mismo minuto, no se toca: nada que parpadee
-      data = d; now = new Date();
-      if (!changed && now.getMinutes() === before.getMinutes()) return; // el minuto: las edades («hace 5 min»)
-      const scrolled = () => [root, ...root.querySelectorAll('.iss-items')]; // repintar no mueve lo que se estaba leyendo
-      const tops = scrolled().map((el) => el.scrollTop);
-      renderDesk();
-      scrolled().forEach((el, i) => { el.scrollTop = tops[i] ?? 0; });
-    }).catch(() => {});
-  };
-  // Al entrar en la vista, la mesa llega en cascada: la primera vez cuando llegan los datos; al
-  // volver, al momento con lo que ya había, y se pone al día por detrás. Si se dejó una issue
-  // abierta (p. ej. para ir al Chat), se vuelve a esa issue, que entra como al abrirla.
-  const showDesk = async () => {
-    if (!data) {
-      await loadDesk();
-      animateEnter(root, 'iss-enter', DESK_ENTER_MS);
-      return;
-    }
-    if (!onDesk && opened) return pantalla.volverAEntrar();
-    now = new Date();
-    renderDesk();
-    animateEnter(root, 'iss-enter', DESK_ENTER_MS);
-    refreshQuietly();
-  };
+  const carga = crearCarga(root, { avisar: toast, avisarDelFallo: failed, alEmpezar: () => mesa.pintar(), alCargar: () => mesa.ponerseAlDia() });
+  const mirada = crearMirada(root, { avisar: toast, avisarDelFallo: failed, alMirar: () => mesa.ponerseAlDia() });
   const openIssue = async (id) => renderIssue(await api.get(id));
-  const cogida = crearCogida(root, { avisar: toast, avisarDelFallo: failed, alCoger: loadDesk, abrirIssue: openIssue });
+  const cogida = crearCogida(root, { avisar: toast, avisarDelFallo: failed, alCoger: () => mesa.ponerseAlDia(), abrirIssue: openIssue });
 
   // Pulsar el fondo cierra la ventana de una acción; soltar fuera tras seleccionar texto dentro, no.
   const pressedInModal = pressStartedIn(root, (t) => !!t.closest('.iss-modal > *'));
@@ -141,23 +62,19 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
   // valida y se avisa: nada sale hacia Remedy hasta conectar SIGLO.
   const closeAction = () => { resolver.cerrar(); escalador.cerrar(); divisor.cerrar(); llamada.cerrar(); traspaso.cerrar(); reasignacion.cerrar(); contacto.cerrar(); reclamacion.cerrar(); root.querySelector('.iss-modal')?.remove(); };
   const resolver = crearResolver(root, { dialogos: dialogs, avisar: toast, alResolver: async () => {
-    const fresh = await api.desk().catch(() => null);
-    closeAction();
-    crossfade(() => { if (fresh) { data = fresh; now = new Date(); } renderDesk(); root.scrollTop = 0; });
+    await mesa.volverConLoNuevo(closeAction);
     toast?.('Informe enviado e incidencia resuelta. De momento no sale hacia Remedy (falta conectar SIGLO).');
   } });
 
   const divisor = crearDivisor(root, { avisar: toast });
   const llamada = crearLlamada(root, { avisar: toast, alRegistrar: seguimiento.ponerseAlDia });
-  const traspaso = crearTraspaso(root, { avisar: toast, alTraspasar: () => loadDesk(), alAnotar: seguimiento.ponerseAlDia });
+  const traspaso = crearTraspaso(root, { avisar: toast, alTraspasar: () => mesa.ponerseAlDia(), alAnotar: seguimiento.ponerseAlDia });
   const contacto = crearContacto(root, { avisar: toast, alAnotar: seguimiento.ponerseAlDia });
   const reclamacion = crearReclamacion(root, { avisar: toast, alAnotar: seguimiento.ponerseAlDia });
-  const reasignacion = crearReasignacion(root, { yo: me, avisar: toast, alQuedarmela: (id) => (onDesk ? loadDesk() : openIssue(id)) });
+  const reasignacion = crearReasignacion(root, { yo: me, avisar: toast, alQuedarmela: (id) => (mesa.enLaMesa() ? mesa.ponerseAlDia() : openIssue(id)) });
   const escalador = crearEscalador(root, { dialogos: dialogs, avisar: toast, alEscalar: async (target, mode) => {
     const rootCause = issue?.status === 'RESOLVED';
-    const fresh = await api.desk().catch(() => null);
-    closeAction();
-    crossfade(() => { if (fresh) { data = fresh; now = new Date(); } renderDesk(); root.scrollTop = 0; });
+    await mesa.volverConLoNuevo(closeAction);
     toast?.(`${mode === 'link' ? `Unida a ${target}` : `Escalada a ${target}${rootCause ? ' por la causa raíz' : ''}`}. De momento no sale hacia Remedy (falta conectar SIGLO).`);
   } });
 
@@ -178,24 +95,20 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
   };
   const acciones = crearAcciones(root, { avisarDelFallo: failed, alElegir: openAction });
   const openReassign = (id) => {
-    const e = data?.escalations?.items.find((x) => x.id === id) || { ...issue, owner: issue?.claimedBy?.name || issue?.assignee || '' };
+    const e = mesa.datos()?.escalations?.items.find((x) => x.id === id) || { ...issue, owner: issue?.claimedBy?.name || issue?.assignee || '' };
     closeAction();
     return reasignacion.abrir(e, closeAction);
   };
-  const escalados = crearSeguimientoDeEscalados(root, { refrescar: mirada.boton, avisarDelFallo: failed, alElegir: renderDesk, alReasignar: openReassign, alTraspasar: (id) => {
+  const escalados = crearSeguimientoDeEscalados(root, { refrescar: mirada.boton, avisarDelFallo: failed, alElegir: () => mesa.pintar(), alReasignar: openReassign, alTraspasar: (id) => {
     opened = id;
-    issue = data.desk.find((d) => d.id === id);
+    issue = mesa.datos().desk.find((d) => d.id === id);
     return openAction('transfer');
   } });
 
-  // Refresco: solo con la mesa a la vista (no mientras se trabaja una issue).
-  const refresher = setInterval(() => {
-    if (root.hidden || document.visibilityState !== 'visible') return;
-    refreshQuietly();
-  }, REFRESH_MS);
+  const mesa = crearMesa(root, { api, piezas: { cifras: cifrasHtml, enCurso: enCursoHtml, seguimiento: escalados.tarjetaHtml, resueltas: resueltasHtml, dia: diaHtml, fecha: carga.fechaHtml, boton: cogida.botonHtml, llamada: () => atencion.tarjeta, historico: historicoHtml, cargar: carga.botonHtml }, ocupadas: [carga.eligiendo, atencion.ocupada], alPintar: () => { closeChat(); cajaDeTraspaso.esconder(); }, alVolverConLaIssue: pantalla.volverAEntrar });
 
   return {
-    show: () => showDesk().catch((err) => { root.innerHTML = `<div class="iss-page"><p class="iss-empty">No se pudieron cargar las incidencias: ${esc(err.message)}</p></div>`; }),
-    dispose: () => { resolver.soltar(); escalador.soltar(); seguimiento.soltar(); escritura.soltar(); edicion.soltar(); devolucion.soltar(); cogida.soltar(); carga.soltar(); mirada.soltar(); escalados.soltar(); datos.soltar(); acciones.soltar(); atencion.soltar(); pantalla.soltar(); cajaDeTraspaso.soltar(); clearInterval(refresher); closeChat(); },
+    show: () => mesa.ensenar(),
+    dispose: () => { resolver.soltar(); escalador.soltar(); seguimiento.soltar(); escritura.soltar(); edicion.soltar(); devolucion.soltar(); cogida.soltar(); carga.soltar(); mirada.soltar(); escalados.soltar(); datos.soltar(); acciones.soltar(); atencion.soltar(); pantalla.soltar(); cajaDeTraspaso.soltar(); mesa.soltar(); closeChat(); },
   };
 };

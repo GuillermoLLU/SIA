@@ -1,16 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LISTS, when, whenIso, whenLabel, newestFirst, snapshotInfo, age, stamp, duration } from './format.js';
+import { when, whenIso, whenLabel, newestFirst, snapshotInfo, age, stamp, duration } from './format.js';
 
 const NOW = new Date('2026-10-04T11:44:00');
-
-test('listas de la mesa por estado', () => {
-  const tab = (status) => LISTS.find((t) => t.test({ status }))?.key;
-  assert.equal(tab('ASSIGNED'), 'doing');
-  assert.equal(tab('IN_PROGRESS'), 'doing');
-  assert.equal(tab('PENDING'), 'waiting');
-  assert.equal(tab('RESOLVED'), 'resolved');
-});
 
 test('fechas y antigüedad', () => {
   assert.equal(stamp(NOW), '2026-10-04 11:44');
@@ -21,13 +13,6 @@ test('fechas y antigüedad', () => {
   assert.equal(age('2026-10-01 11:44', NOW), '3 d');
   assert.equal(duration(-5), '0 min');
 });
-
-test('seguimiento: lo que más tiempo lleva sin moverse, arriba', () => {
-  const w = LISTS.find((l) => l.key === 'waiting');
-  const list = [{ id: 'a', modified: '2026-10-03 10:00' }, { id: 'b', modified: '2026-09-20 10:00' }];
-  assert.deepEqual(list.sort(w.sort).map((i) => i.id), ['b', 'a']);
-});
-
 
 test('una fecha ISO de la base sale en hora local con el formato de la mesa', () => {
   assert.equal(whenIso('2026-10-29T10:12:42+00:00'), when(stamp(new Date('2026-10-29T10:12:42+00:00'))));

@@ -159,7 +159,7 @@ body.top-nav:not(.brand-nav) #view-chat { padding-top: var(--topbar-h); } /* el 
 /* El cruce (ui/crossfade.js), donde se usa (refrescar la mesa al resolver) */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.32s; animation-timing-function: ease-in-out; }
 /* Entrar en una vista (main.js go): sus bloques suben un poco y aparecen en cascada, como al abrir
-   una issue desde la mesa. La mesa lleva la suya propia (issues.css .iss-enter). */
+   una issue desde la mesa. La mesa lleva la suya propia (ver-la-mesa.css .iss-enter). */
 @media (prefers-reduced-motion: no-preference) {
   .view-enter:not(#view-issues) > * > * { animation: ai-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   .view-enter:not(#view-issues) > * > :nth-child(2) { animation-delay: 70ms; }
