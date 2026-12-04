@@ -80,3 +80,45 @@ test('Técnicas y Equipo: Análisis tiempos con sus fases y Equipo soporte desde
   assert.deepEqual(navs, [mesa.url, mesa.url]);
   await page.close();
 });
+
+test('Métricas: un doble clic en los tres puntos abre su menú una sola vez', async () => {
+  const { page, errors } = await open('servicio');
+  await page.dblclick('[data-more]');
+  assert.equal(await page.locator('[data-more-pop]').isVisible(), true);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('Equipo soporte: un doble clic en «Ver por mes» de Volumen cambia la vista una sola vez', async () => {
+  const { page, errors } = await open('equipo');
+  await page.waitForSelector('[data-chart="volumeMonths"]');
+  await page.dblclick('[data-chart="volumeMonths"]');
+  assert.equal(await page.getAttribute('[data-chart="volumeMonths"]', 'title'), 'Ver por día de la semana');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('Equipo soporte: un doble clic en un día de la actividad lo elige una sola vez', async () => {
+  const { page, errors } = await open('equipo');
+  await page.waitForSelector('[data-act-day]');
+  await page.locator('[data-act-day]').nth(1).dblclick();
+  await page.waitForSelector('[data-range-clear]');
+  assert.equal(await page.locator('[data-act-day]:not(.wk-act-out)').count(), 1);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('Equipo soporte: arrastrar por la actividad elige los días del tramo', async () => {
+  const { page, errors } = await open('equipo');
+  await page.waitForSelector('[data-act-day]');
+  const from = await page.locator('[data-act-day]').nth(1).boundingBox();
+  const to = await page.locator('[data-act-day]').nth(3).boundingBox();
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await page.waitForSelector('[data-range-clear]');
+  assert.equal(await page.locator('[data-act-day]:not(.wk-act-out)').count(), 3);
+  assert.deepEqual(errors, []);
+  await page.close();
+});

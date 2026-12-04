@@ -504,14 +504,15 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
 
   const pressedInPop = pressStartedIn(root, (t) => !!t.closest('.mt-pop'));
   root.addEventListener('click', (e) => {
+    if (!firstClick(e.detail)) return;
     // con datos, actualizar; sin datos, la primera carga con el periodo que se elige
     if (e.target.closest('[data-update]')) return m ? update() : modals.firstLoad();
     if (e.target.closest('[data-more]')) return setMenu($('[data-more-pop]')?.hidden === true);
-    if (e.target.closest('[data-export-tab]')) return firstClick(e.detail) ? exportTab() : undefined;
+    if (e.target.closest('[data-export-tab]')) return exportTab();
     const item = e.target.closest('[data-export-sheet],[data-open-csv],[data-open-sql],[data-clear]');
     if (item) {
       setMenu(false);
-      if (item.hasAttribute('data-export-sheet')) return !firstClick(e.detail) ? undefined : tab === team?.id ? teamView?.exportSheet() : exportSheet();
+      if (item.hasAttribute('data-export-sheet')) return tab === team?.id ? teamView?.exportSheet() : exportSheet();
       if (item.hasAttribute('data-open-csv')) return modals.csv();
       if (item.hasAttribute('data-clear')) return modals.clear();
       return modals.sql();

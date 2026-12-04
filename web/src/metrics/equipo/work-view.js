@@ -14,6 +14,7 @@ import { teamPanel, conclusionsPanel, teamIssues, compareTech } from './team.js'
 import { TEAM_SHEET_COLS } from './team-sheet.js';
 import { pickDays } from './activity.js';
 import { pressStartedIn } from '../../ui/dom.js';
+import { firstClick } from '../clicks.js';
 
 const CALENDAR_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
 
@@ -74,8 +75,8 @@ export const mountWorkView = (root, { api, toast }) => {
     const lo = Math.min(drag.from, drag.to), hi = Math.max(drag.from, drag.to);
     for (const el of root.querySelectorAll('[data-act-day]')) { const d = Number(el.dataset.actDay); el.classList.toggle('wk-act-out', d < lo || d > hi); }
   };
-  root.addEventListener('pointerdown', (e) => {
-    const day = e.button === 0 && e.target.closest('[data-act-day]');
+  root.addEventListener('mousedown', (e) => {
+    const day = e.button === 0 && firstClick(e.detail) && e.target.closest('[data-act-day]');
     if (!day || !m) return;
     e.preventDefault();
     drag = { from: Number(day.dataset.actDay), to: Number(day.dataset.actDay), multi: e.ctrlKey || e.metaKey };
@@ -96,7 +97,7 @@ export const mountWorkView = (root, { api, toast }) => {
 
   const pressedInPop = pressStartedIn(root, (t) => !!t.closest('.mt-pop'));
   root.addEventListener('click', (e) => {
-    if (!m || e.target.closest('a')) return;
+    if (!m || !firstClick(e.detail) || e.target.closest('a')) return;
     if (e.target.closest('[data-export]')) return exportSheet();
     if (e.target.closest('[data-calendar]')) { calendar = !calendar; if (calendar) panel.open(); return render(); }
     if (calendar && !pressedInPop() && !e.target.closest('.mt-pop')) { calendar = false; render(); }
