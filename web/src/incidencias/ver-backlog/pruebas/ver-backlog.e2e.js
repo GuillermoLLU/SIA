@@ -20,3 +20,9 @@ test('Ver el Backlog: la fecha de la foto vuelve a pedir la cola, una vez aunque
   await pagina.waitForSelector('[data-reload]:not([disabled])');
   assert.deepEqual([pedidas, await filas(pagina), errores], [['GET'], ['INC1', 'INC2', 'INC3'], []]);
 });
+
+test('Ver el Backlog: un doble clic en una tarjeta filtra una vez', E2E, async (t) => {
+  const { pagina, errores } = await abrirElBacklog(t);
+  await pagina.dblclick('[data-key="severity"][data-value="CRITICAL"]');
+  assert.deepEqual([await filas(pagina), await pagina.getAttribute('[data-key="severity"][data-value="CRITICAL"]', 'aria-pressed'), errores], [['INC2'], 'true', []]);
+});

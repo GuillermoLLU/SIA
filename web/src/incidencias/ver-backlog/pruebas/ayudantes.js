@@ -18,6 +18,11 @@ export const clicar = async (elemento) => {
   await asentar();
 };
 
+export const dobleClic = async (elemento) => {
+  [1, 2].forEach((detail) => elemento.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true, detail })));
+  await asentar();
+};
+
 export const de = (raiz, selector) => raiz.querySelector(selector);
 
 export const filas = (raiz) => [...raiz.querySelectorAll('[data-id]')].map((f) => f.dataset.id);

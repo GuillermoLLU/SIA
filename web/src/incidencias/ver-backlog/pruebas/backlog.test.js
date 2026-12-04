@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
-import { buscar, clicar, de, elegirRegla, filas, montar } from './ayudantes.js';
+import { buscar, clicar, de, dobleClic, elegirRegla, filas, montar } from './ayudantes.js';
 import { DATOS, SIN_FOTO, VACIO } from './constantes.js';
 
 test('al enseñarse pide la cola con la regla básica y pinta las tarjetas y la lista', async (t) => {
@@ -95,4 +95,14 @@ test('ponerse al día desde fuera vuelve a pedir la cola; sin foto y sin nada nu
   await backlog.ensenar();
   await backlog.ponerseAlDia();
   assert.deepEqual([sucesos, Boolean(de(raiz, conMarca('backlog-sin-foto')))], [[['pide', 'basic'], ['pide', 'basic']], true]);
+});
+
+test('un doble clic cuenta como uno: en una tarjeta la marca una vez, en una fila avisa una vez y el selector de la regla se queda abierto', async (t) => {
+  const { raiz, sucesos, backlog } = montar(t, { respuestas: [DATOS] });
+  await backlog.ensenar();
+  await dobleClic(de(raiz, '[data-value="LOW"]'));
+  const baja = [filas(raiz), de(raiz, '[data-value="LOW"]').getAttribute('aria-pressed')];
+  await dobleClic(de(raiz, '[data-id="INC3"]'));
+  await dobleClic(de(raiz, '[data-pick-btn]'));
+  assert.deepEqual([baja, sucesos.filter(([que]) => que === 'fila'), de(raiz, '[data-pick-btn]').getAttribute('aria-expanded')], [[['INC3'], 'true'], [['fila', 'INC3']], 'true']);
 });

@@ -8,6 +8,7 @@ La lista del Backlog: la cola del equipo, lo que nadie tiene aún, en el orden e
 - **El orden:** el selector de la regla vuelve a pedir la cola con ella; si falla, avisa con su motivo.
 - **La fecha de la foto:** en rojo si no es de hoy. Pulsarla vuelve a pedir la cola; mientras tanto se apaga y dice «Actualizando…», así que se pide una vez aunque se pulse varias. Si llega lo mismo, no repinta la lista; si falla, avisa con su motivo.
 - **Sin foto, con la cola vacía, sin nada que cumpla el filtro o sin poder pedirla:** lo dice.
+- **Un doble clic cuenta como uno:** en una tarjeta la marca una vez, en una fila la abre (o la cierra) una vez y el selector de la regla se queda abierto.
 
 ## Cómo se invoca
 

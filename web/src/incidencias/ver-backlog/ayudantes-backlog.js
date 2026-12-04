@@ -64,7 +64,7 @@ const alPulsarTarjeta = (b, tarjeta) => {
 };
 
 export const alPulsar = (b, e) => {
-  if (pickClick(b.raiz, e.target)) return;
+  if (e.detail > 1 || pickClick(b.raiz, e.target)) return;
   const fila = e.target.closest(FILA);
   if (fila) return b.alPulsarFila(fila.dataset.id);
   if (e.target.closest(RECARGA)) return ponerseAlDia(b).catch((error) => b.avisar(`${SIN_ACTUALIZAR}${error.message}`));
