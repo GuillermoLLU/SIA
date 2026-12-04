@@ -27,8 +27,9 @@ Lo que usan tres o más features del dominio incidencias de la web, y nada más:
 | `.iss-field` (`ventana.css`) | Un campo con su etiqueta, su caja de texto y su foco | Las mismas que `.iss-act-form`, menos dividir-issue |
 | `.iss-dlg-p` (`ventana.css`) | La frase bajo la issue de un diálogo de confirmación | [devolver-a-la-cola](../devolver-a-la-cola/), resolver-issue y escalar-issue |
 | `iss-show` (`aparecer.css`) | La entrada de lo que aparece: de transparente a visible | [datos-de-la-issue](../datos-de-la-issue/), escalar-issue, [pantalla-de-trabajo](../pantalla-de-trabajo/) y resolver-issue |
+| `.iss-foot` (`pie-de-tarjeta.css`) | El pie de una tarjeta de la mesa: una nota pequeña y apagada | [coger-siguiente](../coger-siguiente/), [seguir-escalados](../seguir-escalados/) y [ver-mi-historico](../ver-mi-historico/) |
 
-Cada feature que usa `ventana.css` o `aparecer.css` la importa antes que su propia hoja, así que sus reglas propias de la misma especificidad la refinan.
+Cada feature que usa `ventana.css`, `aparecer.css` o `pie-de-tarjeta.css` la importa antes que su propia hoja, así que sus reglas propias de la misma especificidad la refinan.
 
 Escalar y Resolver llevan su propio `mostrarError`, que con un texto ausente deja el aviso vacío, porque solo lo usan ellas dos.
 

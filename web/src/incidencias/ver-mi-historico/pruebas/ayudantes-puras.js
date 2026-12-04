@@ -1,0 +1,1 @@
+export const semanasDe = (html) => [...html.matchAll(/<div class="iss-week" data-marca="semana" title="([^"]*)">\s*<span>([^<]*)<\/span><div class="iss-week-bar"><i style="width:([^"]*)"><\/i><i class="sisu" style="width:([^"]*)"><\/i><\/div><small>([^<]*)<\/small><\/div>/g)].map((m) => m.slice(1));

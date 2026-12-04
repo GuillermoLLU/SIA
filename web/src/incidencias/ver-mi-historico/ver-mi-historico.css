@@ -1,0 +1,24 @@
+.iss-hist { flex: 1 0 auto; }
+.iss-hist h3 { font-size: 12px; white-space: nowrap; }
+.iss-hist .iss-legend { margin-left: auto; font-size: 11px; white-space: nowrap; }
+@media (max-height: 900px) {
+  .iss-hist .iss-foot { display: none; }
+}
+.iss-legend { display: inline-flex; align-items: center; gap: 6px; }
+.iss-legend i { display: inline-block; width: 10px; height: 10px; background: var(--accent); }
+.iss-legend i.sisu { margin-left: 6px; background: var(--iss-sisu); }
+.iss-weeks { flex: 1; min-height: 168px; display: flex; flex-direction: column-reverse; }
+.iss-week { flex: 1 1 0; min-height: 14px; display: grid; grid-template-columns: 38px minmax(0, 1fr) 18px; align-items: center; gap: 8px; font-size: 11px; color: var(--text-low); font-variant-numeric: tabular-nums; }
+.iss-week small { font-size: 11px; text-align: right; color: var(--text); }
+.iss-week-bar { height: calc(100% - 4px); max-height: 18px; display: flex; border-left: 1px solid var(--text-low); }
+.iss-week-bar i { display: block; background: var(--accent); }
+.iss-week-bar i.sisu { background: var(--iss-sisu); }
+@media (max-width: 1100px) {
+  .iss-weeks { height: 320px; flex: none; }
+}
+@layer copia-de-la-mesa {
+  .iss-card { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 24px; background: var(--surface); border: 1px solid var(--border); }
+  .iss-card h3 { margin: 0; font-size: 13px; line-height: 20px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; color: var(--text); }
+  .iss-card-h { display: flex; align-items: baseline; gap: 12px; }
+  .iss-card-h > span { margin-left: auto; font-size: 12px; color: var(--text-low); font-variant-numeric: tabular-nums; }
+}

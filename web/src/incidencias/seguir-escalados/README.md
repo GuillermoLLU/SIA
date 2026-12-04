@@ -29,7 +29,7 @@ Abrir una issue al pulsar su fila lo hace la mesa, como en sus otras columnas (p
 ## De qué depende
 
 - El bridge, por la mesa: los escalados vienen con la mesa (`GET /api/issues`, [ver-mesa](../../../../server/incidencias/ver-mesa/)).
-- Compartido de incidencias ([compartido](../compartido/)): los nombres de las criticidades y de los motivos (`constantes.js`) y las fechas (`ayudantes-fechas.js`: el día y la hora de una fecha de Remedy y de una ISO, y cuándo frente a hoy).
+- Compartido de incidencias ([compartido](../compartido/)): los nombres de las criticidades y de los motivos (`constantes.js`) las fechas (`ayudantes-fechas.js`: el día y la hora de una fecha de Remedy y de una ISO, y cuándo frente a hoy) y el pie de una tarjeta (`pie-de-tarjeta.css`).
 - Compartido global: `ui/html.js` (`esc`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-marcas.js` (`conMarca`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con dos pendientes escaladas en el workspace del bridge, una tuya cogida (`cogidas`) y otra de un compañero.
 
@@ -48,6 +48,6 @@ Las pruebas encuentran las pestañas por su `data-follow`, los botones por su `d
 `seguir-escalados.css`:
 
 - Son suyos, y ya no están en `web/src/issues/issues.css`: las pestañas, el motivo, el Jira, el dueño, los días sin moverse, las filas de Seguimiento y sus acciones al pasar por encima.
-- Son copia de los de la mesa, que los sigue usando: la tarjeta y su cabecera, la columna con su scroll, la lista, la fila, su criticidad, su centro, su origen, su texto, la marca de traspasada con su caja, el vacío y el pie. Van en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras la mesa esté en `web/src/issues/`, mandan los suyos, así que una copia no pisa nunca una regla de la mesa (como el aviso en rojo de coger-siguiente o el relleno de sus columnas).
+- Son copia de los de la mesa, que los sigue usando: la tarjeta y su cabecera, la columna con su scroll, la lista, la fila, su criticidad, su centro, su origen, su texto, la marca de traspasada con su caja y el vacío. Van en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras la mesa esté en `web/src/issues/`, mandan los suyos, así que una copia no pisa nunca una regla de la mesa (como el aviso en rojo de coger-siguiente o el relleno de sus columnas).
 
 Dónde va la tarjeta en la rejilla de la mesa (`[data-list="waiting"]`) lo decide la mesa.

@@ -11,6 +11,7 @@ Al pulsarlo se apaga, así que la pide una sola vez aunque se pulse varias. Si e
 ## De qué depende
 
 - El bridge: `POST /api/issues/next` ([coger-siguiente](../../../../server/incidencias/coger-siguiente/)), que recalcula tu cola y se queda con la primera que nadie tenga, por el cliente que le pasa la app.
+- Compartido de incidencias ([compartido](../compartido/)): el pie de una tarjeta (`pie-de-tarjeta.css`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado), `ayudantes-red.js` (el bridge falso por red) y `ayudantes-marcas.js` (`conMarca`), y `ui/api.js` (`createApi`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con una issue libre en el workspace del bridge.
 
 No tiene lógica pura (solo el botón, la llamada al bridge y el cableado), así que no lleva mutantes.
@@ -19,4 +20,4 @@ Las pruebas encuentran el botón por su `data-take` y el aviso por su marca `dat
 
 ## Estilos
 
-`coger-siguiente.css`: el botón (encendido, encima, con el foco y apagado) y el aviso de que no puedes coger más, con el estilo de pie de tarjeta (`.iss-foot`), copia del de `web/src/issues/issues.css`, que también usa la mesa. La copia va en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras la mesa esté en `web/src/issues/`, manda el suyo y la copia no pisa sus otros pies.
+`coger-siguiente.css`: el botón (encendido, encima, con el foco y apagado) y el aviso de que no puedes coger más, con el estilo de pie de tarjeta (`.iss-foot`), que viene del compartido de incidencias (`compartido/pie-de-tarjeta.css`).
