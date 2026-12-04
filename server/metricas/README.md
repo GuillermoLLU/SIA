@@ -37,6 +37,6 @@ Cada pieza lleva sus ayudantes (`ayudantes-*.js`) y sus constantes (`constantes-
 
 En `pruebas/` están sus propias pruebas, con sus mutantes, y lo que comparten las de las features:
 
-- `ayudantes.js`: un sistema de ficheros y un repositorio falsos para la copia (`fsFalso`, `repositorioFalso`), una fila de la consulta (`filaDeRemedy`), el repositorio, la copia y la carga de verdad en una carpeta temporal (`abrirMetricas`), servir una ruta (`servirRuta`) y el CSV de unas filas (`csvDe`); y `constantes.js`, una incidencia del grupo (`INCIDENCIA`).
+- `ayudantes.js`: un sistema de ficheros y un repositorio falsos para la copia (`fsFalso`, `repositorioFalso`), una fila de la consulta (`filaDeRemedy`), el repositorio, la copia y la carga de verdad en una carpeta temporal (`abrirMetricas`), y servir una ruta (`servirRuta`); y `constantes.js`, una incidencia del grupo (`INCIDENCIA`).
 - Solo para sus propias pruebas: `ayudantes-calculo.js` y `constantes-calculo.js` (las del cálculo del informe), `ayudantes-repositorio.js` y `ayudantes-copia.js`.
 - `ayudantes-e2e.js`: `abrirConMetricas(t, { usuario, filas, vpn, snowflake })`, el bridge de verdad (con `abrirBridge`, del compartido global) con esa configuración de Snowflake y, cargado con `--import` (`snowflake-falso.js`), un conector de Snowflake falso que devuelve esas filas (`conector-falso.js`) y un DNS que dice si se está en la VPN (`dns-falso.js`), con sus constantes y los usuarios de prueba en `constantes-e2e.js`. Nada llega a Snowflake, a Jira ni a la red.
