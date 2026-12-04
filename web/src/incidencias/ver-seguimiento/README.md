@@ -12,8 +12,8 @@ Todo empieza plegado: cada caja es una línea con la primera frase (con «…» 
 
 `crearSeguimiento(raiz, { api, yo })` devuelve `{ mostrar(issue, timeline), pestana(), ponerseAlDia(), alEnsenar(), entrada(clave), abrir(clave), repintar(), entradas(), soltar() }`. La composición (`web/src/main.js`) se la da a la mesa (`web/src/issues/issues-view.js`, aún sin migrar) como `crearSeguimiento`, con el cliente del bridge; la mesa le pasa su raíz y quién soy (`yo`, para «Editar»).
 
-- `mostrar(issue, timeline)`: la issue que se abre y su seguimiento; devuelve el panel, todo plegado, que la pantalla de trabajo ([pantalla-de-trabajo](../pantalla-de-trabajo/)) pinta.
-- `pestana()`: la pestaña, con cuántas notas hay, que la pantalla de trabajo pinta también.
+- `mostrar(issue, timeline)`: la issue que se abre y su seguimiento, que le da [abrir-la-issue](../abrir-la-issue/) al abrirla; devuelve el panel, todo plegado, que la pantalla de trabajo ([pantalla-de-trabajo](../pantalla-de-trabajo/)) pinta.
+- `pestana()`: la pestaña, con cuántas notas hay, que abrir-la-issue pide justo después y la pantalla de trabajo pinta también.
 - `ponerseAlDia()`: vuelve a pedir el seguimiento de la issue, repinta la conversación (lo nuevo, plegado), cuenta en la pestaña las notas que pinta y baja al final; la mesa lo llama después de anotar, llamar, contactar, reclamar, traspasar a otro equipo o editar una nota. Sin issue abierta, no hace nada.
 - `alEnsenar()`: al enseñar la pestaña, mide las notas y baja al final.
 - `entrada(clave)`, `abrir(clave)` y `repintar()`: la nota, desplegarla y volver a pintar la conversación (sin tocar la pestaña), que la mesa da a editar-nota.

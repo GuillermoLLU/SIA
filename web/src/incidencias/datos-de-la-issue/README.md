@@ -11,8 +11,8 @@ Pulsar su cabecera la pliega o la despliega. Al arrancar el chat de la issue se 
 
 `crearDatos(raiz)` devuelve `{ tarjetaHtml(issue, ahora), plegar(), soltar() }`. La composición (`web/src/main.js`) se la da tal cual a la mesa (`web/src/issues/issues-view.js`, aún sin migrar), porque no usa el bridge; la mesa le pasa su raíz.
 
-- `tarjetaHtml(issue, ahora)`: la tarjeta de la issue que se abre, que la pantalla de trabajo ([pantalla-de-trabajo](../pantalla-de-trabajo/)) pinta en su columna de la derecha.
-- `plegar()`: la pliega; la mesa la llama cuando el chat de la issue avisa de que ha arrancado (`chat-open`). Sin la tarjeta en pantalla (si ya se volvió a la mesa), no hace nada.
+- `tarjetaHtml(issue, ahora)`: la tarjeta de la issue que se abre, que le pide [abrir-la-issue](../abrir-la-issue/) y la pantalla de trabajo ([pantalla-de-trabajo](../pantalla-de-trabajo/)) pinta en su columna de la derecha.
+- `plegar()`: la pliega; la mesa se la pasa a [abrir-la-issue](../abrir-la-issue/), que la llama cuando el chat de la issue avisa de que ha arrancado (`chat-open`). Sin la tarjeta en pantalla (si ya se volvió a la mesa), no hace nada.
 - `soltar()`: al salir de Issues, deja de escuchar la mesa.
 
 La feature escucha en la raíz de la mesa el clic en su cabecera. Recogerla entera al ampliar el chat, moverla al abrir la issue y el hueco de la columna cuando está plegada son de la pantalla de trabajo.

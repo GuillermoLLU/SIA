@@ -15,10 +15,10 @@ El panel de la mesa de cada persona, la vista Issues: arriba sus cifras; debajo,
 - `api`: el cliente de la mesa del bridge (`desk`, `GET /api/issues`, [ver-mesa](../../../../server/incidencias/ver-mesa/)).
 - `piezas`: lo que pinta cada feature: las cifras ([ver-mis-cifras](../ver-mis-cifras/)), En curso ([ver-en-curso](../ver-en-curso/)), Seguimiento ([seguir-escalados](../seguir-escalados/)), Resueltas ([ver-resueltas](../ver-resueltas/)), Hoy ([ver-mi-dia](../ver-mi-dia/)) con la fecha de los datos y el botón de cargar ([cargar-foto](../cargar-foto/)) y el de coger la siguiente ([coger-siguiente](../coger-siguiente/)), la Llamada de un centro ([atender-llamada](../atender-llamada/)) y el histórico ([ver-mi-historico](../ver-mi-historico/)).
 - `ocupadas`: las piezas que, mientras están en uso, no dejan que se ponga al día (cargar-foto eligiendo el CSV y atender-llamada buscando).
-- `alPintar`: lo que hay que cerrar antes de pintarla (el chat de la issue y la caja de [ver-el-traspaso](../ver-el-traspaso/)).
+- `alPintar`: lo que hay que cerrar antes de pintarla (el chat de la issue, con [abrir-la-issue](../abrir-la-issue/), y la caja de [ver-el-traspaso](../ver-el-traspaso/)).
 - `alVolverConLaIssue`: volver a la issue abierta ([pantalla-de-trabajo](../pantalla-de-trabajo/)).
 
-Lo que devuelve lo usa la mesa heredada: `ensenar()` al entrar en Issues; `pintar()` al cambiar de pestaña en Seguimiento o al empezar a cargar el CSV; `ponerseAlDia()` tras coger, devolver, traspasar, quedarse un escalado, mirar los Jira o cargar el CSV; `volverAlPanel()` desde la pantalla de trabajo; `volverConLoNuevo(alTenerla)` al resolver o escalar, con lo que cierra la ventana cuando llega la mesa; `dejarPorUnaIssue()` al abrir una issue; `enLaMesa()` y `datos()` para lo que aún decide ella; y `soltar()` al salir de Issues.
+Lo que devuelve lo usa la mesa heredada: `ensenar()` al entrar en Issues; `pintar()` al cambiar de pestaña en Seguimiento o al empezar a cargar el CSV; `ponerseAlDia()` tras coger, devolver, traspasar, quedarse un escalado, mirar los Jira o cargar el CSV; `volverAlPanel()` desde la pantalla de trabajo; `volverConLoNuevo(alTenerla)` al resolver o escalar, con lo que cierra la ventana cuando llega la mesa; `dejarPorUnaIssue()` al abrir una issue; `datos()` para que [abrir-la-issue](../abrir-la-issue/) sepa si la issue es tuya y para lo que aún decide ella, como `enLaMesa()`; y `soltar()` al salir de Issues.
 
 ## De qué depende
 

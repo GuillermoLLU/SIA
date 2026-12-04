@@ -6,7 +6,7 @@ Mientras arranca dice «Iniciando agente…» y, ya en pie, «Leyendo la issue�
 
 ## Cómo se invoca
 
-`montarChatDeIssue({ casa, issue, origen, api, dialogos, hablar, crearAdjuntar, alEntrar })`, desde `web/src/main.js`, que se lo da a la mesa de issues (`web/src/issues`) para el hueco de su pantalla de trabajo. `issue` es su id y `origen`, SGA o SISU. Al abrirse la conversación lanza en `casa` el evento `chat-open`, para que la pantalla le deje sitio. Devuelve `{ dispose }`, para soltarlo al salir.
+`montarChatDeIssue({ casa, issue, origen, api, dialogos, hablar, crearAdjuntar, alEntrar })`, desde `web/src/main.js`, que se lo da a la mesa de issues (`web/src/issues`), y esta a [abrir-la-issue](../../incidencias/abrir-la-issue/), que lo monta en el hueco de la pantalla de trabajo al abrir una issue y lo suelta al abrir otra o volver al panel. `issue` es su id y `origen`, SGA o SISU. Al abrirse la conversación lanza en `casa` el evento `chat-open`, para que la pantalla le deje sitio. Devuelve `{ dispose }`, para soltarlo al salir.
 
 ## De qué depende
 

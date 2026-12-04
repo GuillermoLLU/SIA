@@ -6,7 +6,7 @@ Al pulsarlo se apaga, así que la pide una sola vez aunque se pulse varias. Si e
 
 ## Cómo se invoca
 
-`crearCogida(raiz, { api, avisar, avisarDelFallo, alCoger, abrirIssue })` devuelve `{ botonHtml({ quedan, puedeCoger }), soltar() }`. La composición (`web/src/main.js`) se la da a la mesa (`web/src/issues/issues-view.js`, aún sin migrar) como `crearCogida`, con el cliente del bridge; la mesa le pasa su raíz, su aviso y el de los fallos, cómo ponerse al día (`alCoger`) y cómo abrir una issue (`abrirIssue`). El panel de la mesa ([ver-la-mesa](../ver-la-mesa/)), al que se lo pasa la mesa, da a la tarjeta Hoy ([ver-mi-dia](../ver-mi-dia/)) el botón que le da `botonHtml`, con si queda cola (`quedan`) y si puedes coger más (`puedeCoger`), que saca de la mesa; la feature escucha en la raíz de la mesa el clic en él, y `soltar()`, al salir de Issues, deja de escuchar.
+`crearCogida(raiz, { api, avisar, avisarDelFallo, alCoger, abrirIssue })` devuelve `{ botonHtml({ quedan, puedeCoger }), soltar() }`. La composición (`web/src/main.js`) se la da a la mesa (`web/src/issues/issues-view.js`, aún sin migrar) como `crearCogida`, con el cliente del bridge; la mesa le pasa su raíz, su aviso y el de los fallos, cómo ponerse al día (`alCoger`) y cómo abrir una issue (`abrirIssue`, el `abrir` de [abrir-la-issue](../abrir-la-issue/)). El panel de la mesa ([ver-la-mesa](../ver-la-mesa/)), al que se lo pasa la mesa, da a la tarjeta Hoy ([ver-mi-dia](../ver-mi-dia/)) el botón que le da `botonHtml`, con si queda cola (`quedan`) y si puedes coger más (`puedeCoger`), que saca de la mesa; la feature escucha en la raíz de la mesa el clic en él, y `soltar()`, al salir de Issues, deja de escuchar.
 
 ## De qué depende
 
