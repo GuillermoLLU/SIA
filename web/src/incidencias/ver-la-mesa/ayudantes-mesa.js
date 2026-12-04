@@ -37,7 +37,7 @@ const alLlegar = (m, nuevos) => {
   if (hayQueRepintar(nuevos, viejos, m.ahora, antes)) repintarSinMover(m);
 };
 
-export const refrescar = (m) => {
+const refrescar = (m) => {
   if (quieta(m)) return;
   m.api.desk().then((nuevos) => alLlegar(m, nuevos)).catch(() => {});
 };
