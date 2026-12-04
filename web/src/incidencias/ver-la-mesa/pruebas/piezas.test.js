@@ -24,3 +24,10 @@ test('devuelve lo que pinta cada pieza, por su nombre', () => {
   const { piezas } = piezasQueApuntan();
   assert.deepEqual(Object.keys(piezasDe({ datos: DATOS, piezas, ahora: AHORA })), ['cifras', 'enCurso', 'seguimiento', 'resueltas', 'dia', 'llamada', 'historico']);
 });
+
+test('con la mesa sin ninguna issue tuya, las listas van vacías y el día cuenta cero en curso y cero pendientes', () => {
+  const { llamadas, piezas } = piezasQueApuntan();
+  piezasDe({ datos: datos({ desk: [] }), piezas, ahora: AHORA });
+  const dia = argumentosDe(llamadas, 'dia')[0];
+  assert.deepEqual([argumentosDe(llamadas, 'enCurso')[0], argumentosDe(llamadas, 'seguimiento')[0].mias, argumentosDe(llamadas, 'resueltas')[0], dia.enCurso, dia.pendientes], [[], [], [], 0, 0]);
+});

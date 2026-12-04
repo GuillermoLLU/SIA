@@ -30,7 +30,7 @@ test('al volver a la vista la pinta al momento con lo que tenía, entra en casca
 test('sin foto cargada, la mesa vacía con el botón de cargar que le dan', async (t) => {
   const { raiz, mesa } = montar(t, [datos({ taken: null })]);
   await mesa.ensenar();
-  assert.deepEqual([pintada(raiz), Boolean(raiz.querySelector(`.iss-none ${conMarca('cargar')}`))], [false, true]);
+  assert.deepEqual([pintada(raiz), Boolean(raiz.querySelector(`${conMarca('mesa-vacia')} ${conMarca('cargar')}`))], [false, true]);
 });
 
 test('si no puede pedirla, lo dice con el motivo escapado', async (t) => {

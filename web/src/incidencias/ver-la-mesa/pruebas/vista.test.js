@@ -8,5 +8,5 @@ test('la mesa: arriba las cifras, debajo las tres columnas en su orden y, a la d
 });
 
 test('la mesa vacía: lo dice, cómo se cargan las incidencias y el botón de cargar que le dan', () => {
-  assert.match(vaciaHtml('<button data-marca="cargar"></button>'), /^<div class="iss-page">\s*<div class="iss-none"><b>Aún no hay incidencias<\/b><span>De momento se cargan con el CSV de la consulta de Remedy \(vale el mismo que el de Métricas\); cuando SIA lea de Remedy, saldrán de ahí\.<\/span><button data-marca="cargar"><\/button><\/div><\/div>$/);
+  assert.match(vaciaHtml('<button data-marca="cargar"></button>'), /^<div class="iss-page">\s*<div class="iss-none" data-marca="mesa-vacia"><b>Aún no hay incidencias<\/b><span>De momento se cargan con el CSV de la consulta de Remedy \(vale el mismo que el de Métricas\); cuando SIA lea de Remedy, saldrán de ahí\.<\/span><button data-marca="cargar"><\/button><\/div><\/div>$/);
 });
