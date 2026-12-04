@@ -7,8 +7,8 @@
 // Pinchar una serie la compara con la media del equipo, las dos con la misma vara. Todo el equipo: lo de cada día frente a
 // la media al día del periodo de partida (comparePerDay). Una persona: lo suyo de cada día por turno trabajado frente a la media
 // por persona y turno de todo el equipo (turnsByDay; per-shift.js, la fila del equipo de la tabla). Cada paso es de quien lo hizo.
-import { esc } from '../ui/html.js';
-import { num, dec, MONTHS } from '../metrics/format.js';
+import { esc } from '../../ui/html.js';
+import { num, dec, MONTHS } from '../format.js';
 import { KINDS, sessionAt } from './per-shift.js';
 
 const DAY = 1440;

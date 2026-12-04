@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createModel } from '../metrics/model.js';
-import { createCharts } from '../metrics/charts.js';
-import { dur } from '../metrics/format.js';
+import { createModel } from '../model.js';
+import { createCharts } from '../charts.js';
+import { dur } from '../format.js';
+import { sheetCsv } from '../sheet.js';
+import { TEAM_SHEET_COLS } from './team-sheet.js';
 import { teamPanel, conclusionsPanel, teamIssues, compareTech } from './team.js';
 
 // 2 personas de Indra (ANA, rápida; PEPE, lenta) con MIN (10) issues cada una y 1 de T-Systems (LUIS, con 1 issue), que no sale.
@@ -25,7 +27,7 @@ const data = () => ({
 });
 
 const render = (sides, charts = new Set()) => {
-  const m = createModel(data()), ui = { exp: {}, sort: {}, showSheet: true, charts };
+  const m = createModel(data()), ui = { exp: {}, sort: {}, charts };
   m.S.sides = sides; m.refilter();
   return teamPanel(m, createCharts(m, ui), ui);
 };
@@ -57,7 +59,7 @@ test('un bloque como gráfica: su evolución en lugar de las cifras, con la prin
 
 test('pendientes: lo del equipo cuenta aunque no caiga en SGA ni SISU, como en la tabla', () => {
   const d = data(); d.dict.status = ['', 'CLOSED', 'ASSIGNED']; d.cols.st[0] = 2;   // una de ANA, abierta y fuera de los filtros
-  const m = createModel(d), ui = { exp: {}, sort: {}, showSheet: true, charts: new Set() };
+  const m = createModel(d), ui = { exp: {}, sort: {}, charts: new Set() };
   m.S.sides = [{ company: 0 }, null]; m.refilter();
   const h = teamPanel(m, createCharts(m, ui), ui);
   assert.match(h, /<h3>Pendientes<\/h3>[\s\S]*?<div class="wk-hero"><b>1<\/b>/);
@@ -67,7 +69,7 @@ test('pendientes: lo del equipo cuenta aunque no caiga en SGA ni SISU, como en l
 test('por turno: RPT, EPPT y PCPT (con sus e y b) y %IQA, por persona y del equipo', () => {
   const d = data();
   d.sessions = [[], [[1000, 1130, 1]], [], []];   // la sesión de ANA, de un turno: sus 10 se abren y se resuelven en ella
-  const m = createModel(d), ui = { exp: {}, sort: {}, showSheet: true, charts: new Set() };
+  const m = createModel(d), ui = { exp: {}, sort: {}, charts: new Set() };
   m.S.sides = [{ company: 0 }, null]; m.refilter();
   const h = teamPanel(m, createCharts(m, ui), ui);
   const heads = [...h.matchAll(/data-sort="team:[^"]+"[^>]*>([^<]+)</g)].map((x) => x[1].replace(/ [↓↑]$/, ''));
@@ -84,7 +86,7 @@ test('Tatt, Tan y MTTR, por persona y del equipo; el Tan, solo de las resueltas'
   const d = data();
   d.cols.tI = d.cols.as.map((a) => (a === 1 ? 30 : 150));
   d.cols.res[0] = -1; d.cols.tI[0] = 9999;   // una de ANA sin resolver: su tiempo En curso no cuenta en el Tan
-  const m = createModel(d), ui = { exp: {}, sort: {}, showSheet: true, charts: new Set() };
+  const m = createModel(d), ui = { exp: {}, sort: {}, charts: new Set() };
   m.S.sides = [{ company: 0 }, null]; m.refilter();
   const h = teamPanel(m, createCharts(m, ui), ui);
   const heads = [...h.matchAll(/data-sort="team:[^"]+"[^>]*>([^<]+)</g)].map((x) => x[1].replace(/ [↓↑]$/, ''));
@@ -107,7 +109,7 @@ test('La página de Calidad: se llega desde el bloque Calidad, con cifras o como
 });
 
 test('Volumen: la media de resueltas cuenta lo mismo que su barra, también lo creado antes del periodo', () => {
-  const m = createModel(data()), ui = { exp: {}, sort: {}, showSheet: true, charts: new Set(['volumeMonths']) };
+  const m = createModel(data()), ui = { exp: {}, sort: {}, charts: new Set(['volumeMonths']) };
   m.S.sides = [{ company: 0 }, null];
   m.setPeriod(5 * 1440, 7 * 1440);   // las 10 de PEPE se crean antes (minuto 2000) y se resuelven el día 6 (minuto 9000)
   m.refilter();
@@ -117,7 +119,7 @@ test('Volumen: la media de resueltas cuenta lo mismo que su barra, también lo c
 });
 
 test('Volumen: la media por día de la semana, de todos los de ese tipo del periodo', () => {
-  const m = createModel(data()), ui = { exp: {}, sort: {}, showSheet: true, charts: new Set() };
+  const m = createModel(data()), ui = { exp: {}, sort: {}, charts: new Set() };
   m.S.sides = [{ company: 0 }, null];
   m.setPeriod(0, 14 * 1440);   // dos de cada; el minuto 0 es jueves: ANA crea y resuelve 10 el jueves y PEPE crea 10 el viernes y resuelve el miércoles
   m.refilter();
@@ -136,7 +138,7 @@ test('Volumen: la media por día de la semana, de todos los de ese tipo del peri
 
 test('filtrar a una persona: los bloques, solo sus datos; la tabla, entera, para poder elegir otra', () => {
   const d = data(); d.dict.status = ['', 'CLOSED', 'ASSIGNED']; d.cols.st[MIN] = 2;   // una de PEPE, abierta
-  const m = createModel(d), ui = { exp: {}, sort: {}, showSheet: true, charts: new Set(), person: 1 };
+  const m = createModel(d), ui = { exp: {}, sort: {}, charts: new Set(), person: 1 };
   m.S.sides = [{ company: 0 }, null]; m.refilter();
   const h = teamPanel(m, createCharts(m, ui), ui);
   assert.ok(rowOf(h, 'ANA') && rowOf(h, 'PEPE'));
@@ -156,7 +158,7 @@ test('filtrar a una persona: los bloques, solo sus datos; la tabla, entera, para
 test('Calidad: en grande el %IQA y, en pequeño, las reaperturas y las devueltas a la cola', () => {
   const d = data(); d.cols.nb = d.cols.nb.map((_, i) => (i < 2 ? 1 : 0));   // ANA: 2 devueltas de las 20 del equipo
   d.cols.fl[0] = 512;                                                       // y 1 reabierta
-  const m = createModel(d), ui = { exp: {}, sort: {}, showSheet: true, charts: new Set() };
+  const m = createModel(d), ui = { exp: {}, sort: {}, charts: new Set() };
   m.S.sides = [{ company: 0 }, null]; m.refilter();
   const h = teamPanel(m, createCharts(m, ui), ui);
   const b = h.slice(h.indexOf('<h3>Calidad'), h.indexOf('</section>', h.indexOf('<h3>Calidad')));
@@ -171,7 +173,7 @@ test('Calidad: en grande el %IQA y, en pequeño, las reaperturas y las devueltas
 test('Actividad: arriba del todo, del equipo o de la persona filtrada; con días elegidos, sigue enseñando el periodo de partida', () => {
   const d = data();
   d.cols.sp = d.cols.as.map((a) => (a === 1 ? [[0, 10, 1]] : a === 2 ? [[0, 1450, 2]] : [[0, 10, 3]]));   // ANA resuelve el día 0, PEPE el 1 y LUIS es de otra empresa
-  const m = createModel(d), ui = { exp: {}, sort: {}, showSheet: true, charts: new Set() };
+  const m = createModel(d), ui = { exp: {}, sort: {}, charts: new Set() };
   m.S.sides = [{ company: 0 }, null];
   m.setPeriod(0, 3 * 1440); m.refilter();
   const h = teamPanel(m, createCharts(m, ui), ui);
@@ -195,7 +197,7 @@ test('Actividad: arriba del todo, del equipo o de la persona filtrada; con días
 test('Días sueltos: los bloques y la tabla, solo lo de esos días, no lo que queda entre ellos', () => {
   const d = data();
   d.cols.sp = d.cols.as.map((a) => (a === 1 ? [[0, 10, 1]] : a === 2 ? [[0, 1450, 2]] : []));
-  const m = createModel(d), ui = { exp: {}, sort: {}, showSheet: true, charts: new Set(), range: { base: [0, 3 * 1440], days: [0, 2 * 1440] } };
+  const m = createModel(d), ui = { exp: {}, sort: {}, charts: new Set(), range: { base: [0, 3 * 1440], days: [0, 2 * 1440] } };
   m.S.sides = [{ company: 0 }, null]; m.setPeriod(0, 3 * 1440); m.refilter();   // ANA resuelve el día 0 y PEPE, el 1, que queda fuera
   const h = teamPanel(m, createCharts(m, ui), ui);
   assert.match(h, /<div class="wk-key"><b>10<\/b><span>incidencias con actividad esos días/);
@@ -204,24 +206,22 @@ test('Días sueltos: los bloques y la tabla, solo lo de esos días, no lo que qu
   assert.doesNotMatch(h, /wk-act-out" data-act-day="0"/);
 });
 
-test('Sábana: abajo del todo, las incidencias del panel, abiertas o cerradas, con los filtros de técnico y días', () => {
-  const m = createModel(data()), ui = { exp: {}, sort: {}, showSheet: true, charts: new Set() };
+test('la sábana no se ve; lo que exporta: las incidencias del panel, abiertas o cerradas, con los filtros de técnico y días', () => {
+  const m = createModel(data()), ui = { exp: {}, sort: {}, charts: new Set() };
   m.S.sides = [{ company: 0 }, null]; m.setPeriod(0, 3 * 1440); m.refilter();
-  const h = teamPanel(m, createCharts(m, ui), ui), sheet = h.slice(h.indexOf('Sábana de incidencias'));
-  assert.ok(h.indexOf('persona a persona') < h.indexOf('Sábana de incidencias'));
-  assert.match(sheet, /20 incidencias<\/span><button class="mt-btn" data-export >Exportar a CSV/);
-  assert.equal((sheet.match(/<td class="mt-subj"/g) || []).length, 20);
-  assert.match(sheet, /<th class="mt-num"[^>]*>Antigüedad o TTR<\/th><th class="mt-num"[^>]*>Nota final de la auditoría<\/th><th[^>]*>IA<\/th>/);
-  assert.doesNotMatch(sheet, /Fecha apertura/);
-  assert.doesNotMatch(sheet, /<th[^>]*>Responsable/);
-  assert.ok(sheet.includes(`<td class="mt-num">${dur(60)}</td><td class="mt-num">—</td><td>No</td>`));   // resuelta en 60 min: su TTR; sin nota
-  assert.doesNotMatch(sheet, /undefined|NaN/);
+  assert.doesNotMatch(teamPanel(m, createCharts(m, ui), ui), /Sábana de incidencias|data-export/);
+  const list = teamIssues(m, ui), csv = sheetCsv(m, list, TEAM_SHEET_COLS);
+  assert.equal(list.length, 20);
+  assert.deepEqual(TEAM_SHEET_COLS.map(([l]) => l).slice(-3), ['Antigüedad o TTR', 'Nota final de la auditoría', 'IA']);
+  assert.ok(!TEAM_SHEET_COLS.some(([l]) => l === 'Responsable' || l === 'Fecha apertura'));
+  assert.ok(csv.includes(`"${dur(60)}";"—";"No"`));
+  assert.doesNotMatch(csv, /undefined|NaN/);
   assert.deepEqual(teamIssues(m, ui).slice(0, 2), [0, 1]);   // de la más antigua a la más reciente
   ui.person = 2;
   assert.equal(teamIssues(m, ui).length, 10);
   assert.ok(teamIssues(m, ui).every((i) => m.C.as[i] === 2));
   ui.person = null; ui.range = { base: [0, 3 * 1440], days: [2 * 1440] };   // sin pasos esos días
-  assert.match(teamPanel(m, createCharts(m, ui), ui), /Ninguna incidencia con estos filtros/);
+  assert.equal(teamIssues(m, ui).length, 0);
 });
 
 test('Días elegidos: lo hecho en ellos, aunque la incidencia se creara antes; tiempos y calidad, de lo resuelto esos días', () => {
@@ -229,7 +229,7 @@ test('Días elegidos: lo hecho en ellos, aunque la incidencia se creara antes; t
   // creadas el día 0: ANA resuelve sus 10 el día 5; PEPE solo escala sus 10 el día 5 y las resuelve después
   d.cols.rep = d.cols.rep.map(() => 100); d.cols.res = d.cols.as.map((a) => (a === 1 ? 5 * 1440 + 100 : a === 2 ? 9 * 1440 + 100 : 3100));
   d.cols.sp = d.cols.as.map((a) => (a === 1 ? [[0, 5 * 1440 + 100, 1]] : a === 2 ? [[1, 5 * 1440 + 100, 2], [0, 9 * 1440 + 100, 2]] : []));
-  const m = createModel(d), ui = { exp: {}, sort: {}, showSheet: true, charts: new Set(), range: { base: [0, 10 * 1440], days: [5 * 1440] } };
+  const m = createModel(d), ui = { exp: {}, sort: {}, charts: new Set(), range: { base: [0, 10 * 1440], days: [5 * 1440] } };
   m.S.sides = [{ company: 0 }, null]; m.setPeriod(5 * 1440, 6 * 1440); m.refilter();
   assert.equal(m.rows().length, 0);   // ninguna creada ese día
   const h = teamPanel(m, createCharts(m, ui), ui);
@@ -248,7 +248,7 @@ test('Actividad frente a la media: todo el equipo, por día; una persona, por tu
   const d = data();
   d.cols.sp = d.cols.as.map((a) => (a === 3 ? [] : [[0, 50, a]]));   // las 20 del equipo, el primero de los 3 días: 10 de ANA y 10 de PEPE
   d.sessions = [[], [[0, 100, 1]], [[0, 100, 1]], []];                // un turno cada uno: 10 por turno
-  const m = createModel(d), ui = { exp: {}, sort: {}, showSheet: true, charts: new Set(), actSeries: 'r' };
+  const m = createModel(d), ui = { exp: {}, sort: {}, charts: new Set(), actSeries: 'r' };
   m.S.sides = [{ company: 0 }, null]; m.setPeriod(0, 3 * 1440); m.refilter();
   const team = teamPanel(m, createCharts(m, ui), ui);
   // eR, por día: sin técnico elegido se compara por día, sin depender de los turnos
@@ -265,7 +265,7 @@ test('Actividad frente a la media: todo el equipo, por día; una persona, por tu
 test('los pasos son de quien los hizo: un técnico ve lo que resolvió él, aunque hoy la incidencia la lleve otro', () => {
   const d = data();
   d.cols.sp = d.cols.as.map((a) => (a === 1 ? [[0, 1100, 2]] : []));   // las 10 de ANA las resolvió PEPE
-  const m = createModel(d), ui = { exp: {}, sort: {}, showSheet: true, charts: new Set(), person: 2 };
+  const m = createModel(d), ui = { exp: {}, sort: {}, charts: new Set(), person: 2 };
   m.S.sides = [{ company: 0 }, null]; m.setPeriod(0, 3 * 1440); m.refilter();
   const pepe = teamPanel(m, createCharts(m, ui), ui);
   assert.ok(pepe.includes('Resueltas <b>10<'));
@@ -297,7 +297,7 @@ test('comparar técnicos: un clic marca o desmarca; con dos, el tercero entra co
 });
 
 test('comparar técnicos: con dos, solo sus filas y la diferencia de A frente a B, en verde o rojo según qué es mejor', () => {
-  const m = createModel(data()), ui = { exp: {}, sort: {}, showSheet: true, charts: new Set(), cmp: [1, 2] };
+  const m = createModel(data()), ui = { exp: {}, sort: {}, charts: new Set(), cmp: [1, 2] };
   m.S.sides = [{ company: 0 }, null]; m.refilter();
   const h = teamPanel(m, createCharts(m, ui), ui);
   const table = h.slice(h.indexOf('<table class="wk-team"'), h.indexOf('</table>'));
@@ -315,7 +315,7 @@ test('comparar técnicos: con dos, solo sus filas y la diferencia de A frente a 
 });
 
 test('comparar técnicos: con uno, toda la tabla, el elegido marcado y cómo elegir el otro; quien no tiene fila no cuenta', () => {
-  const m = createModel(data()), ui = { exp: {}, sort: {}, showSheet: true, charts: new Set(), cmp: [1] };
+  const m = createModel(data()), ui = { exp: {}, sort: {}, charts: new Set(), cmp: [1] };
   m.S.sides = [{ company: 0 }, null]; m.refilter();
   // (encima, él frente a la media del equipo: su tabla, la primera)
   const h = teamPanel(m, createCharts(m, ui), ui), table = h.slice(h.indexOf('<table class="wk-team wk-picking'));
@@ -329,33 +329,6 @@ test('comparar técnicos: con uno, toda la tabla, el elegido marcado y cómo ele
   assert.doesNotMatch(h2, /wk-diff/);   // sin la diferencia entre los dos: queda ANA sola (frente a la media del equipo)
   assert.match(h2, /<h3>ANA frente a la media del equipo<\/h3>/);
   assert.match(h2, /compararlo con <b>ANA<\/b>/);
-});
-
-test('una persona frente a la media del equipo (vsTeam, el informe): su fila, la media por persona y la diferencia', () => {
-  const m = createModel(data());
-  m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const vs = (person) => { const ui = { exp: {}, sort: {}, showSheet: true, charts: new Set(), person, vsTeam: true }; return teamPanel(m, createCharts(m, ui), ui); };
-  const ana = vs(1), card = ana.slice(ana.indexOf('<h3>ANA frente a la media del equipo</h3>'));
-  assert.ok(ana.includes('<h3>ANA frente a la media del equipo</h3>'));
-  assert.doesNotMatch(ana, /El equipo, persona a persona|undefined|NaN/);
-  const row = (name) => card.split('<tr').find((r) => r.includes(`>${name}<`));
-  assert.ok(row('ANA') && row('Media del equipo') && row('Diferencia'));
-  // la media de ANA (1 h) y PEPE (≈ 117 h): su TTR, mejor que la media (en verde); el de PEPE, peor (en rojo)
-  assert.match(row('Media del equipo'), new RegExp(`>${dur((60 + 7000) / 2)}<`));
-  assert.match(row('Diferencia'), /mt-diff good/);
-  assert.doesNotMatch(row('Diferencia'), /mt-diff bad/);
-  const pepe = vs(2);
-  assert.match(pepe.slice(pepe.indexOf('<h3>PEPE frente')).split('<tr').find((r) => r.includes('>Diferencia<')), /mt-diff bad/);
-  // sin persona, la tabla de siempre
-  assert.match(vs(null), /El equipo, persona a persona/);
-});
-
-test('Equipo soporte en un informe (noSheet): sin la sábana de incidencias', () => {
-  const m = createModel(data()), ui = { exp: {}, sort: {}, showSheet: true, charts: new Set(), noSheet: true };
-  m.S.sides = [{ company: 0 }, null]; m.refilter();
-  assert.doesNotMatch(teamPanel(m, createCharts(m, ui), ui), /Sábana de incidencias/);
-  ui.noSheet = false;
-  assert.match(teamPanel(m, createCharts(m, ui), ui), /Sábana de incidencias/);
 });
 
 test('Equipo soporte: la sábana ya no se ve (se exporta desde los tres puntos de Métricas)', () => {

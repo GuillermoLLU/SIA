@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FACES, faceTabs, firstTab, faceFor, TAB_ALIAS, JOINED, HIDDEN, routeTo, hasIncidentList, LIST_TABS } from './faces.js';
+import { FACES, faceTabs, firstTab, TAB_ALIAS, JOINED, routeTo, hasIncidentList, LIST_TABS } from './faces.js';
 import { TABS } from './tabs.js';
 
 const TEAM = { id: 'equipo', label: 'Equipo soporte' };
@@ -28,8 +28,7 @@ test('cada vista, con sus pestañas y sus nombres', () => {
 test('ninguna pestaña se queda sin vista, salvo el Histórico; Foto de hoy, partida entre el Resumen y Backlog', () => {
   const all = new Set(FACES.flatMap((f) => f.tabs));
   const joined = (k) => Object.keys(JOINED).some((j) => JOINED[j].includes(k) && all.has(j));
-  for (const [k] of TABS) assert.ok(all.has(k) || all.has(TAB_ALIAS[k]) || joined(k) || HIDDEN.includes(k), `${k} sin vista`);
-  assert.deepEqual(HIDDEN, ['historico']);
+  for (const [k] of TABS) assert.ok(all.has(k) || all.has(TAB_ALIAS[k]) || joined(k) || k === 'historico', `${k} sin vista`);
   assert.ok(!all.has('historico') && !all.has('hoy'));
   assert.equal(TAB_ALIAS.hoy, 'backlog');
   for (const k of ['modulos', 'calidad']) assert.ok(FACES.filter((f) => f.tabs.includes(k)).length >= 2, k);
@@ -42,13 +41,6 @@ test('cada vista empieza por su primera pestaña; sin Equipo soporte, Equipo emp
   assert.equal(firstTab('equipo'), 'rendimiento');
   assert.equal(firstTab('nada', TEAM), null);
   assert.ok(!faceTabs('servicio').some(([k]) => k === 'equipo'));   // sin Equipo soporte, Servicio sin su pestaña
-});
-
-test('un enlace a una pestaña: en la misma vista si la tiene; si no, en la primera que la tenga', () => {
-  assert.equal(faceFor('modulos', 'servicio'), 'servicio');     // está en varias: se queda
-  assert.equal(faceFor('cliente', 'servicio'), 'tecnicas');      // solo en Técnicas
-  assert.equal(faceFor('ia', 'equipo'), 'servicio');
-  assert.equal(faceFor('desconocida', 'equipo'), 'equipo');
 });
 
 test('a dónde lleva un enlace: Foto de hoy, a Backlog; las que van juntas, a la de las dos; si no, a su vista', () => {

@@ -11,11 +11,11 @@
 import { esc } from '../ui/html.js';
 import { num, pct, dur } from './format.js';
 import { tescOf } from './resolution.js';
+import { THIRD_PARTY, JIRA_OPEN } from './model.js';
+import { BAD_ESCALATION, CLOSED_BEFORE_JIRA } from './flags.js';
 
-// los bits de server/metrics/remedy.js (FLAG) y el THesc de un ticket previo (server/metrics/escalation.js, PREVIOUS)
-const THIRD_PARTY = 131072, BAD_ESCALATION = 262144, JIRA_OPEN = 524288, CLOSED_BEFORE_JIRA = 1048576, PREVIOUS = -2;
+const PREVIOUS = -2;
 const mean = (sum, n) => (n ? sum / n : null);
-
 
 // list → { esc: { n, out, seg: [cola, en curso y centro hasta escalar, escalado (otras esperas + Tesc), Tcr] }, plain: { n, seg: [cola, en curso, centro, otras] } } (medias, minutos)
 export const phasesOf = (m) => (list) => {

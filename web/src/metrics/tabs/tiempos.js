@@ -7,13 +7,9 @@
 // más, con su parte del total, su media y en qué se le va; sigue el mismo selector. Clic en un módulo, filtrar por él.
 // Y los problemas comunes (phases.js, problemsTimes; server/metrics/problems.js): qué problemas afectan más, por lo que
 // dice el centro al abrir y el título, de más a menos incidencias, con su tiempo y sus módulos. Clic, filtrar por él.
-// Abajo del todo, la sábana de esas incidencias (las mismas que cuentan las tablas: lo abierto o lo resuelto, con los
-// filtros de arriba; pinchar un módulo o un problema la filtra), con su tiempo; se exporta (metrics-view.js).
-// En el informe Análisis de tiempos (metrics/report.js; { inReport: true }), sin la pregunta ni la sábana y con los dos
-// desgloses, por módulo y por centro, uno detrás de otro.
 import { esc } from '../../ui/html.js';
 import { periodLabel } from '../period.js';
-import { SHEET_COLS, sheetBody } from '../sheet.js';
+import { SHEET_COLS } from '../sheet.js';
 import { afterDash } from './escalados.js';
 import { num, pct, dur } from '../format.js';
 import { phasesOf, phasesNowOf, phasesChart, PHASES_NOTE, PHASES_NOW_NOTE, groupTimes, PARTS, problemsTimes } from '../phases.js';
@@ -85,23 +81,16 @@ ${PARTS[j][0]}: ${dur(v * r.n)} en total, ${dur(v)} de media`)}"></i>`).join('')
   };
   // la sábana: las incidencias de las tablas de arriba, de la que más tiempo lleva a la que menos
   const shared = (label) => SHEET_COLS.find(([l]) => l === label);
-  const sheetCard = (A) => {
+  const setSheet = (A) => {
     const on = !!ui.timesNow, { C, SNAP } = m;
     const time = (i) => (on ? SNAP - C.rep[i] : Math.max(C.res[i] - C.rep[i], 0));
     const list = (on ? bySide(m.today())[CO()[0]] : bySide(A)[CO()[0]]).filter((i) => (on ? OPEN[i] : C.res[i] >= 0 && !OPEN[i])).sort((a, b) => time(b) - time(a));
     const cols = [shared('Incidencia'), ['Título', (mm, i) => afterDash(mm.C.su[i])], ['Problema común', (mm, i) => mm.DIMS.pc.label(mm.DIMS.pc.get(i))], shared('Módulo'),
       shared('Prioridad'), ...(on ? [shared('Estado')] : []), shared('Responsable'), shared('Centro'), [on ? 'Antigüedad' : 'Tiempo de resolución', (mm, i) => dur(time(i)), 'num']];
-    ui.timesSheet = { list, cols };   // lo que exporta el botón (metrics-view.js)
-    // ya no se ve (se exporta desde los tres puntos: Exportar sábana a CSV); solo con ui.showSheet (los tests)
-    if (!ui.showSheet) return '';
-    const filtered = m.S.f.mo?.size || m.S.f.ce?.size || m.S.f.pc?.size ? ' Filtrada por lo que has pinchado arriba (quítalo en los filtros de la barra).' : '';
-    return ch.card('Sábana de incidencias', sheetBody(m, list, { ui, id: 'times-sheet', expanded: ui.exp['times-sheet'], more: ch.more, empty: `${on ? 'Nada abierto' : 'Nada resuelto'} con estos filtros.`, cols }),
-      { span: 's12', sub: `Las incidencias ${on ? 'abiertas ahora' : 'resueltas del periodo'} de las tablas de arriba, con los filtros de la barra, de la que más tiempo ${on ? 'lleva' : 'tardó'} a la que menos. Pincha un módulo o un problema para ver solo esas.${filtered} Exportar a CSV las descarga todas, con su enlace a Remedy.` });
+    ui.timesSheet = { list, cols };
   };
-  // parts: solo esas tarjetas ('times', en qué se va el tiempo; 'mo' o 'ce', el desglose), para otro informe (Estado de SLAs)
-  return (A, { inReport = false, parts = null } = {}) => (parts
-    ? grid(...parts.map((p) => (p === 'times' ? timesCard(A) : modulesCard(A, p))))
-    : inReport
-    ? grid(timesCard(A), ...BY.map(([k]) => modulesCard(A, k)), problemsCard(A))   // en el informe, sin la sábana
-    : grid(ask('tiempos'), timesCard(A), modulesCard(A), problemsCard(A), sheetCard(A)));
+  return (A) => {
+    setSheet(A);
+    return grid(ask('tiempos'), timesCard(A), modulesCard(A), problemsCard(A));
+  };
 };

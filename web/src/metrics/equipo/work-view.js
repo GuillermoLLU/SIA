@@ -1,28 +1,19 @@
-// «Equipo soporte», una pestaña de Métricas: un control rápido de la calidad del equipo y de
-// cada persona (team.js). Con los datos de las Métricas, que se cargan desde
-// allí; se vuelven a leer al abrir la vista, por si se han actualizado desde
-// Snowflake. Es el equipo de Indra. Clic en una persona: queda marcada y el panel pasa a sus
-// datos; clic en otra: la tabla las compara (team.js, compareTech); otro clic en una marcada, o «Quitar filtro»,
-// la desmarca. Si la persona también gestiona el equipo,
-// «Gestionar equipo» lleva a la gestión de personas (onManage).
-// Es una vista sobre el dominio de las Métricas: su modelo, sus piezas de pantalla (charts.js, period.js, tip.js) y
-// los estilos de esas piezas (metrics.css); lo suyo, en team.js y work.css.
-import '../metrics/metrics.css';
+import '../metrics.css';
 import './work.css';
-import { esc } from '../ui/html.js';
-import { createModel } from '../metrics/model.js';
-import { createCharts } from '../metrics/charts.js';
-import { periodLabel, lastDays, sinceOldestOpen } from '../metrics/period.js';
-import { mountPeriodPanel } from '../metrics/period-panel.js';
-import { attachTip } from '../metrics/tip.js';
-import { coverage } from '../metrics/view.js';
-import { num } from '../metrics/format.js';
-import { sheetCsv, sheetFile } from '../metrics/sheet.js';
-import { downloadText } from '../metrics/download.js';
+import { esc } from '../../ui/html.js';
+import { createModel } from '../model.js';
+import { createCharts } from '../charts.js';
+import { periodLabel, lastDays, sinceOldestOpen } from '../period.js';
+import { mountPeriodPanel } from '../period-panel.js';
+import { attachTip } from '../tip.js';
+import { coverage } from '../view.js';
+import { num } from '../format.js';
+import { sheetCsv, sheetFile } from '../sheet.js';
+import { downloadText } from '../download.js';
 import { teamPanel, conclusionsPanel, teamIssues, compareTech } from './team.js';
 import { TEAM_SHEET_COLS } from './team-sheet.js';
 import { pickDays } from './activity.js';
-import { pressStartedIn } from '../ui/dom.js';
+import { pressStartedIn } from '../../ui/dom.js';
 
 const CALENDAR_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
 
@@ -30,7 +21,7 @@ const CALENDAR_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor
 // últimos DEFAULT_DAYS días
 const DEFAULT_DAYS = 15;
 
-export const mountWorkView = (root, { api, onManage, toast }) => {
+export const mountWorkView = (root, { api, toast }) => {
   let m = null, ch = null, generated = null, calendar = false, panel = null, onPage = 'team', drag = null;
   // ext: dentro de Métricas (vista Equipo), las fechas de su barra de arriba, comunes a todas sus pestañas ([d0, d1]).
   // Con ellas, sin el selector de fechas propio.
@@ -66,7 +57,6 @@ export const mountWorkView = (root, { api, onManage, toast }) => {
     $('.mt-period').hidden = onPage === 'conclusions' || !!ext;
     $('[data-main]').innerHTML = onPage === 'conclusions' ? conclusionsPanel() : teamPanel(m, ch, ui);
   };
-
 
   // La sábana, a CSV: entera y con los filtros de ahora (sheet.js).
   const exportSheet = () => {
@@ -106,7 +96,6 @@ export const mountWorkView = (root, { api, onManage, toast }) => {
 
   const pressedInPop = pressStartedIn(root, (t) => !!t.closest('.mt-pop'));
   root.addEventListener('click', (e) => {
-    if (e.target.closest('[data-manage]')) return onManage();
     if (!m || e.target.closest('a')) return;
     if (e.target.closest('[data-export]')) return exportSheet();
     if (e.target.closest('[data-calendar]')) { calendar = !calendar; if (calendar) panel.open(); return render(); }

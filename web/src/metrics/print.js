@@ -1,11 +1,6 @@
-// Imprimir un informe de Métricas (#15), o verlo antes (previewTabs: «Exportar PDF» de una pestaña), sin salir de la vista: un marco con los
-// mismos estilos que la app y lo que pinta la pestaña (las mismas tarjetas, gráficas y colores), y su diálogo de
-// impresión, que deja guardarlo como PDF. La ventana de Electron no abre otras (electron/main.js), por eso un marco y
-// no una ventana nueva. Siempre en el tema claro, aunque se esté usando el oscuro: es para imprimir o enviar.
 import { esc } from '../ui/html.js';
 import { onEscape } from '../ui/dialog.js';
-import { uiVars } from '../theme/apply.js';
-import { themeById, toggledTheme } from '../theme/themes.js';
+import { closesOnPress } from './clicks.js';
 
 // Lo que no es para papel: enlaces a otras pestañas, botones y desplegables; las tarjetas, sin partirse.
 const PRINT_CSS = `
@@ -25,7 +20,7 @@ const PRINT_CSS = `
   .mt-print .mt-grid + .mt-grid { margin-top: 16px; }
   /* la vista previa: sin barra propia (el marco ya es tan alto como el informe); el margen lo pone la hoja de fuera */
   @media screen { html { overflow: hidden; } }
-  .mt-print button, .mt-print .mt-go, .mt-print .mt-kpi-go, .mt-print .mt-dn-go, .mt-print .mt-evo-picks, .mt-print .mt-ask { display: none !important; }
+  .mt-print button, .mt-print .mt-go, .mt-print .mt-dn-go, .mt-print .mt-evo-picks, .mt-print .mt-ask { display: none !important; }
   .mt-print .mt-card { break-inside: avoid; }
   /* la sábana, entera y sin su caja con barra: puede ocupar varias hojas, sin partir una fila y con la cabecera en cada una */
   .mt-print .mt-card:has(.mt-sheet-bar) { break-inside: auto; }
@@ -51,30 +46,15 @@ const PRINT_CSS = `
   @media print { .mt-rep-tab.mt-rep-break { margin-top: 0; padding-top: 0; border-top: 0; } }
 `;
 
-// Las variables del tema claro que corresponde a themeId (el mismo, si ya es claro).
-export const lightVars = (themeId) => {
-  const current = themeById(themeId);
-  const light = current.dark ? toggledTheme(current.id) : current;
-  return Object.entries(uiVars(light.ui)).map(([k, v]) => `${k}: ${v}`).join('; ');
-};
-
-// El documento que se imprime (sin DOM). title: el del documento (el nombre que propone el PDF); head y body: HTML;
-// sideStyle: las variables de los colores de cada lado (el style de la vista: --mt-base0 y --mt-base1); styles: las
-// etiquetas de estilo de la app; vars: las del tema (lightVars); baseURI: de dónde salen los .css enlazados. Con la
-// clase styled: la app esconde el body hasta tenerla (index.html), y sus estilos se copian tal cual.
-// logo: el de SIA (su dirección absoluta, para que valga también en el PDF guardado desde otra carpeta), arriba a la
-// derecha de la primera hoja.
 export const reportHtml = ({ title, head, body, sideStyle = '', styles = '', vars = '', baseURI = '', logo = '' }) =>
   `<!doctype html><html lang="es" class="styled" data-mode="light" style="${esc(vars)}"><head><meta charset="utf-8">
     ${baseURI ? `<base href="${esc(baseURI)}">` : ''}<title>${esc(title)}</title>${styles}<style>${PRINT_CSS}</style></head>
     <body><div class="mt-view mt-print" style="${esc(sideStyle)}">${logo ? `<img class="mt-rep-logo" src="${esc(logo)}" alt="SIA">` : ''}${head}${body}</div></body></html>`;
 
-// El documento de un informe con los estilos de la app en marcha: en desarrollo, <style> de Vite; empaquetada, el .css
-// enlazado. parts: { title, head, body, sideStyle } (reportHtml).
-const documentOf = (parts) => reportHtml({
+const documentOf = (parts, vars) => reportHtml({
   ...parts,
   styles: [...document.querySelectorAll('style, link[rel="stylesheet"]')].map((n) => n.outerHTML).join('\n'),
-  vars: lightVars(localStorage.getItem('sia-theme')),
+  vars,
   baseURI: document.baseURI,
 });
 
@@ -88,8 +68,8 @@ const frameWith = (html, style, ready) => {
 };
 
 // Imprimir sin enseñar nada: un marco oculto que se quita al acabar.
-export const printReport = (parts) => {
-  const frame = frameWith(documentOf(parts), 'position:fixed;right:0;bottom:0;width:1123px;height:794px;border:0;visibility:hidden;pointer-events:none', (f) => {
+export const printReport = (parts, vars) => {
+  const frame = frameWith(documentOf(parts, vars), 'position:fixed;right:0;bottom:0;width:1123px;height:794px;border:0;visibility:hidden;pointer-events:none', (f) => {
     const w = f.contentWindow;
     let gone = false;
     const done = () => { if (!gone) { gone = true; setTimeout(() => f.remove(), 500); } };
@@ -106,9 +86,9 @@ export const printReport = (parts) => {
 // Descargas con su nombre: electron/main.js, por window.sia); en el navegador, con el diálogo de impresión (printReport).
 // toast: para decir dónde quedó o qué falló. Devuelve si se guardó.
 export const canSavePdf = () => typeof window !== 'undefined' && !!window.sia?.savePdf;
-export const exportPdf = async (parts, { toast } = {}) => {
-  if (!canSavePdf()) { printReport(parts); return false; }
-  const res = await window.sia.savePdf(documentOf(parts), parts.title);
+export const exportPdf = async (parts, vars, { toast } = {}) => {
+  if (!canSavePdf()) { printReport(parts, vars); return false; }
+  const res = await window.sia.savePdf(documentOf(parts, vars), parts.title);
   if (res?.path) toast?.(`Informe guardado en ${res.path}.`);
   else if (res?.error) toast?.(`No se pudo guardar el PDF: ${res.error}`);
   return !!res?.path;
@@ -123,8 +103,7 @@ export const exportPdf = async (parts, { toast } = {}) => {
 // (.pick-list) con las demás de la vista (options: [[clave, nombre]]) en casillas: se marcan varias y «Añadir» las suma
 // todas, con los mismos filtros. Cada cambio vuelve a componer el informe (partsOf(claves) → { title, head, body,
 // sideStyle }) en un marco nuevo.
-// logo: el de SIA, para lo que se ve mientras se genera (latiendo, como al cargar Métricas)
-export const previewTabs = ({ options, picked, partsOf, logo = '' }, { toast } = {}) => {
+export const previewTabs = ({ options, picked, partsOf, logo = '', vars = '' }, { toast } = {}) => {
   const waitHtml = `<div class="mt-preview-wait" role="status" aria-live="polite">${logo ? `<i class="mt-boot-logo" aria-hidden="true" style="--logo: url('${esc(logo)}')"></i>` : ''}<span>Generando vista previa…</span></div>`;
   let keys = [...picked], parts = null, frame = null;
   const back = document.createElement('div');
@@ -137,7 +116,7 @@ export const previewTabs = ({ options, picked, partsOf, logo = '' }, { toast } =
   document.body.append(back);
   const $ = (s) => back.querySelector(s), label = (k) => options.find(([o]) => o === k)?.[1] ?? k;
   const off = onEscape(() => close());
-  const close = () => { off(); back.remove(); };
+  const close = () => { off(); frame = null; back.remove(); };
   let adding = new Set();   // las marcadas en la lista del «+», aún sin añadir
   const bar = () => {
     const rest = options.filter(([k]) => !keys.includes(k)), many = keys.length > 1;
@@ -161,7 +140,7 @@ export const previewTabs = ({ options, picked, partsOf, logo = '' }, { toast } =
     const wait = $('.mt-preview-wait');
     if (!wait) $('.mt-preview-body').insertAdjacentHTML('afterbegin', waitHtml);
     frame?.remove();
-    frame = frameWith(documentOf(parts), '', (f) => {
+    frame = frameWith(documentOf(parts, vars), '', (f) => {
       if (f !== frame) return;
       $('.mt-preview-wait')?.remove();
       f.classList.remove('mt-preview-loading');
@@ -172,8 +151,9 @@ export const previewTabs = ({ options, picked, partsOf, logo = '' }, { toast } =
     frame.className = 'mt-preview-sheet mt-preview-loading';
     $('[data-sheet]').append(frame);
   };
+  back.addEventListener('mousedown', (e) => { if (closesOnPress(e.target === back, e.detail)) close(); });
   back.addEventListener('click', (e) => {
-    if (e.target === back || e.target.closest('[data-close]')) return close();
+    if (e.target.closest('[data-close]')) return close();
     if (e.target.closest('[data-add-btn]')) return showList(list().hidden);
     const opt = e.target.closest('[data-add-opt]');
     if (opt) {   // marcar o desmarcar, con la lista abierta
@@ -191,7 +171,7 @@ export const previewTabs = ({ options, picked, partsOf, logo = '' }, { toast } =
     const drop = e.target.closest('[data-drop]');
     if (drop) { keys = keys.filter((k) => k !== drop.dataset.drop); return draw(); }
     if (e.target.closest('[data-print]')) {
-      if (canSavePdf()) exportPdf(parts, { toast }).then((saved) => { if (saved) close(); });
+      if (canSavePdf()) exportPdf(parts, vars, { toast }).then((saved) => { if (saved) close(); });
       else { frame.contentWindow.focus(); frame.contentWindow.print(); }
     }
   });

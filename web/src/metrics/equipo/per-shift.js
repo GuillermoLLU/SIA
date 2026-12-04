@@ -5,7 +5,7 @@
 //
 // Una sesión cuenta entera en el periodo si termina dentro de él, y sus pasos con ella. Un paso es entrante si la issue se
 // abrió en el turno en que se actuó: las 8 h que terminan con la última acción de la sesión, o la sesión si dura más.
-import { REOPENED } from '../metrics/model.js';
+import { REOPENED } from '../model.js';
 
 const TURN = 8 * 60;
 export const KINDS = ['r', 'v', 'c'];   // el tipo de cada paso de cols.sp, por su índice

@@ -2,9 +2,7 @@
 // localStorage con la que las pantallas de arranque (candado, inicio de
 // sesión) salen ya con sus colores, antes de que exista la app.
 import { themeById, toggledTheme } from './themes.js';
-
-const THEME_KEY = 'sia-theme';
-const UI_KEY = 'sia-theme-ui';
+import { THEME_KEY, UI_KEY } from './keys.js';
 
 // Las variables CSS de la interfaz a partir de los colores de un tema.
 export const uiVars = (ui) => ({

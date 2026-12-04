@@ -16,6 +16,7 @@ import { iniciarSesion } from './acceso/iniciar-sesion/iniciar-sesion.js';
 import { elegirContrasena } from './acceso/elegir-contrasena/elegir-contrasena.js';
 import { montarCerrarSesion } from './acceso/cerrar-sesion/cerrar-sesion.js';
 import { paintCachedTheme, mountTheme } from './theme/apply.js';
+import { currentLightVars } from './theme/print-vars.js';
 import { crearPuerta } from './acceso/desbloquear/puerta.js';
 import { montarBloquear } from './acceso/bloquear/bloquear.js';
 import { montarCambiarPin } from './acceso/cambiar-pin/cambiar-pin.js';
@@ -81,7 +82,7 @@ import { crearVentanas } from './incidencias/abrir-las-acciones/abrir-las-accion
 import { crearTraspaso } from './incidencias/traspasar-issue/traspasar-issue.js';
 import { crearEscalador } from './incidencias/escalar-issue/escalar-issue.js';
 import { crearResolver } from './incidencias/resolver-issue/resolver-issue.js';
-import { mountWorkView } from './work/work-view.js';
+import { mountWorkView } from './metrics/equipo/work-view.js';
 import { mountMetricsView } from './metrics/metrics-view.js';
 import { createMetricsApi } from './metrics/metrics-api.js';
 
@@ -224,7 +225,7 @@ const PANELS = [
   { name: 'issues', mount: montarLaMesa },
   { name: 'backlog', mount: montarElBacklog },
   // Métricas: Equipo soporte es una de sus pestañas, con su propio periodo y sus filtros
-  { name: 'metrics', mount: (el) => mountMetricsView(el, { api: createMetricsApi(api), toast, setTitle: (t) => topbar.setTitle(t), team: {
+  { name: 'metrics', mount: (el) => mountMetricsView(el, { api: createMetricsApi(api), toast, setTitle: (t) => topbar.setTitle(t), themeVars: currentLightVars, team: {
     id: 'equipo', label: 'Equipo soporte',
     mount: (host) => mountWorkView(host, { api: createMetricsApi(api), toast }),
   } }) },

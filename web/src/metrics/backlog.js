@@ -28,9 +28,6 @@ export const MISROUTED_FILTER = 'mx:1';
 export const MISROUTED_TIP = 'Algún Jira suyo se descartó o pasó de un equipo a otro (de proyecto o de equipo asignado): se escaló a quien no era.';
 const cards = (m) => (i) => m.DIMS.tj.get(i);
 export const isPrio = (m) => (i) => cards(m)(i).includes(2);
-// lo que no tiene a nadie: abierto, de las tarjetas del equipo (SGA, SISU o PRIO) y del periodo, con los filtros
-// now: lo abierto ahora, se abriera cuando se abriera (Foto de hoy); si no, solo lo recibido en el periodo
-export const orphansIn = (m, now = false) => m.today(true).filter((i) => m.OPEN[i] && !m.C.as[i] && (now || m.inPeriod(i)) && cards(m)(i).some((k) => k < 3));
 
 // Lo que conviene vigilar dentro de lo pendiente (se solapa: no se suma): [nombre, prueba, nota, filtro].
 export const watchList = (m) => [
@@ -46,7 +43,6 @@ export const watchList = (m) => [
 
 // la antigüedad media de unas issues, en minutos (null sin ninguna)
 export const meanAge = (m, l) => (l.length ? l.reduce((a, i) => a + m.SNAP - m.C.rep[i], 0) / l.length : null);
-
 
 // El backlog al acabar cada uno de los n días desde d0 (minutos desde BASE): cuántas de `list` estaban abiertas. Una
 // issue está abierta desde su apertura hasta que se resuelve; una cancelada sin resolver, hasta su último cambio; una

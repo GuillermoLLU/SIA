@@ -20,9 +20,9 @@ test('SLAs, en Histórico (de partida): tras las cifras de arriba, ¿Empezamos a
   }
 });
 
-test('SLAs: Actual y Histórico, con los mismos cuadros; Actual, de lo abierto ahora (sea cual sea el periodo), y su sábana', () => {
+test('SLAs: Actual y Histórico, con los mismos cuadros; Actual, de lo abierto ahora (sea cual sea el periodo), y lo que exporta', () => {
   const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {}, showSheet: true }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
   const titles = (h) => [...h.matchAll(/<h3>([^<]*)<\/h3>|class="mt-sc-title">([^<]*)</g)].map((x) => x[1] || x[2]);
   const kpi = (h, l) => h.match(new RegExp(`<div class="mt-kpi-l">${l}</div><div class="mt-kpi-v">([^<]*)<`))?.[1];
   const past = tabs.render('sla', m.rows());
@@ -32,13 +32,14 @@ test('SLAs: Actual y Histórico, con los mismos cuadros; Actual, de lo abierto a
   assert.deepEqual([m.S.d0, m.S.d1], period);   // el periodo, como estaba
   assert.match(now, /data-sla-mode="now" aria-pressed="true"/);
   assert.deepEqual(titles(now), titles(past));   // los mismos cuadros
-  assert.ok(titles(now).includes('Lo que más prisa corre'));
+  assert.doesNotMatch(now, /Lo que más prisa corre|Sábana de incidencias/);
   // Indra: abierta, solo la media, sin empezar y fuera de su plazo (lleva 200 min; el de las medias, 120)
   assert.equal(kpi(now, 'Fuera de SLA'), undefined);   // sin KPI: con el selector de arriba
   assert.equal(kpi(now, 'Dentro del SLA'), '0 %');
   assert.deepEqual(ui.slaSheet.list, [2]);
-  assert.match(now, /<td>Sin empezar, fuera de plazo<\/td>/);
-  assert.match(now, /fuera desde hace 1,3 h/);   // 200 − 120 min
+  const col = (l) => ui.slaSheet.cols.find(([x]) => x === l)[1](m, 2);
+  assert.equal(col('Situación'), 'Sin empezar, fuera de plazo');
+  assert.equal(col('Para el plazo'), 'fuera desde hace 1,3 h');
   assert.doesNotMatch(now, /undefined|NaN/);
   assert.equal(tabs.render('sla', []), now);   // sea cual sea el periodo
   // comparando, también
@@ -85,7 +86,7 @@ test('SLAs: los KPIs se pinchan para filtrar sus incidencias (y se marcan al fil
 
 test('SLAs: sin el interruptor Dentro ⇄ Fuera; los KPIs, siempre en «dentro del SLA»', () => {
   const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {}, slaOut: true }, html = createTabs(m, createCharts(m, ui), ui).render('sla', m.rows());
+  const ui = { exp: {}, sort: {} }, html = createTabs(m, createCharts(m, ui), ui).render('sla', m.rows());
   assert.doesNotMatch(html, /mt-slasw|data-sla-side/);
   assert.match(html, /<div class="mt-kpi-l">Dentro del SLA<\/div>/);
   assert.doesNotMatch(html, /<div class="mt-kpi-l">Fuera de SLA<\/div>/);

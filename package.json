@@ -13,6 +13,7 @@
     "test:coverage": "node scripts/calidad/cobertura/cobertura.js",
     "test:mutation": "node scripts/calidad/mutacion/mutacion.js",
     "revision": "node scripts/calidad/revision/revision.js",
+    "mesa": "node web/src/metrics/pruebas/abrir-mesa.js",
     "test:rls": "scripts/rls-tests/run.sh",
     "test:platform": "scripts/platform-tests/run.sh",
     "app": "electron .",

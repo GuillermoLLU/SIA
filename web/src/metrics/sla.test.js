@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createModel } from './model.js';
 import { data } from './fixture.js';
-import { startBlocks, slaStats, slaPair, commonModules } from './sla.js';
+import { startBlocks, slaStats, slaPair } from './sla.js';
 
 const model = (sides = [{ company: 0 }, null]) => { const m = createModel(data()); m.S.sides = sides; m.refilter(); return m; };
 
@@ -20,9 +20,7 @@ test('los indicadores con el SLA de cada prioridad', () => {
   assert.deepEqual([s.nP[1], s.nP[3], s.nP[4]], [1, 1, 1]);
 });
 
-test('comparando: lo de cada lado por persona, y los módulos que tienen los dos', () => {
+test('comparando: lo de cada lado por persona', () => {
   const m = model([{ company: 0 }, { company: 1 }]), A = m.rows(), T = m.bySide(A);
   assert.deepEqual(slaPair(m, T).map((s) => [s.n, s.vol, s.H]), [[3, 3, 1], [1, 1, 1]]);
-  assert.deepEqual(commonModules(m, A, T, 1).map((x) => x.k), [2]);   // PACKING: una de cada; EWMS solo de Indra
-  assert.deepEqual(commonModules(m, A, T, 2), []);
 });

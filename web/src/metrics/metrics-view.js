@@ -20,7 +20,8 @@ import { FACES, faceOf, faceTabs, firstTab, routeTo, hasIncidentList } from './f
 import { periodLabel, presetRange, presetOf, PRESETS, prevRange, wholeMonth, rangeLabel } from './period.js';
 import { tabReportTitle, tabReportHead } from './tab-report.js';
 import { previewTabs } from './print.js';
-import { presetPick, pickPreset } from './quick-bar.js';
+import { firstClick } from './clicks.js';
+import { presetPick } from './quick-bar.js';
 import { mountPeriodPanel } from './period-panel.js';
 import { attachTip } from './tip.js';
 import { toggleProject } from './resolution.js';
@@ -47,7 +48,7 @@ const CHEVRON = svg('<path d="m6 9 6 6 6-6"/>');
 // team: una pestaña más, que es otra vista con sus propios datos, periodo y filtros (Equipo soporte): { id, label,
 // mount(host) → { show() } }. Se monta una vez, al abrirla; sus clics y su tarjeta se quedan en ella.
 // setTitle(texto): el título de la barra de arriba de SIA («Métricas», o «Métricas - Servicio» dentro de una vista).
-export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team = null }) => {
+export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team = null, themeVars = () => '' }) => {
   const teamHost = team && Object.assign(document.createElement('div'), { hidden: true });
   let teamView = null;
   for (const type of ['click', 'mousemove']) teamHost?.addEventListener(type, (e) => e.stopPropagation());
@@ -79,7 +80,7 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
   // encima de la vista. Sin datos (withClear: false), no hay histórico que borrar. Los informes y la lista de incidencias,
   // con los botones de la barra de filtros («Exportar PDF», exportTab; «Descargar incidencias», exportSheet).
   const moreMenu = (withClear = true) => `<div class="mt-menu"><button class="mt-btn mt-icon-btn mt-more" data-more aria-haspopup="menu" aria-expanded="false" aria-label="Más opciones" title="Más opciones"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
-    <div class="mt-pop mt-menu-pop" data-more-pop role="menu" hidden>${withClear ? '' : ''}<button role="menuitem" data-open-csv>Cargar CSV…</button><button role="menuitem" data-open-sql>Construir SQL…</button>${withClear ? '<button role="menuitem" class="mt-danger-item" data-clear>Eliminar histórico…</button>' : ''}</div></div>`;
+    <div class="mt-pop mt-menu-pop" data-more-pop role="menu" hidden><button role="menuitem" data-open-csv>Cargar CSV…</button><button role="menuitem" data-open-sql>Construir SQL…</button>${withClear ? '<button role="menuitem" class="mt-danger-item" data-clear>Eliminar histórico…</button>' : ''}</div></div>`;
   const setMenu = (on) => {
     const pop = $('[data-more-pop]');
     if (!pop) return;
@@ -228,11 +229,6 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
         || `<p class="mt-mut">${vsTsys ? 'Frente a T-Systems no se compara con personas: elige Indra, o cambia el otro lado.' : 'Nadie con ese nombre.'}</p>`;
     }
   };
-  // el otro lado: quitarlo (queda el primero) o poner en él una empresa, con un color libre si no estaba
-  const sideOps = {
-    off: () => { if (m.S.sides[1]) ({ sides: m.S.sides, colors } = withoutSide(m.S.sides, colors, 1)); },
-    add: (c) => { const had = !!m.S.sides[1]; m.S.sides[1] = { company: c }; if (!had) colors[1] = freeColor(colors[0]); },
-  };
   const closePops = () => { if (open === 'side1' && ui.sideAdd && !m?.S.sides[1]) ui.sideAdd = false; open = null; who = ''; };
   const togglePop = (which) => {
     const was = open;
@@ -250,7 +246,7 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
     // en Backlog no se compara nada (ni con otro lado ni con otro periodo): sin «Comparar» y, si se venía comparando, se quita
     if (NO_CMP_TABS.includes(tab)) {
       if (S.sides[1]) ({ sides: S.sides, colors } = withoutSide(S.sides, colors, 1));
-      ui.resCmp = null; ui.cmpPick = false; ui.sideAdd = false; ui.vsPeriod = null;
+      ui.sideAdd = false; ui.vsPeriod = null;
     }
     m.refilter();
     const A = m.rows();
@@ -302,7 +298,7 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
   const start = (data) => {
     m = data ? createModel(data) : null;
     m?.resetPeriod();   // de partida, los meses en los que tenemos algo abierto (model.js)
-    ui.exp = {}; ui.sort = {}; ui.colSort = {}; ui.jiraPick = null; ui.resCmp = null; ui.cmpPick = false; ui.sideAdd = false; ui.vsPeriod = null; ui.cliFilter = null; tab = firstTab(face, team) || 'resumen'; closePops();
+    ui.exp = {}; ui.sort = {}; ui.colSort = {}; ui.jiraPick = null; ui.sideAdd = false; ui.vsPeriod = null; ui.cliFilter = null; tab = firstTab(face, team) || 'resumen'; closePops();
     if (!m) return renderEmpty();
     tabs = createTabs(m, createCharts(m, ui), ui);
     if (face) openFrame(); else renderHub();
@@ -310,12 +306,9 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
   // Lo fijo de la vista elegida, su periodo y lo de dentro.
   const openFrame = () => {
     renderFrame();
-    // arriba del panel, las fechas rápidas: una lo aplica y lo cierra; con Ctrl (o Cmd), compara con el periodo de ahora
     panel = mountPeriodPanel($('[data-cal]'), { model: () => m, onPick: (close) => { toPeriod(); if (close) closePops(); render(); },
-      head: () => presetPick(m, ui),
-      onPreset: (key) => { const r = presetRange(m, key); if (r && pickPreset(m, ui, key, false, r, sideOps)) { toPeriod(); closePops(); render(); } },
-      // comparando (ui.cmpPick), un mes: el periodo de ahora frente a ese mes
-      onMonth: (k) => { if (!ui.cmpPick) return false; sideOps.off(); ui.resCmp = { a: 'cur', b: `m:${k}` }; ui.cmpPick = false; closePops(); render(); return true; } });
+      head: () => presetPick(m),
+      onPreset: (key) => { const r = presetRange(m, key); if (r) { m.setPeriod(...r); toPeriod(); closePops(); render(); } } });
     vsPanel = mountPeriodPanel($('[data-vs-cal]'), { model: vsModel, onPick: (close) => { if (close) closePops(); render(); },
       head: vsHead, onPreset: (key) => { ui.vsPeriod = { key }; closePops(); render(); } });
     render();
@@ -488,7 +481,7 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
     const options = faceTabs(face, null), labelOf = (k) => options.find(([o]) => o === k)?.[1] ?? k;
     const picked = options.some(([k]) => k === tab) ? [tab] : [options[0][0]];
     const faceName = faceOf(face)?.label || '';
-    previewTabs({ options, picked, logo: logoUrl, partsOf: (keys) => {
+    previewTabs({ options, picked, logo: logoUrl, vars: themeVars(), partsOf: (keys) => {
       const { S, DIMS } = m, A = m.rows(), names = m.NAMES(), cos = m.CO(), period = periodLabel(m);
       // cada pestaña, con su número de orden si hay varias (el mismo que en la vista previa: print.js, previewTabs)
       const body = vsCard(A) + keys.map((k, j) => `<h2 class="mt-rep-tab${j ? ' mt-rep-break' : ''}">${keys.length > 1 ? `${j + 1}. ` : ''}${esc(labelOf(k))}</h2>${tabs.render(k, A, { face })}`).join('');
@@ -514,11 +507,11 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
     // con datos, actualizar; sin datos, la primera carga con el periodo que se elige
     if (e.target.closest('[data-update]')) return m ? update() : modals.firstLoad();
     if (e.target.closest('[data-more]')) return setMenu($('[data-more-pop]')?.hidden === true);
-    if (e.target.closest('[data-export-tab]')) return exportTab();
+    if (e.target.closest('[data-export-tab]')) return firstClick(e.detail) ? exportTab() : undefined;
     const item = e.target.closest('[data-export-sheet],[data-open-csv],[data-open-sql],[data-clear]');
     if (item) {
       setMenu(false);
-      if (item.hasAttribute('data-export-sheet')) return tab === team?.id ? teamView?.exportSheet() : exportSheet();
+      if (item.hasAttribute('data-export-sheet')) return !firstClick(e.detail) ? undefined : tab === team?.id ? teamView?.exportSheet() : exportSheet();
       if (item.hasAttribute('data-open-csv')) return modals.csv();
       if (item.hasAttribute('data-clear')) return modals.clear();
       return modals.sql();
@@ -574,7 +567,7 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
       return render();
     }
     if (open && !pressedInPop() && !e.target.closest('.mt-pop')) { closePops(); renderPeriod(); renderSides(); }
-    const t = e.target.closest('[data-tab],[data-go],[data-rm],[data-exp],[data-sort],[data-evo],[data-evo-step],[data-qco],[data-cli-f],[data-times-mode],[data-times-by],[data-sla-mode],[data-mod-mode],[data-sla-side],[data-res-pop],[data-res-clear],[data-flk],[data-shk],[data-jc],[data-jc-clear],[data-esc-mode],[data-esc-nojira],[data-esc-by],[data-only],[data-reset-filters],[data-kf],[data-ring-sys],[data-f2],[data-f]');
+    const t = e.target.closest('[data-tab],[data-go],[data-rm],[data-exp],[data-sort],[data-evo],[data-evo-step],[data-cli-f],[data-times-mode],[data-times-by],[data-sla-mode],[data-mod-mode],[data-flk],[data-shk],[data-jc],[data-jc-clear],[data-esc-mode],[data-esc-nojira],[data-esc-by],[data-only],[data-reset-filters],[data-kf],[data-ring-sys],[data-f2],[data-f]');
     // la cabecera de una columna: ordenar la tabla por ella (table-sort.js; las que ya filtran u ordenan van por su lado)
     const colTh = !t && e.target.closest('th[data-colsort]');
     if (colTh) { toggleTableSort(colTh, ui.colSort); render(); return; }
@@ -596,22 +589,12 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
     }
     else if (d.evo) ui.evo = d.evo;   // Histórico: la evolución del backlog o entrantes frente a atendidas
     else if (d.evoStep) ui.evoStep = d.evoStep;   // la evolución del backlog: por días, semanas o meses
-    // La barra de arriba (quick-bar.js): la empresa y las fechas rápidas (con Ctrl, o Cmd, se comparan con lo elegido) y
-    // «Comparar»: abrir o cerrar su pop-up y aplicar lo elegido en él. Un periodo frente a otro (ui.resCmp, del Resumen)
-    // o el mismo frente a T-Systems (el otro lado: vale para todas las pestañas); son excluyentes
     else if (d.timesMode) ui.timesNow = d.timesMode === 'now';   // Análisis tiempos: Actual o Histórico
     else if (d.timesBy) ui.timesBy = d.timesBy;   // y su desglose, por módulo o por centro
     else if (d.slaMode) ui.slaNow = d.slaMode === 'now';   // SLAs: Actual o Histórico
     else if (d.modMode) ui.modNow = d.modMode === 'now';   // Módulos y focos: Actual o Histórico
-    else if (d.slaSide) ui.slaOut = d.slaSide === 'out';   // y si sus KPIs dan el % dentro o fuera del SLA
     // Pendiente de cliente: filtrar su sábana por un KPI o un motivo (otra vez, o vacío, lo quita)
     else if (d.cliF != null) ui.cliFilter = !d.cliF || ui.cliFilter === d.cliF ? null : d.cliF;
-    // la empresa: clic, mirarla; con Ctrl (o Cmd) o en el modo comparar, compararla con la marcada
-    else if (d.qco != null) { if (!pickCompany(m, ui, Number(d.qco), e.ctrlKey || e.metaKey || ui.cmpPick, sideOps)) return; ui.cmpPick = false; }
-    // «Comparar»: entrar en el modo comparar (o salir), con el calendario abierto para elegir con qué
-    else if (d.resPop != null) { ui.cmpPick = !ui.cmpPick; if (ui.cmpPick) { render(); return togglePop('calendar'); } }
-    // y su ×: quita la comparación, sea de periodos o de empresas, o cancela la elección
-    else if (d.resClear != null) { if (!ui.cmpPick) { if (S.sides[1]) ({ sides: S.sides, colors } = withoutSide(S.sides, colors, 1)); ui.resCmp = null; } ui.cmpPick = false; }
     else if (d.flk) {   // y en estas, centrarse en una serie (otro clic, soltarla; Ctrl+clic, sumarla), como en los filtros
       const f = ui.flowFocus || [], k = d.flk;
       ui.flowFocus = e.ctrlKey || e.metaKey ? (f.includes(k) ? f.filter((x) => x !== k) : [...f, k]) : f.includes(k) ? f.filter((x) => x !== k) : [k];
@@ -670,7 +653,6 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && $('[data-more-pop]') && !$('[data-more-pop]').hidden) return setMenu(false);
     if (!m || root.hidden || e.key !== 'Escape') return;
-    if (ui.cmpPick) { ui.cmpPick = false; closePops(); render(); return; }   // el modo comparar: cancelarlo
     if (open) { closePops(); renderPeriod(); renderSides(); return; }
   });
 
