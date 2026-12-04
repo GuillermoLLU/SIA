@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { abrirSia } from '../../../ui/pruebas/ayudantes-e2e.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
-import { CONTACTO, FILA, FOTO } from './constantes-e2e.js';
+import { COGIDAS, CONTACTO, FILA, FOTO, QUIEN_TRABAJA } from './constantes-e2e.js';
 
 export const conFoto = (casa) => {
   const carpeta = path.join(casa, 'workspace', 'issues');
@@ -9,6 +10,8 @@ export const conFoto = (casa) => {
   fs.writeFileSync(path.join(carpeta, 'foto.json'), JSON.stringify(FOTO));
   return {};
 };
+
+export const abrirConLaMesa = (t) => abrirSia(t, { usuario: QUIEN_TRABAJA, entorno: conFoto, cogidas: COGIDAS });
 
 export const abrirLaIssue = async (pagina) => {
   await pagina.click(FILA);

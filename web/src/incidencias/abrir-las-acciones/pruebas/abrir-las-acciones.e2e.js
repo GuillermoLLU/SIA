@@ -1,15 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { abrirSia } from '../../../ui/pruebas/ayudantes-e2e.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { E2E } from '../../../ui/pruebas/constantes.js';
-import { abrirElContacto, abrirLaIssue, arrastrarHastaLaEsquina, cerrada, conFoto, cuantas, elegir } from './ayudantes-e2e.js';
-import { COGIDAS, ESQUINA, MENSAJE, QUIEN_TRABAJA } from './constantes-e2e.js';
-
-const abrir = (t) => abrirSia(t, { usuario: QUIEN_TRABAJA, entorno: conFoto, cogidas: COGIDAS });
+import { abrirConLaMesa, abrirElContacto, abrirLaIssue, arrastrarHastaLaEsquina, cerrada, cuantas, elegir } from './ayudantes-e2e.js';
+import { ESQUINA, MENSAJE } from './constantes-e2e.js';
 
 test('Abrir las acciones: la ventana de una acción se cierra con Cancelar y pulsando fuera; apretar dentro y soltar fuera no la cierra ni pierde lo escrito', E2E, async (t) => {
-  const { pagina, errores } = await abrir(t);
+  const { pagina, errores } = await abrirConLaMesa(t);
   await abrirLaIssue(pagina);
   await abrirElContacto(pagina);
   await pagina.click('[data-act-cancel]');
@@ -24,7 +21,7 @@ test('Abrir las acciones: la ventana de una acción se cierra con Cancelar y pul
 });
 
 test('Abrir las acciones: Abrir WAR-ROOM avisa y deja la pantalla de trabajo como estaba', E2E, async (t) => {
-  const { pagina, errores } = await abrir(t);
+  const { pagina, errores } = await abrirConLaMesa(t);
   await abrirLaIssue(pagina);
   await elegir(pagina, '[data-act="warroom"]');
   await pagina.waitForSelector(`${conMarca('aviso')}:not([hidden])`);
@@ -32,7 +29,7 @@ test('Abrir las acciones: Abrir WAR-ROOM avisa y deja la pantalla de trabajo com
 });
 
 test('Abrir las acciones: desde Seguimiento, «Traspasar» de una mía abre su traspaso y «Reasignar» de un escalado del equipo, su reasignación', E2E, async (t) => {
-  const { pagina, errores } = await abrir(t);
+  const { pagina, errores } = await abrirConLaMesa(t);
   await pagina.hover('[data-list="waiting"] [data-id="INC2"]');
   await pagina.click('[data-desk-transfer]');
   await pagina.waitForSelector(conMarca('ventana-del-traspaso'));

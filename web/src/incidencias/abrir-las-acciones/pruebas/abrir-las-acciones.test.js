@@ -2,17 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { AVISO_DEL_WAR_ROOM } from '../constantes.js';
 import { apretar, clicar, elemento, montar, nombrarCallbacks, pintarLaVentana, ventanaAbierta } from './ayudantes.js';
-import { CERRADOS, DE_LA_MESA, ENTRADAS, ESCALADO, ISSUE } from './constantes.js';
-
-const ABRE = {
-  resolve: ['abre', 'resolver', 'INC1', ISSUE.link, 'cerrar'],
-  split: ['abre', 'divisor', ISSUE, 'cerrar'],
-  call: ['abre', 'llamada', 'INC1', ENTRADAS, ISSUE.notes, 'cerrar'],
-  contact: ['abre', 'contacto', 'INC1', 'cerrar'],
-  transfer: ['abre', 'traspaso', ISSUE, 'cerrar'],
-  chase: ['abre', 'reclamacion', ISSUE, 'cerrar'],
-  reassign: ['abre', 'reasignacion', { ...ISSUE, owner: 'Lola' }, 'cerrar'],
-};
+import { ABRE, CERRADOS, DE_LA_MESA, ESCALADO, ISSUE } from './constantes.js';
 
 for (const [clave, abre] of Object.entries(ABRE)) {
   test(`elegir «${clave}» cierra la ventana que hubiera y abre la suya con la issue abierta, y devuelve lo que devuelve al abrirse`, (t) => {
