@@ -8,7 +8,7 @@ export const esconder = (t) => {
   t.abierta = null;
 };
 
-export const ensenar = (t, icono) => {
+const ensenar = (t, icono) => {
   if (t.abierta?.icono === icono) return;
   esconder(t);
   const caja = icono.querySelector(CAJA);
