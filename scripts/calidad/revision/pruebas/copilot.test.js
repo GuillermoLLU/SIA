@@ -54,3 +54,14 @@ test('lee las peticiones en tramas o en líneas, y las manda igual que llegan', 
   enLinea({ id: 2, result: {} });
   assert.deepEqual([mandados.map((m) => m.id), escritos], [[1, 2, 3], ['Content-Length: 36\r\n\r\n{"jsonrpc":"2.0","id":1,"result":{}}', '{"jsonrpc":"2.0","id":2,"result":{}}\n']]);
 });
+
+test('un mensaje vacío también tiene su vuelta, con lo dicho vacío; lo que no conoce lo contesta vacío y no hace nada más', (t) => {
+  conHomeTemporal(t);
+  const { chat, mandados } = chatQueApunta();
+  atender(chat, { id: 10, method: 'session.send', params: { sessionId: 's2', prompt: '' } });
+  const dicho = mandados[1].params.event.data;
+  const vuelta = tiposDe(mandados).length;
+  mandados.length = 0;
+  atender(chat, { id: 11, method: 'models.list' });
+  assert.deepEqual([dicho, vuelta, mandados], [{ content: '' }, 12, [{ id: 11, result: {} }]]);
+});

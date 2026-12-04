@@ -29,3 +29,11 @@ test('al contestar, la pregunta se da por contestada con lo elegido, tal cual, y
     ['session.idle', {}],
   ]);
 });
+
+test('sin nada elegido (la respuesta vacía, como la manda el bridge), la da por contestada sin respuesta y acaba igual', () => {
+  assert.deepEqual(contestadaDe(1, ''), [
+    ['tool.execution_complete', { toolCallId: 'pregunta-1', success: true, result: { content: 'User selected: ' } }],
+    ['assistant.message', { messageId: 'acaba-1', content: 'Contestaste «». No hago nada más: es la revisión.' }],
+    ['session.idle', {}],
+  ]);
+});
