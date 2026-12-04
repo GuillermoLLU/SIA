@@ -17,7 +17,7 @@ La tarjeta «Histórico semanal» de la mesa, en su columna de la derecha, debaj
 - Compartido global: `ui/html.js` (`esc`).
 - Compartido global, solo en las pruebas: en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) y `ayudantes-marcas.js` (`conMarca`), con la foto de una issue tuya en el workspace del bridge.
 
-Las barras de cada semana (`barrasDe`) ya no están en `web/src/issues/format.js`: solo las usa esta tarjeta.
+Las barras de cada semana (`barrasDe`) son suyas: solo las usa esta tarjeta.
 
 La lógica pura (`ayudantes-reglas.js`: las barras, si hay algo medido y el día de una semana) y las semanas que pinta (`ayudantes-vista.js`) llevan unitarias y mutantes; la tarjeta, unitarias de lo que pinta.
 

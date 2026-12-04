@@ -28,7 +28,7 @@ Lo que devuelve lo usa la composición: `ensenar()` al entrar en Issues; `pintar
 - Compartido global: `ui/html.js` (`esc`), `ui/crossfade.js` (el fundido al volver con lo nuevo) y `ui/picker.js` (`openPicker`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-marcas.js` (`conMarca`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), con y sin la foto de una issue tuya en el workspace del bridge.
 
-De cuándo son los datos y si están al día (`deCuandoEs`) es copia de `snapshotInfo` de `web/src/issues/format.js`, que sigue usando el Backlog.
+De cuándo son los datos y si están al día (`deCuandoEs`) lo lleva también [ver-backlog](../ver-backlog/), con su copia: solo lo usan las dos.
 
 La lógica pura (`ayudantes-reglas.js`: las listas, si hay que repintar y de cuándo son los datos), lo que da a cada pieza (`ayudantes-piezas.js`) y el panel que pinta (`ayudantes-vista.js`) llevan unitarias y mutantes; pintarse, ponerse al día, entrar y volver, unitarias con el DOM simulado y relojes falsos, y el e2e.
 

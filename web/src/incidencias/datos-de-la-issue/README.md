@@ -22,7 +22,7 @@ La feature escucha en la raíz de la mesa el clic en su cabecera. Recogerla ente
 - Compartido global: `ui/html.js` (`esc`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-marcas.js` (`conMarca`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con una issue tuya en el workspace del bridge.
 
-El estado de la issue con desde cuándo y a quién espera (`estadoDe`) ya no está en `web/src/issues/format.js`: solo lo usa esta tarjeta.
+El estado de la issue con desde cuándo y a quién espera (`estadoDe`) es suyo: solo lo usa esta tarjeta.
 
 La lógica pura (`ayudantes-reglas.js`: el estado de la issue) lleva unitarias y mutantes; la de las fechas, en el compartido.
 

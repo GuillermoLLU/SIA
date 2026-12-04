@@ -20,7 +20,7 @@ Sin sitio, las cajas se estrechan y dejan la explicación solo al pasar el rató
 - Compartido global: `ui/html.js` (`esc`).
 - Compartido global, solo en las pruebas: en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) y `ayudantes-marcas.js` (`conMarca`), con la foto de una issue tuya en el workspace del bridge.
 
-Cómo se escribe una duración (`duracion`) es copia de `duration` de `web/src/issues/format.js`, aún sin migrar, que la sigue usando para cuánto hace en el Backlog.
+Cómo se escribe una duración (`duracion`) es la misma que usa cuánto hace (`hace`) del compartido de incidencias, que no la da suelta: la lleva como copia.
 
 La lógica pura (`ayudantes-reglas.js`: la duración, a tiempo y en coger) y la caja de una cifra (`ayudantes-vista.js`) llevan unitarias y mutantes; la fila, unitarias de lo que pinta.
 

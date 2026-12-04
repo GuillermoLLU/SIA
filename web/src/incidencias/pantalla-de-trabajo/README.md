@@ -24,7 +24,7 @@ La feature escucha en la raíz de la mesa los clics en sus pestañas (y avisa co
 - Compartido global: `ui/html.js` (`esc`); los botones (`.lab-btn`) y la entrada de las cajas (`ai-in`), de `style.css`.
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-marcas.js` (`conMarca`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con una issue tuya en el workspace del bridge.
 
-Ya no está en `web/src/issues/work-screen.js`, que desaparece: las notas de Remedy del panel del Backlog, que también estaban ahí, son del Backlog (`web/src/backlog/worklog.js`).
+Ya no está en `web/src/issues/work-screen.js`, que desaparece: las notas de Remedy del panel del Backlog, que también estaban ahí, son del panel de una issue del Backlog ([ver-issue-del-backlog](../ver-issue-del-backlog/)).
 
 La lógica pura (`ayudantes-reglas.js`: en qué pestaña sale) y la pantalla que pinta (`ayudantes-vista.js`) llevan unitarias y mutantes; las pestañas, ampliar el chat, volver y la entrada, unitarias con el DOM simulado y el e2e.
 

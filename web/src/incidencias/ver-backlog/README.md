@@ -16,10 +16,10 @@ La lista del Backlog: la cola del equipo, lo que nadie tiene aún, en el orden e
 
 - `api`: el cliente del Backlog del bridge (`list(regla)`, `GET /api/backlog?rule=`).
 - `avisar`: el aviso de la app.
-- `lateral`: el panel lateral de una issue, que la lista pinta a su derecha: `abierta()`, el id de la que está abierta (o ninguno), y `html(ahora)`, su contenido, con la hora de la última carga de la lista.
-- `alPulsarFila(id)`: lo que hace la vista heredada al pulsar una fila: abrir su panel o, si ya está abierta, cerrarlo.
+- `lateral`: el panel lateral de una issue ([ver-issue-del-backlog](../ver-issue-del-backlog/)), que la lista pinta a su derecha: `abierta()`, el id de la que está abierta (o ninguno), y `html(ahora)`, su contenido, con la hora de la última carga de la lista.
+- `alPulsarFila(id)`: lo que pasa al pulsar una fila: el `alternar` del panel, que la abre o, si ya está abierta, la cierra.
 
-Lo que devuelve lo usa la vista heredada: `ensenar()` al entrar en el Backlog; `pintar()` al abrir o cerrar el panel lateral; y `ponerseAlDia()` tras asignar una issue.
+Lo que devuelve lo usa la vista heredada: `ensenar()` al entrar en el Backlog; `pintar()` cuando el panel lateral se abre o se cierra; y `ponerseAlDia()` tras asignar una issue.
 
 ## De qué depende
 
@@ -36,4 +36,4 @@ Las pruebas encuentran la página, las tarjetas, la lista, el vacío, la falta d
 
 ## Estilos
 
-`ver-backlog.css`: la página, las tarjetas con el punto de su color y la marcada, la cabecera con el buscador, cuántas se ven, el orden y la fecha que recarga, la lista con su propio scroll y sus filas (la abierta, marcada), y el vacío. Ya no están en `web/src/backlog/backlog.css`, que se queda con el panel lateral y las notas de Remedy.
+`ver-backlog.css`: la página, las tarjetas con el punto de su color y la marcada, la cabecera con el buscador, cuántas se ven, el orden y la fecha que recarga, la lista con su propio scroll y sus filas (la abierta, marcada), y el vacío. Ya no están en `web/src/backlog/backlog.css`. El vacío (`.bl-empty`) lo lleva también, como copia, [ver-issue-del-backlog](../ver-issue-del-backlog/) para su «Cargando…».
