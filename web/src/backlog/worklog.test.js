@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { worklogHtml, firstLine } from './worklog.js';
+import { firstLine } from './ayudantes-worklog.js';
+import { worklogHtml } from './worklog.js';
 
 test('las notas de Remedy en tarjetas (el panel del Backlog): con quién y cuándo, escapadas; vacías o sin columna, su aviso', () => {
   const wl = [{ at: '2026-10-06 14:40', who: 'ANA <L>', text: 'Llamada <al> centro' }, { at: '2026-10-06 15:10', who: 'LUIS', text: 'Sin respuesta' }];

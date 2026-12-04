@@ -1,7 +1,7 @@
 import { esc } from '../ui/html.js';
 import { whenLabel, newestFirst } from '../issues/format.js';
+import { firstLine } from './ayudantes-worklog.js';
 
-export const firstLine = (text) => { const l = String(text).trim().split('\n')[0]; return l.length > 90 ? `${l.slice(0, 90)}…` : l; };
 export const worklogHtml = (worklog, now = new Date()) => {
   if (!worklog) return '<p class="iss-empty">La foto cargada no trae las notas de Remedy: carga un CSV nuevo de la consulta.</p>';
   if (!worklog.length) return '<p class="iss-empty">Sin notas de trabajo en Remedy.</p>';
