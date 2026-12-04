@@ -9,7 +9,7 @@ La caja de escribir y su pie flotan sobre la conversación. Al subir por el hilo
 ## De qué depende
 
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-marcas.js` (`conMarca`) y `ui/pruebas/constantes.js` (`E2E`), en el e2e.
-- Compartido del dominio, solo en las pruebas: `compartido/pruebas/ayudantes-e2e.js` (`abrirChat`), en el e2e; y del compartido global, `ui/pruebas/constantes-copilot.js` (`ACABADO`, el fin de un turno del Copilot falso).
+- Compartido del dominio, solo en las pruebas: `compartido/pruebas/ayudantes-e2e.js` (`abrirChat`) y `constantes.js` (`ACABADO`), en el e2e.
 
 ## Estilos
 
