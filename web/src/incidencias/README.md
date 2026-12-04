@@ -53,6 +53,8 @@ La mitad web del dominio incidencias: las issues del servicio que trabaja el equ
 
 Las reglas de estilo que una feature comparte todavía con `web/src/issues/issues.css`, que sigue cargándose porque la importa el Backlog, las lleva como copia dentro de la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: una copia sin capa se carga después y pisa las reglas de la mesa con la misma especificidad, como pasaba con el relleno de sus columnas y de la pantalla de trabajo.
 
+Las que usan tres o más features van, sin capa, a su hoja del compartido (`ventana.css`, `tarjeta.css` y `vacio.css`), aunque `issues.css` aún tenga una igual: dicen lo mismo, y cada feature importa la hoja del compartido antes que la suya (y `tarjeta.css` antes que `columna.css`, que la refina), así que no pisan ninguna regla de la mesa.
+
 
 [compartido](compartido/): lo que usan tres o más features del dominio (quién ve una nota y sus iconos, la flecha de desplegar, las etiquetas del método, el teléfono delante de una nota de llamada, qué etiquetas son de llamada, los nombres de los estados, de las criticidades y de los motivos, las fechas de una issue, su origen y quién lo conoce, su ruta en el bridge y dejarle una nota, el aviso y los campos de las ventanas, el fondo y los estilos del formulario de las ventanas y la frase de los diálogos, la tarjeta de la mesa con su cabecera, y el vacío de una lista). Lo que usa con otros dominios es del compartido global de la web, en `web/src/ui/` y, para las pruebas, en [web/src/ui/pruebas](../ui/pruebas/).
 
