@@ -1,6 +1,6 @@
 # construir-sql (bridge)
 
-`GET /api/metrics/sql?from=AAAA-MM-DD&to=AAAA-MM-DD`: la consulta de Remedy de las incidencias del grupo abiertas en ese periodo (los dos días incluidos), `{ sql }`, para copiarla a Snowflake y cargar su CSV. Solo es texto: SIA no la ejecuta. Las fechas van escritas en el texto, así que se validan antes.
+`GET /api/metrics/sql?from=AAAA-MM-DD&to=AAAA-MM-DD`: la consulta de Remedy de las incidencias del grupo abiertas en ese periodo (los dos días incluidos), `{ sql }`, para copiarla a Snowflake y cargar su CSV. Solo es texto: SIA no la ejecuta. Las fechas van escritas en el texto, así que se validan antes. Su mitad web, la ventana que la pide y la enseña, es [construir-sql](../../../web/src/metricas/construir-sql/).
 
 | Respuesta | Cuándo |
 |---|---|
