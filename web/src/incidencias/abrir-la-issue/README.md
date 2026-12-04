@@ -10,7 +10,7 @@ Abrir una issue desde la mesa: al pulsar su fila (en En curso, Resueltas, Seguim
 
 ## Cómo se invoca
 
-`crearApertura(raiz, { api, pantalla, seguimiento, piezas, alArrancarElChat, abrirChat, laMesa, alAbrir, avisarDelFallo })` devuelve `{ abrir(id), abierta(), cerrarElChat(), soltar() }`. La composición (`web/src/main.js`) se la da tal cual a la mesa heredada (`web/src/issues/issues-view.js`, aún sin migrar), que la crea con:
+`crearApertura(raiz, { api, pantalla, seguimiento, piezas, alArrancarElChat, abrirChat, laMesa, alAbrir, avisarDelFallo })` devuelve `{ abrir(id), abierta(), cerrarElChat() }`. La composición (`web/src/main.js`) se la da tal cual a la mesa heredada (`web/src/issues/issues-view.js`, aún sin migrar), que la crea con:
 
 - `api`: el cliente de la mesa del bridge (`get`, `GET /api/issues/:id`, [ver-issue](../../../../server/incidencias/ver-issue/)).
 - `pantalla`: la pantalla de trabajo ([pantalla-de-trabajo](../pantalla-de-trabajo/)), que pinta lo que le da y tiene el hueco del chat.
@@ -22,7 +22,7 @@ Abrir una issue desde la mesa: al pulsar su fila (en En curso, Resueltas, Seguim
 - `alAbrir()`: lo que hace la mesa heredada al abrirla, con la issue ya en `abierta()`: dejar el panel, cerrar la ventana de una acción y esconder la caja de [ver-el-traspaso](../ver-el-traspaso/).
 - `avisarDelFallo(mensaje)`: el aviso en rojo.
 
-Lo que devuelve lo usa la mesa heredada: `abrir(id)` para abrir la que le toca al coger la siguiente ([coger-siguiente](../coger-siguiente/)) y volver a abrir la que me quedo con la issue abierta ([reasignar-escalado](../reasignar-escalado/)); `abierta()`, para darle la issue abierta a [devolver-a-la-cola](../devolver-a-la-cola/), [editar-nota](../editar-nota/) y [abrir-las-acciones](../abrir-las-acciones/); `cerrarElChat()` antes de pintar el panel y al salir de Issues; y `soltar()` al salir de Issues, para dejar de escuchar.
+Lo que devuelve lo usa la mesa heredada: `abrir(id)` para abrir la que le toca al coger la siguiente ([coger-siguiente](../coger-siguiente/)) y volver a abrir la que me quedo con la issue abierta ([reasignar-escalado](../reasignar-escalado/)); `abierta()`, para darle la issue abierta a [devolver-a-la-cola](../devolver-a-la-cola/), [editar-nota](../editar-nota/) y [abrir-las-acciones](../abrir-las-acciones/); y `cerrarElChat()` antes de pintar el panel.
 
 ## De qué depende
 

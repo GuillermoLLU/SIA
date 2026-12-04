@@ -6,7 +6,7 @@ Mientras tanto, el botón se apaga y su icono gira, así que mira una sola vez a
 
 ## Cómo se invoca
 
-`crearMirada(raiz, { api, avisar, avisarDelFallo, alMirar })` devuelve `{ boton, soltar() }`. La composición (`web/src/main.js`) se la da a la mesa (`web/src/issues/issues-view.js`, aún sin migrar) como `crearMirada`, con el cliente del bridge; la mesa le pasa su raíz, su aviso y el de los fallos, y cómo volver a leerse (`alMirar`). La mesa da el botón (`boton`) a [seguir-escalados](../seguir-escalados/), que lo pinta en la cabecera de la tarjeta Seguimiento; la feature escucha en la raíz de la mesa el clic en él, y `soltar()`, al salir de Issues, deja de escuchar.
+`crearMirada(raiz, { api, avisar, avisarDelFallo, alMirar })` devuelve `{ boton }`. La composición (`web/src/main.js`) se la da a la mesa (`web/src/issues/issues-view.js`, aún sin migrar) como `crearMirada`, con el cliente del bridge; la mesa le pasa su raíz, su aviso y el de los fallos, y cómo volver a leerse (`alMirar`). La mesa da el botón (`boton`) a [seguir-escalados](../seguir-escalados/), que lo pinta en la cabecera de la tarjeta Seguimiento; la feature escucha en la raíz de la mesa el clic en él.
 
 ## De qué depende
 

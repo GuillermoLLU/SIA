@@ -11,7 +11,7 @@ El panel de la mesa de cada persona, la vista Issues: arriba sus cifras; debajo,
 
 ## Cómo se invoca
 
-`crearMesa(raiz, { api, piezas, ocupadas, alPintar, alVolverConLaIssue })` devuelve `{ ensenar(), pintar(), ponerseAlDia(), volverAlPanel(), volverConLoNuevo(alTenerla), dejarPorUnaIssue(), ponerseAlDiaOVolverALaIssue(volver), datos(), soltar() }`. La composición (`web/src/main.js`) se la da tal cual a la mesa heredada (`web/src/issues/issues-view.js`, aún sin migrar), que la crea con:
+`crearMesa(raiz, { api, piezas, ocupadas, alPintar, alVolverConLaIssue })` devuelve `{ ensenar(), pintar(), ponerseAlDia(), volverAlPanel(), volverConLoNuevo(alTenerla), dejarPorUnaIssue(), ponerseAlDiaOVolverALaIssue(volver), datos() }`. La composición (`web/src/main.js`) se la da tal cual a la mesa heredada (`web/src/issues/issues-view.js`, aún sin migrar), que la crea con:
 
 - `api`: el cliente de la mesa del bridge (`desk`, `GET /api/issues`, [ver-mesa](../../../../server/incidencias/ver-mesa/)).
 - `piezas`: lo que pinta cada feature: las cifras ([ver-mis-cifras](../ver-mis-cifras/)), En curso ([ver-en-curso](../ver-en-curso/)), Seguimiento ([seguir-escalados](../seguir-escalados/)), Resueltas ([ver-resueltas](../ver-resueltas/)), Hoy ([ver-mi-dia](../ver-mi-dia/)) con la fecha de los datos y el botón de cargar ([cargar-foto](../cargar-foto/)) y el de coger la siguiente ([coger-siguiente](../coger-siguiente/)), la Llamada de un centro ([atender-llamada](../atender-llamada/)) y el histórico ([ver-mi-historico](../ver-mi-historico/)).
@@ -19,7 +19,7 @@ El panel de la mesa de cada persona, la vista Issues: arriba sus cifras; debajo,
 - `alPintar`: lo que hay que cerrar antes de pintarla (el chat de la issue, con [abrir-la-issue](../abrir-la-issue/), y la caja de [ver-el-traspaso](../ver-el-traspaso/)).
 - `alVolverConLaIssue`: volver a la issue abierta ([pantalla-de-trabajo](../pantalla-de-trabajo/)).
 
-Lo que devuelve lo usa la mesa heredada: `ensenar()` al entrar en Issues; `pintar()` al cambiar de pestaña en Seguimiento o al empezar a cargar el CSV; `ponerseAlDia()` tras coger, devolver, traspasar, mirar los Jira o cargar el CSV; `ponerseAlDiaOVolverALaIssue(volver)` al quedarse un escalado de otro ([reasignar-escalado](../reasignar-escalado/)), con cómo volver a abrir la issue; `volverAlPanel()` desde la pantalla de trabajo; `volverConLoNuevo(alTenerla)` al resolver o escalar, con lo que cierra la ventana cuando llega la mesa; `dejarPorUnaIssue()` al abrir una issue; `datos()` para que [abrir-la-issue](../abrir-la-issue/) sepa si la issue es tuya y [abrir-las-acciones](../abrir-las-acciones/) saque de la mesa el escalado o la issue de una fila; y `soltar()` al salir de Issues.
+Lo que devuelve lo usa la mesa heredada: `ensenar()` al entrar en Issues; `pintar()` al cambiar de pestaña en Seguimiento o al empezar a cargar el CSV; `ponerseAlDia()` tras coger, devolver, traspasar, mirar los Jira o cargar el CSV; `ponerseAlDiaOVolverALaIssue(volver)` al quedarse un escalado de otro ([reasignar-escalado](../reasignar-escalado/)), con cómo volver a abrir la issue; `volverAlPanel()` desde la pantalla de trabajo; `volverConLoNuevo(alTenerla)` al resolver o escalar, con lo que cierra la ventana cuando llega la mesa; `dejarPorUnaIssue()` al abrir una issue; `datos()` para que [abrir-la-issue](../abrir-la-issue/) sepa si la issue es tuya y [abrir-las-acciones](../abrir-las-acciones/) saque de la mesa el escalado o la issue de una fila.
 
 ## De qué depende
 

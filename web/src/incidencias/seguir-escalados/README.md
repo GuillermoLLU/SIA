@@ -15,14 +15,14 @@ Mientras se abre la ventana, el botón se apaga, así que se abre una sola aunqu
 
 ## Cómo se invoca
 
-`crearSeguimientoDeEscalados(raiz, { refrescar, avisarDelFallo, alElegir, alTraspasar, alReasignar })` devuelve `{ tarjetaHtml({ mias, escalados, ahora }), soltar() }`. La composición (`web/src/main.js`) se la da tal cual a la mesa (`web/src/issues/issues-view.js`, aún sin migrar), porque no usa el bridge. La mesa le pasa:
+`crearSeguimientoDeEscalados(raiz, { refrescar, avisarDelFallo, alElegir, alTraspasar, alReasignar })` devuelve `{ tarjetaHtml({ mias, escalados, ahora }) }`. La composición (`web/src/main.js`) se la da tal cual a la mesa (`web/src/issues/issues-view.js`, aún sin migrar), porque no usa el bridge. La mesa le pasa:
 
 - su raíz y su aviso de fallos;
 - el botón de Refrescar de [mirar-los-jira](../mirar-los-jira/) (`refrescar`), para la cabecera;
 - cómo repintarse al elegir Mías o Equipo (`alElegir`);
 - cómo abrir el traspaso (`alTraspasar(id)`) y la reasignación (`alReasignar(id)`), los `traspasar` y `reasignar` de [abrir-las-acciones](../abrir-las-acciones/), que abren las ventanas de [traspasar-issue](../traspasar-issue/) y [reasignar-escalado](../reasignar-escalado/).
 
-El panel de la mesa ([ver-la-mesa](../ver-la-mesa/)), al que se la pasa la mesa, pinta la tarjeta que le da `tarjetaHtml`, con sus pendientes (`mias`), los escalados del equipo con cuándo se miraron sus Jira (`escalados`, tal como los da `GET /api/issues`) y la hora (`ahora`). La feature escucha en la raíz de la mesa los clics en las pestañas y en los botones de las filas, y `soltar()`, al salir de Issues, deja de escuchar.
+El panel de la mesa ([ver-la-mesa](../ver-la-mesa/)), al que se la pasa la mesa, pinta la tarjeta que le da `tarjetaHtml`, con sus pendientes (`mias`), los escalados del equipo con cuándo se miraron sus Jira (`escalados`, tal como los da `GET /api/issues`) y la hora (`ahora`). La feature escucha en la raíz de la mesa los clics en las pestañas y en los botones de las filas.
 
 Abrir una issue al pulsar su fila lo hace [abrir-la-issue](../abrir-la-issue/), como en las columnas de la mesa (por su `data-id`). La caja de la marca de traspasada la coloca [ver-el-traspaso](../ver-el-traspaso/), que la mesa monta en su raíz y lo hace con todas las de la raíz.
 

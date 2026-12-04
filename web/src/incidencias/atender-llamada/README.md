@@ -18,7 +18,7 @@ Cancelar, Escape o pulsar el fondo cierran la ventana sin guardar; empezar a pul
 
 ## Cómo se invoca
 
-`crearAtenderLlamada(raiz, { api, avisar })` devuelve `{ tarjeta, ocupada(), soltar() }`. La composición (`web/src/main.js`) se la da a la mesa (`web/src/issues/issues-view.js`, aún sin migrar) como `crearAtenderLlamada`, con el cliente del bridge; la mesa le pasa su raíz y su aviso, da `tarjeta` (el HTML de la tarjeta) y `ocupada()` (con algo escrito en el buscador, con el foco en él o con la ventana abierta) al panel de la mesa ([ver-la-mesa](../ver-la-mesa/)), que la pinta en su columna y no se pone al día solo mientras está ocupada, y la suelta con `soltar()` al salir de Issues, que para la búsqueda pendiente, cierra la ventana, no deja que se abra una que se estaba pidiendo y deja de escuchar la mesa. La feature escucha en la raíz de la mesa lo que se escribe, se pulsa y se teclea en su tarjeta; la ventana va en el `body`, fuera de la mesa, con sus propios colores, y la atiende ella.
+`crearAtenderLlamada(raiz, { api, avisar })` devuelve `{ tarjeta, ocupada() }`. La composición (`web/src/main.js`) se la da a la mesa (`web/src/issues/issues-view.js`, aún sin migrar) como `crearAtenderLlamada`, con el cliente del bridge; la mesa le pasa su raíz y su aviso, da `tarjeta` (el HTML de la tarjeta) y `ocupada()` (con algo escrito en el buscador, con el foco en él o con la ventana abierta) al panel de la mesa ([ver-la-mesa](../ver-la-mesa/)), que la pinta en su columna y no se pone al día solo mientras está ocupada. La feature escucha en la raíz de la mesa lo que se escribe, se pulsa y se teclea en su tarjeta; la ventana va en el `body`, fuera de la mesa, con sus propios colores, y la atiende ella.
 
 ## De qué depende
 

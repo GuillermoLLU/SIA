@@ -10,7 +10,7 @@ Las ventanas de las acciones de una issue: abrir la de la acción que se elige, 
 
 ## Cómo se invoca
 
-`crearVentanas(raiz, { asistentes, laIssue, laMesa, entradasDeSeguimiento, avisar })` devuelve `{ elegir(clave), traspasar(id), reasignar(id), cerrar(), soltar() }`. La composición (`web/src/main.js`) se la da tal cual a la mesa heredada (`web/src/issues/issues-view.js`, aún sin migrar), que la crea con:
+`crearVentanas(raiz, { asistentes, laIssue, laMesa, entradasDeSeguimiento, avisar })` devuelve `{ elegir(clave), traspasar(id), reasignar(id), cerrar() }`. La composición (`web/src/main.js`) se la da tal cual a la mesa heredada (`web/src/issues/issues-view.js`, aún sin migrar), que la crea con:
 
 - `asistentes`: las ventanas de cada acción, que cierra todas antes de abrir una: [resolver-issue](../resolver-issue/), [escalar-issue](../escalar-issue/), [dividir-issue](../dividir-issue/), [registrar-llamada](../registrar-llamada/), [traspasar-issue](../traspasar-issue/), [reasignar-escalado](../reasignar-escalado/), [contactar-centro](../contactar-centro/) y [reclamar-respuesta](../reclamar-respuesta/).
 - `laIssue()`: la issue abierta, el `abierta` de [abrir-la-issue](../abrir-la-issue/).
@@ -18,7 +18,7 @@ Las ventanas de las acciones de una issue: abrir la de la acción que se elige, 
 - `entradasDeSeguimiento()`: las de la conversación ([ver-seguimiento](../ver-seguimiento/)), para que la Llamada proponga el teléfono.
 - `avisar`: el aviso de la app.
 
-Lo que devuelve lo usa la mesa heredada: `elegir(clave)` se lo da a [acciones-de-la-issue](../acciones-de-la-issue/) como `alElegir`; `traspasar(id)` y `reasignar(id)`, a [seguir-escalados](../seguir-escalados/) como `alTraspasar` y `alReasignar`; `cerrar()` al abrir una issue ([abrir-la-issue](../abrir-la-issue/)) y al volver con lo nuevo tras resolver o escalar, antes de que avisen; y `soltar()` al salir de Issues, para dejar de escuchar.
+Lo que devuelve lo usa la mesa heredada: `elegir(clave)` se lo da a [acciones-de-la-issue](../acciones-de-la-issue/) como `alElegir`; `traspasar(id)` y `reasignar(id)`, a [seguir-escalados](../seguir-escalados/) como `alTraspasar` y `alReasignar`; `cerrar()` al abrir una issue ([abrir-la-issue](../abrir-la-issue/)) y al volver con lo nuevo tras resolver o escalar, antes de que avisen.
 
 ## De qué depende
 

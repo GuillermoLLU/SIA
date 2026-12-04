@@ -6,10 +6,9 @@ Se esconde, y vuelve a su fila, al salir del icono (salvo hacia algo de dentro d
 
 ## Cómo se invoca
 
-`crearCajaDeTraspaso(raiz)` devuelve `{ esconder(), soltar() }`. La composición (`web/src/main.js`) se la da tal cual a la mesa (`web/src/issues/issues-view.js`, aún sin migrar), porque no usa el bridge; la mesa la monta en su raíz, donde escucha los iconos de todas las filas que pinten las features (en curso, resueltas, Seguimiento y Relacionadas).
+`crearCajaDeTraspaso(raiz)` devuelve `{ esconder() }`. La composición (`web/src/main.js`) se la da tal cual a la mesa (`web/src/issues/issues-view.js`, aún sin migrar), porque no usa el bridge; la mesa la monta en su raíz, donde escucha los iconos de todas las filas que pinten las features (en curso, resueltas, Seguimiento y Relacionadas).
 
 - `esconder()`: la esconde si hay una a la vista; la mesa lo llama antes de repintarse o de abrir una issue, porque una caja sacada encima de todo se quedaría flotando.
-- `soltar()`: al salir de Issues, deja de escuchar.
 
 ## De qué depende
 

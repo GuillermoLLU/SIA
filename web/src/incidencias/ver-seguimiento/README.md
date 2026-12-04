@@ -10,7 +10,7 @@ Todo empieza plegado: cada caja es una línea con la primera frase (con «…» 
 
 ## Cómo se invoca
 
-`crearSeguimiento(raiz, { api, yo })` devuelve `{ mostrar(issue, timeline), pestana(), ponerseAlDia(), alEnsenar(), entrada(clave), abrir(clave), repintar(), entradas(), soltar() }`. La composición (`web/src/main.js`) se la da a la mesa (`web/src/issues/issues-view.js`, aún sin migrar) como `crearSeguimiento`, con el cliente del bridge; la mesa le pasa su raíz y quién soy (`yo`, para «Editar»).
+`crearSeguimiento(raiz, { api, yo })` devuelve `{ mostrar(issue, timeline), pestana(), ponerseAlDia(), alEnsenar(), entrada(clave), abrir(clave), repintar(), entradas() }`. La composición (`web/src/main.js`) se la da a la mesa (`web/src/issues/issues-view.js`, aún sin migrar) como `crearSeguimiento`, con el cliente del bridge; la mesa le pasa su raíz y quién soy (`yo`, para «Editar»).
 
 - `mostrar(issue, timeline)`: la issue que se abre y su seguimiento, que le da [abrir-la-issue](../abrir-la-issue/) al abrirla; devuelve el panel, todo plegado, que la pantalla de trabajo ([pantalla-de-trabajo](../pantalla-de-trabajo/)) pinta.
 - `pestana()`: la pestaña, con cuántas notas hay, que abrir-la-issue pide justo después y la pantalla de trabajo pinta también.
@@ -18,7 +18,6 @@ Todo empieza plegado: cada caja es una línea con la primera frase (con «…» 
 - `alEnsenar()`: al enseñar la pestaña, mide las notas y baja al final.
 - `entrada(clave)`, `abrir(clave)` y `repintar()`: la nota, desplegarla y volver a pintar la conversación (sin tocar la pestaña), que la mesa da a editar-nota.
 - `entradas()`: la conversación, que la mesa da a [registrar-llamada](../registrar-llamada/) para proponer el teléfono.
-- `soltar()`: al salir de Issues, deja de medir y de escuchar (con una sola señal de parada).
 
 ## De qué depende
 

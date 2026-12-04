@@ -12,7 +12,7 @@ En el informe se eligen el idioma del mensaje al centro y la categoría de cierr
 
 ## Cómo se invoca
 
-`crearResolver(raiz, { api, dialogos, avisar, alResolver })` devuelve `{ abrir(id, enlace, alCerrar), cerrar(), soltar() }`. La composición (`web/src/main.js`) se la da a la mesa (`web/src/issues/issues-view.js`, aún sin migrar) como `crearResolver`, con el cliente del bridge; la mesa le pasa sus diálogos y su aviso y, en `alResolver`, cómo volver con lo nuevo cerrando la ventana, que espera antes de avisar. La abre [abrir-las-acciones](../abrir-las-acciones/) al elegir «Resolver», con la issue abierta. `abrir` pinta la ventana en `raiz` (con Escape, `alCerrar`), `cerrar` guarda lo pendiente y para lo que esté en marcha, y `soltar` quita además lo que pone en la página (la línea de arrastre y el filtro que impide que el navegador abra lo que se suelta fuera).
+`crearResolver(raiz, { api, dialogos, avisar, alResolver })` devuelve `{ abrir(id, enlace, alCerrar), cerrar() }`. La composición (`web/src/main.js`) se la da a la mesa (`web/src/issues/issues-view.js`, aún sin migrar) como `crearResolver`, con el cliente del bridge; la mesa le pasa sus diálogos y su aviso y, en `alResolver`, cómo volver con lo nuevo cerrando la ventana, que espera antes de avisar. La abre [abrir-las-acciones](../abrir-las-acciones/) al elegir «Resolver», con la issue abierta. `abrir` pinta la ventana en `raiz` (con Escape, `alCerrar`), `cerrar` guarda lo pendiente y para lo que esté en marcha, y `soltar` quita además lo que pone en la página (la línea de arrastre y el filtro que impide que el navegador abra lo que se suelta fuera).
 
 ## De qué depende
 
