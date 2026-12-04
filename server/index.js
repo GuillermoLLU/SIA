@@ -125,11 +125,19 @@ import { rutaListarReglasDePriorizacion } from './incidencias/listar-reglas-de-p
 import { rutaCrearRegla } from './incidencias/crear-regla/rutas.js';
 import { rutaEditarRegla } from './incidencias/editar-regla/rutas.js';
 import { rutaBorrarRegla } from './incidencias/borrar-regla/rutas.js';
-import { createMetricsStore } from './metrics/store.js';
-import { createRepository } from './metrics/repository.js';
-import { metricsRoutes } from './metrics/routes.js';
-import { createSnowflake } from './metrics/snowflake.js';
-import { createJira } from './metrics/jira.js';
+import { crearCarga } from './metricas/compartido/carga.js';
+import { crearCopia } from './metricas/compartido/copia.js';
+import { crearRepositorio } from './metricas/compartido/repositorio.js';
+import { rutaVerMetricas } from './metricas/ver-metricas/rutas.js';
+import { rutaComprobarSnowflake } from './metricas/comprobar-snowflake/rutas.js';
+import { rutaVerAvance } from './metricas/ver-avance/rutas.js';
+import { rutaActualizarMetricas } from './metricas/actualizar-metricas/rutas.js';
+import { crearSnowflake } from './metricas/actualizar-metricas/snowflake.js';
+import { crearJira } from './metricas/actualizar-metricas/jira.js';
+import { rutaCargarCsv } from './metricas/cargar-csv/rutas.js';
+import { rutaCancelarCarga } from './metricas/cancelar-carga/rutas.js';
+import { rutaBorrarHistorico } from './metricas/borrar-historico/rutas.js';
+import { rutaConstruirSql } from './metricas/construir-sql/rutas.js';
 import { crearAbiertos } from './asistente/compartido/abiertos.js';
 import { crearAceptarConexion } from './asistente/aceptar-conexion/aceptar-conexion.js';
 import { crearPermisoDeChat } from './asistente/permiso-de-chat/permiso-de-chat.js';
@@ -408,6 +416,26 @@ export const startBridge = async ({ env = process.env } = {}) => {
   let snowflakeSdk = null;
   const loadSdk = async () => (snowflakeSdk ??= (await import('snowflake-sdk')).default);
   loadSdk().catch((e) => console.error(`[sia] conector de Snowflake sin cargar (se reintenta al actualizar): ${e.message}`));
+  const repositorioDeMetricas = crearRepositorio({ DatabaseSync, fichero: path.join(metricas, 'incidencias.sqlite'), fs });
+  const cargaDeMetricas = crearCarga();
+  const ahora = () => new Date();
+  const copiaDeMetricas = crearCopia({ repositorio: repositorioDeMetricas, carpeta: metricas, fs, ahora, registrar: console.log });
+  const enLaVpnDelCliente = async () => !vpnCfg.probeHost || onVpn(lookup, vpnCfg.probeHost);
+  const dependenciasDeMetricas = { carga: cargaDeMetricas, copia: copiaDeMetricas, repositorio: repositorioDeMetricas, ahora, registrar: console.log };
+  const rutasMetricas = new Map([
+    ['GET ', rutaVerMetricas(copiaDeMetricas)],
+    ['GET ready', rutaComprobarSnowflake(enLaVpnDelCliente)],
+    ['GET progress', rutaVerAvance(cargaDeMetricas)],
+    ['POST update', rutaActualizarMetricas({
+      ...dependenciasDeMetricas,
+      snowflake: crearSnowflake({ cargarConector: loadSdk, configuracion: () => cleanSnowflake(config.read().snowflake), ayudaDeCertificados: certsCfg.helpUrl, releerCertificados: refreshCerts, enLaVpn: enLaVpnDelCliente, registrar: console.log }),
+      jira: crearJira({ configuracion: () => cleanJira(config.read().jira), fetch }),
+    })],
+    ['POST csv', rutaCargarCsv(dependenciasDeMetricas)],
+    ['POST cancel', rutaCancelarCarga(cargaDeMetricas)],
+    ['POST clear', rutaBorrarHistorico(dependenciasDeMetricas)],
+    ['GET sql', rutaConstruirSql],
+  ]);
   const routes = {
     auth: (req, res, accion) => (rutasSesion.get(accion) ?? noEncontrado)(req, res),
     lock: (req, res, accion) => (rutasCandado.get(accion) ?? noEncontrado)(req, res),
@@ -417,14 +445,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
     knowledge: (req, res, partes, who) => (rutasConocimiento.get(`${req.method} ${partes.map((parte, i) => (i === 1 ? ':id' : parte)).join('/')}`) ?? noEncontrado)(req, res, partes, who),
     issues: (req, res, partes, who, consulta) => (rutaPorForma(rutasIssues, req.method, partes) ?? noEncontrado)(req, res, partes, who, consulta),
     backlog: (req, res, partes, who, consulta) => (rutaPorForma(rutasBacklog, req.method, partes) ?? noEncontrado)(req, res, partes, who, consulta),
-    metrics: metricsRoutes(createMetricsStore(metricas, {
-      repo: createRepository({ DatabaseSync, file: path.join(metricas, 'incidencias.sqlite'), fs }),
-      source: createSnowflake({ loadSdk, config: () => cleanSnowflake(config.read().snowflake), certsHelpUrl: certsCfg.helpUrl, refreshCerts,
-        onVpn: async () => !vpnCfg.probeHost || onVpn(lookup, vpnCfg.probeHost) }),
-      jira: createJira({ config: () => cleanJira(config.read().jira) }),
-      fs,
-      log: console.log,
-    }), { json, readBody }),
+    metrics: (req, res, partes, who, consulta) => (rutasMetricas.get(`${req.method} ${partes.join('/')}`) ?? noEncontrado)(req, res, partes, who, consulta),
     projects: (req, res, partes, contexto) => (rutasAdministracion.get(`${req.method} ${partes[0]}${partes[1] === undefined ? '' : '/:id'}`) ?? noEncontrado)(req, res, partes, contexto),
     access: (req, res, partes, contexto) => (`${req.method} ${partes.join('/')}` === 'GET projects' ? rutaListarProyectosVisibles(proyectosVisibles) : noEncontrado)(req, res, partes, contexto),
     skills: (req, res, partes, contexto) => (rutasSkills.get(`${req.method} ${partes[0]}${partes[1] === undefined ? '' : `/${req.method === 'POST' ? partes[1] : ':id'}`}`) ?? noEncontrado)(req, res, partes, contexto),
