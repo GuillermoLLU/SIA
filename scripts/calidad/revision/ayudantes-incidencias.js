@@ -1,4 +1,4 @@
-import { COGIDAS_DE_REVISION, JWT_MALO, MARTA, REGLA_DE_SERIE } from './constantes.js';
+import { COGIDAS_DE_REVISION, JWT_MALO, MARTA, REGLA_DE_SERIE, TRASPASOS_DE_REVISION } from './constantes.js';
 import { MANEJADORES } from './constantes-incidencias.js';
 
 export const estadoDeIncidencias = (cuentas, ahora) => {
@@ -7,7 +7,7 @@ export const estadoDeIncidencias = (cuentas, ahora) => {
     cuentas,
     reglas: [REGLA_DE_SERIE],
     cogidas: COGIDAS_DE_REVISION.map(([issue, quien]) => ({ issue_id: issue, user_id: quienes[quien].id, user_name: quienes[quien].name, claimed_at: ahora.toISOString() })),
-    movimientos: [],
+    movimientos: TRASPASOS_DE_REVISION.map(([issue, de, a, motivo]) => ({ issue_id: issue, action: 'transferred', actor: quienes[de].id, from: quienes[de].id, to: quienes[a].id, reason: motivo, happened_at: ahora.toISOString() })),
     notas: [],
   };
 };

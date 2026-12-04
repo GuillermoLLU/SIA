@@ -76,6 +76,7 @@ export const ISSUES_DE_REVISION = [
   { id: 'INC000027680009', center: '100537', text: 'Las PDA no sincronizan el inventario', priority: 'MEDIUM', status: 'PENDING', sisu: false, prio: false, dias: 4, notes: 'Las PDA no sincronizan desde la última versión.', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD', vendorTicket: 'TEC: SGAEWMSAP-4410' },
   { id: 'INC000027680010', center: '101020', text: 'Etiqueta de envío duplicada', priority: 'HIGH', status: 'PENDING', sisu: false, prio: false, dias: 6, notes: 'La etiqueta de envío sale dos veces.', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD', vendorTicket: 'TEC: WOSPAC-2087' },
 ];
+export const TRASPASOS_DE_REVISION = [['INC000027680005', 'marta', 'elena', 'Es de su centro: lo lleva ella.']];
 export const COGIDAS_DE_REVISION = [['INC000027680005', 'elena'], ['INC000027680006', 'marta'], ['INC000027680007', 'elena'], ['INC000027680008', 'marta'], ['INC000027680009', 'elena'], ['INC000027680010', 'marta']];
 export const REGLA_REPETIDA = { statusCode: 409, data: { code: '23505', message: 'Ya hay una regla con ese nombre.' } };
 export const REGLA_INEXISTENTE = { statusCode: 404, data: { code: 'P0002', message: 'Esa regla no existe.' } };

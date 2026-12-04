@@ -47,17 +47,22 @@ test('las reglas: la básica primero; se crean, se cambian y se borran, sin repe
   assert.deepEqual([(await comoElena('platform_delete_rule', { p_rule: id })).status, (await comoElena('platform_list_rules')).cuerpo.map(({ name, builtin }) => [name, builtin])], [204, [['Regla básica', true], ['Altas', false]]]);
 });
 
+test('de serie, Marta le ha traspasado a Elena una de las que lleva, con su motivo y su hora', async () => {
+  const { comoElena } = await conSesiones(nuevasCuentas());
+  assert.deepEqual([(await comoElena('platform_my_transfers')).cuerpo.map(({ issue_id: issue, from_name: de, reason, happened_at: cuando }) => [issue, de, reason, Number.isNaN(Date.parse(cuando))]), (await comoElena('platform_issue_events', { p_issue: 'INC000027680005' })).cuerpo.map(({ action, from_name: de, to_name: a }) => [action, de, a])], [[['INC000027680005', 'Marta', 'Es de su centro: lo lleva ella.', false]], [['transferred', 'Marta', 'Elena']]]);
+});
+
 test('coger la siguiente se queda con la primera libre y lo apunta; sin libres, nada', async () => {
   const { comoElena } = await conSesiones(nuevasCuentas());
   assert.deepEqual([(await comoElena('platform_claim_next_issue', { p_candidates: ['INC000027680005', 'INC000027680001'] })).cuerpo, (await comoElena('platform_claim_next_issue', { p_candidates: ['INC000027680001'] })).cuerpo], ['INC000027680001', null]);
   assert.deepEqual((await comoElena('platform_issue_events', { p_issue: 'INC000027680001' })).cuerpo.map(({ id, action, actor_name: quien, from_name: de, to_name: a }) => [id, action, quien, de, a]), [[1, 'claimed', 'Elena', null, 'Elena']]);
-  assert.deepEqual((await comoElena('platform_my_issue_events', { p_since: '2026-01-01' })).cuerpo.map(({ issue_id: issue, action }) => [issue, action]), [['INC000027680001', 'claimed']]);
+  assert.deepEqual((await comoElena('platform_my_issue_events', { p_since: '2026-01-01' })).cuerpo.map(({ issue_id: issue, action }) => [issue, action]), [['INC000027680005', 'received'], ['INC000027680001', 'claimed']]);
 });
 
 test('devolver a la cola, solo la propia', async () => {
   const { comoElena } = await conSesiones(nuevasCuentas());
   assert.deepEqual([await comoElena('platform_release_issue', { p_issue: 'INC000027680005' }), await comoElena('platform_release_issue', { p_issue: 'INC000027680005' })], [{ status: 204, cuerpo: null }, { status: 403, cuerpo: { code: '42501', message: 'Esa issue no es tuya.' } }]);
-  assert.deepEqual([(await comoElena('platform_issue_claims')).cuerpo.some(({ issue_id: issue }) => issue === 'INC000027680005'), (await comoElena('platform_my_issue_events')).cuerpo.map(({ action }) => action)], [false, ['released']]);
+  assert.deepEqual([(await comoElena('platform_issue_claims')).cuerpo.some(({ issue_id: issue }) => issue === 'INC000027680005'), (await comoElena('platform_my_issue_events')).cuerpo.map(({ action }) => action)], [false, ['received', 'released']]);
 });
 
 test('pasar a mi mesa la de otra persona, traspasarla con su motivo y asignarla', async () => {
@@ -65,11 +70,11 @@ test('pasar a mi mesa la de otra persona, traspasarla con su motivo y asignarla'
   assert.equal((await comoLuis('platform_take_issue', { p_issue: 'INC000027680008' })).status, 204);
   assert.deepEqual(await comoElena('platform_transfer_issue', { p_issue: 'INC000027680008', p_to: MARTA_ID, p_comment: 'x' }), { status: 403, cuerpo: { code: '42501', message: 'Esa issue no es tuya.' } });
   assert.equal((await comoLuis('platform_transfer_issue', { p_issue: 'INC000027680008', p_to: ELENA_ID, p_comment: 'Es de tu centro.' })).status, 204);
-  assert.deepEqual((await comoElena('platform_my_transfers')).cuerpo.map(({ issue_id: issue, from_name: de, reason }) => [issue, de, reason]), [['INC000027680008', 'Luis', 'Es de tu centro.']]);
+  assert.deepEqual((await comoElena('platform_my_transfers')).cuerpo.map(({ issue_id: issue, from_name: de, reason }) => [issue, de, reason]), [['INC000027680005', 'Marta', 'Es de su centro: lo lleva ella.'], ['INC000027680008', 'Luis', 'Es de tu centro.']]);
   assert.deepEqual((await comoElena('platform_issue_events', { p_issue: 'INC000027680008' })).cuerpo.map(({ action, actor_name: quien, from_name: de, to_name: a }) => [action, quien, de, a]), [['taken', 'Luis', 'Marta', 'Luis'], ['transferred', 'Luis', 'Luis', 'Elena']]);
   assert.deepEqual((await comoLuis('platform_my_issue_events')).cuerpo.map(({ action }) => action), ['received', 'handed']);
   assert.equal((await comoElena('platform_assign_issue', { p_issue: 'INC000027680008', p_to: MARTA_ID })).status, 204);
-  assert.deepEqual([(await comoElena('platform_issue_claims')).cuerpo.find(({ issue_id: issue }) => issue === 'INC000027680008').user_name, (await comoElena('platform_my_transfers')).cuerpo, (await comoElena('platform_my_issue_events')).cuerpo.map(({ action }) => action)], ['Marta', [], ['received']]);
+  assert.deepEqual([(await comoElena('platform_issue_claims')).cuerpo.find(({ issue_id: issue }) => issue === 'INC000027680008').user_name, (await comoElena('platform_my_transfers')).cuerpo.map(({ issue_id: issue }) => issue), (await comoElena('platform_my_issue_events')).cuerpo.map(({ action }) => action)], ['Marta', ['INC000027680005'], ['received', 'received']]);
   assert.deepEqual((await comoElena('platform_issue_notes', { p_issue: 'INC000027680008' })).cuerpo.map(({ kind, body, author_id: autor }) => [kind, body, autor]), [['transfer', 'Es de tu centro.', LUIS_ID]]);
 });
 
