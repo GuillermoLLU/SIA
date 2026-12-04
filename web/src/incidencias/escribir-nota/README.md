@@ -4,7 +4,7 @@ La barra de escribir una nota, abajo en la pestaña Seguimiento de la pantalla d
 
 - **Quién la verá:** un menú con Privada (solo tú), Interna (el equipo, la de serie) y Pública (también el centro). Con Pública, el botón se pone en negro y sale encima el aviso de que la verá el centro cuando SIA envíe por SIGLO; de momento se guarda en SIA como pública.
 - **La etiqueta:** opcional, un menú con las nueve del método del equipo en Remedy (Situación inicial, Antecedentes, Análisis, Diagnóstico, Actuación, Información, Escalado, Servicio restablecido y Resolución), con su código a la derecha. La elegida sale en una ficha junto al texto, con su botón para quitarla.
-- **Los menús:** se abren y se cierran con su botón, de uno en uno; elegir cierra el menú y vuelve al texto; un clic fuera de ellos o Escape los cierra.
+- **Los menús:** se abren y se cierran con su botón, de uno en uno y una sola vez con un doble clic (el segundo clic no cuenta); elegir cierra el menú y vuelve al texto; un clic fuera de ellos o Escape los cierra.
 - **El texto:** crece al escribir hasta 160 px y después hace scroll.
 
 Intro envía (Mayúsculas e Intro salta de línea) y Enviar también: está siempre encendido. Sin nota, o solo con espacios, dice encima que falta y no envía; escribir quita el aviso. Mientras envía, Enviar se apaga y la barra no vuelve a enviar, así que la nota sale una sola vez aunque se pulse o se dé a Intro varias veces. Si el bridge la guarda, la barra se vacía y vuelve a Interna y sin etiqueta (para no mandar la siguiente pública sin querer), Seguimiento se pone al día y avisa «Nota añadida.»; si no, avisa con su motivo (por ejemplo, más de 4.000 caracteres), conserva lo escrito y vuelve a encender Enviar.
