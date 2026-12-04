@@ -15,11 +15,11 @@ Traspasar una issue tuya, desde «Otras acciones» de su pantalla de trabajo o d
 
 - El bridge: `GET /api/issues/teammates` ([listar-companeros](../../../../server/incidencias/listar-companeros/)), `POST /api/issues/:id/transfer` ([traspasar-issue](../../../../server/incidencias/traspasar-issue/)) y `POST /api/issues/:id/notes` ([anotar-issue](../../../../server/incidencias/anotar-issue/)), por el cliente que le pasa la app.
 - Del navegador: `FormData`.
-- Compartido de incidencias ([compartido](../compartido/)): los estilos del formulario de las ventanas (`ventana.css`).
+- Compartido de incidencias ([compartido](../compartido/)): la ruta de la issue y la nota en el bridge (`ayudantes-bridge.js`), el aviso de lo que falta y los campos de la ventana (`ayudantes-ventana.js`) y los estilos del formulario de las ventanas (`ventana.css`).
 - Compartido global: `ui/html.js` (`esc` y `svg`), `ui/picker.js` (`pickerHtml`, `peoplePicker`, `openPicker` y `closePickers`) y `ui/dialog.js` (`onEscape`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado), `ayudantes-red.js` (el bridge falso por red) y `ayudantes-marcas.js` (`conMarca`), y `ui/api.js` (`createApi`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con la issue en el workspace del bridge y la da por cogida con `cogidas`, y `ayudantes-marcas.js`.
 
-El origen de una issue, quién lo conoce y cómo se piden los compañeros y se deja una nota los usa igual [reasignar-escalado](../reasignar-escalado/), que lleva su copia; el origen es además una copia del de `web/src/issues/origin.js`, que aún usan la composición (el origen del chat de una issue) y el panel del Backlog.
+El origen de una issue, quién lo conoce y cómo se piden los compañeros los usa igual [reasignar-escalado](../reasignar-escalado/), que lleva su copia; el origen es además una copia del de `web/src/issues/origin.js`, que aún usan la composición (el origen del chat de una issue) y el panel del Backlog.
 
 Las pruebas encuentran cada pieza por su marca `data-marca` (`ventana-del-traspaso`, `traspasar`, `error-del-traspaso`), por los `data-*` de las opciones y de los paneles o por el nombre de sus campos; el aviso de la app, por la suya (`aviso`). El e2e no mira textos. En el e2e, el Supabase falso no da compañeros, así que prueba el traspaso a otro equipo; el traspaso a un compañero lo prueban las unitarias.
 

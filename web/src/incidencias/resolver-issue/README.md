@@ -18,11 +18,11 @@ En el informe se eligen el idioma del mensaje al centro y la categoría de cierr
 
 - El bridge: `GET /api/issues/:id/resolve` ([abrir-resolver](../../../../server/incidencias/abrir-resolver/)), `PUT /api/issues/:id/draft` ([guardar-borrador-de-resolver](../../../../server/incidencias/guardar-borrador-de-resolver/)), `PUT /api/issues/:id/draft/file` ([adjuntar-imagen](../../../../server/incidencias/adjuntar-imagen/)), `GET` y `DELETE /api/issues/:id/draft/file/:n` ([ver-imagen](../../../../server/incidencias/ver-imagen/) y [quitar-imagen](../../../../server/incidencias/quitar-imagen/)) y `POST /api/issues/:id/resolve` ([resolver-issue](../../../../server/incidencias/resolver-issue/)), por el cliente que le pasa la app.
 - Del navegador: `FileReader`, `FormData`, `URL.createObjectURL`, la selección y los rangos del texto (`caretPositionFromPoint` o `caretRangeFromPoint`) y `window.open` para el PDF.
-- Compartido de incidencias ([compartido](../compartido/)): los estilos del formulario de las ventanas y la frase de los diálogos (`ventana.css`).
+- Compartido de incidencias ([compartido](../compartido/)): la ruta de la issue en el bridge (`ayudantes-bridge.js`), los campos de la ventana (`ayudantes-ventana.js`) y los estilos del formulario de las ventanas y la frase de los diálogos (`ventana.css`).
 - Compartido global: `ui/html.js` (`esc`), `ui/loader.js` (`loaderHtml`), `ui/wizard.js` (los pasos, el parpadeo de lo que falta, los fundidos y las fases), `ui/dialog.js` (`onEscape`) y `ui/picker.js` (`pickClick`, para la lista de categorías, que atiende ella misma).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado), `ayudantes-red.js` (el bridge falso por red), `ayudantes-marcas.js` (`conMarca`) y `constantes-dialogo.js` (el hueco de los diálogos) en las unitarias; `ui/api.js` (`createApi`) y `ui/dialog.js` (`createDialogs`) también solo en ellas; y el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js` y sus constantes) en el e2e, que deja la foto con la issue en el workspace del bridge.
 
-El editor de fichas, su arrastre, la calidad de lo escrito, el aviso de lo que falta en Remedy y sus estilos los usa también [escalar-issue](../escalar-issue/): cada uno lleva su copia.
+El editor de fichas, su arrastre, la calidad de lo escrito, el aviso de lo que falta en Remedy, el aviso de error de la ventana (`mostrarError`, que con un texto ausente lo deja vacío) y sus estilos los usa también [escalar-issue](../escalar-issue/): cada uno lleva su copia.
 
 En las unitarias, el DOM simulado no dibuja ni mide: las pruebas dan la posición del cursor y las cajas, y sustituyen `FileReader`, `FormData` y la imagen vacía por los suyos. El e2e lo hace con el navegador de verdad.
 

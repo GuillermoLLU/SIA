@@ -1,6 +1,6 @@
 # compartido de incidencias (web)
 
-Lo que usan tres o más features del dominio incidencias de la web, y nada más: constantes, estilos y las fechas de una issue. Las fechas son lógica pura y llevan sus unitarias y sus mutantes en `pruebas/`; lo demás lo prueban las features que lo usan.
+Lo que usan tres o más features del dominio incidencias de la web, y nada más: constantes, estilos, las fechas de una issue, sus rutas en el bridge y el aviso y los campos de las ventanas. Las fechas y las rutas del bridge llevan sus unitarias y sus mutantes en `pruebas/`; el aviso y los campos de las ventanas, sus unitarias con el DOM simulado; las constantes y los estilos los prueban las features que los usan.
 
 | Pieza | Qué es | Quién lo usa |
 |---|---|---|
@@ -17,6 +17,11 @@ Lo que usan tres o más features del dominio incidencias de la web, y nada más:
 | `cuandoIso` (`ayudantes-fechas.js`) | El día y la hora, en hora local, de una fecha ISO de la base | seguir-escalados, datos-de-la-issue y ver-relacionadas |
 | `hace` (`ayudantes-fechas.js`) | Cuánto hace de una fecha de Remedy: en minutos, horas o días, redondeado al más cercano | atender-llamada, datos-de-la-issue y ver-relacionadas |
 | `cuandoFrenteA` (`ayudantes-fechas.js`) | Una fecha frente a hoy: HOY y la hora, o el día (con el año si es de otro); si no vale, una raya | atender-llamada, [ver-seguimiento](../ver-seguimiento/) y seguir-escalados |
+| `deLaIssue` (`ayudantes-bridge.js`) | La ruta de una issue en el bridge, con su id escapado (`/issues/INC%201`) | atender-llamada, [devolver-a-la-cola](../devolver-a-la-cola/), [editar-nota](../editar-nota/), [escalar-issue](../escalar-issue/), [reasignar-escalado](../reasignar-escalado/), [resolver-issue](../resolver-issue/), [traspasar-issue](../traspasar-issue/) y ver-seguimiento |
+| `anotarEnElBridge` (`ayudantes-bridge.js`) | Dejar una nota en el Seguimiento de una issue (`POST /api/issues/:id/notes`), tal cual se le da | atender-llamada, [contactar-centro](../contactar-centro/), escribir-nota, reasignar-escalado, [reclamar-respuesta](../reclamar-respuesta/), [registrar-llamada](../registrar-llamada/) y traspasar-issue |
+| `mostrarError` (`ayudantes-ventana.js`) | Poner un texto en el aviso de una ventana (`.iss-act-err`) y enseñarlo | atender-llamada, contactar-centro, [dividir-issue](../dividir-issue/), reasignar-escalado, reclamar-respuesta, registrar-llamada y traspasar-issue |
+| `esconderError` (`ayudantes-ventana.js`) | Esconder el aviso de una ventana | contactar-centro, dividir-issue, reasignar-escalado, reclamar-respuesta y traspasar-issue |
+| `camposDe` (`ayudantes-ventana.js`) | Lo escrito en cada campo de una ventana, por su nombre y sin recortar | atender-llamada, dividir-issue, escalar-issue, reasignar-escalado, registrar-llamada, resolver-issue y traspasar-issue |
 | `.iss-act-form` (`ventana.css`) | La caja del formulario de una ventana, con su cabecera, su título y su pie | [atender-llamada](../atender-llamada/), [contactar-centro](../contactar-centro/), [dividir-issue](../dividir-issue/), [escalar-issue](../escalar-issue/), [reasignar-escalado](../reasignar-escalado/), [reclamar-respuesta](../reclamar-respuesta/), [registrar-llamada](../registrar-llamada/), [resolver-issue](../resolver-issue/) y [traspasar-issue](../traspasar-issue/) |
 | `.iss-act-err` (`ventana.css`) | El aviso en rojo de lo que falta o de lo que ha fallado | Las mismas nueve que `.iss-act-form` |
 | `.iss-field` (`ventana.css`) | Un campo con su etiqueta, su caja de texto y su foco | Las mismas que `.iss-act-form`, menos dividir-issue |
@@ -24,4 +29,6 @@ Lo que usan tres o más features del dominio incidencias de la web, y nada más:
 
 Cada feature que usa `ventana.css` la importa antes que su propia hoja, así que sus reglas propias de la misma especificidad la refinan.
 
-Depende del compartido global de la web: `ui/html.js` (`svg`).
+Escalar y Resolver llevan su propio `mostrarError`, que con un texto ausente deja el aviso vacío, porque solo lo usan ellas dos.
+
+Depende del compartido global de la web: `ui/html.js` (`svg`). En las pruebas, de `ui/api.js` (`createApi`) y de `ui/pruebas`: `ayudantes-red.js` (el bridge falso por red), `ayudantes-dom.js` (el DOM simulado) y `ayudantes-marcas.js` (`conMarca`).
