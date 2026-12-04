@@ -1,5 +1,6 @@
 export const MAS = '[data-more]';
 export const MAS_ABIERTO = '[data-more][aria-expanded="true"]';
+export const MENU = '.iss-more';
 export const ACCION = '[data-act]';
 export const NOMBRE = { call: 'Llamada', contact: 'Contactar con el centro', reassign: 'Reasignar', warroom: 'Abrir WAR-ROOM', split: 'Dividir la issue', transfer: 'Traspasar', release: 'Devolver a la cola' };
 export const DE_HABLAR_CON_EL_CENTRO = ['call', 'contact'];

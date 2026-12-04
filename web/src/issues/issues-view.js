@@ -193,7 +193,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
     try {
       const wt = t.closest('[data-wtab]');
       if (wt) return showTab(wt.dataset.wtab);
-      if (t.closest('[data-act-cancel]') || (t.classList.contains('iss-modal') && !pressedInModal())) return closeAction();
+      if (t.closest('[data-act-cancel]') || (t.classList.contains('iss-modal') && e.detail < 2 && !pressedInModal())) return closeAction();
       const r = t.closest('[data-id]');
       if (r) return openIssue(r.dataset.id);
       if (t.closest('[data-back]')) { renderDesk(); root.scrollTop = 0; return; }

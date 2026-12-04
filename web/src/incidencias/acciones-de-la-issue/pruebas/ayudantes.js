@@ -20,6 +20,11 @@ export const clicar = async (elemento) => {
   await asentar();
 };
 
+export const apretar = async (elemento) => {
+  elemento.dispatchEvent(new window.MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+  await asentar();
+};
+
 export const pulsarEscape = async () => {
   tecla(document, 'Escape');
   await asentar();

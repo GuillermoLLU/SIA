@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
-import { clicar, fallaAlAbrir, montar } from './ayudantes.js';
+import { apretar, clicar, fallaAlAbrir, montar } from './ayudantes.js';
 import { SIN_COMPANEROS } from './constantes.js';
 
 test('«Otras acciones» se abre y se cierra con su botón, y se cierra al pulsar fuera', async (t) => {
@@ -15,6 +15,25 @@ test('«Otras acciones» se abre y se cierra con su botón, y se cierra al pulsa
   await clicar(m.de(conMarca('fuera')));
   vistos.push(m.abierto(), m.de('[data-more]').nextElementSibling.hidden);
   assert.deepEqual(vistos, ['false', 'true', false, 'false', 'false', true]);
+});
+
+test('apretar dentro del menú y soltar fuera, como al arrastrar, no lo cierra; apretar y soltar fuera, sí', async (t) => {
+  const m = montar(t);
+  await clicar(m.de('[data-more]'));
+  await apretar(m.de('[data-act="contact"]'));
+  await clicar(m.de(conMarca('fuera')));
+  const trasArrastrar = m.abierto();
+  await apretar(m.de(conMarca('fuera')));
+  await clicar(m.de(conMarca('fuera')));
+  assert.deepEqual([trasArrastrar, m.abierto(), m.sucesos], ['true', 'false', []]);
+});
+
+test('apretar dentro y soltar en una de sus acciones la elige y lo cierra', async (t) => {
+  const m = montar(t);
+  await clicar(m.de('[data-more]'));
+  await apretar(m.de('[data-act="call"]'));
+  await clicar(m.de('[data-act="call"]'));
+  assert.deepEqual([m.abierto(), m.sucesos], ['false', [['elegida', 'call']]]);
 });
 
 test('elegir una acción del menú lo cierra y pide su ventana con el botón apagado mientras se abre', async (t) => {

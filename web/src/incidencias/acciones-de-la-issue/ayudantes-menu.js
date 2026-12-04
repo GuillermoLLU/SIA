@@ -1,5 +1,5 @@
 import { onEscape } from '../../ui/dialog.js';
-import { MAS, MAS_ABIERTO } from './constantes.js';
+import { MAS, MAS_ABIERTO, MENU } from './constantes.js';
 
 const cerrar = (c) => {
   const boton = c.raiz.querySelector(MAS_ABIERTO);
@@ -28,6 +28,11 @@ export const alPulsarMas = (c, evento) => {
   if (boton) alternar(c, boton);
 };
 
+export const alApretar = (c, evento) => {
+  c.apretoDentro = Boolean(evento.target.closest(MENU));
+};
+
 export const alPulsarFuera = (c, evento) => {
-  if (!evento.target.closest(MAS)) cerrar(c);
+  if (evento.target.closest(MAS)) return;
+  if (evento.target.closest(MENU) || !c.apretoDentro) cerrar(c);
 };
