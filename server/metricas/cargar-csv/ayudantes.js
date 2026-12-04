@@ -16,7 +16,7 @@ const leer = async (trozos, transaccion, { senal, avance }) => {
   if (!transaccion.leidas) throw new ErrorDeDatos(SIN_FILAS);
 };
 
-export const guardarElCsv = async ({ carga, repositorio, registrar }, trozos, nombre, bytes) => {
+const guardarElCsv = async ({ carga, repositorio, registrar }, trozos, nombre, bytes) => {
   const senal = carga.permitirCancelar();
   const avance = carga.avanzar({ phase: 'download', done: 0, total: bytes, unit: 'bytes' });
   const transaccion = repositorio.empezar();
@@ -32,4 +32,11 @@ export const guardarElCsv = async ({ carga, repositorio, registrar }, trozos, no
   }
 };
 
-export const delGrupo = (repositorio) => repositorio.cuantasDelInforme(GRUPO);
+const delGrupo = (repositorio) => repositorio.cuantasDelInforme(GRUPO);
+
+export const cargar = async (dependencias, trozos, nombre, bytes) => {
+  const cuentas = await guardarElCsv(dependencias, trozos, nombre, bytes);
+  const calculo = dependencias.carga.avanzar({ phase: 'compute', done: 0, total: delGrupo(dependencias.repositorio) });
+  const datos = await dependencias.copia.publicar(nombre, () => { calculo.done++; });
+  return { meta: datos.meta, counts: cuentas };
+};
