@@ -1,3 +1,4 @@
+import './ver-el-traspaso.css';
 import { alEntrar, alPerderElFoco, alSalir, esconder } from './ayudantes-caja.js';
 
 export const crearCajaDeTraspaso = (raiz) => {
