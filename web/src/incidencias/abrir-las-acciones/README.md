@@ -18,7 +18,7 @@ Las ventanas de las acciones de una issue: abrir la de la acción que se elige, 
 - `entradasDeSeguimiento()`: las de la conversación ([ver-seguimiento](../ver-seguimiento/)), para que la Llamada proponga el teléfono.
 - `avisar`: el aviso de la app.
 
-Lo que devuelve lo usa la mesa heredada: `elegir(clave)` se lo da a [acciones-de-la-issue](../acciones-de-la-issue/) como `alElegir`; `traspasar(id)` y `reasignar(id)`, a [seguir-escalados](../seguir-escalados/) como `alTraspasar` y `alReasignar`; `cerrar()` al abrir una issue ([abrir-la-issue](../abrir-la-issue/)) y al volver con lo nuevo tras resolver o escalar; y `soltar()` al salir de Issues, para dejar de escuchar.
+Lo que devuelve lo usa la mesa heredada: `elegir(clave)` se lo da a [acciones-de-la-issue](../acciones-de-la-issue/) como `alElegir`; `traspasar(id)` y `reasignar(id)`, a [seguir-escalados](../seguir-escalados/) como `alTraspasar` y `alReasignar`; `cerrar()` al abrir una issue ([abrir-la-issue](../abrir-la-issue/)) y al volver con lo nuevo tras resolver o escalar, antes de que avisen; y `soltar()` al salir de Issues, para dejar de escuchar.
 
 ## De qué depende
 
