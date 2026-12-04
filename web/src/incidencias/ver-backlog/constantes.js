@@ -1,0 +1,18 @@
+export const SEVERIDADES = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'];
+export const SIN_FILTRO = { origin: [], severity: [], prio: false, q: '' };
+export const PLURAL = { CRITICAL: 'Críticas', HIGH: 'Altas', MEDIUM: 'Medias', LOW: 'Bajas' };
+export const BASICA = 'basic';
+export const BUSCADOR = '[data-q]';
+export const RECARGA = '[data-reload]';
+export const FILA = '.bl-row';
+export const TARJETA = '[data-key]';
+export const REGLA = 'rule';
+export const TODAS = 'all';
+export const PRIORIZADAS = 'prio';
+export const SIN_FOTO_HTML = '<p class="bl-empty" data-marca="backlog-sin-foto"><b>Aún no hay foto de Remedy</b>Se carga desde Incidencias con el CSV de la consulta; el Backlog sale de ahí.</p>';
+export const NINGUNA = 'Ninguna incidencia cumple lo marcado.';
+export const COLA_VACIA = 'La cola está vacía: no queda nada sin coger.';
+export const ACTUALIZANDO = 'Actualizando…';
+export const SIN_ORDENAR = 'No se pudo ordenar el backlog: ';
+export const SIN_ACTUALIZAR = 'No se pudo actualizar el backlog: ';
+export const SIN_CARGAR = 'No se pudo cargar el backlog: ';

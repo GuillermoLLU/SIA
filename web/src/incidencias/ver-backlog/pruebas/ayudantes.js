@@ -1,0 +1,38 @@
+import { asentar, conDom, pulsar } from '../../../ui/pruebas/ayudantes-dom.js';
+import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
+import { crearBacklog } from '../ver-backlog.js';
+import { CERRADO, HTML } from './constantes.js';
+
+export const montar = (t, { respuestas, lateral = CERRADO }) => {
+  conDom(t, HTML);
+  const raiz = document.querySelector(conMarca('raiz'));
+  const sucesos = [];
+  const pendientes = [];
+  const api = { list: (regla) => { sucesos.push(['pide', regla]); const r = respuestas.shift(); return r instanceof Error ? Promise.reject(r) : r === 'espera' ? new Promise((listo) => pendientes.push(listo)) : Promise.resolve(r); } };
+  const backlog = crearBacklog(raiz, { api, avisar: (texto) => sucesos.push(['avisa', texto]), lateral, alPulsarFila: (id) => sucesos.push(['fila', id]) });
+  return { raiz, sucesos, backlog, pendientes };
+};
+
+export const clicar = async (elemento) => {
+  pulsar(elemento, 'click');
+  await asentar();
+};
+
+export const de = (raiz, selector) => raiz.querySelector(selector);
+
+export const filas = (raiz) => [...raiz.querySelectorAll('[data-id]')].map((f) => f.dataset.id);
+
+export const buscar = async (raiz, texto, cursor) => {
+  const buscador = de(raiz, '[data-q]');
+  buscador.value = texto;
+  buscador.setSelectionRange(cursor, cursor);
+  buscador.dispatchEvent(new window.Event('input', { bubbles: true }));
+  await asentar();
+};
+
+export const elegirRegla = async (raiz, regla) => {
+  const campo = de(raiz, 'input[name="rule"]');
+  campo.value = regla;
+  campo.dispatchEvent(new window.Event('input', { bubbles: true }));
+  await asentar();
+};

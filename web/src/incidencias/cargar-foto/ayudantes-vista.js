@@ -1,4 +1,4 @@
-import { RECARGAR } from './constantes-iconos.js';
+import { RECARGAR } from '../compartido/constantes-iconos.js';
 import { AL_DIA, CARGANDO, CARGAR, SIN_ACTUALIZAR } from './constantes.js';
 
 const etiquetaHtml = ({ clase, texto, titulo, marca }, cargando) => `<label class="${clase} ${cargando ? 'iss-busy' : ''}" title="${titulo}" data-marca="${marca}">${cargando ? CARGANDO : texto}<input type="file" accept=".csv,text/csv" data-csv hidden ${cargando ? 'disabled' : ''}></label>`;
