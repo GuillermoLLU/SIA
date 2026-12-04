@@ -12,4 +12,7 @@ export const MUTANTES = [
   { fichero: '../ganchos.js', busca: 'mutante && url', cambia: 'url', pruebas: ['./ganchos.test.js'] },
   { fichero: '../ganchos.js', busca: ' && url === conMarca(mutante.url, marcaDe(url))', cambia: '', pruebas: ['./ganchos.test.js'] },
   { fichero: '../ayudantes-ganchos.js', busca: "url.startsWith('file:')", cambia: "url.includes('file:')", pruebas: ['./ganchos.test.js'] },
+  { fichero: '../ayudantes-ganchos.js', busca: "pathname.endsWith('.css')", cambia: "pathname.includes('.css')", pruebas: ['./ganchos.test.js'] },
+  { fichero: '../ayudantes-ganchos.js', busca: "new URL(url).pathname.endsWith", cambia: 'url.endsWith', pruebas: ['./ganchos.test.js'] },
+  { fichero: '../ganchos.js', busca: 'if (esHoja(url)) return HOJA_VACIA;', cambia: '', pruebas: ['./ganchos.test.js'] },
 ];

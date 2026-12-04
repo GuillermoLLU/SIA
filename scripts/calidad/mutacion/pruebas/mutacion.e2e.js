@@ -2,11 +2,17 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { lanzar, proyectoCon } from '../../compartido/pruebas/ayudantes.js';
-import { proyectoConMutantes } from './ayudantes.js';
+import { proyectoConHoja, proyectoConMutantes } from './ayudantes.js';
 import { DETECTA, ESPERA, FALLA, MUTANTE_SIN_SITIO, MUTANTES, NO_DETECTA, ORDEN, PAQUETE } from './constantes.js';
 
 test('si las unitarias cazan todos los mutantes, la orden pasa', (t) => {
   const salida = lanzar(ORDEN, proyectoCon(t, proyectoConMutantes(DETECTA, MUTANTES)), ['f']);
+  assert.equal(salida.status, 0);
+  assert.equal(salida.stdout, 'f: 1 de 1 mutantes cazados\n');
+});
+
+test('un módulo que importa su hoja de estilos se muta igual: la hoja se carga vacía', (t) => {
+  const salida = lanzar(ORDEN, proyectoCon(t, proyectoConHoja(DETECTA, MUTANTES)), ['f']);
   assert.equal(salida.status, 0);
   assert.equal(salida.stdout, 'f: 1 de 1 mutantes cazados\n');
 });

@@ -12,3 +12,5 @@ export const MUTANTE_SIN_SITIO = "export const MUTANTES = [{ fichero: '../doble.
 export const MARCA_M1 = 'mutante=m1';
 export const FUENTE_M1 = 'mutada';
 export const URL_M1 = 'file:///p/doble.js';
+export const MODULO_CON_HOJA = "import './doble.css';\nexport const doble = (x) => x * 2;\n";
+export const HOJA = '.doble { color: red; }\n';

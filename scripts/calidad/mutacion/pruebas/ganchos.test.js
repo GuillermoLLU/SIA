@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { REGISTRO } from '../constantes.js';
+import { HOJA_VACIA, REGISTRO } from '../constantes.js';
 import { ganchosConM1, siguienteResuelve } from './ayudantes.js';
 import { FUENTE_M1, MARCA_M1, URL_M1 } from './constantes.js';
 
@@ -35,3 +35,13 @@ for (const url of [URL_M1, `${URL_M1}?mutante=otra`, `file:///p/otro.js?${MARCA_
     assert.equal(ganchosConM1().load(url, {}, () => 'original'), 'original');
   });
 }
+
+for (const url of ['file:///p/estilos.css', `file:///p/estilos.css?${MARCA_M1}`]) {
+  test(`una hoja de estilos se carga vacía, como en las unitarias: ${url}`, () => {
+    assert.equal(ganchosConM1().load(url, {}, () => 'original'), HOJA_VACIA);
+  });
+}
+
+test('lo que solo lleva .css en su nombre no es una hoja de estilos', () => {
+  assert.equal(ganchosConM1().load('file:///p/estilos.css.js', {}, () => 'original'), 'original');
+});

@@ -1,5 +1,7 @@
 import { MARCA } from './constantes.js';
 
+export const esHoja = (url) => new URL(url).pathname.endsWith('.css');
+
 export const marcaDe = (url) => new URL(url).searchParams.get(MARCA);
 
 export const conMarca = (url, marca) => `${url}?${MARCA}=${marca}`;

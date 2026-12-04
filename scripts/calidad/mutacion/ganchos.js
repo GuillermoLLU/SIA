@@ -1,5 +1,5 @@
-import { conMarca, marcaDe, marcar } from './ayudantes-ganchos.js';
-import { REGISTRO } from './constantes.js';
+import { conMarca, esHoja, marcaDe, marcar } from './ayudantes-ganchos.js';
+import { HOJA_VACIA, REGISTRO } from './constantes.js';
 
 export const crearGanchos = (mutantes) => ({
   resolve: (especificador, contexto, siguiente) => {
@@ -9,6 +9,7 @@ export const crearGanchos = (mutantes) => ({
     return marcar(siguiente(especificador, contexto), marca);
   },
   load: (url, contexto, siguiente) => {
+    if (esHoja(url)) return HOJA_VACIA;
     const mutante = mutantes.get(marcaDe(url));
     return mutante && url === conMarca(mutante.url, marcaDe(url)) ? { format: 'module', source: mutante.fuente, shortCircuit: true } : siguiente(url, contexto);
   },
