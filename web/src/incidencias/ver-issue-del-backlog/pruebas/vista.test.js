@@ -30,3 +30,11 @@ test('lo que no tiene nombre sale tal cual, y sin las notas en la foto no hay cu
   const html = panel({ issue: { ...DETALLE.issue, status: 'Raro', reason: 'OTRO', priority: 'P9', worklog: undefined }, claimedBy: null });
   assert.deepEqual([html.includes('<dd>Raro · OTRO</dd>'), html.includes('<dd>P9</dd>'), html.includes('Notas de Remedy</summary>'), html.includes('no trae las notas de Remedy')], [true, true, true, true]);
 });
+
+test('la línea lleva la criticidad y el origen, la cabecera de lo que dice el centro su fecha, y la ficha la fecha de cuando se reportó y la de su último cambio', () => {
+  const html = panel(DETALLE);
+  assert.deepEqual([
+    html.includes('<p class="iss-line"><span class="iss-sev HIGH">Alta</span>'), html.includes('<span class="iss-origin sisu">SISU</span>'),
+    html.includes('Lo que dice el centro <span class="iss-low">· 07/10 10:00</span>'), html.includes('<dt>Reportada</dt><dd>07/10 10:00</dd>'), html.includes('<dt>Último cambio</dt><dd>07/10 11:00</dd>'),
+  ], [true, true, true, true, true]);
+});

@@ -47,4 +47,9 @@ export const MUTANTES = [
   { fichero: W, busca: "esc(i.assignee || 'Nadie en Remedy')", cambia: 'esc(i.assignee)', pruebas: V },
   { fichero: W, busca: '${i.worklog?.length ? ` <span>', cambia: '${!i.worklog?.length ? ` <span>', pruebas: V },
   { fichero: W, busca: 'notasHtml(i.worklog, ahora)', cambia: 'notasHtml(i.worklog, new Date())', pruebas: V },
+  { fichero: W, busca: '${criticidadHtml(i.priority)}', cambia: '', pruebas: V },
+  { fichero: W, busca: '${origenHtml(i)}', cambia: '', pruebas: V },
+  { fichero: W, busca: '<span class="iss-low">· ${cuando(i.reported)}</span>', cambia: '<span class="iss-low"></span>', pruebas: V },
+  { fichero: W, busca: '<dt>Reportada</dt><dd>${cuando(i.reported)}</dd>', cambia: '<dt>Reportada</dt><dd>${cuando(i.modified)}</dd>', pruebas: V },
+  { fichero: W, busca: '<dd>${cuando(i.modified)}</dd>', cambia: '<dd>${cuando(i.reported)}</dd>', pruebas: V },
 ];

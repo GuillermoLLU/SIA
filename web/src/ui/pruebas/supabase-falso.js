@@ -88,7 +88,9 @@ supabase.intercept({ path: '/rest/v1/rpc/platform_add_issue_note', method: 'POST
 supabase.intercept({ path: '/rest/v1/rpc/platform_issue_notes', method: 'POST' }).reply(200, () => JSON.parse(process.env.SIA_E2E_NOTAS)).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_edit_issue_note', method: 'POST' }).reply(200, () => null).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_my_transfers', method: 'POST' }).reply(200, () => JSON.parse(process.env.SIA_E2E_TRASPASOS ?? '[]')).persist();
-for (const lista of ['platform_issue_events', 'platform_my_issue_events', 'platform_issue_teammates']) supabase.intercept({ path: `/rest/v1/rpc/${lista}`, method: 'POST' }).reply(200, []).persist();
+supabase.intercept({ path: '/rest/v1/rpc/platform_issue_teammates', method: 'POST' }).reply(200, () => JSON.parse(process.env.SIA_E2E_COMPANEROS ?? '[]')).persist();
+supabase.intercept({ path: '/rest/v1/rpc/platform_assign_issue', method: 'POST' }).reply(200, () => null).persist();
+for (const lista of ['platform_issue_events', 'platform_my_issue_events']) supabase.intercept({ path: `/rest/v1/rpc/${lista}`, method: 'POST' }).reply(200, []).persist();
 const base = JSON.parse(process.env.SIA_E2E_BASE ?? 'null');
 const loAsignado = () => (base ? (base.asignados ?? [{ name: null, token: null }]).map((grupo) => ({ base_id: base.id, base_name: base.name, url: BASE_LOCAL, publishable_key: 'sb_publishable_e2e0123456789abcdef', group_name: grupo.name, group_token: grupo.token, power_key: base.clave ?? null })) : []);
 supabase.intercept({ path: '/rest/v1/rpc/platform_my_knowledge', method: 'POST' }).reply(200, loAsignado).persist();
