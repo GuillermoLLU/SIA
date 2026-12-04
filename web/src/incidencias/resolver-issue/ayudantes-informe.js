@@ -4,7 +4,7 @@ import { camposDe } from '../compartido/ayudantes-ventana.js';
 import { mostrarError } from './ayudantes-formulario.js';
 import { faltaEnElPaso } from './ayudantes-reglas.js';
 import { fasesDeCierreHtml, fasesHtml, informeHtml, pdfHtml, resumenHtml } from './ayudantes-vista-informe.js';
-import { CIERRE_MS, IMPRESION_MS, PDF_BLOQUEADO, ULTIMO } from './constantes.js';
+import { CIERRE_MS, IMPRESION_MS, PDF_BLOQUEADO, RESUELTA, ULTIMO } from './constantes.js';
 
 const piezas = (f) => ({ cap: f.querySelector('[data-gen-cap]'), gen: f.querySelector('[data-gen]'), btn: f.querySelector('[data-generate]'), loader: f.querySelector('[data-loader]'), review: f.querySelector('[data-review]'), warn: f.querySelector('[data-warn]'), title: f.querySelector('[data-gen-title]'), state: f.querySelector('[data-gen-state]'), send: f.querySelector('[data-confirm-send]') });
 
@@ -96,7 +96,8 @@ const volverAlInforme = (r, f, p, error) => {
 const cerrarResuelta = async (r, f) => {
   f.closest('.iss-modal').classList.add('closing');
   await new Promise((listo) => { setTimeout(listo, CIERRE_MS); });
-  r.alResolver();
+  await r.alResolver();
+  r.avisar(RESUELTA);
 };
 
 const hastaQueFalle = (resultado) => resultado.then((error) => error ?? new Promise(() => {}));

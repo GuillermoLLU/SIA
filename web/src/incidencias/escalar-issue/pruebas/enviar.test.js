@@ -5,7 +5,7 @@ import { FADE_MS, PHASE_MS } from '../../../ui/wizard.js';
 import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
 import { avanzar, cargador, conBorrador, conFicheros, enviar, error, imagen, llamadasA, pasoDe, pie, pulsar, senalado, teclear, textoDe, visibles } from './ayudantes.js';
 import { AL_ESCALAR, A_OTRO, A_REMEDY, COMENTARIO, EN_EL_RESUMEN, EN_REQUISITOS, MOTIVO, PARA_UNIR } from './constantes-pantalla.js';
-import { ISSUE_SISU } from './constantes.js';
+import { ESCALADA_A_BASCULAS, ESCALADA_A_SISUPAC, ISSUE_SISU, POR_LA_CAUSA_RAIZ, UNIDA_A_SISUPAC } from './constantes.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 
 test('al llegar al resumen, la IA redacta el borrador por fases y queda para revisar con «Crear escalado»', async (t) => {
@@ -46,7 +46,7 @@ test('Intro mientras se redacta el borrador no crea nada', async (t) => {
 });
 
 test('crear el escalado: se manda una vez, se van el borrador y los botones, pasan las fases y queda el ticket con «Cerrar», que avisa una sola vez', async (t) => {
-  const { f, raiz, llamadas, escaladas } = await conBorrador(t, EN_EL_RESUMEN, { rutas: { [AL_ESCALAR]: () => ({ status: 200, body: { ok: true } }) } });
+  const { f, raiz, llamadas, escaladas, avisos } = await conBorrador(t, EN_EL_RESUMEN, { rutas: { [AL_ESCALAR]: () => ({ status: 200, body: { ok: true } }) } });
   await avanzar(t, PHASE_MS, PHASE_MS, PHASE_MS, FADE_MS);
   await pulsar(f().querySelector('[data-confirm-send]'));
   await pulsar(f().querySelector('[data-confirm-send]'), 2);
@@ -66,7 +66,7 @@ test('crear el escalado: se manda una vez, se van el borrador y los botones, pas
   await avanzar(t, CIERRE_MS - 1);
   assert.deepEqual(escaladas, []);
   await avanzar(t, 1);
-  assert.deepEqual(escaladas, [['SISUPAC · N3 SISU', 'escalate']]);
+  assert.deepEqual([escaladas, avisos.slice(escaladas[0])], [[avisos.length - 1], [ESCALADA_A_SISUPAC]]);
 });
 
 test('si el bridge no lo escala, vuelve el borrador con su motivo; retocarlo quita el aviso y se puede reintentar', async (t) => {
@@ -86,7 +86,7 @@ test('si el bridge no lo escala, vuelve el borrador con su motivo; retocarlo qui
 });
 
 test('unir: se manda el comentario una vez, se va, pasan las fases de actualizar y queda el escalado actualizado; cerrar por fuera avisa', async (t) => {
-  const { f, llamadas, escalador, escaladas } = await conBorrador(t, PARA_UNIR, { rutas: { [AL_ESCALAR]: () => ({ status: 200, body: { ok: true } }) } });
+  const { f, llamadas, escalador, escaladas, avisos } = await conBorrador(t, PARA_UNIR, { rutas: { [AL_ESCALAR]: () => ({ status: 200, body: { ok: true } }) } });
   await pulsar(f().querySelector('[data-confirm-send]'));
   await pulsar(f().querySelector('[data-confirm-send]'));
   assert.deepEqual(llamadasA(llamadas, AL_ESCALAR).map(({ mode, linked, comment, step }) => [mode, linked, comment, step]), [['link', 'SISUPAC-9211', COMENTARIO, '6']]);
@@ -98,7 +98,8 @@ test('unir: se manda el comentario una vez, se va, pasan las fases de actualizar
   assert.deepEqual([textoDe(hecho.querySelector(conMarca('resultado'))), textoDe(hecho.querySelector(conMarca('lo-hecho'))), hecho.querySelector(conMarca('clave-escalada')).textContent, hecho.querySelector(conMarca('clave-de-ejemplo')), pie(f())], ['Escalado actualizado', 'Comentado en Jira y en Remedy · Pendiente (proveedor)', 'SISUPAC-9211', null, ['Cerrar']]);
   escalador.cerrar();
   escalador.cerrar();
-  assert.deepEqual(escaladas, [['SISUPAC-9211', 'link']]);
+  await asentar();
+  assert.deepEqual([escaladas, avisos.slice(escaladas[0])], [[avisos.length - 1], [UNIDA_A_SISUPAC]]);
 });
 
 test('unir con el comentario vacío o con espacios no manda nada y lo señala; escrito, sí', async (t) => {
@@ -121,7 +122,7 @@ test('unir: si el bridge falla, vuelve al comentario con su motivo', async (t) =
 });
 
 test('por la causa raíz, a Remedy: sin pasar a pendiente, sigue resuelta y con su ticket de ejemplo', async (t) => {
-  const { f, escaladas } = await conBorrador(t, A_REMEDY, { issue: ISSUE_SISU, rutas: { [AL_ESCALAR]: () => ({ status: 200, body: { ok: true } }) } });
+  const { f, escaladas, avisos } = await conBorrador(t, A_REMEDY, { issue: ISSUE_SISU, rutas: { [AL_ESCALAR]: () => ({ status: 200, body: { ok: true } }) } });
   await avanzar(t, PHASE_MS, PHASE_MS, PHASE_MS, FADE_MS);
   await pulsar(f().querySelector('[data-confirm-send]'));
   await avanzar(t, FADE_MS);
@@ -131,11 +132,11 @@ test('por la causa raíz, a Remedy: sin pasar a pendiente, sigue resuelta y con 
   assert.deepEqual([textoDe(hecho.querySelector(conMarca('resultado'))), textoDe(hecho.querySelector(conMarca('lo-hecho'))), hecho.querySelector(conMarca('clave-escalada')).textContent], ['Nuevo escalado a Maestros · N2', 'Registrado en Remedy · Sigue Resuelta', 'INC000000000000']);
   await pulsar(f().querySelector('[data-esc-close]'));
   await avanzar(t, CIERRE_MS);
-  assert.deepEqual(escaladas, [['Maestros · N2', 'escalate']]);
+  assert.deepEqual([escaladas, avisos.slice(escaladas[0])], [[avisos.length - 1], [POR_LA_CAUSA_RAIZ]]);
 });
 
 test('a otro equipo fuera del mapa: el aviso lleva su nombre sin espacios y no hay ticket que copiar', async (t) => {
-  const { f, escaladas } = await conBorrador(t, A_OTRO, { rutas: { [AL_ESCALAR]: () => ({ status: 200, body: { ok: true } }) } });
+  const { f, escaladas, avisos } = await conBorrador(t, A_OTRO, { rutas: { [AL_ESCALAR]: () => ({ status: 200, body: { ok: true } }) } });
   await avanzar(t, PHASE_MS, PHASE_MS, PHASE_MS, FADE_MS);
   await pulsar(f().querySelector('[data-confirm-send]'));
   await avanzar(t, FADE_MS, PHASE_MS, PHASE_MS, PHASE_MS, PHASE_MS, FADE_MS);
@@ -143,7 +144,7 @@ test('a otro equipo fuera del mapa: el aviso lleva su nombre sin espacios y no h
   assert.deepEqual([textoDe(hecho.querySelector(conMarca('resultado'))), hecho.querySelector('[data-copy]')], ['Nuevo escalado a Básculas Norte', null]);
   await pulsar(f().querySelector('[data-esc-close]'));
   await avanzar(t, CIERRE_MS);
-  assert.deepEqual(escaladas, [['Básculas Norte', 'escalate']]);
+  assert.deepEqual([escaladas, avisos.slice(escaladas[0])], [[avisos.length - 1], [ESCALADA_A_BASCULAS]]);
 });
 
 test('si la ventana se cierra mientras se escala y el bridge lo escala, no se pinta el final ni se avisa', async (t) => {

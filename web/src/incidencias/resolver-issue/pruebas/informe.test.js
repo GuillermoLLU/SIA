@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
+import { RESUELTA } from '../constantes.js';
 import { error, generado, llamadasA, montar, pulsar, textoDe } from './ayudantes.js';
 import { COMPLETO, GUARDADO, INICIO, CON_RESOLUCION } from './constantes.js';
 
@@ -53,8 +54,8 @@ test('salir del informe mientras se genera lo para; al volver, el panel de prepa
   assert.deepEqual([f().querySelector('[data-gen]').hidden, f().querySelector('[data-generate]').hidden, f().querySelector('[data-review]').hidden], [false, false, true]);
 });
 
-test('resolver: manda lo escrito con la categoría, pasa las fases de cierre y, al acabar, la ventana se va y la mesa se pone al día', async (t) => {
-  const { f, llamadas, resueltas, raiz } = await generado(t, { 'POST /api/issues/INC1/resolve': () => ({ status: 200, body: { ok: true, sent: false } }) });
+test('resolver: manda lo escrito con la categoría, pasa las fases de cierre y, al acabar, la ventana se va, la mesa se pone al día y después avisa de que está resuelta', async (t) => {
+  const { f, llamadas, resueltas, raiz, avisos } = await generado(t, { 'POST /api/issues/INC1/resolve': () => ({ status: 200, body: { ok: true, sent: false } }) });
   await pulsar(f().querySelector('[data-confirm-send]'));
   await pulsar(f().querySelector('[data-confirm-send]'));
   assert.deepEqual(llamadasA(llamadas, 'POST /api/issues/INC1/resolve').map(({ category, note, step }) => [category, note.length, step]), [['bug', 400, '5']]);
@@ -68,7 +69,7 @@ test('resolver: manda lo escrito con la categoría, pasa las fases de cierre y, 
   assert.deepEqual([raiz.querySelector('.iss-modal').classList.contains('closing'), resueltas], [true, []]);
   t.mock.timers.tick(400);
   await asentar();
-  assert.deepEqual(resueltas, [true]);
+  assert.deepEqual([resueltas, avisos.slice(resueltas[0])], [[avisos.length - 1], [RESUELTA]]);
 });
 
 test('si el bridge no la da por resuelta, vuelve el borrador con su motivo y sus avisos, y se puede reintentar', async (t) => {

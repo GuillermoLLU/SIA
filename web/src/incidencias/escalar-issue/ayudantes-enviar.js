@@ -1,3 +1,4 @@
+import { acabar } from './ayudantes-acabar.js';
 import { escalarEnElBridge } from './ayudantes-bridge.js';
 import { guardarLoPendiente } from './ayudantes-borrador.js';
 import { fases, fundir } from './ayudantes-borrador-del-ticket.js';
@@ -84,5 +85,5 @@ export const terminar = async (e, f) => {
   e.hecho = null;
   f.closest('.iss-modal').classList.add('closing');
   await new Promise((listo) => { setTimeout(listo, CIERRE_MS); });
-  e.alEscalar(hecha.target, hecha.mode);
+  return acabar(e, hecha);
 };

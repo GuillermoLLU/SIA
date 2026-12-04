@@ -39,7 +39,7 @@ export const preparar = (t, rutas = {}, inicio = INICIO) => {
   const avisos = [];
   const escaladas = [];
   const raiz = document.querySelector(conMarca('mesa'));
-  montado.escalador = crearEscalador(raiz, { api: createApi(API_BASE, () => ({})), dialogos: createDialogs(document.querySelector(conMarca('dialogo'))), avisar: (texto) => avisos.push(texto), alEscalar: (destino, modo) => escaladas.push([destino, modo]) });
+  montado.escalador = crearEscalador(raiz, { api: createApi(API_BASE, () => ({})), dialogos: createDialogs(document.querySelector(conMarca('dialogo'))), avisar: (texto) => avisos.push(texto), alEscalar: () => escaladas.push(avisos.length) });
   return { raiz, escalador: montado.escalador, llamadas, avisos, escaladas, f: () => raiz.querySelector('[data-act-form="escalate"]') };
 };
 

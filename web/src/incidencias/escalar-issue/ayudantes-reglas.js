@@ -88,3 +88,5 @@ export const valoresDeInicio = ({ issue, abiertos, comprobado, guardado }) => {
   if (guardado) return { ...guardado, comment: guardado.comment || comentarioDelFeed(issue, comprobado) };
   return { jiraPriority: prioridadJira(issue.priority), reason: comprobado.analysis.text, comment: comentarioDelFeed(issue, comprobado), ...propuestaDeLaFoto(issue, abiertos) };
 };
+
+export const avisoDeLoHecho = ({ target, mode }, issue) => `${mode === 'link' ? `Unida a ${target}` : `Escalada a ${target}${issue.status === 'RESOLVED' ? ' por la causa raíz' : ''}`}. De momento no sale hacia Remedy (falta conectar SIGLO).`;

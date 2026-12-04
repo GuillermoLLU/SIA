@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { anteriorDe, avisoDelPaso, comentarioDelFeed, flujoDe, pasoDondeSeguir, siguienteDe, tituloDe, valoresDeInicio } from '../ayudantes-reglas.js';
+import { anteriorDe, avisoDeLoHecho, avisoDelPaso, comentarioDelFeed, flujoDe, pasoDondeSeguir, siguienteDe, tituloDe, valoresDeInicio } from '../ayudantes-reglas.js';
 import { FEED } from '../constantes.js';
 import { aviso, falta } from './ayudantes-puras.js';
 import { COMENTARIO_DEL_FEED, COMPLETO, CONTEXTO, ENCONTRADOS, EVIDENCIA_BREVE, FALTA_EL_COMENTARIO, FALTA_LA_EVIDENCIA, FALTA_LO_MINIMO, MOTIVO_BREVE, SOLO_INICIAL } from './constantes-puras.js';
-import { ANALISIS, BLOQUEADO, COMPROBADO, GUARDADO, ISSUE, ISSUE_SISU } from './constantes.js';
+import { ANALISIS, BLOQUEADO, COMPROBADO, ESCALADA_A_SISUPAC, GUARDADO, ISSUE, ISSUE_SISU, POR_LA_CAUSA_RAIZ, UNIDA_A_SISUPAC } from './constantes.js';
 
 test('el título de cada paso; un paso que no existe no tiene', () => {
   assert.deepEqual([1, 2, 3, 4, 5, FEED].map((n) => tituloDe(n)), ['Coincidencias', 'A quién', 'Motivo', 'Requisitos', 'Resumen', 'Actualizar escalado']);
@@ -161,4 +161,8 @@ test('con borrador: lo guardado tal cual; si no tiene comentario, el de lo nuevo
   assert.deepEqual(valoresDeInicio({ issue: ISSUE, abiertos: [], comprobado: COMPROBADO, guardado: GUARDADO }), { ...GUARDADO, comment: COMENTARIO_DEL_FEED });
   assert.deepEqual(valoresDeInicio({ issue: ISSUE_SISU, abiertos: ENCONTRADOS, comprobado: COMPROBADO, guardado: { ...GUARDADO, comment: 'Lo mío' } }), { ...GUARDADO, comment: 'Lo mío' });
   assert.deepEqual(valoresDeInicio({ issue: ISSUE, abiertos: [], comprobado: COMPROBADO, guardado: { mode: 'link' } }), { mode: 'link', comment: COMENTARIO_DEL_FEED });
+});
+
+test('el aviso al acabar: escalada a su destino, por la causa raíz si estaba resuelta, o unida a su ticket; y que aún no sale hacia Remedy', () => {
+  assert.deepEqual([avisoDeLoHecho({ target: 'SISUPAC · N3 SISU', mode: 'escalate' }, ISSUE), avisoDeLoHecho({ target: 'Maestros · N2', mode: 'escalate' }, ISSUE_SISU), avisoDeLoHecho({ target: 'SISUPAC-9211', mode: 'link' }, ISSUE_SISU)], [ESCALADA_A_SISUPAC, POR_LA_CAUSA_RAIZ, UNIDA_A_SISUPAC]);
 });

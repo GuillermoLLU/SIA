@@ -1,4 +1,5 @@
 import { onEscape } from '../../ui/dialog.js';
+import { acabar } from './ayudantes-acabar.js';
 import { abrirEnElBridge } from './ayudantes-bridge.js';
 import { guardarLoPendiente } from './ayudantes-borrador.js';
 import { fundir, seguirElTemporizador } from './ayudantes-borrador-del-ticket.js';
@@ -57,7 +58,7 @@ export const abrir = async (e, issue, enlace, alCerrar) => {
 const avisarLoHecho = (e) => {
   const hecha = e.hecho;
   e.hecho = null;
-  e.alEscalar(hecha.target, hecha.mode);
+  acabar(e, hecha);
 };
 
 export const cerrar = (e) => {

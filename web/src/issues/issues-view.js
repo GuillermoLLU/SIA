@@ -26,10 +26,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
   const mirada = crearMirada(root, { avisar: toast, avisarDelFallo: failed, alMirar: () => mesa.ponerseAlDia() });
   const cogida = crearCogida(root, { avisar: toast, avisarDelFallo: failed, alCoger: () => mesa.ponerseAlDia(), abrirIssue: (id) => apertura.abrir(id) });
 
-  const resolver = crearResolver(root, { dialogos: dialogs, avisar: toast, alResolver: async () => {
-    await mesa.volverConLoNuevo(ventanas.cerrar);
-    toast?.('Informe enviado e incidencia resuelta. De momento no sale hacia Remedy (falta conectar SIGLO).');
-  } });
+  const resolver = crearResolver(root, { dialogos: dialogs, avisar: toast, alResolver: () => mesa.volverConLoNuevo(ventanas.cerrar) });
 
   const divisor = crearDivisor(root, { avisar: toast });
   const llamada = crearLlamada(root, { avisar: toast, alRegistrar: seguimiento.ponerseAlDia });
@@ -37,11 +34,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
   const contacto = crearContacto(root, { avisar: toast, alAnotar: seguimiento.ponerseAlDia });
   const reclamacion = crearReclamacion(root, { avisar: toast, alAnotar: seguimiento.ponerseAlDia });
   const reasignacion = crearReasignacion(root, { yo: me, avisar: toast, alQuedarmela: (id) => (mesa.enLaMesa() ? mesa.ponerseAlDia() : apertura.abrir(id)) });
-  const escalador = crearEscalador(root, { dialogos: dialogs, avisar: toast, alEscalar: async (target, mode) => {
-    const rootCause = issue?.status === 'RESOLVED';
-    await mesa.volverConLoNuevo(ventanas.cerrar);
-    toast?.(`${mode === 'link' ? `Unida a ${target}` : `Escalada a ${target}${rootCause ? ' por la causa raíz' : ''}`}. De momento no sale hacia Remedy (falta conectar SIGLO).`);
-  } });
+  const escalador = crearEscalador(root, { dialogos: dialogs, avisar: toast, alEscalar: () => mesa.volverConLoNuevo(ventanas.cerrar) });
 
   const ventanas = crearVentanas(root, { asistentes: { resolver, escalador, divisor, llamada, traspaso, reasignacion, contacto, reclamacion }, laIssue: () => issue, laMesa: () => mesa.datos(), entradasDeSeguimiento: seguimiento.entradas, avisar: toast });
   const acciones = crearAcciones(root, { avisarDelFallo: failed, alElegir: ventanas.elegir });

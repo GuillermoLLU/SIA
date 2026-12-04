@@ -21,7 +21,7 @@ export const preparar = (t, rutas = {}, inicio = INICIO) => {
   const avisos = [];
   const resueltas = [];
   const raiz = document.querySelector(conMarca('mesa'));
-  montado.resolver = crearResolver(raiz, { api: createApi(API_BASE, () => ({})), dialogos: createDialogs(document.querySelector(conMarca('dialogo'))), avisar: (texto) => avisos.push(texto), alResolver: () => resueltas.push(true) });
+  montado.resolver = crearResolver(raiz, { api: createApi(API_BASE, () => ({})), dialogos: createDialogs(document.querySelector(conMarca('dialogo'))), avisar: (texto) => avisos.push(texto), alResolver: () => resueltas.push(avisos.length) });
   return { ventana, raiz, resolver: montado.resolver, llamadas, avisos, resueltas, f: () => raiz.querySelector('[data-act-form="resolve"]') };
 };
 
