@@ -14,21 +14,24 @@ const asignada = async (asignar) => {
   }
 };
 
+const pedirElEquipo = (sucesos, respuestas) => {
+  sucesos.push(['pide el equipo']);
+  return respuesta({ people: respuestas.shift() });
+};
+
+const asignarA = (sucesos, asignar, url, opciones) => {
+  sucesos.push(['asigna', decodeURIComponent(new URL(url).pathname.split('/').at(-2)), JSON.parse(opciones.body).to]);
+  return asignada(asignar);
+};
+
 export const montar = async (t, { equipo = [EQUIPO], asignar = () => Promise.resolve(null) } = {}) => {
   conDom(t, HTML);
   const raiz = document.querySelector(conMarca('raiz'));
   const lateral = raiz.querySelector(conMarca('lateral'));
   const sucesos = [];
   const respuestas = [...equipo];
-  const fetch = async (url, opciones) => {
-    if (opciones.method === 'GET') {
-      sucesos.push(['pide el equipo']);
-      return respuesta({ people: respuestas.shift() });
-    }
-    sucesos.push(['asigna', decodeURIComponent(new URL(url).pathname.split('/').at(-2)), JSON.parse(opciones.body).to]);
-    return asignada(asignar);
-  };
-  const api = createApi(API_BASE, () => ({}), { fetch });
+  const rutas = { GET: () => pedirElEquipo(sucesos, respuestas), POST: (url, opciones) => asignarA(sucesos, asignar, url, opciones) };
+  const api = createApi(API_BASE, () => ({}), { fetch: async (url, opciones) => rutas[opciones.method](url, opciones) });
   const asignacion = crearAsignacion(raiz, {
     api,
     avisar: (texto) => sucesos.push(['avisa', texto]),
