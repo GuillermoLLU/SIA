@@ -12,7 +12,7 @@ Sin alto, el número grande y las cuentas se aprietan.
 
 ## Cómo se invoca
 
-`diaHtml({ hoy, cogidasEnSia, enCurso, maximo, pendientes, fecha, boton })` devuelve la tarjeta. La composición (`web/src/main.js`) se la da tal cual a la mesa (`web/src/issues/issues-view.js`, aún sin migrar), porque no usa el bridge ni escucha nada. La mesa la pinta con lo que le da el bridge (`today`, `history.claimedToday` y `maxDoing` de `GET /api/issues`, [ver-mesa](../../../../server/incidencias/ver-mesa/)), las en curso y las pendientes que cuenta en sus listas, la fecha de los datos que le da [cargar-foto](../cargar-foto/) y el botón que le da [coger-siguiente](../coger-siguiente/). Su sitio y su hueco en la columna, y su entrada en cascada con la barra creciendo al llegar a la mesa, son de la mesa.
+`diaHtml({ hoy, cogidasEnSia, enCurso, maximo, pendientes, fecha, boton })` devuelve la tarjeta. La composición (`web/src/main.js`) se la da tal cual a la mesa (`web/src/issues/issues-view.js`, aún sin migrar), porque no usa el bridge ni escucha nada. El panel de la mesa ([ver-la-mesa](../ver-la-mesa/)), al que se la pasa la mesa, la pinta con lo que le da el bridge (`today`, `history.claimedToday` y `maxDoing` de `GET /api/issues`, [ver-mesa](../../../../server/incidencias/ver-mesa/)), las en curso y las pendientes que cuenta en sus listas, la fecha de los datos que le da [cargar-foto](../cargar-foto/) y el botón que le da [coger-siguiente](../coger-siguiente/). Su sitio y su hueco en la columna, y su entrada en cascada con la barra creciendo al llegar a la mesa, son de la mesa.
 
 ## De qué depende
 

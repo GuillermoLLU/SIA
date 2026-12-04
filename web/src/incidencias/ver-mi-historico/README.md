@@ -8,7 +8,7 @@ La tarjeta «Histórico semanal» de la mesa, en su columna de la derecha, debaj
 
 ## Cómo se invoca
 
-`historicoHtml(semanas)` devuelve la tarjeta. La composición (`web/src/main.js`) se la da tal cual a la mesa (`web/src/issues/issues-view.js`, aún sin migrar), porque no usa el bridge ni escucha nada; la mesa la pinta en su columna de la derecha con las semanas que le da el bridge (`history.weeks` de `GET /api/issues`, [ver-mesa](../../../../server/incidencias/ver-mesa/)). Su sitio en la columna, su relleno y su entrada en cascada al llegar a la mesa son de la mesa.
+`historicoHtml(semanas)` devuelve la tarjeta. La composición (`web/src/main.js`) se la da tal cual a la mesa (`web/src/issues/issues-view.js`, aún sin migrar), porque no usa el bridge ni escucha nada; el panel de la mesa ([ver-la-mesa](../ver-la-mesa/)), al que se la pasa la mesa, la pinta en su columna de la derecha con las semanas que le da el bridge (`history.weeks` de `GET /api/issues`, [ver-mesa](../../../../server/incidencias/ver-mesa/)). Su sitio en la columna, su relleno y su entrada en cascada al llegar a la mesa son de la mesa.
 
 ## De qué depende
 

@@ -4,7 +4,7 @@ La columna «En curso» de la mesa, la de la izquierda, arriba: cuántas hay y u
 
 ## Cómo se invoca
 
-`enCursoHtml(issues, ahora)` devuelve la columna. La composición (`web/src/main.js`) se la da tal cual a la mesa (`web/src/issues/issues-view.js`, aún sin migrar), porque no usa el bridge ni escucha nada; la mesa la pinta con las que reparte en sus listas (`format.js`, `LISTS`) de lo que le da el bridge (`desk` de `GET /api/issues`, [ver-mesa](../../../../server/incidencias/ver-mesa/)). Abrir una al pulsar su fila (por su `data-id`), su sitio en la mesa (`data-list="doing"`) y su entrada en cascada son de la mesa. La caja de la marca de traspasada la coloca [ver-el-traspaso](../ver-el-traspaso/), que la mesa monta en su raíz.
+`enCursoHtml(issues, ahora)` devuelve la columna. La composición (`web/src/main.js`) se la da tal cual a la mesa (`web/src/issues/issues-view.js`, aún sin migrar), porque no usa el bridge ni escucha nada; el panel de la mesa ([ver-la-mesa](../ver-la-mesa/)), al que se la pasa la mesa, la pinta con las que reparte en sus listas de lo que le da el bridge (`desk` de `GET /api/issues`, [ver-mesa](../../../../server/incidencias/ver-mesa/)). Abrir una al pulsar su fila (por su `data-id`), su sitio en la mesa (`data-list="doing"`) y su entrada en cascada son de la mesa. La caja de la marca de traspasada la coloca [ver-el-traspaso](../ver-el-traspaso/), que la mesa monta en su raíz.
 
 ## De qué depende
 

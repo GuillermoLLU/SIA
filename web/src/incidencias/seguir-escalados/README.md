@@ -22,7 +22,7 @@ Mientras se abre la ventana, el botón se apaga, así que se abre una sola aunqu
 - cómo repintarse al elegir Mías o Equipo (`alElegir`);
 - cómo abrir el traspaso (`alTraspasar(id)`) y la reasignación (`alReasignar(id)`), que son [traspasar-issue](../traspasar-issue/) y [reasignar-escalado](../reasignar-escalado/).
 
-La mesa pinta la tarjeta que le da `tarjetaHtml`, con sus pendientes (`mias`), los escalados del equipo con cuándo se miraron sus Jira (`escalados`, tal como los da `GET /api/issues`) y la hora (`ahora`). La feature escucha en la raíz de la mesa los clics en las pestañas y en los botones de las filas, y `soltar()`, al salir de Issues, deja de escuchar.
+El panel de la mesa ([ver-la-mesa](../ver-la-mesa/)), al que se la pasa la mesa, pinta la tarjeta que le da `tarjetaHtml`, con sus pendientes (`mias`), los escalados del equipo con cuándo se miraron sus Jira (`escalados`, tal como los da `GET /api/issues`) y la hora (`ahora`). La feature escucha en la raíz de la mesa los clics en las pestañas y en los botones de las filas, y `soltar()`, al salir de Issues, deja de escuchar.
 
 Abrir una issue al pulsar su fila lo hace la mesa, como en sus otras columnas (por su `data-id`). La caja de la marca de traspasada la coloca [ver-el-traspaso](../ver-el-traspaso/), que la mesa monta en su raíz y lo hace con todas las de la raíz.
 
