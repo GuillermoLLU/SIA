@@ -18,6 +18,8 @@ export const ponerseAlDia = async (m) => {
   pintar(m);
 };
 
+export const ponerseAlDiaOVolverALaIssue = (m, volver) => (m.enLaMesa ? ponerseAlDia(m) : volver());
+
 const quieta = (m) => !m.enLaMesa || m.ocupadas.some((ocupada) => ocupada()) || openPicker(m.raiz) || m.raiz.querySelector(VENTANA_ABIERTA);
 
 const conScroll = (m) => [m.raiz, ...m.raiz.querySelectorAll(CON_SCROLL)];

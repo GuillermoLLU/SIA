@@ -13,7 +13,8 @@ const montarElChat = (a, issue) => {
 };
 
 const pintar = (a, abierta) => {
-  a.alAbrir(abierta.issue);
+  a.issue = abierta.issue;
+  a.alAbrir();
   cerrarElChat(a);
   a.pantalla.abrir(partesDe(a, abierta, new Date()));
   montarElChat(a, abierta.issue);

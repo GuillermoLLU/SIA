@@ -1,5 +1,5 @@
 import './ver-la-mesa.css';
-import { alTic, dejarPorUnaIssue, ensenarONoPoder, pintar, ponerseAlDia, volverAlPanel, volverConLoNuevo } from './ayudantes-mesa.js';
+import { alTic, dejarPorUnaIssue, ensenarONoPoder, pintar, ponerseAlDia, ponerseAlDiaOVolverALaIssue, volverAlPanel, volverConLoNuevo } from './ayudantes-mesa.js';
 import { REFRESCO_MS } from './constantes.js';
 
 export const crearMesa = (raiz, { api, piezas, ocupadas, alPintar, alVolverConLaIssue }) => {
@@ -9,10 +9,10 @@ export const crearMesa = (raiz, { api, piezas, ocupadas, alPintar, alVolverConLa
     ensenar: () => ensenarONoPoder(m),
     pintar: () => pintar(m),
     ponerseAlDia: () => ponerseAlDia(m),
+    ponerseAlDiaOVolverALaIssue: (volver) => ponerseAlDiaOVolverALaIssue(m, volver),
     volverAlPanel: () => volverAlPanel(m),
     volverConLoNuevo: (alTenerlo) => volverConLoNuevo(m, alTenerlo),
     dejarPorUnaIssue: () => dejarPorUnaIssue(m),
-    enLaMesa: () => m.enLaMesa,
     datos: () => m.datos,
     soltar: () => clearInterval(reloj),
   };

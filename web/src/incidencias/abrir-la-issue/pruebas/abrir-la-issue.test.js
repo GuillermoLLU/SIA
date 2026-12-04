@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { arrancarElChat, clicar, montar } from './ayudantes.js';
+import { ABIERTA } from './constantes.js';
 
 test('pulsar una fila, o algo dentro de ella, pide su issue y, al llegar, avisa de que se abre, la pinta, monta su chat en el hueco y sube arriba del todo', async (t) => {
   const { raiz, sucesos, llega } = montar(t);
@@ -75,4 +76,14 @@ test('al soltarla, pulsar una fila ya no abre nada', (t) => {
   apertura.soltar();
   clicar(raiz, 'fila');
   assert.deepEqual(sucesos, []);
+});
+
+test('la issue abierta: ninguna hasta abrir una; al abrirla, esa, ya puesta cuando avisa de que se abre; si la siguiente no se puede abrir, sigue la que estaba', async (t) => {
+  const { raiz, apertura, llega, falla } = montar(t);
+  const alPrincipio = apertura.abierta();
+  clicar(raiz, 'fila');
+  await llega();
+  clicar(raiz, 'fila');
+  await falla('Sin conexión con el bridge');
+  assert.deepEqual([alPrincipio, apertura.abierta()], [null, ABIERTA.issue]);
 });

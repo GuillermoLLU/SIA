@@ -14,7 +14,7 @@ test('la primera vez pide la mesa, la pinta con sus piezas y entra en cascada lo
   t.mock.timers.tick(1799);
   const casi = entrando(raiz);
   t.mock.timers.tick(1);
-  assert.deepEqual([sucesos, pintada(raiz), piezas, alEntrar, casi, entrando(raiz), mesa.datos(), mesa.enLaMesa()], [['pedida', 'al-pintar'], true, Array(7).fill(true), true, true, false, DATOS, true]);
+  assert.deepEqual([sucesos, pintada(raiz), piezas, alEntrar, casi, entrando(raiz), mesa.datos()], [['pedida', 'al-pintar'], true, Array(7).fill(true), true, true, false, DATOS]);
 });
 
 test('al volver a la vista la pinta al momento con lo que tenía, entra en cascada y se pone al día por detrás', async (t) => {
@@ -45,7 +45,7 @@ test('con una issue abierta, al volver a la vista vuelve a la issue sin pintar l
   mesa.dejarPorUnaIssue();
   sucesos.length = 0;
   await mesa.ensenar();
-  assert.deepEqual([sucesos, mesa.enLaMesa()], [['volver-a-la-issue'], false]);
+  assert.deepEqual(sucesos, ['volver-a-la-issue']);
 });
 
 test('cada quince segundos se pone al día; con lo mismo y en el mismo minuto no se repinta, y con algo nuevo sí, sin mover lo que se leía', async (t) => {
@@ -122,11 +122,11 @@ test('volver al panel la repinta arriba del todo sin pedirla; pintar la repinta 
   sucesos.length = 0;
   raiz.scrollTop = 25;
   mesa.volverAlPanel();
-  const alVolver = [[...sucesos], raiz.scrollTop, mesa.enLaMesa()];
+  const alVolver = [[...sucesos], raiz.scrollTop];
   raiz.scrollTop = 12;
   mesa.pintar();
   await mesa.ponerseAlDia();
-  assert.deepEqual([alVolver, raiz.scrollTop, sucesos.slice(1)], [[['al-pintar'], 0, true], 12, ['al-pintar', 'pedida', 'al-pintar']]);
+  assert.deepEqual([alVolver, raiz.scrollTop, sucesos.slice(1)], [[['al-pintar'], 0], 12, ['al-pintar', 'pedida', 'al-pintar']]);
 });
 
 test('al soltarla deja de ponerse al día', async (t) => {
@@ -136,4 +136,20 @@ test('al soltarla deja de ponerse al día', async (t) => {
   sucesos.length = 0;
   await tic(t);
   assert.deepEqual(sucesos, []);
+});
+
+test('al quedarse con un escalado: con el panel a la vista, se pone al día; con una issue abierta, vuelve a ella sin pedir la mesa; de vuelta en el panel, otra vez se pone al día', async (t) => {
+  const { mesa, sucesos } = montar(t);
+  await mesa.ensenar();
+  sucesos.length = 0;
+  await mesa.ponerseAlDiaOVolverALaIssue(() => sucesos.push('volver'));
+  const enElPanel = [...sucesos];
+  mesa.dejarPorUnaIssue();
+  sucesos.length = 0;
+  mesa.ponerseAlDiaOVolverALaIssue(() => sucesos.push('volver'));
+  const conLaIssue = [...sucesos];
+  mesa.volverAlPanel();
+  sucesos.length = 0;
+  await mesa.ponerseAlDiaOVolverALaIssue(() => sucesos.push('volver'));
+  assert.deepEqual([enElPanel, conLaIssue, sucesos], [['pedida', 'al-pintar'], ['volver'], ['pedida', 'al-pintar']]);
 });

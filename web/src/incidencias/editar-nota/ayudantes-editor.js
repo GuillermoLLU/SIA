@@ -21,7 +21,7 @@ const abrirEditor = (e, clave) => {
   const nota = e.notaDe(clave);
   e.alAbrir(clave);
   const elemento = elementoDe(e.raiz, clave);
-  if (!elemento.querySelector(EDITOR)) ponerEditor(elemento, editorHtml({ issue: e.issueAbierta(), id: nota.id, texto: nota.text }));
+  if (!elemento.querySelector(EDITOR)) ponerEditor(elemento, editorHtml({ issue: e.issueAbierta().id, id: nota.id, texto: nota.text }));
   enfocar(elemento.querySelector(`${EDITOR} textarea`));
 };
 

@@ -13,7 +13,7 @@ export const montar = (t, { rutas = {} } = {}) => {
   const edicion = crearEdicion(raiz, {
     api: createApi(API_BASE, () => ({})),
     avisar: (texto) => sucesos.push(['aviso', texto]),
-    issueAbierta: () => ID,
+    issueAbierta: () => ({ id: ID }),
     notaDe: (clave) => NOTAS[clave],
     alAbrir: (clave) => {
       sucesos.push(['abierta', clave]);

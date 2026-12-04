@@ -17,7 +17,7 @@ export const montar = (t, { conHueco = true } = {}) => {
     alArrancarElChat: () => sucesos.push(['arranca']),
     abrirChat: (donde, issue) => { sucesos.push(['chat', donde.dataset.marca, issue.id]); return { dispose: () => sucesos.push(['cierra-chat', issue.id]) }; },
     laMesa: () => MESA,
-    alAbrir: (issue) => sucesos.push(['al-abrir', issue.id]),
+    alAbrir: () => sucesos.push(['al-abrir', apertura.abierta().id]),
     avisarDelFallo: (mensaje) => sucesos.push(['fallo', mensaje]),
   });
   const llega = async () => { pedidas.shift().llega(ABIERTA); await vaciarColas(); };
