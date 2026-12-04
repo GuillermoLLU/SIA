@@ -14,4 +14,10 @@ export const MUTANTES = [
   { fichero: W, busca: "${ocupada ? 'Asignando…' : 'Asignar'}", cambia: "${ocupada ? 'Asignar' : 'Asignando…'}", pruebas: V },
   { fichero: W, busca: '(error ? `<p', cambia: '(!error ? `<p', pruebas: V },
   { fichero: W, busca: '${esc(error)}', cambia: '${error}', pruebas: V },
+  { fichero: '../ayudantes-bridge.js', busca: ').people', cambia: ')', pruebas: ['./bridge.test.js'] },
+  { fichero: '../ayudantes-bridge.js', busca: 'encodeURIComponent(id)', cambia: 'id', pruebas: ['./bridge.test.js'] },
+  { fichero: '../ayudantes-bridge.js', busca: '}/assign`', cambia: '}/take`', pruebas: ['./bridge.test.js'] },
+  { fichero: '../ayudantes-bridge.js', busca: "method: 'POST'", cambia: "method: 'PUT'", pruebas: ['./bridge.test.js'] },
+  { fichero: '../ayudantes-bridge.js', busca: 'body: { to }', cambia: 'body: {}', pruebas: ['./bridge.test.js'] },
+  { fichero: '../ayudantes-bridge.js', busca: "'/backlog/people'", cambia: "'/backlog/equipo'", pruebas: ['./bridge.test.js'] },
 ];

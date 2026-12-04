@@ -52,4 +52,6 @@ export const MUTANTES = [
   { fichero: W, busca: '<span class="iss-low">· ${cuando(i.reported)}</span>', cambia: '<span class="iss-low"></span>', pruebas: V },
   { fichero: W, busca: '<dt>Reportada</dt><dd>${cuando(i.reported)}</dd>', cambia: '<dt>Reportada</dt><dd>${cuando(i.modified)}</dd>', pruebas: V },
   { fichero: W, busca: '<dd>${cuando(i.modified)}</dd>', cambia: '<dd>${cuando(i.reported)}</dd>', pruebas: V },
+  { fichero: '../ayudantes-bridge.js', busca: 'encodeURIComponent(id)', cambia: 'id', pruebas: ['./bridge.test.js'] },
+  { fichero: '../ayudantes-bridge.js', busca: '`/backlog/', cambia: '`/issues/', pruebas: ['./bridge.test.js'] },
 ];

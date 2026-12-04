@@ -47,11 +47,9 @@ import { montarGestionRoles } from './acceso/gestionar-roles/gestionar-roles.js'
 import { montarGestionPersonas } from './acceso/gestionar-personas/gestionar-personas.js';
 import { createIssuesApi } from './issues/issues-api.js';
 import { origenDe } from './incidencias/compartido/ayudantes-origen.js';
-import { mountBacklogView } from './backlog/backlog-view.js';
 import { crearBacklog } from './incidencias/ver-backlog/ver-backlog.js';
 import { crearPanelDeLaIssue } from './incidencias/ver-issue-del-backlog/ver-issue-del-backlog.js';
 import { crearAsignacion } from './incidencias/asignar-issue/asignar-issue.js';
-import { createBacklogApi } from './backlog/backlog-api.js';
 import { montarGestionDeReglas } from './incidencias/gestionar-reglas/gestionar-reglas.js';
 import { crearDivisor } from './incidencias/dividir-issue/dividir-issue.js';
 import { crearLlamada } from './incidencias/registrar-llamada/registrar-llamada.js';
@@ -215,11 +213,18 @@ const montarLaMesa = (root) => {
   const mesa = crearMesa(root, { api: issuesApi, piezas: { cifras: cifrasHtml, enCurso: enCursoHtml, seguimiento: escalados.tarjetaHtml, resueltas: resueltasHtml, dia: diaHtml, fecha: carga.fechaHtml, boton: cogida.botonHtml, llamada: () => atencion.tarjeta, historico: historicoHtml, cargar: carga.botonHtml }, ocupadas: [carga.eligiendo, atencion.ocupada], alPintar: () => { apertura.cerrarElChat(); cajaDeTraspaso.esconder(); }, alVolverConLaIssue: pantalla.volverAEntrar });
   return { show: () => mesa.ensenar() };
 };
+const montarElBacklog = (root) => {
+  const asignacion = crearAsignacion(root, { api, avisar: toast, abierta: () => panel.abierta(), alCambiar: () => panel.repintar(), alAsignar: async () => { panel.cerrar(); await backlog.ponerseAlDia(); } });
+  const panel = crearPanelDeLaIssue(root, { api, avisar: toast, alCambiar: () => backlog.pintar(), asignacion });
+  const backlog = crearBacklog(root, { api, avisar: toast, lateral: panel, alPulsarFila: panel.alternar });
+  return { show: backlog.ensenar };
+};
+
 // Paneles (Issues, Backlog, Métricas): una vista cada uno, sin base. Si
 // el panel devuelve show(), se llama al abrirlo (Issues recarga su foto).
 const PANELS = [
   { name: 'issues', mount: montarLaMesa },
-  { name: 'backlog', mount: (el) => mountBacklogView(el, { api: createBacklogApi(api), toast, crearBacklog, crearPanelDeLaIssue, crearAsignacion }) },
+  { name: 'backlog', mount: montarElBacklog },
   // Métricas: Equipo soporte es una de sus pestañas, con su propio periodo y sus filtros
   { name: 'metrics', mount: (el) => mountMetricsView(el, { api: createMetricsApi(api), toast, setTitle: (t) => topbar.setTitle(t), team: {
     id: 'equipo', label: 'Equipo soporte',

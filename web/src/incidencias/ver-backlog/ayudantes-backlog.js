@@ -1,5 +1,6 @@
 import { esc } from '../../ui/html.js';
 import { pickClick } from '../../ui/picker.js';
+import { colaDelBridge } from './ayudantes-bridge.js';
 import { alternar, deCuandoEs } from './ayudantes-reglas.js';
 import { backlogHtml, paginaHtml, recargaHtml } from './ayudantes-vista.js';
 import { BUSCADOR, FILA, RECARGA, REGLA, SIN_ACTUALIZAR, SIN_CARGAR, SIN_FILTRO, SIN_FOTO_HTML, SIN_ORDENAR, TARJETA, TODAS } from './constantes.js';
@@ -29,7 +30,7 @@ export const ponerseAlDia = async (b) => {
   b.ahora = new Date();
   if (b.datos) pintar(b);
   try {
-    b.datos = await b.api.list(b.regla);
+    b.datos = await colaDelBridge(b.api, b.regla);
     b.regla = b.datos.rule;
     b.ahora = new Date();
   } finally {

@@ -1,3 +1,4 @@
+export const API_BASE = 'http://bridge.test/api';
 export const AHORA = new Date('2026-10-07T12:00:00');
 export const NOTAS = [
   { at: '2026-10-06 14:40', who: 'ANA <L>', text: 'Llamada <al> centro\nsegunda' },

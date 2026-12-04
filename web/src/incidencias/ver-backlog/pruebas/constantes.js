@@ -1,3 +1,4 @@
+export const API_BASE = 'http://bridge.test/api';
 export const ISSUES = [
   { id: 'INC1', center: '000123', text: 'Impresora de etiquetas', priority: 'CRITICAL', sisu: true, prio: true, reported: '2026-10-29 10:00' },
   { id: 'INC2', center: '000456', text: 'Acceso a HHT', priority: 'HIGH', sisu: false, prio: false, reported: '2026-10-28 12:00' },

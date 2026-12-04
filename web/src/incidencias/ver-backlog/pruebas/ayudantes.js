@@ -1,14 +1,23 @@
+import { createApi } from '../../../ui/api.js';
 import { asentar, conDom, pulsar } from '../../../ui/pruebas/ayudantes-dom.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { crearBacklog } from '../ver-backlog.js';
-import { CERRADO, HTML } from './constantes.js';
+import { API_BASE, CERRADO, HTML } from './constantes.js';
+
+const respuesta = (cuerpo, status = 200) => new Response(JSON.stringify(cuerpo), { status });
 
 export const montar = (t, { respuestas, lateral = CERRADO }) => {
   conDom(t, HTML);
   const raiz = document.querySelector(conMarca('raiz'));
   const sucesos = [];
   const pendientes = [];
-  const api = { list: (regla) => { sucesos.push(['pide', regla]); const r = respuestas.shift(); return r instanceof Error ? Promise.reject(r) : r === 'espera' ? new Promise((listo) => pendientes.push(listo)) : Promise.resolve(r); } };
+  const fetch = async (url) => {
+    sucesos.push(['pide', new URL(url).searchParams.get('rule')]);
+    const r = respuestas.shift();
+    if (r === 'espera') return new Promise((listo) => pendientes.push((datos) => listo(respuesta(datos))));
+    return r instanceof Error ? respuesta({ error: r.message }, 500) : respuesta(r);
+  };
+  const api = createApi(API_BASE, () => ({}), { fetch });
   const backlog = crearBacklog(raiz, { api, avisar: (texto) => sucesos.push(['avisa', texto]), lateral, alPulsarFila: (id) => sucesos.push(['fila', id]) });
   return { raiz, sucesos, backlog, pendientes };
 };

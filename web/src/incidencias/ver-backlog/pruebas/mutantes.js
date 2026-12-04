@@ -46,4 +46,6 @@ export const MUTANTES = [
   { fichero: FV, busca: 'b.lateral.html(b.ahora)', cambia: 'b.lateral.html(new Date())', pruebas: V },
   { fichero: FV, busca: 'esc(b.filtro.q)', cambia: 'b.filtro.q', pruebas: V },
   { fichero: FV, busca: 'filtrar(b.datos.issues, b.filtro)', cambia: 'b.datos.issues', pruebas: V },
+  { fichero: '../ayudantes-bridge.js', busca: 'encodeURIComponent(regla)', cambia: 'regla', pruebas: ['./bridge.test.js'] },
+  { fichero: '../ayudantes-bridge.js', busca: '?rule=', cambia: '?regla=', pruebas: ['./bridge.test.js'] },
 ];

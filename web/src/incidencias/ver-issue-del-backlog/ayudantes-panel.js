@@ -1,3 +1,4 @@
+import { issueDelBridge } from './ayudantes-bridge.js';
 import { panelHtml } from './ayudantes-vista.js';
 import { CARGANDO_HTML, CERRAR, DESPLEGABLE, LATERAL, PRIORIZAR, SIN_ABRIR, SIN_PRIORIZAR } from './constantes.js';
 
@@ -26,7 +27,7 @@ const abrir = async (p, id) => {
   p.asignacion.olvidar();
   p.alCambiar();
   try {
-    const [detalle] = await Promise.all([p.api.get(id), p.asignacion.preparar()]);
+    const [detalle] = await Promise.all([issueDelBridge(p.api, id), p.asignacion.preparar()]);
     if (p.abierta !== id) return;
     p.detalle = detalle;
     repintar(p);

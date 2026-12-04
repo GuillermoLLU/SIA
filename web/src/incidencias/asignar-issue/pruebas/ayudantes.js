@@ -1,7 +1,18 @@
+import { createApi } from '../../../ui/api.js';
 import { conDom } from '../../../ui/pruebas/ayudantes-dom.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { crearAsignacion } from '../asignar-issue.js';
-import { EQUIPO, HTML, SGA } from './constantes.js';
+import { API_BASE, EQUIPO, HTML, SGA } from './constantes.js';
+
+const respuesta = (cuerpo, status = 200) => new Response(JSON.stringify(cuerpo), { status });
+
+const asignada = async (asignar) => {
+  try {
+    return respuesta(await asignar());
+  } catch (error) {
+    return respuesta({ error: error.message }, 400);
+  }
+};
 
 export const montar = async (t, { equipo = [EQUIPO], asignar = () => Promise.resolve(null) } = {}) => {
   conDom(t, HTML);
@@ -9,10 +20,15 @@ export const montar = async (t, { equipo = [EQUIPO], asignar = () => Promise.res
   const lateral = raiz.querySelector(conMarca('lateral'));
   const sucesos = [];
   const respuestas = [...equipo];
-  const api = {
-    people: async () => { sucesos.push(['pide el equipo']); return respuestas.shift(); },
-    assign: (id, to) => { sucesos.push(['asigna', id, to]); return asignar(); },
+  const fetch = async (url, opciones) => {
+    if (opciones.method === 'GET') {
+      sucesos.push(['pide el equipo']);
+      return respuesta({ people: respuestas.shift() });
+    }
+    sucesos.push(['asigna', decodeURIComponent(new URL(url).pathname.split('/').at(-2)), JSON.parse(opciones.body).to]);
+    return asignada(asignar);
   };
+  const api = createApi(API_BASE, () => ({}), { fetch });
   const asignacion = crearAsignacion(raiz, {
     api,
     avisar: (texto) => sucesos.push(['avisa', texto]),
