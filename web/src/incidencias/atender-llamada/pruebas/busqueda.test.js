@@ -154,13 +154,3 @@ test('sin la tarjeta en la mesa, pulsar no falla y lo encontrado después no se 
   await asentar();
   assert.deepEqual([m.llamadas.length, m.lista(), m.avisos], [1, null, []]);
 });
-
-test('soltar para la búsqueda pendiente y deja de escuchar la mesa', async (t) => {
-  const m = montar(t);
-  buscar(m, '2768');
-  m.atencion.soltar();
-  buscar(m, '27680');
-  t.mock.timers.tick(ESPERA_AL_ESCRIBIR_MS);
-  await asentar();
-  assert.deepEqual(m.llamadas, []);
-});

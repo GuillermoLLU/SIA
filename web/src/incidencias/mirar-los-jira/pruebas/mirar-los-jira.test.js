@@ -28,10 +28,8 @@ test('si la mesa no se puede volver a leer, avisa del fallo y vuelve a encender 
   assert.deepEqual([m.sucesos, m.boton().disabled], [[['al día'], ['fallo', MESA_CAIDA]], false]);
 });
 
-test('pulsar fuera del botón no mira nada; soltar deja de escuchar la mesa', async (t) => {
+test('pulsar fuera del botón no mira nada', async (t) => {
   const m = montar(t);
   await clicar(m.raiz.querySelector(conMarca('fuera')));
-  m.mirada.soltar();
-  await clicar(m.boton());
   assert.deepEqual([m.llamadas, m.sucesos, m.boton().disabled], [[], [], false]);
 });

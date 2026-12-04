@@ -58,11 +58,8 @@ test('al desplazar cualquier lista se esconde; y la mesa también puede esconder
   assert.deepEqual([trasDesplazar, dondeEsta(el('caja-del-traspaso')).slice(0, 2)], [['traspaso', false], ['traspaso', false]]);
 });
 
-test('pasar por otra cosa no enseña nada; al soltarla deja de escuchar', (t) => {
-  const { el, caja } = montar(t);
+test('pasar por otra cosa no enseña nada', (t) => {
+  const { el } = montar(t);
   lanzar(el('fuera'), 'mouseover');
-  const nada = dondeEsta(el('caja-del-traspaso'))[1];
-  caja.soltar();
-  lanzar(el('traspaso'), 'mouseover');
-  assert.deepEqual([nada, dondeEsta(el('caja-del-traspaso'))[1]], [false, false]);
+  assert.equal(dondeEsta(el('caja-del-traspaso'))[1], false);
 });

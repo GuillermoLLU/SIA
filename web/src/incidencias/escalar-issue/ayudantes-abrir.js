@@ -78,8 +78,3 @@ export const alPedirAyuda = (e, evento) => {
   e.alCerrar();
   e.avisar(CON_AYUDA);
 };
-
-export const soltar = (e) => {
-  cerrar(e);
-  e.cursor.remove();
-};

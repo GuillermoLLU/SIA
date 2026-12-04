@@ -25,7 +25,7 @@ export const avanzar = async (t, ...tiempos) => {
 export const preparar = (t, rutas = {}, inicio = INICIO) => {
   const montado = {};
   t.after(async () => {
-    montado.escalador.soltar();
+    montado.escalador.cerrar();
     await asentar();
   });
   const ventana = conDom(t, HTML, { movimiento: 'reduce' });

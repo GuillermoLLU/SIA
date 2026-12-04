@@ -34,18 +34,6 @@ test('si la issue ya no está, avisa con el motivo del bridge y no abre nada; de
   await asentar();
   assert.deepEqual([m.avisos, m.ventana(), m.llamadas.length - veces], [['Esa incidencia ya no está en la foto.', 'Esa incidencia ya no está en la foto.'], null, 1]);
 });
-
-test('si se suelta la mesa mientras se abre, la ventana no llega a abrirse', async (t) => {
-  let soltar;
-  const pendiente = new Promise((listo) => { soltar = listo; });
-  const m = montar(t, { rutas: { [`GET /api/issues/${ID}`]: () => pendiente.then(() => ({ status: 200, body: { issue: { id: ID, worklog: [] }, timeline: [] } })) } });
-  await abrirLaVentana(t, m);
-  m.atencion.soltar();
-  soltar();
-  await asentar();
-  assert.equal(m.ventana(), null);
-});
-
 test('guardar sin teléfono, sin lo que se habló o con un teléfono que no vale dice qué falta y no guarda; escribir lo esconde', async (t) => {
   const m = montar(t);
   const ventana = await abrirLaVentana(t, m);
@@ -161,12 +149,4 @@ test('pulsar una nota la despliega y otra vez la pliega; con Intro o espacio tam
   assert.equal(abierta(), true);
   assert.deepEqual([tecla(ventana.querySelector('[data-note-key="r0"] [data-note-fold]'), 'a').defaultPrevented, abierta()], [false, true]);
   assert.equal(tecla(ventana.querySelector(conMarca('lo-que-se-hablo')), 'Enter').defaultPrevented, false);
-});
-
-test('soltar cierra la ventana abierta; soltar otra vez no falla', async (t) => {
-  const m = montar(t);
-  await abrirLaVentana(t, m);
-  m.atencion.soltar();
-  m.atencion.soltar();
-  assert.equal(m.ventana(), null);
 });

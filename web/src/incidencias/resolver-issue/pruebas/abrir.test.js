@@ -1,6 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { montar, pasoDe, preparar, pulsar, visibles } from './ayudantes.js';
 import { BLOQUEADO, COMPLETO, GUARDADO, INICIO } from './constantes.js';
@@ -35,19 +34,6 @@ test('si el bridge no deja abrirlo, abrir falla con su motivo y no pinta nada', 
   await assert.rejects(resolver.abrir('INC1', null, () => {}), { message: 'Esta incidencia ya está resuelta o cerrada.' });
   assert.equal(raiz.querySelector('.iss-modal'), null);
 });
-
-test('soltar quita lo que pone en la página: la línea de arrastre y el filtro de soltar archivos fuera', async (t) => {
-  const { resolver } = preparar(t);
-  assert.equal(document.querySelectorAll('.rv-caret').length, 1);
-  resolver.soltar();
-  assert.equal(document.querySelectorAll('.rv-caret').length, 0);
-  const evento = new window.Event('dragover', { bubbles: true, cancelable: true });
-  Object.defineProperty(evento, 'dataTransfer', { value: { types: ['Files'] } });
-  document.body.dispatchEvent(evento);
-  assert.equal(evento.defaultPrevented, false);
-  await asentar();
-});
-
 test('cerrar sin nada abierto no hace nada', async (t) => {
   const { resolver } = preparar(t);
   resolver.cerrar();

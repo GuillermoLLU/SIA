@@ -5,7 +5,6 @@ import { botonHtml } from './ayudantes-vista.js';
 
 export const crearCogida = (raiz, { api, avisar, avisarDelFallo, alCoger, abrirIssue }) => {
   const c = { api, avisar, avisarDelFallo, alCoger, abrirIssue };
-  const parada = new AbortController();
-  raiz.addEventListener('click', (evento) => alClicar(c, evento), { signal: parada.signal });
-  return { botonHtml, soltar: () => parada.abort() };
+  raiz.addEventListener('click', (evento) => alClicar(c, evento));
+  return { botonHtml };
 };

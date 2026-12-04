@@ -1,6 +1,6 @@
 import { buscarEnElBridge } from './ayudantes-bridge.js';
 import { cifrasDe } from './ayudantes-reglas.js';
-import { abrirIssue, cerrarVentana } from './ayudantes-ventana.js';
+import { abrirIssue } from './ayudantes-ventana.js';
 import { resultadosHtml } from './ayudantes-vista.js';
 import { BUSCADOR, ESPERA_AL_ESCRIBIR_MS, FLECHAS, MIN_CIFRAS_PARA_BUSCAR } from './constantes.js';
 import { POCAS_CIFRAS_HTML } from './constantes-vista.js';
@@ -90,11 +90,4 @@ export const alClicar = (l, evento) => {
 export const ocupada = (l) => {
   const buscador = l.raiz.querySelector(BUSCADOR);
   return Boolean(l.ventana) || Boolean(buscador?.value) || l.raiz.ownerDocument.activeElement === buscador;
-};
-
-export const soltar = (l, escuchas) => {
-  clearTimeout(l.espera);
-  l.suelta = true;
-  cerrarVentana(l);
-  for (const [tipo, escucha] of Object.entries(escuchas)) l.raiz.removeEventListener(tipo, escucha);
 };

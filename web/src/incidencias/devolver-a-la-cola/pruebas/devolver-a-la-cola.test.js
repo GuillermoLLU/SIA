@@ -34,11 +34,8 @@ test('si el bridge no la deja, avisa del fallo con su motivo, no pone la mesa al
   assert.deepEqual([m.sucesos, m.boton().disabled], [[['fallo', 'Esa issue ya no es tuya.']], false]);
 });
 
-test('pulsar fuera del botón no pregunta; soltar deja de escuchar la mesa', async (t) => {
+test('pulsar fuera del botón no pregunta', async (t) => {
   const m = montar(t);
   await clicar(m.raiz.querySelector(conMarca('fuera')));
-  assert.equal(enDialogo('dialogo').hidden, true);
-  m.devolucion.soltar();
-  await clicar(m.boton());
   assert.deepEqual([enDialogo('dialogo').hidden, m.boton().disabled], [true, false]);
 });

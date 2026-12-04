@@ -4,7 +4,7 @@ import { REFRESCO_MS } from './constantes.js';
 
 export const crearMesa = (raiz, { api, piezas, ocupadas, alPintar, alVolverConLaIssue }) => {
   const m = { raiz, api, piezas, ocupadas, alPintar, alVolverConLaIssue, datos: null, ahora: new Date(), enLaMesa: false, conIssue: false };
-  const reloj = setInterval(() => alTic(m), REFRESCO_MS);
+  setInterval(() => alTic(m), REFRESCO_MS);
   return {
     ensenar: () => ensenarONoPoder(m),
     pintar: () => pintar(m),
@@ -14,6 +14,5 @@ export const crearMesa = (raiz, { api, piezas, ocupadas, alPintar, alVolverConLa
     volverConLoNuevo: (alTenerlo) => volverConLoNuevo(m, alTenerlo),
     dejarPorUnaIssue: () => dejarPorUnaIssue(m),
     datos: () => m.datos,
-    soltar: () => clearInterval(reloj),
   };
 };

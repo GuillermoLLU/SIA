@@ -5,10 +5,9 @@ import { cabeceraEscaladaHtml, cabeceraHtml, grandesHtml } from './ayudantes-vis
 
 export const crearAcciones = (raiz, { avisarDelFallo, alElegir }) => {
   const c = { raiz, avisarDelFallo, alElegir, dejarDeEscuchar: null, apretoDentro: false };
-  const parada = new AbortController();
-  raiz.addEventListener('mousedown', (evento) => alApretar(c, evento), { signal: parada.signal });
-  raiz.addEventListener('click', (evento) => alPulsarMas(c, evento), { signal: parada.signal });
-  raiz.addEventListener('click', (evento) => alPulsarFuera(c, evento), { signal: parada.signal });
-  raiz.addEventListener('click', (evento) => alPulsarAccion(c, evento), { signal: parada.signal });
-  return { cabeceraHtml, cabeceraEscaladaHtml, grandesHtml, soltar: () => parada.abort() };
+  raiz.addEventListener('mousedown', (evento) => alApretar(c, evento));
+  raiz.addEventListener('click', (evento) => alPulsarMas(c, evento));
+  raiz.addEventListener('click', (evento) => alPulsarFuera(c, evento));
+  raiz.addEventListener('click', (evento) => alPulsarAccion(c, evento));
+  return { cabeceraHtml, cabeceraEscaladaHtml, grandesHtml };
 };

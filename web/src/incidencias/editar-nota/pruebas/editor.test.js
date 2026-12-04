@@ -102,10 +102,3 @@ test('lo que se pulsa, se teclea, se escribe o se envía fuera del editor no lo 
   await asentar();
   assert.deepEqual([error(m), tecleado.defaultPrevented, enviado.defaultPrevented, m.llamadas, m.sucesos], [FALTA_LA_NOTA, false, false, [], [['abierta', 'n7']]]);
 });
-
-test('soltar deja de escuchar la mesa', (t) => {
-  const m = montar(t);
-  m.edicion.soltar();
-  editar(m, 'n7');
-  assert.deepEqual([m.editor(), m.sucesos], [null, []]);
-});

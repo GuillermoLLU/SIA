@@ -110,12 +110,3 @@ test('el hueco del chat es el de la pantalla; pendiente de un tercero, no hay', 
   pantalla.abrir(partes({ issue: issue({ status: 'PENDING' }) }));
   assert.deepEqual([esElSuyo, pantalla.huecoDelChat()], [[true, true], null]);
 });
-
-test('al soltarla deja de escuchar: ni pestañas, ni ampliar, ni volver', (t) => {
-  const { raiz, pantalla, pagina, sucesos } = montar(t);
-  pantalla.soltar();
-  clicar(pestana(raiz, 'notes'));
-  clicar(raiz.querySelector('[data-chat-expand]'));
-  clicar(raiz.querySelector('[data-back]'));
-  assert.deepEqual([pestanas(raiz), pagina().classList.contains(AMPLIADO), sucesos], [['detail:true', 'notes:false', 'related:false'], false, []]);
-});

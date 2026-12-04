@@ -23,10 +23,8 @@ test('plegar la deja plegada aunque ya lo esté, y sin la tarjeta en pantalla no
   assert.equal(plegada, 'false');
 });
 
-test('pulsar fuera no la toca; soltar deja de escuchar la mesa', async (t) => {
+test('pulsar fuera no la toca', async (t) => {
   const m = montar(t);
   await clicar(m.raiz.querySelector(conMarca('fuera')));
-  m.datos.soltar();
-  await clicar(m.boton());
   assert.equal(m.boton().getAttribute('aria-expanded'), 'true');
 });

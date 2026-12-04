@@ -60,11 +60,3 @@ test('si la ventana no se puede abrir, avisa del fallo con su motivo y vuelve a 
   await clicar(m.de('[data-act="escalate"]'));
   assert.deepEqual([m.sucesos, m.de('[data-act="escalate"]').disabled], [[['elegida', 'escalate'], ['fallo', SIN_COMPANEROS]], false]);
 });
-
-test('soltar deja de escuchar la mesa', async (t) => {
-  const m = montar(t);
-  m.acciones.soltar();
-  await clicar(m.de('[data-more]'));
-  await clicar(m.de('[data-act="resolve"]'));
-  assert.deepEqual([m.abierto(), m.sucesos], ['false', []]);
-});

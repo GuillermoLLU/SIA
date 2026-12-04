@@ -70,14 +70,6 @@ test('sin hueco, como la que espera a un tercero, no hay chat que montar ni que 
   apertura.cerrarElChat();
   assert.deepEqual(sucesos, [['pide', 'INC1'], ['al-abrir', 'INC1'], ['pinta', 'INC1']]);
 });
-
-test('al soltarla, pulsar una fila ya no abre nada', (t) => {
-  const { raiz, sucesos, apertura } = montar(t);
-  apertura.soltar();
-  clicar(raiz, 'fila');
-  assert.deepEqual(sucesos, []);
-});
-
 test('la issue abierta: ninguna hasta abrir una; al abrirla, esa, ya puesta cuando avisa de que se abre; si la siguiente no se puede abrir, sigue la que estaba', async (t) => {
   const { raiz, apertura, llega, falla } = montar(t);
   const alPrincipio = apertura.abierta();

@@ -53,13 +53,8 @@ test('mientras se elige el fichero la mesa sabe que no debe repintarse; al volve
   assert.deepEqual(vistos, [false, true, false, true, true, false]);
 });
 
-test('pulsar fuera de las entradas no es elegir; soltar deja de escuchar la mesa y la ventana', async (t) => {
+test('pulsar fuera de las entradas no es elegir', async (t) => {
   const m = montar(t);
   await clicar(m.raiz.querySelector(conMarca('fuera')));
-  const fuera = m.carga.eligiendo();
-  await clicar(m.entradas()[0]);
-  m.carga.soltar();
-  await volverALaVentana();
-  await elegir(m.entradas()[0], [fichero()]);
-  assert.deepEqual([fuera, m.carga.eligiendo(), m.llamadas, m.sucesos], [false, true, [], []]);
+  assert.deepEqual([m.carga.eligiendo(), m.llamadas, m.sucesos], [false, [], []]);
 });

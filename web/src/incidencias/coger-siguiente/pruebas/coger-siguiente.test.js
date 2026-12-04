@@ -28,10 +28,8 @@ test('si el bridge no la deja coger, avisa del fallo con su motivo, no pone la m
   assert.deepEqual([m.sucesos, m.boton().disabled], [[['fallo', 'Ya tienes cinco en curso: termina una antes de coger otra.']], false]);
 });
 
-test('pulsar fuera del botón no coge nada; soltar deja de escuchar la mesa', async (t) => {
+test('pulsar fuera del botón no coge nada', async (t) => {
   const m = montar(t);
   await clicar(m.raiz.querySelector(conMarca('fuera')));
-  m.cogida.soltar();
-  await clicar(m.boton());
   assert.deepEqual([m.llamadas, m.sucesos, m.boton().disabled], [[], [], false]);
 });

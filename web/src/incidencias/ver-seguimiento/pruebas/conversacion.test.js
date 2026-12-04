@@ -88,11 +88,3 @@ test('al enseñarla, ajusta las notas, vigila el ancho de la lista y baja al fin
   m.medidor.alCambiar();
   assert.deepEqual([m.medidor.vigiladas.length, m.medidor.desconexiones], [2, 2]);
 });
-
-test('soltar deja de vigilar y de escuchar la mesa', (t) => {
-  const m = montar(t);
-  m.pintar();
-  m.seguimiento.soltar();
-  clicar(pliegue(m, 'r0'));
-  assert.deepEqual([m.abiertas(), m.medidor.desconexiones], [[], 1]);
-});

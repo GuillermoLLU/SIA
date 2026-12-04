@@ -4,15 +4,13 @@ import { botonHtml, fechaHtml } from './ayudantes-vista.js';
 
 export const crearCarga = (raiz, { api, avisar, avisarDelFallo, alEmpezar, alCargar }) => {
   const c = { api, avisar, avisarDelFallo, alEmpezar, alCargar, cargando: false, eligiendo: false };
-  const parada = new AbortController();
-  raiz.addEventListener('click', (evento) => alClicar(c, evento), { signal: parada.signal });
-  raiz.addEventListener('change', (evento) => alElegir(c, evento), { signal: parada.signal });
-  raiz.addEventListener('change', (evento) => alCambiar(c, evento), { signal: parada.signal });
-  window.addEventListener('focus', () => alVolver(c), { signal: parada.signal });
+  raiz.addEventListener('click', (evento) => alClicar(c, evento));
+  raiz.addEventListener('change', (evento) => alElegir(c, evento));
+  raiz.addEventListener('change', (evento) => alCambiar(c, evento));
+  window.addEventListener('focus', () => alVolver(c));
   return {
     botonHtml: () => botonHtml(c.cargando),
     fechaHtml: (foto) => fechaHtml(foto, c.cargando),
     eligiendo: () => c.eligiendo,
-    soltar: () => parada.abort(),
   };
 };

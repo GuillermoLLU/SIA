@@ -13,8 +13,8 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
   const seguimiento = crearSeguimiento(root, { yo: me });
   const datos = crearDatos(root);
   const escritura = crearEscritura(root, { avisar: toast, alAnotar: seguimiento.ponerseAlDia });
-  const devolucion = crearDevolucion(root, { dialogos: dialogs, avisar: toast, avisarDelFallo: failed, alDevolver: () => mesa.ponerseAlDia(), issueAbierta: () => apertura.abierta() });
-  const edicion = crearEdicion(root, { avisar: toast, issueAbierta: () => apertura.abierta(), notaDe: seguimiento.entrada, alAbrir: seguimiento.abrir, alCancelar: seguimiento.repintar, alEditar: seguimiento.ponerseAlDia });
+  crearDevolucion(root, { dialogos: dialogs, avisar: toast, avisarDelFallo: failed, alDevolver: () => mesa.ponerseAlDia(), issueAbierta: () => apertura.abierta() });
+  crearEdicion(root, { avisar: toast, issueAbierta: () => apertura.abierta(), notaDe: seguimiento.entrada, alAbrir: seguimiento.abrir, alCancelar: seguimiento.repintar, alEditar: seguimiento.ponerseAlDia });
   const atencion = crearAtenderLlamada(root, { avisar: toast });
   // el tooltip de «Traspasada» se saca al body: al repintar, fuera, o se quedaría flotando
   const cajaDeTraspaso = crearCajaDeTraspaso(root);
@@ -41,8 +41,5 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs, crear
   const apertura = crearApertura(root, { api, pantalla, seguimiento, piezas: { barra: escritura.barraHtml, datos: datos.tarjetaHtml, detalle: detalleHtml, relacionadas: relacionadasHtml, cabecera: acciones.cabeceraHtml, cabeceraEscalada: acciones.cabeceraEscaladaHtml, grandes: acciones.grandesHtml }, alArrancarElChat: datos.plegar, abrirChat: openChat, laMesa: () => mesa.datos(), alAbrir: () => { mesa.dejarPorUnaIssue(); ventanas.cerrar(); cajaDeTraspaso.esconder(); }, avisarDelFallo: failed });
   const mesa = crearMesa(root, { api, piezas: { cifras: cifrasHtml, enCurso: enCursoHtml, seguimiento: escalados.tarjetaHtml, resueltas: resueltasHtml, dia: diaHtml, fecha: carga.fechaHtml, boton: cogida.botonHtml, llamada: () => atencion.tarjeta, historico: historicoHtml, cargar: carga.botonHtml }, ocupadas: [carga.eligiendo, atencion.ocupada], alPintar: () => { apertura.cerrarElChat(); cajaDeTraspaso.esconder(); }, alVolverConLaIssue: pantalla.volverAEntrar });
 
-  return {
-    show: () => mesa.ensenar(),
-    dispose: () => { resolver.soltar(); escalador.soltar(); seguimiento.soltar(); escritura.soltar(); edicion.soltar(); devolucion.soltar(); cogida.soltar(); carga.soltar(); mirada.soltar(); escalados.soltar(); datos.soltar(); acciones.soltar(); atencion.soltar(); pantalla.soltar(); cajaDeTraspaso.soltar(); apertura.soltar(); ventanas.soltar(); mesa.soltar(); apertura.cerrarElChat(); },
-  };
+  return { show: () => mesa.ensenar() };
 };

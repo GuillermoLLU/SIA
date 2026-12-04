@@ -86,11 +86,3 @@ test('cerrar desde fuera cierra cada asistente y quita la ventana, y sin ventana
   ventanas.cerrar();
   assert.deepEqual([sucesos, ventanaAbierta(raiz)], [[...CERRADOS, ...CERRADOS], false]);
 });
-
-test('al soltarla, pulsar Cancelar o el fondo ya no la cierra', (t) => {
-  const { raiz, sucesos, ventanas } = montar(t);
-  ventanas.soltar();
-  clicar(raiz, 'cancelar');
-  clicar(raiz, 'fondo');
-  assert.deepEqual([sucesos, ventanaAbierta(raiz)], [[], true]);
-});

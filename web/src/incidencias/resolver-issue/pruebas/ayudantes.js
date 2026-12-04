@@ -9,7 +9,7 @@ import { API_BASE, AT, COMPLETO, GUARDADO, HTML, INICIO } from './constantes.js'
 export const preparar = (t, rutas = {}, inicio = INICIO) => {
   const montado = {};
   t.after(async () => {
-    montado.resolver.soltar();
+    montado.resolver.cerrar();
     await asentar();
   });
   const ventana = conDom(t, HTML, { movimiento: 'reduce' });

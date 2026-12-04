@@ -48,10 +48,3 @@ export const alPedirAyuda = (r, evento) => {
   r.raiz.querySelector('.iss-modal').remove();
   r.avisar(CON_AYUDA);
 };
-
-export const soltar = (r, ignorar) => {
-  cerrar(r);
-  document.removeEventListener('dragover', ignorar);
-  document.removeEventListener('drop', ignorar);
-  r.cursor.remove();
-};

@@ -1,7 +1,7 @@
 import '../compartido/aparecer.css';
 import '../compartido/ventana.css';
 import './escalar-issue.css';
-import { abrir, alPedirAyuda, cerrar, soltar } from './ayudantes-abrir.js';
+import { abrir, alPedirAyuda, cerrar } from './ayudantes-abrir.js';
 import { alAcabarDeArrastrar, alEmpezarAArrastrar, alPasarUnaFicha, alSalirConUnaFicha, alSoltarUnaFicha, prepararArrastre } from './ayudantes-arrastre.js';
 import { ayudaDelDestino, ayudaParaElegir, verDetalle } from './ayudantes-ayuda.js';
 import { alEscribir, restaurarMotivo } from './ayudantes-cambios.js';
@@ -47,6 +47,5 @@ export const crearEscalador = (raiz, { api, dialogos, avisar, alEscalar }) => {
   return {
     abrir: (issue, enlace, alCerrar) => abrir(e, issue, enlace, alCerrar),
     cerrar: () => cerrar(e),
-    soltar: () => soltar(e),
   };
 };

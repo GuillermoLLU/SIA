@@ -10,7 +10,7 @@ import { notaAbiertaHtml, notaPlegadaHtml } from './ayudantes-vista-notas.js';
 import { ventanaHtml } from './ayudantes-vista.js';
 import { BUSCADOR, NO_SE_GUARDO } from './constantes.js';
 
-export const cerrarVentana = (l) => {
+const cerrarVentana = (l) => {
   l.alEscape?.();
   l.ventana?.remove();
   Object.assign(l, { ventana: null, alEscape: null });
@@ -94,5 +94,5 @@ export const abrirIssue = async (l, id) => {
   l.abriendo = true;
   const vista = await verEnElBridge(l.api, id).catch((error) => { l.avisar(error.message); });
   l.abriendo = false;
-  if (vista && !l.suelta) pintarVentana(l, vista);
+  if (vista) pintarVentana(l, vista);
 };

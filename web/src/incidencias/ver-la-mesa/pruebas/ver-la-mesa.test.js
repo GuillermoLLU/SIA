@@ -128,16 +128,6 @@ test('volver al panel la repinta arriba del todo sin pedirla; pintar la repinta 
   await mesa.ponerseAlDia();
   assert.deepEqual([alVolver, raiz.scrollTop, sucesos.slice(1)], [[['al-pintar'], 0], 12, ['al-pintar', 'pedida', 'al-pintar']]);
 });
-
-test('al soltarla deja de ponerse al día', async (t) => {
-  const { mesa, sucesos } = montar(t);
-  await mesa.ensenar();
-  mesa.soltar();
-  sucesos.length = 0;
-  await tic(t);
-  assert.deepEqual(sucesos, []);
-});
-
 test('al quedarse con un escalado: con el panel a la vista, se pone al día; con una issue abierta, vuelve a ella sin pedir la mesa; de vuelta en el panel, otra vez se pone al día', async (t) => {
   const { mesa, sucesos } = montar(t);
   await mesa.ensenar();

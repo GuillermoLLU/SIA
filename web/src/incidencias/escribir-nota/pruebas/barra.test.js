@@ -137,13 +137,3 @@ test('sin la barra en la mesa, un clic no falla', (t) => {
   clicar(m.raiz.querySelector(conMarca('fuera')));
   assert.equal(m.barra(), null);
 });
-
-test('soltar deja de escuchar la mesa', async (t) => {
-  const m = montar(t);
-  m.escritura.soltar();
-  escribir(m, 'Hola');
-  intro(m.nota());
-  clicar(m.barra().querySelector('[data-vis-pick]'));
-  await asentar();
-  assert.deepEqual([m.llamadas, menus(m)], [[], [true, true]]);
-});

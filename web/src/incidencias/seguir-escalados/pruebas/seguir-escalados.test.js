@@ -38,11 +38,8 @@ test('si no se puede abrir, avisa del fallo con su motivo y vuelve a encender el
   assert.deepEqual([m.sucesos, m.de('[data-desk-transfer]').disabled], [[['traspasar', 'INC1'], ['fallo', SIN_COMPANEROS]], false]);
 });
 
-test('pulsar fuera no hace nada; soltar deja de escuchar la mesa', async (t) => {
+test('pulsar fuera no hace nada', async (t) => {
   const m = montar(t);
   await clicar(m.de(conMarca('fuera')));
-  m.escalados.soltar();
-  await clicar(m.de('[data-follow="team"]'));
-  await clicar(m.de('[data-desk-transfer]'));
   assert.deepEqual([m.sucesos, m.elegida()], [[], 'mine']);
 });

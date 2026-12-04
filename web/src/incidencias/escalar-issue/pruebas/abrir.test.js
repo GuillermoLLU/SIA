@@ -71,14 +71,12 @@ test('si el bridge no deja abrirlo, abrir falla con su motivo y no pinta nada', 
   assert.equal(raiz.querySelector(conMarca('ventana-de-escalar')), null);
 });
 
-test('soltar quita de la página la línea de arrastre; cerrar sin nada abierto no hace nada', async (t) => {
+test('pone en la página una sola línea de arrastre; cerrar sin nada abierto no hace nada', async (t) => {
   const { escalador, raiz, llamadas, escaladas } = preparar(t);
-  assert.equal(document.querySelectorAll(conMarca('linea-de-arrastre')).length, 1);
+  const lineas = document.querySelectorAll(conMarca('linea-de-arrastre')).length;
   escalador.cerrar();
   await asentar();
-  assert.deepEqual([raiz.innerHTML, llamadas, escaladas], ['', [], []]);
-  escalador.soltar();
-  assert.equal(document.querySelectorAll(conMarca('linea-de-arrastre')).length, 0);
+  assert.deepEqual([lineas, raiz.innerHTML, llamadas, escaladas], [1, '', [], []]);
 });
 
 test('volver a abrir espera a que acabe de guardarse lo que quedó pendiente al cerrar', async (t) => {
