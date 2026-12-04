@@ -45,7 +45,6 @@ import { montarAdministracionDeProyectos } from './conocimiento/administrar-proy
 import { VIEWS } from './users/views.js';
 import { montarGestionRoles } from './acceso/gestionar-roles/gestionar-roles.js';
 import { montarGestionPersonas } from './acceso/gestionar-personas/gestionar-personas.js';
-import { mountIssuesView } from './issues/issues-view.js';
 import { createIssuesApi } from './issues/issues-api.js';
 import { originOf } from './issues/origin.js';
 import { mountBacklogView } from './backlog/backlog-view.js';
@@ -185,44 +184,38 @@ settings.onPane((name) => { if (name === 'equipo') { usersView.reset(); usersVie
 settings.showBox('priorizacion', canView(user, 'backlog'));
 const priorizacion = canView(user, 'backlog') ? montarGestionDeReglas($('settings-rules'), { api, dialogos: dialogs, avisar: toast, alCambiar: () => PANELS.find((p) => p.name === 'backlog')?.ui?.show?.() }) : null;
 settings.onPane((name) => { if (name === 'priorizacion') { settings.setFull(true); priorizacion.mostrar(); } });
+const montarLaMesa = (root) => {
+  const issuesApi = createIssuesApi(api);
+  const seguimiento = crearSeguimiento(root, { api, yo: user });
+  const datos = crearDatos(root);
+  const escritura = crearEscritura(root, { api, avisar: toast, alAnotar: seguimiento.ponerseAlDia });
+  crearDevolucion(root, { api, dialogos: dialogs, avisar: toast, avisarDelFallo: toast.error, alDevolver: () => mesa.ponerseAlDia(), issueAbierta: () => apertura.abierta() });
+  crearEdicion(root, { api, avisar: toast, issueAbierta: () => apertura.abierta(), notaDe: seguimiento.entrada, alAbrir: seguimiento.abrir, alCancelar: seguimiento.repintar, alEditar: seguimiento.ponerseAlDia });
+  const atencion = crearAtenderLlamada(root, { api, avisar: toast });
+  const cajaDeTraspaso = crearCajaDeTraspaso(root);
+  const pantalla = crearPantalla(root, { alEnsenarSeguimiento: seguimiento.alEnsenar, alVolver: () => mesa.volverAlPanel() });
+  const carga = crearCarga(root, { api, avisar: toast, avisarDelFallo: toast.error, alEmpezar: () => mesa.pintar(), alCargar: () => mesa.ponerseAlDia() });
+  const mirada = crearMirada(root, { api, avisar: toast, avisarDelFallo: toast.error, alMirar: () => mesa.ponerseAlDia() });
+  const cogida = crearCogida(root, { api, avisar: toast, avisarDelFallo: toast.error, alCoger: () => mesa.ponerseAlDia(), abrirIssue: (id) => apertura.abrir(id) });
+  const resolver = crearResolver(root, { api, dialogos: dialogs, avisar: toast, alResolver: () => mesa.volverConLoNuevo(ventanas.cerrar) });
+  const divisor = crearDivisor(root, { avisar: toast });
+  const llamada = crearLlamada(root, { api, avisar: toast, alRegistrar: seguimiento.ponerseAlDia });
+  const traspaso = crearTraspaso(root, { api, avisar: toast, alTraspasar: () => mesa.ponerseAlDia(), alAnotar: seguimiento.ponerseAlDia });
+  const contacto = crearContacto(root, { api, avisar: toast, alAnotar: seguimiento.ponerseAlDia });
+  const reclamacion = crearReclamacion(root, { api, avisar: toast, alAnotar: seguimiento.ponerseAlDia });
+  const reasignacion = crearReasignacion(root, { api, yo: user, avisar: toast, alQuedarmela: (id) => mesa.ponerseAlDiaOVolverALaIssue(() => apertura.abrir(id)) });
+  const escalador = crearEscalador(root, { api, dialogos: dialogs, avisar: toast, alEscalar: () => mesa.volverConLoNuevo(ventanas.cerrar) });
+  const ventanas = crearVentanas(root, { asistentes: { resolver, escalador, divisor, llamada, traspaso, reasignacion, contacto, reclamacion }, laIssue: () => apertura.abierta(), laMesa: () => mesa.datos(), entradasDeSeguimiento: seguimiento.entradas, avisar: toast });
+  const acciones = crearAcciones(root, { avisarDelFallo: toast.error, alElegir: ventanas.elegir });
+  const escalados = crearSeguimientoDeEscalados(root, { refrescar: mirada.boton, avisarDelFallo: toast.error, alElegir: () => mesa.pintar(), alReasignar: ventanas.reasignar, alTraspasar: ventanas.traspasar });
+  const apertura = crearApertura(root, { api: issuesApi, pantalla, seguimiento, piezas: { barra: escritura.barraHtml, datos: datos.tarjetaHtml, detalle: detalleHtml, relacionadas: relacionadasHtml, cabecera: acciones.cabeceraHtml, cabeceraEscalada: acciones.cabeceraEscaladaHtml, grandes: acciones.grandesHtml }, alArrancarElChat: datos.plegar, abrirChat: (casa, issue) => montarChatDeIssue({ casa, issue: issue.id, origen: originOf(issue), api, dialogos: dialogs, hablar, crearAdjuntar, alEntrar: openProviders }), laMesa: () => mesa.datos(), alAbrir: () => { mesa.dejarPorUnaIssue(); ventanas.cerrar(); cajaDeTraspaso.esconder(); }, avisarDelFallo: toast.error });
+  const mesa = crearMesa(root, { api: issuesApi, piezas: { cifras: cifrasHtml, enCurso: enCursoHtml, seguimiento: escalados.tarjetaHtml, resueltas: resueltasHtml, dia: diaHtml, fecha: carga.fechaHtml, boton: cogida.botonHtml, llamada: () => atencion.tarjeta, historico: historicoHtml, cargar: carga.botonHtml }, ocupadas: [carga.eligiendo, atencion.ocupada], alPintar: () => { apertura.cerrarElChat(); cajaDeTraspaso.esconder(); }, alVolverConLaIssue: pantalla.volverAEntrar });
+  return { show: () => mesa.ensenar() };
+};
 // Paneles (Issues, Backlog, Métricas): una vista cada uno, sin base. Si
 // el panel devuelve show(), se llama al abrirlo (Issues recarga su foto).
 const PANELS = [
-  { name: 'issues', mount: (el) => mountIssuesView(el, {
-    api: createIssuesApi(api), me: user, toast, dialogs,
-    crearResolver: (raiz, dependencias) => crearResolver(raiz, { ...dependencias, api }),
-    crearEscalador: (raiz, dependencias) => crearEscalador(raiz, { ...dependencias, api }),
-    crearDivisor,
-    crearLlamada: (raiz, dependencias) => crearLlamada(raiz, { ...dependencias, api }),
-    crearTraspaso: (raiz, dependencias) => crearTraspaso(raiz, { ...dependencias, api }),
-    crearReasignacion: (raiz, dependencias) => crearReasignacion(raiz, { ...dependencias, api }),
-    crearContacto: (raiz, dependencias) => crearContacto(raiz, { ...dependencias, api }),
-    crearReclamacion: (raiz, dependencias) => crearReclamacion(raiz, { ...dependencias, api }),
-    crearAtenderLlamada: (raiz, dependencias) => crearAtenderLlamada(raiz, { ...dependencias, api }),
-    crearEscritura: (raiz, dependencias) => crearEscritura(raiz, { ...dependencias, api }),
-    crearEdicion: (raiz, dependencias) => crearEdicion(raiz, { ...dependencias, api }),
-    crearSeguimiento: (raiz, dependencias) => crearSeguimiento(raiz, { ...dependencias, api }),
-    crearDevolucion: (raiz, dependencias) => crearDevolucion(raiz, { ...dependencias, api }),
-    crearCogida: (raiz, dependencias) => crearCogida(raiz, { ...dependencias, api }),
-    crearCarga: (raiz, dependencias) => crearCarga(raiz, { ...dependencias, api }),
-    crearMirada: (raiz, dependencias) => crearMirada(raiz, { ...dependencias, api }),
-    crearSeguimientoDeEscalados,
-    crearDatos,
-    detalleHtml,
-    relacionadasHtml,
-    crearAcciones,
-    crearPantalla,
-    cifrasHtml,
-    historicoHtml,
-    diaHtml,
-    enCursoHtml,
-    resueltasHtml,
-    crearCajaDeTraspaso,
-    crearMesa,
-    crearApertura,
-    crearVentanas,
-    openChat: (casa, issue) => montarChatDeIssue({ casa, issue: issue.id, origen: originOf(issue), api, dialogos: dialogs, hablar, crearAdjuntar, alEntrar: openProviders }),
-  }) },
+  { name: 'issues', mount: montarLaMesa },
   { name: 'backlog', mount: (el) => mountBacklogView(el, { api: createBacklogApi(api), toast }) },
   // Métricas: Equipo soporte es una de sus pestañas, con su propio periodo y sus filtros
   { name: 'metrics', mount: (el) => mountMetricsView(el, { api: createMetricsApi(api), toast, setTitle: (t) => topbar.setTitle(t), team: {
