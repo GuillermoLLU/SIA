@@ -15,8 +15,8 @@ export const montar = (t, { alAbrir = async () => {} } = {}) => {
   return { raiz, sucesos, de: (selector) => raiz.querySelector(selector), abierto: () => raiz.querySelector('[data-more]').getAttribute('aria-expanded') };
 };
 
-export const clicar = async (elemento) => {
-  elemento.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }));
+export const clicar = async (elemento, detail = 0) => {
+  elemento.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true, detail }));
   await asentar();
 };
 

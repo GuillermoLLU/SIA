@@ -24,6 +24,21 @@ test('los menús se abren y se cierran con su botón, de uno en uno, y un clic f
   assert.deepEqual(menus(m), [true, true]);
 });
 
+test('un doble clic en el botón de un menú lo abre o lo cierra una sola vez: el segundo clic no cuenta', (t) => {
+  const m = montar(t);
+  const visibilidad = m.barra().querySelector('[data-vis-pick]');
+  const etiqueta = m.barra().querySelector('[data-tag-pick]');
+  clicar(visibilidad, 1);
+  clicar(visibilidad, 2);
+  const abierto = [menus(m), visibilidad.getAttribute('aria-expanded')];
+  clicar(visibilidad, 1);
+  clicar(visibilidad, 2);
+  const cerrado = menus(m);
+  clicar(etiqueta, 1);
+  clicar(etiqueta, 2);
+  assert.deepEqual([abierto, cerrado, menus(m), etiqueta.getAttribute('aria-expanded')], [[[false, true], 'true'], [true, true], [true, false], 'true']);
+});
+
 test('elegir quién la verá: la marca, cambia el botón, cierra el menú y vuelve a la nota; pública enseña su aviso', (t) => {
   const m = montar(t);
   clicar(m.barra().querySelector('[data-vis-pick]'));

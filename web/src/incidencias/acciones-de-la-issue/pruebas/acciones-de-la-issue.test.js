@@ -17,6 +17,16 @@ test('«Otras acciones» se abre y se cierra con su botón, y se cierra al pulsa
   assert.deepEqual(vistos, ['false', 'true', false, 'false', 'false', true]);
 });
 
+test('un doble clic en «Otras acciones» lo abre o lo cierra una sola vez: el segundo clic no cuenta', async (t) => {
+  const m = montar(t);
+  await clicar(m.de('[data-more]'), 1);
+  await clicar(m.de('[data-more]'), 2);
+  const abierto = [m.abierto(), m.de('[data-more]').nextElementSibling.hidden];
+  await clicar(m.de('[data-more]'), 1);
+  await clicar(m.de('[data-more]'), 2);
+  assert.deepEqual([abierto, m.abierto(), m.de('[data-more]').nextElementSibling.hidden], [['true', false], 'false', true]);
+});
+
 test('apretar dentro del menú y soltar fuera, como al arrastrar, no lo cierra; apretar y soltar fuera, sí', async (t) => {
   const m = montar(t);
   await clicar(m.de('[data-more]'));

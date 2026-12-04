@@ -82,7 +82,7 @@ export const alClicarFuera = (e, evento) => {
 
 export const alClicarEnLaBarra = (evento) => {
   const f = evento.target.closest(BARRA);
-  if (!f) return;
+  if (!f || (evento.detail > 1 && evento.target.closest(BOTONES_DE_MENU))) return;
   const t = evento.target;
   if (t.closest('[data-vis-pick]')) return alternarMenu(f, f.querySelector('[data-vis-menu]'), t.closest('[data-vis-pick]'));
   if (t.closest('[data-tag-pick]')) return alternarMenu(f, f.querySelector('[data-tag-menu]'), t.closest('[data-tag-pick]'));

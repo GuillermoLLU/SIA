@@ -15,6 +15,14 @@ test('Las acciones de la issue: «Otras acciones» se abre con su botón y se ci
   assert.deepEqual([abierto, await menuAbierto(pagina), errores], ['true', 'false', []]);
 });
 
+test('Las acciones de la issue: con doble clic en «Otras acciones» se abre una sola vez y se queda abierto', E2E, async (t) => {
+  const { pagina, errores } = await abrirSia(t, { usuario: QUIEN_TRABAJA, entorno: conFoto, cogidas: [COGIDA] });
+  await pagina.click('[data-list="doing"] [data-id="INC1"]');
+  await pagina.dblclick('[data-more]');
+  await pagina.waitForSelector('[data-act="contact"]');
+  assert.deepEqual([await menuAbierto(pagina), errores], ['true', []]);
+});
+
 test('Las acciones de la issue: con doble clic en Escalar se abre una sola ventana', E2E, async (t) => {
   const { pagina, errores } = await abrirSia(t, { usuario: QUIEN_TRABAJA, entorno: conFoto, cogidas: [COGIDA] });
   await pagina.click('[data-list="doing"] [data-id="INC1"]');

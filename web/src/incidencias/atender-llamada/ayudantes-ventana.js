@@ -26,7 +26,7 @@ const alClicarEnLaVentana = (l, evento, empezoDentro) => {
   if (evento.target === evento.currentTarget && !empezoDentro()) return cerrarVentana(l);
   if (evento.target.closest('[data-incoming-cancel]')) return cerrarVentana(l);
   const pliegue = evento.target.closest('[data-note-fold]');
-  if (pliegue) alternar(l, pliegue.closest('[data-note-key]'));
+  if (pliegue && evento.detail < 2) alternar(l, pliegue.closest('[data-note-key]'));
 };
 
 const alPulsarEnLaVentana = (evento) => {

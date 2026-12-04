@@ -25,7 +25,7 @@ const alternar = (c, boton) => {
 
 export const alPulsarMas = (c, evento) => {
   const boton = evento.target.closest(MAS);
-  if (boton) alternar(c, boton);
+  if (boton && evento.detail < 2) alternar(c, boton);
 };
 
 export const alApretar = (c, evento) => {

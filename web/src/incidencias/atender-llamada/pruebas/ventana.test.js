@@ -137,6 +137,19 @@ test('pulsar el fondo cierra; pulsar dentro, o empezar a pulsar dentro y soltar 
   assert.equal(m.ventana(), null);
 });
 
+test('un doble clic en una nota la despliega o la pliega una sola vez: el segundo clic no cuenta', async (t) => {
+  const m = montar(t);
+  const ventana = await abrirLaVentana(t, m);
+  const abierta = () => ventana.querySelector('[data-note-key="r0"]').classList.contains('open');
+  const caja = () => ventana.querySelector('[data-note-key="r0"] [data-note-fold]');
+  clicar(caja(), 1);
+  clicar(caja(), 2);
+  const tras = abierta();
+  clicar(caja(), 1);
+  clicar(caja(), 2);
+  assert.deepEqual([tras, abierta()], [true, false]);
+});
+
 test('pulsar una nota la despliega y otra vez la pliega; con Intro o espacio también, con otra tecla no', async (t) => {
   const m = montar(t);
   const ventana = await abrirLaVentana(t, m);

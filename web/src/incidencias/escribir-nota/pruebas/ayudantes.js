@@ -27,7 +27,7 @@ export const escribir = (m, texto) => {
   m.nota().dispatchEvent(new window.Event('input', { bubbles: true }));
 };
 
-export const clicar = (elemento) => elemento.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }));
+export const clicar = (elemento, detail = 0) => elemento.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true, detail }));
 
 export const intro = (elemento, shiftKey = false) => {
   const evento = new window.KeyboardEvent('keydown', { key: 'Enter', shiftKey, bubbles: true, cancelable: true });

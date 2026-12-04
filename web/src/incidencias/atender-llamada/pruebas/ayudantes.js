@@ -34,7 +34,7 @@ export const buscar = (m, texto) => {
 
 export const pulsarTecla = (m, key) => tecla(m.buscador(), key);
 
-export const clicar = (elemento) => elemento.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }));
+export const clicar = (elemento, detail = 0) => elemento.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true, detail }));
 
 export const rellenar = (ventana, marca, valor) => {
   const campo = ventana.querySelector(conMarca(marca));
