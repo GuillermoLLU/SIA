@@ -1,9 +1,7 @@
 import { conDom, pulsar, vaciarColas } from '../../../ui/pruebas/ayudantes-dom.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { crearApertura } from '../abrir-la-issue.js';
-import { ABIERTA, HTML, MESA } from './constantes.js';
-
-const PIEZAS = ['barra', 'datos', 'detalle', 'relacionadas', 'cabecera', 'cabeceraEscalada', 'grandes'];
+import { ABIERTA, HTML, MESA, PIEZAS } from './constantes.js';
 
 export const montar = (t, { conHueco = true } = {}) => {
   conDom(t, HTML);

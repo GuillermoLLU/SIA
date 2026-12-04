@@ -1,4 +1,4 @@
-import { ABIERTA, ISSUE, MESA } from './constantes.js';
+import { ABIERTA, ISSUE, MESA, PIEZAS } from './constantes.js';
 
 export const issue = (cambios) => ({ ...ISSUE, ...cambios });
 
@@ -8,7 +8,7 @@ export const aperturaQueApunta = (mesa = MESA) => {
   const llamadas = [];
   const pieza = (nombre) => (...args) => { llamadas.push([nombre, ...args]); return nombre; };
   const seguimiento = { mostrar: pieza('mostrar'), pestana: pieza('pestana') };
-  const piezas = Object.fromEntries(['barra', 'datos', 'detalle', 'relacionadas', 'cabecera', 'cabeceraEscalada', 'grandes'].map((n) => [n, pieza(n)]));
+  const piezas = Object.fromEntries(PIEZAS.map((n) => [n, pieza(n)]));
   return { llamadas, a: { seguimiento, piezas, laMesa: () => mesa } };
 };
 
