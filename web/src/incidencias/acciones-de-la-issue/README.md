@@ -15,7 +15,7 @@ Al abrir una issue, [abrir-la-issue](../abrir-la-issue/), a la que se las pasa, 
 
 ## De qué depende
 
-- Compartido de incidencias ([compartido](../compartido/)): los nombres de los motivos (`constantes.js`) y la fecha (`ayudantes-fechas.js`).
+- Compartido de incidencias ([compartido](../compartido/)): los nombres de los motivos (`constantes.js`), la fecha (`ayudantes-fechas.js`) y los estilos de la tarjeta (`tarjeta.css`).
 - Compartido global: `ui/html.js` (`esc` y `svg`) y `ui/dialog.js` (`onEscape`, para cerrar el menú con Escape).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado y las teclas) y `ayudantes-marcas.js` (`conMarca`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con una issue crítica tuya y otra pendiente en el workspace del bridge y da la crítica por cogida con `cogidas`.
 
@@ -27,4 +27,4 @@ Las pruebas encuentran el menú por su `data-more`, cada acción por su `data-ac
 
 ## Estilos
 
-`acciones-de-la-issue.css`: las acciones de la cabecera, «Otras acciones» con su botón, su flecha y su menú (sin animación si se piden menos), la etiqueta de escalada, y las acciones grandes de una pendiente con los días sin moverse en su color. Ya no están en `web/src/issues/issues.css`; dónde va la cabecera y cómo entra al abrir la issue siguen allí, porque son de la pantalla de trabajo. La tarjeta de las grandes (`.iss-card`) y la entrada del menú (`nt-menu-in`) son copia de `issues.css` y van en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras se cargue `issues.css`, que importa el Backlog, mandan los suyos y una copia no la pisa.
+`acciones-de-la-issue.css`: las acciones de la cabecera, «Otras acciones» con su botón, su flecha y su menú (sin animación si se piden menos), la etiqueta de escalada, y las acciones grandes de una pendiente con los días sin moverse en su color. Ya no están en `web/src/issues/issues.css`; dónde va la cabecera y cómo entra al abrir la issue siguen allí, porque son de la pantalla de trabajo. La entrada del menú (`nt-menu-in`) es copia de `issues.css` y va en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras se cargue `issues.css`, que importa el Backlog, manda la suya y la copia no la pisa. La tarjeta de las grandes (`.iss-card`) viene del compartido de incidencias (`compartido/tarjeta.css`).

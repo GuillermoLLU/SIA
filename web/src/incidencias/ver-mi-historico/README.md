@@ -13,7 +13,7 @@ La tarjeta «Histórico semanal» de la mesa, en su columna de la derecha, debaj
 ## De qué depende
 
 - El bridge, por la mesa: las semanas vienen con la mesa (`GET /api/issues`).
-- Compartido de incidencias ([compartido](../compartido/)): el pie de una tarjeta (`pie-de-tarjeta.css`).
+- Compartido de incidencias ([compartido](../compartido/)): los estilos de la tarjeta (`tarjeta.css`) y de su pie (`pie-de-tarjeta.css`).
 - Compartido global: `ui/html.js` (`esc`).
 - Compartido global, solo en las pruebas: en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) y `ayudantes-marcas.js` (`conMarca`), con la foto de una issue tuya en el workspace del bridge.
 
@@ -25,4 +25,4 @@ Las pruebas encuentran la tarjeta y cada semana por su marca `data-marca` (`mi-h
 
 ## Estilos
 
-`ver-mi-historico.css`: la tarjeta en el resto del alto de su columna, su título, la leyenda, las semanas en vertical con la última arriba y sus barras, la nota escondida sin alto y, en pantallas estrechas, las semanas con un alto fijo. Ya no están en `web/src/issues/issues.css`. La tarjeta (`.iss-card`) y su cabecera (`.iss-card h3`, `.iss-card-h` y `.iss-card-h > span`) son copia de `issues.css`, que aún las tiene y las carga con el Backlog; van en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras se cargue `issues.css`, que importa el Backlog, mandan los suyos y una copia no la pisa.
+`ver-mi-historico.css`: la tarjeta en el resto del alto de su columna, su título, la leyenda, las semanas en vertical con la última arriba y sus barras, la nota escondida sin alto y, en pantallas estrechas, las semanas con un alto fijo. Ya no están en `web/src/issues/issues.css`. La tarjeta (`.iss-card`) y su cabecera (`.iss-card h3`, `.iss-card-h` y `.iss-card-h > span`) vienen del compartido de incidencias (`compartido/tarjeta.css`).

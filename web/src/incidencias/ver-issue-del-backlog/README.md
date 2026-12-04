@@ -23,7 +23,7 @@ Lo que devuelve lo usa la vista heredada: `abierta()` y `html(ahora)` se los da 
 ## De qué depende
 
 - El bridge: la issue (`GET /api/backlog/:id`, [ver-issue-del-backlog](../../../../server/incidencias/ver-issue-del-backlog/)), por el cliente que le pasa la vista heredada.
-- Compartido de incidencias ([compartido](../compartido/)): la criticidad y el origen de una fila (`ayudantes-piezas.js`), el día y la hora, cuánto hace y cuándo frente a hoy (`ayudantes-fechas.js`), y los nombres de los estados, las criticidades y los motivos (`constantes.js`).
+- Compartido de incidencias ([compartido](../compartido/)): la criticidad y el origen de una fila (`ayudantes-piezas.js`), el día y la hora, cuánto hace y cuándo frente a hoy (`ayudantes-fechas.js`), los nombres de los estados, las criticidades y los motivos (`constantes.js`), y el vacío de sus notas (`vacio.css`).
 - Compartido global: `ui/html.js` (`esc`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-marcas.js` (`conMarca`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), con la foto de una issue libre con dos notas en el workspace del bridge.
 
@@ -33,4 +33,4 @@ Las pruebas encuentran el panel, si ya la tiene alguien, las notas y cada nota p
 
 ## Estilos
 
-`ver-issue-del-backlog.css`: el lateral con su cabecera, el enlace a Remedy y la ×, el cuerpo con su scroll, el título, la línea, la caja de quién la tiene, las acciones en dos columnas con la de Priorizar, las notas de Remedy desplegables en tarjetas y el «Cargando…». Ya no están en `web/src/backlog/backlog.css`, que desaparece. Las cajas de las acciones (`.bl-act`, su título y su nota) las lleva también, como copia, el formulario de asignar ([asignar-issue](../asignar-issue/)); y el «Cargando…» (`.bl-empty`) es copia del vacío de [ver-backlog](../ver-backlog/).
+`ver-issue-del-backlog.css`: el lateral con su cabecera, el enlace a Remedy y la ×, el cuerpo con su scroll, el título, la línea, la caja de quién la tiene, las acciones en dos columnas con la de Priorizar, las notas de Remedy desplegables en tarjetas y el «Cargando…». Ya no están en `web/src/backlog/backlog.css`, que desaparece. Las cajas de las acciones (`.bl-act`, su título y su nota) las lleva también, como copia, el formulario de asignar ([asignar-issue](../asignar-issue/)); y el «Cargando…» (`.bl-empty`) es copia del vacío de [ver-backlog](../ver-backlog/). El vacío de las notas (`.iss-empty`) viene del compartido de incidencias (`compartido/vacio.css`).

@@ -20,7 +20,7 @@ La feature escucha en la raíz de la mesa los clics en sus pestañas (y avisa co
 
 ## De qué depende
 
-- Compartido de incidencias ([compartido](../compartido/)): la entrada de lo que aparece (`aparecer.css`).
+- Compartido de incidencias ([compartido](../compartido/)): la entrada de lo que aparece (`aparecer.css`) y los estilos de la tarjeta (`tarjeta.css`).
 - Compartido global: `ui/html.js` (`esc`); los botones (`.lab-btn`) y la entrada de las cajas (`ai-in`), de `style.css`.
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-marcas.js` (`conMarca`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con una issue tuya en el workspace del bridge.
 
@@ -32,4 +32,4 @@ Las pruebas encuentran la pantalla y el hueco del chat por su marca `data-marca`
 
 ## Estilos
 
-`pantalla-de-trabajo.css`: la pantalla, que llena la ventana con 16 px entre las cajas (y más margen en pantallas estrechas o con la barra de arriba flotando); la cabecera con su título centrado; las pestañas y sus paneles; la columna de la derecha; el chat con su botón de ampliar y la pantalla con el chat ampliado; la entrada en cascada; y todo en una columna en pantallas estrechas. Ya no están en `web/src/issues/issues.css`. La página (`.iss-page`) y la caja (`.iss-card`) son copia de `issues.css`, que aún las tiene y las carga con el Backlog; van en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras se cargue `issues.css`, que importa el Backlog, mandan los suyos y una copia no la pisa.
+`pantalla-de-trabajo.css`: la pantalla, que llena la ventana con 16 px entre las cajas (y más margen en pantallas estrechas o con la barra de arriba flotando); la cabecera con su título centrado; las pestañas y sus paneles; la columna de la derecha; el chat con su botón de ampliar y la pantalla con el chat ampliado; la entrada en cascada; y todo en una columna en pantallas estrechas. Ya no están en `web/src/issues/issues.css`. La página (`.iss-page`) es copia de `issues.css`, que aún la tiene y la carga con el Backlog; va en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras se cargue `issues.css`, que importa el Backlog, manda la suya y la copia no la pisa. La caja (`.iss-card`) viene del compartido de incidencias (`compartido/tarjeta.css`).

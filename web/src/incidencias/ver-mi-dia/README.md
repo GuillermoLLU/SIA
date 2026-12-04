@@ -17,6 +17,7 @@ Sin alto, el número grande y las cuentas se aprietan.
 ## De qué depende
 
 - El bridge, por la mesa: lo de hoy viene con la mesa (`GET /api/issues`).
+- Compartido de incidencias ([compartido](../compartido/)): los estilos de la tarjeta (`tarjeta.css`).
 - Compartido global, solo en las pruebas: en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) y `ayudantes-marcas.js` (`conMarca`), con la foto de una issue tuya en el workspace del bridge; encuentra la fecha por la marca de cargar-foto (`fecha-de-la-foto`) y el botón por el `data-take` de coger-siguiente.
 
 La lógica pura (`ayudantes-reglas.js`: cuánto se llena la barra) y dónde empieza el objetivo (`constantes.js`) llevan unitarias y mutantes; la tarjeta, unitarias de lo que pinta.
@@ -25,4 +26,4 @@ Las pruebas encuentran la tarjeta por su marca `data-marca` (`mi-dia`). El e2e n
 
 ## Estilos
 
-`ver-mi-dia.css`: las resueltas en grande con su explicación, la barra con la marca del objetivo y las cuentas, y más apretadas sin alto. Ya no están en `web/src/issues/issues.css`. La tarjeta (`.iss-card`) y su cabecera (`.iss-card h3` y `.iss-card-h`) son copia de `issues.css`, que aún las tiene y las carga con el Backlog; van en la capa `copia-de-la-mesa`, que pierde siempre frente a los estilos sin capa: mientras se cargue `issues.css`, que importa el Backlog, mandan los suyos y una copia no la pisa.
+`ver-mi-dia.css`: las resueltas en grande con su explicación, la barra con la marca del objetivo y las cuentas, y más apretadas sin alto. Ya no están en `web/src/issues/issues.css`. La tarjeta (`.iss-card`) y su cabecera (`.iss-card h3` y `.iss-card-h`) vienen del compartido de incidencias (`compartido/tarjeta.css`).
