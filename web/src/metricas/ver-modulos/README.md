@@ -12,12 +12,12 @@ La pestaña «Módulos y focos» de Métricas: los módulos, centros y problemas
 
 ## Cómo se invoca
 
-`crearPestanaModulos(t)` devuelve la pestaña, que pinta su HTML con `(filas, opciones)`: las filas de lo que se mira y `opciones.face`, la vista. `t` son las herramientas comunes de las pestañas de Métricas (el modelo, los gráficos, la rejilla, las secciones…), que crea la vista de Métricas. La composición (`web/src/main.js`, `montarMetricas`) se la pasa a la vista en `pestanas.modulos`.
+`crearPestanaModulos(t)` devuelve la pestaña, que pinta su HTML con `(filas, opciones)`: las filas de lo que se mira y `opciones.face`, la vista. `t` son las herramientas comunes de las pestañas de Métricas (el modelo, los gráficos, la rejilla…), que crea la vista de Métricas. La composición (`web/src/main.js`, `montarMetricas`) se la pasa a la vista en `pestanas.modulos`.
 
 ## De qué depende
 
 - No habla con el bridge: todo sale del modelo que le da la vista.
-- Compartido de métricas ([compartido](../compartido/)): los formatos (`numero` y `enPorcentaje`) y el periodo en palabras (`periodoEnPalabras`), en el tooltip de «Del periodo».
+- Compartido de métricas ([compartido](../compartido/)): los formatos (`numero` y `enPorcentaje`), el periodo en palabras (`periodoEnPalabras`), en el tooltip de «Del periodo», y el título de cada sección (`seccion`).
 - Compartido global: `ui/html.js` (`esc`); y, solo en las pruebas, `ui/pruebas/ayudantes-marcas.js` (`conMarca`) y, en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, `abrirSia`) y `E2E` (`ui/pruebas/constantes.js`), con un CSV inventado que carga en el bridge (`pruebas/ayudantes-e2e.js` y `pruebas/constantes-e2e.js`).
 
 La marca de major incident (`MAYOR`) es copia de la del modelo de `web/src/metrics`, que la calcula el bridge.
