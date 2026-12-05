@@ -1,0 +1,134 @@
+// El Remedy falso: los formularios de Helix ITSM que usa SIA, con lo que cada
+// persona puede leer y escribir. Dominio puro: trabaja sobre `data`
+// ({ seq, incidents, worklogs, audit }) y quien lo usa la guarda.
+//
+// - Incidencias (HPD:IncidentInterface): se leen y se cambian el estado y su
+//   motivo, el asignado, el nº de ticket de proveedor y la resolución. SIA nunca
+//   crea una incidencia de cero.
+// - Notas de trabajo (HPD:WorkLog): se leen y se añaden, internas o públicas.
+// - Historial (HPD:HelpDesk_AuditLogSystem): solo lectura; cada cambio de un
+//   campo deja una entrada con quién y cuándo, como en Remedy.
+//
+// Permisos por persona (access): 'write' lee y escribe, 'read' solo lee y
+// 'none' no ve nada. Un rechazo sale como lo daría Remedy (errors.js).
+import { remedyError } from './errors.js';
+import { compile, sorter } from './qualification.js';
+
+export const INCIDENT = 'HPD:IncidentInterface';
+export const WORKLOG = 'HPD:WorkLog';
+export const AUDIT = 'HPD:HelpDesk_AuditLogSystem';
+
+export const STATUSES = ['New', 'Assigned', 'In Progress', 'Pending', 'Resolved', 'Closed', 'Cancelled'];
+// Los motivos con los que una incidencia queda Pendiente (los de Métricas:
+// del centro o cliente y de un tercero). «Acc. de proveedor externo» es
+// Third Party Vendor Action Reqd.
+export const PENDING_REASONS = [
+  'Client Action Required', 'Client Hold', 'Customer Follow-Up Required', 'Local Site Action Required', 'Request Information',
+  'Third Party Vendor Action Reqd', 'Supplier Delivery', 'Purchase Order Approval', 'Escalated according to procedure',
+  'Request SSGG', 'Infrastructure Change',
+];
+export const VIEW_ACCESS = ['Internal', 'Public'];
+const ENUMS = { Status: STATUSES };
+const EDITABLE = new Set(['Status', 'Status_Reason', 'Assignee', 'Vendor Ticket Number', 'Resolution']);
+const NOTE_FIELDS = new Set(['Incident Number', 'Description', 'Detailed Description', 'View Access', 'Work Log Type']);
+const VENDOR_MAX = 50;   // lo que admite el campo en Remedy
+
+const ID = { [INCIDENT]: 'Request ID', [WORKLOG]: 'Work Log ID', [AUDIT]: 'Request ID' };
+const PREFIX = { [INCIDENT]: '', [WORKLOG]: 'WLG', [AUDIT]: 'AUD' };
+
+export const emptyData = () => ({ seq: 0, incidents: [], worklogs: [], audit: [] });
+
+// el siguiente id de un formulario, de 15 caracteres como los de Remedy
+export const nextId = (data, form) => `${PREFIX[form]}${String(++data.seq).padStart(15 - PREFIX[form].length, '0')}`;
+
+const blank = (v) => v === undefined || v === null || String(v).trim() === '';
+const pick = (values, fields) => (fields ? Object.fromEntries(fields.map((f) => [f, values[f] ?? null])) : { ...values });
+
+export const createRemedy = (data, { now = () => new Date() } = {}) => {
+  const rows = (form) => {
+    const all = { [INCIDENT]: data.incidents, [WORKLOG]: data.worklogs, [AUDIT]: data.audit }[form];
+    if (!all) throw remedyError('NO_FORM', form);
+    return all;
+  };
+  const readable = (user, form) => {
+    const all = rows(form);
+    if (user.access !== 'read' && user.access !== 'write') throw remedyError('NO_READ', form);
+    return all;
+  };
+  const writable = (user, form) => {
+    const all = readable(user, form);
+    if (user.access !== 'write') throw remedyError('NO_WRITE', form);
+    return all;
+  };
+  const find = (form, all, id) => {
+    const row = all.find((r) => r[ID[form]] === id);
+    if (!row) throw remedyError('NOT_FOUND', id);
+    return row;
+  };
+
+  // Cómo queda una incidencia con values, o el rechazo de Remedy
+  const validate = (before, values) => {
+    const after = { ...before, ...values };
+    // Un cambio de estado sin motivo deja el motivo vacío: el anterior era del estado de antes
+    if ('Status' in values && values.Status !== before.Status && !('Status_Reason' in values)) after.Status_Reason = null;
+    if (!STATUSES.includes(after.Status)) throw remedyError('BAD_VALUE', 'Status');
+    if (after.Status === 'Pending') {
+      if (blank(after.Status_Reason)) throw remedyError('REQUIRED', 'Status_Reason');
+      if (!PENDING_REASONS.includes(after.Status_Reason)) throw remedyError('BAD_VALUE', 'Status_Reason');
+    }
+    if (after.Status === 'Resolved' && blank(after.Resolution)) throw remedyError('REQUIRED', 'Resolution');
+    if (String(after['Vendor Ticket Number'] ?? '').length > VENDOR_MAX) throw remedyError('BAD_VALUE', 'Vendor Ticket Number');
+    return after;
+  };
+
+  return {
+    // → [values] de las que cumplen q, ordenadas y paginadas; fields: solo esos campos
+    search(user, form, { q, fields, sort, offset = 0, limit } = {}) {
+      let found = readable(user, form);
+      if (q) found = found.filter(compile(q, ENUMS));
+      if (sort) found = [...found].sort(sorter(sort, ENUMS));
+      return found.slice(offset, limit === undefined ? undefined : offset + limit).map((v) => pick(v, fields));
+    },
+    get: (user, form, id, fields) => pick(find(form, readable(user, form), id), fields),
+
+    // Cambiar campos de una incidencia; cada campo que cambia queda en el historial
+    update(user, form, id, values) {
+      const all = writable(user, form);
+      if (form !== INCIDENT) throw remedyError('NO_WRITE', form);
+      const row = find(form, all, id);
+      const denied = Object.keys(values).find((f) => !EDITABLE.has(f));
+      if (denied) throw remedyError('NO_WRITE', denied);
+      const after = validate(row, values);
+      const at = now().toISOString();
+      const changed = Object.keys(after).filter((f) => (after[f] ?? null) !== (row[f] ?? null));
+      for (const f of changed) {
+        data.audit.push({
+          'Request ID': nextId(data, AUDIT), 'Original Request ID': row['Request ID'], 'Incident Number': row['Incident Number'],
+          'Fields Changed': f, Log: `${f}: ${row[f] ?? ''} → ${after[f] ?? ''}`, User: user.login, 'Create Date': at,
+        });
+      }
+      if (!changed.length) return;
+      Object.assign(row, after, { 'Last Modified Date': at, 'Last Modified By': user.login });
+      if (changed.includes('Status') && row.Status === 'Resolved') row['Last Resolved Date'] = at;
+    },
+
+    // Añadir una nota de trabajo a una incidencia → su id
+    create(user, form, values) {
+      const all = writable(user, form);
+      if (form !== WORKLOG) throw remedyError('NO_WRITE', form);
+      const denied = Object.keys(values).find((f) => !NOTE_FIELDS.has(f));
+      if (denied) throw remedyError('NO_WRITE', denied);
+      if (blank(values['Incident Number'])) throw remedyError('REQUIRED', 'Incident Number');
+      if (!data.incidents.some((i) => i['Incident Number'] === values['Incident Number'])) throw remedyError('BAD_VALUE', 'Incident Number');
+      if (blank(values['Detailed Description'])) throw remedyError('REQUIRED', 'Detailed Description');
+      const access = values['View Access'] ?? 'Internal';
+      if (!VIEW_ACCESS.includes(access)) throw remedyError('BAD_VALUE', 'View Access');
+      const id = nextId(data, WORKLOG);
+      all.push({
+        'Work Log ID': id, 'Work Log Type': 'General Information', Description: null, ...values, 'View Access': access,
+        'Work Log Submitter': user.login, 'Submit Date': now().toISOString(),
+      });
+      return id;
+    },
+  };
+};

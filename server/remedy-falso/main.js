@@ -1,0 +1,41 @@
+// Arranca el Remedy falso en esta máquina (solo 127.0.0.1): monta las piezas.
+//   npm run remedy-falso                         lo guardado, o las de prueba la primera vez
+//   npm run remedy-falso -- --csv consulta.csv   empezar de nuevo con las de una foto
+//   npm run remedy-falso -- --demo               empezar de nuevo con las de prueba
+// Otras opciones: --port (8008), --dir (~/.sia/remedy-falso), --group (AYS SOPORTE).
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+import { parseArgs } from 'node:util';
+import { createFiles } from './files.js';
+import { createSeed, seedOf } from './seed.js';
+import { DEMO_ROWS } from './demo.js';
+import { createRemedy } from './remedy.js';
+import { createSessions } from './sessions.js';
+import { createHandler } from './http.js';
+
+const { values: opts } = parseArgs({
+  options: {
+    port: { type: 'string', default: '8008' },
+    dir: { type: 'string', default: path.join(os.homedir(), '.sia', 'remedy-falso') },
+    csv: { type: 'string' },
+    demo: { type: 'boolean', default: false },
+    group: { type: 'string' },
+  },
+});
+
+const files = createFiles(opts.dir);
+const fromCsv = async () => {
+  const seed = createSeed({ group: opts.group });
+  await files.readCsv(opts.csv, seed.add);
+  return seed.build();
+};
+const data = opts.csv ? await fromCsv() : (!opts.demo && files.readData()) || seedOf(DEMO_ROWS);
+files.writeData(data);
+
+const users = files.readUsers();
+const handler = createHandler({ remedy: createRemedy(data), sessions: createSessions({ users }), save: () => files.writeData(data) });
+http.createServer(handler).listen(Number(opts.port), '127.0.0.1', () => {
+  console.log(`[remedy-falso] http://127.0.0.1:${opts.port} · ${data.incidents.length} incidencias · datos en ${opts.dir}`);
+  console.log(`[remedy-falso] personas: ${Object.entries(users).map(([u, { access }]) => `${u} (${access})`).join(', ')}`);
+});
