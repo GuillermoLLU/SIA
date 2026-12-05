@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { tablaDeComparar } from '../ayudantes-comparar.js';
 import { MINIMO_PARA_MEJOR } from '../constantes-reglas.js';
 import { dosLados, fila, marcado, separaciones } from './ayudantes-comparar.js';
-import { AVISO, MODELO_A_B, MODELO_DE_EMPRESAS, PARTE, TRES_PARTES, UNA_FILA } from './constantes-comparar.js';
+import { AVISO, COLUMNAS_ENTERAS, FILAS_EN_BLOQUE, FILAS_SUELTAS, GRUPOS, MODELO_A_B, MODELO_DE_EMPRESAS, PARTE, TRES_PARTES, UNA_FILA } from './constantes-comparar.js';
+import { COMPARAR_EN_BLOQUES, COMPARAR_SIN_BLOQUES } from './constantes-salidas-comparar.js';
 
 test('se marca el lado que va mejor, si los dos tienen bastantes y no se ven iguales', () => {
   assert.deepEqual([
@@ -36,4 +37,9 @@ test('sin grupos, cada dato con su línea continua; con grupos, discontinua dent
 
 test('comparando con personas, los nombres de cada lado: la empresa, la media de su equipo', () => {
   assert.match(tablaDeComparar({ perHead: () => true, NAMES: () => ['Indra', 'Ana'], S: { sides: [{ company: 0 }, { people: new Set([1]) }] } }, '', [PARTE], UNA_FILA), /Media de Indra<\/span><span><i class="mt-c1"><\/i>Ana<\/span>/);
+});
+
+test('la tabla entera, en bloques con grupos y sin ellos: lo que se ve igual no se marca aunque el valor de cada lado lleve su propio contexto', () => {
+  assert.deepEqual([tablaDeComparar(MODELO_DE_EMPRESAS, 'Corte', COLUMNAS_ENTERAS, FILAS_EN_BLOQUE, undefined, GRUPOS), tablaDeComparar(MODELO_A_B, 'Fila', COLUMNAS_ENTERAS, FILAS_SUELTAS)],
+    [COMPARAR_EN_BLOQUES, COMPARAR_SIN_BLOQUES]);
 });

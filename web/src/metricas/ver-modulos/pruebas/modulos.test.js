@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { crearPestanaModulos } from '../ver-modulos.js';
 import { herramientasDePrueba, modeloDePrueba } from './ayudantes.js';
-import { DOS_PERSONAS, EMPRESAS, PERSONAS_SOLAS, PERSONAS_Y_EMPRESA } from './constantes.js';
-import { SALIDA_ABIERTAS_AHORA, SALIDA_COMPARANDO_EMPRESAS, SALIDA_CON_PERSONAS, SALIDA_DEL_EQUIPO, SALIDA_DEL_PERIODO, SALIDA_DOS_PERSONAS, SALIDA_POR_CABEZA } from './constantes-salidas.js';
+import { DOS_PERSONAS, EMPRESAS, LADO_DE_MUCHAS, MUCHAS, NINGUNA_ABIERTA, PERSONAS_SOLAS, PERSONAS_Y_EMPRESA, TODAS_LAS_MUCHAS } from './constantes.js';
+import { SALIDA_ABIERTAS_AHORA, SALIDA_COMPARANDO_EMPRESAS, SALIDA_CON_PERSONAS, SALIDA_DEL_EQUIPO, SALIDA_DEL_PERIODO, SALIDA_DOS_PERSONAS, SALIDA_MAS_DE_LOS_QUE_CABEN, SALIDA_POR_CABEZA } from './constantes-salidas.js';
 
 test('Módulos y focos del periodo: el selector, las tres secciones con sus mapas y sus fichas, y quién lleva cada módulo', () => {
   const m = modeloDePrueba();
@@ -51,4 +51,9 @@ test('en otra vista que no es Equipo, Módulos y focos de siempre; sin filas, o 
   const m = modeloDePrueba(), pestana = crearPestanaModulos(herramientasDePrueba(m));
   assert.equal(pestana(m.rows(), { face: 'tecnicas' }), SALIDA_DEL_PERIODO);
   for (const filas of [[], [99]]) assert.match(pestana(filas, {}), /«Quién lleva cada módulo»[^>]*><p class="mt-mut mt-small" data-marca="sin-duenos">Sin datos con estos filtros\.<\/p><\/card>/);
+});
+
+test('comparando, con más módulos, centros y temas de los que caben: los 12, los 8 y los 8 primeros y el resto', () => {
+  const m = modeloDePrueba({ lados: DOS_PERSONAS, porCabeza: true, columnas: MUCHAS, abiertas: NINGUNA_ABIERTA, filas: TODAS_LAS_MUCHAS, lado: LADO_DE_MUCHAS });
+  assert.equal(crearPestanaModulos(herramientasDePrueba(m))(m.rows(), {}), SALIDA_MAS_DE_LOS_QUE_CABEN);
 });

@@ -34,17 +34,17 @@ const pila = (y) => (x, w, partes) => {
   }).join('');
 };
 
-export const marcoDeBarras = (t, forma, n, tope, ayuda, marcas) => {
+export const marcoDeBarras = (t, n, tope, ayuda, marcas) => {
   const conMes = marcas.some((x) => x.sub);
-  const W = forma.ancho, H = Math.round(250 * forma.alto), L = 52, R = 12, T = 12, B = conMes ? 38 : 26, hueco = (W - L - R) / n;
+  const W = 900, H = 325, L = 52, R = 12, T = 12, B = conMes ? 38 : 26, hueco = (W - L - R) / n;
   const max = Math.max(1, tope) * 1.1, y = (v) => T + (H - T - B) * (1 - v / max), xc = (i) => L + hueco * (i + 0.5);
   const franjas = Array.from({ length: n }, (_, i) => `<rect class="mt-hit" x="${(L + hueco * i).toFixed(1)}" y="${T}" width="${hueco.toFixed(1)}" height="${H - T - B}" data-tip="${esc(ayuda(i))}"/>`).join('');
   return { hueco, xc, y, pila: pila(y), svg: (cuerpo) => `<svg viewBox="0 0 ${W} ${H}" class="mt-svg">${t.yGrid({ W, L, R }, y, max)}${cuerpo}${ejeX(marcas, xc, H, conMes)}${franjas}</svg>` };
 };
 
-export const marcoDeLineas = (t, forma, valores, n, marcas) => {
+export const marcoDeLineas = (t, valores, n, marcas) => {
   const conMes = marcas.some((x) => x.sub);
-  const W = forma.ancho, H = Math.round(230 * forma.alto), L = 52, R = 12, T = 12, B = conMes ? 38 : 26;
+  const W = 1240, H = 150, L = 52, R = 12, T = 12, B = conMes ? 38 : 26;
   const { max, x, y } = t.lineScale(valores, n - 1, { W, H, L, R, T, B });
   return { W, H, L, R, T, B, x, y, rejilla: t.yGrid({ W, L, R }, y, max), eje: ejeX(marcas, x, H, conMes) };
 };

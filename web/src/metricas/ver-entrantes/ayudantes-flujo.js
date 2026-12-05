@@ -9,7 +9,7 @@ const elMismoDia = (C, i, d) => {
 };
 
 export const flujoDeCadaDia = (m, filas, d0, n, tipos = ['res', 'ven', 'cli']) => {
-  const { C } = m, dia0 = Math.floor(d0 / DIA), cero = () => new Array(n).fill(0);
+  const { C } = m, dia0 = d0 / DIA, cero = () => new Array(n).fill(0);
   const flujo = { inc: cero(), res: cero(), ven: cero(), cli: cero(), bkl: cero() };
   for (const i of filas) {
     const d = Math.floor(C.rep[i] / DIA), j = d - dia0;

@@ -3,7 +3,6 @@ import { decimal, enEspanol, numero } from '../compartido/ayudantes-formato.js';
 import { DIA } from '../compartido/constantes-tiempo.js';
 import { backlogDeCadaDia, tendencia } from './ayudantes-backlog-diario.js';
 import { diasDelBacklog, marcoDeBarras, marcoDeLineas, pasoElegido, porPasos, selectorDePasos } from './ayudantes-marco.js';
-import { COMPARANDO, DE_UN_LADO } from './constantes.js';
 
 const cargado = (m) => (m.S.d0 - m.MIN_D < 30 * DIA ? ` Lo cargado empieza el ${m.dayName(m.MIN_D)}: lo abierto antes no está y los primeros días salen por debajo.` : '');
 
@@ -13,7 +12,7 @@ const tarjeta = (t, cuerpo, o) => t.ch.card('Evolución del backlog', `<div clas
 
 const delEquipo = (t, s, d0, dias) => {
   const { m } = t, lado = m.S.sides[0], empresa = lado.people ? 0 : lado.company;
-  return Math.max(0, ...s.en(backlogDeCadaDia(m, m.today(true, 'as').filter((i) => m.TEAM[i] === empresa), d0, dias)));
+  return Math.max(...s.en(backlogDeCadaDia(m, m.today(true, 'as').filter((i) => m.TEAM[i] === empresa), d0, dias)));
 };
 
 const porPrioridad = (t, filas, s, d0, dias) => {
@@ -25,7 +24,7 @@ const porPrioridad = (t, filas, s, d0, dias) => {
 
 const barras = (t, filas) => {
   const [d0, dias] = diasDelBacklog(t.m), s = porPasos(t, dias, d0), n = s.tramos.length, { total, partes } = porPrioridad(t, filas, s, d0, dias), { a, b } = tendencia(total);
-  const f = marcoDeBarras(t, DE_UN_LADO, n, Math.max(...total, a, a + b * (n - 1), delEquipo(t, s, d0, dias)),
+  const f = marcoDeBarras(t, n, Math.max(...total, a, a + b * (n - 1), delEquipo(t, s, d0, dias)),
     (i) => `${s.cuando(s.tramos[i])}: ${numero(total[i])} pendientes\n${partes.map((p) => `${p.label}: ${numero(p.v[i])}`).join('\n')}`, s.marcas);
   const ancho = Math.max(1, f.hueco * 0.72);
   const columnas = Array.from({ length: n }, (_, i) => f.pila(f.xc(i) - ancho / 2, ancho, partes.map((p, j) => ({ cls: `mt-pq${j}`, v: p.v[i] })))).join('');
@@ -37,7 +36,7 @@ const barras = (t, filas) => {
 
 const lineas = (t, porLado) => {
   const { m } = t, [d0, dias] = diasDelBacklog(m), lados = m.CO(), s = porPasos(t, dias, d0), n = s.tramos.length;
-  const valores = lados.map((k) => s.en(backlogDeCadaDia(m, porLado[k], d0, dias))), f = marcoDeLineas(t, COMPARANDO, valores.flat(), n, s.marcas);
+  const valores = lados.map((k) => s.en(backlogDeCadaDia(m, porLado[k], d0, dias))), f = marcoDeLineas(t, valores.flat(), n, s.marcas);
   const series = valores.map((v, j) => `<polyline class="mt-line mt-s${lados[j]}" points="${v.map((p, i) => `${f.x(i).toFixed(1)},${f.y(p).toFixed(1)}`).join(' ')}"/>`
     + (n <= 62 ? v.map((p, i) => `<circle cx="${f.x(i).toFixed(1)}" cy="${f.y(p).toFixed(1)}" r="2.5" class="mt-f${lados[j]}"/>`).join('') : '')).join('');
   const paso = (f.W - f.L - f.R) / Math.max(n - 1, 1);

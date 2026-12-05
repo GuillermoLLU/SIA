@@ -1,12 +1,12 @@
 import { crearPestanaBacklog } from '../ver-backlog.js';
 import { COLUMNAS, ESTADOS, LADO, MES, NOMBRES, PERSONAS, PLAZOS, PRIORIDADES, UN_LADO } from './constantes.js';
 
-const modeloDePrueba = ({ lados = UN_LADO, columnas = COLUMNAS, elegido = {}, porPersona = false, snap = 130000, cabezas = [1, 1], dias = 30, periodo = [2 * MES, 2 * MES + 40000], desde = 0, equipo = LADO }) => {
+const modeloDePrueba = ({ lados = UN_LADO, columnas = COLUMNAS, elegido = {}, porPersona = false, snap = 130000, cabezas = [1, 1], dias = 30, periodo = [2 * MES, 2 * MES + 40000], desde = 0, equipo = LADO, lado = LADO, fin = 3 * MES }) => {
   const filas = columnas.rep.map((_, i) => i), anchos = [];
   return {
-    C: columnas, OPEN: columnas.ab, SIDE: LADO, SNAP: snap, SLA: PLAZOS, S: { d0: periodo[0], d1: periodo[1], f: elegido, sides: lados }, BASE: Date.UTC(2026, 0, 1), MIN_D: desde, END_D: 3 * MES, TEAM: equipo, anchos, CRIT: 1, PRIOS: [1, 2], DI: { status: ESTADOS, prio: PRIORIDADES }, NAMES: () => NOMBRES,
+    C: columnas, OPEN: columnas.ab, SIDE: lado, SNAP: snap, SLA: PLAZOS, S: { d0: periodo[0], d1: periodo[1], f: elegido, sides: lados }, BASE: Date.UTC(2026, 0, 1), MIN_D: desde, END_D: fin, TEAM: equipo, anchos, CRIT: 1, PRIOS: [1, 2], DI: { status: ESTADOS, prio: PRIORIDADES }, NAMES: () => NOMBRES,
     heads: (k) => new Set(Array.from({ length: cabezas[k] }, (_, j) => j)), periodSlots: () => [dias, dias, dias],
-    CMP: () => lados[1] !== null, CO: () => (lados[1] ? [0, 1] : [0]), bySide: (l) => [0, 1, 2].map((k) => l.filter((i) => LADO[i] === k)), today: (sinFiltro = false, dim = null) => (dim && !sinFiltro ? filas.filter((i) => LADO[i] === 0) : filas), dayName: (minuto) => `día ${Math.floor(minuto / 1440)}`,
+    CMP: () => lados[1] !== null, CO: () => (lados[1] ? [0, 1] : [0]), bySide: (l) => [0, 1, 2].map((k) => l.filter((i) => lado[i] === k)), today: (sinFiltro = false, dim = null) => (dim && !sinFiltro ? filas.filter((i) => lado[i] === 0) : filas), dayName: (minuto) => `día ${Math.floor(minuto / 1440)}`,
     perHead: () => porPersona, monthAt: (minuto) => Math.floor(minuto / MES), monthName: (k) => `mes ${k}`,
     widen: (l, dims, o = {}) => { anchos.push(`${dims.join(',')}:${o.now}:${l.length}/${filas.filter(o.keep ?? (() => true)).length}`); return l; },
     isSel: (dim, k) => !!elegido[dim]?.has(k), anySel: (dim) => !!elegido[dim]?.size,
@@ -46,3 +46,7 @@ export const pintar = (opciones = {}, ui = {}) => {
   const m = modeloDePrueba(opciones), t = herramientasDePrueba(m, ui, opciones);
   return { m, ui, html: crearPestanaBacklog(t)(opciones.filas ?? m.today()) };
 };
+
+export const evolucionDe = (html) => html.match(/<card «Evolución del backlog»[\s\S]*?<\/card>/)[0];
+
+export const anchosDeLasBarras = (html) => [...new Set([...html.matchAll(/<rect class="mt-pq\d" x="[^"]*" y="[^"]*" width="([^"]*)"/g)].map((x) => x[1]))];

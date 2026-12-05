@@ -10,4 +10,9 @@ export const MUTANTES = [
   { fichero: "../tabs.js", busca: "opts.vsPeriod ? periodos(opts.vsPeriod) : resumen(A)", cambia: "resumen(A)", pruebas: ["../tabs.test.js"] },
   { fichero: "../tabs.js", busca: "opts.vsPeriod ? periodos(opts.vsPeriod) : resumen(A)", cambia: "periodos(opts.vsPeriod)", pruebas: ["../tabs.test.js"] },
   { fichero: "../model.js", busca: "SNAP - C.rep[i] > lim) slaKo++;", cambia: "SNAP - C.rep[i] > lim);", pruebas: ["../model.test.js"] },
+  { fichero: "../shifts.js", busca: "const kindOf = (slot) => ((slot % 3) + 3) % 3;", cambia: "const kindOf = (slot) => ((slot % 3) - 3) % 3;", pruebas: ["../shifts.test.js"] },
+  { fichero: "../shifts.js", busca: "const kindOf = (slot) => ((slot % 3) + 3) % 3;", cambia: "const kindOf = (slot) => ((slot % 4) + 3) % 3;", pruebas: ["../shifts.test.js"] },
+  { fichero: "../shifts.js", busca: "const kindOf = (slot) => ((slot % 3) + 3) % 3;", cambia: "const kindOf = (slot) => ((slot % 3) + 4) % 3;", pruebas: ["../shifts.test.js"] },
+  { fichero: "../shifts.js", busca: "const kindOf = (slot) => ((slot % 3) + 3) % 3;", cambia: "const kindOf = (slot) => ((slot % 3) + 3) % 4;", pruebas: ["../shifts.test.js"] },
+  { fichero: "../shifts.js", busca: "const startOf = (slot) => START + slot * LEN;", cambia: "const startOf = (slot) => START + slot / LEN;", pruebas: ["../shifts.test.js"] },
 ];

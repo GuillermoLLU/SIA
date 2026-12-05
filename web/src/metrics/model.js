@@ -7,7 +7,7 @@ import { DIAS_DE_LA_SEMANA as DOWS } from './format-constants.js';
 import { MARCAS_DE_IA as IA_MARKS } from '../metricas/compartido/constantes-ia.js';
 import { tipoDeIa as iaKind } from '../metricas/compartido/ayudantes-ia.js';
 import { REABIERTA as REOPENED } from '../metricas/compartido/constantes-marcas.js';
-import { EMPRESAS as COMPANIES } from '../metricas/compartido/constantes-lados.js';
+import { DIAS_DE_ACTIVIDAD as ACTIVE_DAYS, EMPRESAS as COMPANIES } from '../metricas/compartido/constantes-lados.js';
 import { TARJETAS as CARDS } from '../metricas/compartido/constantes-tarjetas.js';
 
 export const SCOPE = { OUT: 0, SGA: 1, SISU: 2, REQUEST: 3 };
@@ -54,7 +54,6 @@ const QUALITY_NAMES = ['Reabierta', 'Devuelta a cola', 'Cerrada sin pasar por En
   'Sin tipología', 'Título sin descripción', 'Cerrada sin texto de resolución', 'Ninguna'];
 
 const DAY = 1440;
-const ACTIVE_DAYS = 30;   // el equipo de una empresa, comparando con personas: quien ha tenido actividad en estos días antes del final del periodo
 
 const quant = (arr, p) => { if (!arr.length) return null; const a = Float64Array.from(arr).sort(); return a[Math.min(a.length - 1, Math.floor(a.length * p))]; };
 const mean = (arr) => { if (!arr.length) return null; let t = 0; for (const x of arr) t += x; return t / arr.length; };

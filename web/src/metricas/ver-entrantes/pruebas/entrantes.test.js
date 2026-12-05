@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pintar } from './ayudantes.js';
-import { DIA_A_DIA, EMPRESAS, HASTA_LA_FOTO, PERSONA_Y_EMPRESA, SIN_DIAS_DE_CAMBIO, SIN_ENTRADAS } from './constantes.js';
+import { flujoDeCadaDia } from '../ayudantes-flujo.js';
+import { anchosDeLasBarras, matrizDe, pintar } from './ayudantes.js';
+import { ATENDIDA_ANTES, DIA_A_DIA, DOS_PERSONAS_EN_LA_EMPRESA, EMPRESAS, FOTO_LEJANA, HASTA_LA_FOTO, MAS_TIPOS, PERSONA_Y_EMPRESA, SIN_DIAS_DE_CAMBIO, SIN_ENTRADAS, TRESCIENTOS_DIAS, UN_DIA } from './constantes.js';
 import * as S from './constantes-salidas.js';
 
 test('Entrantes de un lado: las cifras, lo que entra frente a lo atendido, mes a mes con lo de después del periodo y qué entra cada mes', () => {
@@ -38,4 +39,17 @@ test('sin los días en que pasaron a Resuelta, a proveedor o a cliente: nada ate
 
 test('un periodo en el que no entra nada: lo atendido el día que entró, sin porcentaje', () => {
   assert.equal(pintar({ periodo: SIN_ENTRADAS }), S.SALIDA_SIN_ENTRADAS);
+});
+
+test('al límite: un periodo de un día; por persona, lo recibido redondeado; y con más tipos de servicio y de operación de los que caben, el resto', () => {
+  assert.deepEqual([pintar({ periodo: UN_DIA }), pintar({ lados: PERSONA_Y_EMPRESA, porPersona: true, personas: DOS_PERSONAS_EN_LA_EMPRESA }), matrizDe(pintar({ columnas: MAS_TIPOS }))],
+    [S.SALIDA_UN_DIA, S.SALIDA_DOS_PERSONAS_EN_LA_EMPRESA, S.MATRIZ_CON_MAS_TIPOS]);
+});
+
+test('con muchos días, cada barra mide al menos un punto', () => {
+  assert.deepEqual(anchosDeLasBarras(pintar({ periodo: TRESCIENTOS_DIAS, foto: FOTO_LEJANA })), ['1.0']);
+});
+
+test('lo atendido antes del periodo, de algo que entró antes, no cuenta en ningún día', () => {
+  assert.deepEqual(flujoDeCadaDia(ATENDIDA_ANTES, [0, 1], 5 * 1440, 3), { inc: [1, 0, 0], res: [0, 0, 0], ven: [0, 0, 0], cli: [0, 0, 0], bkl: [0, 0, 1] });
 });

@@ -2,8 +2,8 @@ import { MESES } from '../compartido/constantes-formato.js';
 import { DIA } from '../compartido/constantes-tiempo.js';
 
 const claveDelTramo = (paso) => {
-  if (paso === 'week') return (d) => Math.floor((Math.round(d.getTime() / 864e5) + 3) / 7);
-  return paso === 'month' ? (d) => d.getUTCFullYear() * 12 + d.getUTCMonth() : null;
+  if (paso === 'week') return (d) => Math.floor((d.getTime() / 864e5 + 3) / 7);
+  return paso === 'month' ? (d) => d.getUTCMonth() : null;
 };
 
 export const tramosDeDias = (m, n, paso, d0) => {
