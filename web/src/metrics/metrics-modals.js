@@ -4,14 +4,12 @@ import { mountPeriodPanel } from './period-panel.js';
 import { calendarModel } from './calendar-model.js';
 import { DAY } from './rules.js';
 
-const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-const UPLOAD = svg('<path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>');
 const SQL_FROM_YEAR = 2020;
 
 // Un instante del modelo (minutos desde BASE) como día AAAA-MM-DD.
 const dayOf = (min, base) => new Date(base + min * 6e4).toISOString().slice(0, 10);
 
-export const mountMetricsModals = ({ onUpload, onFirstLoad, onClear }) => {
+export const mountMetricsModals = ({ onFirstLoad, onClear }) => {
   // Una ventana: título, cuerpo, pie y lo que se engancha a sus controles (setup). Devuelve cómo cerrarla.
   const open = ({ title, body, foot, setup, wide = false }) => {
     const back = document.createElement('div');
@@ -30,42 +28,6 @@ export const mountMetricsModals = ({ onUpload, onFirstLoad, onClear }) => {
     back.querySelector('.mt-modal').focus();   // el modal recibe el foco (tabindex -1): Escape y el teclado, dentro
     return close;
   };
-
-  // Cargar un CSV: se arrastra o se elige; solo .csv. Al pulsar, la vista muestra el avance de la subida.
-  const csv = () => open({
-    title: 'Cargar un CSV de Remedy',
-    body: `<label class="mt-drop" data-drop tabindex="0">
-        <input type="file" accept=".csv,text/csv" hidden data-file>
-        ${UPLOAD}<b data-drop-title>Arrastra aquí el CSV</b><span>o <u>elígelo en tu equipo</u></span>
-      </label>
-      <p class="mt-modal-hint">La consulta completa de Remedy, con notas e historial. Se suma al repositorio local: lo más reciente que ya esté guardado no se pisa.</p>
-      <p class="mt-modal-err" data-err hidden></p>`,
-    foot: `<button class="mt-btn" data-close>Cancelar</button><button class="mt-btn mt-primary" data-go disabled>Cargar CSV</button>`,
-    setup: (back, close) => {
-      const drop = back.querySelector('[data-drop]'), input = back.querySelector('[data-file]');
-      const go = back.querySelector('[data-go]'), err = back.querySelector('[data-err]');
-      let file = null;
-      const fail = (text) => { err.textContent = text; err.hidden = false; };
-      const pick = (f) => {
-        err.hidden = true;
-        if (!f) return;
-        if (!/\.csv$/i.test(f.name)) { file = null; go.disabled = true; fail('Elige un fichero .csv.'); return; }
-        file = f;
-        go.disabled = false;
-        back.querySelector('[data-drop-title]').textContent = f.name;
-      };
-      input.addEventListener('change', () => pick(input.files[0]));
-      drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
-      drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('mt-drop-on'); });
-      drop.addEventListener('dragleave', () => drop.classList.remove('mt-drop-on'));
-      drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('mt-drop-on'); pick(e.dataTransfer.files[0]); });
-      go.addEventListener('click', () => {
-        if (!file) return;
-        close();   // la vista muestra el avance de la subida, con su porcentaje
-        onUpload(file);
-      });
-    },
-  });
 
   // Un periodo elegido con el panel de Métricas (period-panel.js) dentro de la ventana. Los días: desde su primer día
   // hasta el último incluido (d1 es el día siguiente, excluido). `onChange` se llama al cambiar el periodo.
@@ -121,5 +83,5 @@ export const mountMetricsModals = ({ onUpload, onFirstLoad, onClear }) => {
     },
   });
 
-  return { csv, firstLoad, clear };
+  return { firstLoad, clear };
 };

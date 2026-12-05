@@ -760,12 +760,6 @@ i.mt-pq0 { background: var(--mt-pq0); } i.mt-pq1 { background: var(--mt-pq1); } 
 .mt-modal-hint { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--mt-low); }
 .mt-modal-err { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--mt-bad); }
 
-/* Soltar el CSV aquí, o elegirlo; con teclado también (Enter o espacio). */
-.mt-drop { display: grid; justify-items: center; gap: 6px; padding: 30px 20px; text-align: center; font-size: 13px; color: var(--mt-low); border: 1.5px dashed var(--mt-line); cursor: pointer; transition: background .15s, border-color .15s; }
-.mt-drop svg { width: 26px; height: 26px; margin-bottom: 4px; color: var(--mt-low); }
-.mt-drop b { font-size: 14px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.mt-drop u { text-underline-offset: 2px; color: var(--text); }
-.mt-drop:hover, .mt-drop:focus-visible, .mt-drop.mt-drop-on { border-color: var(--accent); background: var(--mt-sel); outline: none; }
 
 .mt-modal.mt-modal-wide { width: min(860px, 100%); max-height: min(88vh, 820px); }
 .mt-modal-wide .mt-modal-body { display: flex; flex-direction: column; gap: 14px; overflow: hidden; }

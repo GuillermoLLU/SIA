@@ -15,7 +15,6 @@ const api = {
   clear: async () => { await pause(300); cleared = true; return { cleared: true }; },
   progress: async () => null,
   cancel: async () => ({ cancelled: true }),
-  uploadCsv: async () => { await pause(500); cleared = false; return { meta: data().meta, counts: { inserted: 5, updated: 0 } }; },
 };
 
 paintCachedTheme();

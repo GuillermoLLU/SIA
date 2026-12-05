@@ -1,20 +1,12 @@
 import { esc } from '../ui/html.js';
 import { num } from './format.js';
 
-// Las fases de cada tarea y lo que suelen tardar (s), medido. Actualizar: cargar el conector unos segundos (con poca
-// memoria, 25–35 s; solo la primera vez tras arrancar SIA), conectar ~5 s, traer unas 3.000 incidencias ~10 s,
-// recalcular 30–40 s. Cargar un CSV: leerlo y guardarlo, unos segundos por cada 30.000 incidencias, y recalcular. Los tickets de Jira, de 100 en 100
-// (la primera vez, todos; después, los que seguían sin resolver). unit: lo que cuentan sus cifras.
 export const PHASES = [
   { id: 'prepare', label: 'Preparar el conector de Snowflake', usual: 5 },
   { id: 'connect', label: 'Conectar con Snowflake', usual: 5 },
   { id: 'download', label: 'Sincronizando nuevas y modificadas', usual: 10 },
   { id: 'compute', label: 'Recalcular el informe', usual: 35 },
   { id: 'jira', label: 'Traer los tickets de Jira', usual: 10, unit: 'tickets' },
-];
-export const CSV_PHASES = [
-  { id: 'download', label: 'Leer el CSV y guardar sus incidencias', usual: 5 },
-  { id: 'compute', label: 'Recalcular el informe', usual: 35 },
 ];
 // Eliminar el histórico: una sola fase, con cuántas incidencias quedan por borrar.
 export const CLEAR_PHASES = [
@@ -51,19 +43,14 @@ const DETAIL = {
   connect: 'Si se abre el navegador, entra con tu cuenta de Inditex.',
   clear: '',   // al borrar, ningún texto de detalle: solo el porcentaje y la barra
 };
-const MB = (bytes) => `${(bytes / 1048576).toLocaleString('es-ES', { maximumFractionDigits: 1 })} MB`;
 
-// p: el avance del bridge (null: aún no ha llegado); elapsed: ms desde que se pulsó; phaseMs: desde que empezó la
-// fase en curso. El porcentaje es de tiempo: lo que lleva frente a lo que llevará; avanza desde el primer momento,
-// aunque al principio lo que queda solo sea una estimación. phases: las de la tarea (PHASES o CSV_PHASES).
 export const progressOf = (last, { elapsed, phaseMs }, phases = PHASES) => {
   const p = last ?? {};   // sin avance aún (null), la primera pintura
   const phase = phaseOf(phases, p), id = phases[phase].id;
   const { s, known } = estimate(p, phaseMs, phases);
   const percent = Math.min(99, Math.floor((100 * elapsed) / (elapsed + s * 1000)));
   const detail = DETAIL[id]
-    ?? (p.unit === 'bytes' ? (p.total ? `${MB(p.done)} de ${MB(p.total)}` : `${MB(p.done)} leídos`)
-      : id === 'download' && !p.total ? 'Sin cambios desde la última actualización.'
+    ?? (id === 'download' && !p.total ? 'Sin cambios desde la última actualización.'
         : !Number.isFinite(p.total) ? 'Preparando…'   // todavía no hay cifras del servidor
           : `${num(p.done ?? 0)} de ${num(p.total)} ${phases[phase].unit || 'incidencias'}`);
   return { phase, percent, detail, left: known ? leftLabel(s) : 'Calculando cuánto queda…' };

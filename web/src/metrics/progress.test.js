@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { progressOf, estimate, leftLabel, progressHtml, PHASES, CSV_PHASES, CLEAR_PHASES } from './progress.js';
+import { progressOf, estimate, leftLabel, progressHtml, PHASES, CLEAR_PHASES } from './progress.js';
 
 const prepare = { phase: 'prepare', done: 0, total: 0 };
 const connect = { phase: 'connect', done: 0, total: 0 };
@@ -69,18 +69,9 @@ test('la tarjeta: el porcentaje, la barra, lo que queda y los pasos hechos, el d
   assert.deepEqual([...html.matchAll(/<li class="([^"]*)">/g)].map((x) => x[1]), ['mt-done', 'mt-done', 'mt-now', '', '']);
 });
 
-test('el CSV: el avance en MB leídos, con sus propias fases (leer y guardar, recalcular)', () => {
-  const MB = 1048576;
-  const v = progressOf({ phase: 'download', done: 50 * MB, total: 100 * MB, unit: 'bytes' }, { elapsed: 10000, phaseMs: 10000 }, CSV_PHASES);
-  assert.equal(v.phase, 0);
-  assert.equal(v.detail, '50 MB de 100 MB');
-  assert.match(progressHtml(v, CSV_PHASES), /Leer el CSV y guardar sus incidencias/);
-  assert.doesNotMatch(progressHtml(v, CSV_PHASES), /Conectar con Snowflake/);
-});
-
-test('sin avance aún (null), la primera pintura no falla, ni en el CSV (su primera fase es leer)', () => {
-  assert.doesNotThrow(() => progressOf(null, { elapsed: 0, phaseMs: 0 }, CSV_PHASES));
-  assert.equal(progressOf(null, { elapsed: 0, phaseMs: 0 }, CSV_PHASES).phase, 0);
+test('sin avance aún (null), la primera pintura no falla y va en la primera fase', () => {
+  assert.doesNotThrow(() => progressOf(null, { elapsed: 0, phaseMs: 0 }, PHASES));
+  assert.equal(progressOf(null, { elapsed: 0, phaseMs: 0 }, PHASES).phase, 0);
 });
 
 test('sin cifras aún, el detalle dice que se prepara; nunca NaN', () => {

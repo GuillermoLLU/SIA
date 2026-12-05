@@ -85,6 +85,7 @@ import { crearResolver } from './incidencias/resolver-issue/resolver-issue.js';
 import { mountWorkView } from './metrics/equipo/work-view.js';
 import { mountMetricsView } from './metrics/metrics-view.js';
 import { abrirConstruirSql } from './metricas/construir-sql/construir-sql.js';
+import { abrirCargarCsv } from './metricas/cargar-csv/cargar-csv.js';
 import { createMetricsApi } from './metrics/metrics-api.js';
 
 const $ = (id) => document.getElementById(id);
@@ -219,17 +220,20 @@ const montarElBacklog = (root) => {
   const backlog = crearBacklog(root, { api, avisar: toast, lateral: panel, alPulsarFila: panel.alternar });
   return { show: backlog.ensenar };
 };
+const montarMetricas = (raiz) => {
+  const vista = mountMetricsView(raiz, { api: createMetricsApi(api), toast, setTitle: (t) => topbar.setTitle(t), themeVars: currentLightVars,
+    abrirConstruirSql: () => abrirConstruirSql({ api, avisar: toast, ahora: () => new Date() }),
+    abrirCargarCsv: () => abrirCargarCsv({ raiz, api, avisar: toast, alCargar: () => vista.recargar(), ahora: () => Date.now() }),
+    team: { id: 'equipo', label: 'Equipo soporte', mount: (host) => mountWorkView(host, { api: createMetricsApi(api), toast }) } });
+  return vista;
+};
 
 // Paneles (Issues, Backlog, Métricas): una vista cada uno, sin base. Si
 // el panel devuelve show(), se llama al abrirlo (Issues recarga su foto).
 const PANELS = [
   { name: 'issues', mount: montarLaMesa },
   { name: 'backlog', mount: montarElBacklog },
-  // Métricas: Equipo soporte es una de sus pestañas, con su propio periodo y sus filtros
-  { name: 'metrics', mount: (el) => mountMetricsView(el, { api: createMetricsApi(api), toast, setTitle: (t) => topbar.setTitle(t), themeVars: currentLightVars, abrirConstruirSql: () => abrirConstruirSql({ api, avisar: toast, ahora: () => new Date() }), team: {
-    id: 'equipo', label: 'Equipo soporte',
-    mount: (host) => mountWorkView(host, { api: createMetricsApi(api), toast }),
-  } }) },
+  { name: 'metrics', mount: montarMetricas },
 ].map((p) => ({ ...p, view: $(`view-${p.name}`) }));
 for (const p of PANELS) p.ui = p.mount(p.view);
 
