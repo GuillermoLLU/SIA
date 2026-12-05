@@ -12,15 +12,15 @@ La pestaña «Uso de la IA» de Métricas (¿Cuánto usamos la IA y cómo sale?)
 
 ## Cómo se invoca
 
-`crearPestanaUsoDeLaIa(t)` devuelve la pestaña, que pinta su HTML con `(filas)`, las filas de lo que se mira. `t` son las herramientas comunes de las pestañas de Métricas (el modelo, los gráficos, la rejilla, las tablas de comparar, las filas por mes y por prioridad…), que crea la vista de Métricas. La composición (`web/src/main.js`, `montarMetricas`) se la pasa a la vista en `pestanas.ia`.
+`crearPestanaUsoDeLaIa(t)` devuelve la pestaña, que pinta su HTML con `(filas)`, las filas de lo que se mira. `t` son las herramientas comunes de las pestañas de Métricas (el modelo, los gráficos, la rejilla, la tabla de comparar, las filas por mes y por prioridad, centrarse en una fila…), que crea la vista de Métricas. La composición (`web/src/main.js`, `montarMetricas`) se la pasa a la vista en `pestanas.ia`.
 
 ## De qué depende
 
 - No habla con el bridge: todo sale del modelo que le da la vista.
-- Compartido de métricas ([compartido](../compartido/)): los formatos (`numero`, `decimal`, `enPorcentaje`, `duracion` y `conRaya`), «claramente peor» y sus umbrales (`claramentePeor`, `MINIMO_DE_INCIDENCIAS` y `MINIMO_PARA_MEJOR`) y las notas de las tablas (`NOTA_DE_PEOR` y `NOTA_DEL_MES`).
+- Compartido de métricas ([compartido](../compartido/)): los formatos (`numero`, `decimal`, `enPorcentaje`, `duracion` y `conRaya`), «claramente peor» y sus umbrales (`claramentePeor`, `MINIMO_DE_INCIDENCIAS` y `MINIMO_PARA_MEJOR`) las notas de las tablas (`NOTA_DE_PEOR` y `NOTA_DEL_MES`), las filas por mes (`filasPorMes`) y la cabecera de un bloque (`cabeceraDeBloque`).
 - Compartido global: `ui/html.js` (`esc`); y, solo en las pruebas, `ui/pruebas/ayudantes-marcas.js` (`conMarca`) y, en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, `abrirSia`) y `E2E` (`ui/pruebas/constantes.js`), con un CSV inventado que carga en el bridge (`pruebas/ayudantes-e2e.js` y `pruebas/constantes-e2e.js`).
 
-Cómo sale una incidencia, las cifras de IA de una lista y qué parte de una lista cumple algo (`ayudantes-ia.js`) son copia de `web/src/metrics/ia.js`, `flow.js` y `model.js`, que también los usan el modelo, el Resumen, el Histórico y la sábana de Equipo soporte; esta copia solo tiene lo que usa la pestaña. Los meses con IA y los que más la usan eran solo de esta pestaña y salieron de `ia.js` con ella. Las marcas de IA (`constantes.js`) son copia de las que calcula el bridge.
+Cómo sale una incidencia, las cifras de IA de una lista y qué parte de una lista cumple algo (`ayudantes-ia.js`) son copia de `web/src/metrics/ia.js`, `flow.js` y `model.js`, que también los usan el modelo, el Resumen, el Histórico y la sábana de Equipo soporte; esta copia solo tiene lo que usa la pestaña. Los meses con IA y los que más la usan eran solo de esta pestaña y salieron de `ia.js` con ella. Las marcas de IA (`constantes.js`) son copia de las que calcula el bridge. Las filas de cada lado (`ayudantes-filas.js`) y la tabla de calidad (`ayudantes-calidad.js`) también las usa [ver-slas](../ver-slas/), que lleva su copia.
 
 Las pruebas unitarias pintan la pestaña con un modelo y unas herramientas de prueba (`pruebas/ayudantes.js` y `pruebas/constantes.js`), que ejecutan las columnas de las tablas, las fichas y la parte de cada lado que les llegan, y comparan con lo esperado (`pruebas/constantes-salidas.js`): de un lado, comparando empresas, una persona frente a su equipo, dos personas, sin filas, sin marcas de IA, un mes peor y los límites (justo 10 incidencias en un lado, justo 30 con IA en un mes, una persona sin módulos y la IA desde el segundo mes). Todo lleva mutantes. El e2e abre la pestaña en Servicio con un CSV inventado con marcas de IA.
 
