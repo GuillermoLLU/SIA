@@ -1,9 +1,9 @@
 import { esc } from '../../ui/html.js';
-import { periodLabel } from '../period.js';
-import { SHEET_COLS } from '../sheet.js';
-import { afterDash } from './escalados.js';
 import { numero as num, enPorcentaje as pct, duracion as dur } from '../../metricas/compartido/ayudantes-formato.js';
 import { phasesOf, phasesNowOf, phasesChart, PHASES_NOTE, PHASES_NOW_NOTE, groupTimes, PARTS, problemsTimes } from '../phases.js';
+import { periodoEnPalabras as periodLabel } from '../../metricas/compartido/ayudantes-periodo.js';
+import { tituloTrasElGuion as afterDash } from '../../metricas/compartido/ayudantes-sabana.js';
+import { COLUMNAS_DE_LA_SABANA as SHEET_COLS } from '../../metricas/compartido/constantes-sabana.js';
 
 const TOP = 15;   // los módulos (o centros) que se ven; el resto, en una fila
 // el desglose, por módulo (de partida) o por centro (ui.timesBy; metrics-view.js, data-times-by): [dimensión, en el

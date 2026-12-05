@@ -4,10 +4,10 @@
 // metrics-view.js, data-mod-mode), como en SLAs: Histórico (de partida), lo recibido en el periodo; Actual, lo abierto
 // ahora, se abriera cuando se abriera, con los mismos cuadros. Y a su lado, la criticidad.
 import { esc } from '../../ui/html.js';
-import { periodLabel } from '../period.js';
 import { numero as num, enPorcentaje as pct } from '../../metricas/compartido/ayudantes-formato.js';
 import { OWNERS_SHARE } from '../rules.js';
 import { centreExtra as centreExtraOf, problemExtra as problemExtraOf, owners as ownersOf } from '../focus.js';
+import { periodoEnPalabras as periodLabel } from '../../metricas/compartido/ayudantes-periodo.js';
 
 export const modulosTab = (t) => {
   const { m, ch, ui, name, grid, section, noK, noTheme, topRows, mixCmp, solved } = t;

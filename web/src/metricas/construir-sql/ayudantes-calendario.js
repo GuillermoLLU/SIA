@@ -1,5 +1,5 @@
-import { DIA } from '../compartido/constantes-tiempo.js';
-import { DESDE_EL_ANO, MS_POR_DIA, MS_POR_MINUTO } from './constantes.js';
+import { DIA, MS_POR_MINUTO } from '../compartido/constantes-tiempo.js';
+import { DESDE_EL_ANO, MS_POR_DIA } from './constantes.js';
 
 export const modeloDelCalendario = (ahora) => {
   const BASE = Date.UTC(DESDE_EL_ANO, 0, 1);

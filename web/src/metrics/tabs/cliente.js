@@ -1,8 +1,8 @@
 import { esc } from '../../ui/html.js';
 import { numero as num, enPorcentaje as pct, duracion as dur, duracionConSigno as signedDur } from '../../metricas/compartido/ayudantes-formato.js';
 import { mttrOf, hoursOf, idmttr, idmttrOf } from '../resolution.js';
-import { SHEET_COLS } from '../sheet.js';
-import { afterDash } from './escalados.js';
+import { tituloTrasElGuion as afterDash } from '../../metricas/compartido/ayudantes-sabana.js';
+import { COLUMNAS_DE_LA_SABANA as SHEET_COLS } from '../../metricas/compartido/constantes-sabana.js';
 
 export const CLIENT_SIT = 4;   // «Espera cliente» (model.js, SITUATIONS)
 export const QUIET_MIN = 24 * 60;   // sin reclamar: más de 24 h sin nota pública nuestra

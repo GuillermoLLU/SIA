@@ -1,8 +1,5 @@
 import { DIA } from '../compartido/constantes-tiempo.js';
-import { MS_POR_MINUTO } from './constantes.js';
-import { fechaCorta } from '../compartido/ayudantes-formato.js';
-
-const periodLabel = (m) => `${fechaCorta(m.BASE + m.S.d0 * MS_POR_MINUTO)} – ${fechaCorta(m.BASE + (m.S.d1 - 1) * MS_POR_MINUTO)}`;
+import { periodoEnPalabras } from '../compartido/ayudantes-periodo.js';
 
 const daysLabel = (m) => {
   const n = Math.round((m.S.d1 - m.S.d0) / DIA);
@@ -11,7 +8,7 @@ const daysLabel = (m) => {
 
 const monthEnd = (m, k) => Math.min(m.minuteOf(k + 1), m.END_D);
 
-export const periodSummary = (m) => `${periodLabel(m)} · ${daysLabel(m)}`;
+export const periodSummary = (m) => `${periodoEnPalabras(m)} · ${daysLabel(m)}`;
 
 export const sideDay = (m, side) => (side === 'from' ? m.S.d0 : m.S.d1 - DIA);
 

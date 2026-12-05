@@ -7,12 +7,11 @@
 import { fechaCorta as dmy } from '../metricas/compartido/ayudantes-formato.js';
 import { MESES as MONTHS } from '../metricas/compartido/constantes-formato.js';
 import { DIA as DAY } from '../metricas/compartido/constantes-tiempo.js';
+import { periodoEnPalabras as periodLabel } from '../metricas/compartido/ayudantes-periodo.js';
 
 const WEEK = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 const SIDES = { from: 'Desde', to: 'Hasta' };
 
-// «01/10/2026 – 13/10/2026»
-export const periodLabel = (m) => `${dmy(m.BASE + m.S.d0 * 6e4)} – ${dmy(m.BASE + (m.S.d1 - 1) * 6e4)}`;
 // «13 días»
 export const daysLabel = (m) => { const n = Math.round((m.S.d1 - m.S.d0) / DAY); return `${n} ${n === 1 ? 'día' : 'días'}`; };
 // la cabecera del panel: «01/10/2026 – 13/10/2026 · 13 días»

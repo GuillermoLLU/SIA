@@ -17,7 +17,7 @@ import { createModel, COMPANIES } from './model.js';
 import { createCharts } from './charts.js';
 import { createTabs } from './tabs.js';
 import { FACES, faceOf, faceTabs, firstTab, routeTo, hasIncidentList } from './faces.js';
-import { periodLabel, presetRange, presetOf, PRESETS, prevRange, wholeMonth, rangeLabel } from './period.js';
+import { presetRange, presetOf, PRESETS, prevRange, wholeMonth, rangeLabel } from './period.js';
 import { firstClick } from './clicks.js';
 import { presetPick } from './quick-bar.js';
 import { mountPeriodPanel } from './period-panel.js';
@@ -28,6 +28,7 @@ import { COLORS, defaultColors, freeColor, dayOf, coverage, withoutSide, toggleP
 import { sheetOf, sheetCsv, sheetFile } from './sheet.js';
 import { downloadText } from './download.js';
 import { pressStartedIn } from '../ui/dom.js';
+import { periodoEnPalabras as periodLabel } from '../metricas/compartido/ayudantes-periodo.js';
 
 const LOAD = 'Actualizar y generar informe';
 const FIRST_LOAD = 'Cargar datos';   // la primera vez, con la base local vacía

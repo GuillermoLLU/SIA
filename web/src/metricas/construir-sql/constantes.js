@@ -1,5 +1,4 @@
 export const DESDE_EL_ANO = 2020;
-export const MS_POR_MINUTO = 6e4;
 export const MS_POR_DIA = 864e5;
 export const SEMANA = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 export const LADOS = { from: 'Desde', to: 'Hasta' };

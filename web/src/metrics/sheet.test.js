@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createModel } from './model.js';
 import { data } from './fixture.js';
-import { sheetOf, sheetCsv, sheetFile, SHEET_COLS, incId } from './sheet.js';
+import { sheetOf, sheetCsv, sheetFile } from './sheet.js';
+import { idDeLaIncidencia as incId } from '../metricas/compartido/ayudantes-sabana.js';
+import { COLUMNAS_DE_LA_SABANA as SHEET_COLS } from '../metricas/compartido/constantes-sabana.js';
 
 const model = (sides) => { const m = createModel(data()); if (sides) m.S.sides = sides; m.refilter(); return m; };
 
@@ -41,7 +43,7 @@ test('el Vendor Ticket Number, tal cual viene de Remedy (con su prefijo y todas 
 test('La sábana se ordena entera (no solo lo que se ve) por la columna pinchada: la fecha de apertura, por fecha; otra vez, al revés', async () => {
   const { createModel } = await import('./model.js');
   const { data } = await import('./fixture.js');
-  const { sheetBody, SHEET_COLS } = await import('./sheet.js');
+  const { sheetBody } = await import('./sheet.js');
   const m = createModel(data()); m.refilter();
   const all = m.today(true), byRep = [...all].sort((a, b) => m.C.rep[a] - m.C.rep[b]);
   const col = SHEET_COLS.findIndex(([l]) => l === 'Abierta');

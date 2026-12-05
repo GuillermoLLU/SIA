@@ -7,7 +7,6 @@ import { data } from '../fixture.js';
 import { mttrOf } from '../resolution.js';
 import { iaStats } from '../ia.js';
 import { duracion as dur, enPorcentaje as pct } from '../../metricas/compartido/ayudantes-formato.js';
-import { periodLabel } from '../period.js';
 import { dayBuckets, bucketTicks } from '../plot.js';
 import { DIA as DAY } from '../../metricas/compartido/constantes-tiempo.js';
 

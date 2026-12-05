@@ -3,7 +3,7 @@ import './work.css';
 import { esc } from '../../ui/html.js';
 import { createModel } from '../model.js';
 import { createCharts } from '../charts.js';
-import { periodLabel, lastDays, sinceOldestOpen } from '../period.js';
+import { lastDays, sinceOldestOpen } from '../period.js';
 import { mountPeriodPanel } from '../period-panel.js';
 import { attachTip } from '../tip.js';
 import { coverage } from '../view.js';
@@ -15,6 +15,7 @@ import { TEAM_SHEET_COLS } from './team-sheet.js';
 import { pickDays } from './activity.js';
 import { pressStartedIn } from '../../ui/dom.js';
 import { firstClick } from '../clicks.js';
+import { periodoEnPalabras as periodLabel } from '../../metricas/compartido/ayudantes-periodo.js';
 
 const CALENDAR_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
 

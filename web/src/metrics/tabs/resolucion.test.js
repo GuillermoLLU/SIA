@@ -4,7 +4,6 @@ import { createModel } from '../model.js';
 import { createCharts } from '../charts.js';
 import { createTabs } from '../tabs.js';
 import { data } from '../fixture.js';
-import { afterDash } from './escalados.js';
 
 const render = (sides, tab = 'resolucion') => {
   const m = createModel(data()); m.S.sides = sides; m.refilter();
@@ -108,9 +107,6 @@ test('¿Qué escalamos y a quién?, en Activas: una tabla de los proyectos Jira 
   const heads = ui.escSheet.cols.map(([l]) => l);
   assert.ok(heads.includes('IDMTTR') && heads.includes('Título') && !heads.includes('Estado') && !heads.includes('Módulo'));
   assert.equal(ui.escSheet.cols.find(([l]) => l === 'Título')[1](m, 0), 'Etiqueta mal');
-  assert.equal(afterDash('100001 High ECOM ZARA C1 EWMS - Etiqueta mal'), 'Etiqueta mal');
-  assert.equal(afterDash('Sin guion'), 'Sin guion');
-  assert.equal(afterDash('Acaba en guion -'), 'Acaba en guion -');
   const jc = html.slice(html.indexOf('Proyectos Jira frente a la media'), html.indexOf('<table class="mt-sc">'));
   assert.match(jc, /data-jc="1" aria-pressed="false"/);      // de partida, solo la media
   assert.doesNotMatch(jc, /class="mt-c0"/);

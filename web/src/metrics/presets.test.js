@@ -4,8 +4,9 @@ import { createModel } from './model.js';
 import { createCharts } from './charts.js';
 import { createTabs } from './tabs.js';
 import { data } from './fixture.js';
-import { PRESETS, QUICK_PRESETS, presetRange, presetOf, prevRange, rangeLabel, periodLabel } from './period.js';
+import { PRESETS, QUICK_PRESETS, presetRange, presetOf, prevRange, rangeLabel } from './period.js';
 import { presetPick } from './quick-bar.js';
+import { periodoEnPalabras as periodLabel } from '../metricas/compartido/ayudantes-periodo.js';
 
 // dos años cargados, con la foto el 11 de marzo de 2026 (como twoYears de period.test.js)
 const twoYears = () => {

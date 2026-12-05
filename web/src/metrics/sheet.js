@@ -2,34 +2,16 @@
 // para verla y para exportarla a CSV. En el Resumen, lo abierto ahora que pasa los filtros y los lados de arriba
 // (sheetOf); en Equipo soporte, lo que hay en su panel. m: el modelo (model.js).
 import { esc } from '../ui/html.js';
-import { enEspanol as nice, comoTitulo as title, numero as num, duracion as dur, fechaCorta as dmy } from '../metricas/compartido/ayudantes-formato.js';
+import { numero as num } from '../metricas/compartido/ayudantes-formato.js';
 import { cellValue, orderOf } from './table-sort.js';
+import { idDeLaIncidencia as incId } from '../metricas/compartido/ayudantes-sabana.js';
+import { COLUMNAS_DE_LA_SABANA as SHEET_COLS } from '../metricas/compartido/constantes-sabana.js';
 
 export const REMEDY = 'https://itx.onbmc.com/arsys/servlet/ViewFormServlet?server=onbmc-s&form=HPD:Help+Desk&qual=%271000000161%27%3D%22';
-export const incId = (id) => `INC${String(id).padStart(12, '0')}`;
 export const remedyUrl = (id) => `${REMEDY}${incId(id)}%22`;
 
 const TOP = 50;   // las primeras filas; el resto, con «Ver todos»
 const two = (n) => String(n).padStart(2, '0');
-// minutos desde BASE → «dd/mm/aaaa hh:mm», con la hora tal cual viene en el dato
-const when = (m, min) => { const d = new Date(m.BASE + min * 6e4); return `${dmy(d.getTime())} ${two(d.getUTCHours())}:${two(d.getUTCMinutes())}`; };
-
-// Las columnas: [nombre, valor de la issue i como texto, 'num' si va como cifra, y por qué se ordena si no es por lo que
-// se ve (la fecha, el tiempo en minutos…)]
-export const SHEET_COLS = [
-  ['Incidencia', (m, i) => incId(m.C.id[i])],
-  ['Abierta', (m, i) => when(m, m.C.rep[i]), undefined, (m, i) => m.C.rep[i]],
-  ['Título', (m, i) => m.C.su[i]],
-  ['Prioridad', (m, i) => nice(m.DI.prio[m.C.pr[i]])],
-  ['Estado', (m, i) => `${nice(m.DI.status[m.C.st[i]])}${m.C.rs[i] ? ` · ${title(m.DI.reason[m.C.rs[i]])}` : ''}`],
-  ['Responsable', (m, i) => (m.C.as[i] ? m.DIMS.as.label(m.C.as[i]) : '')],   // sin nadie, vacío
-  ['Centro', (m, i) => m.DIMS.ce.label(m.C.ce[i])],
-  ['Módulo', (m, i) => m.DIMS.mo.label(m.C.mo[i])],
-  ['SISU o SGA', (m, i) => m.DIMS.ss.label(m.DIMS.ss.get(i))],
-  ['Antigüedad', (m, i) => dur(m.SNAP - m.C.rep[i]), 'num', (m, i) => m.SNAP - m.C.rep[i]],
-  // el campo de Remedy tal cual (puede llevar varias claves y su prefijo: «TEC: ITSMECOM-5356582 / ITSMECOM-5321940»)
-  ['Vendor Ticket Number', (m, i) => m.DI.vtext?.[m.C.vn?.[i]] ?? ''],
-];
 
 // Las incidencias de la sábana: abiertas ahora, con los filtros y los lados de arriba, de la más antigua a la más reciente.
 export const sheetOf = (m) => m.today().filter((i) => m.OPEN[i]).sort((a, b) => m.C.rep[a] - m.C.rep[b]);
