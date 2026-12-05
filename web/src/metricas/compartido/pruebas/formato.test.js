@@ -2,13 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { comoTitulo, decimal, duracion, duracionConSigno, enEspanol, enPorcentaje, fechaCorta, numero } from '../ayudantes-formato.js';
 import { DIAS_DE_LA_SEMANA, MESES } from '../constantes-formato.js';
+import { enZona } from './ayudantes-zona.js';
 
 test('una duración en minutos: sin dato, una raya; en minutos por debajo de una hora', () => {
   assert.deepEqual([null, undefined, 0, 15, 45, 54, 59.4].map(duracion), ['—', '—', '0 min', '15 min', '45 min', '54 min', '59 min']);
 });
 
 test('en horas hasta casi un día: con un decimal como mucho hasta las 10 h y sin decimales desde ahí', () => {
-  assert.deepEqual([59.6, 60, 90, 576, 599, 600, 1296, 1409].map(duracion), ['1 h', '1 h', '1,5 h', '9,6 h', '10 h', '10 h', '22 h', '23 h']);
+  assert.deepEqual([59.6, 60, 90, 576, 590, 595, 599, 600, 1296, 1409].map(duracion), ['1 h', '1 h', '1,5 h', '9,6 h', '9,8 h', '9,9 h', '10 h', '10 h', '22 h', '23 h']);
 });
 
 test('desde las 23 h y media, en días y horas; si sobra menos de una hora, en días y minutos', () => {
@@ -29,6 +30,11 @@ test('cifras redondeadas con los miles separados, decimales con uno y porcentaje
 
 test('la fecha corta, en UTC y con dos cifras en el día y el mes', () => {
   assert.deepEqual([fechaCorta(Date.UTC(2026, 0, 5)), fechaCorta(Date.UTC(2026, 10, 15, 23, 59))], ['05/01/2026', '15/11/2026']);
+});
+
+test('la fecha corta es la del día en UTC aunque en la hora local ya sea otro día, otro mes y otro año', () => {
+  assert.deepEqual(enZona('Europe/Madrid', () => [fechaCorta(Date.UTC(2026, 11, 31, 23, 30)), fechaCorta(Date.UTC(2026, 10, 30, 23, 30))]), ['31/12/2026', '30/11/2026']);
+  assert.deepEqual(enZona('America/New_York', () => [fechaCorta(Date.UTC(2027, 0, 1, 3, 0)), fechaCorta(Date.UTC(2026, 11, 1, 2, 0))]), ['01/01/2027', '01/12/2026']);
 });
 
 test('lo que da Remedy en inglés, en español; lo desconocido, tal cual; lo vacío, «(sin dato)»', () => {

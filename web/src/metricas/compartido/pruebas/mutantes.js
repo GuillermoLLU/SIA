@@ -30,4 +30,8 @@ export const MUTANTES = [
   { fichero: '../ayudantes-formato.js', busca: "EN_ESPANOL[s] || (s === '' ? '(sin dato)' : s)", cambia: "EN_ESPANOL[s] || s", pruebas: ['./formato.test.js'] },
   { fichero: '../ayudantes-formato.js', busca: "s.replace(/_/g, ' ').toLowerCase()", cambia: "s.toLowerCase()", pruebas: ['./formato.test.js'] },
   { fichero: '../ayudantes-formato.js', busca: "(s === '' ? '(sin dato)' : s.replace", cambia: "(false ? '(sin dato)' : s.replace", pruebas: ['./formato.test.js'] },
+  { fichero: '../ayudantes-formato.js', busca: 'm >= 600 ? 0 : 1', cambia: 'm >= 580 ? 0 : 1', pruebas: ['./formato.test.js'] },
+  { fichero: '../ayudantes-formato.js', busca: 'd.getUTCFullYear()', cambia: 'd.getFullYear()', pruebas: ['./formato.test.js'] },
+  { fichero: '../ayudantes-formato.js', busca: 'dosCifras(d.getUTCDate())', cambia: 'dosCifras(d.getDate())', pruebas: ['./formato.test.js'] },
+  { fichero: '../ayudantes-formato.js', busca: 'dosCifras(d.getUTCMonth() + 1)', cambia: 'dosCifras(d.getMonth() + 1)', pruebas: ['./formato.test.js'] },
 ];
