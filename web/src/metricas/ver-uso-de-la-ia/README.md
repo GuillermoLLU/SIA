@@ -28,4 +28,4 @@ Las pruebas encuentran las cajas de arriba y la tabla mes a mes por su marca `da
 
 ## Estilos
 
-`ver-uso-de-la-ia.css`: los colores del reparto (`.mt-ia0`, `.mt-ia1` y `.mt-ia2`), las cajas de arriba con su barra, su uso y sus tres primeros (`.mt-iaboxes`, `.mt-iabox`, `.mt-iause` y `.mt-iarank`) y la barra del reparto en la tabla mes a mes. El resto de la pestaña usa las clases de la hoja de Métricas (`web/src/metrics/metrics.css`), con sus colores.
+`ver-uso-de-la-ia.css`: los colores del reparto (`.mt-ia0`, `.mt-ia1` y `.mt-ia2`), las cajas de arriba con su barra, su uso y sus tres primeros (`.mt-iaboxes`, `.mt-iabox`, `.mt-iause` y `.mt-iarank`), la barra de cada uso (`.mt-bt`) y la barra del reparto en la tabla mes a mes. El resto de la pestaña usa las clases de la hoja de Métricas (`web/src/metrics/metrics.css`), con sus colores.
