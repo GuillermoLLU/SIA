@@ -1,0 +1,33 @@
+# ver-slas (web)
+
+Los SLAs de Métricas: si empezamos a tiempo (el SLA de inicio de cada prioridad, de la apertura al primer paso a En curso) y si el trabajo queda bien hecho y bien registrado. Sale en Servicio, arriba de la pestaña «SLA y calidad»; los datos los calcula [ver-metricas](../../../../server/metricas/ver-metricas/) del bridge y la vista de Métricas los da ya en su modelo.
+
+- **De un lado:**
+  - las cifras: dentro del SLA, el % empezado a tiempo de cada prioridad, la media hasta En curso, las reabiertas y las devueltas a cola; las de cada prioridad, las reabiertas y las devueltas se pinchan para filtrar sus incidencias y salen marcadas con su filtro elegido;
+  - cuándo pasan a En curso: por prioridad y en una fila de todas, el SLA de inicio (incidencias, dentro, fuera y media) y cómo se reparte lo que tarda en pasar a En curso, en verde los tramos dentro del plazo de cada prioridad; clic en el nombre de una fila para filtrar;
+  - mes a mes, por mes de apertura y sin los meses vacíos, en ocre lo que va claramente peor que el total con al menos 30 incidencias;
+  - por turno y día de entrada: el volumen, lo dentro del SLA (críticas, altas y todas) y lo que tarda en pasar a En curso; y por prioridad, tarjeta y escalado: lo que vuelve atrás y lo que falta en el registro; en las dos, en ocre lo que va claramente peor que el total con al menos 30 incidencias;
+  - y las fichas de los módulos y de los centros.
+- **Comparando:** las cifras de cada lado (sin la de dentro del SLA de todas ni la media hasta En curso entre empresas), «con el mismo trabajo» (lo que cumpliría el otro lado, o el equipo de la persona, con el trabajo del primero: su % dentro del SLA en cada prioridad y módulo con al menos 5 incidencias, o el de la prioridad, con el peso de cada uno; entre dos personas, sin él), cuándo pasan a En curso con una fila por lado, en verde quien va mejor con al menos 10 incidencias cada uno y sin verse igual, mes a mes y por prioridad. Entre empresas, sin «Título sin descripción»; con personas, mes a mes también con lo que falta en el registro. Lo de una empresa frente a una persona va por persona de su equipo.
+- **Abiertas ahora o del periodo:** fuera de Servicio y de Equipo, un selector (`data-sla-mode`) cambia a lo que sigue abierto, a fecha de la última carga y sea cual sea el periodo; al acabar de pintarlo, la vista vuelve a su periodo.
+- **La sábana de lo que corre prisa:** del primer lado, lo empezado tarde y lo que sigue sin empezar (en plazo o fuera), de lo que menos plazo le queda a lo que más y lo empezado tarde al final, con su plazo, su situación y lo que le queda o lleva fuera. No se ve en la pestaña: la deja en lo que exporta la vista (`ui.slaSheet`).
+
+## Cómo se invoca
+
+`crearPestanaSlas(t)` devuelve la pestaña, que pinta su HTML con `(filas)`, las filas de lo que se mira. `t` son las herramientas comunes de las pestañas de Métricas (el modelo, los gráficos, la rejilla, las tablas de reparto, de calidad y de comparar, las filas por mes, por prioridad y por tarjeta…), que crea la vista de Métricas. La composición (`web/src/main.js`, `montarMetricas`) se la pasa a la vista en `pestanas.sla`; la vista la pinta sola en SLAs y, con la calidad debajo, en «SLA y calidad».
+
+## De qué depende
+
+- No habla con el bridge: todo sale del modelo que le da la vista.
+- Compartido de métricas ([compartido](../compartido/)): los formatos (`numero`, `decimal`, `conRaya`, `enPorcentaje`, `duracion` y `enEspanol`), «claramente peor» y sus umbrales (`claramentePeor`, `MINIMO_DE_INCIDENCIAS` y `MINIMO_PARA_MEJOR`), lo de cada lado por persona (`porCabeza`), las notas de las tablas (`NOTA_DE_PEOR` y `NOTA_DEL_MES`), el periodo en palabras (`periodoEnPalabras`) y la sábana (`COLUMNAS_DE_LA_SABANA` y `tituloTrasElGuion`).
+- Compartido global: `ui/html.js` (`esc`); y, solo en las pruebas, `ui/pruebas/ayudantes-marcas.js` (`conMarca`) y, en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, `abrirSia`) y `E2E` (`ui/pruebas/constantes.js`), con un CSV inventado que carga en el bridge (`pruebas/ayudantes-e2e.js` y `pruebas/constantes-e2e.js`).
+
+Cuándo pasan a En curso por prioridad, las cifras con el % dentro del SLA de cada prioridad, lo de cada lado, una persona frente a su equipo y lo que cumpliría el otro con el mismo trabajo (`ayudantes-sla.js`) son lo que esta pestaña usaba de `web/src/metrics/sla.js` y `peers.js`, que se borraron con ella porque ya no los usaba nadie más (Resolución lleva su propia copia de lo suyo); los tramos de paso a En curso (`LIMITES_DE_INICIO`, en `constantes.js`) son copia de los del modelo.
+
+Las pruebas unitarias pintan la pestaña con un modelo y unas herramientas de prueba (`pruebas/ayudantes.js`, `pruebas/ayudantes-datos.js`, `pruebas/constantes.js` y `pruebas/constantes-limites.js`), que ejecutan las celdas, las columnas, las filas y la parte de cada lado que les llegan, y comparan con lo esperado (`pruebas/constantes-salidas.js`, con trozos sacados por `pruebas/ayudantes-trozos.js`): de un lado, abiertas ahora (de un lado y comparando), solo el periodo, comparando empresas, una persona frente a su equipo, dos personas, el equipo frente a una persona, sin filas, con filtros elegidos, sin altas y los límites (justo 10 incidencias por lado para el verde y 9 sin él, el mismo valor a la vista, un lado sin dato, justo 30 en un mes para el ocre, 5 y 4 incidencias en una prioridad y módulo para «con el mismo trabajo», una abierta que pasó a En curso al abrirse y la fila de todas por encima de sus prioridades). Todo lleva mutantes, salvo cuatro equivalentes: quién va mejor compara con `<` y `>`, y con `<=` y `>=` da lo mismo porque antes se comprueba que los dos se vean distintos; lo que le queda a una del plazo mira si empezó con `>= 0`, y con `> 0` da lo mismo porque una que empezó al abrirse va dentro del plazo y no sale en la sábana; y una prioridad sin plazo se mira con `< 0`, y con `<= 0` da lo mismo porque ningún plazo es 0. El e2e abre «SLA y calidad» en Servicio con un CSV inventado de tres incidencias.
+
+Las pruebas encuentran las tablas y el selector por su marca `data-marca` (`cuando-pasan-a-en-curso`, `slas-mes-a-mes` y `modo-de-slas`) y las vistas y las pestañas por su `data-face` y `data-tab`.
+
+## Estilos
+
+`ver-slas.css`: los tramos dentro del plazo de cada prioridad, en verde (`.mt-insla`), y la cabecera de cuándo pasan a En curso en varias líneas (`.mt-start`). El resto de la pestaña usa las clases de la hoja de Métricas (`web/src/metrics/metrics.css`), con sus colores, también la tabla de reparto (`.mt-ttr`) y la de mes a mes (`.mt-res-month`), que comparte con [ver-resolucion](../ver-resolucion/).
