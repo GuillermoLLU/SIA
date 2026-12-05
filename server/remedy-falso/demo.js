@@ -28,14 +28,14 @@ export const DEMO_ROWS = [
     INCIDENTNUMBER: 'INC000000900004', SUMMARY: '900104 Baja Error al consultar stock de una ubicación', PRIORITY: 'LOW', STATUS: 'PENDING',
     STATUSREASON: 'Third Party Vendor Action Reqd', ASSIGNEE: 'Técnico de prueba', VENDORTICKETNUMBER: 'SISUPAC-9001',
     REPORTEDDATE: at('02', '10:00'), LASTMODIFIEDDATE: at('03', '12:00'),
-    AUDIT_DETAIL: `${at('03', '12:00')} - tecnico.prueba - Status: In Progress → Pending | ${at('02', '11:00')} - tecnico.prueba - Status: Assigned → In Progress`,
+    AUDIT_DETAIL: `${at('02', '11:00')} - tecnico.prueba - Status: Assigned → In Progress | ${at('03', '12:00')} - tecnico.prueba - Status: In Progress → Pending`,
     WORKLOG_DETAIL: `${at('03', '11:55')} - tecnico.prueba - [ESCALADO] Escalado a desarrollo en SISUPAC-9001. | ${at('02', '11:30')} - tecnico.prueba - [ANALISIS] Falla la consulta al servicio de stock.`,
   }),
   row({
     INCIDENTNUMBER: 'INC000000900005', SUMMARY: '900105 Media La terminal de radiofrecuencia se desconecta', PRIORITY: 'MEDIUM', STATUS: 'RESOLVED',
     STATUSREASON: 'No Further Action Required', ASSIGNEE: 'Técnico de prueba', RESOLUTION: 'Se reconfiguró el punto de acceso del muelle 3.',
     REPORTEDDATE: at('03', '09:00'), LASTMODIFIEDDATE: at('04', '10:00'), LASTRESOLUTIONDATE: at('04', '10:00'),
-    AUDIT_DETAIL: `${at('04', '10:00')} - tecnico.prueba - Status: In Progress → Resolved | ${at('03', '09:20')} - tecnico.prueba - Status: Assigned → In Progress`,
+    AUDIT_DETAIL: `${at('03', '09:20')} - tecnico.prueba - Status: Assigned → In Progress | ${at('04', '10:00')} - tecnico.prueba - Status: In Progress → Resolved`,
     WORKLOG_DETAIL: `${at('04', '09:50')} - tecnico.prueba - [RESOLUCION] Reconfigurado el punto de acceso; el centro confirma que funciona.`,
   }),
 ];

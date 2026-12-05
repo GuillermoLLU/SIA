@@ -1,20 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { takeValues } from './take.js';
+import { takeValues, startValues } from './take.js';
 
-test('una Asignada sin nadie pasa a En curso, con quien la coge de asignado', () => {
-  assert.deepEqual(takeValues({ status: 'ASSIGNED', assignee: '' }, 'Ana López'), { Assignee: 'Ana López', Status: 'In Progress' });
-});
-
-test('una Asignada que ya lleva mi nombre solo pasa a En curso', () => {
-  assert.deepEqual(takeValues({ status: 'ASSIGNED', assignee: 'ANA LOPEZ GARCIA' }, 'Ana López'), { Status: 'In Progress' });
-});
-
-test('quitársela a un compañero: En curso o Pendiente siguen igual y solo cambia el asignado', () => {
+test('coger: pasa a mi nombre sin cambiar de estado', () => {
+  assert.deepEqual(takeValues({ status: 'ASSIGNED', assignee: '' }, 'Ana López'), { Assignee: 'Ana López' });
   assert.deepEqual(takeValues({ status: 'IN_PROGRESS', assignee: 'Luis Pérez' }, 'Ana López'), { Assignee: 'Ana López' });
   assert.deepEqual(takeValues({ status: 'PENDING', assignee: 'Luis Pérez' }, 'Ana López'), { Assignee: 'Ana López' });
 });
 
-test('si ya es mía y está En curso, no cambia nada', () => {
-  assert.equal(takeValues({ status: 'IN_PROGRESS', assignee: 'Ana López' }, 'Ana López'), null);
+test('coger una que ya lleva mi nombre no cambia nada', () => {
+  assert.equal(takeValues({ status: 'ASSIGNED', assignee: 'ANA LOPEZ GARCIA' }, 'Ana López'), null);
+});
+
+test('empezar: una Asignada pasa a En curso; sin responsable en Remedy, a nombre de quien empieza', () => {
+  assert.deepEqual(startValues({ status: 'ASSIGNED', assignee: 'Ana López' }, 'Ana López'), { Status: 'In Progress' });
+  assert.deepEqual(startValues({ status: 'ASSIGNED', assignee: '' }, 'Ana López'), { Status: 'In Progress', Assignee: 'Ana López' });
+});
+
+test('empezar una que ya está En curso, Pendiente o Resuelta no cambia nada', () => {
+  for (const status of ['IN_PROGRESS', 'PENDING', 'RESOLVED']) assert.equal(startValues({ status, assignee: 'Ana López' }, 'Ana López'), null);
 });

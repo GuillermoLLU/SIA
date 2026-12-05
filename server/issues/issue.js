@@ -18,6 +18,29 @@ export const statusChanges = (audit) => String(audit || '').split(' | ')
   .filter(Boolean)
   .map(([, at, from, to]) => [minute(at), from.trim(), to.trim()]);
 
+// El histórico de estado y responsable: cada cambio de Status o de Assignee de
+// AUDIT_DETAIL, con cómo estaba antes y cómo queda (estado y a nombre de quién),
+// por orden, como changes. Se reconstruye hacia delante
+// desde el primer valor conocido de cada campo. Si el historial no trae ningún
+// cambio de responsable, no se sabe de quién era en cada momento: who va null.
+// → [{ at, from: { status, who }, to: { status, who } }]; who '' es la cola (nadie).
+const MOVE = /^(Status|Assignee):\s?(.*?)\s→\s?(.*)$/;
+export const statusHistory = (audit, status, assignee) => {
+  const moves = entries(audit)
+    .map((e) => ({ full: e.at.trim(), m: e.text.trim().match(MOVE) }))
+    .filter((e) => e.m)
+    .sort((a, b) => a.full.localeCompare(b.full))
+    .map(({ full, m: [, field, from, to] }) => ({ at: minute(full), field, from: from.trim(), to: to.trim() }));
+  const known = moves.some((m) => m.field === 'Assignee');
+  const first = (field, now) => moves.find((m) => m.field === field)?.from ?? now;
+  let cur = { status: first('Status', status), who: known ? first('Assignee', assignee) : null };
+  return moves.map(({ at, field, to }) => {
+    const from = cur;
+    cur = field === 'Status' ? { ...cur, status: to } : { ...cur, who: to };
+    return { at, from, to: cur };
+  });
+};
+
 // WORKLOG_DETAIL: las notas de trabajo, troceadas con entries (shared/remedy-entries.js).
 // Las 120 últimas: la foto se guarda entera en este
 // ordenador (en octubre de 2026, la abierta con más notas tenía 65). Las notas
@@ -56,6 +79,7 @@ export const toIssue = (r) => {
     related: r.CHILDREQUEST,
     link: r.LINKREMEDY,
     changes: statusChanges(r.AUDIT_DETAIL),
+    history: statusHistory(r.AUDIT_DETAIL, r.STATUS, r.ASSIGNEE),
     worklog: worklog(r.WORKLOG_DETAIL), // columna opcional: las consultas antiguas no la traen
   };
 };

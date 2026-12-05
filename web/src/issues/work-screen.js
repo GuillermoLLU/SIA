@@ -7,7 +7,7 @@
 // se puede ampliar a toda la pantalla de trabajo.
 // Las parecidas, por conectar: solo su hueco.
 import { esc, svg } from '../ui/html.js';
-import { STATUS_ES, SEVERITY_ES, when, whenIso, whenLabel, newestFirst, age, pendingSince, stillInfo, escalatedLabel, statusInfo } from './format.js';
+import { SEVERITY_ES, when, whenIso, whenLabel, newestFirst, age, pendingSince, stillInfo, escalatedLabel, statusInfo, historyLines } from './format.js';
 import { item } from './parts.js';
 import { waitHtml } from '../ui/wait.js';
 import { ACTIONS, actionsFor, CENTRE_ACTIONS } from './actions.js';
@@ -138,7 +138,7 @@ export const workScreen = ({ issue: i, sameCenter, timeline = [], now, mine, meI
             </dl>
           </div>
           <div><h4 class="iss-sub">Historial</h4>
-            <ol class="iss-tl">${i.changes.map(([t, a, b]) => `<li><time>${when(t)}</time>${a && a !== b ? `${esc(STATUS_ES[a] || a)} → ` : ''}${esc(STATUS_ES[b] || b)}</li>`).join('') || '<li>Sin cambios de estado.</li>'}</ol>
+            <ol class="iss-tl">${historyLines(i).map(({ at, text }) => `<li><time>${when(at)}</time>${esc(text)}</li>`).join('') || '<li>Sin cambios de estado.</li>'}</ol>
           </div>
         </div>
       </div>

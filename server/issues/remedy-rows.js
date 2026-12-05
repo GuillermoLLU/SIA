@@ -7,7 +7,8 @@
 // - Las fechas ISO de la API, en la hora local de la consulta
 //   («2026-12-01 09:00:00.000»).
 // - Las notas de trabajo y el historial, como WORKLOG_DETAIL y AUDIT_DETAIL:
-//   «fecha - quién - texto» separadas por « | », de la más reciente a la más antigua.
+//   «fecha - quién - texto» separadas por « | », en el orden de la consulta: las
+//   notas, de la más reciente a la más antigua; el historial, al revés.
 // - La categoría es la de producto (la del centro); sin ella, la operacional.
 import { GROUP } from './snapshot.js';
 
@@ -20,10 +21,10 @@ export const localTime = (iso) => {
 const upper = (s) => String(s || '').trim().toUpperCase().replace(/\s+/g, '_');
 const text = (s) => String(s ?? '').trim();
 
-// [{ at, who, text }] → «fecha - quién - texto | …», la más reciente primero
-const detail = (list) => list
+// [{ at, who, text }] → «fecha - quién - texto | …», por fecha (newest: la más reciente primero)
+const detail = (list, newest) => list
   .filter((e) => e.at)
-  .sort((a, b) => b.at.localeCompare(a.at))
+  .sort((a, b) => (newest ? b.at.localeCompare(a.at) : a.at.localeCompare(b.at)))
   .map((e) => `${localTime(e.at)} - ${text(e.who)} - ${text(e.text)}`)
   .join(' | ');
 
@@ -58,7 +59,7 @@ export const toRow = (incident, worklogs = [], audit = []) => {
     VENDORTICKETNUMBER: v('Vendor Ticket Number'),
     CHILDREQUEST: v('Child Request'),
     LINKREMEDY: '',
-    AUDIT_DETAIL: detail(audit.map((a) => ({ at: a['Create Date'], who: a.User, text: a.Log }))),
-    WORKLOG_DETAIL: detail(worklogs.map((w) => ({ at: w['Submit Date'], who: w['Work Log Submitter'], text: w['Detailed Description'] }))),
+    AUDIT_DETAIL: detail(audit.map((a) => ({ at: a['Create Date'], who: a.User, text: a.Log })), false),
+    WORKLOG_DETAIL: detail(worklogs.map((w) => ({ at: w['Submit Date'], who: w['Work Log Submitter'], text: w['Detailed Description'] })), true),
   };
 };

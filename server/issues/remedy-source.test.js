@@ -37,7 +37,7 @@ test('con Remedy configurado, las issues salen de Remedy con sus notas y su hist
   const pending = issues.find((i) => i.id === 'INC000000900004');
   assert.deepEqual([pending.center, pending.reason, pending.vendorTicket, pending.sisu], ['900104', 'Third Party Vendor Action Reqd', 'SISUPAC-9001', false]);
   assert.deepEqual(pending.worklog.map((n) => n.text), ['[ANALISIS] Falla la consulta al servicio de stock.', '[ESCALADO] Escalado a desarrollo en SISUPAC-9001.']);
-  assert.deepEqual(pending.changes.map(([, from, to]) => [from, to]), [['In Progress', 'Pending'], ['Assigned', 'In Progress']], 'como en el CSV: la más reciente primero');
+  assert.deepEqual(pending.changes.map(([, from, to]) => [from, to]), [['Assigned', 'In Progress'], ['In Progress', 'Pending']], 'como en el CSV: por orden');
   assert.equal(issues.find((i) => i.id === 'INC000000900002').sisu, true);
 });
 

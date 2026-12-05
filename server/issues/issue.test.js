@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { toIssue, statusChanges, worklog } from './issue.js';
+import { toIssue, statusChanges, worklog, statusHistory } from './issue.js';
 
 const row = (o) => ({
   INCIDENTNUMBER: 'INC1', SUMMARY: '', PRIORITY: 'HIGH', STATUS: 'ASSIGNED', STATUSREASON: '', ASSIGNEE: '',
@@ -70,4 +70,30 @@ test('las notas de trabajo de Remedy, troceadas y por orden, con la fecha al min
     { at: '2026-10-06 15:10', who: 'LUIS', text: '[CALL] Sin respuesta' },
   ]);
   assert.deepEqual(toIssue(row()).worklog, []);
+});
+
+test('statusHistory: de la cola a una persona y después a En curso, con quién en cada paso', () => {
+  const audit = [
+    '2026-12-05 10:30:00.000 - escritura - Status: Assigned → In Progress',
+    '2026-12-05 10:00:00.000 - escritura - Assignee:  → Ana López',
+  ].join(' | ');
+  assert.deepEqual(statusHistory(audit, 'IN_PROGRESS', 'Ana López'), [
+    { at: '2026-12-05 10:00', from: { status: 'Assigned', who: '' }, to: { status: 'Assigned', who: 'Ana López' } },
+    { at: '2026-12-05 10:30', from: { status: 'Assigned', who: 'Ana López' }, to: { status: 'In Progress', who: 'Ana López' } },
+  ]);
+  assert.deepEqual(toIssue(row({ AUDIT_DETAIL: audit })).history.length, 2);
+});
+
+test('statusHistory: sin cambios de responsable en el historial, no se sabe de quién era (who null)', () => {
+  const audit = '2026-10-02 09:00:00.000 - ana - Status: Assigned → In Progress | 2026-10-03 09:00:00.000 - ana - Status: In Progress → Pending';
+  assert.deepEqual(statusHistory(audit, 'PENDING', 'Ana').map(({ from, to }) => [from.status, from.who, to.status, to.who]), [
+    ['Assigned', null, 'In Progress', null],
+    ['In Progress', null, 'Pending', null],
+  ]);
+  assert.deepEqual(statusHistory('', 'ASSIGNED', ''), []);
+});
+
+test('statusHistory: un responsable que se quita vuelve a la cola; lo que no es estado ni responsable no cuenta', () => {
+  const audit = '2026-12-05 11:00:00.000 - x - Assignee: Ana López → | 2026-12-05 10:59:00.000 - x - Vendor Ticket Number:  → SISUPAC-1 | 2026-12-05 10:00:00.000 - x - Assignee: Luis → Ana López';
+  assert.deepEqual(statusHistory(audit, 'ASSIGNED', '').map(({ from, to }) => [from.who, to.who]), [['Luis', 'Ana López'], ['Ana López', '']]);
 });

@@ -15,7 +15,7 @@ import { editProblem, withTeamNotes, remedyNote } from './notes.js';
 import { forGroups, originArg } from './origin.js';
 import { teamEscalations } from './escalations.js';
 import { searchIssues } from './search.js';
-import { takeValues } from './take.js';
+import { takeValues, startValues, START_TAG } from './take.js';
 
 const WEEKS = 12;
 
@@ -108,8 +108,8 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       return (await platform.rpc(jwt, 'platform_issue_teammates')).filter((t) => t.id !== user.id);
     },
     // la base se queda con la primera libre que nadie tenga → id | null. La cola, en el orden
-    // de la regla de la persona (user.rule, de su rol o personalizada). En Remedy pasa a En
-    // curso y a su nombre (take.js); si Remedy no lo acepta, vuelve a la cola y llega su motivo.
+    // de la regla de la persona (user.rule, de su rol o personalizada). En Remedy pasa a su
+    // nombre, aún Asignada (take.js); si Remedy no lo acepta, vuelve a la cola y llega su motivo.
     async next({ user, accessToken: jwt }) {
       const snap = await snapshot(jwt);
       if (!canTake(deskOf(snap.issues, user, snap.claims))) throw fail(`Ya tienes ${MAX_DOING} en curso: resuelve alguna antes de coger otra.`, 409);
@@ -126,7 +126,7 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
     },
     release: ({ accessToken: jwt }, id) => platform.rpc(jwt, 'platform_release_issue', { p_issue: id }),
     // quedarse con una que tiene otra persona (o nadie) en SIA: pasa a mi mesa; la base mira el origen.
-    // En Remedy, a mi nombre (y En curso si estaba Asignada); si no lo acepta, sigue siendo mía en SIA y se dice.
+    // En Remedy, a mi nombre y en el estado en que estaba; si no lo acepta, sigue siendo mía en SIA y se dice.
     async take({ user, accessToken: jwt }, id) {
       const { issues } = source.load();
       await platform.rpc(jwt, 'platform_take_issue', { p_issue: id, ...originArg(issues, id) });
@@ -143,14 +143,24 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       platform.rpc(jwt, 'platform_transfer_issue', { p_issue: id, p_to: to, p_comment: comment, ...originArg(source.load().issues, id) }),
     // una nota (privada, interna o pública, con su etiqueta o sin ella: notes.js) → { id, remedy, warning? }.
     // La interna o pública va también a Remedy (remedy: si ha llegado); si no la acepta, se queda en SIA y se avisa (warning),
-    // sin error: reintentarla la duplicaría en SIA.
-    async addNote({ accessToken: jwt }, id, note) {
+    // sin error: reintentarla la duplicaría en SIA. La de situación inicial empieza el trabajo: una
+    // Asignada pasa a En curso en Remedy (take.js).
+    async addNote({ user, accessToken: jwt }, id, note) {
       const noteId = await platform.rpc(jwt, 'platform_add_issue_note', { p_issue: id, p_body: note.body, p_visibility: note.visibility, p_tag: note.tag });
       const values = remedyNote(note);
       if (!values) return { id: noteId, remedy: false };
-      try { return { id: noteId, remedy: await source.note(id, values) }; } catch (e) {
+      const issue = source.load().issues.find((i) => i.id === id);
+      let remedy;
+      try { remedy = await source.note(id, values); } catch (e) {
         return { id: noteId, remedy: false, warning: `Nota guardada en SIA, pero no en Remedy: ${e.message}` };
       }
+      const start = remedy && note.tag === START_TAG && issue && startValues(issue, user.name);
+      if (start) {
+        try { await source.write(id, start); } catch (e) {
+          return { id: noteId, remedy, warning: `Nota guardada, pero Remedy no ha pasado ${id} a En curso: ${e.message}` };
+        }
+      }
+      return { id: noteId, remedy };
     },
     // editar una nota propia, dentro de su plazo (notes.js) → { ok } | { error }
     async editNote({ user, accessToken: jwt }, id, noteId, body) {

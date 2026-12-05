@@ -97,6 +97,15 @@ export const statusInfo = (i) => ({
   waitsFor: i.status === 'PENDING' ? REASON_ES[i.reason] || '' : '',
 });
 
+// El histórico de la ficha, por orden: cada paso de estado y de responsable
+// («Asignada (cola) → Asignada (Ana López)», «Asignada (Ana López) → En curso (Ana López)»).
+// Sin responsable es la cola; si Remedy no dice de quién era (who null), solo el estado.
+// Sin history (una foto de antes), los cambios de estado de siempre. → [{ at, text }]
+const stateOf = ({ status, who }) => `${STATUS_ES[status] || status}${who === null || who === undefined ? '' : ` (${who || 'cola'})`}`;
+export const historyLines = (i) => (i.history?.length
+  ? i.history.map(({ at, from, to }) => ({ at, text: `${stateOf(from)} → ${stateOf(to)}` }))
+  : (i.changes || []).map(([at, a, b]) => ({ at, text: `${a && a !== b ? `${STATUS_ES[a] || a} → ` : ''}${STATUS_ES[b] || b}` })));
+
 // Desde cuándo espera a un tercero: el último paso a Pendiente del historial de Remedy
 // (changes: [[fecha, de, a]]); sin él, su último cambio.
 export const pendingSince = (i) => {

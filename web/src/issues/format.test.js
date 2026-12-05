@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LISTS, when, whenIso, whenLabel, newestFirst, snapshotInfo, age, stamp, duration, since, weekBars, stillDays, stillLevel, stillInfo, pendingSince, thirdOf, escalatedLabel, stillOpen, withJira, jiraDone, statusInfo } from './format.js';
+import { LISTS, when, whenIso, whenLabel, newestFirst, snapshotInfo, age, stamp, duration, since, weekBars, stillDays, stillLevel, stillInfo, pendingSince, thirdOf, escalatedLabel, stillOpen, withJira, jiraDone, statusInfo, historyLines } from './format.js';
 
 const NOW = new Date('2026-10-04T11:44:00');
 
@@ -123,4 +123,21 @@ test('el estado en los datos de la issue: cómo se dice, desde su último cambio
   assert.deepEqual(statusInfo({ status: 'PENDING', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD', changes, reported: '2026-10-01 10:00' }).waitsFor, 'Proveedor');
   assert.deepEqual(statusInfo({ status: 'ASSIGNED', changes: [], reported: '2026-10-01 10:00' }), { label: 'Asignada', since: '2026-10-01 10:00', waitsFor: '' });
   assert.equal(statusInfo({ status: 'Algo nuevo', reported: '2026-10-01 10:00' }).label, 'Algo nuevo');
+});
+
+test('historyLines: de la cola a una persona y luego a En curso; sin saber de quién, solo el estado', () => {
+  const history = [
+    { at: '2026-12-05 10:00', from: { status: 'Assigned', who: '' }, to: { status: 'Assigned', who: 'Ana López' } },
+    { at: '2026-12-05 10:30', from: { status: 'Assigned', who: 'Ana López' }, to: { status: 'In Progress', who: 'Ana López' } },
+  ];
+  assert.deepEqual(historyLines({ history }), [
+    { at: '2026-12-05 10:00', text: 'Asignada (cola) → Asignada (Ana López)' },
+    { at: '2026-12-05 10:30', text: 'Asignada (Ana López) → En curso (Ana López)' },
+  ]);
+  assert.deepEqual(historyLines({ history: [{ at: 't', from: { status: 'Assigned', who: null }, to: { status: 'Pending', who: null } }] }), [{ at: 't', text: 'Asignada → Pendiente' }]);
+});
+
+test('historyLines: sin history (una foto de antes), los cambios de estado', () => {
+  assert.deepEqual(historyLines({ changes: [['t1', '', 'Assigned'], ['t2', 'Assigned', 'In Progress']] }), [{ at: 't1', text: 'Asignada' }, { at: 't2', text: 'Asignada → En curso' }]);
+  assert.deepEqual(historyLines({ history: [], changes: [] }), []);
 });

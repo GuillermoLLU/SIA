@@ -410,10 +410,10 @@ test('POST /next: con el tope de en curso no coge otra (409) y la mesa lo dice',
   assert.ok(!calls.some(([fn]) => fn === 'platform_claim_next_issue'));
 });
 
-test('POST /next: la que se lleva pasa en Remedy a En curso y a su nombre', async () => {
+test('POST /next: la que se lleva pasa en Remedy a su nombre, aún Asignada', async () => {
   const { call, writes } = setup();
   assert.deepEqual((await call('POST', ['next'], {})).body, { id: 'INC2' });
-  assert.deepEqual(writes, [['INC2', { Assignee: 'Ana López', Status: 'In Progress' }]]);
+  assert.deepEqual(writes, [['INC2', { Assignee: 'Ana López' }]]);
 });
 
 test('POST /next: si Remedy no lo acepta, vuelve a la cola y llega su motivo', async () => {
@@ -430,7 +430,7 @@ test('POST /:id/take: quitársela a un compañero cambia solo el asignado en Rem
   await call('POST', ['INC4', 'take']);
   await call('POST', ['INC1', 'take']);
   await call('POST', ['INC3', 'take']);   // ya a mi nombre y Pendiente: nada que cambiar
-  assert.deepEqual(writes, [['INC4', { Assignee: 'Ana López' }], ['INC1', { Assignee: 'Ana López', Status: 'In Progress' }]]);
+  assert.deepEqual(writes, [['INC4', { Assignee: 'Ana López' }], ['INC1', { Assignee: 'Ana López' }]]);
   const failing = setup([], { remedyFails: 'caído' });
   const r = await failing.call('POST', ['INC1', 'take']);
   assert.equal(r.status, 400);
@@ -476,4 +476,16 @@ test('POST /:id/notes: si Remedy no la acepta, queda en SIA y se avisa, sin erro
   assert.equal(r.status, 200);
   assert.deepEqual(r.body, { id: 9, remedy: false, warning: 'Nota guardada en SIA, pero no en Remedy: Remedy dice que no tienes permiso' });
   assert.equal(calls.filter(([fn]) => fn === 'platform_add_issue_note').length, 1);
+});
+
+test('POST /:id/notes: la de situación inicial (interna o pública) pasa a En curso una Asignada; las demás, no', async () => {
+  const mine = issue('INC9', { assignee: 'Ana López' });
+  const { call, writes } = setup([], { issues: [...ISSUES, mine] });
+  await call('POST', ['INC9', 'notes'], { body: 'Mirado.', tag: 'ANALISIS' });
+  await call('POST', ['INC9', 'notes'], { body: 'Para mí.', visibility: 'private', tag: 'SITUACION INICIAL' });
+  assert.deepEqual(writes.filter(([k]) => k !== 'nota'), [], 'ni otra etiqueta ni una privada');
+  await call('POST', ['INC9', 'notes'], { body: 'No imprime.', tag: 'SITUACION INICIAL' });
+  assert.deepEqual(writes.at(-1), ['INC9', { Status: 'In Progress' }]);
+  await call('POST', ['INC3', 'notes'], { body: 'Sigue.', tag: 'SITUACION INICIAL' });   // Pendiente: sigue igual
+  assert.deepEqual(writes.at(-1)[0], 'nota');
 });

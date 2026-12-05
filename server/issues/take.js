@@ -1,13 +1,20 @@
-// Coger una issue (la siguiente de la cola o quedársela), en Remedy: quien la
-// coge pasa a ser su asignado y, si estaba Asignada, pasa a En curso. Si ya
-// estaba En curso o Pendiente (se la quita a un compañero), sigue igual: solo
-// cambia de manos. Dominio puro.
+// Coger una issue y empezar a trabajarla, en Remedy (dominio puro). Son dos
+// pasos, para que el histórico diga quién la tiene y cuándo se empezó:
+// - coger (la siguiente de la cola o quedársela): pasa a nombre de quien la
+//   coge, sin cambiar de estado (Asignada sigue Asignada);
+// - empezar: la nota [SITUACION INICIAL] es la primera actuación, y con ella
+//   una Asignada pasa a En curso.
 import { sameName } from './desk.js';
 
-// → los campos de Remedy que cambian, o null si no cambia nada
-export const takeValues = (issue, name) => {
-  const values = {};
-  if (!sameName(issue.assignee, name)) values.Assignee = name;
-  if (issue.status === 'ASSIGNED') values.Status = 'In Progress';
-  return Object.keys(values).length ? values : null;
+// La etiqueta de la nota con la que se empieza
+export const START_TAG = 'SITUACION INICIAL';
+
+// Coger → los campos de Remedy que cambian, o null si ya es suya
+export const takeValues = (issue, name) => (sameName(issue.assignee, name) ? null : { Assignee: name });
+
+// Empezar → los campos de Remedy que cambian, o null si no estaba Asignada. En
+// curso es de alguien: si aún no tiene responsable en Remedy, quien empieza.
+export const startValues = (issue, name) => {
+  if (issue.status !== 'ASSIGNED') return null;
+  return { Status: 'In Progress', ...(issue.assignee ? {} : { Assignee: name }) };
 };
