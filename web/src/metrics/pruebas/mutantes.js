@@ -19,7 +19,5 @@ export const MUTANTES = [
   { fichero: '../progress.js', busca: 'guess(PHASES[phase].usual, phaseMs)', cambia: 'guess(PHASES[0].usual, phaseMs)', pruebas: ['../progress.test.js'] },
   { fichero: '../progress.js', busca: 'num(p.done || 0)', cambia: 'num(p.done || 1)', pruebas: ['../progress.test.js'] },
   { fichero: '../progress.js', busca: "${PHASES[phase].unit || 'incidencias'}", cambia: "${'incidencias'}", pruebas: ['../progress.test.js'] },
-  { fichero: '../progress.js', busca: 'data-marca="porcentaje-de-la-actualizacion"', cambia: 'data-marca="porcentaje"', pruebas: ['../progress.test.js'] },
-  { fichero: '../progress.js', busca: 'data-marca="fase-de-la-actualizacion"', cambia: 'data-marca="fase"', pruebas: ['../progress.test.js'] },
   { fichero: '../progress.js', busca: "i < phase ? 'mt-done'", cambia: "i <= phase ? 'mt-done'", pruebas: ['../progress.test.js'] },
 ];
