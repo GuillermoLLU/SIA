@@ -5,11 +5,13 @@ import { parte } from './ayudantes-ia.js';
 import { tablaMesAMes } from './ayudantes-mes.js';
 import { cifrasDeIa } from '../compartido/ayudantes-ia.js';
 import { seccion } from '../compartido/ayudantes-seccion.js';
+import { PETICION_DE_SERVICIO } from './constantes.js';
 
 const extraDeLaFicha = (t) => (ficha, filas) => {
   const x = cifrasDeIa(filas, t.m.C);
   Object.assign(ficha, { iaS: x, iaN: x.ia, iaShare: x.share, iaOk: x.okShare, iaFail: x.failShare, iaUnrev: x.unrevShare });
-  ficha.req = parte(filas, (i) => t.m.C.sv[i] === t.REQ);
+  const peticion = t.m.DI.svc.indexOf(PETICION_DE_SERVICIO);
+  ficha.req = parte(filas, (i) => t.m.C.sv[i] === peticion);
   ficha.rep = parte(filas, (i) => t.m.C.rz[i] > 0);
 };
 

@@ -1,6 +1,7 @@
 import { LOS_PRIMEROS_SERVICIOS } from './constantes.js';
 import { SIN_IA } from '../compartido/constantes-ia.js';
 import { cifrasDeIa } from '../compartido/ayudantes-ia.js';
+import { filasPorPrioridad } from '../compartido/ayudantes-filas.js';
 
 const conIa = (t) => (i) => t.m.DIMS.ia.get(i) !== SIN_IA;
 
@@ -28,7 +29,7 @@ const filaDelTrabajo = (t, porLado, todas) => ([etiqueta, cumple, filtro]) => {
 
 export const filasDelTrabajo = (t, filas0) => {
   const filas = t.wide(filas0, ['pr:0', 'sv:0', 'es:0']), porLado = t.m.bySide(filas), todas = paresDeIa(t, porLado), fila = filaDelTrabajo(t, porLado, todas);
-  const bloques = [['Prioridad', t.prioRows()],
+  const bloques = [['Prioridad', filasPorPrioridad(t.m)],
     ['Tipo de servicio', servicios(t, filas), 'Los cuatro con más incidencias.'],
     ['Escalado', [['Sin escalar', (i) => !t.escd(i), 'es:0'], ['Escaladas', t.escd, 'es:1']], 'Han estado en Pendiente de un tercero.']]
     .map(([head, definiciones, note]) => ({ head, note, rows: definiciones.filter(([, cumple]) => filas.some(cumple)).map(fila) })).filter((b) => b.rows.length);

@@ -10,7 +10,7 @@ test('Uso de la IA de un lado: las cajas de arriba, mes a mes, según cómo sale
 
 test('comparando empresas: las cifras de cada una, con las personas que la usan, mes a mes y en qué trabajo', () => {
   const { m, html } = pintar({ lados: EMPRESAS });
-  assert.deepEqual([html, m.ancho], [SALIDA_EMPRESAS, ['mes:1,mes:4', 'pr:0,sv:0,es:0']]);
+  assert.deepEqual([html, m.ancho], [SALIDA_EMPRESAS, ['month:1,month:2,month:3,month:4', 'pr:0,sv:0,es:0']]);
   assert.equal(pintar({ lados: EMPRESAS }, []).html, SALIDA_EMPRESAS_SIN_FILAS);
 });
 

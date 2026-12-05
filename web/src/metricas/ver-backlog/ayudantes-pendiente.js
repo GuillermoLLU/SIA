@@ -6,6 +6,9 @@ import { celdasPendientes, cifrasDelBacklog, enBloques, situaciones } from './ay
 import { AYUDA_DE_MAL_ESCALADAS, AYUDA_DE_REABIERTAS, FILTRO_DE_MAL_ESCALADAS, FILTRO_DE_REABIERTAS, FILTRO_DE_VIEJAS, MAL_ESCALADA } from './constantes.js';
 import { tarjeta } from './ayudantes-tarjeta.js';
 import { antigua, fueraDePlazo } from './ayudantes-plazos.js';
+import { nombresDeLosLados, notaPorPersona } from '../compartido/ayudantes-lados.js';
+import { tablaDeLados } from '../compartido/ayudantes-mezcla.js';
+import { diasDelPeriodo } from './ayudantes-filas.js';
 
 const celdas = (t, contexto) => (r) => {
   const { v, main, old } = celdasPendientes(t.m, contexto.T, contexto.H, contexto.porPersona, r), verde = (si) => (si ? 'mt-better' : '');
@@ -17,7 +20,7 @@ const atributos = (r) => `data-f${r.f.includes('|') ? '2' : ''}="${r.f}" ${r.tip
 
 const tablaPendiente = (t, filas, abiertas) => {
   const contexto = { T: t.m.bySide(abiertas), porPersona: t.m.perHead(), H: t.heads() }, celdasDe = celdas(t, contexto);
-  return t.sideTable({ cls: 'mt-pend2', cols: '<th class="mt-num">Incidencias</th><th class="mt-num">%</th><th class="mt-num" data-tip="Lo que llevan abiertas, de media.">Antigüedad</th>',
+  return tablaDeLados(t, { cls: 'mt-pend2', cols: '<th class="mt-num">Incidencias</th><th class="mt-num">%</th><th class="mt-num" data-tip="Lo que llevan abiertas, de media.">Antigüedad</th>',
     blocks: enBloques(filas), cells: celdasDe, lead: { label: 'Pendientes', cells: celdasDe({}) }, leadAtEnd: true, rowAttrs: atributos });
 };
 
@@ -38,12 +41,12 @@ const filasPendientes = (t, abiertas) => {
 
 const parteDe = (t, part) => (etiqueta, cumple, mejor, nota) => {
   const porPersona = t.m.perHead();
-  return t.ch.kpiCo(porPersona ? `${etiqueta} por persona` : `% ${etiqueta.toLowerCase()}`, part(cumple), porPersona ? (s) => decimal(s.v) : (s) => enPorcentaje(s.v), { val: (s) => s.v, better: mejor, note: `${nota}${t.headsNote()}`, names: t.teamNames() });
+  return t.ch.kpiCo(porPersona ? `${etiqueta} por persona` : `% ${etiqueta.toLowerCase()}`, part(cumple), porPersona ? (s) => decimal(s.v) : (s) => enPorcentaje(s.v), { val: (s) => s.v, better: mejor, note: `${nota}${notaPorPersona(t.m)}`, names: nombresDeLosLados(t.m) });
 };
 
 export const comparandoLoPendiente = (t, hoy, filas) => {
   const { m } = t, abiertas = hoy.filter((i) => m.OPEN[i]), porPersona = m.perHead();
-  const { part, stock } = cifrasDelBacklog(m, m.bySide(filas), m.bySide(abiertas), t.heads(), porPersona, t.days() || 1), cifra = parteDe(t, part);
+  const { part, stock } = cifrasDelBacklog(m, m.bySide(filas), m.bySide(abiertas), t.heads(), porPersona, diasDelPeriodo(m) || 1), cifra = parteDe(t, part);
   return {
     kpis: [t.ch.kpiCo('Días de entrada acumulados', stock, (s) => decimal(s.v), { val: (s) => s.v, better: 'low', note: 'Lo abierto ahora entre lo que entra al día en el periodo: cuántos días de trabajo tiene acumulados cada uno. Así se compara quien recibe mucho con quien recibe poco.' }),
       cifra('Sin tocar', (i) => m.DIMS.sit.get(i) === 1, 'low', 'En Asignada y sin ningún movimiento desde que se abrieron'),

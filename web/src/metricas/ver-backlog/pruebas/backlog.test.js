@@ -11,7 +11,7 @@ test('Backlog de un lado: la corona de lo abierto, los meses, la evolución, en 
 
 test('lo pendiente se mira sin el filtro de situación ni el de mes, y al acabar la vista vuelve a su periodo', () => {
   const { m } = pintar();
-  assert.deepEqual([m.anchos, m.S.wideKeep, m.S.wideNow], [['sit:true:5/8', 'sit:true:2/8', 'sit:true:1/8', 'mes:true:8/12', 'mes:true:3/12', 'mes:true:1/12', 'mes:true:6/9', 'mes:true:2/9', 'mes:true:1/9'], null, false]);
+  assert.deepEqual([m.anchos, m.S.wideKeep, m.S.wideNow], [['sit:true:5/8', 'sit:true:2/8', 'sit:true:1/8', 'mes:true:8/12', 'mes:true:3/12', 'mes:true:1/12', 'mes:true:6/9', 'mes:true:2/9', 'mes:true:1/9', 'mo:undefined:8/12', 'vp:undefined:4/12', 'ce:undefined:8/12'], null, false]);
 });
 
 test('la sábana de lo abierto, de la más reciente a la más antigua, con el título tras el guion y el estado en español', () => {

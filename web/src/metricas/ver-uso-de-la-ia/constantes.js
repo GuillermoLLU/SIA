@@ -10,3 +10,4 @@ export const COLUMNAS_DEL_MES = GRUPOS_DEL_MES.map(([, c]) => c.map(([l], j) => 
 export const MODULOS_DE_LA_PERSONA = 15;
 export const LOS_PRIMEROS_SERVICIOS = 4;
 export const LOS_QUE_MAS = 3;
+export const PETICION_DE_SERVICIO = 'USER_SERVICE_REQUEST';

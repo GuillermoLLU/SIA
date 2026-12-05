@@ -28,7 +28,7 @@ const tramoDe = (C) => (i) => {
 const modeloDePrueba = ({ lados = UN_LADO, porCabeza = false, columnas = COLUMNAS, lado = LADO, prios = [1, 2, 3, 4], elegido = [] } = {}) => {
   const pasos = [], filas = columnas.pr.map((_, i) => i);
   const m = {
-    C: columnas, DI: { prio: PRIORIDADES }, PRIOS: prios, SLA: LIMITES_DEL_SLA, OPEN: columnas.ab, BASE: Date.UTC(2026, 0, 1), MIN_D: 0, END_D: 9999, S: { sides: lados, d0: 1440, d1: 2880, wideKeep: null }, pasos,
+    C: columnas, DI: { prio: PRIORIDADES }, PRIOS: prios, MONTH: columnas.me, LASTM: 99, NAMES: () => NOMBRES, monthName: (k) => `mes ${k}`, SLA: LIMITES_DEL_SLA, OPEN: columnas.ab, BASE: Date.UTC(2026, 0, 1), MIN_D: 0, END_D: 9999, S: { sides: lados, d0: 1440, d1: 2880, from: 1, to: 3, wideKeep: null }, pasos,
     slaLabel: (p) => `${PRIORIDADES[p]} · ${LIMITES_DEL_SLA[p]} min`, CMP: () => lados[1] !== null, perHead: () => porCabeza, heads: (k) => new Set(k ? [1, 2] : [1, 2, 3]),
     bySide: (l) => [0, 1, 2].map((k) => l.filter((i) => lado[i] === k)), isSel: (dim, k) => typeof k === 'number' && elegido.includes(`${dim}:${k}`), stats: cifrasDe(columnas),
     widen: (l, dims) => { pasos.push(`ancho ${dims}`); return l; },
@@ -39,12 +39,6 @@ const modeloDePrueba = ({ lados = UN_LADO, porCabeza = false, columnas = COLUMNA
   };
   return m;
 };
-
-const valor = (d, x) => (d[1](x) == null ? '·' : d[2](d[1](x), x));
-
-const celdasDelPar = (definiciones, x) => definiciones.map((d) => `${d[0]}=${valor(d, x)}${d[5] ? `/${d[5](x)}` : ''}`).join(' ');
-
-const cabeceras = (definiciones) => definiciones.map((d) => `${d[0]}(${d[3]}|${d[4]}${d[5] ? '|base' : ''})`).join(';');
 
 const herramientasDePrueba = (m, ui) => ({
   m, ui,
@@ -63,11 +57,8 @@ const herramientasDePrueba = (m, ui) => ({
   heads: () => (m.perHead() ? [3, 2] : [1, 1]),
   wide: (filas, claves) => { m.pasos.push(`amplio ${claves}`); return filas; },
   focusCls: (filtro) => `foco-${filtro}`,
-  monthRows: () => [1, 2, 3].map((k) => [`mes ${k}`, (i) => m.C.me[i] === k, `month:${k}`]),
-  prioRows: () => m.PRIOS.map((p) => [`P${p}`, (i) => m.C.pr[i] === p, `pr:${p}`]),
   escd: (i) => m.C.es[i] === 1,
   table: (etiqueta, columnas, cuerpo, grupos) => `<tabla «${etiqueta}» ${columnas.map(([l, n]) => `${l}/${n}`).join(';')} ${grupos.map(([g, n]) => `${g}:${n}`).join(';')}>${cuerpo}</tabla>`,
-  pairTable: (etiqueta, definiciones, filas, base) => `<par «${etiqueta}» ${cabeceras(definiciones)} ${filas.map((f) => `[${f.label} ${f.cls} ${f.attrs ?? ''} ${f.x.map((x) => `${celdasDelPar(definiciones, x)} base=${base(x)}`).join(' | ')}]`).join('')}>`,
 });
 
 export const pintar = (opciones = {}, ui = {}) => {

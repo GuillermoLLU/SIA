@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { crearPestanaModulos } from '../ver-modulos.js';
 import { herramientasDePrueba, modeloDePrueba } from './ayudantes.js';
 import { DOS_PERSONAS, EMPRESAS, PERSONAS_SOLAS, PERSONAS_Y_EMPRESA } from './constantes.js';
-import { SALIDA_ABIERTAS_AHORA, SALIDA_COMPARANDO_EMPRESAS, SALIDA_CON_PERSONAS, SALIDA_DEL_EQUIPO, SALIDA_DEL_PERIODO, SALIDA_POR_CABEZA } from './constantes-salidas.js';
+import { SALIDA_ABIERTAS_AHORA, SALIDA_COMPARANDO_EMPRESAS, SALIDA_CON_PERSONAS, SALIDA_DEL_EQUIPO, SALIDA_DEL_PERIODO, SALIDA_DOS_PERSONAS, SALIDA_POR_CABEZA } from './constantes-salidas.js';
 
 test('Módulos y focos del periodo: el selector, las tres secciones con sus mapas y sus fichas, y quién lleva cada módulo', () => {
   const m = modeloDePrueba();
@@ -32,7 +32,7 @@ test('comparando personas con una empresa: qué toca cada uno, y la empresa por 
 
 test('comparando dos personas: qué toca cada uno, sin la media por persona', () => {
   const m = modeloDePrueba({ lados: DOS_PERSONAS, porCabeza: true });
-  assert.equal(crearPestanaModulos(herramientasDePrueba(m))(m.rows(), {}), SALIDA_POR_CABEZA.replace('; las de la empresa, la media por persona de su equipo', ''));
+  assert.equal(crearPestanaModulos(herramientasDePrueba(m))(m.rows(), {}), SALIDA_DOS_PERSONAS);
 });
 
 test('abiertas ahora: de todo lo cargado, solo lo abierto; al acabar, el periodo como estaba', () => {

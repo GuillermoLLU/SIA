@@ -3,6 +3,8 @@ import { enPorcentaje } from '../compartido/ayudantes-formato.js';
 import { filasPorMes } from '../compartido/ayudantes-tablas.js';
 import { paresResueltos, partesDelMes, peorQue, resuelta, valorDe } from './ayudantes-resolucion.js';
 import { COLUMNA_DE_RESUELTAS, COLUMNAS_DE_RESOLUCION, DATOS_DEL_MES, MES_A_MES, PRIMEROS_DEL_MES } from './constantes-columnas.js';
+import { tablaDeComparar } from '../compartido/ayudantes-comparar.js';
+import { mesesComoFilas } from '../compartido/ayudantes-filas.js';
 
 const celda = (x, total, d) => {
   const v = valorDe(x, d), peor = peorQue(x, d, v, total);
@@ -16,9 +18,9 @@ export const tablaMesAMes = (t, filas) => {
 
 export const mesAMesComparado = (t, filas) => {
   const { m } = t, porLado = m.bySide(t.wide(filas, ['month:0']).filter(resuelta(m)));
-  const filasDeLaTabla = t.monthRows().map(([label, cumple, filtro]) => ({ label, x: paresResueltos(m, porLado.map((l) => l.filter(cumple))), cls: `mt-clk ${t.focusCls(filtro)}`, attrs: `data-f="${filtro}"` }));
+  const filasDeLaTabla = mesesComoFilas(t.m).map(([label, cumple, filtro]) => ({ label, x: paresResueltos(m, porLado.map((l) => l.filter(cumple))), cls: `mt-clk ${t.focusCls(filtro)}`, attrs: `data-f="${filtro}"` }));
   filasDeLaTabla.push({ label: 'Total', x: paresResueltos(m, porLado), cls: 'mt-tot' });
-  return t.pairTable('Mes de apertura', [COLUMNA_DE_RESUELTAS, ...COLUMNAS_DE_RESOLUCION,
+  return tablaDeComparar(t.m, 'Mes de apertura', [COLUMNA_DE_RESUELTAS, ...COLUMNAS_DE_RESOLUCION,
     ['Más de 168 h', (s) => (s.resolved ? s.w7 : null), (v) => enPorcentaje(v), 'low', 'De las resueltas, las que tardaron más de 168 h.'],
     ['Escaladas', (s) => (s.resolved ? s.vend : null), (v) => enPorcentaje(v), null, 'De las resueltas, las que han estado en Pendiente de un tercero.']], filasDeLaTabla);
 };

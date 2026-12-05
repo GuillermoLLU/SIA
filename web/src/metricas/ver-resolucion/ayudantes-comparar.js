@@ -6,6 +6,7 @@ import { mesAMesComparado } from './ayudantes-mes.js';
 import { mediaFrenteASusModulos, moduloAModulo, primeroDeLaPersona } from './ayudantes-modulos.js';
 import { tablaDeCuantoTardan } from './ayudantes-tardan.js';
 import { seccion } from '../compartido/ayudantes-seccion.js';
+import { nombresDeLosLados, notaPorPersona, volumenPorLado } from '../compartido/ayudantes-lados.js';
 
 const parteDeLasResueltas = (cifras, valor) => cifras.map((s) => ({ n: s.resolved, v: s.resolved ? valor(s) : null }));
 
@@ -16,7 +17,7 @@ const esperandoATerceros = (cifras) => cifras.map((s) => {
 
 const cifrasDeArriba = (t, porLado, equipo, filas) => {
   const { kpiCo } = t.ch, R = porLado.map((l) => l.filter(t.solved)), cifras = porLado.map(t.m.stats), P = (s) => conRaya(enPorcentaje)(s.v);
-  return t.ch.kpis(kpiCo(`Resueltas${equipo ? ' por persona' : ''}`, t.volume(R), equipo ? (s) => decimal(s.v) : (s) => numero(s.v), { val: (s) => s.v, note: `de lo recibido en el periodo${equipo ? t.headsNote() : ''}`, names: t.teamNames() }),
+  return t.ch.kpis(kpiCo(`Resueltas${equipo ? ' por persona' : ''}`, volumenPorLado(t.m, R), equipo ? (s) => decimal(s.v) : (s) => numero(s.v), { val: (s) => s.v, note: `de lo recibido en el periodo${equipo ? notaPorPersona(t.m) : ''}`, names: nombresDeLosLados(t.m) }),
     kpiCo('Media de resolución', parteDeLasResueltas(cifras, (s) => s.avg), (s) => duracion(s.v), { val: (s) => s.v, better: 'low', note: 'De la apertura a la resolución.' }),
     mediaFrenteASusModulos(t, filas),
     kpiCo('En < 24 h', parteDeLasResueltas(cifras, (s) => s.d1), P, { val: (s) => s.v, better: 'high', note: 'De las resueltas.' }),

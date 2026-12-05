@@ -1,10 +1,10 @@
-import { MESES_DE_PRUEBA } from './constantes.js';
+import { MESES_DE_PRUEBA, NOMBRES_DE_MES } from './constantes.js';
 
 export const herramientasDeMeses = () => {
   const t = { anchos: [] };
   return Object.assign(t, {
     wide: (filas, claves) => { t.anchos.push(claves); return filas; },
-    monthRows: () => [['ene', (i) => MESES_DE_PRUEBA[i] === 1, 'month:1'], ['feb', (i) => MESES_DE_PRUEBA[i] === 2, 'month:2'], ['mar*', (i) => MESES_DE_PRUEBA[i] === 3, 'month:3']],
+    m: { S: { from: 1, to: 3 }, LASTM: 3, MONTH: MESES_DE_PRUEBA, monthName: (k) => NOMBRES_DE_MES[k] },
     focusCls: (filtro) => `foco-${filtro}`,
   });
 };

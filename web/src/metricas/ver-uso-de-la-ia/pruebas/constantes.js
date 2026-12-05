@@ -1,5 +1,6 @@
 export const COLUMNAS = {
   fl: [0, 32, 64, 4096, 2048, 4096 | 64, 8192, 32 | 4096, 0, 2048, 4096, 2048],
+  pr: [1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2],
   ia: [3, 2, 1, 0, 2, 1, 1, 0, 3, 2, 0, 2],
   as: [1, 2, 1, 0, 3, 1, 2, 1, 2, 3, 1, 4],
   mo: [1, 2, 1, 2, 3, 1, 0, 2, 1, 4, 2, 1],
@@ -13,7 +14,7 @@ export const LADO = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1];
 export const TODAS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 export const NOMBRES_DE_IA = ['Revisada OK', 'Con fallo', 'Sin revisar', 'Sin IA'];
 export const NOMBRES = ['Indra', 'T-Systems'];
-export const SERVICIOS = ['', 'RESTAURACION', 'PETICION', ''];
+export const SERVICIOS = ['', 'RESTAURACION', 'USER_SERVICE_REQUEST', ''];
 export const EMPRESAS = [{ company: 0 }, { company: 1 }];
 export const PERSONA_Y_EQUIPO = [{ people: new Set([1]) }, { company: 0 }];
 export const DOS_PERSONAS = [{ people: new Set([1]) }, { people: new Set([3]) }];
@@ -22,7 +23,7 @@ export const SIN_MARCAS = { ...COLUMNAS, fl: COLUMNAS.fl.map(() => 0), ia: COLUM
 export const SETENTA = Array.from({ length: 70 }, (_, i) => i);
 export const MUCHAS = {
   fl: SETENTA.map((i) => (i < 35 ? 64 : 4096)), ia: SETENTA.map((i) => (i < 35 ? 1 : 0)), as: SETENTA.map((i) => 1 + (i % 3)), mo: SETENTA.map((i) => 1 + (i % 2)),
-  sv: SETENTA.map(() => 1), rz: SETENTA.map((i) => (i < 35 ? 1 : 0)), res: SETENTA.map((i) => (i < 35 ? 2000 + i : 100)), esc: SETENTA.map(() => 0),
+  sv: SETENTA.map(() => 1), rz: SETENTA.map((i) => (i < 35 ? 1 : 0)), res: SETENTA.map((i) => (i < 35 ? 2000 + i : 100)), esc: SETENTA.map(() => 0), pr: SETENTA.map((i) => 1 + (i % 2)),
 };
 export const MESES_DE_MUCHAS = SETENTA.map((i) => (i < 35 ? 1 : 2));
 export const LADO_DE_MUCHAS = SETENTA.map(() => 0);
@@ -32,3 +33,4 @@ export const SIN_MODULOS = { ...COLUMNAS, mo: COLUMNAS.mo.map(() => 0) };
 export const TREINTA_PEOR = { ...MUCHAS, fl: SETENTA.map((i) => (i < 30 ? 64 : 4096)), ia: SETENTA.map((i) => (i < 30 ? 1 : 0)), rz: SETENTA.map((i) => (i < 30 ? 1 : 0)), res: SETENTA.map((i) => (i < 30 ? 2000 + i : 100)) };
 export const MESES_DE_TREINTA = SETENTA.map((i) => (i < 30 ? 1 : 2));
 export const IA_DESDE_EL_MES_DOS = { ...COLUMNAS, fl: COLUMNAS.fl.map((x, i) => (MESES[i] === 1 ? 0 : x)) };
+export const PRIORIDADES = { 1: 'P1', 9: 'P9' };

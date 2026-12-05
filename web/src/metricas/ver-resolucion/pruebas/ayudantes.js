@@ -1,5 +1,5 @@
 import { crearPestanaResolucion } from '../ver-resolucion.js';
-import { COLUMNAS, LADO, MESES, NOMBRES, TODAS, TRAMOS_DE_TIEMPO } from './constantes.js';
+import { COLUMNAS, LADO, MESES, NOMBRES, PRIORIDADES, TODAS, TRAMOS_DE_TIEMPO } from './constantes.js';
 
 const agrupar = (C) => (dim, filas, conFilas) => {
   const grupos = new Map();
@@ -20,15 +20,13 @@ const cifrasDe = (C) => (filas) => {
     vend: parteDe(r, (i) => C.fl[i] & 131072), rt: [r.length * 10, r.length * 20, r.length * 5, r.length * 3, r.length] };
 };
 
-const celdasDe = (definiciones, x) => definiciones.map(([l, valor, formato]) => `${l}=${valor(x) == null ? '·' : formato(valor(x), x)}`).join(' ');
-
 const modeloDePrueba = ({ lados = [{ company: 0 }, null], porCabeza = false, columnas = COLUMNAS, lado = LADO, meses = MESES, elegido = [] } = {}) => ({
-  C: columnas, MONTH: meses, S: { sides: lados },
+  C: columnas, MONTH: meses, S: { sides: lados, from: 1, to: 4 }, LASTM: 4, PRIOS: [1, 2, 9], DI: { prio: PRIORIDADES }, NAMES: () => NOMBRES, monthName: (k) => `mes ${k}`,
   CMP: () => lados[1] !== null, perHead: () => porCabeza, heads: (k) => new Set(k ? [1, 2] : [1, 2, 3]),
   bySide: (filas) => [filas.filter((i) => lado[i] === 0), filas.filter((i) => lado[i] === 1), []],
   stats: cifrasDe(columnas), group: agrupar(columnas), widen: (filas) => filas, rows: () => columnas.tb.map((_, i) => i),
   isSel: (dim, k) => elegido.includes(`${dim}:${k}`),
-  DIMS: { tb: { get: (i) => columnas.tb[i], label: (k) => TRAMOS_DE_TIEMPO[k] }, mo: { label: (k) => `Módulo ${k}` } },
+  DIMS: { tb: { get: (i) => columnas.tb[i], label: (k) => TRAMOS_DE_TIEMPO[k] }, mo: { label: (k) => `Módulo ${k}` }, tj: { get: (i) => [columnas.tj[i]] } },
 });
 
 const herramientasDePrueba = (m) => ({
@@ -46,16 +44,9 @@ const herramientasDePrueba = (m) => ({
   noK: (k) => k === 0,
   wide: (filas, claves) => { m.ancho = [...(m.ancho ?? []), ...claves]; return filas; },
   focusCls: (filtro) => `foco-${filtro}`,
-  monthRows: () => [['mes 1', (i) => m.MONTH[i] === 1, 'mes:1'], ['mes 4', (i) => m.MONTH[i] === 4, 'mes:4']],
-  prioRows: () => [['P1', (i) => m.C.pr[i] === 1, 'pr:1'], ['P2', (i) => m.C.pr[i] === 2, 'pr:2'], ['P9', () => false, 'pr:9']],
   escd: (i) => (m.C.fl[i] & 131072) !== 0,
   solved: (i) => m.C.tb[i] < 8,
   table: (etiqueta, columnas, cuerpo, grupos) => `<tabla «${etiqueta}» ${columnas.map(([l, n]) => `${l}/${n}`).join(';')} ${grupos.map(([g, n]) => `${g}:${n}`).join(';')}>${cuerpo}</tabla>`,
-  cardsOf: (i) => [m.C.tj[i]],
-  volume: (listas) => listas.slice(0, 2).map((l) => ({ n: l.length, v: l.length / 2 })),
-  teamNames: () => NOMBRES,
-  headsNote: () => ' (por persona)',
-  pairTable: (etiqueta, definiciones, filas) => `<par «${etiqueta}» ${filas.map((f) => `[${f.label} ${f.cls} ${f.attrs ?? ''} ${f.x.map((x) => celdasDe(definiciones, x)).join(' | ')}]`).join('')}>`,
 });
 
 export const pintar = (opciones = {}, filas = TODAS) => {

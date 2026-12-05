@@ -13,7 +13,7 @@ test('SLAs de un lado, del periodo: el selector, las cifras, cuándo pasan a En 
 
 test('abiertas ahora: lo abierto de todo lo cargado y, al acabar, el periodo de antes', () => {
   const { m, html } = pintar({}, { slaNow: true });
-  assert.deepEqual([html, m.S], [SALIDA_ABIERTAS_AHORA, { sides: [{ company: 0 }, null], d0: 1440, d1: 2880, wideKeep: null }]);
+  assert.deepEqual([html, m.S], [SALIDA_ABIERTAS_AHORA, { sides: [{ company: 0 }, null], d0: 1440, d1: 2880, from: 1, to: 3, wideKeep: null }]);
   assert.deepEqual(m.pasos, ['periodo 0-9999', 'refiltrar', 'filas  0001110000000100', 'filas ini 0001110000000100', 'ancho pr', 'amplio month:0', 'amplio tu:0,tu:1,tu:2,we:0,we:1', 'amplio pr:1,pr:2,pr:3,pr:4,tj:0,tj:1,tj:2,tj:3,es:0,es:1', 'filas mo 0001110000000100', 'filas ce 0001110000000100', 'periodo 1440-2880', 'refiltrar']);
 });
 

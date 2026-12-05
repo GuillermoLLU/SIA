@@ -15,3 +15,4 @@ export const EMPRESAS = [{ company: 0 }, { company: 1 }];
 export const PERSONA_Y_EQUIPO = [{ people: new Set([1]) }, { company: 0 }];
 export const DOS_PERSONAS = [{ people: new Set([1]) }, { people: new Set([3]) }];
 export const EQUIPO_Y_PERSONA = [{ company: 0 }, { people: new Set([3]) }];
+export const PRIORIDADES = { 1: 'P1', 2: 'P2', 9: 'P9' };

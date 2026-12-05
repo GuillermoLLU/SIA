@@ -2,6 +2,7 @@ import { duracion, enPorcentaje } from '../compartido/ayudantes-formato.js';
 import { mediaEsperada, modulosPorLado, paresResueltos, personaFrenteAlEquipo } from './ayudantes-resolucion.js';
 import { COLUMNA_DE_RESUELTAS, COLUMNAS_DE_RESOLUCION } from './constantes-columnas.js';
 import { EMPRESAS, MODULOS_DE_LA_PERSONA } from './constantes.js';
+import { tablaDeComparar } from '../compartido/ayudantes-comparar.js';
 
 const repartir = (m, porLado) => (filas) => {
   const de = new Set(filas);
@@ -15,7 +16,7 @@ export const moduloAModulo = (t, filas) => {
   const filasDeLaTabla = top.map((x) => ({ label: m.DIMS.mo.label(x.k), x: reparto(x.rows), cls: `mt-clk ${m.isSel('mo', x.k) ? 'mt-sel' : ''}`, attrs: `data-f="mo:${x.k}"` }));
   if (rest.length) filasDeLaTabla.push({ label: `Resto (${all - MODULOS_DE_LA_PERSONA})`, x: reparto(rest), cls: 'mt-mut' });
   filasDeLaTabla.push({ label: 'Todas las resueltas', x: paresResueltos(m, porLado), cls: 'mt-tot' });
-  return t.pairTable('Módulo', [COLUMNA_DE_RESUELTAS, ...COLUMNAS_DE_RESOLUCION,
+  return tablaDeComparar(t.m, 'Módulo', [COLUMNA_DE_RESUELTAS, ...COLUMNAS_DE_RESOLUCION,
     ['24 a 168 h', (s) => (s.resolved ? s.d7 : null), (v) => enPorcentaje(v), null, 'De las resueltas, las que tardaron de 24 a 168 h.'],
     ['168 a 360 h', (s) => (s.resolved ? s.d15 : null), (v) => enPorcentaje(v), 'low', 'De las resueltas, las que tardaron de 168 a 360 h.'],
     ['Escaladas', (s) => (s.resolved ? s.vend : null), (v) => enPorcentaje(v), null, 'De las resueltas, las que han estado en Pendiente de un tercero.']], filasDeLaTabla);

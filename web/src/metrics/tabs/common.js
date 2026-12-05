@@ -3,18 +3,15 @@
 // reparto por tramos, tabla dinámica de calidad). createCommon las prepara una vez para un modelo (m), unas
 // gráficas (ch) y el estado de la vista (ui); cada pestaña recibe ese conjunto y saca de él lo que necesita.
 import { esc } from '../../ui/html.js';
-import { numero as num, enPorcentaje as pct, duracion as dur, enEspanol as nice } from '../../metricas/compartido/ayudantes-formato.js';
-import { COMPANIES, ACTIVE_DAYS, share, slaText } from '../model.js';
+import { numero as num, enPorcentaje as pct, duracion as dur } from '../../metricas/compartido/ayudantes-formato.js';
+import { share, slaText } from '../model.js';
 import { SHIFTS, SHIFT_HOURS } from '../shifts.js';
-import { pairTable as pairTableOf } from '../pair-table.js';
 import { isPicked } from '../view.js';
-import { monthsIn as monthsOf, resolvedAt, startedAt } from '../flow.js';
+import { resolvedAt, startedAt } from '../flow.js';
 import { escalated as escalatedOf } from '../backlog.js';
-import { blocksOf } from '../pieces.js';
-import { cabeceraDeBloque as blockHead } from '../../metricas/compartido/ayudantes-tablas.js';
 import { solved as solvedOf } from '../resolution.js';
 import { evolutionOf } from './evolucion.js';
-import { conRaya as opt, decimal as dec } from '../../metricas/compartido/ayudantes-formato.js';
+import { conRaya as opt } from '../../metricas/compartido/ayudantes-formato.js';
 import { porCabeza as perHeadOf } from '../../metricas/compartido/ayudantes-lados.js';
 
 export const TABS = [['resumen', 'Resumen'], ['hoy', 'Foto de hoy'], ['escalados', 'Escalados'], ['cliente', 'Pendiente de cliente'],
@@ -38,17 +35,13 @@ const QUESTIONS = {
 
 
 export const createCommon = (m, ch, ui) => {
-  const { C, DI, S, LASTM, PRIOS, MONTH, CMP, CO, NAMES, isSel, stats, group, bySide } = m;
+  const { CMP, CO, NAMES, isSel, stats, bySide } = m;
   const name = (k) => NAMES()[k];
   const { diff } = ch;
   const noK = (k) => k === 0;
   const noTheme = (k) => k === m.data.themes.length;
-  const REQ = DI.svc.indexOf('USER_SERVICE_REQUEST');
   const slaPct = (s) => (s.sla == null ? '—' : pct(s.sla));
-  const monthsIn = () => monthsOf(S);
   const heads = () => perHeadOf(m);   // el divisor de cada lado: sus personas, comparando con personas; si no, 1
-  // el nombre de cada lado; comparando con personas, la empresa es la media de su equipo («Media de Indra»)
-  const sideLabel = (k) => (m.perHead() && !S.sides[k].people ? `Media de ${COMPANIES[S.sides[k].company]}` : name(k));
   // si una fila con filtro f está marcada (los filtros dobles «a|b» y las filas sin filtro, no)
   // Centrarse en una fila sin que desaparezcan las demás (model.js, widen): las dimensiones de unos filtros («dim:k» o
   // «a:1|b:2»), lo de A con las filas que solo deja fuera el filtro de esas dimensiones y la clase de cada fila: la
@@ -60,10 +53,6 @@ export const createCommon = (m, ch, ui) => {
     const keys = f.split('|').map((x) => x.split(':')).filter(([d]) => m.anySel(d));
     return !keys.length ? '' : keys.every(([d, k]) => isSel(d, +k)) ? 'mt-sel' : 'mt-off';
   };
-  // filas de corte, [nombre, prueba, filtro]: por mes de apertura y por prioridad
-  const monthRows = () => monthsIn().map((k) => [`${m.monthName(k)}${k === LASTM ? '*' : ''}`, (i) => MONTH[i] === k, `month:${k}`]);
-  const prioRows = () => PRIOS.map((p) => [nice(DI.prio[p]), (i) => C.pr[i] === p, `pr:${p}`]);
-  const asRows = (rows) => rows.map(([label, test, f]) => ({ label, test, f }));
   const escd = escalatedOf(m), solved = solvedOf(m), resAt = resolvedAt(m), startAt = startedAt(m);
   // lo de cada lado que cumple algo: { n, v } con v la proporción (para kpiCo y las cifras del resumen)
   const shareOf = (T, test) => T.map((l) => ({ n: l.length, v: share(l, test) }));
@@ -91,55 +80,8 @@ export const createCommon = (m, ch, ui) => {
     const st = bySide(A.filter(test)).map(stats);
     return `<tr ${f ? `class="mt-clk ${focusCls(f)}" data-f${f.includes('|') ? '2' : ''}="${f}"` : ''}><td>${label}</td>${cols.map((c) => `<td class="mt-num">${cell(st, SLICE[c])}</td>`).join('')}</tr>`;
   }).join('')); };
-  const cardsOf = (i) => m.DIMS.tj.get(i);
-  const days = () => m.periodSlots().reduce((a, b) => a + b, 0) / 3;
 
-  // filas de una dimensión: las n con más issues en `list` y, si hay más, «Resto» (así la tabla suma el total)
-  const topRows = (dim, list0, n) => {
-    const list = m.widen(list0, [dim]), { get, label } = m.DIMS[dim], g = group(dim, list), top = g.slice(0, n), keys = new Set(top.map((x) => x.k));
-    const rows = top.map((x) => ({ label: label(x.k), test: (i) => get(i) === x.k, f: `${dim}:${x.k}` }));
-    return g.length > n ? [...rows, { label: `Resto (${g.length - n})`, test: (i) => !keys.has(get(i)) }] : rows;
-  };
-  // El volumen de cada lado ({ n, v }, para kpiCo): su total o, comparando con alguna persona, la media por persona:
-  // lo de cada lado (una empresa, todo su equipo: model.js, bySide y heads) entre sus personas. per: el divisor que se
-  // le añade (los días, para «al día»). teamNames: el nombre de cada lado en esas cifras («Media de Indra»).
-  const volume = (lists, per = 1) => lists.slice(0, 2).map((l, k) => {
-    if (!m.perHead()) return { n: l.length, v: l.length / per };
-    const H = m.heads(k).size;
-    return { n: H, v: H ? l.length / H / per : null };
-  });
-  const teamNames = () => (m.perHead() ? [0, 1].map(sideLabel) : null);
-  const headsNote = () => (m.perHead() ? ` · por persona: lo de cada lado entre sus personas; el equipo, quien ha tenido actividad en los ${ACTIVE_DAYS} días antes del final del periodo (${[0, 1].map((k) => `${teamNames()[k]}: ${m.heads(k).size}`).join(' · ')})` : '');
 
-  // La tabla de dos lados con el título del bloque a la izquierda y tres columnas por lado (cols: sus cabeceras):
-  // cells(r), las celdas de una fila; lead, la fila de totales (arriba o, con leadAtEnd, abajo); rowAttrs(r) y
-  // labelTip, lo que lleva cada fila además de su filtro.
-  const sideTable = ({ cls, cols, blocks, cells, lead, leadAtEnd = false, rowAttrs = (r) => (r.f ? `data-f="${r.f}"` : ''), labelTip = false }) => {
-    const body = blocks.map((b) => b.rows.map((r, j) => `<tr class="${r.f ? 'mt-clk' : ''} ${j ? '' : 'mt-gfirst'} ${focusCls(r.f)}" ${rowAttrs(r)}>
-      ${j ? '' : blockHead(b.head, b.note, b.rows.length)}<th class="mt-r"${labelTip ? ` data-tip="${esc(r.label)}"` : ''}>${esc(r.label)}</th>${cells(r)}</tr>`).join('')).join('');
-    const head = (k) => `<th colspan="3" class="mt-mix-side ${k ? '' : 'mt-gsep'}"><i class="mt-c${k}"></i>${esc(sideLabel(k))}</th>`;
-    const leadRow = `<tr class="mt-lead${leadAtEnd ? ' mt-lead-end' : ''}"><th class="mt-r" colspan="2">${lead.label}${m.perHead() ? ' (por persona)' : ''}</th>${lead.cells}</tr>`;
-    return `<div class="mt-tablewrap"><table class="mt-mx mt-mix2${cls ? ` ${cls}` : ''}"><colgroup><col style="width:13%"><col style="width:21%">${'<col class="mt-mix-cn"><col class="mt-mix-cp"><col>'.repeat(2)}</colgroup>
-      <thead><tr><th colspan="2"></th>${head(0)}${head(1)}</tr><tr><th colspan="2"></th>${cols.repeat(2)}</tr></thead><tbody>
-      ${leadAtEnd ? body + leadRow : leadRow + body}</tbody></table></div>`;
-  };
-  // Qué entra, comparando: sin meses (eso está en Mes a mes), si los dos reciben lo mismo. Cada fila, cuántas tiene
-  // cada lado (persona frente a empresa: la media por persona del equipo, model.js heads) y qué parte es de lo suyo,
-  // con una barra a la misma escala en los dos. Sin verde ni rojo: recibir una cosa u otra no es mejor ni peor, es el
-  // contexto para leer lo demás. rowsDef: los bloques y filas de la tabla dinámica de Qué entra cada mes.
-  const mixCmp = (rowsDef, A0, lead = 'Recibidas') => {
-    const A = wide(A0, rowsDef.map((r) => r.f)), T = bySide(A), H = heads();
-    const cells = (test, label) => [0, 1].map((k) => {
-      const c = test ? T[k].filter(test).length : T[k].length, sh = T[k].length ? c / T[k].length : 0, n = c / H[k];
-      return `<td class="mt-num ${k ? 'mt-msep' : 'mt-gsep'}">${H[k] > 1 ? dec(n) : num(n)}</td><td class="mt-num mt-mix-p">${pct(sh)}</td>
-        <td class="mt-mix-bar" data-tip="${esc(`${label} · ${sideLabel(k)}\n${H[k] > 1 ? `${dec(n)} por persona (${num(c)} en total)` : `${num(c)} issues`} · ${pct(sh, 1)} de lo suyo`)}"><i class="mt-c${k}" style="width:${(sh * 100).toFixed(1)}%"></i></td>`;
-    }).join('');
-    return sideTable({ cols: '<th class="mt-num">Incidencias</th><th class="mt-num">%</th><th></th>', blocks: blocksOf(rowsDef), cells: (r) => cells(r.test, r.label), lead: { label: lead, cells: cells(null, lead) }, labelTip: true });
-  };
-  // La tabla de comparar de todas las pestañas (pair-table.js), con el nombre de cada lado. base: lo que cuenta para
-  // marcar quién va mejor, si el dato no dice otra cosa (de serie, las resueltas).
-  const pairTable = (first, defs, rows, base = (x) => x.resolved, groups = null) =>
-    pairTableOf({ names: teamNames() || [name(0), name(1)], first, defs, rows, base, groups });
 
 
 
@@ -161,8 +103,6 @@ export const createCommon = (m, ch, ui) => {
   // lo abierto ahora de cada una. Son filtros: salen con los demás y se quitan con ellos.
   const filterPicks = () => `${systemPicker('mt-seg mt-seg-sm')}${prioPicker(m.today(false, 'pr').filter((i) => m.OPEN[i]), 'mt-seg mt-seg-sm')}`;
 
-  const t = { m, ch, ui, name, wide, focusCls, noK, prioPicker, filterPicks, noTheme, REQ, slaPct, monthsIn, heads, sideLabel, monthRows, prioRows, asRows,
-    escd, solved, resAt, startAt, shareOf, grid, ask, SLICE, cell, table, slices, cardsOf, days, topRows,
-    volume, teamNames, headsNote, sideTable, mixCmp, pairTable };
+  const t = { m, ch, ui, name, wide, focusCls, noK, prioPicker, filterPicks, noTheme, slaPct, heads, escd, solved, resAt, startAt, shareOf, grid, ask, SLICE, cell, table, slices };
   return Object.assign(t, { evolution: evolutionOf(t) });
 };

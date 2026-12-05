@@ -1,4 +1,4 @@
-import { ABIERTAS, COLUMNAS, NOMBRES, PRUEBA_DE_SALTOS, TODAS } from './constantes.js';
+import { ABIERTAS, COLUMNAS, LADO, NOMBRES, PRUEBA_DE_SALTOS, TODAS } from './constantes.js';
 
 const agrupar = (C) => (dim, filas, conFilas) => {
   const grupos = new Map();
@@ -17,7 +17,8 @@ export const modeloDePrueba = ({ lados = [{ company: 0 }, null], porCabeza = fal
   const m = {
     BASE: Date.UTC(2026, 0, 1), MIN_D: 0, END_D: 9000, PRIOS: [1, 2], OPEN: abiertas, C: columnas, pasos,
     S: { sides: lados, d0: 1440, d1: 2880, wideKeep: null },
-    DIMS: { as: { label: (k) => `Persona ${k}` }, mo: { label: (k) => `Módulo ${k}` } },
+    DIMS: { as: { label: (k) => `Persona ${k}` }, mo: { get: (i) => columnas.mo[i], label: (k) => `Módulo ${k}` }, ce: { get: (i) => columnas.ce[i], label: (k) => `Centro ${k}` }, tp: { get: (i) => columnas.tp[i], label: (k) => `Tema ${k}` } },
+    NAMES: () => NOMBRES, heads: () => new Set([7]), bySide: (l) => [0, 1, 2].map((k) => l.filter((i) => LADO[i] === k)), widen: (l) => l,
     CMP: () => lados[1] !== null, perHead: () => porCabeza,
     isSel: (dim, k) => (dim === 'mo' && k === 1) || (dim === 'as' && k === 8),
     rows: (dim = '') => { pasos.push(`filas ${dim} ${m.S.wideKeep ? [0, 1].map(m.S.wideKeep).join('') : 'todas'}`); return filas; },
@@ -40,7 +41,7 @@ export const herramientasDePrueba = (m, ui = {}) => ({
   grid: (...partes) => `<grid>${partes.join('')}</grid>`,
   noK: (k) => k === 0,
   noTheme: (k) => k === 9,
-  topRows: (dim, filas, n) => [{ fila: `${dim}:${n}:${filas.length}` }],
-  mixCmp: (definicion, filas, primera) => `<mix ${definicion.map((d) => d.head ?? d.fila).join(',')} ${definicion.find((d) => d.note)?.note} ${primera} ${filas.length}>`,
+  wide: (filas) => filas,
+  focusCls: (f) => (f === 'mo:1' ? 'mt-sel' : ''),
   solved: (i) => m.C.res[i] >= 0,
 });

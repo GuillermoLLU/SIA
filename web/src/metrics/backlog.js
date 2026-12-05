@@ -1,6 +1,5 @@
 import { isEscalated } from './model.js';
 import { DIA as DAY } from '../metricas/compartido/constantes-tiempo.js';
-import { slotOf, kindOf, startOf } from './shifts.js';
 
 export const escalated = (m) => (i) => isEscalated(m.C, i);
 
@@ -38,27 +37,6 @@ export const flowByDay = (m, list, d0, n, kinds = ['res', 'ven', 'cli']) => {
     if (R.includes(d)) out.res[j]++;
     else if (V.includes(d)) out.ven[j]++;
     else if (K.includes(d)) out.cli[j]++;
-  }
-  return out;
-};
-
-// Lo mismo, de unos tipos de turno (kinds: 0 mañana, 1 tarde, 2 noche; shifts.js), juntos, cada uno de los n días desde d0: cuántas
-// de `list` entraron en ese turno (inc) y, de esas, cuántas se atendieron en el mismo turno en que entraron (res, ven,
-// cli: por los turnos que guarda el bridge, dataset.js sR/sV/sC; cada una, una vez, en lo más avanzado). Cada turno
-// cuenta en el día en que empieza (la noche del lunes, de 23 a 7, es del lunes). Sin lo del backlog (bkl, a cero).
-export const flowByShift = (m, list, d0, n, kinds) => {
-  const want = new Set(kinds);
-  const { C } = m, day0 = Math.floor(d0 / DAY), zero = () => new Array(n).fill(0);
-  const out = { inc: zero(), res: zero(), ven: zero(), cli: zero(), bkl: zero() };
-  for (const i of list) {
-    const s = slotOf(C.rep[i]);
-    if (!want.has(kindOf(s))) continue;
-    const j = Math.floor(startOf(s) / DAY) - day0;
-    if (j < 0 || j >= n) continue;
-    out.inc[j]++;
-    if (C.sR?.[i]?.includes(s)) out.res[j]++;
-    else if (C.sV?.[i]?.includes(s)) out.ven[j]++;
-    else if (C.sC?.[i]?.includes(s)) out.cli[j]++;
   }
   return out;
 };

@@ -414,7 +414,7 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
       return render();
     }
     if (open && !pressedInPop() && !e.target.closest('.mt-pop')) { closePops(); renderPeriod(); renderSides(); }
-    const t = e.target.closest('[data-tab],[data-go],[data-rm],[data-exp],[data-sort],[data-evo],[data-evo-step],[data-cli-f],[data-times-mode],[data-times-by],[data-sla-mode],[data-mod-mode],[data-flk],[data-shk],[data-jc],[data-jc-clear],[data-esc-mode],[data-esc-nojira],[data-esc-by],[data-only],[data-reset-filters],[data-kf],[data-ring-sys],[data-f2],[data-f]');
+    const t = e.target.closest('[data-tab],[data-go],[data-rm],[data-exp],[data-sort],[data-evo],[data-evo-step],[data-cli-f],[data-times-mode],[data-times-by],[data-sla-mode],[data-mod-mode],[data-flk],[data-jc],[data-jc-clear],[data-esc-mode],[data-esc-nojira],[data-esc-by],[data-only],[data-reset-filters],[data-kf],[data-ring-sys],[data-f2],[data-f]');
     // la cabecera de una columna: ordenar la tabla por ella (table-sort.js; las que ya filtran u ordenan van por su lado)
     const colTh = !t && e.target.closest('th[data-colsort]');
     if (colTh) { toggleTableSort(colTh, ui.colSort); render(); return; }
@@ -442,14 +442,6 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
     else if (d.flk) {   // y en estas, centrarse en una serie (otro clic, soltarla; Ctrl+clic, sumarla), como en los filtros
       const f = ui.flowFocus || [], k = d.flk;
       ui.flowFocus = e.ctrlKey || e.metaKey ? (f.includes(k) ? f.filter((x) => x !== k) : [...f, k]) : f.includes(k) ? f.filter((x) => x !== k) : [k];
-    }
-    // Turnos: clic, solo ese turno; con Ctrl (o Cmd), sumarlo o quitarlo (sin quedarse sin ninguno)
-    else if (d.shk != null) {
-      const k = Number(d.shk), cur = ui.shifts || [0, 1, 2];
-      // como los demás filtros: clic, solo ese (otro clic en el único elegido, todos otra vez); Ctrl+clic, sumarlo o quitarlo
-      if (!(e.ctrlKey || e.metaKey)) ui.shifts = cur.length === 1 && cur[0] === k ? [0, 1, 2] : [k];
-      else if (!cur.includes(k)) ui.shifts = [...cur, k].sort();
-      else if (cur.length > 1) ui.shifts = cur.filter((x) => x !== k);
     }
     else if (d.jc) { ui.jiraPick = toggleProject(ui.jiraShown, Number(d.jc), e.ctrlKey || e.metaKey); ui.escNoJira = false; }   // Escalados: los proyectos que se comparan y filtran
     else if (d.jcClear != null) ui.jiraPick = [];

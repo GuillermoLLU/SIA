@@ -7,6 +7,12 @@ import { DIA as DAY } from '../../metricas/compartido/constantes-tiempo.js';
 import { closedInPeriod as closedIn, ledger as ledgerOf } from '../flow.js';
 import { conRaya as opt, decimal as dec } from '../../metricas/compartido/ayudantes-formato.js';
 import { DIAS_PARA_VIEJA as OLD_DAYS } from '../../metricas/compartido/constantes-reglas.js';
+import { tablaDeComparar } from '../../metricas/compartido/ayudantes-comparar.js';
+import { filasPorPrioridad, losQueMas, mesesComoFilas } from '../../metricas/compartido/ayudantes-filas.js';
+import { nombresDeLosLados, notaPorPersona, volumenPorLado } from '../../metricas/compartido/ayudantes-lados.js';
+import { mezclaComparada } from '../../metricas/compartido/ayudantes-mezcla.js';
+const comoFilas = (filas) => filas.map(([label, test, f]) => ({ label, test, f }));
+const diasDelPeriodo = (m) => m.periodSlots().reduce((a, b) => a + b, 0) / 3;
 
 const PLURAL = { CRITICAL: 'Críticas', HIGH: 'Altas', MEDIUM: 'Medias', LOW: 'Bajas' };
 
@@ -54,7 +60,7 @@ const LEDGER_CMP = {
 };
 
 export const entradaTab = (t) => {
-  const { m, ch, grid, REQ, slaPct, heads, monthRows, prioRows, asRows, shareOf, table, cardsOf, days, topRows, volume, teamNames, headsNote, mixCmp, pairTable } = t;
+  const { m, ch, grid, heads, shareOf, table } = t;
   const { C, DI, S, PRIOS, slaLabel, CMP, stats, bySide } = m;
   const { card, kpis, kpiCo, matrix } = ch;
   const { evolution } = t;
@@ -66,7 +72,7 @@ export const entradaTab = (t) => {
       (x) => { const v = f(x.s); return v != null && type === 'v' ? v / x.H : v; },
       (v, x) => (type === 'p' ? pct(v) : type === 'n' || x.H === 1 ? num(Math.round(v)) : dec(v)), better, dayText(note)]);
     const row = (label, j, u = {}) => ({ label, x: [0, 1].map((k) => ({ s: per[k][j], H: H[k] })), cls: u.f ? 'mt-clk' : u.after ? 'mt-mut' : '', attrs: u.f ? `data-f="${u.f}"` : '' });
-    return pairTable(day ? 'Día' : 'Mes', defs, [...units.map((u, j) => row(u.label, j, u)), { ...row('Total', units.length), cls: 'mt-tot' }],
+    return tablaDeComparar(m, day ? 'Día' : 'Mes', defs, [...units.map((u, j) => row(u.label, j, u)), { ...row('Total', units.length), cls: 'mt-tot' }],
       () => Infinity, groups.map(([l, d]) => [dayText(l), d.length]));
   };
   const ledger = (A) => {
@@ -80,21 +86,21 @@ export const entradaTab = (t) => {
   };
 
   return (A) => {
-    const T = bySide(A), ST = T.map(stats), d = days() || 1, sharePct = (s) => opt(pct)(s.v);
+    const T = bySide(A), ST = T.map(stats), d = diasDelPeriodo(m) || 1, sharePct = (s) => opt(pct)(s.v);
     const closed = closedIn(m), each = m.perHead() ? ' por persona' : '';
     // lo que entra, mes a mes, por prioridad, tipo de servicio, tarjeta y tipo de operación; comparando, sin tarjeta
     // (cada empresa las usa a su manera: no se comparan)
-    const months = asRows(monthRows());
+    const months = comoFilas(mesesComoFilas(m));
     const inRows = [
-      { head: 'Prioridad' }, ...asRows(prioRows()),
-      { head: 'Tipo de servicio' }, ...topRows('sv', A, 4),
-      ...(CMP() ? [] : [{ head: 'Tarjeta', note: 'Una PRIO cuenta también en su SGA o SISU.' }, ...CARDS.map((c, k) => ({ label: c, test: (i) => cardsOf(i).includes(k), f: `tj:${k}` }))]),
-      { head: 'Tipo de operación' }, ...topRows('op', A, 7),
+      { head: 'Prioridad' }, ...comoFilas(filasPorPrioridad(m)),
+      { head: 'Tipo de servicio' }, ...losQueMas(m, 'sv', A, 4),
+      ...(CMP() ? [] : [{ head: 'Tarjeta', note: 'Una PRIO cuenta también en su SGA o SISU.' }, ...CARDS.map((c, k) => ({ label: c, test: (i) => m.DIMS.tj.get(i).includes(k), f: `tj:${k}` }))]),
+      { head: 'Tipo de operación' }, ...losQueMas(m, 'op', A, 7),
     ];
     return grid(   // sin la pregunta de arriba
-      kpis(kpiCo(`Recibidas${each}`, volume(T), (s) => num(Math.round(s.v)), { val: (s) => Math.round(s.v), note: `abiertas en el periodo${headsNote()}`, names: teamNames() }),
-        kpiCo(`Entran al día${each}`, volume(T, d), (s) => dec(s.v), { val: (s) => s.v, note: `de media, en días naturales${headsNote()}`, names: teamNames() }),
-        kpiCo(`Resolvemos al día${each}`, volume(closed, d), (s) => dec(s.v), { val: (s) => s.v, note: `de media, todo lo resuelto o cerrado en el periodo${headsNote()}`, names: teamNames() }),
+      kpis(kpiCo(`Recibidas${each}`, volumenPorLado(m, T), (s) => num(Math.round(s.v)), { val: (s) => Math.round(s.v), note: `abiertas en el periodo${notaPorPersona(m)}`, names: nombresDeLosLados(m) }),
+        kpiCo(`Entran al día${each}`, volumenPorLado(m, T, d), (s) => dec(s.v), { val: (s) => s.v, note: `de media, en días naturales${notaPorPersona(m)}`, names: nombresDeLosLados(m) }),
+        kpiCo(`Resolvemos al día${each}`, volumenPorLado(m, closed, d), (s) => dec(s.v), { val: (s) => s.v, note: `de media, todo lo resuelto o cerrado en el periodo${notaPorPersona(m)}`, names: nombresDeLosLados(m) }),
         // de lo que entró en el periodo, lo que pasó a Resuelta el mismo día en que entró (como en la gráfica de entrantes
         // frente a atendidas: backlog.js, flowByDay)
         kpiCo('% resuelto el día que entra', shareOf(T, (i) => (C.eR?.[i] || []).includes(Math.floor(C.rep[i] / DAY))), sharePct,
@@ -109,7 +115,7 @@ export const entradaTab = (t) => {
       evolution({ views: ['flow', 'flowAll'] }),
       card(m.daily() ? 'Día a día: lo que entra, lo que se cierra y lo que queda' : 'Mes a mes: lo que entra, lo que se cierra y lo que queda', ledger(A),
         { span: 's12', sub: CMP() ? '' : `«Por cerrar»: de lo recibido cada mes, lo que sigue abierto hoy; su total son las pendientes de la pestaña Backlog. Pasa el ratón por una cabecera para ver qué cuenta.${S.from === S.to ? '' : ' Clic en un mes para filtrar; con un solo mes, día a día.'}` }),
-      CMP() ? card('Qué recibe cada uno', mixCmp(inRows, A), { span: 's12' })
+      CMP() ? card('Qué recibe cada uno', mezclaComparada(t, inRows, A), { span: 's12' })
         : card('Qué entra cada mes', matrix(inRows, months, A, { total: true, share: true, foot: { label: 'Recibidas', test: () => true }, footTop: true, corner: 'Mes de apertura →' }),
           { span: 's12', sub: 'Recibidas de cada tipo cada mes; cada bloque suma las recibidas (salvo Tarjeta, donde una PRIO cuenta dos veces). * mes incompleto. Clic en una celda para filtrar.' }));
   };
