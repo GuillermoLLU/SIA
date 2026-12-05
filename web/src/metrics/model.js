@@ -1,9 +1,11 @@
 import { enEspanol as nice, comoTitulo as title, duracion as dur } from '../metricas/compartido/ayudantes-formato.js';
 import { MESES as MONTHS } from '../metricas/compartido/constantes-formato.js';
 import { SHIFTS, SHIFT_HOURS, DAYS, slotOf, weekendOf, typeOf, slotsIn, carry, shiftWork } from './shifts.js';
-import { IA_MARKS, IA_NAMES, iaKind } from './ia.js';
+import { IA_NAMES } from './ia.js';
 import { SISU_SHIFTS, SISU_SHIFT_HOURS, shiftOf as sisuShiftOf } from './sisu-shifts.js';
 import { DIAS_DE_LA_SEMANA as DOWS } from './format-constants.js';
+import { MARCAS_DE_IA as IA_MARKS } from '../metricas/compartido/constantes-ia.js';
+import { tipoDeIa as iaKind } from '../metricas/compartido/ayudantes-ia.js';
 
 export const COMPANIES = ['Indra', 'T-Systems', 'Sin asignar / fuera'];
 export const SCOPE = { OUT: 0, SGA: 1, SISU: 2, REQUEST: 3 };

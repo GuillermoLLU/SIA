@@ -1,10 +1,6 @@
-import { FALLOS_DE_IA, IA_CON_FALLO, IA_OK, IA_SIN_REVISAR, LOS_QUE_MAS, MARCAS_DE_IA, RESUELTA_POR_LA_IA, REVISADA_OK, SIN_IA } from './constantes.js';
-
-const tipoDeIa = (marcas) => {
-  if (!(marcas & MARCAS_DE_IA)) return SIN_IA;
-  if (marcas & FALLOS_DE_IA) return IA_CON_FALLO;
-  return marcas & REVISADA_OK ? IA_OK : IA_SIN_REVISAR;
-};
+import { tipoDeIa } from '../compartido/ayudantes-ia.js';
+import { IA_CON_FALLO, IA_OK, RESUELTA_POR_LA_IA, SIN_IA } from '../compartido/constantes-ia.js';
+import { LOS_QUE_MAS } from './constantes.js';
 
 const contar = (C, i, cuenta) => {
   if (C.as[i]) cuenta.personas.add(C.as[i]);

@@ -3,7 +3,7 @@ import { claramentePeor } from '../compartido/ayudantes-reglas.js';
 import { cabeceraDeBloque } from '../compartido/ayudantes-tablas.js';
 import { MINIMO_DE_INCIDENCIAS } from '../compartido/constantes-reglas.js';
 import { SEGUN_COMO_SALE } from './constantes-calidad.js';
-import { SIN_IA } from './constantes.js';
+import { SIN_IA } from '../compartido/constantes-ia.js';
 
 const celda = (contexto, s) => (d) => {
   const v = d[1](s), total = d[1](contexto.total), peor = s.n >= MINIMO_DE_INCIDENCIAS && claramentePeor(v, total, d[3]);

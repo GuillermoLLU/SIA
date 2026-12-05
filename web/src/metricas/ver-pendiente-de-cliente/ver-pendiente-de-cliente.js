@@ -7,8 +7,8 @@ import { filtroDe } from './ayudantes-filtros.js';
 import { porGrupo } from './ayudantes-grupos.js';
 import { motivos } from './ayudantes-motivos.js';
 import { estaEsperandoAlCliente, hayNotas } from './ayudantes-pendiente.js';
-import { mttrDe } from './ayudantes-resolucion.js';
 import { DATOS_ANTIGUOS } from './constantes.js';
+import { mttrDe } from '../compartido/ayudantes-mttr.js';
 
 const filtrado = (filtro, lista, todas) => (filtro ? `<p class="mt-note" data-marca="sabana-filtrada">Filtrado: ${numero(lista.length)} de ${numero(todas.length)}, ${esc(filtro[1])} (lo que exporta la sábana). <button class="mt-jc-clear" data-cli-f="">Quitar filtro</button></p>` : '');
 

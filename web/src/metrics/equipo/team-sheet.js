@@ -1,7 +1,7 @@
 // Las columnas de la sábana de Equipo soporte (sin DOM), con el formato de la de Métricas (metrics/sheet.js). m: el modelo.
 import { duracion as dur, enEspanol as nice } from '../../metricas/compartido/ayudantes-formato.js';
-import { IA_MARKS } from '../ia.js';
 import { COLUMNAS_DE_LA_SABANA as SHEET_COLS } from '../../metricas/compartido/constantes-sabana.js';
+import { MARCAS_DE_IA as IA_MARKS } from '../../metricas/compartido/constantes-ia.js';
 
 // el título: lo que viene tras el primer «-» del resumen (delante van el centro y su código); sin nada detrás, el resumen
 export const shortTitle = (summary) => {

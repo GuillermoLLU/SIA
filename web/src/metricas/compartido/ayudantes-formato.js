@@ -39,3 +39,9 @@ export const fechaCorta = (ms) => {
 export const enEspanol = (s) => EN_ESPANOL[s] || (s === '' ? '(sin dato)' : s);
 
 export const comoTitulo = (s) => (s === '' ? '(sin dato)' : s.replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase()));
+
+export const duracionConSigno = (v) => {
+  if (v == null) return '—';
+  const texto = duracion(Math.abs(v));
+  return texto === '0 min' ? texto : `${v > 0 ? '+' : '−'}${texto}`;
+};

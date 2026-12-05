@@ -1,5 +1,6 @@
 import { cifrasDeIa } from './ayudantes-ia.js';
-import { LOS_PRIMEROS_SERVICIOS, SIN_IA } from './constantes.js';
+import { LOS_PRIMEROS_SERVICIOS } from './constantes.js';
+import { SIN_IA } from '../compartido/constantes-ia.js';
 
 const conIa = (t) => (i) => t.m.DIMS.ia.get(i) !== SIN_IA;
 

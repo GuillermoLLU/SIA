@@ -1,16 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { iaKind, iaStats, IA_OK, IA_FAIL, IA_UNREVIEWED, IA_NONE } from './ia.js';
-
-test('cómo sale una incidencia según sus marcas de IA', () => {
-  assert.equal(iaKind(0), IA_NONE);
-  assert.equal(iaKind(1 | 512), IA_NONE);              // otras marcas, sin IA
-  assert.equal(iaKind(2048), IA_UNREVIEWED);           // intervención de IA, sin revisión
-  assert.equal(iaKind(32), IA_UNREVIEWED);             // IA_SOLVED sin revisión
-  assert.equal(iaKind(2048 | 4096), IA_OK);            // revisión humana OK
-  assert.equal(iaKind(2048 | 4096 | 64), IA_FAIL);     // el fallo pesa más que la revisión OK
-  assert.equal(iaKind(8192), IA_FAIL);
-});
+import { iaStats } from './ia.js';
 
 // 6 issues: 1 y 2 de Ana (OK y fallo), 3 de Luis (sin revisar, IA_SOLVED), 4 de Luis sin IA, 5 sin responsable con IA,
 // 6 de Eva sin IA

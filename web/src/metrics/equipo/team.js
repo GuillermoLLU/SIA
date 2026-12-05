@@ -10,14 +10,13 @@
 // al ordenar por ellos, esas personas van al final.
 import { esc } from '../../ui/html.js';
 import { SCOPE, slaText } from '../model.js';
-import { numero as num, enPorcentaje as pct, duracion as dur } from '../../metricas/compartido/ayudantes-formato.js';
+import { duracion as dur, duracionConSigno as signedDur, enPorcentaje as pct, numero as num } from '../../metricas/compartido/ayudantes-formato.js';
 import { compareFigure } from '../compare.js';
 import { monthTicks } from '../plot.js';
 import { shiftCounts, perTurn, teamPerTurn } from './per-shift.js';
 import { weekdayAverages } from './weekdays.js';
 import { dailyActivity, turnsByDay, comparePerDay, activityPanel, axisDay } from './activity.js';
 import { DIAS_DE_LA_SEMANA as DOWS } from '../format-constants.js';
-import { duracionConSigno as signedDur } from '../format.js';
 import { decimal as dec } from '../../metricas/compartido/ayudantes-formato.js';
 
 const MIN = 10;

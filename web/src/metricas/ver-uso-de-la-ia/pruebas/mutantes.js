@@ -11,8 +11,6 @@ export const MUTANTES = [
   { fichero: "../ayudantes-comparar.js", busca: "const primero = m.S.sides[0].people || !m.S.sides[1].people ? 0 : 1, modulos = porPersona ? modulosDeLaPersona(t, filas, new Set(porLado[primero])) : [];", cambia: "const primero = m.S.sides[0].people && !m.S.sides[1].people ? 0 : 1, modulos = porPersona ? modulosDeLaPersona(t, filas, new Set(porLado[primero])) : [];", pruebas: ["./ia.test.js"] },
   { fichero: "../ayudantes-comparar.js", busca: "porPersona && modulos.length ? moduloAModulo(t, filas, modulos, primero, notas) : '',", cambia: "porPersona || modulos.length ? moduloAModulo(t, filas, modulos, primero, notas) : '',", pruebas: ["./ia.test.js"] },
   { fichero: "../ayudantes-formato.js", busca: "export const porVolumen = (v, x) => (x.H > 1 ? decimal(v) : numero(v));", cambia: "export const porVolumen = (v, x) => (x.H >= 1 ? decimal(v) : numero(v));", pruebas: ["./ia.test.js"] },
-  { fichero: "../ayudantes-ia.js", busca: "if (!(marcas & MARCAS_DE_IA)) return SIN_IA;", cambia: "", pruebas: ["./ia.test.js"] },
-  { fichero: "../ayudantes-ia.js", busca: "if (marcas & FALLOS_DE_IA) return IA_CON_FALLO;", cambia: "", pruebas: ["./ia.test.js"] },
   { fichero: "../ayudantes-ia.js", busca: "if (C.as[i]) cuenta.personas.add(C.as[i]);", cambia: "", pruebas: ["./ia.test.js"] },
   { fichero: "../ayudantes-ia.js", busca: "if (tipo === SIN_IA) return;", cambia: "if (tipo !== SIN_IA) return;", pruebas: ["./ia.test.js"] },
   { fichero: "../ayudantes-ia.js", busca: "if (tipo === SIN_IA) return;", cambia: "", pruebas: ["./ia.test.js"] },

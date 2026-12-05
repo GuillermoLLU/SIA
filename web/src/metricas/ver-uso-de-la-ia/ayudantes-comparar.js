@@ -4,7 +4,8 @@ import { NOTA_DEL_MES } from '../compartido/constantes-notas.js';
 import { MINIMO_PARA_MEJOR } from '../compartido/constantes-reglas.js';
 import { filasDeIa, filasDelTrabajo, paresDeIa } from './ayudantes-pares.js';
 import { COMO_SALE, PARES } from './constantes-pares.js';
-import { GRUPOS_DEL_TRABAJO, MODULOS_DE_LA_PERSONA, SIN_IA } from './constantes.js';
+import { GRUPOS_DEL_TRABAJO, MODULOS_DE_LA_PERSONA } from './constantes.js';
+import { SIN_IA } from '../compartido/constantes-ia.js';
 
 const cifra = (t, lados, [etiqueta, valor, formato, mejor, nota, n = (s) => s.n]) => t.ch.kpiCo(etiqueta, lados.map((s) => ({ n: n(s), v: valor(s) })), (x) => (x.v == null ? '—' : formato(x.v)),
   { val: (x) => x.v, better: lados.every((s) => n(s) >= MINIMO_PARA_MEJOR) ? mejor : null, note: nota, names: t.teamNames() });

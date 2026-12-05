@@ -4,7 +4,6 @@
 import { esc } from '../../ui/html.js';
 import { numero as num, enPorcentaje as pct, duracion as dur } from '../../metricas/compartido/ayudantes-formato.js';
 import { slaText } from '../model.js';
-import { IA_MARKS } from '../ia.js';
 import { SHIFTS } from '../shifts.js';
 import { monthVsPrev as monthVsPrevOf } from '../flow.js';
 import { TABS, QUESTIONS, DAY_NOTE } from './common.js';
@@ -12,6 +11,7 @@ import { evolutionOf } from './evolucion.js';
 import { DIA as DAY } from '../../metricas/compartido/constantes-tiempo.js';
 import { conRaya as opt, decimal as dec } from '../../metricas/compartido/ayudantes-formato.js';
 import { NOTA_DEL_MES as MONTH_NOTE } from '../../metricas/compartido/constantes-notas.js';
+import { MARCAS_DE_IA as IA_MARKS } from '../../metricas/compartido/constantes-ia.js';
 
 export const historicoTab = (t) => {
   const { m, ch, shareOf, grid, ask, slaPct, days } = t;

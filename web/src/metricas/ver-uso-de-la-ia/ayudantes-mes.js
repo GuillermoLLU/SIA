@@ -6,7 +6,8 @@ import { MINIMO_DE_INCIDENCIAS } from '../compartido/constantes-reglas.js';
 import { barraDeIa } from './ayudantes-barra.js';
 import { conUnDecimal } from './ayudantes-formato.js';
 import { cifrasDeIa } from './ayudantes-ia.js';
-import { COLUMNAS_DEL_MES, GRUPOS_DEL_MES, SIN_IA } from './constantes.js';
+import { COLUMNAS_DEL_MES, GRUPOS_DEL_MES } from './constantes.js';
+import { SIN_IA } from '../compartido/constantes-ia.js';
 
 const parteDe = (m, filas) => ({ s: cifrasDeIa(filas, m.C), r: m.stats(filas.filter((i) => m.DIMS.ia.get(i) !== SIN_IA)) });
 

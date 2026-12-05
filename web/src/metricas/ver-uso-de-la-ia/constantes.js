@@ -1,11 +1,3 @@
-export const MARCAS_DE_IA = 32 | 64 | 2048 | 4096 | 8192;
-export const RESUELTA_POR_LA_IA = 32;
-export const FALLOS_DE_IA = 64 | 8192;
-export const REVISADA_OK = 4096;
-export const IA_OK = 0;
-export const IA_CON_FALLO = 1;
-export const IA_SIN_REVISAR = 2;
-export const SIN_IA = 3;
 export const REPARTO = [['Revisada OK', 'ok', 'mt-ia0'], ['Con fallo', 'fail', 'mt-ia1'], ['Sin revisar', 'unrev', 'mt-ia2']];
 export const GRUPOS_DEL_TRABAJO = [['Volumen', 1], ['Uso de IA', 3], ['Cómo sale, de las de IA', 2]];
 export const GRUPOS_DEL_MES = [['Volumen', [['Recibidas', 'Incidencias recibidas en el mes y su parte del total.']]],

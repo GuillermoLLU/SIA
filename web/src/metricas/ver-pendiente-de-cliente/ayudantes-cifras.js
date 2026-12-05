@@ -1,9 +1,9 @@
-import { duracion, numero } from '../compartido/ayudantes-formato.js';
-import { duracionConSigno } from './ayudantes-duracion.js';
+import { duracion, duracionConSigno, numero } from '../compartido/ayudantes-formato.js';
 import { cifraOSinDato, conRebotes, enPendiente, hayNotas, media, sinReclamar } from './ayudantes-pendiente.js';
-import { idmttrDe, mttrDe } from './ayudantes-resolucion.js';
+import { idmttrDe } from './ayudantes-resolucion.js';
 import { NOTA_EN_PENDIENTE, NOTA_IDMTTR, NOTA_MTTR, NOTA_PENDIENTES, NOTA_REBOTES, NOTA_SIN_RECLAMAR } from './constantes.js';
 import { eleccion } from './ayudantes-filtros.js';
+import { mttrDe } from '../compartido/ayudantes-mttr.js';
 
 const cuantas = (m, filas, cumple) => (hayNotas(m) ? filas.filter((i) => cumple(m, i)).length : null);
 

@@ -4,11 +4,11 @@ import { createModel } from '../model.js';
 import { createCharts } from '../charts.js';
 import { createTabs, TABS } from '../tabs.js';
 import { data, PESTANAS } from '../fixture.js';
-import { mttrOf } from '../resolution.js';
 import { iaStats } from '../ia.js';
 import { duracion as dur, enPorcentaje as pct } from '../../metricas/compartido/ayudantes-formato.js';
 import { dayBuckets, bucketTicks } from '../plot.js';
 import { DIA as DAY } from '../../metricas/compartido/constantes-tiempo.js';
+import { mttrDe as mttrOf } from '../../metricas/compartido/ayudantes-mttr.js';
 
 const setup = (sides) => {
   const m = createModel(data()); m.S.sides = sides; m.refilter();
@@ -270,8 +270,8 @@ test('Resumen, mes a mes: debajo de la corona, un mes por fila y la media del a�
 });
 
 test('la corona, con el IDMTTR de sus abiertas: la suma de (edad − MTTR) / N, con el MTTR y N del conjunto (resueltas + abiertas)', async () => {
-  const { mttrOf, hoursOf } = await import('../resolution.js');
-  const { duracionConSigno: signedDur } = await import('../format.js');
+  const { mttrDe: mttrOf, horasDe: hoursOf } = await import('../../metricas/compartido/ayudantes-mttr.js');
+  const { duracionConSigno: signedDur } = await import('../../metricas/compartido/ayudantes-formato.js');
   const { m, tabs } = setup([{ company: 0 }, null]);
   const html = tabs.render('resumen', m.rows()), at = html.indexOf('>En qué estado está</h3>'), ring = html.slice(at, html.indexOf('</section>', at));
   const all = m.today().filter((i) => m.SIDE[i] === 0), open = all.filter((i) => m.OPEN[i] && m.C.rep[i] < m.S.d1), base = mttrOf(m, all);

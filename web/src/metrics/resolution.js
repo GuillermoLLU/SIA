@@ -2,23 +2,11 @@
 // personas, lo resuelto de cada lado.
 // m: el modelo (model.js).
 import { isEscalated, JIRA_OPEN } from './model.js';
+import { horasDe as hoursOf, mttrDe as mttrOf } from '../metricas/compartido/ayudantes-mttr.js';
 
 export const solved = (m) => (i) => m.DIMS.tb.get(i) < 8;
 export const escalated = (m) => (i) => isEscalated(m.C, i);
 
-// El MTTR (#48): (TTR de las resueltas + lo que llevan abiertas las que siguen abiertas) / cuántas son; una cancelada sin
-// resolver no cuenta. hoursOf: lo de una (null si no cuenta). → { mttr, n } (sin ninguna, mttr null).
-export const hoursOf = (m, i) => (m.C.res[i] >= 0 ? Math.max(m.C.res[i] - m.C.rep[i], 0) : m.OPEN?.[i] ? Math.max(m.SNAP - m.C.rep[i], 0) : null);
-export const mttrOf = (m, list) => {
-  let sum = 0, n = 0;
-  for (const i of list) { const h = hoursOf(m, i); if (h != null) { sum += h; n++; } }
-  return { mttr: n ? sum / n : null, n };
-};
-// IDMTTR (#48): cuánto mueve una incidencia el MTTR de todas (base, mttrOf): (sus horas − MTTR) / cuántas son. Positivo,
-// lo sube; negativo, lo baja. Sin dato, null.
-export const idmttr = (h, base) => (h == null || base.mttr == null ? null : (h - base.mttr) / base.n);
-// El IDMTTR de un grupo: el MTTR de all menos el de all sin las de list (lo que está en list y no en all no lo mueve).
-// Sin MTTR con o sin ellas, null.
 export const idmttrOf = (m, all, list) => {
   const out = new Set(list), base = mttrOf(m, all), rest = mttrOf(m, all.filter((i) => !out.has(i)));
   return base.mttr == null || rest.mttr == null ? null : base.mttr - rest.mttr;

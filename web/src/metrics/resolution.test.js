@@ -1,17 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { hoursOf, mttrOf, idmttr, idmttrOf, escalated, escalationTimes, jiraComparison, toggleProject, variation, JIRA_MAX } from './resolution.js';
-
-test('MTTR e IDMTTR (#48): las abiertas cuentan lo que llevan; una cancelada sin resolver, no; IDMTTR = (horas − MTTR) / nº', () => {
-  const m = { SNAP: 1000, OPEN: [0, 1, 0, 0], C: { rep: [0, 600, 0, 0], res: [100, -1, 700, -1] } };   // resuelta 100, abierta 400, resuelta 700, cancelada
-  assert.deepEqual([0, 1, 2, 3].map((i) => hoursOf(m, i)), [100, 400, 700, null]);
-  const base = mttrOf(m, [0, 1, 2, 3]);
-  assert.deepEqual(base, { mttr: 400, n: 3 });
-  assert.equal(idmttr(700, base), 100);       // sube el MTTR 100 min
-  assert.equal(idmttr(100, base), -100);
-  assert.equal(idmttr(null, base), null);
-  assert.equal(idmttr(10, mttrOf(m, [])), null);
-});
+import { idmttrOf, escalated, escalationTimes, jiraComparison, toggleProject, variation, JIRA_MAX } from './resolution.js';
 
 test('IDMTTR de un grupo (#48): MTTR con ellas − MTTR sin ellas; las de fuera del periodo no lo mueven', () => {
   const m = { SNAP: 1000, OPEN: [0, 1, 0, 0, 1], C: { rep: [0, 600, 0, 0, -5000], res: [100, -1, 700, -1, -1] } };   // la 4, abierta desde antes del periodo: 6000

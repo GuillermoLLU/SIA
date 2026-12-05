@@ -1,10 +1,9 @@
-import { duracion, numero } from '../compartido/ayudantes-formato.js';
-import { duracionConSigno } from './ayudantes-duracion.js';
+import { duracion, duracionConSigno, numero } from '../compartido/ayudantes-formato.js';
 import { tituloTrasElGuion } from '../compartido/ayudantes-sabana.js';
 import { COLUMNAS_DE_LA_SABANA } from '../compartido/constantes-sabana.js';
 import { enPendiente, hayNotas, motivoDe } from './ayudantes-pendiente.js';
-import { horasDe, idmttr } from './ayudantes-resolucion.js';
 import { SIN_DATO } from './constantes.js';
+import { horasDe, idmttr } from '../compartido/ayudantes-mttr.js';
 
 const compartida = (nombre) => COLUMNAS_DE_LA_SABANA.find(([n]) => n === nombre);
 

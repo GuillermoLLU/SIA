@@ -7,7 +7,8 @@ import { data, PESTANAS } from '../fixture.js';
 import { faceTabs } from '../faces.js';
 import { tones, performance, segments, clockOf, phasesOf, periodDays, dailyMedian, weekMeans } from './rendimiento.js';
 import { workMinutes } from '../hours.js';
-import { solved as solvedOf, escalated as escOf, mttrOf } from '../resolution.js';
+import { solved as solvedOf, escalated as escOf } from '../resolution.js';
+import { mttrDe as mttrOf } from '../../metricas/compartido/ayudantes-mttr.js';
 
 const setup = (ui = {}) => {
   const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();

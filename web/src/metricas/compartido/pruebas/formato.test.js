@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { comoTitulo, conRaya, decimal, duracion, enEspanol, enPorcentaje, fechaCorta, numero } from '../ayudantes-formato.js';
+import { comoTitulo, conRaya, decimal, duracion, duracionConSigno, enEspanol, enPorcentaje, fechaCorta, numero } from '../ayudantes-formato.js';
 import { MESES } from '../constantes-formato.js';
 import { enZona } from './ayudantes-zona.js';
 
@@ -47,4 +47,8 @@ test('los meses, cortos y en orden', () => {
 
 test('con raya si no hay cifra: un cero sí se escribe', () => {
   assert.deepEqual([conRaya(numero)(null), conRaya(numero)(undefined), conRaya(numero)(0), conRaya(numero)(12345)], ['—', '—', '0', '12.345']);
+});
+
+test('una duración con signo: lo que sube con +, lo que baja con −, lo que redondea a cero sin signo y sin dato una raya', () => {
+  assert.deepEqual([90, -90, 0.2, -0.3, null].map(duracionConSigno), ['+1,5 h', '−1,5 h', '0 min', '0 min', '—']);
 });

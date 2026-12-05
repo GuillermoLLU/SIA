@@ -5,8 +5,8 @@ import { createCharts } from '../charts.js';
 import { createTabs } from '../tabs.js';
 import { data, PESTANAS } from '../fixture.js';
 import { duracion as dur } from '../../metricas/compartido/ayudantes-formato.js';
-import { mttrOf } from '../resolution.js';
 import { sheetCsv } from '../sheet.js';
+import { mttrDe as mttrOf } from '../../metricas/compartido/ayudantes-mttr.js';
 
 const render = (sides, tab = 'hoy') => {
   const m = createModel(data()); m.S.sides = sides; m.refilter();
