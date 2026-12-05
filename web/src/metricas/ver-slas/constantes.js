@@ -12,3 +12,4 @@ export const HASTA_EN_CURSO = 'Media de la apertura al primer paso a En curso.';
 export const FUERA_DE_SLA = 'Empezadas tarde y abiertas que siguen sin empezar pasado el plazo.';
 export const TODAS_LAS_PRIORIDADES = 'Todas las prioridades.';
 export const FICHA = [['Volumen', ['n']], ['Empezar a tiempo', ['sla', 'slaKo', 'ip']], ['Trabajo', ['reop', 'bounce']], ['Registro', ['noIpDone', 'escNoPend', 'noCat', 'noDesc']]];
+export const TARJETAS = ['SGA', 'SISU', 'PRIO', 'Sin tarjeta'];

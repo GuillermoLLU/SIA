@@ -43,7 +43,6 @@ const herramientasDePrueba = (m) => ({
   name: (k) => NOMBRES[k],
   grid: (...partes) => `<grid>${partes.join('')}</grid>`,
   ask: (pestana, texto) => `<ask ${pestana} ${texto}>`,
-  section: (titulo) => `<h2>${titulo}</h2>`,
   noK: (k) => k === 0,
   wide: (filas, claves) => { m.ancho = [...(m.ancho ?? []), ...claves]; return filas; },
   focusCls: (filtro) => `foco-${filtro}`,

@@ -5,6 +5,7 @@ import { MINIMO_PARA_MEJOR } from '../compartido/constantes-reglas.js';
 import { mesAMesComparado } from './ayudantes-mes.js';
 import { mediaFrenteASusModulos, moduloAModulo, primeroDeLaPersona } from './ayudantes-modulos.js';
 import { tablaDeCuantoTardan } from './ayudantes-tardan.js';
+import { seccion } from '../compartido/ayudantes-seccion.js';
 
 const parteDeLasResueltas = (cifras, valor) => cifras.map((s) => ({ n: s.resolved, v: s.resolved ? valor(s) : null }));
 
@@ -26,12 +27,12 @@ const cifrasDeArriba = (t, porLado, equipo, filas) => {
 };
 
 export const comparar = (t, filas) => {
-  const { m, ch, section } = t, porLado = m.bySide(filas), equipo = m.perHead() && m.S.sides.some((x) => !x.people), empresas = !m.perHead();
+  const { m, ch } = t, porLado = m.bySide(filas), equipo = m.perHead() && m.S.sides.some((x) => !x.people), empresas = !m.perHead();
   return t.grid(t.ask('resolucion', false),
     cifrasDeArriba(t, porLado, equipo, filas),
-    section('¿Cuánto tardamos?'),
+    seccion('¿Cuánto tardamos?'),
     ch.card('Cuánto tardan', tablaDeCuantoTardan(t, m.rows('tb')), { span: 's12', sub: 'Lo resuelto de cada uno, sin escalar, escalado y todo, repartido según lo que tardó (cada fila suma el 100 %). En verde, quien resuelve más en menos de 24 h y menos en más de 168 h. Clic en una celda para filtrar.' }),
     ch.card('Mes a mes', mesAMesComparado(t, filas), { span: 's12', sub: `${NOTA_DEL_MES} En verde, quien va mejor (con al menos ${MINIMO_PARA_MEJOR} resueltas cada uno).${equipo ? ' Las resueltas de la empresa, la media por persona de su equipo.' : ''} Clic en un mes para filtrar.` }),
-    empresas ? '' : section('¿Qué módulos tardan más?'),
+    empresas ? '' : seccion('¿Qué módulos tardan más?'),
     empresas ? '' : ch.card('Módulo a módulo', moduloAModulo(t, filas), { span: 's12', sub: `Los 15 módulos con más resueltas de ${esc(t.name(primeroDeLaPersona(m)))}; cada uno, frente al otro en el mismo módulo. En verde, quien va mejor (con al menos ${MINIMO_PARA_MEJOR} resueltas cada uno). Clic en un módulo para filtrar.` }));
 };

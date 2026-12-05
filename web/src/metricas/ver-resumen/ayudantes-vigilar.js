@@ -3,11 +3,12 @@ import { numero } from '../compartido/ayudantes-formato.js';
 import { REABIERTA } from '../compartido/constantes-marcas.js';
 import { DIAS_PARA_VIEJA } from '../compartido/constantes-reglas.js';
 import { AYUDA_DE_A_VIGILAR, AYUDA_DE_REABIERTAS } from './constantes.js';
+import { antigua, fueraDePlazo } from './ayudantes-plazos.js';
 
 const lista = (t) => [
-  ['Fuera de plazo', t.late, 'Nunca han pasado a En curso y ya superan el plazo de su prioridad.', 'sl:4'],
+  ['Fuera de plazo', fueraDePlazo(t.m), 'Nunca han pasado a En curso y ya superan el plazo de su prioridad.', 'sl:4'],
   ['Sin tocar', (i) => t.m.DIMS.sit.get(i) === 1, 'En Asignada y sin ningún movimiento desde que se abrieron: nadie las ha mirado.', 'sit:1'],
-  [`Con más de ${DIAS_PARA_VIEJA} días`, t.old, `Llevan más de ${DIAS_PARA_VIEJA} días abiertas: si sube, el backlog envejece.`, 'age:3|age:4'],
+  [`Con más de ${DIAS_PARA_VIEJA} días`, antigua(t.m), `Llevan más de ${DIAS_PARA_VIEJA} días abiertas: si sube, el backlog envejece.`, 'age:3|age:4'],
   ['Reabiertas', (i) => (t.m.C.fl[i] & REABIERTA) !== 0, AYUDA_DE_REABIERTAS, 'q:0'],
   ['Críticas', (i) => t.m.C.pr[i] === t.m.CRIT, 'De prioridad crítica.', `pr:${t.m.CRIT}`],
   ['PRIO', (i) => t.m.DIMS.tj.get(i).includes(2), 'Priorizadas por negocio.', 'tj:2'],

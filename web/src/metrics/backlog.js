@@ -1,13 +1,8 @@
 import { isEscalated } from './model.js';
-import { isLate } from './rules.js';
 import { DIA as DAY } from '../metricas/compartido/constantes-tiempo.js';
 import { slotOf, kindOf, startOf } from './shifts.js';
-import { DIAS_PARA_VIEJA as OLD_DAYS } from '../metricas/compartido/constantes-reglas.js';
 
-export const isOld = (m) => (i) => m.SNAP - m.C.rep[i] > OLD_DAYS * DAY;
-export const late = (m) => (i) => isLate(m.OPEN[i], m.C.ip[i], m.SLA[m.C.pr[i]], m.SNAP - m.C.rep[i]);
 export const escalated = (m) => (i) => isEscalated(m.C, i);
-
 
 // El backlog al acabar cada uno de los n días desde d0 (minutos desde BASE): cuántas de `list` estaban abiertas. Una
 // issue está abierta desde su apertura hasta que se resuelve; una cancelada sin resolver, hasta su último cambio; una

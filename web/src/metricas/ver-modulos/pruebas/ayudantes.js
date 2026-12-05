@@ -38,7 +38,6 @@ export const herramientasDePrueba = (m, ui = {}) => ({
   },
   name: (k) => NOMBRES[k],
   grid: (...partes) => `<grid>${partes.join('')}</grid>`,
-  section: (titulo) => `<h2>${titulo}</h2>`,
   noK: (k) => k === 0,
   noTheme: (k) => k === 9,
   topRows: (dim, filas, n) => [{ fila: `${dim}:${n}:${filas.length}` }],

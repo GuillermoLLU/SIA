@@ -60,4 +60,11 @@ export const MUTANTES = [
   { fichero: "../ayudantes-vigilar.js", busca: "if (!t.m.CMP()) return t.ch.card('A vigilar', caja(t, P[ks[0]]), { span: 's3', tip: AYUDA_DE_A_VIGILAR });", cambia: "", pruebas: ["./resumen.test.js"] },
   { fichero: "../ayudantes-vista.js", busca: "const { m } = t, P = m.bySide(m.today()).map((l) => l.filter((i) => m.OPEN[i] && m.C.rep[i] < m.S.d1));", cambia: "const { m } = t, P = m.bySide(m.today()).map((l) => l.filter((i) => m.OPEN[i] || m.C.rep[i] < m.S.d1));", pruebas: ["./resumen.test.js"] },
   { fichero: "../ayudantes-vista.js", busca: "const { m } = t, P = m.bySide(m.today()).map((l) => l.filter((i) => m.OPEN[i] && m.C.rep[i] < m.S.d1));", cambia: "const { m } = t, P = m.bySide(m.today()).map((l) => l.filter((i) => m.OPEN[i] && m.C.rep[i] <= m.S.d1));", pruebas: ["./resumen.test.js"] },
+  { fichero: "../ayudantes-plazos.js", busca: "m.C.ip[i] < 0 && plazo", cambia: "m.C.ip[i] <= 0 && plazo", pruebas: ["./resumen.test.js"] },
+  { fichero: "../ayudantes-plazos.js", busca: "m.C.ip[i] < 0 && plazo >= 0 &&", cambia: "plazo >= 0 &&", pruebas: ["./resumen.test.js"] },
+  { fichero: "../ayudantes-plazos.js", busca: "plazo >= 0 && m.SNAP", cambia: "m.SNAP", pruebas: ["./resumen.test.js"] },
+  { fichero: "../ayudantes-plazos.js", busca: "m.SNAP - m.C.rep[i] > plazo", cambia: "m.SNAP - m.C.rep[i] >= plazo", pruebas: ["./resumen.test.js"] },
+  { fichero: "../ayudantes-plazos.js", busca: "const plazo = m.SLA[m.C.pr[i]];", cambia: "const plazo = m.SLA[1];", pruebas: ["./resumen.test.js"] },
+  { fichero: "../ayudantes-plazos.js", busca: "m.SNAP - m.C.rep[i] > DIAS_PARA_VIEJA * DIA", cambia: "m.SNAP - m.C.rep[i] >= DIAS_PARA_VIEJA * DIA", pruebas: ["./resumen.test.js"] },
+  { fichero: "../ayudantes-plazos.js", busca: "DIAS_PARA_VIEJA * DIA;", cambia: "DIAS_PARA_VIEJA;", pruebas: ["./resumen.test.js"] },
 ];

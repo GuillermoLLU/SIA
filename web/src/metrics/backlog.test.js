@@ -2,15 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createModel } from './model.js';
 import { data } from './fixture.js';
-import { late, isOld, backlogByDay, trendOf, flowByDay, flowByShift } from './backlog.js';
+import { backlogByDay, trendOf, flowByDay, flowByShift } from './backlog.js';
 
 const model = (d = data(), sides) => { const m = createModel(d); if (sides) m.S.sides = sides; m.refilter(); return m; };
-
-test('fuera de plazo y con más de 15 días, incidencia a incidencia', () => {
-  const m = model();
-  assert.deepEqual([0, 2, 3].map(late(m)), [false, true, false]);   // la 3: abierta, sin empezar y con 200 min > 2 h
-  assert.deepEqual([0, 2].map(isOld(m)), [true, false]);
-});
 
 test('el backlog al acabar cada día: abierta desde que entra hasta que se resuelve; cancelada sin resolver, hasta su último cambio', () => {
   const d = data();

@@ -6,6 +6,7 @@ import { filasDeIa, filasDelTrabajo, paresDeIa } from './ayudantes-pares.js';
 import { COMO_SALE, PARES } from './constantes-pares.js';
 import { GRUPOS_DEL_TRABAJO, MODULOS_DE_LA_PERSONA } from './constantes.js';
 import { SIN_IA } from '../compartido/constantes-ia.js';
+import { seccion } from '../compartido/ayudantes-seccion.js';
 
 const cifra = (t, lados, [etiqueta, valor, formato, mejor, nota, n = (s) => s.n]) => t.ch.kpiCo(etiqueta, lados.map((s) => ({ n: n(s), v: valor(s) })), (x) => (x.v == null ? '—' : formato(x.v)),
   { val: (x) => x.v, better: lados.every((s) => n(s) >= MINIMO_PARA_MEJOR) ? mejor : null, note: nota, names: t.teamNames() });
@@ -36,18 +37,18 @@ const moduloAModulo = (t, filas, modulos, primero, notas) => t.ch.card('Módulo 
   { span: 's12', sub: `Los 15 módulos con más incidencias de ${esc(t.name(primero))}; cada uno, frente al otro en el mismo módulo. ${notas} Clic en un módulo para filtrar.` });
 
 export const comparar = (t, filas) => {
-  const { m, ch, section } = t, porPersona = m.perHead(), porLado = m.bySide(filas), lados = paresDeIa(t, porLado), equipo = porPersona && m.S.sides.some((x) => !x.people);
+  const { m, ch } = t, porPersona = m.perHead(), porLado = m.bySide(filas), lados = paresDeIa(t, porLado), equipo = porPersona && m.S.sides.some((x) => !x.people);
   const notas = `En verde, quien va mejor (con al menos ${MINIMO_PARA_MEJOR} incidencias cada uno; en cómo sale, ${MINIMO_PARA_MEJOR} con IA).${equipo ? ' Lo de la empresa, por persona de su equipo.' : ''}`;
   const primero = m.S.sides[0].people || !m.S.sides[1].people ? 0 : 1, modulos = porPersona ? modulosDeLaPersona(t, filas, new Set(porLado[primero])) : [];
   return t.grid(t.ask('ia'),
     ch.kpis(...cifrasDeArriba(t, porLado, lados, { porPersona, equipo }).filter(Boolean)),
-    section('¿Cuánto la usamos?'),
+    seccion('¿Cuánto la usamos?'),
     ch.card('Mes a mes', t.pairTable('Mes de apertura', [PARES.vol, PARES.ia, PARES.share, PARES.ok, PARES.fail, ...(porPersona ? [PARES.avg] : [])], filasDeIa(t, filas, t.monthRows(), 'Total'), (x) => x.n, [['Volumen', 1], ['Uso de IA', 2], ['Cómo sale, de las de IA', 2], ...(porPersona ? [['Resolución', 1]] : [])]),
       { span: 's12', sub: `${NOTA_DEL_MES} ${notas} Clic en un mes para filtrar.` }),
-    section('¿En qué trabajo la usamos?'),
+    seccion('¿En qué trabajo la usamos?'),
     ch.card('En qué trabajo', t.pairTable('Corte', [PARES.vol, PARES.ia, PARES.share, PARES.part, PARES.ok, PARES.fail], filasDelTrabajo(t, filas), (x) => x.n, GRUPOS_DEL_TRABAJO),
       { span: 's12', sub: `«% de su IA»: de todas las incidencias con IA de cada uno, las de esta fila (cada bloque suma el 100 %). ${notas} Clic en una fila para filtrar.` }),
     porPersona && modulos.length ? moduloAModulo(t, filas, modulos, primero, notas) : '',
-    porPersona ? section('¿Cómo sale?') : '',
+    porPersona ? seccion('¿Cómo sale?') : '',
     porPersona ? segunComoSale(t, porLado, lados, `${notas} Clic en una fila para filtrar.`) : '');
 };

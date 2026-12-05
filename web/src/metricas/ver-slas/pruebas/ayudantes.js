@@ -35,7 +35,7 @@ const modeloDePrueba = ({ lados = UN_LADO, porCabeza = false, columnas = COLUMNA
     rows: (dim = '') => { pasos.push(`filas ${dim} ${m.S.wideKeep ? filas.map(m.S.wideKeep).join('') : 'todas'}`); return filas; },
     setPeriod: (d0, d1) => { pasos.push(`periodo ${d0}-${d1}`); Object.assign(m.S, { d0, d1 }); },
     refilter: () => { pasos.push('refiltrar'); },
-    DIMS: { ini: { get: tramoDe(columnas), label: (k) => TRAMOS[k] }, sl: { get: enSla(columnas) }, tu: { get: (i) => columnas.tu[i], label: (k) => TURNOS[k] }, we: { get: (i) => columnas.we[i], label: (k) => DIAS[k] } },
+    DIMS: { tj: { get: (i) => [columnas.tj[i]] }, ini: { get: tramoDe(columnas), label: (k) => TRAMOS[k] }, sl: { get: enSla(columnas) }, tu: { get: (i) => columnas.tu[i], label: (k) => TURNOS[k] }, we: { get: (i) => columnas.we[i], label: (k) => DIAS[k] } },
   };
   return m;
 };
@@ -58,7 +58,6 @@ const herramientasDePrueba = (m, ui) => ({
   name: (k) => NOMBRES[k],
   grid: (...partes) => `<grid>${partes.join('')}</grid>`,
   ask: (pestana, texto) => `<ask ${pestana} ${texto}>`,
-  section: (titulo) => `<h2>${titulo}</h2>`,
   noK: (k) => k === 0,
   slaPct: (s) => (s.sla == null ? '—' : `${Math.round(s.sla * 100)} %`),
   heads: () => (m.perHead() ? [3, 2] : [1, 1]),
@@ -66,7 +65,6 @@ const herramientasDePrueba = (m, ui) => ({
   focusCls: (filtro) => `foco-${filtro}`,
   monthRows: () => [1, 2, 3].map((k) => [`mes ${k}`, (i) => m.C.me[i] === k, `month:${k}`]),
   prioRows: () => m.PRIOS.map((p) => [`P${p}`, (i) => m.C.pr[i] === p, `pr:${p}`]),
-  CARD_ROWS: () => [['SGA', (i) => m.C.tj[i] === 0, 'tj:0'], ['SISU', (i) => m.C.tj[i] === 1, 'tj:1']],
   escd: (i) => m.C.es[i] === 1,
   table: (etiqueta, columnas, cuerpo, grupos) => `<tabla «${etiqueta}» ${columnas.map(([l, n]) => `${l}/${n}`).join(';')} ${grupos.map(([g, n]) => `${g}:${n}`).join(';')}>${cuerpo}</tabla>`,
   pairTable: (etiqueta, definiciones, filas, base) => `<par «${etiqueta}» ${cabeceras(definiciones)} ${filas.map((f) => `[${f.label} ${f.cls} ${f.attrs ?? ''} ${f.x.map((x) => `${celdasDelPar(definiciones, x)} base=${base(x)}`).join(' | ')}]`).join('')}>`,

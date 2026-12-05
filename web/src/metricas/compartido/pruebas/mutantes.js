@@ -110,4 +110,5 @@ export const MUTANTES = [
   { fichero: "../ayudantes-formato.js", busca: "if (v == null) return '—';", cambia: "if (v != null) return '—';", pruebas: ["./formato.test.js"] },
   { fichero: "../ayudantes-formato.js", busca: "texto === '0 min' ? texto", cambia: "texto !== '0 min' ? texto", pruebas: ["./formato.test.js"] },
   { fichero: "../ayudantes-formato.js", busca: "`${v > 0 ? '+' : '−'}${texto}`", cambia: "`${v > 0 ? '−' : '+'}${texto}`", pruebas: ["./formato.test.js"] },
+  { fichero: "../ayudantes-seccion.js", busca: " class=\"mt-sec\"", cambia: "", pruebas: ["./seccion.test.js"] },
 ];

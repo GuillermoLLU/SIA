@@ -9,6 +9,7 @@ import { tablaDeInicio } from './ayudantes-inicio.js';
 import { cifrasDeSla, personaFrenteAlEquipo, slaEsperado } from './ayudantes-sla.js';
 import { COLUMNA_DE_INCIDENCIAS, COLUMNAS_DE_REGISTRO } from './constantes-columnas.js';
 import { FILTRO_DE_DEVUELTAS, FILTRO_DE_REABIERTAS, HASTA_EN_CURSO, TODAS_LAS_PRIORIDADES } from './constantes.js';
+import { seccion } from '../compartido/ayudantes-seccion.js';
 
 const cifra = (t, cifras, [etiqueta, valor, formato, mejor, nota], filtro) => t.ch.kpiCo(etiqueta, cifras.map((s) => ({ n: s.n, v: valor(s) })), (s) => (s.v == null ? '—' : formato(s.v)),
   { val: (s) => s.v, better: mejor, note: nota, ...(filtro ? { pick: { attr: `data-kf="${filtro}"`, on: estaElegido(t.m, filtro) } } : {}) });
@@ -37,15 +38,15 @@ const cifrasDeArriba = (t, filas, empresas) => {
 };
 
 export const comparar = (t, filas, selector, filasDe) => {
-  const { m, ch, section } = t, porPersona = m.perHead(), empresas = !porPersona, equipo = porPersona && m.S.sides.some((x) => !x.people);
+  const { m, ch } = t, porPersona = m.perHead(), empresas = !porPersona, equipo = porPersona && m.S.sides.some((x) => !x.people);
   const notaDeVerde = `En verde, quien va mejor (con al menos ${MINIMO_PARA_MEJOR} incidencias cada uno).`, notaDelEquipo = equipo ? ' Las incidencias de la empresa, por persona de su equipo.' : '';
   return t.grid(t.ask('sla'), selector,
     cifrasDeArriba(t, filas, empresas),
-    section('¿Empezamos a tiempo?'),
+    seccion('¿Empezamos a tiempo?'),
     ch.card('Cuándo pasan a En curso', tablaDeInicio(t, filasDe('ini')), { span: 's12', sub: `Por prioridad, una fila por cada uno: el SLA de inicio y cómo se reparte (cada fila suma el 100 %) lo que tarda en pasar a En curso; en verde, los tramos dentro del plazo. ${notaDeVerde}${notaDelEquipo}${porPersona ? ' Cuenta a la persona responsable actual de la incidencia.' : ''} Clic en el nombre de una fila para filtrar.` }),
     ch.card('Mes a mes', t.pairTable('Mes de apertura', [COLUMNA_DE_INCIDENCIAS, ...columnasDeSla(m), ...(porPersona ? COLUMNAS_DE_REGISTRO : [])], filasPorLado(t, filas, t.monthRows(), 'Total'), (x) => x.n),
       { span: 's12', sub: `${NOTA_DEL_MES} ${notaDeVerde}${notaDelEquipo} Clic en un mes para filtrar.` }),
-    section('¿Queda bien hecho y bien registrado?'),
+    seccion('¿Queda bien hecho y bien registrado?'),
     ch.card('Por prioridad', t.pairTable('Prioridad', columnasDeCalidad(empresas), filasPorLado(t, filas, t.prioRows(), 'Todas'), (x) => x.n),
       { span: 's12', sub: `Trabajo: reabiertas y devueltas a cola. Registro: lo que falta o no se movió en Remedy.${empresas ? ' Sin «Título sin descripción»: se detecta con el diccionario de problemas de Indra, hecho con sus títulos.' : ''} ${notaDeVerde} Clic en una fila para filtrar.` }));
 };

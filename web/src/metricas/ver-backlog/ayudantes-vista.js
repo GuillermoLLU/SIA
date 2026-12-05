@@ -6,6 +6,7 @@ import { comparandoLoPendiente } from './ayudantes-pendiente.js';
 import { quienTieneQue } from './ayudantes-quien.js';
 import { ponerLaSabana } from './ayudantes-sabana.js';
 import { tarjeta } from './ayudantes-tarjeta.js';
+import { seccion } from '../compartido/ayudantes-seccion.js';
 
 const comoSeReparte = (t, abiertas) => [
   { head: 'Antigüedad', note: 'Desde que se abrió.' }, ...edades(t.m),
@@ -18,7 +19,7 @@ const comparando = (t, filas, anillo, todas, P) => {
   const lp = comparandoLoPendiente(t, t.m.today(), filas), abiertas = t.m.today().filter((i) => t.m.OPEN[i]);
   return [anillo, t.ch.kpis(...lp.kpis), losMeses(t, todas, P), t.evolution({ only: 'backlog', compact: true }),
     tarjeta(t, 'Cómo se reparte', t.mixCmp(comoSeReparte(t, abiertas), abiertas, 'Pendientes'), { span: 's12', sub: 'De cada uno, cuántas y qué parte de lo suyo. Clic en una fila para filtrar.' }),
-    t.section('¿En qué punto está lo pendiente?', ''), lp.table];
+    seccion('¿En qué punto está lo pendiente?'), lp.table];
 };
 
 const deUnLado = (t, anillo, todas, P) => [`<div class="mt-s4 mt-stackcol">${anillo}${losMeses(t, todas, P)}</div>`, t.evolution({ only: 'backlog', span: 's8', fixedScale: true }), ...loPendiente(t, t.m.today())];

@@ -11,7 +11,3 @@ export const trendDelta = ({ now, prev }) => {
 };
 
 export const shadeSoft = (v, max) => (v ? Math.round(8 + 92 * Math.pow(v / max, 0.6)) : 0);
-
-// Sin iniciar y fuera de plazo: abierta, nunca pasó a En curso y ya supera el SLA de inicio de su
-// prioridad (sla en minutos; -1 sin SLA). age: minutos desde la apertura.
-export const isLate = (open, ip, sla, age) => !!open && ip < 0 && sla >= 0 && age > sla;

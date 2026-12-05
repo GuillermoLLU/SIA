@@ -4,6 +4,7 @@ import { cabecera } from './ayudantes-cabecera.js';
 import { parte } from './ayudantes-ia.js';
 import { tablaMesAMes } from './ayudantes-mes.js';
 import { cifrasDeIa } from '../compartido/ayudantes-ia.js';
+import { seccion } from '../compartido/ayudantes-seccion.js';
 
 const extraDeLaFicha = (t) => (ficha, filas) => {
   const x = cifrasDeIa(filas, t.m.C);
@@ -16,14 +17,14 @@ const segunComoSale = (t, resueltas) => t.ch.card('Según cómo sale', tablaDeCa
   { span: 's12', sub: `Lo resuelto, según sus marcas de IA. ${NOTA_DE_PEOR} Clic en una fila para filtrar.` });
 
 export const vistaDeIa = (t, filas) => {
-  const { ch, section } = t;
+  const { ch } = t;
   return t.grid(t.ask('ia'),
     cabecera(t.m, filas, cifrasDeIa(filas, t.m.C)),
-    section('¿Cuánto la usamos?'),
+    seccion('¿Cuánto la usamos?'),
     ch.card('', tablaMesAMes(t, filas), { span: 's12' }),
-    section('¿Cómo sale?'),
+    seccion('¿Cómo sale?'),
     segunComoSale(t, filas.filter(t.solved)),
-    section('¿Dónde?'),
+    seccion('¿Dónde?'),
     ch.card('', ch.scorecard('mo', [['Volumen', ['n']], ['Con IA', ['iaN', 'iaShare']], ['Cómo sale', ['iaOk', 'iaFail']], ['Resolución', ['avg', 'd1']]],
       { id: 'ia-mo', skip: t.noK, refLabel: 'Todos los módulos', title: 'Módulos', extra: extraDeLaFicha(t), sort: 'iaN' }), { span: 's12' }));
 };

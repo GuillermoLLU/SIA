@@ -25,3 +25,4 @@ export const GRUPOS_DE_SITUACION = [['En curso', [0], 'Alguien está trabajando 
   ['Pendiente de cliente', [4], 'En Pendiente por una acción o respuesta del centro o del cliente.'],
   ['Pendiente proveedor externo', [3], 'En Pendiente por una acción de un tercero (desarrollo, proveedor…).'],
   ['Pendiente (otro motivo)', [5], 'En Pendiente con otro motivo o sin motivo informado.']];
+export const TARJETAS = ['SGA', 'SISU', 'PRIO'];

@@ -44,7 +44,6 @@ const herramientasDePrueba = (m) => ({
   name: (k) => NOMBRES[k],
   grid: (...partes) => `<grid>${partes.join('')}</grid>`,
   ask: (pestana) => `<ask ${pestana}>`,
-  section: (titulo) => `<h2>${titulo}</h2>`,
   noK: (k) => k === 0,
   heads: () => [3, 1],
   wide: (filas, claves) => { m.ancho = [...(m.ancho ?? []), claves.join(',')]; return filas; },

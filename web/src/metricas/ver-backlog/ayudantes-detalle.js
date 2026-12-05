@@ -2,6 +2,8 @@ import { REABIERTA } from '../compartido/constantes-marcas.js';
 import { edades, situaciones } from './ayudantes-calculos.js';
 import { AYUDA_DE_MAL_ESCALADAS, AYUDA_DE_REABIERTAS, FILTRO_DE_MAL_ESCALADAS, FILTRO_DE_REABIERTAS, GRUPOS_DE_SITUACION, MAL_ESCALADA } from './constantes.js';
 import { tarjeta } from './ayudantes-tarjeta.js';
+import { fueraDePlazo } from './ayudantes-plazos.js';
+import { filasPorTarjeta } from './ayudantes-tarjetas.js';
 
 const grupos = (m) => GRUPOS_DE_SITUACION.map(([label, sits, tip]) => ({ label, tip, test: (i) => sits.includes(m.DIMS.sit.get(i)), f: sits.map((k) => `sit:${k}`).join('|') }));
 
@@ -11,7 +13,7 @@ const filasDeEstado = (t, abiertas, suyas) => {
     { head: 'Situación', note: 'Suman las pendientes.' },
     ...grupos(m).filter((x) => abiertas.some(x.test)).map((s) => ({ ...s, test: de(s.test) })),
     { head: 'A vigilar', note: 'Dentro de las pendientes.' },
-    { label: 'Fuera de plazo', tip: 'Sin iniciar: nunca han pasado a En curso y ya superan su SLA.', test: de(t.late), f: 'sl:4' },
+    { label: 'Fuera de plazo', tip: 'Sin iniciar: nunca han pasado a En curso y ya superan su SLA.', test: de(fueraDePlazo(m)), f: 'sl:4' },
     { label: 'Sin tocar', tip: 'En Asignada y sin ningún movimiento desde que se abrieron: nadie las ha mirado.', test: de((i) => m.DIMS.sit.get(i) === 1), f: 'sit:1' },
     { label: 'Escaladas', tip: 'Han estado en Pendiente de un tercero.', test: de(t.escd), f: 'es:1' },
     { label: 'Mal escaladas', tip: AYUDA_DE_MAL_ESCALADAS, test: de((i) => (m.C.fl[i] & MAL_ESCALADA) !== 0), f: FILTRO_DE_MAL_ESCALADAS },
@@ -23,7 +25,7 @@ const filasDeEstado = (t, abiertas, suyas) => {
 
 const tablas = (t, hoy, suyas) => {
   const { m } = t, { matrix } = t.ch, abiertas = hoy.filter((i) => m.OPEN[i] && suyas(i)), sit = situaciones(m).filter((x) => abiertas.some(x.test)), edad = edades(m);
-  const prioridadYTarjeta = [{ head: 'Prioridad' }, ...t.asRows(t.prioRows()), { head: 'Tarjeta', note: 'Una PRIO cuenta también en su SGA o SISU.' }, ...t.asRows(t.CARD_ROWS().filter(([c]) => c !== 'Sin tarjeta'))];
+  const prioridadYTarjeta = [{ head: 'Prioridad' }, ...t.asRows(t.prioRows()), { head: 'Tarjeta', note: 'Una PRIO cuenta también en su SGA o SISU.' }, ...t.asRows(filasPorTarjeta(m))];
   const modulos = t.topRows('mo', abiertas, 12), escaladas = abiertas.filter((i) => m.C.vt[i] > 0), st = { total: true, foot: { label: 'Pendientes', test: suyas } };
   return [
     tarjeta(t, 'En qué situación está y desde cuándo', matrix(filasDeEstado(t, abiertas, suyas), edad, abiertas, { ...st, mttr: true, share: true, of: abiertas.length, corner: 'Antigüedad →' }),

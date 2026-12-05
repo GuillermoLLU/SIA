@@ -4,12 +4,12 @@
 // gráficas (ch) y el estado de la vista (ui); cada pestaña recibe ese conjunto y saca de él lo que necesita.
 import { esc } from '../../ui/html.js';
 import { numero as num, enPorcentaje as pct, duracion as dur, enEspanol as nice } from '../../metricas/compartido/ayudantes-formato.js';
-import { COMPANIES, CARDS, ACTIVE_DAYS, share, slaText } from '../model.js';
+import { COMPANIES, ACTIVE_DAYS, share, slaText } from '../model.js';
 import { SHIFTS, SHIFT_HOURS } from '../shifts.js';
 import { pairTable as pairTableOf } from '../pair-table.js';
 import { isPicked } from '../view.js';
 import { monthsIn as monthsOf, resolvedAt, startedAt } from '../flow.js';
-import { late as lateOf, isOld, escalated as escalatedOf } from '../backlog.js';
+import { escalated as escalatedOf } from '../backlog.js';
 import { blocksOf } from '../pieces.js';
 import { cabeceraDeBloque as blockHead } from '../../metricas/compartido/ayudantes-tablas.js';
 import { solved as solvedOf } from '../resolution.js';
@@ -64,7 +64,7 @@ export const createCommon = (m, ch, ui) => {
   const monthRows = () => monthsIn().map((k) => [`${m.monthName(k)}${k === LASTM ? '*' : ''}`, (i) => MONTH[i] === k, `month:${k}`]);
   const prioRows = () => PRIOS.map((p) => [nice(DI.prio[p]), (i) => C.pr[i] === p, `pr:${p}`]);
   const asRows = (rows) => rows.map(([label, test, f]) => ({ label, test, f }));
-  const late = lateOf(m), old = isOld(m), escd = escalatedOf(m), solved = solvedOf(m), resAt = resolvedAt(m), startAt = startedAt(m);
+  const escd = escalatedOf(m), solved = solvedOf(m), resAt = resolvedAt(m), startAt = startedAt(m);
   // lo de cada lado que cumple algo: { n, v } con v la proporción (para kpiCo y las cifras del resumen)
   const shareOf = (T, test) => T.map((l) => ({ n: l.length, v: share(l, test) }));
 
@@ -74,8 +74,6 @@ export const createCommon = (m, ch, ui) => {
   const tipOf = (h) => String(h).replace(/<[^>]+>/g, '');
   const ask = (tab, text = true) => (ui.subTips ? `<p class="mt-ask"><b${text ? ` data-tip="${esc(tipOf(QUESTIONS[tab][1]))}"` : ''}>${QUESTIONS[tab][0]}</b></p>`
     : `<p class="mt-ask"><b>${QUESTIONS[tab][0]}</b>${text ? `<span>${QUESTIONS[tab][1]}</span>` : ''}</p>`);
-  const section = (t, small = '') => (ui.subTips && small ? `<h2 class="mt-sec" data-tip="${esc(tipOf(small).replace(/^./, (c) => c.toUpperCase()))}">${t}</h2>`
-    : `<h2 class="mt-sec">${t}${small ? `<small>${small}</small>` : ''}</h2>`);
 
   // Tabla de cortes fijos (prioridad, ámbito, turno, día…): una fila por corte; la diferencia entre los lados o el valor del único que se mira.
   const SLICE = {
@@ -94,7 +92,6 @@ export const createCommon = (m, ch, ui) => {
     return `<tr ${f ? `class="mt-clk ${focusCls(f)}" data-f${f.includes('|') ? '2' : ''}="${f}"` : ''}><td>${label}</td>${cols.map((c) => `<td class="mt-num">${cell(st, SLICE[c])}</td>`).join('')}</tr>`;
   }).join('')); };
   const cardsOf = (i) => m.DIMS.tj.get(i);
-  const CARD_ROWS = () => CARDS.map((c, k) => [c, (i) => cardsOf(i).includes(k), `tj:${k}`]);
   const days = () => m.periodSlots().reduce((a, b) => a + b, 0) / 3;
 
   // filas de una dimensión: las n con más issues en `list` y, si hay más, «Resto» (así la tabla suma el total)
@@ -165,7 +162,7 @@ export const createCommon = (m, ch, ui) => {
   const filterPicks = () => `${systemPicker('mt-seg mt-seg-sm')}${prioPicker(m.today(false, 'pr').filter((i) => m.OPEN[i]), 'mt-seg mt-seg-sm')}`;
 
   const t = { m, ch, ui, name, wide, focusCls, noK, prioPicker, filterPicks, noTheme, REQ, slaPct, monthsIn, heads, sideLabel, monthRows, prioRows, asRows,
-    late, old, escd, solved, resAt, startAt, shareOf, grid, ask, section, SLICE, cell, table, slices, cardsOf, CARD_ROWS, days, topRows,
+    escd, solved, resAt, startAt, shareOf, grid, ask, SLICE, cell, table, slices, cardsOf, days, topRows,
     volume, teamNames, headsNote, sideTable, mixCmp, pairTable };
   return Object.assign(t, { evolution: evolutionOf(t) });
 };
