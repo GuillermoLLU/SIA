@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanGithub, cleanJira, cleanSnowflake, SNOWFLAKE, activeGithubToken, userEnv, cleanEnv, migrate } from './config.js';
+import { cleanGithub, cleanJira, cleanRemedy, cleanSnowflake, SNOWFLAKE, activeGithubToken, userEnv, cleanEnv, migrate } from './config.js';
 
 test('cleanGithub: entradas con token, nombres por defecto, tope 20 y la activa tiene que existir', () => {
   const g = cleanGithub({ keys: [{ token: ' t1 ' }, { id: 'w', name: ' Trabajo ', token: 't2' }, { token: '' }, null], activeId: 'w' });
@@ -37,4 +37,9 @@ test('migrate: usuarios locales y github antiguo; sin nada que migrar, null', ()
   assert.deepEqual(migrate({ users: [1], sessions: [{ hash: 'a' }, { hash: 'b', refreshToken: 'r' }] }, live), { sessions: [{ hash: 'b', refreshToken: 'r' }] });
   assert.deepEqual(migrate({ github: { token: 'old' } }, live), { github: { keys: [{ id: 'gh1', name: 'Principal', token: 'old' }], activeId: 'gh1' } });
   assert.equal(migrate({ github: { keys: [], activeId: null } }, live), null);
+});
+
+test('cleanRemedy: URL sin barra final, usuario acotado y sin espacios, y sin nada, todo vacío', () => {
+  assert.deepEqual(cleanRemedy({ baseUrl: ' https://remedy.x.com/ ', user: ' ana ', password: 'p w' }), { baseUrl: 'https://remedy.x.com', user: 'ana', password: 'p w' });
+  assert.deepEqual(cleanRemedy(undefined), { baseUrl: '', user: '', password: '' });
 });

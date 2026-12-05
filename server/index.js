@@ -25,7 +25,8 @@ import { trustSystemCerts, readSystemCerts } from './shared/certs.js';
 import { onVpn } from './shared/vpn.js';
 import { createRouter } from './router.js';
 import { createConfigStore } from './config/store.js';
-import { userEnv, cleanEnv, cleanSnowflake, cleanJira } from './config/config.js';
+import { userEnv, cleanEnv, cleanSnowflake, cleanJira, cleanRemedy } from './config/config.js';
+import { createRemedyClient } from './remedy/client.js';
 import { configRoutes } from './config/routes.js';
 import { createLock } from './lock/service.js';
 import { lockRoutes } from './lock/routes.js';
@@ -161,7 +162,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const routes = {
     auth: authRoutes(auth, { ...http_, onSession: assigned.login, onLogout: assigned.clear, platform, preflight }),
     lock: lockRoutes(lock, http_),
-    config: configRoutes(config, { ...http_, version }),
+    config: configRoutes(config, { ...http_, version, remedy: createRemedyClient({ config: () => cleanRemedy(config.read().remedy) }) }),
     providers: providersRoutes(copilotAuth, http_),
     users: usersRoutes(users, { ...http_, syncKeys, assignKnowledge: (jwt, userId, ids) => knowledge.setProjects(jwt, userId, ids), refreshProfile: (token) => auth.refreshProfile(token) }),
     knowledge: knowledgeRoutes(knowledge, { ...http_, syncKeys, onChange: (who) => assigned.reload(who.token) }),

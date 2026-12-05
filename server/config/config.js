@@ -21,6 +21,14 @@ export const cleanGithub = (g) => {
 
 export const cleanJira = (j) => ({ baseUrl: String(j?.baseUrl || '').trim(), token: String(j?.token || '').trim() });
 
+// Remedy (remedy/client.js): la URL de su API, la del real o la del Remedy falso
+// (npm run remedy-falso), sin barra final, y el usuario y la contraseña de la persona.
+export const cleanRemedy = (r) => ({
+  baseUrl: String(r?.baseUrl || '').trim().replace(/\/+$/, ''),
+  user: String(r?.user || '').trim().slice(0, 200),
+  password: String(r?.password || ''),
+});
+
 // Snowflake (Métricas): quién consulta. Sin secretos: se entra por SSO. El rol y el
 // warehouse, los de soporte si no se dice otro.
 export const SNOWFLAKE = { role: 'R_SGA_USERS', warehouse: 'COMMON_USERS_WH' };

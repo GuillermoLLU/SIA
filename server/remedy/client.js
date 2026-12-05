@@ -1,0 +1,86 @@
+// Remedy (E/S): SIA habla con él por su API REST de Helix, con el usuario y la
+// contraseña de cada persona (⚙️ Configuración → Conexiones → Remedy). Esos datos
+// dan un token (POST /api/jwt/login) que se guarda en memoria y se reutiliza
+// hasta que Remedy lo rechaza; entonces se vuelve a entrar una vez.
+//
+// Elegir el real o el falso (server/remedy-falso, npm run remedy-falso) es
+// solo la URL: los dos hablan igual. Los rechazos de Remedy llegan a la persona
+// con su texto, para que sepa qué le falta (un permiso, un campo…).
+//
+// config: () => { baseUrl, user, password } (config/config.js: cleanRemedy).
+// fetch: el de Node (se inyecta para las pruebas).
+
+const INCIDENT = 'HPD:IncidentInterface';
+
+const fail = (message, status = 503) => Object.assign(new Error(message), { status });
+
+// El texto de un rechazo de Remedy: [{ messageText, messageAppendedText, messageNumber }]
+const remedyText = (body) => {
+  const m = Array.isArray(body) ? body[0] : null;
+  if (!m?.messageText) return '';
+  return `${m.messageText}${m.messageAppendedText ? ` (${m.messageAppendedText})` : ''}${m.messageNumber ? ` · ARERR ${m.messageNumber}` : ''}`;
+};
+
+// Un rechazo o un fallo de red, en lo que la persona puede hacer
+export const explain = (e, baseUrl) => {
+  if (e.remedy) {
+    if (e.status === 401) return fail(`Remedy no acepta el usuario o la contraseña: revísalos en ⚙️ Configuración → Conexiones → Remedy. (${e.remedy})`, 401);
+    if (e.status === 403) return fail(`Remedy dice que no tienes permiso: ${e.remedy}`, 403);
+    return fail(`Remedy: ${e.remedy}`, e.status >= 500 ? 503 : e.status);
+  }
+  if (/ENOTFOUND|ECONNREFUSED|ETIMEDOUT|fetch failed|CERT|certificate/i.test(`${e?.code} ${e?.message} ${e?.cause?.code}`)) {
+    return fail(`No se llega a Remedy en ${baseUrl}: comprueba la URL y la VPN (o que el Remedy falso esté arrancado).`);
+  }
+  return fail(`Remedy: ${e?.message || 'error desconocido'}`);
+};
+
+export const createRemedyClient = ({ config, fetch = globalThis.fetch }) => {
+  let session = null;   // { key, token }: el token de esa URL y ese usuario
+
+  const settings = () => {
+    const c = config();
+    if (!c.baseUrl || !c.user || !c.password) throw fail('Falta configurar Remedy en ⚙️ Configuración → Conexiones → Remedy.', 400);
+    return c;
+  };
+  const answer = async (res) => {
+    const text = await res.text();
+    if (res.ok) return text;
+    let body = null;
+    try { body = JSON.parse(text); } catch { /* sin cuerpo de Remedy */ }
+    throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status, remedy: remedyText(body) || `HTTP ${res.status}` });
+  };
+
+  const login = async ({ baseUrl, user, password }) => {
+    const res = await fetch(`${baseUrl}/api/jwt/login`, { method: 'POST', body: new URLSearchParams({ username: user, password }) });
+    return answer(res);
+  };
+  const tokenFor = async (c) => {
+    const key = `${c.baseUrl}\n${c.user}\n${c.password}`;
+    if (session?.key !== key) session = { key, token: await login(c) };
+    return session.token;
+  };
+
+  // una petición a la API con el token; si Remedy lo da por caducado, se entra otra vez
+  const request = async (method, route) => {
+    const c = settings();
+    try {
+      const send = async () => fetch(`${c.baseUrl}/api/arsys/v1/${route}`, { method, headers: { Authorization: `AR-JWT ${await tokenFor(c)}`, Accept: 'application/json' } });
+      let res = await send();
+      if (res.status === 401) { session = null; res = await send(); }
+      const text = await answer(res);
+      return text ? JSON.parse(text) : null;
+    } catch (e) {
+      if (e.status === 401) session = null;
+      throw explain(e, c.baseUrl);
+    }
+  };
+
+  return {
+    // Probar la conexión: entrar y leer una incidencia → { ok, user, url }
+    async check() {
+      const { baseUrl, user } = settings();
+      await request('GET', `entry/${encodeURIComponent(INCIDENT)}?limit=1&fields=values(Incident Number)`);
+      return { ok: true, user, url: baseUrl };
+    },
+  };
+};

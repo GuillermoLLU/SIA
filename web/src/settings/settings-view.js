@@ -1,9 +1,9 @@
 // Configuración (el modal): sus secciones, la versión y las conexiones
-// (Jira, GitHub y el usuario de Snowflake de las Métricas). Lo demás (el PIN, los enlaces) se
+// (Jira, Remedy, GitHub y el usuario de Snowflake de las Métricas). Lo demás (el PIN, los enlaces) se
 // cuelga de onOpen para releer su estado al abrirse, y de onPane al entrar en una sección.
 import { esc } from '../ui/html.js';
 import { setStatus, prefersReducedMotion } from '../ui/dom.js';
-import { jiraConfig, ghMask, addGithubKey, removeGithubKey, toggleGithubKey } from './credentials.js';
+import { jiraConfig, remedyConfig, ghMask, addGithubKey, removeGithubKey, toggleGithubKey } from './credentials.js';
 import { headOf } from './head.js';
 
 export const mountSettings = ({ api }) => {
@@ -62,6 +62,24 @@ export const mountSettings = ({ api }) => {
     } catch (err) { setStatus(jiraStatus, `no se pudo guardar: ${err.message}`, 'bad'); }
   });
 
+  // Remedy: la URL decide si es el real o el falso; Probar guarda y entra con lo escrito
+  const remedyUrl = $('remedy-url-input'), remedyUser = $('remedy-user-input'), remedyPassword = $('remedy-password-input'), remedyStatus = $('remedy-status');
+  const saveRemedy = () => api('/config', { method: 'PUT', body: { remedy: remedyConfig(remedyUrl.value, remedyUser.value, remedyPassword.value) } });
+  $('remedy-save').addEventListener('click', async () => {
+    try {
+      await saveRemedy();
+      setStatus(remedyStatus, 'guardado ✓', 'ok');
+    } catch (err) { setStatus(remedyStatus, `no se pudo guardar: ${err.message}`, 'bad'); }
+  });
+  $('remedy-check').addEventListener('click', async () => {
+    setStatus(remedyStatus, 'probando…');
+    try {
+      await saveRemedy();
+      const r = await api('/config/remedy/check', { method: 'POST' });
+      setStatus(remedyStatus, `conectado ✓ — ${r.user} lee incidencias en ${r.url}`, 'ok');
+    } catch (err) { setStatus(remedyStatus, err.message, 'bad'); }
+  });
+
   // Snowflake: solo quién consulta (se entra por SSO). El rol y el warehouse están fijados en la configuración: aquí no se tocan.
   const sfUser = $('sf-user-input'), sfStatus = $('sf-status');
   $('sf-save').addEventListener('click', async () => {
@@ -108,6 +126,7 @@ export const mountSettings = ({ api }) => {
   // pane: abrir ya en una sección (Skills, al volver del editor)
   const open = async (pane = null) => {
     setStatus(jiraStatus, '');
+    setStatus(remedyStatus, '');
     setStatus(sfStatus, '');
     setStatus(ghStatus, '');
     showSide(false);
@@ -119,6 +138,9 @@ export const mountSettings = ({ api }) => {
       if (cfg.version) version.textContent = `SIA v${cfg.version}`;
       jiraUrl.value = cfg.jira?.baseUrl || '';
       jiraToken.value = cfg.jira?.token || '';
+      remedyUrl.value = cfg.remedy?.baseUrl || '';
+      remedyUser.value = cfg.remedy?.user || '';
+      remedyPassword.value = cfg.remedy?.password || '';
       sfUser.value = cfg.snowflake?.user || '';
       gh = { keys: Array.isArray(cfg.github?.keys) ? cfg.github.keys : [], activeId: cfg.github?.activeId || null };
       ghName.value = ''; ghToken.value = '';

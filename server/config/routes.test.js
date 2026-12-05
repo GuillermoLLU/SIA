@@ -2,15 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { configRoutes } from './routes.js';
 
-const setup = (cfg = {}) => {
+const setup = (cfg = {}, remedy = {}) => {
   const store = { read: () => cfg, patch: (c) => { cfg = { ...cfg, ...c }; } };
-  const route = configRoutes(store, { json: (res, status, body) => Object.assign(res, { status, body }), readBody: async (req) => req.body, version: '1.2.3' });
-  return { call: async (method, body) => { const res = {}; await route({ method, body }, res); return res; }, cfg: () => cfg };
+  const route = configRoutes(store, { json: (res, status, body) => Object.assign(res, { status, body }), readBody: async (req) => req.body, version: '1.2.3', remedy });
+  return { call: async (method, body, rest) => { const res = {}; await route({ method, body }, res, rest); return res; }, cfg: () => cfg };
 };
 
-test('GET: Jira, GitHub, Snowflake y la versión; nunca sesiones ni candado', async () => {
+test('GET: Jira, Remedy, GitHub, Snowflake y la versión; nunca sesiones ni candado', async () => {
   const { call } = setup({ jira: { baseUrl: 'u' }, github: { keys: [] }, snowflake: { user: 'ana' }, sessions: [1], lock: {} });
-  assert.deepEqual((await call('GET')).body, { jira: { baseUrl: 'u' }, github: { keys: [] },
+  assert.deepEqual((await call('GET')).body, { jira: { baseUrl: 'u' }, remedy: { baseUrl: '', user: '', password: '' }, github: { keys: [] },
     snowflake: { user: 'ana', role: 'R_SGA_USERS', warehouse: 'COMMON_USERS_WH' }, version: '1.2.3' });
 });
 
@@ -30,4 +30,19 @@ test('PUT de Snowflake con null: no revienta; queda sin usuario y con el rol y e
   const s = setup({ snowflake: { user: 'ana', role: 'R_OTRO', warehouse: 'WH_OTRO' } });
   assert.equal((await s.call('PUT', { snowflake: null })).status, 200);
   assert.deepEqual(s.cfg().snowflake, { user: '', role: 'R_OTRO', warehouse: 'WH_OTRO' });
+});
+
+test('PUT de Remedy: la URL sin barra final, el usuario sin espacios y la contraseña tal cual', async () => {
+  const s = setup();
+  await s.call('PUT', { remedy: { baseUrl: ' http://127.0.0.1:8008// ', user: ' ana ', password: ' clave ' } });
+  assert.deepEqual(s.cfg().remedy, { baseUrl: 'http://127.0.0.1:8008', user: 'ana', password: ' clave ' });
+});
+
+test('POST /remedy/check: prueba la conexión con Remedy y devuelve su respuesta o su error', async () => {
+  const ok = setup({}, { check: async () => ({ ok: true, user: 'ana', url: 'u' }) });
+  assert.deepEqual(await ok.call('POST', {}, ['remedy', 'check']), { status: 200, body: { ok: true, user: 'ana', url: 'u' } });
+  const denied = setup({}, { check: async () => { throw Object.assign(new Error('Remedy dice que no tienes permiso'), { status: 403 }); } });
+  assert.deepEqual(await denied.call('POST', {}, ['remedy', 'check']), { status: 403, body: { error: 'Remedy dice que no tienes permiso' } });
+  assert.equal((await ok.call('GET', {}, ['remedy', 'check'])).status, 404);
+  assert.equal((await ok.call('GET', {}, ['otra'])).status, 404);
 });

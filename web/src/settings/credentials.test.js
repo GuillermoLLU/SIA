@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { jiraConfig, ghMask, addGithubKey, removeGithubKey, toggleGithubKey } from './credentials.js';
+import { jiraConfig, remedyConfig, ghMask, addGithubKey, removeGithubKey, toggleGithubKey } from './credentials.js';
 
 test('jiraConfig: sin barra final ni espacios', () => {
   assert.deepEqual(jiraConfig(' https://jira.x.com/jira// ', ' t '), { baseUrl: 'https://jira.x.com/jira', token: 't' });
@@ -33,4 +33,8 @@ test('removeGithubKey y toggleGithubKey', () => {
   assert.equal(toggleGithubKey(st, 'b').activeId, 'b');
   assert.equal(toggleGithubKey(st, 'a').activeId, null);
   assert.match(toggleGithubKey(st, 'a').message, /^sin clave activa/);
+});
+
+test('remedyConfig: URL sin barra final ni espacios, usuario sin espacios y la contraseña tal cual', () => {
+  assert.deepEqual(remedyConfig(' http://127.0.0.1:8008/ ', ' ana ', ' c '), { baseUrl: 'http://127.0.0.1:8008', user: 'ana', password: ' c ' });
 });
