@@ -4,7 +4,7 @@ La pestaña «Resumen» de Métricas: cómo está lo abierto ahora y cómo va lo
 
 - **En qué estado está:** la corona de lo abierto ahora que se abrió hasta el final del periodo (también antes de él), por su estado (Asignada, Pendiente de proveedor, Pendiente de cliente, En curso y, si hay alguna, Pendiente por otro motivo), con el total y el IDMTTR (lo que mueven el MTTR esas abiertas: la suma de su edad menos el MTTR, entre cuántas son); la tarjeta entera lleva a Backlog. Arriba, el selector de SISU y SGA; con Ctrl+clic, una corona por sistema.
 - **A vigilar:** de lo de la corona, cuántas van fuera de plazo, sin tocar, con más de 15 días, reabiertas, críticas y PRIO; clic en una para filtrar.
-- **El último mes del periodo:** lo recibido en él (incidencias, % resueltas, MTTR frente al objetivo de 69 h, % dentro de SLA, calidad y uso de la IA), que lleva a «SLA y calidad», y lo abierto por prioridad, en barras que filtran toda la página.
+- **El último mes del periodo:** lo recibido en él (incidencias, MTTR, % dentro de SLA, %IQA y uso de la IA), que lleva a «SLA y calidad», y lo abierto por prioridad, en barras que filtran toda la página.
 - **Mes a mes:** lo recibido en cada mes del periodo (el primero y el último, solo con sus días dentro de él): abiertas, entrantes, entrantes y resueltas por día, MTTR, % dentro de SLA, %IQA y uso de la IA, con una flecha frente al mes anterior (en verde si mejora) y, al final, la media del año fiscal en curso, con la que se compara cada cifra.
 - **Comparando:** una corona, A vigilar y unas cifras del último mes por lado, y mes a mes con una fila por lado.
 
