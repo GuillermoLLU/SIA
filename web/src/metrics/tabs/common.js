@@ -50,7 +50,6 @@ export const createCommon = (m, ch, ui) => {
   // el nombre de cada lado; comparando con personas, la empresa es la media de su equipo («Media de Indra»)
   const sideLabel = (k) => (m.perHead() && !S.sides[k].people ? `Media de ${COMPANIES[S.sides[k].company]}` : name(k));
   // si una fila con filtro f está marcada (los filtros dobles «a|b» y las filas sin filtro, no)
-  const selRow = (f) => !!f && !f.includes('|') && isSel(f.split(':')[0], +f.split(':')[1]);
   // Centrarse en una fila sin que desaparezcan las demás (model.js, widen): las dimensiones de unos filtros («dim:k» o
   // «a:1|b:2»), lo de A con las filas que solo deja fuera el filtro de esas dimensiones y la clase de cada fila: la
   // elegida, destacada (mt-sel); las demás de esa dimensión, apagadas (mt-off)
@@ -165,7 +164,7 @@ export const createCommon = (m, ch, ui) => {
   // lo abierto ahora de cada una. Son filtros: salen con los demás y se quitan con ellos.
   const filterPicks = () => `${systemPicker('mt-seg mt-seg-sm')}${prioPicker(m.today(false, 'pr').filter((i) => m.OPEN[i]), 'mt-seg mt-seg-sm')}`;
 
-  const t = { m, ch, ui, name, wide, focusCls, noK, prioPicker, filterPicks, noTheme, REQ, slaPct, monthsIn, heads, sideLabel, selRow, monthRows, prioRows, asRows,
+  const t = { m, ch, ui, name, wide, focusCls, noK, prioPicker, filterPicks, noTheme, REQ, slaPct, monthsIn, heads, sideLabel, monthRows, prioRows, asRows,
     late, old, escd, solved, resAt, startAt, shareOf, grid, ask, section, SLICE, cell, table, slices, cardsOf, CARD_ROWS, days, topRows,
     volume, teamNames, headsNote, sideTable, mixCmp, pairTable };
   return Object.assign(t, { evolution: evolutionOf(t) });

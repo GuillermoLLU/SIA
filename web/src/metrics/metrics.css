@@ -319,9 +319,6 @@
 
 @media (max-width: 1100px) { .mt-card, .mt-s8, .mt-s6, .mt-s5, .mt-s4, .mt-s3 { grid-column: span 12; } }
 
-/* Lo pendiente (Entrada y backlog): total · en qué punto están (barra que suma el total) · a vigilar · aparte */
-.mt-stock { grid-column: span 12; display: grid; grid-template-columns: minmax(150px, 1fr) minmax(0, 2.6fr) minmax(220px, 1.3fr) minmax(150px, 1fr); gap: 12px; }
-.mt-stock.mt-st-noapart { grid-template-columns: minmax(150px, 1fr) minmax(0, 2.6fr) minmax(220px, 1.3fr); }
 /* Escalados: el selector de cómo se agrupa su tabla, encima de ella */
 .mt-esc-by { display: flex; align-items: center; gap: 10px; padding: 12px 14px 8px; font-size: 12.5px; color: var(--mt-low); }
 .mt-esc-by .mt-seg { grid-column: auto; } .mt-esc-by .mt-seg.mt-seg-sm { margin-bottom: 0; }
@@ -330,36 +327,9 @@
 .mt-hoy-picks .mt-seg { grid-column: auto; }
 /* Los selectores comunes de la barra de arriba (SISU o SGA y prioridad: tabs/common.js, filterPicks) */
 .mt-fpicks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .mt-fpicks .mt-seg { margin-bottom: 0; }
-/* sin el total (Foto de hoy: está en la corona), a la derecha de la corona */
-.mt-stock.mt-st-side { grid-column: span 8; align-self: stretch; }
-@media (max-width: 1100px) { .mt-stock.mt-st-side { grid-column: span 12; } }
-.mt-stock.mt-st-nototal { grid-template-columns: minmax(0, 2.6fr) minmax(220px, 1.3fr) minmax(150px, 1fr); }
-.mt-stock.mt-st-nototal.mt-st-noapart { grid-template-columns: minmax(0, 2.6fr) minmax(220px, 1.3fr); }
-.mt-st-big { display: flex; align-items: baseline; gap: 8px; }
-.mt-st-big b { font-size: 34px; font-weight: 700; letter-spacing: -.5px; font-variant-numeric: tabular-nums; color: var(--text); }
-.mt-st-total, .mt-st-age { border-top: 3px solid var(--mt-c0); }
+.mt-st-total { border-top: 3px solid var(--mt-c0); }
 .mt-st-apart { border-top: 3px solid var(--mt-c2); background: var(--mt-soft); }
 .mt-st-apart p b { font-size: inherit; color: var(--text); }
-.mt-st-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
-.mt-st-track { display: flex; flex: 1; height: 30px; overflow: hidden; background: var(--mt-track); }
-.mt-st-track i { display: flex; align-items: center; justify-content: center; font-size: 12px; font-style: normal; font-weight: 650; color: #fff; text-shadow: 0 0 2px rgba(0, 0, 0, .35); cursor: pointer; }
-.mt-st-track i + i { border-left: 2px solid var(--mt-card); }
-.mt-st-legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px 14px; margin-top: 12px; align-items: end; }
-.mt-st-legend > div { display: flex; flex-direction: column; gap: 2px; }
-.mt-st-legend span { font-size: 12.5px; line-height: 1.25; color: var(--mt-low); }
-.mt-st-legend span i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; }
-.mt-st-legend b { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.mt-st-legend em { font-size: 12px; font-style: normal; color: var(--mt-low); }
-/* colores de cada situación: trabajándose; en Asignada, sin tocar (aviso fuerte) o devuelta (aviso suave);
-   esperando a otros (azules claros); otro motivo (gris) */
-.mt-sit0 { background: var(--mt-c0); }
-.mt-sit1 { background: color-mix(in srgb, #c98a2b 78%, var(--text)); }
-.mt-sit2 { background: color-mix(in srgb, #c98a2b 45%, var(--mt-card)); }
-.mt-sit3 { background: color-mix(in srgb, var(--mt-c0) 55%, var(--mt-card)); }
-.mt-sit4 { background: color-mix(in srgb, var(--mt-c0) 32%, var(--mt-card)); }
-.mt-sit5 { background: var(--mt-c2); }
-@media (max-width: 1100px) { .mt-stock, .mt-stock.mt-st-noapart { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.mt-st-track i.mt-sit2, .mt-st-track i.mt-sit4, .mt-st-track i.mt-sit5 { color: var(--text); text-shadow: none; }
 
 /* Ficha por módulo (scorecard): bloques de columnas, la referencia arriba y lo que va peor en ocre */
 .mt-view table.mt-sc { table-layout: fixed; }
