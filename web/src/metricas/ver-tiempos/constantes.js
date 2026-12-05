@@ -8,7 +8,7 @@ export const LOS_PRIMEROS = 15;
 export const DESGLOSES = [['mo', 'Módulo', 'Por módulo', 'módulos', 'Qué módulo nos ocupa más'], ['ce', 'Centro', 'Por centro', 'centros', 'Qué centro nos ocupa más']];
 export const PARTES = [['En cola', 'pp0'], ['En curso', 'pp1'], ['Esperando al centro', 'pp2'], ['Esperando a terceros', 'pe1'], ['Otras esperas', 'pp3']];
 export const LEYENDA_DE_LOS_TRAMOS = `<div class="mt-legend">${PARTES.map(([l, cls]) => `<span><i class="mt-svc-${cls}"></i>${l}</span>`).join('')}</div>`;
-export const HASTA = ' Hasta escalar: de la apertura al primer Jira creado después (THesc).';
+const HASTA = ' Hasta escalar: de la apertura al primer Jira creado después (THesc).';
 export const FASES = [
   ['esc', 'Escaladas', [['En cola', `En Asignada, y lo de antes del primer cambio de estado.${HASTA}`, 'pp0'], ['En curso (Tan)', `En In Progress.${HASTA}`, 'pp1'],
     ['Esperando al centro (Tpc)', `En Pendiente esperando al centro o al cliente.${HASTA}`, 'pp2'],

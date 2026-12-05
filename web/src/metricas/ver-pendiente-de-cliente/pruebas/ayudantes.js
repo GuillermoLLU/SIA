@@ -13,7 +13,7 @@ const agrupar = (C) => (dim, filas, conFilas) => {
 
 const cifra = (formato, val) => (c) => `${formato(c)}·${val(c)}`;
 
-export const modeloDePrueba = ({ ahora = AHORA, comparando = false, columnas = COLUMNAS, situacion = SITUACION, abiertas = ABIERTAS, lado = LADO, filas = TODAS, elegido = [] } = {}) => {
+const modeloDePrueba = ({ ahora = AHORA, comparando = false, columnas = COLUMNAS, situacion = SITUACION, abiertas = ABIERTAS, lado = LADO, filas = TODAS, elegido = [] } = {}) => {
   const pasos = [];
   return {
     C: columnas, OPEN: abiertas, SNAP: ahora, pasos,
@@ -28,7 +28,7 @@ export const modeloDePrueba = ({ ahora = AHORA, comparando = false, columnas = C
   };
 };
 
-export const herramientasDePrueba = (m, ui = {}) => ({
+const herramientasDePrueba = (m, ui = {}) => ({
   m, ui,
   ch: {
     kpis: (...partes) => `<kpis>${partes.join('')}</kpis>`,

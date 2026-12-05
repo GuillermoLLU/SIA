@@ -20,7 +20,7 @@ export const modeloDePrueba = ({ comparando = false, columnas = COLUMNAS, abiert
   };
 };
 
-export const herramientasDePrueba = (m, ui = {}) => ({
+const herramientasDePrueba = (m, ui = {}) => ({
   m, ui,
   ch: { card: (titulo, cuerpo, o) => `<card «${titulo}» ${o.span} sub=«${o.sub ?? ''}»>${cuerpo}</card>` },
   name: (k) => NOMBRES[k],
