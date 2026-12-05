@@ -7,6 +7,6 @@ const cargar = (cerrar, periodo, alElegir) => {
 };
 
 export const prepararLaCarga = (fondo, cerrar, { alElegir }) => {
-  const periodo = montarElPanel(fondo.querySelector('[data-cal]'), modeloDelCalendario(new Date()));
+  const periodo = montarElPanel(fondo.querySelector('[data-cal]'), modeloDelCalendario());
   fondo.querySelector('[data-go]').addEventListener('click', () => cargar(cerrar, periodo, alElegir), { once: true });
 };

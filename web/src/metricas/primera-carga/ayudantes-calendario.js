@@ -1,6 +1,7 @@
 import { ABRE_EN_EL_ANO, DESDE_EL_ANO, DIA, MS_POR_DIA, MS_POR_MINUTO } from './constantes.js';
 
-export const modeloDelCalendario = (ahora) => {
+export const modeloDelCalendario = () => {
+  const ahora = new Date();
   const BASE = Date.UTC(DESDE_EL_ANO, 0, 1);
   const END_D = (Math.floor((ahora.getTime() - BASE) / MS_POR_DIA) + 1) * DIA;
   const minuteOf = (k) => (Date.UTC(DESDE_EL_ANO, k, 1) - BASE) / MS_POR_MINUTO;

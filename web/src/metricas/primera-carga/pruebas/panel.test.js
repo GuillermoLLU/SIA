@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { modeloDelCalendario } from '../ayudantes-calendario.js';
 import { panelDelPeriodo } from '../ayudantes-panel.js';
+import { modeloEn } from './ayudantes-calendario.js';
 import { AHORA } from './constantes.js';
 
 test('la cabecera dice el periodo y sus días, y cada lado, su nombre y su fecha', () => {
-  const h = panelDelPeriodo(modeloDelCalendario(AHORA), { from: 72, to: 74 });
+  const h = panelDelPeriodo(modeloEn(AHORA), { from: 72, to: 74 });
   assert.match(h, /<span class="mt-pp-title">Periodo<\/span><b>01\/01\/2025 – 15\/03\/2026 · 439 días<\/b>/);
   assert.match(h, /<p class="mt-pp-title">Desde<\/p>\s*<b class="mt-side-date">01\/01\/2025<\/b>/);
   assert.match(h, /<p class="mt-pp-title">Hasta<\/p>\s*<b class="mt-side-date">15\/03\/2026<\/b>/);
@@ -13,7 +13,7 @@ test('la cabecera dice el periodo y sus días, y cada lado, su nombre y su fecha
 });
 
 test('los meses: el elegido, sólido; el que se enseña tras cambiar de año, con borde; lo que no ha llegado, apagado', () => {
-  const h = panelDelPeriodo(modeloDelCalendario(AHORA), { from: 48, to: 74 });
+  const h = panelDelPeriodo(modeloEn(AHORA), { from: 48, to: 74 });
   assert.match(h, /data-pick-month="from:48" class="mt-shown" >ene</);
   assert.match(h, /data-pick-month="from:49" class="" >feb</);
   assert.match(h, /data-pick-month="to:74" class="mt-edge" >mar</);
@@ -24,18 +24,18 @@ test('los meses: el elegido, sólido; el que se enseña tras cambiar de año, co
 });
 
 test('el año: no se puede ir antes de 2020 ni después del de hoy', () => {
-  const h = panelDelPeriodo(modeloDelCalendario(AHORA), { from: 0, to: 74 });
+  const h = panelDelPeriodo(modeloEn(AHORA), { from: 0, to: 74 });
   assert.match(h, /data-year="from:-1" aria-label="Año anterior" disabled>/);
   assert.match(h, /data-pick-month="from:0" class="mt-shown" >ene</);
   assert.match(h, /data-pick-day="from:0" class="" >1</);
   assert.match(h, /data-year="to:1" aria-label="Año siguiente" disabled>/);
-  const otro = panelDelPeriodo(modeloDelCalendario(AHORA), { from: 12, to: 60 });
+  const otro = panelDelPeriodo(modeloEn(AHORA), { from: 12, to: 60 });
   assert.match(otro, /data-year="from:-1" aria-label="Año anterior" >/);
   assert.match(otro, /data-year="to:1" aria-label="Año siguiente" >/);
 });
 
 test('en enero, el año pasado aún deja ir al siguiente y el de hoy ya no; su último mes es el único que se puede elegir', () => {
-  const h = panelDelPeriodo(modeloDelCalendario(new Date('2026-01-10T08:00:00Z')), { from: 60, to: 72 });
+  const h = panelDelPeriodo(modeloEn(new Date('2026-01-10T08:00:00Z')), { from: 60, to: 72 });
   assert.match(h, /data-year="from:1" aria-label="Año siguiente" >/);
   assert.match(h, /data-year="to:1" aria-label="Año siguiente" disabled>/);
   assert.match(h, /data-pick-month="to:72" class="mt-edge" >ene</);
@@ -43,7 +43,7 @@ test('en enero, el año pasado aún deja ir al siguiente y el de hoy ya no; su �
 });
 
 test('los días: el periodo en tinte, sus extremos sólidos, hoy subrayado y lo que no ha llegado, apagado', () => {
-  const h = panelDelPeriodo(modeloDelCalendario(AHORA), { from: 71, to: 74 });
+  const h = panelDelPeriodo(modeloEn(AHORA), { from: 71, to: 74 });
   assert.match(h, /data-pick-day="from:3155040" class="mt-in" >31</);
   assert.match(h, /data-pick-day="to:3241440" class="mt-in" >1</);
   assert.match(h, /data-pick-day="to:3261600" class="mt-in mt-edge mt-today" >15</);
@@ -53,12 +53,12 @@ test('los días: el periodo en tinte, sus extremos sólidos, hoy subrayado y lo 
 });
 
 test('el primer día del periodo, sólido y en tinte', () => {
-  const h = panelDelPeriodo(modeloDelCalendario(AHORA), { from: 60, to: 73 });
+  const h = panelDelPeriodo(modeloEn(AHORA), { from: 60, to: 73 });
   assert.match(h, /data-pick-day="from:2630880" class="mt-in mt-edge" >1</);
   assert.equal((h.match(/data-pick-day="to:/g) || []).length, 28);
 });
 
 test('cada mes empieza en su día de la semana: huecos antes del día 1', () => {
-  assert.equal((panelDelPeriodo(modeloDelCalendario(AHORA), { from: 60, to: 74 }).match(/<span><\/span>/g) || []).length, 8);
-  assert.equal((panelDelPeriodo(modeloDelCalendario(AHORA), { from: 68, to: 68 }).match(/<span><\/span>/g) || []).length, 0);
+  assert.equal((panelDelPeriodo(modeloEn(AHORA), { from: 60, to: 74 }).match(/<span><\/span>/g) || []).length, 8);
+  assert.equal((panelDelPeriodo(modeloEn(AHORA), { from: 68, to: 68 }).match(/<span><\/span>/g) || []).length, 0);
 });

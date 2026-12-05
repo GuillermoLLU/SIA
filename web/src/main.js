@@ -226,7 +226,7 @@ const montarElBacklog = (root) => {
 const montarMetricas = (raiz) => {
   const actualizar = prepararActualizarMetricas({ raiz, api, avisar: toast, alEmpezar: () => vista.ocupar(), alFallar: () => vista.soltar(), alAcabar: (datos) => vista.abrir(datos) });
   const vista = mountMetricsView(raiz, { api: createMetricsApi(api), toast, setTitle: (t) => topbar.setTitle(t), themeVars: currentLightVars, actualizar,
-    abrirPrimeraCarga: () => abrirPrimeraCarga({ alElegir: (rango) => actualizar(rango) }),
+    abrirPrimeraCarga: () => abrirPrimeraCarga({ alElegir: actualizar }),
     abrirConstruirSql: () => abrirConstruirSql({ api, avisar: toast, ahora: () => new Date() }),
     abrirCargarCsv: () => abrirCargarCsv({ raiz, api, avisar: toast, alCargar: () => vista.recargar() }),
     abrirBorrarHistorico: () => abrirBorrarHistorico({ raiz, api, avisar: toast, alBorrar: () => vista.vaciar() }),
