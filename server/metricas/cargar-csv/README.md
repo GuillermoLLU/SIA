@@ -1,6 +1,6 @@
 # cargar-csv (bridge)
 
-`POST /api/metrics/csv?name=<fichero>`, con el CSV de la consulta de Remedy (la de [construir-sql](../construir-sql/)) tal cual en el cuerpo: lo lee por trozos, guarda sus incidencias en el repositorio local con las mismas reglas que la actualización (es una foto: no pisa lo guardado más reciente) y calcula el informe con ese nombre, `{ meta, counts }`. El avance va en bytes de lo que mide el fichero. Se puede cancelar mientras lee; una a la vez.
+`POST /api/metrics/csv?name=<fichero>`, con el CSV de la consulta de Remedy (la de [construir-sql](../construir-sql/)) tal cual en el cuerpo: lo lee por trozos, guarda sus incidencias en el repositorio local con las mismas reglas que la actualización (es una foto: no pisa lo guardado más reciente) y calcula el informe con ese nombre, `{ meta, counts }`. El avance va en bytes de lo que mide el fichero. Se puede cancelar mientras lee; una a la vez. Su mitad web, la ventana que lo elige y la capa con su avance, es [cargar-csv](../../../web/src/metricas/cargar-csv/).
 
 | Respuesta | Cuándo |
 |---|---|

@@ -24,7 +24,7 @@ Solo es texto: SIA no ejecuta la consulta.
 - Compartido global: `ui/dialog.js` (`onEscape`).
 - Compartido global, solo en las pruebas: `ui/api.js` (`createApi`), `ui/pruebas/ayudantes-dom.js` (`conDom`, `asentar` y `tecla`) y `ayudantes-marcas.js` (`conMarca`), en las unitarias, con una red falsa propia que apunta lo que se pide, con la que abre la ventana `abrirLaConsulta` (`pruebas/ayudantes.js`) y un portapapeles falso (`conPortapapeles`); y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, `abrirSia`), `conMarca` y `E2E` (`ui/pruebas/constantes.js`).
 
-El marco de la ventana, el modelo del calendario, el panel del periodo y sus estilos los usa también `web/src/metrics` (la ventana de la primera carga y la barra de Métricas), que aún no está migrada: cada uno lleva su copia. La de aquí solo tiene lo que usa esta ventana.
+El marco de la ventana, el modelo del calendario, el panel del periodo y sus estilos los usa también `web/src/metrics` (la ventana de la primera carga y la barra de Métricas), que aún no está migrada: cada uno lleva su copia. La de aquí solo tiene lo que usa esta ventana. El marco de la ventana lo lleva copiado también [cargar-csv](../cargar-csv/).
 
 La lógica pura (`ayudantes-calendario.js`: el calendario de 2020 a hoy; `ayudantes-periodo.js`: el resumen del periodo y qué periodo sale de cada elección; `ayudantes-panel.js`: el panel; `ayudantes-fechas.js`: las fechas; y `ayudantes-bridge.js`) lleva unitarias y mutantes; la ventana, sus eventos y el panel en marcha (`construir-sql.js`, `ayudantes-pantalla.js` y `ayudantes-eventos.js`), unitarias con el DOM simulado y el e2e. Escape se prueba en sus propios ficheros, porque la escucha de Escape se pone una sola vez por proceso.
 
