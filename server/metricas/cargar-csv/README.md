@@ -1,6 +1,6 @@
 # cargar-csv (bridge)
 
-`POST /api/metrics/csv?name=<fichero>`, con el CSV de la consulta de Remedy (la de [construir-sql](../construir-sql/)) tal cual en el cuerpo: lo lee por trozos, guarda sus incidencias en el repositorio local con las mismas reglas que la actualización (es una foto: no pisa lo guardado más reciente) y calcula el informe con ese nombre, `{ meta, counts }`. El avance va en bytes de lo que mide el fichero. Se puede cancelar mientras lee; una a la vez. Su mitad web, la ventana que lo elige y la capa con su avance, es [cargar-csv](../../../web/src/metricas/cargar-csv/).
+`POST /api/metrics/csv?name=<fichero>`, con el CSV de la consulta de Remedy (la de [construir-sql](../construir-sql/)) tal cual en el cuerpo: lo lee por trozos, guarda sus incidencias en el repositorio local con las mismas reglas que la actualización (es una foto: no pisa lo guardado más reciente) y calcula el informe con ese nombre, `{ meta, counts }`. El avance va en bytes de lo que mide el fichero. Se puede cancelar mientras lee: deja de leer en cuanto se cancela y, aunque la cancelación llegue mientras espera el último trozo, no entra nada; una a la vez. Su mitad web, la ventana que lo elige y la capa con su avance, es [cargar-csv](../../../web/src/metricas/cargar-csv/).
 
 | Respuesta | Cuándo |
 |---|---|
@@ -23,4 +23,4 @@ Si no entra, lo apunta en el registro con el nombre del fichero y el motivo, y n
 - Compartido de métricas: la carga en curso, la copia, el repositorio local, el grupo y el error de datos.
 - Compartido global: `shared/http.js` (`json` y `failed`) y `shared/csv.js` (`csvReader` e `isCsvName`).
 - El aviso de cancelado es copia del de [actualizar-metricas](../actualizar-metricas/).
-- Solo en las pruebas: `pruebas/ayudantes.js` (`subir`, `trozosDe`, el CSV de unas filas, `csvDe`, con las columnas de la consulta del compartido, `COLUMNAS_OBLIGATORIAS`, y `abrirMirandoElAvance`, que apunta el avance cada vez que se pregunta la hora, para ver el del cálculo); de métricas, `abrirMetricas`, el reloj de las pruebas (`AHORA`), `INCIDENCIA`, `servirRuta` y el arnés de e2e (`abrirConMetricas`); del global, `E2E`.
+- Solo en las pruebas: `pruebas/ayudantes.js` (`subir`, `trozosDe`, el CSV de unas filas, `csvDe`, con las columnas de la consulta del compartido, `COLUMNAS_OBLIGATORIAS`, `abrirMirandoElAvance`, que apunta el avance cada vez que se pregunta la hora, para ver el del cálculo, y los trozos que cancelan al acabar o cuentan cuántos se piden, `trozosQueCancelanAlAcabar` y `trozosQueCuentan`); de métricas, `abrirMetricas`, el reloj de las pruebas (`AHORA`), `INCIDENCIA`, `servirRuta` y el arnés de e2e (`abrirConMetricas`); del global, `E2E`.
