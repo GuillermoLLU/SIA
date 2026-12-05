@@ -9,3 +9,5 @@
 .mt-fl-tg.mt-off { opacity: .45; } .mt-fl-tg.mt-sel { font-weight: 650; border-color: var(--accent); }
 .mt-svg rect.mt-off { opacity: .25; }
 .mt-fl-tg.mt-off i { background: transparent !important; outline: 1.5px solid var(--mt-line); outline-offset: -1.5px; }
+.mt-view table.mt-led2 td.mt-warn { font-weight: 650; color: color-mix(in srgb, #c98a2b 70%, var(--text)); background: color-mix(in srgb, #c98a2b 16%, var(--mt-card)); }
+.mt-warn { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; background: color-mix(in srgb, var(--mt-bad) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--mt-bad) 40%, transparent); }
