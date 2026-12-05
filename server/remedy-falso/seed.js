@@ -1,7 +1,13 @@
-// Con qué empieza el Remedy falso: las incidencias de un CSV de la consulta de
-// Remedy (la misma foto que carga la vista Issues) o las de prueba (demo.js),
-// que tienen la misma forma. De cada fila salen la incidencia, sus notas de
-// trabajo (WORKLOG_DETAIL) y su historial (AUDIT_DETAIL). Dominio puro.
+// Con qué empieza el Remedy falso: las incidencias de un CSV o las de prueba
+// (demo.js). Dominio puro. Vale cualquiera de los dos CSV que tiene el equipo
+// (se reconoce por su cabecera):
+// - la consulta de Remedy (la misma foto que carga la vista Issues; demo.js
+//   tiene su forma): de cada fila salen además sus notas de trabajo
+//   (WORKLOG_DETAIL) y su historial (AUDIT_DETAIL);
+// - «Incident details», lo que exporta la consola de Remedy: solo las
+//   incidencias, con los valores como los da Helix y las fechas «MM/DD/AAAA,
+//   hh:mm:ss AM». Sus datos de contacto (quién la abrió, su correo y teléfono)
+//   no se cargan: SIA no los usa.
 import { entries } from '../shared/remedy-entries.js';
 import { emptyData, nextId, INCIDENT, WORKLOG, AUDIT } from './remedy.js';
 
@@ -9,59 +15,109 @@ const GROUP = 'AYS SOPORTE';
 export const COLUMNS = ['INCIDENTNUMBER', 'SUMMARY', 'NOTES', 'TAGS', 'PRIORITY', 'STATUS', 'STATUSREASON', 'ASSIGNEE', 'ASSIGNEDGROUP',
   'REPORTEDDATE', 'LASTMODIFIEDDATE', 'LASTRESOLUTIONDATE', 'CATEGORIZATIONTIER1', 'CATEGORIZATIONTIER2', 'CATEGORIZATIONTIER3',
   'RESOLUTION', 'VENDORTICKETNUMBER', 'CHILDREQUEST', 'AUDIT_DETAIL', 'WORKLOG_DETAIL'];
+export const CONSOLE_COLUMNS = ['IncidentID', 'Description', 'Notes', 'Priority', 'Urgency', 'Status', 'StatusReason', 'Assignee', 'AssignedGroup',
+  'IncidentType', 'ReportedSource', 'ReportedDate', 'LastModifiedDate', 'TargetDate', 'ReOpenedDate', 'ProductCategorizationTier1',
+  'ProductCategorizationTier2', 'ProductCategorizationTier3', 'CategorizationTier3', 'ProductName', 'Resolution', 'VendorTicketNumber'];
 
 const orNull = (s) => (String(s ?? '').trim() === '' ? null : String(s).trim());
 // IN_PROGRESS → In Progress: los valores de la consulta, como los da la API
 const label = (s) => orNull(s) && s.trim().toLowerCase().split('_').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+const isoOf = (d) => (d && !Number.isNaN(d.getTime()) ? d.toISOString() : null);
 // «2026-10-20 09:00:00.000» (hora local de la consulta) → ISO, como las fechas de la API
-const iso = (s) => {
-  const d = orNull(s) && new Date(s.trim().replace(' ', 'T'));
-  return d && !Number.isNaN(d.getTime()) ? d.toISOString() : null;
+const iso = (s) => isoOf(orNull(s) && new Date(s.trim().replace(' ', 'T')));
+// «11/29/2026, 10:54:38 AM» (hora local de la consola) → ISO
+const usIso = (s) => {
+  const m = orNull(s)?.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}),?\s+(\d{1,2}):(\d{2}):(\d{2})\s*([AP]M)$/i);
+  if (!m) return null;
+  const [, mo, d, y, h, mi, se, ampm] = m;
+  const hour = (Number(h) % 12) + (ampm.toUpperCase() === 'PM' ? 12 : 0);
+  return isoOf(new Date(Number(y), Number(mo) - 1, Number(d), hour, Number(mi), Number(se)));
 };
 
-const toIncident = (r, requestId) => ({
-  'Request ID': requestId,
-  'Incident Number': r.INCIDENTNUMBER.trim(),
-  Description: orNull(r.SUMMARY),
-  'Detailed Decription': orNull(r.NOTES),   // así se llama en Helix
-  Tags: orNull(r.TAGS),
-  Priority: label(r.PRIORITY),
-  Status: label(r.STATUS),
-  Status_Reason: orNull(r.STATUSREASON),
-  Assignee: orNull(r.ASSIGNEE),
-  'Assigned Group': orNull(r.ASSIGNEDGROUP),
-  'Reported Date': iso(r.REPORTEDDATE),
-  'Last Modified Date': iso(r.LASTMODIFIEDDATE),
-  'Last Resolved Date': iso(r.LASTRESOLUTIONDATE),
-  'Categorization Tier 1': orNull(r.CATEGORIZATIONTIER1),
-  'Categorization Tier 2': orNull(r.CATEGORIZATIONTIER2),
-  'Categorization Tier 3': orNull(r.CATEGORIZATIONTIER3),
-  Resolution: orNull(r.RESOLUTION),
-  'Vendor Ticket Number': orNull(r.VENDORTICKETNUMBER),
-  'Child Request': orNull(r.CHILDREQUEST),
-});
+const FORMATS = [
+  {
+    columns: COLUMNS,
+    group: (r) => r.ASSIGNEDGROUP,
+    incident: (r) => ({
+      'Incident Number': r.INCIDENTNUMBER.trim(),
+      Description: orNull(r.SUMMARY),
+      'Detailed Decription': orNull(r.NOTES),   // así se llama en Helix
+      Tags: orNull(r.TAGS),
+      Priority: label(r.PRIORITY),
+      Status: label(r.STATUS),
+      Status_Reason: orNull(r.STATUSREASON),
+      Assignee: orNull(r.ASSIGNEE),
+      'Assigned Group': orNull(r.ASSIGNEDGROUP),
+      'Reported Date': iso(r.REPORTEDDATE),
+      'Last Modified Date': iso(r.LASTMODIFIEDDATE),
+      'Last Resolved Date': iso(r.LASTRESOLUTIONDATE),
+      'Categorization Tier 1': orNull(r.CATEGORIZATIONTIER1),
+      'Categorization Tier 2': orNull(r.CATEGORIZATIONTIER2),
+      'Categorization Tier 3': orNull(r.CATEGORIZATIONTIER3),
+      Resolution: orNull(r.RESOLUTION),
+      'Vendor Ticket Number': orNull(r.VENDORTICKETNUMBER),
+      'Child Request': orNull(r.CHILDREQUEST),
+    }),
+    worklog: (r) => r.WORKLOG_DETAIL,
+    audit: (r) => r.AUDIT_DETAIL,
+  },
+  {
+    columns: CONSOLE_COLUMNS,
+    group: (r) => r.AssignedGroup,
+    incident: (r) => ({
+      'Incident Number': r.IncidentID.trim(),
+      Description: orNull(r.Description),
+      'Detailed Decription': orNull(r.Notes),
+      Tags: null,
+      Priority: orNull(r.Priority),
+      Urgency: orNull(r.Urgency),
+      Status: orNull(r.Status),
+      Status_Reason: orNull(r.StatusReason),
+      Assignee: orNull(r.Assignee),
+      'Assigned Group': orNull(r.AssignedGroup),
+      'Service Type': orNull(r.IncidentType),
+      'Reported Source': orNull(r.ReportedSource),
+      'Reported Date': usIso(r.ReportedDate),
+      'Last Modified Date': usIso(r.LastModifiedDate),
+      'Last Resolved Date': null,
+      'Target Date': usIso(r.TargetDate),
+      'Re-Opened Date': usIso(r.ReOpenedDate),
+      'Product Categorization Tier 1': orNull(r.ProductCategorizationTier1),
+      'Product Categorization Tier 2': orNull(r.ProductCategorizationTier2),
+      'Product Categorization Tier 3': orNull(r.ProductCategorizationTier3),
+      'Categorization Tier 3': orNull(r.CategorizationTier3),
+      'Product Name': orNull(r.ProductName),
+      Resolution: orNull(r.Resolution),
+      'Vendor Ticket Number': orNull(r.VendorTicketNumber),
+    }),
+    worklog: () => '',
+    audit: () => '',
+  },
+];
 
 // add(fila) por cada fila del CSV (solo cuentan las del grupo); build() → data
 export const createSeed = ({ group = GROUP } = {}) => {
   const data = emptyData();
-  let checked = false;
+  let format = null;
   const add = (r) => {
-    if (!checked) {
-      const missing = COLUMNS.filter((c) => !(c in r));
-      if (missing.length) throw new Error(`Ese CSV no es el de la consulta de incidencias: le falta ${missing.join(', ')}.`);
-      checked = true;
+    if (!format) {
+      format = FORMATS.find((f) => f.columns.every((c) => c in r));
+      if (!format) {
+        const missing = COLUMNS.filter((c) => !(c in r));
+        throw new Error(`Ese CSV no es ni el de la consulta de incidencias (le falta ${missing.join(', ')}) ni el «Incident details» de la consola de Remedy.`);
+      }
     }
-    if (String(r.ASSIGNEDGROUP).trim() !== group) return;
-    const incident = toIncident(r, nextId(data, INCIDENT));
+    if (String(format.group(r)).trim() !== group) return;
+    const incident = { 'Request ID': nextId(data, INCIDENT), ...format.incident(r) };
     const number = incident['Incident Number'];
     data.incidents.push(incident);
-    for (const e of entries(r.WORKLOG_DETAIL)) {
+    for (const e of entries(format.worklog(r))) {
       data.worklogs.push({
         'Work Log ID': nextId(data, WORKLOG), 'Incident Number': number, 'Work Log Type': 'General Information', Description: null,
         'Detailed Description': e.text.trim(), 'View Access': 'Internal', 'Work Log Submitter': e.who.trim(), 'Submit Date': iso(e.at),
       });
     }
-    for (const e of entries(r.AUDIT_DETAIL)) {
+    for (const e of entries(format.audit(r))) {
       data.audit.push({
         'Request ID': nextId(data, AUDIT), 'Original Request ID': incident['Request ID'], 'Incident Number': number,
         'Fields Changed': e.text.split(':')[0].trim(), Log: e.text.trim(), User: e.who.trim(), 'Create Date': iso(e.at),

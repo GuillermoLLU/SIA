@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createSeed, seedOf, COLUMNS } from './seed.js';
+import { createSeed, seedOf, COLUMNS, CONSOLE_COLUMNS } from './seed.js';
 import { DEMO_ROWS } from './demo.js';
 import { createRemedy, INCIDENT, WORKLOG, AUDIT, STATUSES } from './remedy.js';
 
@@ -41,7 +41,7 @@ test('TC-04: desde una foto (filas del CSV) tiene las mismas incidencias con los
 });
 
 test('un CSV que no es el de la consulta, o sin incidencias del grupo, no vale', () => {
-  assert.throws(() => seedOf([{ INCIDENTNUMBER: 'INC1' }]), /le falta SUMMARY/);
+  assert.throws(() => seedOf([{ INCIDENTNUMBER: 'INC1' }]), /le falta SUMMARY.*ni el «Incident details»/);
   assert.throws(() => seedOf([row({ INCIDENTNUMBER: 'INC1', ASSIGNEDGROUP: 'OTRO' })]), /no tiene incidencias del grupo AYS SOPORTE/);
   const seed = createSeed({ group: 'OTRO' });
   seed.add(row({ INCIDENTNUMBER: 'INC1', ASSIGNEDGROUP: 'OTRO' }));
@@ -53,4 +53,28 @@ test('las de prueba se cargan como un CSV y cubren cada estado del flujo', () =>
   assert.deepEqual(data.incidents.map((i) => i.Status), ['Assigned', 'Assigned', 'In Progress', 'Pending', 'Resolved']);
   assert.ok(data.incidents.every((i) => STATUSES.includes(i.Status) && i['Reported Date']));
   assert.ok(data.worklogs.length > 0 && data.audit.length > 0);
+});
+
+test('desde el «Incident details» de la consola: los valores de Helix, las fechas americanas y sin datos de contacto', () => {
+  const consoleRow = (r) => ({ ...Object.fromEntries(CONSOLE_COLUMNS.map((c) => [c, ''])), AssignedGroup: 'AYS SOPORTE', RequesterEmail: 'alguien@x.com', StoreSitePhone: '600000000', ...r });
+  const data = seedOf([
+    consoleRow({
+      IncidentID: 'INC1', Description: '900101 No imprime', Notes: 'Detalle', Priority: 'High', Urgency: '2-High', Status: 'Pending',
+      StatusReason: 'Third Party Vendor Action Reqd', Assignee: 'Ana', IncidentType: 'User Service Restoration', ReportedDate: '11/29/2026, 10:54:38 AM',
+      LastModifiedDate: '12/04/2026, 08:46:15 PM', ProductCategorizationTier1: 'AYS CENTRO', ProductName: 'SGA', VendorTicketNumber: 'SISUPAC-1',
+    }),
+    consoleRow({ IncidentID: 'INC2', Status: 'In Progress', AssignedGroup: 'OTRO' }),
+  ]);
+  assert.equal(data.incidents.length, 1);
+  const [inc] = data.incidents;
+  assert.equal(inc.Status, 'Pending');
+  assert.equal(inc.Status_Reason, 'Third Party Vendor Action Reqd');
+  assert.equal(inc['Reported Date'], local('2026-11-29T10:54:38'));
+  assert.equal(inc['Last Modified Date'], local('2026-12-04T20:46:15'));
+  assert.equal(inc['Target Date'], null);
+  assert.equal(inc['Product Categorization Tier 1'], 'AYS CENTRO');
+  assert.equal(inc['Service Type'], 'User Service Restoration');
+  assert.ok(!JSON.stringify(data).includes('alguien@x.com') && !JSON.stringify(data).includes('600000000'));
+  assert.deepEqual([data.worklogs, data.audit], [[], []]);
+  assert.equal(seedOf([consoleRow({ IncidentID: 'INC3', Status: 'In Progress', ReportedDate: '1/2/2026, 12:05:00 AM' })]).incidents[0]['Reported Date'], local('2026-01-02T00:05:00'));
 });
