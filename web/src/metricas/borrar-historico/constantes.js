@@ -1,13 +1,8 @@
 export const FASE = 'Borrar lo guardado en este ordenador';
 export const SUELE_TARDAR_S = 5;
-export const SONDEO_MS = 400;
-export const PASO_MS = 200;
-export const ASENTADO_MS = 2000;
-export const CALCULANDO = 'Calculando cuánto queda…';
 export const AVISO = 'Histórico eliminado: la próxima carga empieza de cero.';
 export const SIN_CONFIRMAR = 'Enciende el interruptor para activar el botón.';
 export const CONFIRMADO = 'Listo: ya puedes eliminarlo.';
-export const SIN_NOVEDADES = Symbol('sin novedades del avance');
 export const VENTANA = `<div class="mt-modal" data-marca="ventana-del-borrado" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="mt-modal-title">
       <header class="mt-modal-head"><h3 id="mt-modal-title">Eliminar el histórico</h3><button class="mt-modal-x" data-close data-marca="cerrar-la-ventana-del-borrado" aria-label="Cerrar">×</button></header>
       <div class="mt-modal-body"><div class="mt-warn">

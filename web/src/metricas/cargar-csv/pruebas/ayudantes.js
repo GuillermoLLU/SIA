@@ -2,7 +2,7 @@ import { createApi } from '../../../ui/api.js';
 import { asentar, conDom } from '../../../ui/pruebas/ayudantes-dom.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { abrirCargarCsv } from '../cargar-csv.js';
-import { crearTarjeta } from '../ayudantes-tarjeta.js';
+import { crearLaTarjeta } from '../ayudantes-tarjeta.js';
 import { API_BASE, HTML } from './constantes.js';
 
 const responderA = async (respuestas, clave, senal) => {
@@ -26,7 +26,7 @@ export const montarMetricas = (t, respuestas, alCargar) => {
   const pedidas = redDeLaCarga(t, respuestas);
   const raiz = document.querySelector(conMarca('metricas'));
   const sucesos = [];
-  abrirCargarCsv({ raiz, api: createApi(API_BASE, () => ({})), avisar: (texto) => sucesos.push(['aviso', texto]), alCargar: () => alCargar(sucesos), ahora: () => Date.now() });
+  abrirCargarCsv({ raiz, api: createApi(API_BASE, () => ({})), avisar: (texto) => sucesos.push(['aviso', texto]), alCargar: () => alCargar(sucesos) });
   return { raiz, pedidas, sucesos };
 };
 
@@ -74,9 +74,10 @@ export const avances = (...lista) => async () => {
   return { status: 200, body: { progress: siguiente } };
 };
 
-export const tarjetaConReloj = () => {
-  const reloj = { ms: 0 };
-  return { reloj, tarjeta: crearTarjeta(0, () => {}, () => reloj.ms) };
+export const tarjetaEnHora = (t, ahora) => {
+  conDom(t);
+  t.mock.timers.enable({ apis: ['Date'], now: ahora });
+  return crearLaTarjeta(() => {});
 };
 
 export const de = (tarjeta, marca) => tarjeta.el.querySelector(conMarca(marca)).textContent;

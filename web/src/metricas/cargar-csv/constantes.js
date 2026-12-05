@@ -2,10 +2,7 @@ export const FASES = [
   { id: 'download', label: 'Leer el CSV y guardar sus incidencias', usual: 5 },
   { id: 'compute', label: 'Recalcular el informe', usual: 35 },
 ];
-export const SONDEO_MS = 400;
-export const PASO_MS = 200;
 export const FIN_MS = 450;
-export const ASENTADO_MS = 2000;
 export const BYTES_POR_MEGA = 1048576;
 export const CIFRAS = new Intl.NumberFormat('es-ES');
 export const NOMBRE_DE_CSV = /^[^/\\]{1,200}$/;
@@ -16,7 +13,6 @@ export const CANCELAR = 'Cancelar';
 export const SIN_CANCELAR = { cancelled: false };
 export const ABRIENDO = 'Abriendo las métricas con los datos nuevos…';
 export const HECHO = 'Hecho';
-export const SIN_NOVEDADES = Symbol('sin novedades del avance');
 export const VENTANA = `<div class="mt-modal" data-marca="ventana-del-csv" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="mt-modal-title">
       <header class="mt-modal-head"><h3 id="mt-modal-title">Cargar un CSV de Remedy</h3><button class="mt-modal-x" data-close data-marca="cerrar-la-ventana-del-csv" aria-label="Cerrar">×</button></header>
       <div class="mt-modal-body"><label class="mt-drop" data-drop data-marca="elegir-el-csv" tabindex="0">

@@ -5,14 +5,9 @@ import { createToast } from '../../ui/dom.js';
 import { data } from '../fixture.js';
 import { mountMetricsView } from '../metrics-view.js';
 import { mountWorkView } from '../equipo/work-view.js';
-import { pause } from './mesa-helpers.js';
 
 const api = {
   load: async () => data(),
-  ready: async () => ({}),
-  update: async () => { await pause(800); return { counts: { inserted: 0, updated: 0, unchanged: 5, kept: 0 } }; },
-  progress: async () => null,
-  cancel: async () => ({ cancelled: true }),
 };
 
 paintCachedTheme();

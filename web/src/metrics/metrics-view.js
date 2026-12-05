@@ -27,9 +27,6 @@ import { attachTip } from './tip.js';
 import { toggleProject } from './resolution.js';
 import { applyTableSorts, toggleTableSort } from './table-sort.js';
 import { mountMetricsModals } from './metrics-modals.js';
-import { progressCover } from './progress-cover.js';
-import { isNetWarning } from '../ui/net-warning.js';
-import { netWarningHtml, shake } from '../ui/net-warning-view.js';
 import { COLORS, defaultColors, freeColor, dayOf, coverage, withoutSide, togglePerson, filterKey, anyFilter, clearFilters, pickOnly, pickBoth, pickSys, teamPeopleOf, sidesOfPeople } from './view.js';
 import { sheetOf, sheetCsv, sheetFile } from './sheet.js';
 import { downloadText } from './download.js';
@@ -37,9 +34,6 @@ import { pressStartedIn } from '../ui/dom.js';
 
 const LOAD = 'Actualizar y generar informe';
 const FIRST_LOAD = 'Cargar datos';   // la primera vez, con la base local vacía
-const POLL_MS = 400;     // cada cuánto se pregunta al bridge por el avance de la actualización
-const TICK_MS = 200;     // y cada cuánto se repinta (el porcentaje es de tiempo: se mueve aunque no haya cifras nuevas)
-const FINISH_MS = 450;   // el 100 % a la vista un momento antes de abrir las métricas nuevas
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const CALENDAR_ICON = svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>');
 const CHEVRON = svg('<path d="m6 9 6 6 6-6"/>');
@@ -47,7 +41,7 @@ const CHEVRON = svg('<path d="m6 9 6 6 6-6"/>');
 // team: una pestaña más, que es otra vista con sus propios datos, periodo y filtros (Equipo soporte): { id, label,
 // mount(host) → { show() } }. Se monta una vez, al abrirla; sus clics y su tarjeta se quedan en ella.
 // setTitle(texto): el título de la barra de arriba de SIA («Métricas», o «Métricas - Servicio» dentro de una vista).
-export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team = null, themeVars = () => '', abrirConstruirSql = null, abrirCargarCsv = null, abrirBorrarHistorico = null }) => {
+export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team = null, themeVars = () => '', actualizar, abrirConstruirSql = null, abrirCargarCsv = null, abrirBorrarHistorico = null }) => {
   const teamHost = team && Object.assign(document.createElement('div'), { hidden: true });
   let teamView = null;
   for (const type of ['click', 'mousemove']) teamHost?.addEventListener(type, (e) => e.stopPropagation());
@@ -67,7 +61,7 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
   const ui = { exp: {}, sort: {}, colSort: {} };
   const $ = (s) => root.querySelector(s);
   const modals = mountMetricsModals({
-    onFirstLoad: (range) => update(range),
+    onFirstLoad: (range) => actualizar(range),
   });
 
   const loadButton = () => `<button class="mt-load ${loading ? 'mt-busy' : ''}" data-update ${loading ? 'disabled' : ''}${m ? ` title="${esc(`${coverage(m)} · ${m.data.meta.file}, actualizado el ${dayOf(m.data.meta.generated)}`)}"` : ''}>${loading ? 'Actualizando…' : m ? LOAD : FIRST_LOAD}</button>`;
@@ -325,84 +319,6 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
     closePops(); onlyIndra(); openFrame();
   };
 
-  // Falta algo para la red del cliente (la VPN, los certificados): en el sitio del avance, el mismo aviso que en el
-  // inicio de sesión (ui/net-warning-view.js). «Reintentar» vuelve a probar (retry); un clic fuera de él lo cierra.
-  // Si ya está a la vista y sigue faltando, se sacude.
-  const netWarn = (r, retry) => {
-    let box = $('.mt-net');
-    const again = Boolean(box);
-    if (!box) {
-      box = document.createElement('div');
-      box.className = 'mt-loading mt-net';
-      box.innerHTML = '<div class="mt-load-card net-warn" role="alert"></div>';
-      root.append(box);
-    }
-    const card = box.firstElementChild;
-    card.innerHTML = netWarningHtml(r);
-    box.onclick = (e) => {
-      const b = e.target.closest('[data-net-retry]');
-      if (b) { b.disabled = true; b.textContent = 'Comprobando…'; return retry(); }
-      if (!card.contains(e.target)) closeNet();
-    };
-    root.classList.add('mt-updating');
-    $('.mt-page').inert = true;
-    if (again) shake(card);
-    card.querySelector('[data-net-retry]').focus({ preventScroll: true });
-  };
-  const closeNet = () => {
-    $('.mt-net')?.remove();
-    root.classList.remove('mt-updating');
-    $('.mt-page').inert = false;
-  };
-
-  // La primera vez puede abrirse el navegador para entrar en Snowflake con la cuenta de Inditex.
-  // range: { from, to } con la base vacía (la primera carga del periodo elegido); sin él, la actualización de siempre.
-  // Antes de nada, ¿se puede? (api.ready): fuera de la VPN, el aviso, sin enseñar un avance que no va a llegar.
-  const update = async (range) => {
-    if (loading) return;
-    loading = true;
-    const blocked = await api.ready().then(() => null, (e) => e);
-    if (blocked) {
-      loading = false;
-      if (isNetWarning(blocked.data?.code)) return netWarn(blocked.data, () => update(range));
-      closeNet();
-      return toast?.(blocked.message);
-    }
-    closeNet();
-    if (m) $('.mt-load').outerHTML = loadButton(); else renderEmpty();
-    const c = progressCover(() => api.cancel());
-    root.scrollTop = 0;
-    root.classList.add('mt-updating');
-    $('.mt-page').inert = true;
-    root.append(c.el);
-    c.tick();
-    const poll = setInterval(async () => { try { c.set(await api.progress()); } catch { /* sigue con lo último */ } }, POLL_MS);
-    const ticker = setInterval(c.tick, TICK_MS);
-    const stop = () => { clearInterval(poll); clearInterval(ticker); };
-    try {
-      const { counts } = await api.update(range);
-      stop();
-      c.finish();
-      const data = await api.load();
-      await new Promise((r) => setTimeout(r, FINISH_MS));
-      loading = false;
-      start(data);
-      const jira = data?.meta?.jira?.message ? ` Jira: ${data.meta.jira.message}` : '';
-      toast?.(`${counts.inserted || counts.updated
-        ? `Informe actualizado: ${num(counts.inserted)} nuevas y ${num(counts.updated)} actualizadas.`
-        : 'Informe actualizado: sin cambios desde la última vez.'}${jira}`);
-    } catch (e) {
-      loading = false;
-      c.el.remove();
-      if (m) { $('.mt-page').inert = false; $('.mt-load').outerHTML = loadButton(); } else renderEmpty();
-      if (isNetWarning(e.data?.code)) netWarn(e.data, () => update(range));   // p. ej. sin los certificados del cliente
-      else toast?.(e.message);
-    } finally {
-      stop();
-      if (!$('.mt-net')) root.classList.remove('mt-updating');
-    }
-  };
-
   // «Descargar incidencias» (un botón de la barra de filtros, junto a «Exportar PDF»; en qué pestañas: faces.js, LIST_TABS): las incidencias de lo que se
   // ve en la pestaña, con los filtros, los lados y el periodo de arriba, a CSV (sheet.js), de la más antigua a la más
   // reciente. Backlog, lo abierto ahora (su sábana); Escalados, lo escalado (Activas o Histórico); Pendiente de cliente y
@@ -451,7 +367,7 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
   root.addEventListener('click', (e) => {
     if (!firstClick(e.detail)) return;
     // con datos, actualizar; sin datos, la primera carga con el periodo que se elige
-    if (e.target.closest('[data-update]')) return m ? update() : modals.firstLoad();
+    if (e.target.closest('[data-update]')) return m ? actualizar() : modals.firstLoad();
     if (e.target.closest('[data-more]')) return setMenu($('[data-more-pop]')?.hidden === true);
     if (e.target.closest('[data-export-tab]')) return exportTab();
     const item = e.target.closest('[data-export-sheet],[data-open-csv],[data-open-sql],[data-clear]');
@@ -617,6 +533,12 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
     }
     return reading;
   };
+  const busy = (on) => {
+    loading = on;
+    if (!m) return renderEmpty();
+    const b = $('.mt-load');
+    if (b) b.outerHTML = loadButton();
+  };
   const failed = (e) => { root.innerHTML = `<div class="mt-page"><p class="mt-empty">No se pudieron cargar las métricas: ${esc(e.message)}</p></div>`; };
 
   return {
@@ -626,5 +548,8 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
     showTeam: () => ready().then(() => { if (m) enterFace('equipo', team.id); }).catch(failed),
     recargar: async () => start(await api.load()),
     vaciar: () => start(null),
+    ocupar: () => busy(true),
+    soltar: () => busy(false),
+    abrir: (data) => { loading = false; start(data); },
   };
 };

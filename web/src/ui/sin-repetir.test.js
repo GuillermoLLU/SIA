@@ -14,3 +14,12 @@ test('mientras la acción está en curso, pulsar otra vez no la repite; al acaba
   accion();
   assert.equal(pendientes.length, 2);
 });
+
+test('lo que se le pasa llega a la acción', async () => {
+  const recibidos = [];
+  const accion = sinRepetir(async (...datos) => { recibidos.push(datos); });
+  accion('a', 2);
+  await vaciarColas();
+  accion();
+  assert.deepEqual(recibidos, [['a', 2], []]);
+});

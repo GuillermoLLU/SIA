@@ -2,7 +2,7 @@ import { createApi } from '../../../ui/api.js';
 import { asentar, conDom } from '../../../ui/pruebas/ayudantes-dom.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { abrirBorrarHistorico } from '../borrar-historico.js';
-import { crearTarjeta } from '../ayudantes-tarjeta.js';
+import { crearLaTarjeta } from '../ayudantes-tarjeta.js';
 import { API_BASE, HTML } from './constantes.js';
 
 const responderA = async (respuestas, clave) => {
@@ -64,7 +64,7 @@ export const avances = (...lista) => async () => {
 export const tarjetaEnHora = (t, ahora) => {
   conDom(t);
   t.mock.timers.enable({ apis: ['Date'], now: ahora });
-  return crearTarjeta();
+  return crearLaTarjeta();
 };
 
 export const de = (tarjeta, marca) => tarjeta.el.querySelector(conMarca(marca)).textContent;

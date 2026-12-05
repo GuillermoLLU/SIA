@@ -76,8 +76,9 @@ test('al acabar: el 100 %, un momento después abre los datos nuevos, avisa con 
   espera.soltar({ status: 200, body: { meta: {}, counts: CUENTAS } });
   await asentar();
   assert.deepEqual([pieza('porcentaje-de-la-carga').textContent, pieza('detalle-de-la-carga').textContent, raiz.classList.contains('mt-updating'), sucesos], ['100', 'Abriendo las métricas con los datos nuevos…', false, []]);
+  const alAcabar = pedidas.length;
   await pasar(t, 449);
-  assert.deepEqual(sucesos, []);
+  assert.deepEqual([sucesos, pedidas.length, pieza('porcentaje-de-la-carga').textContent], [[], alAcabar, '100']);
   await pasar(t, 1);
   assert.deepEqual(sucesos, [['cargar'], ['aviso', 'CSV cargado: 2 nuevas y 1 actualizadas.']]);
   const preguntas = pedidas.length;

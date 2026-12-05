@@ -123,16 +123,3 @@ test('Equipo soporte: arrastrar por la actividad elige los días del tramo', asy
   assert.deepEqual(errors, []);
   await page.close();
 });
-
-test('Actualizar: la capa de avance tapa Métricas con su porcentaje y Cancelar, que se apaga al pulsarlo; al acabar se quita y Métricas sigue con sus pestañas', async () => {
-  const { page, errors } = await open('servicio');
-  await page.click('[data-update]');
-  await page.waitForSelector(conMarca('capa-de-la-actualizacion'));
-  assert.match(await page.textContent(conMarca('porcentaje-de-la-actualizacion')), /^\d+$/);
-  assert.equal(await page.isVisible(conMarca('cancelar-la-actualizacion')), true);
-  await page.click(conMarca('cancelar-la-actualizacion'));
-  assert.equal(await page.isDisabled(conMarca('cancelar-la-actualizacion')), true);
-  await page.waitForSelector(conMarca('capa-de-la-actualizacion'), { state: 'detached' });
-  assert.deepEqual([await page.locator('[data-tab]').count() > 0, errors], [true, []]);
-  await page.close();
-});

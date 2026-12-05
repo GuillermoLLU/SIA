@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { avanceDe, tarjetaHtml } from '../ayudantes-avance.js';
-import { CALCULANDO } from '../constantes.js';
+import { CALCULANDO } from '../../compartido/constantes.js';
 
 test('sin avance aún: el 0 % y calculando cuánto queda', () => {
   assert.deepEqual(avanceDe(null, { elapsed: 0, faseMs: 0 }), { percent: 0, left: CALCULANDO });

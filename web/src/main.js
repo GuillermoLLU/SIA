@@ -87,6 +87,7 @@ import { mountMetricsView } from './metrics/metrics-view.js';
 import { abrirConstruirSql } from './metricas/construir-sql/construir-sql.js';
 import { abrirCargarCsv } from './metricas/cargar-csv/cargar-csv.js';
 import { abrirBorrarHistorico } from './metricas/borrar-historico/borrar-historico.js';
+import { prepararActualizarMetricas } from './metricas/actualizar-metricas/actualizar-metricas.js';
 import { createMetricsApi } from './metrics/metrics-api.js';
 
 const $ = (id) => document.getElementById(id);
@@ -222,9 +223,10 @@ const montarElBacklog = (root) => {
   return { show: backlog.ensenar };
 };
 const montarMetricas = (raiz) => {
-  const vista = mountMetricsView(raiz, { api: createMetricsApi(api), toast, setTitle: (t) => topbar.setTitle(t), themeVars: currentLightVars,
+  const actualizar = prepararActualizarMetricas({ raiz, api, avisar: toast, alEmpezar: () => vista.ocupar(), alFallar: () => vista.soltar(), alAcabar: (datos) => vista.abrir(datos) });
+  const vista = mountMetricsView(raiz, { api: createMetricsApi(api), toast, setTitle: (t) => topbar.setTitle(t), themeVars: currentLightVars, actualizar,
     abrirConstruirSql: () => abrirConstruirSql({ api, avisar: toast, ahora: () => new Date() }),
-    abrirCargarCsv: () => abrirCargarCsv({ raiz, api, avisar: toast, alCargar: () => vista.recargar(), ahora: () => Date.now() }),
+    abrirCargarCsv: () => abrirCargarCsv({ raiz, api, avisar: toast, alCargar: () => vista.recargar() }),
     abrirBorrarHistorico: () => abrirBorrarHistorico({ raiz, api, avisar: toast, alBorrar: () => vista.vaciar() }),
     team: { id: 'equipo', label: 'Equipo soporte', mount: (host) => mountWorkView(host, { api: createMetricsApi(api), toast }) } });
   return vista;

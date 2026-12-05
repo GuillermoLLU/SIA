@@ -1,9 +1,10 @@
+import { ponerLaCapa } from '../compartido/capa.js';
 import { AVISO } from './constantes.js';
 import { borrarEnElBridge } from './ayudantes-bridge.js';
-import { ponerLaCapa } from './ayudantes-capa.js';
+import { crearLaTarjeta } from './ayudantes-tarjeta.js';
 
 export const borrar = async (dependencias) => {
-  const capa = ponerLaCapa(dependencias);
+  const capa = ponerLaCapa(dependencias, crearLaTarjeta());
   try {
     await borrarEnElBridge(dependencias.api);
     dependencias.alBorrar();

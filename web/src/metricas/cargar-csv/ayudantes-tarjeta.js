@@ -1,3 +1,4 @@
+import { crearTarjeta } from '../compartido/tarjeta.js';
 import { ABRIENDO, CANCELANDO, CANCELAR, FASES, HECHO } from './constantes.js';
 import { avanceDe, tarjetaHtml } from './ayudantes-avance.js';
 
@@ -30,23 +31,8 @@ const pintar = (el, vista) => {
   ponerAlDia(el, vista);
 };
 
-export const crearTarjeta = (t0, alCancelar, ahora) => {
-  const el = document.createElement('div');
-  el.className = 'mt-loading';
-  el.dataset.marca = 'capa-de-la-carga';
-  el.addEventListener('click', (evento) => alPulsarCancelar(evento, alCancelar));
-  const estado = { ultimo: null, inicioDeFase: t0, tope: 0 };
-  return {
-    el,
-    set: (p) => {
-      if ((p?.phase ?? null) !== (estado.ultimo?.phase ?? null)) estado.inicioDeFase = ahora();
-      estado.ultimo = p ?? estado.ultimo;
-    },
-    tick: () => {
-      const t = ahora(), vista = avanceDe(estado.ultimo, { elapsed: t - t0, phaseMs: t - estado.inicioDeFase });
-      estado.tope = Math.max(estado.tope, vista.percent);
-      pintar(el, { ...vista, percent: estado.tope });
-    },
-    finish: () => pintar(el, { phase: FASES.length - 1, percent: 100, detail: ABRIENDO, left: HECHO }),
-  };
+export const crearLaTarjeta = (alCancelar) => {
+  const tarjeta = crearTarjeta({ marca: 'capa-de-la-carga', avanceDe, pintar });
+  tarjeta.el.addEventListener('click', (evento) => alPulsarCancelar(evento, alCancelar));
+  return { ...tarjeta, finish: () => pintar(tarjeta.el, { phase: FASES.length - 1, percent: 100, detail: ABRIENDO, left: HECHO }) };
 };

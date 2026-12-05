@@ -1,9 +1,11 @@
-import { CALCULANDO, FASE } from './constantes.js';
-import { estimar, quedaTexto } from './ayudantes-estimacion.js';
+import { CALCULANDO } from '../compartido/constantes.js';
+import { porcentaje, quedaTexto } from '../compartido/ayudantes-avance.js';
+import { FASE } from './constantes.js';
+import { estimar } from './ayudantes-estimacion.js';
 
 export const avanceDe = (ultimo, { elapsed, faseMs }) => {
   const { s, known } = estimar(ultimo || {}, faseMs);
-  return { percent: Math.min(99, Math.floor((100 * elapsed) / (elapsed + s * 1000))), left: known ? quedaTexto(s) : CALCULANDO };
+  return { percent: porcentaje(elapsed, s), left: known ? quedaTexto(s) : CALCULANDO };
 };
 
 export const tarjetaHtml = ({ percent, left }) => `

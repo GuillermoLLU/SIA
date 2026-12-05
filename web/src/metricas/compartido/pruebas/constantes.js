@@ -1,1 +1,3 @@
 export const VENTANA_DE_PRUEBA = '<div class="mt-modal" tabindex="-1" data-marca="ventana-de-prueba"><button data-close data-marca="cerrar-la-de-prueba">×</button><button data-marca="otro-de-prueba">Otro</button></div>';
+export const API_BASE = 'http://bridge.test/api';
+export const VISTA_DE_PRUEBA = '<div class="mt-view" data-marca="vista-de-prueba" style="height:100px;overflow:auto"><div data-marca="pagina-de-prueba" style="height:1000px"></div><div data-marca="aviso-de-prueba"></div></div>';

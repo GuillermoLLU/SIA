@@ -1,6 +1,8 @@
 import { esc } from '../../ui/html.js';
+import { CALCULANDO } from '../compartido/constantes.js';
+import { porcentaje, quedaTexto } from '../compartido/ayudantes-avance.js';
 import { FASES } from './constantes.js';
-import { estimar, faseDe, quedaTexto } from './ayudantes-estimacion.js';
+import { estimar, faseDe } from './ayudantes-estimacion.js';
 import { megas, numero } from './ayudantes-numeros.js';
 
 const detalle = (p, id) => {
@@ -10,11 +12,11 @@ const detalle = (p, id) => {
   return `${numero(p.done || 0)} de ${numero(p.total)} incidencias`;
 };
 
-export const avanceDe = (ultimo, { elapsed, phaseMs }) => {
+export const avanceDe = (ultimo, { elapsed, faseMs }) => {
   const p = ultimo || {};
   const fase = faseDe(p);
-  const { s, known } = estimar(p, phaseMs);
-  return { phase: fase, percent: Math.min(99, Math.floor((100 * elapsed) / (elapsed + s * 1000))), detail: detalle(p, FASES[fase].id), left: known ? quedaTexto(s) : 'Calculando cuánto queda…' };
+  const { s, known } = estimar(p, faseMs);
+  return { phase: fase, percent: porcentaje(elapsed, s), detail: detalle(p, FASES[fase].id), left: known ? quedaTexto(s) : CALCULANDO };
 };
 
 export const tarjetaHtml = ({ phase, percent, detail, left }) => `
