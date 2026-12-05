@@ -22,7 +22,7 @@ La pestaña «Módulos y focos» de Métricas: los módulos, centros y problemas
 
 La marca de major incident (`MAYOR`) es copia de la del modelo de `web/src/metrics`, que la calcula el bridge.
 
-Las pruebas unitarias pintan la pestaña con un modelo y unas herramientas de prueba (`pruebas/ayudantes.js`), que dejan ver con qué se llama a cada mapa, ficha y tarjeta, y comparan con lo esperado (`pruebas/constantes-salidas.js`); los focos (`ayudantes-focos.js`) llevan las suyas, con los límites (`pruebas/constantes-limites.js`). Todo lleva mutantes. El e2e abre la pestaña en Técnicas y en Servicio con un CSV inventado sin técnicos de Indra, así que quién lleva cada módulo dice que no hay datos: las tablas con datos las cubren las unitarias.
+Las pruebas unitarias pintan la pestaña con un modelo y unas herramientas de prueba (`pruebas/ayudantes.js`), que dejan ver con qué se llama a cada mapa, ficha y tarjeta, y comparan con lo esperado (`pruebas/constantes-salidas.js`); los focos (`ayudantes-focos.js`) llevan las suyas, con los límites (`pruebas/constantes-limites.js`). Comparando, también con más módulos, centros y temas de los que caben (los 12, los 8 y los 8 primeros y el resto). Todo lleva mutantes. El e2e abre la pestaña en Técnicas y en Servicio con un CSV inventado sin técnicos de Indra, así que quién lleva cada módulo dice que no hay datos: las tablas con datos las cubren las unitarias.
 
 Las pruebas encuentran el selector y el aviso de quién lleva cada módulo sin datos por su marca `data-marca` (`modo-de-modulos` y `sin-duenos`; la tabla, `duenos-de-los-modulos`), los botones del selector por su `data-mod-mode`, las vistas y las pestañas por su `data-face` y `data-tab`, y vuelve a las vistas por `ir-a-metricas`.
 
