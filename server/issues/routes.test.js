@@ -484,8 +484,14 @@ test('POST /:id/notes: la de situación inicial (interna o pública) pasa a En c
   await call('POST', ['INC9', 'notes'], { body: 'Mirado.', tag: 'ANALISIS' });
   await call('POST', ['INC9', 'notes'], { body: 'Para mí.', visibility: 'private', tag: 'SITUACION INICIAL' });
   assert.deepEqual(writes.filter(([k]) => k !== 'nota'), [], 'ni otra etiqueta ni una privada');
-  await call('POST', ['INC9', 'notes'], { body: 'No imprime.', tag: 'SITUACION INICIAL' });
+  assert.equal((await call('POST', ['INC9', 'notes'], { body: 'No imprime.', tag: 'SITUACION INICIAL' })).body.started, true);
   assert.deepEqual(writes.at(-1), ['INC9', { Status: 'In Progress' }]);
   await call('POST', ['INC3', 'notes'], { body: 'Sigue.', tag: 'SITUACION INICIAL' });   // Pendiente: sigue igual
   assert.deepEqual(writes.at(-1)[0], 'nota');
+});
+
+test('POST /:id/notes: la situación inicial de una sin responsable en Remedy la pasa antes a mi nombre, en dos pasos', async () => {
+  const { call, writes } = setup();
+  await call('POST', ['INC1', 'notes'], { body: 'No imprime.', tag: 'SITUACION INICIAL' });
+  assert.deepEqual(writes.filter(([k]) => k !== 'nota'), [['INC1', { Assignee: 'Ana López' }], ['INC1', { Status: 'In Progress' }]]);
 });

@@ -33,3 +33,11 @@ test('lee el CSV fila a fila', async () => {
   await createFiles(dir).readCsv(file, (r) => rows.push(r));
   assert.deepEqual(rows, [{ INCIDENTNUMBER: 'INC1', SUMMARY: 'No, imprime' }, { INCIDENTNUMBER: 'INC2', SUMMARY: 'otro' }]);
 });
+
+test('el original: null si no hay; se guarda y se relee aparte de los datos', () => {
+  const files = createFiles(tmp());
+  assert.equal(files.readOriginal(), null);
+  files.writeOriginal({ seq: 1, incidents: [], worklogs: [], audit: [] });
+  files.writeData({ seq: 2, incidents: [], worklogs: [], audit: [] });
+  assert.deepEqual([files.readOriginal().seq, files.readData().seq], [1, 2]);
+});

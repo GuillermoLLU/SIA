@@ -4,14 +4,15 @@
 // que le dice qué issue se enseña (attach) y le pide repintar tras anotar algo
 // desde otro sitio (refresh, como Reclamar respuesta).
 //
-// deps: root · api (addNote, editNote, timeline) · toast · me ({ id })
+// deps: root · api (addNote, editNote, timeline) · toast · me ({ id }) · onIssueChange(id): la nota
+// ha cambiado la issue en Remedy (la situación inicial la pasa a En curso): hay que releerla entera
 import { notesFeed, noteCount, sendsNote, tagLabel } from './notes.js';
 import { notesListHtml, noteItemHtml, noteEditorHtml, notesTab, visPickHtml } from './notes-html.js';
 import { fitNotes } from './notes-fit.js';
 
 const GROW_MAX_PX = 160; // lo que crece la caja de escribir antes de hacer scroll
 
-export const createNotes = ({ root, api, toast, me }) => {
+export const createNotes = ({ root, api, toast, me, onIssueChange }) => {
   let issue = null, feed = [], open = new Set();
   const $ = (sel) => root.querySelector(sel);
   const ctx = () => ({ open, meId: me?.id ?? null, now: new Date(), remedyMissing: !issue?.worklog });
@@ -109,8 +110,8 @@ export const createNotes = ({ root, api, toast, me }) => {
       grow(f.note);
       setVisibility(f, 'internal');
       setTag(f, null);
-      await refresh();
-      toast?.(r?.warning || (r?.remedy ? 'Nota añadida, también en Remedy.' : 'Nota añadida.'));
+      if (r?.started) await onIssueChange?.(issue.id); else await refresh();
+      toast?.(r?.warning || (r?.started ? 'Nota añadida en Remedy: la incidencia pasa a En curso.' : r?.remedy ? 'Nota añadida, también en Remedy.' : 'Nota añadida.'));
     } catch (err) { toast?.(err.message); sync(f); }
   };
 

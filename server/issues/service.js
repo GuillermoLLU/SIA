@@ -15,7 +15,7 @@ import { editProblem, withTeamNotes, remedyNote } from './notes.js';
 import { forGroups, originArg } from './origin.js';
 import { teamEscalations } from './escalations.js';
 import { searchIssues } from './search.js';
-import { takeValues, startValues, START_TAG } from './take.js';
+import { takeValues, startSteps, START_TAG } from './take.js';
 
 const WEEKS = 12;
 
@@ -142,9 +142,9 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
     transfer: ({ accessToken: jwt }, id, { to, comment }) =>
       platform.rpc(jwt, 'platform_transfer_issue', { p_issue: id, p_to: to, p_comment: comment, ...originArg(source.load().issues, id) }),
     // una nota (privada, interna o pública, con su etiqueta o sin ella: notes.js) → { id, remedy, warning? }.
-    // La interna o pública va también a Remedy (remedy: si ha llegado); si no la acepta, se queda en SIA y se avisa (warning),
+    // → { id, remedy, started?, warning? }. La interna o pública va también a Remedy (remedy: si ha llegado); si no la acepta, se queda en SIA y se avisa (warning),
     // sin error: reintentarla la duplicaría en SIA. La de situación inicial empieza el trabajo: una
-    // Asignada pasa a En curso en Remedy (take.js).
+    // Asignada pasa a En curso en Remedy (take.js; started: la issue ha cambiado, la web la relee).
     async addNote({ user, accessToken: jwt }, id, note) {
       const noteId = await platform.rpc(jwt, 'platform_add_issue_note', { p_issue: id, p_body: note.body, p_visibility: note.visibility, p_tag: note.tag });
       const values = remedyNote(note);
@@ -154,13 +154,13 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       try { remedy = await source.note(id, values); } catch (e) {
         return { id: noteId, remedy: false, warning: `Nota guardada en SIA, pero no en Remedy: ${e.message}` };
       }
-      const start = remedy && note.tag === START_TAG && issue && startValues(issue, user.name);
-      if (start) {
-        try { await source.write(id, start); } catch (e) {
-          return { id: noteId, remedy, warning: `Nota guardada, pero Remedy no ha pasado ${id} a En curso: ${e.message}` };
-        }
+      const steps = remedy && note.tag === START_TAG && issue ? startSteps(issue, user.name) : [];
+      try {
+        for (const values of steps) await source.write(id, values);
+      } catch (e) {
+        return { id: noteId, remedy, started: false, warning: `Nota guardada, pero Remedy no ha pasado ${id} a En curso: ${e.message}` };
       }
-      return { id: noteId, remedy };
+      return { id: noteId, remedy, ...(steps.length ? { started: true } : {}) };
     },
     // editar una nota propia, dentro de su plazo (notes.js) → { ok } | { error }
     async editNote({ user, accessToken: jwt }, id, noteId, body) {

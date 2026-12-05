@@ -2,6 +2,7 @@
 //   npm run remedy-falso                         lo guardado, o las de prueba la primera vez
 //   npm run remedy-falso -- --csv consulta.csv   empezar de nuevo con las de una foto
 //   npm run remedy-falso -- --demo               empezar de nuevo con las de prueba
+//   npm run remedy-falso -- --cambios            qué ha cambiado desde que se cargó (sin arrancarlo)
 // Otras opciones: --port (8008), --dir (~/.sia/remedy-falso), --group (AYS SOPORTE).
 import http from 'node:http';
 import os from 'node:os';
@@ -13,6 +14,7 @@ import { DEMO_ROWS } from './demo.js';
 import { createRemedy } from './remedy.js';
 import { createSessions } from './sessions.js';
 import { createHandler } from './http.js';
+import { diffData, report } from './changes.js';
 
 const { values: opts } = parseArgs({
   options: {
@@ -21,16 +23,25 @@ const { values: opts } = parseArgs({
     csv: { type: 'string' },
     demo: { type: 'boolean', default: false },
     group: { type: 'string' },
+    cambios: { type: 'boolean', default: false },
   },
 });
 
 const files = createFiles(opts.dir);
+if (opts.cambios) {
+  const [original, now] = [files.readOriginal(), files.readData()];
+  console.log(original && now ? report(diffData(original, now)) : `[remedy-falso] sin original.json en ${opts.dir}: vuelve a cargar con --csv o --demo.`);
+  process.exit(0);
+}
 const fromCsv = async () => {
   const seed = createSeed({ group: opts.group });
   await files.readCsv(opts.csv, seed.add);
   return seed.build();
 };
-const data = opts.csv ? await fromCsv() : (!opts.demo && files.readData()) || seedOf(DEMO_ROWS);
+// lo guardado, o empezar de nuevo: entonces se guarda también como original, para --cambios
+const saved = !opts.csv && !opts.demo && files.readData();
+const data = saved || (opts.csv ? await fromCsv() : seedOf(DEMO_ROWS));
+if (!saved) files.writeOriginal(data);
 files.writeData(data);
 
 const users = files.readUsers();

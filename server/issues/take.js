@@ -12,9 +12,10 @@ export const START_TAG = 'SITUACION INICIAL';
 // Coger → los campos de Remedy que cambian, o null si ya es suya
 export const takeValues = (issue, name) => (sameName(issue.assignee, name) ? null : { Assignee: name });
 
-// Empezar → los campos de Remedy que cambian, o null si no estaba Asignada. En
-// curso es de alguien: si aún no tiene responsable en Remedy, quien empieza.
-export const startValues = (issue, name) => {
-  if (issue.status !== 'ASSIGNED') return null;
-  return { Status: 'In Progress', ...(issue.assignee ? {} : { Assignee: name }) };
+// Empezar → los cambios de Remedy, uno tras otro, o [] si no estaba Asignada. En
+// curso es de alguien: si aún no tiene responsable en Remedy, primero pasa a quien
+// empieza (como al coger) y después a En curso, para que el histórico lo cuente así.
+export const startSteps = (issue, name) => {
+  if (issue.status !== 'ASSIGNED') return [];
+  return [...(issue.assignee ? [] : [{ Assignee: name }]), { Status: 'In Progress' }];
 };

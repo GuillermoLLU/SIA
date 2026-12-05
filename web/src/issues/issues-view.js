@@ -42,8 +42,9 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
   let issue = null; // la issue abierta: Escalar mira su criticidad, su estado y su ticket
   let follow = 'mine'; // Seguimiento: 'mine' (lo mío) o 'team' (los escalados de todo el equipo)
   const closeChat = () => { chat?.dispose(); chat = null; };
-  // la pestaña Seguimiento (las notas) vive en su módulo (notes-view.js): plegar, escribir, editar
-  const notes = createNotes({ root, api, toast, me });
+  // la pestaña Seguimiento (las notas) vive en su módulo (notes-view.js): plegar, escribir, editar;
+  // si una nota cambia la issue en Remedy (la pasa a En curso), se relee entera, en la misma pestaña
+  const notes = createNotes({ root, api, toast, me, onIssueChange: (id) => openIssue(id) });
   // «Llamada de un centro» en el panel: buscar la incidencia y dejar nota de la llamada (incoming-view.js)
   const incoming = createIncoming({ root, api, toast });
   // el tooltip de «Traspasada» se saca al body: al repintar, fuera, o se quedaría flotando

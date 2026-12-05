@@ -31,7 +31,7 @@
 //                         (lo comprueba otra vez y borra el borrador)
 //   PUT  /:id/escalate/draft { mode, dest, …, step } → { at }
 //   POST /:id/transfer  { to, comment } → { ok }  (a un compañero; el motivo, obligatorio, queda como nota)
-//   POST /:id/notes     { body, visibility?, tag? } → { id, remedy, warning? }  (una nota: privada, interna
+//   POST /:id/notes     { body, visibility?, tag? } → { id, remedy, started?, warning? }  (una nota: privada, interna
 //                       —la de serie— o pública, con una etiqueta del método opcional; notes.js)
 //   PUT  /:id/notes/:nota { body } → { ok }  (editar la propia, hasta 24 h después; si no, 403)
 //   POST /csv?name=<fichero>  cuerpo: el CSV de la consulta, tal cual → { meta }
