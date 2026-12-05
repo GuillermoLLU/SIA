@@ -23,4 +23,4 @@ export const data = () => ({
   },
 });
 
-export const PESTANAS = { modulos: () => () => '', cliente: () => () => '', tiempos: () => () => '' };
+export const PESTANAS = { modulos: () => () => '', cliente: () => () => '', tiempos: () => () => '', ia: () => () => '' };

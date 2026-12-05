@@ -278,33 +278,11 @@ test('SLA y calidad comparando: entre empresas, por prioridad y con el mismo tra
   assert.doesNotMatch(h, /Por turno y día de entrada|Módulo a módulo|undefined|NaN/);
 });
 
-test('IA: uso de cada incidencia por sus marcas (con fallo manda sobre revisada OK) y la pestaña sin huecos', () => {
+test('IA: el uso de cada incidencia por sus marcas (con fallo manda sobre revisada OK)', () => {
   const d = data();
   d.cols.fl[0] = 32 | 2048 | 4096; d.cols.fl[1] = 2048 | 4096 | 8192; d.cols.fl[2] = 2048;
   const m = createModel(d);
   assert.deepEqual([0, 1, 2, 3].map(m.DIMS.ia.get), [0, 1, 2, 3]);
-  const html = createTabs(m, createCharts(m, { exp: {}, sort: {} }), { exp: {}, sort: {} }, PESTANAS).render('ia', m.rows());
-  assert.match(html, /Módulos donde se usa/);
-  assert.doesNotMatch(html, /undefined|NaN/);
-});
-
-test('IA comparando: entre empresas, en qué trabajo (sin turnos, tarjetas, personas ni nada de módulos); con personas, módulo a módulo', () => {
-  const d = data();
-  d.cols.fl[0] = 2048 | 4096; d.cols.fl[1] = 2048 | 64;
-  const m = createModel(d), ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS);
-  m.S.sides = [{ company: 0 }, { company: 1 }]; m.refilter();
-  let h = tabs.render('ia', m.rows());
-  assert.match(h, /En qué trabajo/);
-  for (const block of ['Prioridad', 'Tipo de servicio', 'Escalado']) assert.match(h, new RegExp(`<th class="mt-gl"[^>]*>${block}`));
-  assert.doesNotMatch(h, /Personas según su uso|¿Quién la usa\?/);
-  assert.doesNotMatch(h, /[Mm]ódulo/);   // ni una referencia a los módulos
-  assert.doesNotMatch(h, /Turno|Tarjeta|Media con IA|undefined|NaN/);
-  m.S.sides = [{ people: new Set([1]) }, { company: 0 }]; m.refilter();   // ANA frente a Indra
-  h = tabs.render('ia', m.rows());
-  assert.match(h, /Módulo a módulo/);
-  assert.match(h, /Según cómo sale/);
-  assert.match(h, /Media con IA/);
-  assert.doesNotMatch(h, /Personas según su uso|undefined|NaN/);
 });
 
 test('de lo resuelto: los tramos de tiempo, el máximo y el tiempo en cada estado, solo de las resueltas', () => {
@@ -397,10 +375,3 @@ test('Lo sin técnico que cae en las búsquedas del equipo (SGA, SISU o PRIO) es
   assert.equal(m2.SIDE[2], 2);
 });
 
-test('Uso de la IA, de un solo lado: en «¿Dónde?», solo los módulos (sin temas) y sin «¿Qué se repite?» ni «¿Quién la usa?»', () => {
-  const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {} }, h = createTabs(m, createCharts(m, ui), ui, PESTANAS).render('ia', m.rows());
-  assert.match(h, /class="mt-sc-title">Módulos</);
-  assert.doesNotMatch(h, /class="mt-sc-title">(Temas|Resoluciones)</);
-  assert.doesNotMatch(h, /¿Qué se repite\?|¿Quién la usa\?|class="mt-sc-title">Personas</);
-});

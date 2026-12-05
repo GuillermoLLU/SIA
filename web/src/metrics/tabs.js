@@ -12,7 +12,6 @@ import { entradaTab } from './tabs/entrada.js';
 import { resolucionTab } from './tabs/resolucion.js';
 import { escaladosTab } from './tabs/escalados.js';
 import { slaTab } from './tabs/sla.js';
-import { iaTab } from './tabs/ia.js';
 import { turnosTab } from './tabs/turnos.js';
 import { pendingTab } from './tabs/pending.js';
 import { rendimientoTab } from './tabs/rendimiento.js';
@@ -33,7 +32,7 @@ export const createTabs = (m, ch, ui, pestanas) => {
   const t = createCommon(m, ch, ui);
   const VIEWS = { resumen: resumenTab(t), hoy: hoyTab(t), historico: historicoTab(t), entrada: entradaTab(t), modulos: pestanas.modulos(t),
     resolucion: resolucionTab(t), tiempos: pestanas.tiempos(t), cliente: pestanas.cliente(t), escalados: escaladosTab(t), sla: slaTab(t), calidad: pendingTab(t, 'calidad'),
-    ia: iaTab(t), turnos: turnosTab(t), rendimiento: rendimientoTab(t) };
+    ia: pestanas.ia(t), turnos: turnosTab(t), rendimiento: rendimientoTab(t) };
   // Las que van juntas (Servicio), una debajo de otra: SLA y calidad (SLAs y Calidad)
   VIEWS.slaq = (A, opts) => VIEWS.sla(A, opts) + VIEWS.calidad(A, opts);
   // Backlog: lo de Foto de hoy sin su corona (la del Resumen)
