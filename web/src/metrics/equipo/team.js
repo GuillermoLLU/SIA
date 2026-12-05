@@ -254,7 +254,7 @@ export const teamPanel = (m, ch, ui) => {
   const teamRow = `<tr class="mt-grp"><td>Equipo ${esc(name)}</td>${order.map((c) => `<td class="mt-num">${cols[c][1](ST[k0])}</td>`).join('')}</tr>`;
   const shown = pair || people;
   // con uno marcado, el resto de técnicos pasa a segundo plano (work.css: wk-picking)
-  const table = `<div class="mt-tablewrap"><table class="wk-team${cmp.length === 1 ? ' wk-picking' : ''}"><thead><tr><th>Persona</th>${order.map(th).join('')}</tr></thead>
+  const table = `<div class="mt-tablewrap" data-marca="equipo-persona-a-persona"><table class="wk-team${cmp.length === 1 ? ' wk-picking' : ''}"><thead><tr><th>Persona</th>${order.map(th).join('')}</tr></thead>
     <tbody>${shown.map(row).join('') || `<tr><td colspan="${order.length + 1}" class="mt-mut">Nadie con incidencias en este periodo.</td></tr>`}${pair ? diffRow() : teamRow}</tbody></table></div>`;
   const tableSub = pair ? `<span class="wk-filter">Comparando <b>${label(pair[0])}</b> con <b>${label(pair[1])}</b><button class="wk-block-link" data-cmp-clear>Quitar comparación</button></span>`
     : cmp.length ? `<span class="wk-filter">Pincha otro técnico para compararlo con <b>${label(cmp[0])}</b><button class="wk-block-link" data-cmp-clear>Desmarcar</button></span>` : '';

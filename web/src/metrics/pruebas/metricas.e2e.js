@@ -22,7 +22,7 @@ const open = async (face, theme = 'light') => {
   await page.addInitScript((id) => localStorage.setItem('sia-theme', id), theme);
   await page.goto(mesa.url);
   await page.click(`[data-face="${face}"]`);
-  await page.waitForSelector('.mt-tabs');
+  await page.waitForSelector('[data-tab]');
   return { page, errors, navs };
 };
 
@@ -49,10 +49,8 @@ test('Técnicas y Equipo: Equipo soporte desde metrics/equipo', async () => {
   const { page, errors, navs } = await open('tecnicas');
   await page.goto(mesa.url);
   await page.click('[data-face="equipo"]');
-  await page.waitForSelector('.wk-panel');
-  assert.match(await page.locator('.wk-panel').innerText(), /persona a persona/i);
-  assert.deepEqual(errors, []);
-  assert.deepEqual(navs, [mesa.url, mesa.url]);
+  await page.waitForSelector(conMarca('equipo-persona-a-persona'));
+  assert.deepEqual([await page.locator(conMarca('equipo-persona-a-persona')).count(), errors, navs], [1, [], [mesa.url, mesa.url]]);
   await page.close();
 });
 

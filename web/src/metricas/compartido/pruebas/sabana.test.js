@@ -30,6 +30,11 @@ test('el título tras el guion: sin guion, entero; acabado en guion, entero tamb
   assert.deepEqual(['100001 High ECOM ZARA C1 EWMS - Etiqueta mal', 'Sin guion', 'Acaba en guion -', 'a-b-c', '-', '-abc'].map(tituloTrasElGuion), ['Etiqueta mal', 'Sin guion', 'Acaba en guion -', 'b-c', '-', 'abc']);
 });
 
+test('un título vacío se queda vacío; uno que no es texto no se admite, porque el bridge siempre lo da como texto', () => {
+  assert.equal(tituloTrasElGuion(''), '');
+  assert.throws(() => tituloTrasElGuion(undefined), TypeError);
+});
+
 test('el periodo en palabras: del primer día al último, incluido', () => {
   assert.equal(periodoEnPalabras(MODELO_DE_LA_SABANA), '02/01/2026 – 02/01/2026');
   assert.equal(periodoEnPalabras({ BASE: MODELO_DE_LA_SABANA.BASE, S: { d0: 0, d1: 31 * DIA } }), '01/01/2026 – 31/01/2026');
