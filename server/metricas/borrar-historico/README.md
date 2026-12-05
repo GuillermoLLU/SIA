@@ -1,6 +1,6 @@
 # borrar-historico (bridge)
 
-`POST /api/metrics/clear`: borra todo lo guardado en este ordenador, el repositorio local con sus tickets de Jira y todas las copias calculadas, `{ cleared: true }`; las métricas vuelven a no tener datos. Snowflake no se toca. Borra por lotes, con su avance (`{ phase: 'clear', done, total }`).
+`POST /api/metrics/clear`: borra todo lo guardado en este ordenador, el repositorio local con sus tickets de Jira y todas las copias calculadas, `{ cleared: true }`; las métricas vuelven a no tener datos. Snowflake no se toca. Borra por lotes, con su avance (`{ phase: 'clear', done, total }`). Su mitad web, la ventana que lo confirma y la capa con su avance, es [borrar-historico](../../../web/src/metricas/borrar-historico/).
 
 | Respuesta | Cuándo |
 |---|---|

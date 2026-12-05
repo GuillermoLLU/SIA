@@ -13,7 +13,7 @@ Las órdenes con las que se prueba y se revisa SIA. Cada feature prueba solo lo 
 
 La cobertura y la mutación se lanzan siempre por feature: sin carpetas no hacen nada. Las dos ejecutan solo unitarias. La cobertura mide todo el código de la carpeta que esas unitarias cargan, rutas e interfaz incluidas; la mutación, solo la lógica pura (los módulos sin interfaz, red, ficheros ni temporizadores) que digan sus mutantes. Las rutas llevan unitarias y e2e. La interfaz lleva e2e y las unitarias de su lógica pura; alguna, además, unitarias con el DOM simulado.
 
-Una prueba localiza los elementos de la pantalla por su marca `data-*`, nombrada por lo que hace. El texto de un elemento solo lo comprueba la prueba de la pieza que lo pinta. Lo cumplen las pruebas de laboratorio, gestionar-enlaces, paleta-de-skills, cuenta-de-copilot, las demás features de asistente, bloquear, cambiar-pin, construir-sql y cargar-csv de métricas y los diálogos; las demás de pantalla aún buscan también por clase, id o texto y se pasan al tocar su feature.
+Una prueba localiza los elementos de la pantalla por su marca `data-*`, nombrada por lo que hace. El texto de un elemento solo lo comprueba la prueba de la pieza que lo pinta. Lo cumplen las pruebas de laboratorio, gestionar-enlaces, paleta-de-skills, cuenta-de-copilot, las demás features de asistente, bloquear, cambiar-pin, construir-sql, cargar-csv y borrar-historico de métricas y los diálogos; las demás de pantalla aún buscan también por clase, id o texto y se pasan al tocar su feature.
 
 El CI (`.github/workflows/test.yml`) ejecuta siempre `npm test` y la compilación de la web, y la cobertura, la mutación y los e2e solo de las carpetas que lista `afectadas`.
 

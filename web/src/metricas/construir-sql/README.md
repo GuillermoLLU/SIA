@@ -21,10 +21,10 @@ Solo es texto: SIA no ejecuta la consulta.
 
 - El bridge: la consulta de un periodo (`GET /api/metrics/sql?from=&to=`, [construir-sql](../../../../server/metricas/construir-sql/)), con su acceso (`ayudantes-bridge.js`: `consultaDelBridge`, con las fechas escapadas).
 - Del navegador: el portapapeles (`navigator.clipboard`).
-- Compartido global: `ui/dialog.js` (`onEscape`).
+- Compartido de métricas ([compartido](../compartido/)): el marco de las ventanas (`abrirVentana` y `ventana.css`).
 - Compartido global, solo en las pruebas: `ui/api.js` (`createApi`), `ui/pruebas/ayudantes-dom.js` (`conDom`, `asentar` y `tecla`) y `ayudantes-marcas.js` (`conMarca`), en las unitarias, con una red falsa propia que apunta lo que se pide, con la que abre la ventana `abrirLaConsulta` (`pruebas/ayudantes.js`) y un portapapeles falso (`conPortapapeles`); y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, `abrirSia`), `conMarca` y `E2E` (`ui/pruebas/constantes.js`).
 
-El marco de la ventana, el modelo del calendario, el panel del periodo y sus estilos los usa también `web/src/metrics` (la ventana de la primera carga y la barra de Métricas), que aún no está migrada: cada uno lleva su copia. La de aquí solo tiene lo que usa esta ventana. El marco de la ventana lo lleva copiado también [cargar-csv](../cargar-csv/).
+El modelo del calendario, el panel del periodo y sus estilos los usa también `web/src/metrics` (la ventana de la primera carga y la barra de Métricas), que aún no está migrada: cada uno lleva su copia. La de aquí solo tiene lo que usa esta ventana.
 
 La lógica pura (`ayudantes-calendario.js`: el calendario de 2020 a hoy; `ayudantes-periodo.js`: el resumen del periodo y qué periodo sale de cada elección; `ayudantes-panel.js`: el panel; `ayudantes-fechas.js`: las fechas; y `ayudantes-bridge.js`) lleva unitarias y mutantes; la ventana, sus eventos y el panel en marcha (`construir-sql.js`, `ayudantes-pantalla.js` y `ayudantes-eventos.js`), unitarias con el DOM simulado y el e2e. Escape se prueba en sus propios ficheros, porque la escucha de Escape se pone una sola vez por proceso.
 
@@ -32,4 +32,4 @@ Las pruebas encuentran la ventana, el periodo, Construir, Copiar, la consulta y 
 
 ## Estilos
 
-`construir-sql.css`: copia de las reglas de `web/src/metrics/metrics.css` que usa esta ventana: sus colores (las variables `--mt-*` que usan sus reglas), el fondo y la ventana ancha con su cabecera, su cuerpo y su pie, los botones, la pista y el error, el panel del periodo (su cabecera, los dos lados, los años, los meses y los días, en una columna en pantallas estrechas) y la caja de la consulta, con su desplazamiento propio.
+`construir-sql.css`, después de `compartido/ventana.css`, con las reglas de `web/src/metrics/metrics.css` que usa esta ventana y no da el compartido: los colores que solo usan sus reglas (`--mt-bad`, `--mt-low` y `--mt-sel`), la ventana ancha, el botón principal, la pista y el error (copia de los de cargar-csv), el panel del periodo (su cabecera, los dos lados, los años, los meses y los días, en una columna en pantallas estrechas) y la caja de la consulta, con su desplazamiento propio.
