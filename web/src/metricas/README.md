@@ -2,7 +2,7 @@
 
 La mitad web del dominio métricas: las Métricas del servicio y del equipo de soporte, calculadas en este ordenador desde las incidencias de Remedy. Su mitad del bridge está en [server/metricas](../../../server/metricas/), que es la dueña de los datos (el repositorio local de incidencias, sus tickets de Jira y la copia calculada). La web no guarda nada: lo pide al bridge.
 
-De momento están migradas cinco features; el resto de Métricas aún es `web/src/metrics/`, que las recibe de la composición.
+De momento están migradas seis features; el resto de Métricas aún es `web/src/metrics/`, que las recibe de la composición.
 
 | Feature | Entrada |
 |---|---|
@@ -11,10 +11,11 @@ De momento están migradas cinco features; el resto de Métricas aún es `web/sr
 | [borrar-historico](borrar-historico/) | «Eliminar histórico…», en el menú de los tres puntos de Métricas con datos |
 | [actualizar-metricas](actualizar-metricas/) | «Actualizar y generar informe» de Métricas, y «Cargar datos» de la ventana de la primera carga |
 | [primera-carga](primera-carga/) | «Cargar datos» de Métricas sin datos: la ventana con el periodo de la primera carga |
+| [exportar-pdf](exportar-pdf/) | «Exportar PDF» de la barra de filtros de una vista: la vista previa del informe |
 
-La composición (`web/src/main.js`, `montarMetricas`) crea cada feature con el cliente del bridge de la app y se la pasa a la vista de Métricas (`mountMetricsView`), que aún no está migrada y no importa de aquí. Lo que provocan en la vista lo enlaza la composición: cargar-csv, volver a leer y abrir los datos (`recargar()`); borrar-historico, dejarla sin datos (`vaciar()`); actualizar-metricas, el botón ocupado y libre otra vez (`ocupar()` y `soltar()`) y abrir los datos nuevos (`abrir(datos)`); y primera-carga, cargar el periodo elegido con actualizar-metricas. A actualizar-metricas la prepara una sola vez, para que no se repita mientras está en curso.
+La composición (`web/src/main.js`, `montarMetricas`) crea cada feature con el cliente del bridge de la app y se la pasa a la vista de Métricas (`mountMetricsView`), que aún no está migrada y no importa de aquí. Lo que provocan en la vista lo enlaza la composición: cargar-csv, volver a leer y abrir los datos (`recargar()`); borrar-historico, dejarla sin datos (`vaciar()`); actualizar-metricas, el botón ocupado y libre otra vez (`ocupar()` y `soltar()`) y abrir los datos nuevos (`abrir(datos)`); primera-carga, cargar el periodo elegido con actualizar-metricas; y exportar-pdf, que no provoca nada en la vista, la recibe con el logo, el tema claro y el aviso. A actualizar-metricas la prepara una sola vez, para que no se repita mientras está en curso.
 
-El marco de las ventanas, que usan construir-sql, cargar-csv, borrar-historico y primera-carga, y la capa de avance, que usan cargar-csv, borrar-historico y actualizar-metricas, están en su [compartido](compartido/).
+El marco de las ventanas, que usan construir-sql, cargar-csv, borrar-historico, primera-carga y exportar-pdf, y la capa de avance, que usan cargar-csv, borrar-historico y actualizar-metricas, están en su [compartido](compartido/).
 
 ## Datos
 
