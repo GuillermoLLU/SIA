@@ -9,6 +9,8 @@ export const MUTANTES = [
   { fichero: '../ganchos.js', busca: 'contexto.parentURL ? marcaDe(contexto.parentURL) : null', cambia: 'marcaDe(contexto.parentURL)', pruebas: ['./ganchos.test.js'] },
   { fichero: '../ganchos.js', busca: 'if (marca === null) return siguiente(especificador, contexto);', cambia: '', pruebas: ['./ganchos.test.js'] },
   { fichero: '../ganchos.js', busca: "especificador === 'node:test'", cambia: 'false', pruebas: ['./ganchos.test.js'] },
+  { fichero: '../ganchos.js', busca: ' && !contexto.parentURL.startsWith(REGISTRO)', cambia: '', pruebas: ['./ganchos.test.js'] },
+  { fichero: '../ganchos.js', busca: '!contexto.parentURL.startsWith(REGISTRO)', cambia: 'contexto.parentURL.startsWith(REGISTRO)', pruebas: ['./ganchos.test.js'] },
   { fichero: '../ganchos.js', busca: 'mutante && url', cambia: 'url', pruebas: ['./ganchos.test.js'] },
   { fichero: '../ganchos.js', busca: ' && url === conMarca(mutante.url, marcaDe(url))', cambia: '', pruebas: ['./ganchos.test.js'] },
   { fichero: '../ayudantes-ganchos.js', busca: "url.startsWith('file:')", cambia: "url.includes('file:')", pruebas: ['./ganchos.test.js'] },
