@@ -90,3 +90,14 @@ test('con Remedy configurado, cargar un CSV se rechaza después de leerlo entero
   await assert.rejects(source.importCsv(chunks, 'a.csv'), (e) => e.status === 409 && /salen de Remedy/.test(e.message));
   assert.equal(read, 2);
 });
+
+test('write: cambia la incidencia en Remedy y la siguiente lectura ya lo trae; sin Remedy, no escribe', async (t) => {
+  const { source, settings } = await setup(t);
+  await source.fresh();
+  assert.equal(await source.write('INC000000900001', { Status: 'In Progress', Assignee: 'Ana López' }), true);
+  await source.fresh();
+  const inc = source.load().issues.find((i) => i.id === 'INC000000900001');
+  assert.deepEqual([inc.status, inc.assignee], ['IN_PROGRESS', 'Ana López']);
+  settings.current = { baseUrl: '', user: '', password: '' };
+  assert.equal(await source.write('INC000000900002', { Assignee: 'x' }), false);
+});

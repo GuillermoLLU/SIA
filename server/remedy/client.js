@@ -61,11 +61,14 @@ export const createRemedyClient = ({ config, fetch = globalThis.fetch }) => {
     return session.token;
   };
 
-  // una petición a la API con el token; si Remedy lo da por caducado, se entra otra vez
-  const request = async (method, route) => {
+  // una petición a la API con el token (y values, si escribe); si Remedy lo da por caducado, se entra otra vez
+  const request = async (method, route, values) => {
     const c = settings();
+    const body = values && JSON.stringify({ values });
     try {
-      const send = async () => fetch(`${c.baseUrl}/api/arsys/v1/${route}`, { method, headers: { Authorization: `AR-JWT ${await tokenFor(c)}`, Accept: 'application/json' } });
+      const send = async () => fetch(`${c.baseUrl}/api/arsys/v1/${route}`, {
+        method, body, headers: { Authorization: `AR-JWT ${await tokenFor(c)}`, Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      });
       let res = await send();
       if (res.status === 401) { session = null; res = await send(); }
       const text = await answer(res);
@@ -74,6 +77,11 @@ export const createRemedyClient = ({ config, fetch = globalThis.fetch }) => {
       if (e.status === 401) session = null;
       throw explain(e, c.baseUrl);
     }
+  };
+
+  const search = async (form, q) => {
+    const body = await request('GET', `entry/${encodeURIComponent(form)}?q=${encodeURIComponent(q)}`);
+    return (body?.entries || []).map((e) => e.values);
   };
 
   return {
@@ -89,9 +97,12 @@ export const createRemedyClient = ({ config, fetch = globalThis.fetch }) => {
       return { ok: true, user, url: baseUrl };
     },
     // Las entradas de un formulario que cumplen q (la qualification de AR System) → [values]
-    async search(form, q) {
-      const body = await request('GET', `entry/${encodeURIComponent(form)}?q=${encodeURIComponent(q)}`);
-      return (body?.entries || []).map((e) => e.values);
+    search,
+    // Cambiar campos de una incidencia por su número (INC…): Remedy la escribe por su Request ID
+    async updateIncident(number, values) {
+      const [found] = await search(FORMS.INCIDENT, `'Incident Number' = "${number.replace(/"/g, '""')}"`);
+      if (!found) throw fail(`Remedy no tiene la incidencia ${number}.`, 404);
+      await request('PUT', `entry/${encodeURIComponent(FORMS.INCIDENT)}/${encodeURIComponent(found['Request ID'])}`, values);
     },
   };
 };

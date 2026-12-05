@@ -15,6 +15,7 @@ import { editProblem } from './notes.js';
 import { forGroups, originArg } from './origin.js';
 import { teamEscalations } from './escalations.js';
 import { searchIssues } from './search.js';
+import { takeValues } from './take.js';
 
 const WEEKS = 12;
 
@@ -106,16 +107,35 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       return (await platform.rpc(jwt, 'platform_issue_teammates')).filter((t) => t.id !== user.id);
     },
     // la base se queda con la primera libre que nadie tenga → id | null. La cola, en el orden
-    // de la regla de la persona (user.rule, de su rol o personalizada).
+    // de la regla de la persona (user.rule, de su rol o personalizada). En Remedy pasa a En
+    // curso y a su nombre (take.js); si Remedy no lo acepta, vuelve a la cola y llega su motivo.
     async next({ user, accessToken: jwt }) {
       const snap = await snapshot(jwt);
       if (!canTake(deskOf(snap.issues, user, snap.claims))) throw fail(`Ya tienes ${MAX_DOING} en curso: resuelve alguna antes de coger otra.`, 409);
       const candidates = queueOf(snap, user.rule, user.groups);   // solo lo de sus orígenes
-      return (await platform.rpc(jwt, 'platform_claim_next_issue', { p_candidates: candidates.slice(0, 500) })) || null;
+      const id = (await platform.rpc(jwt, 'platform_claim_next_issue', { p_candidates: candidates.slice(0, 500) })) || null;
+      const values = id && takeValues(snap.issues.find((i) => i.id === id), user.name);
+      if (values) {
+        try { await source.write(id, values); } catch (e) {
+          await platform.rpc(jwt, 'platform_release_issue', { p_issue: id });
+          throw fail(`No se ha podido coger ${id}: ${e.message}`, e.status || 503);
+        }
+      }
+      return id;
     },
     release: ({ accessToken: jwt }, id) => platform.rpc(jwt, 'platform_release_issue', { p_issue: id }),
-    // quedarse con una que tiene otra persona (o nadie) en SIA: pasa a mi mesa; la base mira el origen
-    take: ({ accessToken: jwt }, id) => platform.rpc(jwt, 'platform_take_issue', { p_issue: id, ...originArg(source.load().issues, id) }),
+    // quedarse con una que tiene otra persona (o nadie) en SIA: pasa a mi mesa; la base mira el origen.
+    // En Remedy, a mi nombre (y En curso si estaba Asignada); si no lo acepta, sigue siendo mía en SIA y se dice.
+    async take({ user, accessToken: jwt }, id) {
+      const { issues } = source.load();
+      await platform.rpc(jwt, 'platform_take_issue', { p_issue: id, ...originArg(issues, id) });
+      const issue = issues.find((i) => i.id === id);
+      const values = issue && takeValues(issue, user.name);
+      if (!values) return;
+      try { await source.write(id, values); } catch (e) {
+        throw fail(`${id} ya es tuya en SIA, pero Remedy no la ha cambiado: ${e.message}`, e.status || 503);
+      }
+    },
     // a un compañero de Issues; el motivo queda como nota del traspaso
     // con el origen de la issue: la base solo la deja pasar a quien tiene ese conocimiento
     transfer: ({ accessToken: jwt }, id, { to, comment }) =>

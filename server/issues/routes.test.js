@@ -10,7 +10,7 @@ const issue = (id, o = {}) => ({ id, center: '100', text: id, priority: 'HIGH', 
 const ISSUES = [issue('INC1'), issue('INC2', { prio: true }), issue('INC3', { assignee: 'ANA LOPEZ GARCIA', status: 'PENDING' })];
 const WHO = { user: { id: 'u-ana', name: 'Ana López' }, accessToken: 'jwt' };
 
-const setup = (claims = [], { issues = ISSUES, broken, transfers = [], rules = [], who = WHO, jira, jiraUrl } = {}) => {
+const setup = (claims = [], { issues = ISSUES, broken, transfers = [], rules = [], who = WHO, jira, jiraUrl, remedyFails } = {}) => {
   const calls = [];
   const platform = {
     rpc: async (jwt, fn, args) => {
@@ -33,8 +33,14 @@ const setup = (claims = [], { issues = ISSUES, broken, transfers = [], rules = [
   };
   const loads = { n: 0 };
   const imports = [];
+  const writes = [];
   const source = {
     fresh: async () => {},
+    write: async (id, values) => {
+      if (remedyFails) throw Object.assign(new Error(remedyFails), { status: 400 });
+      writes.push([id, values]);
+      return true;
+    },
     load: () => { loads.n++; return { taken: '2026-10-04T09:44:00.000Z', issues }; },
     importCsv: async (chunks, name) => { const got = [name]; for await (const c of chunks) got.push(c); imports.push(got); return { file: name, taken: 't', issues: 1 }; },
   };
@@ -55,7 +61,7 @@ const setup = (claims = [], { issues = ISSUES, broken, transfers = [], rules = [
     const res = {}, req = { method, body, setEncoding() {}, resume() {}, [Symbol.asyncIterator]: async function* () { yield body; } };
     await route(req, res, path, who, new URLSearchParams(query)); return res;
   };
-  return { call, calls, loads, imports, store };
+  return { call, calls, loads, imports, store, writes };
 };
 
 test('GET /: libres, la siguiente y mi mesa (responsable en Remedy o cogida en SIA)', async () => {
@@ -396,4 +402,32 @@ test('POST /next: con el tope de en curso no coge otra (409) y la mesa lo dice',
   const r = await call('POST', ['next'], {});
   assert.equal(r.status, 409);
   assert.ok(!calls.some(([fn]) => fn === 'platform_claim_next_issue'));
+});
+
+test('POST /next: la que se lleva pasa en Remedy a En curso y a su nombre', async () => {
+  const { call, writes } = setup();
+  assert.deepEqual((await call('POST', ['next'], {})).body, { id: 'INC2' });
+  assert.deepEqual(writes, [['INC2', { Assignee: 'Ana López', Status: 'In Progress' }]]);
+});
+
+test('POST /next: si Remedy no lo acepta, vuelve a la cola y llega su motivo', async () => {
+  const { call, calls, writes } = setup([], { remedyFails: 'Remedy dice que no tienes permiso' });
+  const r = await call('POST', ['next'], {});
+  assert.equal(r.status, 400);
+  assert.match(r.body.error, /No se ha podido coger INC2: Remedy dice que no tienes permiso/);
+  assert.deepEqual(calls.at(-1), ['platform_release_issue', { p_issue: 'INC2' }]);
+  assert.deepEqual(writes, []);
+});
+
+test('POST /:id/take: quitársela a un compañero cambia solo el asignado en Remedy; si falla, sigue siendo mía y se dice', async () => {
+  const { call, writes } = setup([], { issues: [...ISSUES, issue('INC4', { assignee: 'Luis Pérez', status: 'IN_PROGRESS' })] });
+  await call('POST', ['INC4', 'take']);
+  await call('POST', ['INC1', 'take']);
+  await call('POST', ['INC3', 'take']);   // ya a mi nombre y Pendiente: nada que cambiar
+  assert.deepEqual(writes, [['INC4', { Assignee: 'Ana López' }], ['INC1', { Assignee: 'Ana López', Status: 'In Progress' }]]);
+  const failing = setup([], { remedyFails: 'caído' });
+  const r = await failing.call('POST', ['INC1', 'take']);
+  assert.equal(r.status, 400);
+  assert.match(r.body.error, /INC1 ya es tuya en SIA, pero Remedy no la ha cambiado: caído/);
+  assert.equal(failing.calls.filter(([fn]) => fn === 'platform_take_issue').length, 1);
 });

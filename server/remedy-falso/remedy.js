@@ -76,6 +76,8 @@ export const createRemedy = (data, { now = () => new Date() } = {}) => {
       if (blank(after.Status_Reason)) throw remedyError('REQUIRED', 'Status_Reason');
       if (!PENDING_REASONS.includes(after.Status_Reason)) throw remedyError('BAD_VALUE', 'Status_Reason');
     }
+    // En curso, como en Helix, es de alguien
+    if (after.Status === 'In Progress' && blank(after.Assignee)) throw remedyError('REQUIRED', 'Assignee');
     if (after.Status === 'Resolved' && blank(after.Resolution)) throw remedyError('REQUIRED', 'Resolution');
     if (String(after['Vendor Ticket Number'] ?? '').length > VENDOR_MAX) throw remedyError('BAD_VALUE', 'Vendor Ticket Number');
     return after;

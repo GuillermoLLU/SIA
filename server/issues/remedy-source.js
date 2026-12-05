@@ -8,6 +8,10 @@
 // cambiado la conexión, y load() da la última, sin esperar (lo usan las rutas
 // que solo buscan una issue). Si Remedy falla y ya había una foto de esa
 // conexión, se sigue con ella; si no, el error llega a la persona.
+//
+// write() cambia una incidencia en Remedy y da la foto por caducada, para que
+// lo cambiado se vea ya; sin Remedy configurado no escribe nada (con el CSV,
+// lo que se hace en SIA se queda en SIA).
 import { FORMS } from '../remedy/client.js';
 import { createSnapshot } from './snapshot.js';
 import { toRow, incidentsQuery, byNumbers } from './remedy-rows.js';
@@ -57,6 +61,13 @@ export const createRemedySource = ({ csv, remedy, now = () => new Date(), maxAge
 
   return {
     fresh,
+    // → true si se ha escrito en Remedy, false si no hay Remedy configurado
+    async write(id, values) {
+      if (!remedy.connection()) return false;
+      await remedy.updateIncident(id, values);
+      if (last) last.at = -Infinity;
+      return true;
+    },
     load() {
       const key = remedy.connection();
       if (!key) return csv.load();

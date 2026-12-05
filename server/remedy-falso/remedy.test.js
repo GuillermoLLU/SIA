@@ -136,3 +136,11 @@ test('TC-06: sin permisos, buscar o leer se rechaza como en Remedy y no se ve na
   }
   assert.throws(() => remedy.update(NONE, INCIDENT, '000000000000001', { Assignee: 'x' }), rejected('NO_READ'));
 });
+
+test('pasar a En curso pide un asignado, como en Helix', () => {
+  const { remedy } = setup();
+  const free = '000000000000002';
+  assert.throws(() => remedy.update(WRITE, INCIDENT, free, { Status: 'In Progress' }), rejected('REQUIRED', 'Assignee'));
+  remedy.update(WRITE, INCIDENT, free, { Status: 'In Progress', Assignee: 'Ana López' });
+  assert.deepEqual(remedy.get(READ, INCIDENT, free, ['Status', 'Assignee']), { Status: 'In Progress', Assignee: 'Ana López' });
+});

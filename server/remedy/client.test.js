@@ -71,3 +71,15 @@ test('explain: un error de Remedy de servidor sale como 503 y uno desconocido, c
   assert.equal(explain({ remedy: 'Mal', status: 400 }, 'u').message, 'Remedy: Mal');
   assert.equal(explain(new Error('raro'), 'u').message, 'Remedy: raro');
 });
+
+test('cambiar campos de una incidencia por su número; un rechazo de Remedy llega con su texto', async (t) => {
+  const baseUrl = await fake(t);
+  const remedy = createRemedyClient({ config: () => ({ baseUrl, user: 'ana', password: 'clave' }) });
+  await remedy.updateIncident('INC000000900001', { Status: 'In Progress', Assignee: 'Ana López' });
+  const [inc] = await remedy.search('HPD:IncidentInterface', `'Incident Number' = "INC000000900001"`);
+  assert.deepEqual([inc.Status, inc.Assignee], ['In Progress', 'Ana López']);
+  await assert.rejects(remedy.updateIncident('INC000000900002', { Status: 'In Progress' }), (e) => e.status === 400 && /Required field cannot be blank \(Assignee\) · ARERR 326/.test(e.message));
+  await assert.rejects(remedy.updateIncident('INC9', { Assignee: 'x' }), (e) => e.status === 404 && /no tiene la incidencia INC9/.test(e.message));
+  const reader = createRemedyClient({ config: () => ({ baseUrl, user: 'luis', password: 'otra' }) });
+  await assert.rejects(reader.updateIncident('INC000000900001', { Assignee: 'x' }), (e) => e.status === 403);
+});
