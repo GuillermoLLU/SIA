@@ -1,6 +1,6 @@
 // Lo que entra y lo que se cierra (sin DOM): los tramos del periodo, lo cerrado dentro de él, el libro mayor
 // mes a mes (o día a día) y el último mes completo frente al anterior. m: el modelo (model.js).
-import { OLD_DAYS, DAY } from './rules.js';
+import { DIAS_PARA_VIEJA as OLD_DAYS, DIA as DAY } from '../metricas/compartido/constantes-reglas.js';
 
 // los meses que toca el periodo
 export const monthsIn = (S) => Array.from({ length: S.to - S.from + 1 }, (_, j) => S.from + j);

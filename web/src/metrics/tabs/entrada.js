@@ -3,7 +3,7 @@
 // atendido día a día: de lo que entró, o de todo (evolucion.js; antes, en el Histórico).
 import { numero as num, decimal as dec, enPorcentaje as pct, enEspanol as nice } from '../../metricas/compartido/ayudantes-formato.js';
 import { CARDS } from '../model.js';
-import { OLD_DAYS, DAY } from '../rules.js';
+import { DIAS_PARA_VIEJA as OLD_DAYS, DIA as DAY } from '../../metricas/compartido/constantes-reglas.js';
 import { closedInPeriod as closedIn, ledger as ledgerOf } from '../flow.js';
 import { opt } from './common.js';
 import { evolutionOf } from './evolucion.js';

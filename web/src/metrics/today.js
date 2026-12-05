@@ -1,6 +1,6 @@
 // Quién tiene qué (sin DOM): lo abierto ahora mismo de cada persona, sea del mes que sea, en unas columnas y con su
 // total. Lo enseña el Resumen. m: el modelo (model.js).
-import { IDLE_DAYS, OLD_DAYS, DAY } from './rules.js';
+import { DIAS_PARADA as IDLE_DAYS, DIAS_PARA_VIEJA as OLD_DAYS, DIA as DAY } from '../metricas/compartido/constantes-reglas.js';
 import { late, isPrio, isOld } from './backlog.js';
 
 export const whoHas = (m) => {

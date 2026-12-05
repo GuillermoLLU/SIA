@@ -10,7 +10,7 @@ import { numero as num, enPorcentaje as pct, duracion as dur, duracionConSigno a
 import { idmttr } from '../resolution.js';
 import { workMinutes, WORK_NOTE } from '../hours.js';
 import { sysBarOf, sysCmpOf, ofSysOf } from './hoy.js';
-import { DAY } from '../rules.js';
+import { DIA as DAY } from '../../metricas/compartido/constantes-reglas.js';
 
 // la corona: las situaciones de lo abierto (model.js, SITUATIONS) y lo resuelto (sit 6: Resuelta o Cerrada)
 const PARTS = [

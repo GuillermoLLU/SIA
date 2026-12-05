@@ -6,7 +6,7 @@
 // numerados desde el enero del primer año de los datos.
 import { fechaCorta as dmy } from '../metricas/compartido/ayudantes-formato.js';
 import { MESES as MONTHS } from '../metricas/compartido/constantes-formato.js';
-import { DAY } from './rules.js';
+import { DIA as DAY } from '../metricas/compartido/constantes-reglas.js';
 
 const WEEK = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 const SIDES = { from: 'Desde', to: 'Hasta' };

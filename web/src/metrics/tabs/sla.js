@@ -3,11 +3,12 @@
 //              lo que sigue sin empezar, cuánto le queda (o cuánto lleva fuera) de su plazo; abajo, su sábana
 //   Histórico  lo recibido en el periodo (de partida). Tres preguntas: si empezamos a tiempo, si el trabajo queda bien
 //              hecho y si queda bien registrado. Las tablas, como las de Resolución: una fila por corte con su total al
-//              final y, en ocre, lo que va claramente peor que el total (rules.js, con al menos MIN_ISSUES issues).
+//              final y, en ocre, lo que va claramente peor que el total (con al menos MIN_ISSUES issues).
 import { esc } from '../../ui/html.js';
 import { periodLabel } from '../period.js';
 import { numero as num, decimal as dec, enPorcentaje as pct, duracion as dur, enEspanol as nice } from '../../metricas/compartido/ayudantes-formato.js';
-import { MIN_ISSUES, BETTER_MIN, clearlyWorse } from '../rules.js';
+import { claramentePeor as clearlyWorse } from '../../metricas/compartido/ayudantes-reglas.js';
+import { MINIMO_DE_INCIDENCIAS as MIN_ISSUES, MINIMO_PARA_MEJOR as BETTER_MIN } from '../../metricas/compartido/constantes-reglas.js';
 import { personVsTeam, expectedSla } from '../peers.js';
 import { startBlocks, slaStats as slaStatsOf, slaPair as slaPairOf } from '../sla.js';
 import { WORSE_NOTE, MONTH_NOTE, opt, P1, optDur } from './common.js';

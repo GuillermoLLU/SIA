@@ -1,4 +1,5 @@
-import { ABRE_EN_EL_ANO, DESDE_EL_ANO, DIA, MS_POR_DIA, MS_POR_MINUTO } from './constantes.js';
+import { DIA } from '../compartido/constantes-reglas.js';
+import { ABRE_EN_EL_ANO, DESDE_EL_ANO, MS_POR_DIA, MS_POR_MINUTO } from './constantes.js';
 
 export const modeloDelCalendario = () => {
   const ahora = new Date();

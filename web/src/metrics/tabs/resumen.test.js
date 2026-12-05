@@ -9,7 +9,7 @@ import { iaStats } from '../ia.js';
 import { duracion as dur, enPorcentaje as pct } from '../../metricas/compartido/ayudantes-formato.js';
 import { periodLabel } from '../period.js';
 import { dayBuckets, bucketTicks } from '../plot.js';
-import { DAY } from '../rules.js';
+import { DIA as DAY } from '../../metricas/compartido/constantes-reglas.js';
 
 const setup = (sides) => {
   const m = createModel(data()); m.S.sides = sides; m.refilter();

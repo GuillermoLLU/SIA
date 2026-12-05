@@ -1,4 +1,4 @@
-import { DIA } from './constantes.js';
+import { DIA } from '../compartido/constantes-reglas.js';
 import { diaDe } from './ayudantes-fechas.js';
 import { panelDelPeriodo } from './ayudantes-panel.js';
 import { pickDay, pickMonth, shiftYear, sideDay, wholeMonth } from './ayudantes-periodo.js';

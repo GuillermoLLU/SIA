@@ -9,7 +9,7 @@ import { SHIFTS } from '../shifts.js';
 import { monthVsPrev as monthVsPrevOf } from '../flow.js';
 import { TABS, QUESTIONS, MONTH_NOTE, DAY_NOTE, opt } from './common.js';
 import { evolutionOf } from './evolucion.js';
-import { DAY } from '../rules.js';
+import { DIA as DAY } from '../../metricas/compartido/constantes-reglas.js';
 
 export const historicoTab = (t) => {
   const { m, ch, shareOf, grid, ask, slaPct, days } = t;

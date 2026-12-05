@@ -6,7 +6,7 @@
 import { esc } from '../../ui/html.js';
 import { periodLabel } from '../period.js';
 import { numero as num, enPorcentaje as pct } from '../../metricas/compartido/ayudantes-formato.js';
-import { OWNERS_SHARE } from '../rules.js';
+import { PARTE_DE_LOS_DUENOS as OWNERS_SHARE } from '../../metricas/compartido/constantes-reglas.js';
 import { centreExtra as centreExtraOf, problemExtra as problemExtraOf, owners as ownersOf } from '../focus.js';
 
 export const modulosTab = (t) => {

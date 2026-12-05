@@ -10,7 +10,8 @@ import { numero as num, enPorcentaje as pct, duracion as dur, duracionConSigno a
 import { compareFigure } from './compare.js';
 import { mttrOf } from './resolution.js';
 import { SHIFTS } from './shifts.js';
-import { MIN_ISSUES, DAY, clearlyWorse, trendDelta, shadeSoft, HOT } from './rules.js';
+import { claramentePeor as clearlyWorse, variacion as trendDelta, intensidadSuave as shadeSoft } from '../metricas/compartido/ayudantes-reglas.js';
+import { MINIMO_DE_INCIDENCIAS as MIN_ISSUES, DIA as DAY, INTENSO as HOT } from '../metricas/compartido/constantes-reglas.js';
 import { blockHead, blocksOf } from './pieces.js';
 import { periodSeries, monthTicks, dayTicks, lineScale, dayScale, scorecardOrder, shownRows, heatCounts, matrixCounts, groupMax, LINE_MIN } from './plot.js';
 
@@ -97,7 +98,7 @@ export const createCharts = (m, ui) => {
     return `<svg viewBox="0 0 ${W} ${H}" class="mt-svg">${grid}${xs}${ser}</svg>`;
   };
 
-  // la variación de 90 días (rules.js, trendDelta), con su flecha de color
+  // la variación de 90 días (trendDelta), con su flecha de color
   const delta = (tr) => {
     const t = trendDelta(tr);
     if (!t) return '<span class="mt-mut">—</span>';
@@ -105,8 +106,8 @@ export const createCharts = (m, ui) => {
   };
 
   // Ficha por valor de una dimensión (módulos, centros…), para leerla de un vistazo: columnas en bloques con su
-  // título; abajo, el total (todos), que es la referencia; en ocre, lo que va claramente peor que ella (rules.js,
-  // clearlyWorse, solo con al menos MIN_ISSUES, para no marcar lo que dice poco). Las o.top primeras y «Resto», para que
+  // título; abajo, el total (todos), que es la referencia; en ocre, lo que va claramente peor que ella
+  // (clearlyWorse, solo con al menos MIN_ISSUES, para no marcar lo que dice poco). Las o.top primeras y «Resto», para que
   // sume el total; un clic en «Resto» las enseña todas. Clic en una cabecera ordena; en una fila, filtra. Comparando,
   // cada cifra es la del primer lado con su diferencia respecto al otro.
   // o.child: { dim, top, noun }: cada fila se despliega (▸) en sus valores de otra dimensión (los temas, en sus problemas),
