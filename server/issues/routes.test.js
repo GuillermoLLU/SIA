@@ -34,6 +34,7 @@ const setup = (claims = [], { issues = ISSUES, broken, transfers = [], rules = [
   const loads = { n: 0 };
   const imports = [];
   const source = {
+    fresh: async () => {},
     load: () => { loads.n++; return { taken: '2026-10-04T09:44:00.000Z', issues }; },
     importCsv: async (chunks, name) => { const got = [name]; for await (const c of chunks) got.push(c); imports.push(got); return { file: name, taken: 't', issues: 1 }; },
   };

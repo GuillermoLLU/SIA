@@ -7,7 +7,7 @@
 // la foto es la del dato más reciente del fichero, no la de ahora.
 import { toIssue } from './issue.js';
 
-const GROUP = 'AYS SOPORTE';
+export const GROUP = 'AYS SOPORTE';
 const OPEN = new Set(['ASSIGNED', 'IN_PROGRESS', 'PENDING']);
 const DONE = new Set(['RESOLVED', 'CLOSED']);
 const KEEP_DONE_DAYS = 7;

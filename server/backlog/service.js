@@ -14,6 +14,7 @@ export const createBacklogService = ({ source, platform, now = () => new Date() 
   // → { taken, rule, rules, issues: [brief…] } en el orden de la regla pedida (la básica si no existe).
   // Solo lo de los orígenes de quien mira (SGA, SISU): sin ese conocimiento, ni se ve.
   async list({ user, accessToken: jwt }, ruleId) {
+    await source.fresh();
     const snap = source.load(), { taken } = snap, issues = forGroups(snap.issues, user?.groups);
     const [claims, rules] = await Promise.all([platform.rpc(jwt, 'platform_issue_claims'), loadRules(platform, jwt)]);
     const claimed = new Set(claims.map((c) => c.issue_id));
@@ -23,6 +24,7 @@ export const createBacklogService = ({ source, platform, now = () => new Date() 
   },
   // una issue de la foto, entera → { issue, claimedBy } | null si no está en la foto o no es de sus orígenes
   async get({ user, accessToken: jwt }, id) {
+    await source.fresh();
     const issue = source.load().issues.find((i) => i.id === id);
     if (!issue || !knowsOrigin(user?.groups, issue)) return null;
     const holder = (await platform.rpc(jwt, 'platform_issue_claims')).find((c) => c.issue_id === id);

@@ -10,7 +10,8 @@
 // config: () => { baseUrl, user, password } (config/config.js: cleanRemedy).
 // fetch: el de Node (se inyecta para las pruebas).
 
-const INCIDENT = 'HPD:IncidentInterface';
+// Los formularios de Helix que usa SIA: las incidencias, sus notas de trabajo y su historial
+export const FORMS = { INCIDENT: 'HPD:IncidentInterface', WORKLOG: 'HPD:WorkLog', AUDIT: 'HPD:HelpDesk_AuditLogSystem' };
 
 const fail = (message, status = 503) => Object.assign(new Error(message), { status });
 
@@ -76,11 +77,21 @@ export const createRemedyClient = ({ config, fetch = globalThis.fetch }) => {
   };
 
   return {
+    // la conexión configurada (URL y usuario) o null si falta algo: cambiarla es otra foto
+    connection() {
+      const { baseUrl, user, password } = config();
+      return baseUrl && user && password ? `${baseUrl} · ${user}` : null;
+    },
     // Probar la conexión: entrar y leer una incidencia → { ok, user, url }
     async check() {
       const { baseUrl, user } = settings();
-      await request('GET', `entry/${encodeURIComponent(INCIDENT)}?limit=1&fields=values(Incident Number)`);
+      await request('GET', `entry/${encodeURIComponent(FORMS.INCIDENT)}?limit=1&fields=values(Incident Number)`);
       return { ok: true, user, url: baseUrl };
+    },
+    // Las entradas de un formulario que cumplen q (la qualification de AR System) → [values]
+    async search(form, q) {
+      const body = await request('GET', `entry/${encodeURIComponent(form)}?q=${encodeURIComponent(q)}`);
+      return (body?.entries || []).map((e) => e.values);
     },
   };
 };

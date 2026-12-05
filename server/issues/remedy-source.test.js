@@ -1,0 +1,92 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import { createRemedySource } from './remedy-source.js';
+import { createRemedyClient } from '../remedy/client.js';
+import { createHandler } from '../remedy-falso/http.js';
+import { createRemedy } from '../remedy-falso/remedy.js';
+import { createSessions } from '../remedy-falso/sessions.js';
+import { seedOf } from '../remedy-falso/seed.js';
+import { DEMO_ROWS } from '../remedy-falso/demo.js';
+
+const NOW = new Date('2026-12-05T10:00:00Z');
+const CSV = { load: () => ({ taken: 'csv', issues: [{ id: 'DEL-CSV' }] }), importCsv: async (chunks, name) => ({ file: name }) };
+
+// SIA leyendo del Remedy falso de verdad, por red, con las incidencias de prueba
+const setup = async (t, { clock = { t: NOW.getTime() }, log = () => {} } = {}) => {
+  const fake = createRemedy(seedOf(DEMO_ROWS));
+  const server = http.createServer(createHandler({ remedy: fake, sessions: createSessions({ users: { ana: { password: 'clave', access: 'write' } } }), save: () => {} }));
+  await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+  t.after(() => server.close());
+  const cfg = { baseUrl: `http://127.0.0.1:${server.address().port}`, user: 'ana', password: 'clave' };
+  const settings = { current: cfg };
+  const remedy = createRemedyClient({ config: () => settings.current });
+  const source = createRemedySource({ csv: CSV, remedy, now: () => new Date(clock.t), log });
+  return { source, fake, settings, cfg, clock, ana: { login: 'ana', access: 'write' } };
+};
+
+test('con Remedy configurado, las issues salen de Remedy con sus notas y su historial, y la foto es de ahora', async (t) => {
+  const { source } = await setup(t);
+  await source.fresh();
+  const { taken, issues } = source.load();
+  assert.equal(taken, NOW.toISOString());
+  assert.deepEqual(issues.map((i) => [i.id, i.status]), [
+    ['INC000000900001', 'ASSIGNED'], ['INC000000900002', 'ASSIGNED'], ['INC000000900003', 'IN_PROGRESS'],
+    ['INC000000900004', 'PENDING'], ['INC000000900005', 'RESOLVED'],
+  ]);
+  const pending = issues.find((i) => i.id === 'INC000000900004');
+  assert.deepEqual([pending.center, pending.reason, pending.vendorTicket, pending.sisu], ['900104', 'Third Party Vendor Action Reqd', 'SISUPAC-9001', false]);
+  assert.deepEqual(pending.worklog.map((n) => n.text), ['[ANALISIS] Falla la consulta al servicio de stock.', '[ESCALADO] Escalado a desarrollo en SISUPAC-9001.']);
+  assert.deepEqual(pending.changes.map(([, from, to]) => [from, to]), [['In Progress', 'Pending'], ['Assigned', 'In Progress']], 'como en el CSV: la más reciente primero');
+  assert.equal(issues.find((i) => i.id === 'INC000000900002').sisu, true);
+});
+
+test('la foto vale 5 minutos: después, o al cambiar la conexión, se vuelve a leer', async (t) => {
+  const { source, fake, clock, ana, settings, cfg } = await setup(t);
+  await source.fresh();
+  fake.update(ana, 'HPD:IncidentInterface', '000000000000001', { Assignee: 'Bea' });
+  clock.t += 4 * 60000;
+  await source.fresh();
+  assert.equal(source.load().issues[0].assignee, '', 'aún la de antes');
+  clock.t += 60000;
+  await source.fresh();
+  assert.equal(source.load().issues[0].assignee, 'Bea');
+  settings.current = { ...cfg, user: 'otra' };
+  assert.deepEqual(source.load(), { taken: null, issues: [] }, 'otra conexión: aún sin foto');
+});
+
+test('dos lecturas a la vez esperan a la misma', async (t) => {
+  const { source } = await setup(t);
+  await Promise.all([source.fresh(), source.fresh()]);
+  assert.equal(source.load().issues.length, 5);
+});
+
+test('si Remedy falla sin foto, llega el error; con foto de esa conexión, se sigue con ella', async (t) => {
+  const logs = [];
+  const { source, settings, cfg, clock } = await setup(t, { log: (m) => logs.push(m) });
+  settings.current = { ...cfg, password: 'mala' };
+  await assert.rejects(source.fresh(), (e) => e.status === 401);
+  settings.current = cfg;
+  await source.fresh();
+  settings.current = { ...cfg, password: 'mala' };   // misma URL y usuario: misma conexión
+  clock.t += 10 * 60000;
+  await source.fresh();
+  assert.equal(source.load().issues.length, 5);
+  assert.match(logs[0], /no se pudo leer Remedy, sigue la foto anterior/);
+});
+
+test('sin Remedy configurado, la foto del CSV de siempre, y cargar un CSV va a ella', async (t) => {
+  const { source, settings } = await setup(t);
+  settings.current = { baseUrl: '', user: '', password: '' };
+  await source.fresh();
+  assert.deepEqual(source.load(), CSV.load());
+  assert.deepEqual(await source.importCsv([], 'a.csv'), { file: 'a.csv' });
+});
+
+test('con Remedy configurado, cargar un CSV se rechaza después de leerlo entero', async (t) => {
+  const { source } = await setup(t);
+  let read = 0;
+  const chunks = (async function* () { yield 'a'; read++; yield 'b'; read++; })();
+  await assert.rejects(source.importCsv(chunks, 'a.csv'), (e) => e.status === 409 && /salen de Remedy/.test(e.message));
+  assert.equal(read, 2);
+});

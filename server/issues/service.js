@@ -1,4 +1,4 @@
-// Las issues de una persona: la foto de la fuente (de momento, el CSV) más
+// Las issues de una persona: la foto de la fuente (Remedy o el CSV, remedy-source.js) más
 // quién ha cogido qué, que lleva la base de la instancia (platform_*). Todo
 // con el JWT de quien actúa; «coger» es un simulacro: se da por hecho que
 // SIGLO la asigna en Remedy.
@@ -27,6 +27,7 @@ const NO_JIRA = { states: () => new Map(), checkedAt: () => null, check: async (
 export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, jiraUrl = () => '', now = () => new Date() }) => {
   // la foto, lo cogido en SIA y las reglas de priorización
   const snapshot = async (jwt) => {
+    await source.fresh();
     const { taken, issues } = source.load();
     const [claims, rules] = await Promise.all([platform.rpc(jwt, 'platform_issue_claims'), loadRules(platform, jwt)]);
     return { taken, issues, claims, claimed: new Set(claims.map((c) => c.issue_id)), rules, now: now() };

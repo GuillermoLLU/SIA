@@ -1,0 +1,64 @@
+// De Remedy (su API REST de Helix) a las filas de la consulta que ya entiende
+// SIA (snapshot.js, issue.js): así la foto que sale de Remedy se mide igual
+// que la del CSV. Dominio puro.
+//
+// - Los valores de Helix se escriben como en la consulta: «In Progress» →
+//   IN_PROGRESS, «High» → HIGH.
+// - Las fechas ISO de la API, en la hora local de la consulta
+//   («2026-12-01 09:00:00.000»).
+// - Las notas de trabajo y el historial, como WORKLOG_DETAIL y AUDIT_DETAIL:
+//   «fecha - quién - texto» separadas por « | », de la más reciente a la más antigua.
+// - La categoría es la de producto (la del centro); sin ella, la operacional.
+import { GROUP } from './snapshot.js';
+
+const pad = (n, w = 2) => String(n).padStart(w, '0');
+export const localTime = (iso) => {
+  const d = iso ? new Date(iso) : null;
+  if (!d || Number.isNaN(d.getTime())) return '';
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${pad(d.getMilliseconds(), 3)}`;
+};
+const upper = (s) => String(s || '').trim().toUpperCase().replace(/\s+/g, '_');
+const text = (s) => String(s ?? '').trim();
+
+// [{ at, who, text }] → «fecha - quién - texto | …», la más reciente primero
+const detail = (list) => list
+  .filter((e) => e.at)
+  .sort((a, b) => b.at.localeCompare(a.at))
+  .map((e) => `${localTime(e.at)} - ${text(e.who)} - ${text(e.text)}`)
+  .join(' | ');
+
+// Las incidencias del grupo abiertas y las resueltas desde `since` (ISO): lo que mide la foto
+export const incidentsQuery = (since, group = GROUP) =>
+  `'Assigned Group' = "${group}" AND ('Status' < "Resolved" OR 'Last Resolved Date' >= "${since}")`;
+
+// Las notas o el historial de varias incidencias, de una vez
+export const byNumbers = (numbers) => numbers.map((n) => `'Incident Number' = "${n.replace(/"/g, '""')}"`).join(' OR ');
+
+// incident, worklogs y audit: los values de HPD:IncidentInterface, HPD:WorkLog y HPD:HelpDesk_AuditLogSystem
+export const toRow = (incident, worklogs = [], audit = []) => {
+  const v = (f) => text(incident[f]);
+  const tier = (n) => v(`Product Categorization Tier ${n}`) || v(`Categorization Tier ${n}`);
+  return {
+    INCIDENTNUMBER: v('Incident Number'),
+    SUMMARY: v('Description'),
+    NOTES: v('Detailed Decription'),
+    TAGS: v('Tags'),
+    PRIORITY: upper(incident.Priority),
+    STATUS: upper(incident.Status),
+    STATUSREASON: v('Status_Reason'),
+    ASSIGNEE: v('Assignee'),
+    ASSIGNEDGROUP: v('Assigned Group'),
+    REPORTEDDATE: localTime(incident['Reported Date']),
+    LASTMODIFIEDDATE: localTime(incident['Last Modified Date']),
+    LASTRESOLUTIONDATE: localTime(incident['Last Resolved Date']),
+    CATEGORIZATIONTIER1: tier(1),
+    CATEGORIZATIONTIER2: tier(2),
+    CATEGORIZATIONTIER3: tier(3),
+    RESOLUTION: v('Resolution'),
+    VENDORTICKETNUMBER: v('Vendor Ticket Number'),
+    CHILDREQUEST: v('Child Request'),
+    LINKREMEDY: '',
+    AUDIT_DETAIL: detail(audit.map((a) => ({ at: a['Create Date'], who: a.User, text: a.Log }))),
+    WORKLOG_DETAIL: detail(worklogs.map((w) => ({ at: w['Submit Date'], who: w['Work Log Submitter'], text: w['Detailed Description'] }))),
+  };
+};

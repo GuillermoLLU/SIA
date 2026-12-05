@@ -54,6 +54,7 @@ import { linksRoutes } from './links/routes.js';
 import { uploadsRoutes } from './uploads/routes.js';
 import { updatesRoutes } from './updates/routes.js';
 import { createIssuesSource } from './issues/source.js';
+import { createRemedySource } from './issues/remedy-source.js';
 import { createIssuesService } from './issues/service.js';
 import { issuesRoutes } from './issues/routes.js';
 import { createJiraWatch } from './issues/jira-watch.js';
@@ -134,7 +135,9 @@ export const startBridge = async ({ env = process.env } = {}) => {
   let drafts = null;
   try { drafts = createResolveDrafts({ DatabaseSync, file: path.join(workspace.issuesDir, 'borradores.sqlite'), fs }); }
   catch (e) { console.warn(`[sia] no se pudo abrir la BBDD de borradores de Resolver: ${e.message}`); }
-  const issuesSource = createIssuesSource(workspace.issuesDir); // la foto, una sola para Issues y Backlog
+  // la foto, una sola para Issues y Backlog: de Remedy si está configurado y, si no, del CSV
+  const remedy = createRemedyClient({ config: () => cleanRemedy(config.read().remedy) });
+  const issuesSource = createRemedySource({ csv: createIssuesSource(workspace.issuesDir), remedy, log: console.warn });
   // los Jira de los escalados del equipo, cada media hora (de momento, un Jira de prueba)
   const jiraWatch = createJiraWatch({ source: issuesSource, jira: createJiraMock({ file: path.join(workspace.issuesDir, 'jira-prueba.json'), fs }), log: console.warn });
   jiraWatch.start();
@@ -162,7 +165,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const routes = {
     auth: authRoutes(auth, { ...http_, onSession: assigned.login, onLogout: assigned.clear, platform, preflight }),
     lock: lockRoutes(lock, http_),
-    config: configRoutes(config, { ...http_, version, remedy: createRemedyClient({ config: () => cleanRemedy(config.read().remedy) }) }),
+    config: configRoutes(config, { ...http_, version, remedy }),
     providers: providersRoutes(copilotAuth, http_),
     users: usersRoutes(users, { ...http_, syncKeys, assignKnowledge: (jwt, userId, ids) => knowledge.setProjects(jwt, userId, ids), refreshProfile: (token) => auth.refreshProfile(token) }),
     knowledge: knowledgeRoutes(knowledge, { ...http_, syncKeys, onChange: (who) => assigned.reload(who.token) }),

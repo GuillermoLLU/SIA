@@ -6,7 +6,7 @@ const issue = (id, over = {}) => ({ id, center: '000123', text: `Incidencia ${id
   assignee: '', reported: '2026-10-20 09:00', modified: '2026-10-20 09:00', resolved: '', notes: 'x', ...over });
 const NOW = () => new Date('2026-10-29T10:00:00');
 const service = (issues, claims = []) => createBacklogService({
-  source: { load: () => ({ taken: '2026-10-29T08:00:00.000Z', issues }) },
+  source: { fresh: async () => {}, load: () => ({ taken: '2026-10-29T08:00:00.000Z', issues }) },
   platform: { rpc: async (jwt, fn) => (fn === 'platform_issue_claims' ? claims : []) },
   now: NOW,
 });
@@ -38,7 +38,7 @@ test('las reglas: el catálogo de criterios y la básica (más las de la base)',
 
 test('guardar una regla: lo que no vale se dice, lo que vale va a la base', async () => {
   const calls = [];
-  const s = createBacklogService({ source: { load: () => ({ taken: null, issues: [] }) }, platform: { rpc: async (jwt, fn, args) => { calls.push([fn, args]); return fn === 'platform_save_rule' ? 'uuid-1' : []; } }, now: NOW });
+  const s = createBacklogService({ source: { fresh: async () => {}, load: () => ({ taken: null, issues: [] }) }, platform: { rpc: async (jwt, fn, args) => { calls.push([fn, args]); return fn === 'platform_save_rule' ? 'uuid-1' : []; } }, now: NOW });
   assert.deepEqual(await s.saveRule({ accessToken: 'jwt' }, null, { name: ' ', criteria: ['prio'] }), { error: 'Ponle un nombre a la regla.' });
   assert.deepEqual(await s.saveRule({ accessToken: 'jwt' }, null, { name: 'Urgencias', criteria: [] }), { error: 'Añade al menos un criterio.' });
   assert.deepEqual(await s.saveRule({ accessToken: 'jwt' }, null, { name: 'Urgencias', criteria: ['prio', 'prio'] }), { error: 'Un criterio no se repite.' });
@@ -52,7 +52,7 @@ test('cada fila va en breve (sin notas ni worklog) y sin marca de cogida', async
 });
 
 test('sin foto, nada que repartir', async () => {
-  const s = createBacklogService({ source: { load: () => ({ taken: null, issues: [] }) }, platform: { rpc: async () => [] }, now: NOW });
+  const s = createBacklogService({ source: { fresh: async () => {}, load: () => ({ taken: null, issues: [] }) }, platform: { rpc: async () => [] }, now: NOW });
   const r = await s.list({ accessToken: 'jwt' });
   assert.deepEqual([r.taken, r.issues], [null, []]);
 });
@@ -60,7 +60,7 @@ test('sin foto, nada que repartir', async () => {
 test('asignar: a la base con el origen de la issue, que solo deja dársela a quien tiene ese conocimiento', async () => {
   const calls = [];
   const backlog = createBacklogService({
-    source: { load: () => ({ taken: 't', issues: [issue('INC1', { sisu: true }), issue('INC2')] }) },
+    source: { fresh: async () => {}, load: () => ({ taken: 't', issues: [issue('INC1', { sisu: true }), issue('INC2')] }) },
     platform: { rpc: async (jwt, fn, args) => { calls.push([fn, args]); return null; } },
     now: NOW,
   });
