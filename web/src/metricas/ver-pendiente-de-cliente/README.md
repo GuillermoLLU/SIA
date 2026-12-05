@@ -16,10 +16,10 @@ La pestaña «Pendiente de cliente» de Métricas (¿Qué esperamos del cliente?
 ## De qué depende
 
 - No habla con el bridge: todo sale del modelo que le da la vista.
-- Compartido de métricas ([compartido](../compartido/)): los formatos (`numero`, `enPorcentaje` y `duracion`) y la sábana (las columnas comunes, `COLUMNAS_DE_LA_SABANA`, y el título tras el guion, `tituloTrasElGuion`).
+- Compartido de métricas ([compartido](../compartido/)): los formatos (`numero`, `enPorcentaje`, `duracion` y `duracionConSigno`), el MTTR (`horasDe`, `mttrDe` e `idmttr`) y la sábana (las columnas comunes, `COLUMNAS_DE_LA_SABANA`, y el título tras el guion, `tituloTrasElGuion`).
 - Compartido global: `ui/html.js` (`esc`); y, solo en las pruebas, `ui/pruebas/ayudantes-marcas.js` (`conMarca`) y, en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, `abrirSia`) y `E2E` (`ui/pruebas/constantes.js`), con un CSV inventado que carga en el bridge (`pruebas/ayudantes-e2e.js` y `pruebas/constantes-e2e.js`).
 
-Las horas de una incidencia, el MTTR y el IDMTTR (`ayudantes-resolucion.js`) son copia de los de `web/src/metrics/resolution.js`, que también los usa Escalados; esta copia solo tiene lo que usa la pestaña. La duración con signo del IDMTTR (`ayudantes-duracion.js`) es copia de la de `web/src/metrics/format.js`, que es la otra que la usa.
+Las horas de una incidencia, el MTTR, el IDMTTR de una incidencia y la duración con signo están en el compartido de métricas, porque también los usan el Resumen, Backlog y `web/src/metrics`. El IDMTTR de un grupo (lo que mueve el MTTR frente al resto, `ayudantes-resolucion.js`) es copia de `idmttrOf` de `web/src/metrics/resolution.js`, que también lo usa Escalados.
 
 Las pruebas unitarias pintan la pestaña con un modelo y unas herramientas de prueba (`pruebas/ayudantes.js` y `pruebas/constantes.js`), que dejan ver con qué se llama a cada cifra y tarjeta, comparan con lo esperado (`pruebas/constantes-salidas.js`) y miran la sábana, columna a columna, con los límites (nota, modificación y resolución en el minuto 0, justo 24 h sin reclamar). Todo lleva mutantes. El e2e abre la pestaña en Técnicas con un CSV inventado de dos incidencias pendientes del cliente, filtra con un doble clic y quita el filtro.
 
