@@ -24,6 +24,9 @@ export const createIssuesApi = (api) => {
     draftFile: (issueId, n) => api(`/issues/${id(issueId)}/draft/file/${n}`),
     dropDraftFile: (issueId, n) => api(`/issues/${id(issueId)}/draft/file/${n}`, { method: 'DELETE' }),
     // Escalar: abrirlo ({ check, draft }), confirmarlo y su borrador; el bridge comprueba las notas
+    // la pestaña Categorización: título y catálogos de Remedy, y guardarlos en Remedy
+    categorization: (issueId) => api(`/issues/${id(issueId)}/categorization`),
+    saveCategorization: (issueId, values) => api(`/issues/${id(issueId)}/categorization`, { method: 'PUT', body: values }),
     startEscalate: (issueId) => api(`/issues/${id(issueId)}/escalate`),
     escalate: (issueId, fields) => api(`/issues/${id(issueId)}/escalate`, { method: 'POST', body: fields }),
     saveEscalateDraft: (issueId, fields) => api(`/issues/${id(issueId)}/escalate/draft`, { method: 'PUT', body: fields }),

@@ -72,6 +72,7 @@ export const toIssue = (r) => {
     id: r.INCIDENTNUMBER,
     center: m ? m[1] : '',
     text: (m ? r.SUMMARY.slice(m[0].length) : r.SUMMARY).trim() || r.SUMMARY,
+    summary: r.SUMMARY,   // el resumen de Remedy tal cual: su título se edita en Categorización
     priority: r.PRIORITY,
     status: r.STATUS,
     reason: r.STATUSREASON,

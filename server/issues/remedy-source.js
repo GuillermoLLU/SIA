@@ -15,8 +15,10 @@
 import { FORMS } from '../remedy/client.js';
 import { createSnapshot } from './snapshot.js';
 import { toRow, incidentsQuery, byNumbers } from './remedy-rows.js';
+import { catalogRows, PRODUCT_FIELDS, OPERATIONAL_FIELDS } from './categorization.js';
 
 const MAX_AGE_MS = 5 * 60000;
+const CATALOG_MAX_AGE_MS = 60 * 60000;   // los catálogos de categorización apenas cambian
 const MONTH_MS = 30 * 86400000;
 const CHUNK = 40;   // incidencias por consulta de notas o historial: la URL no puede crecer sin fin
 const EMPTY = { taken: null, issues: [] };
@@ -59,6 +61,19 @@ export const createRemedySource = ({ csv, remedy, now = () => new Date(), maxAge
     await running;
   };
 
+  // Los catálogos de categorización → { product: rows, operational: rows } (categorization.js), o
+  // null sin Remedy configurado
+  let catalogs = null;   // { key, at, data }
+  const readCatalogs = async () => {
+    const key = remedy.connection();
+    if (!key) return null;
+    if (catalogs?.key !== key || now() - catalogs.at >= CATALOG_MAX_AGE_MS) {
+      const [product, operational] = await Promise.all([remedy.search(FORMS.PRODUCT_CATALOG), remedy.search(FORMS.OPERATIONAL_CATALOG)]);
+      catalogs = { key, at: now(), data: { product: catalogRows(product, PRODUCT_FIELDS), operational: catalogRows(operational, OPERATIONAL_FIELDS) } };
+    }
+    return catalogs.data;
+  };
+
   const writing = async (fn) => {
     if (!remedy.connection()) return false;
     await fn();
@@ -68,6 +83,7 @@ export const createRemedySource = ({ csv, remedy, now = () => new Date(), maxAge
 
   return {
     fresh,
+    catalogs: readCatalogs,
     // → true si se ha escrito en Remedy, false si no hay Remedy configurado
     write: (id, values) => writing(() => remedy.updateIncident(id, values)),
     note: (id, values) => writing(() => remedy.addWorklog(id, values)),

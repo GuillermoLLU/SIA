@@ -474,8 +474,9 @@
 .iss-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
 .iss-field > span { font-weight: 600; }
 .iss-field i { font-style: normal; font-weight: 400; color: var(--text-low); }
-.iss-field input, .iss-field textarea { width: 100%; padding: 8px 10px; font: inherit; font-size: 13px; color: var(--text); background: var(--bg); border: 1px solid var(--border); outline: none; }
-.iss-field input:focus, .iss-field textarea:focus { border-color: var(--accent); }
+.iss-field input, .iss-field textarea, .iss-field select { width: 100%; padding: 8px 10px; font: inherit; font-size: 13px; color: var(--text); background: var(--bg); border: 1px solid var(--border); outline: none; }
+.iss-field input:focus, .iss-field textarea:focus, .iss-field select:focus { border-color: var(--accent); }
+.iss-field select:disabled, .iss-field input:disabled { color: var(--text-low); }
 .iss-field textarea { resize: vertical; min-height: 96px; }
 .iss-field small { font-size: 11.5px; color: var(--text-low); }
 .iss-act-note { margin: 0; padding: 8px 10px; font-size: 12px; color: var(--text-low); background: color-mix(in srgb, var(--bg) 60%, var(--surface)); border: 1px dashed var(--border); }
@@ -1035,3 +1036,12 @@ body.top-nav:not(.brand-nav) .iss-work-page { padding-top: calc(var(--topbar-h) 
   .iss-kv, .iss-facts { grid-template-columns: 1fr; }
     }
 .iss-field textarea:disabled { opacity: .55; cursor: not-allowed; }
+
+/* Categorización: el título tras la base del resumen y los dos grupos de desplegables */
+.iss-cat { display: flex; flex-direction: column; gap: 16px; max-width: 720px; }
+.iss-cat-title { display: flex; align-items: center; gap: 6px; }
+.iss-cat-title > span { flex: none; max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-low); font-weight: 400; }
+.iss-cat-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 0; padding: 0; border: 0; }
+.iss-cat-group > legend { grid-column: 1 / -1; padding: 0; margin-bottom: 4px; }
+.iss-cat-missing { margin: 0; font-size: 12.5px; color: var(--text-low); }
+.iss-cat > footer { display: flex; justify-content: flex-end; }

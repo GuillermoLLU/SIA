@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createRemedy, emptyData, nextId, INCIDENT, WORKLOG, AUDIT } from './remedy.js';
+import { createRemedy, emptyData, nextId, INCIDENT, WORKLOG, AUDIT, PRODUCT_CATALOG, OPERATIONAL_CATALOG, SUMMARY_MAX } from './remedy.js';
 
 const WRITE = { login: 'escritura', access: 'write' };
 const READ = { login: 'lectura', access: 'read' };
@@ -94,7 +94,7 @@ test('lo que Remedy no admite se rechaza y la incidencia no cambia', () => {
   assert.throws(() => remedy.update(WRITE, INCIDENT, id, { Status: 'Pending' }), rejected('REQUIRED', 'Status_Reason'));
   assert.throws(() => remedy.update(WRITE, INCIDENT, id, { Status: 'Pending', Status_Reason: 'Porque sí' }), rejected('BAD_VALUE', 'Status_Reason'));
   assert.throws(() => remedy.update(WRITE, INCIDENT, id, { 'Vendor Ticket Number': 'X'.repeat(51) }), rejected('BAD_VALUE', 'Vendor Ticket Number'));
-  assert.throws(() => remedy.update(WRITE, INCIDENT, id, { Description: 'otro' }), rejected('NO_WRITE', 'Description'));
+  assert.throws(() => remedy.update(WRITE, INCIDENT, id, { 'Assigned Group': 'OTRO' }), rejected('NO_WRITE', 'Assigned Group'));
   assert.throws(() => remedy.update(WRITE, WORKLOG, 'WLG000000000003', { 'View Access': 'Public' }), rejected('NO_WRITE', WORKLOG));
   assert.deepEqual(remedy.get(READ, INCIDENT, id), before);
 });
@@ -143,4 +143,55 @@ test('pasar a En curso pide un asignado, como en Helix', () => {
   assert.throws(() => remedy.update(WRITE, INCIDENT, free, { Status: 'In Progress' }), rejected('REQUIRED', 'Assignee'));
   remedy.update(WRITE, INCIDENT, free, { Status: 'In Progress', Assignee: 'Ana López' });
   assert.deepEqual(remedy.get(READ, INCIDENT, free, ['Status', 'Assignee']), { Status: 'In Progress', Assignee: 'Ana López' });
+});
+
+// Categorización: dos incidencias con su categorización, de las que sale el catálogo
+const categorized = () => {
+  const data = emptyData();
+  const add = (number, product, operational) => data.incidents.push({
+    'Request ID': nextId(data, INCIDENT), 'Incident Number': number, Description: '100297 Alta ECOM CADENAS BR 287', Status: 'Assigned',
+    'Product Categorization Tier 1': product[0], 'Product Categorization Tier 2': product[1], 'Product Categorization Tier 3': product[2], 'Product Name': product[3],
+    'Categorization Tier 1': null, 'Categorization Tier 2': null, 'Categorization Tier 3': operational,
+  });
+  add('INC1', ['AYS BR', 'ECOM CADENAS', 'PACKING', '453-GESTIÓN'], 'BUG DEL SISTEMA');
+  add('INC2', ['AYS PL', 'ECOM ZARA', null, null], null);
+  add('INC3', ['AYS BR', 'ECOM CADENAS', 'PACKING', '453-GESTIÓN'], 'DATOS MAESTROS');
+  return { data, remedy: createRemedy(data, { now: NOW }) };
+};
+
+test('los catálogos: las combinaciones que hay, sin repetir ni vacías, y se leen como un formulario', () => {
+  const { remedy } = categorized();
+  const product = remedy.search(READ, PRODUCT_CATALOG, { fields: ['Product Categorization Tier 1', 'Product Categorization Tier 3', 'Product Name'] });
+  assert.deepEqual(product, [
+    { 'Product Categorization Tier 1': 'AYS BR', 'Product Categorization Tier 3': 'PACKING', 'Product Name': '453-GESTIÓN' },
+    { 'Product Categorization Tier 1': 'AYS PL', 'Product Categorization Tier 3': null, 'Product Name': null },
+  ]);
+  assert.deepEqual(remedy.search(READ, OPERATIONAL_CATALOG, { fields: ['Categorization Tier 3'] }).map((e) => e['Categorization Tier 3']), ['BUG DEL SISTEMA', 'DATOS MAESTROS']);
+  assert.throws(() => remedy.search(NONE, PRODUCT_CATALOG), rejected('NO_READ'));
+});
+
+test('cambiar la categorización: una combinación del catálogo, sí; una que no está, se rechaza y no cambia', () => {
+  const { remedy } = categorized();
+  const id = '000000000000002';
+  remedy.update(WRITE, INCIDENT, id, { 'Product Categorization Tier 1': 'AYS BR', 'Product Categorization Tier 2': 'ECOM CADENAS', 'Product Categorization Tier 3': 'PACKING', 'Product Name': '453-GESTIÓN', 'Categorization Tier 3': 'DATOS MAESTROS' });
+  assert.equal(remedy.get(READ, INCIDENT, id)['Product Name'], '453-GESTIÓN');
+  assert.throws(() => remedy.update(WRITE, INCIDENT, id, { 'Product Categorization Tier 1': 'AYS PL' }), rejected('BAD_VALUE', 'Product Categorization'));
+  assert.throws(() => remedy.update(WRITE, INCIDENT, id, { 'Categorization Tier 3': 'INVENTADA' }), rejected('BAD_VALUE', 'Operational Categorization'));
+  assert.equal(remedy.get(READ, INCIDENT, id)['Product Categorization Tier 1'], 'AYS BR');
+});
+
+test('cambiar el resumen: no vacío y como mucho el largo de Helix', () => {
+  const { remedy } = categorized();
+  const id = '000000000000001';
+  remedy.update(WRITE, INCIDENT, id, { Description: '100297 Alta ECOM CADENAS BR 287 - Fallo botón escáner PDA' });
+  assert.equal(remedy.get(READ, INCIDENT, id).Description, '100297 Alta ECOM CADENAS BR 287 - Fallo botón escáner PDA');
+  assert.throws(() => remedy.update(WRITE, INCIDENT, id, { Description: ' ' }), rejected('REQUIRED', 'Description'));
+  assert.throws(() => remedy.update(WRITE, INCIDENT, id, { Description: 'x'.repeat(SUMMARY_MAX + 1) }), rejected('BAD_VALUE', 'Description'));
+});
+
+test('los datos de antes de los catálogos los montan al abrirse', () => {
+  const data = emptyData();
+  data.incidents.push({ 'Request ID': nextId(data, INCIDENT), 'Incident Number': 'INC1', 'Product Categorization Tier 1': 'AYS BR', 'Categorization Tier 3': 'TEC' });
+  createRemedy(data);
+  assert.deepEqual([data.productCatalog.length, data.operationalCatalog.length], [1, 1]);
 });

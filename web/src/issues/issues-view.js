@@ -12,6 +12,7 @@ import { pressStartedIn } from '../ui/dom.js';
 import { pickClick, openPicker, closePickers } from '../ui/picker.js';
 import { workScreen, releaseDialogHtml } from './work-screen.js';
 import { createNotes } from './notes-view.js';
+import { createCategorization } from './categorization-view.js';
 import { actionForm, readAction, isComplete, chaseNote, chaseTarget, contactNote } from './actions.js';
 import { createResolver } from './resolve-view.js';
 import { mountChipDrag } from './chip-drag.js';
@@ -45,6 +46,8 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
   // la pestaña Seguimiento (las notas) vive en su módulo (notes-view.js): plegar, escribir, editar;
   // si una nota cambia la issue en Remedy (la pasa a En curso), se relee entera, en la misma pestaña
   const notes = createNotes({ root, api, toast, me, onIssueChange: (id) => openIssue(id) });
+  // la pestaña Categorización (categorization-view.js): título y categorización, a Remedy; al guardar, se relee
+  const categorization = createCategorization({ root, api, toast, onSaved: (id) => openIssue(id) });
   // «Llamada de un centro» en el panel: buscar la incidencia y dejar nota de la llamada (incoming-view.js)
   const incoming = createIncoming({ root, api, toast });
   // el tooltip de «Traspasada» se saca al body: al repintar, fuera, o se quedaría flotando
@@ -147,6 +150,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
     root.innerHTML = workScreen({ issue: i, sameCenter, timeline, now, mine, meId: me?.id, tab: workTab });
     animateEnter(root.querySelector('.iss-work-page'), 'iss-opening', ISSUE_ENTER_MS);
     if (workTab === 'notes') notes.shown();
+    if (workTab === 'categorization') categorization.load(i);
     const chatHost = root.querySelector('.iss-chat-body');   // pendiente de un tercero no hay chat
     chatHost?.addEventListener('chat-open', () => foldKeys(true)); // con el chat en marcha, los datos se pliegan a su resumen
     chat = chatHost ? openChat?.(chatHost, i) || null : null;
@@ -198,6 +202,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
     root.querySelectorAll('[data-wtab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.wtab === key)));
     root.querySelectorAll('[data-wpanel]').forEach((p) => { p.hidden = p.dataset.wpanel !== key; });
     if (key === 'notes') notes.shown(); // las notas van como una conversación: abajo, en lo último
+    if (key === 'categorization' && issue) categorization.load(issue);
   };
   // Pulsar el fondo cierra la ventana de una acción; soltar fuera tras seleccionar texto dentro, no.
   const pressedInModal = pressStartedIn(root, (t) => !!t.closest('.iss-modal > *'));

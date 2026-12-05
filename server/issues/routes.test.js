@@ -9,8 +9,9 @@ const issue = (id, o = {}) => ({ id, center: '100', text: id, priority: 'HIGH', 
   reported: '2026-10-01 10:00', modified: '', resolved: '', notes: 'detalle', changes: [], ...o });
 const ISSUES = [issue('INC1'), issue('INC2', { prio: true }), issue('INC3', { assignee: 'ANA LOPEZ GARCIA', status: 'PENDING' })];
 const WHO = { user: { id: 'u-ana', name: 'Ana López' }, accessToken: 'jwt' };
+const CATALOGS = { product: [['AYS BR', 'ECOM CADENAS', 'PACKING', '453-GESTIÓN'], ['AYS PL', 'ECOM ZARA', '', '']], operational: [['', '', 'BUG DEL SISTEMA']] };
 
-const setup = (claims = [], { issues = ISSUES, broken, transfers = [], rules = [], who = WHO, jira, jiraUrl, remedyFails, teamNotes } = {}) => {
+const setup = (claims = [], { issues = ISSUES, broken, transfers = [], rules = [], who = WHO, jira, jiraUrl, remedyFails, teamNotes, catalogs = CATALOGS } = {}) => {
   const calls = [];
   const platform = {
     rpc: async (jwt, fn, args) => {
@@ -37,6 +38,7 @@ const setup = (claims = [], { issues = ISSUES, broken, transfers = [], rules = [
   const writes = [];
   const source = {
     fresh: async () => {},
+    catalogs: async () => catalogs,
     write: async (id, values) => {
       if (remedyFails) throw Object.assign(new Error(remedyFails), { status: 400 });
       writes.push([id, values]);
@@ -494,4 +496,27 @@ test('POST /:id/notes: la situación inicial de una sin responsable en Remedy la
   const { call, writes } = setup();
   await call('POST', ['INC1', 'notes'], { body: 'No imprime.', tag: 'SITUACION INICIAL' });
   assert.deepEqual(writes.filter(([k]) => k !== 'nota'), [['INC1', { Assignee: 'Ana López' }], ['INC1', { Status: 'In Progress' }]]);
+});
+
+test('GET /:id/categorization: el título tras la base del resumen, los catálogos y si es editable (de mi mesa)', async () => {
+  const issues = [...ISSUES, issue('INC9', { assignee: 'Ana López', summary: '100297 Alta ECOM CADENAS BR 287 - Fallo PDA' })];
+  const { call } = setup([], { issues });
+  const { body } = await call('GET', ['INC9', 'categorization']);
+  assert.deepEqual(body, { title: 'Fallo PDA', base: '100297 Alta ECOM CADENAS BR 287', titleMax: 66, editable: true, catalog: CATALOGS });
+  assert.equal((await call('GET', ['INC1', 'categorization'])).body.editable, false, 'de nadie: se ve, no se edita');
+  assert.equal((await setup([], { issues, catalogs: null }).call('GET', ['INC9', 'categorization'])).status, 409, 'sin Remedy');
+});
+
+test('PUT /:id/categorization: todo cubierto va a Remedy; lo que falta, de otra persona o sin Remedy, no', async () => {
+  const issues = [...ISSUES, issue('INC9', { assignee: 'Ana López', summary: '100297 Alta ECOM CADENAS BR 287' })];
+  const { call, writes } = setup([], { issues });
+  const body = { title: 'Fallo PDA', product: ['AYS BR', 'ECOM CADENAS', 'PACKING', '453-GESTIÓN'], operational: ['', '', 'BUG DEL SISTEMA'] };
+  assert.deepEqual((await call('PUT', ['INC9', 'categorization'], body)).body, { ok: true });
+  assert.equal(writes.at(-1)[1].Description, '100297 Alta ECOM CADENAS BR 287 - Fallo PDA');
+  assert.equal(writes.at(-1)[1]['Product Name'], '453-GESTIÓN');
+  const missing = await call('PUT', ['INC9', 'categorization'], { ...body, operational: ['', '', ''] });
+  assert.deepEqual([missing.status, missing.body.error], [400, 'Falta por cubrir: Operacional · nivel 3.']);
+  assert.equal((await call('PUT', ['INC1', 'categorization'], body)).status, 403);
+  assert.equal((await setup([], { issues, catalogs: null }).call('PUT', ['INC9', 'categorization'], body)).status, 409);
+  assert.equal(writes.length, 1);
 });

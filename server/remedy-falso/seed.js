@@ -9,7 +9,7 @@
 //   hh:mm:ss AM». Sus datos de contacto (quién la abrió, su correo y teléfono)
 //   no se cargan: SIA no los usa.
 import { entries } from '../shared/remedy-entries.js';
-import { emptyData, nextId, INCIDENT, WORKLOG, AUDIT } from './remedy.js';
+import { emptyData, nextId, catalogOf, INCIDENT, WORKLOG, AUDIT, PRODUCT_CATALOG, OPERATIONAL_CATALOG, PRODUCT_FIELDS, OPERATIONAL_FIELDS } from './remedy.js';
 
 const GROUP = 'AYS SOPORTE';
 export const COLUMNS = ['INCIDENTNUMBER', 'SUMMARY', 'NOTES', 'TAGS', 'PRIORITY', 'STATUS', 'STATUSREASON', 'ASSIGNEE', 'ASSIGNEDGROUP',
@@ -127,6 +127,9 @@ export const createSeed = ({ group = GROUP } = {}) => {
   };
   const build = () => {
     if (!data.incidents.length) throw new Error(`Ese CSV no tiene incidencias del grupo ${group}.`);
+    // los catálogos, con las combinaciones de categorización que traen
+    data.productCatalog = catalogOf(data, PRODUCT_CATALOG, PRODUCT_FIELDS);
+    data.operationalCatalog = catalogOf(data, OPERATIONAL_CATALOG, OPERATIONAL_FIELDS);
     return data;
   };
   return { add, build };

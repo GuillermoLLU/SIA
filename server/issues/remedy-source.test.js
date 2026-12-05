@@ -109,3 +109,14 @@ test('note: añade la nota de trabajo en Remedy y la siguiente lectura ya la tra
   await source.fresh();
   assert.deepEqual(source.load().issues.find((i) => i.id === 'INC000000900001').worklog.map((n) => [n.who, n.text]), [['ana', '[ANALISIS] Desde SIA']]);
 });
+
+test('catalogs: los dos catálogos de Remedy como filas, leídos una vez por hora y conexión; sin Remedy, null', async (t) => {
+  const { source, settings, clock } = await setup(t);
+  const catalog = await source.catalogs();
+  assert.deepEqual(catalog.product, [['AYS SGA', 'Almacén', 'Expediciones', '']]);
+  assert.deepEqual(catalog.operational, []);
+  clock.t += 30 * 60000;
+  assert.equal(await source.catalogs(), catalog, 'la misma, sin volver a leer');
+  settings.current = { baseUrl: '', user: '', password: '' };
+  assert.equal(await source.catalogs(), null);
+});

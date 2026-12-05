@@ -10,8 +10,12 @@
 // config: () => { baseUrl, user, password } (config/config.js: cleanRemedy).
 // fetch: el de Node (se inyecta para las pruebas).
 
-// Los formularios de Helix que usa SIA: las incidencias, sus notas de trabajo y su historial
-export const FORMS = { INCIDENT: 'HPD:IncidentInterface', WORKLOG: 'HPD:WorkLog', AUDIT: 'HPD:HelpDesk_AuditLogSystem' };
+// Los formularios de Helix que usa SIA: las incidencias, sus notas de trabajo, su historial y los
+// catálogos de categorización (sus nombres, por confirmar con la API real)
+export const FORMS = {
+  INCIDENT: 'HPD:IncidentInterface', WORKLOG: 'HPD:WorkLog', AUDIT: 'HPD:HelpDesk_AuditLogSystem',
+  PRODUCT_CATALOG: 'PCT:Product Catalog', OPERATIONAL_CATALOG: 'CFG:Operational Catalog',
+};
 
 const fail = (message, status = 503) => Object.assign(new Error(message), { status });
 
@@ -79,8 +83,9 @@ export const createRemedyClient = ({ config, fetch = globalThis.fetch }) => {
     }
   };
 
+  // sin q, todas las entradas
   const search = async (form, q) => {
-    const body = await request('GET', `entry/${encodeURIComponent(form)}?q=${encodeURIComponent(q)}`);
+    const body = await request('GET', `entry/${encodeURIComponent(form)}${q ? `?q=${encodeURIComponent(q)}` : ''}`);
     return (body?.entries || []).map((e) => e.values);
   };
 

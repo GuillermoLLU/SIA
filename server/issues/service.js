@@ -16,6 +16,7 @@ import { forGroups, originArg } from './origin.js';
 import { teamEscalations } from './escalations.js';
 import { searchIssues } from './search.js';
 import { takeValues, startSteps, START_TAG } from './take.js';
+import { splitTitle, titleMax, cleanCategorization, categorizationValues } from './categorization.js';
 
 const WEEKS = 12;
 
@@ -229,6 +230,26 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       const f = quiet((d) => d.getImage(who.user.id, id, n), null);
       if (!f) throw fail('No existe.', 404);
       return { name: f.name, type: f.type, data: Buffer.from(f.data).toString('base64') };
+    },
+    // La pestaña Categorización → { title, titleMax, base, editable, catalog }: el título y los catálogos
+    // de Remedy para los desplegables (categorization.js); editable, si es de mi mesa
+    async categorization({ user, accessToken: jwt }, id) {
+      const { issues, claims } = await snapshot(jwt);
+      const issue = issues.find((i) => i.id === id);
+      if (!issue) throw fail('Esa incidencia ya no está en la foto.', 404);
+      const catalog = await source.catalogs();
+      if (!catalog) throw fail('La categorización se elige del catálogo de Remedy: configúralo en ⚙️ Configuración → Conexiones → Remedy.', 409);
+      const { base, title } = splitTitle(issue.summary);
+      return { title, base, titleMax: titleMax(base), editable: deskOf(issues, user, claims).some((i) => i.id === id), catalog };
+    },
+    // Guardar título y categorización en Remedy: se comprueba todo contra el catálogo → { ok }
+    async saveCategorization(who, id, body) {
+      const fields = cleanCategorization(body);
+      const issue = await mine(who, id, 'categorizar');
+      const catalog = await source.catalogs();
+      if (!catalog) throw fail('La categorización se guarda en Remedy: configúralo en ⚙️ Configuración → Conexiones → Remedy.', 409);
+      await source.write(id, categorizationValues(fields, catalog, issue.summary));
+      return { ok: true };
     },
     // Abrir Escalar → { check: las notas que pide y las que faltan (escalate.js), draft: mi borrador | null }
     async startEscalate(who, id) {

@@ -16,6 +16,10 @@
 //                                409 con el tope de en curso)
 //   POST /:id/release   → { ok }  (devolverla a la cola)
 //   POST /:id/take      → { ok }  (quedarse con una que tiene otra persona o nadie en SIA)
+//   GET  /:id/categorization → { title, base, titleMax, editable, catalog }  (la pestaña
+//                         Categorización: el título y los catálogos de Remedy, categorization.js)
+//   PUT  /:id/categorization { title, product: [4], operational: [3] } → { ok }  (a Remedy; lo que
+//                         falta por cubrir o no está en el catálogo, 400)
 //   GET  /:id/resolve   → { check, draft }  (abrir Resolver: lo que hay en Remedy y lo
 //                         que falta, resolve.js, y mi borrador, drafts.js, o null)
 //   POST /:id/resolve   { note, what, how, prevent, lang } → { ok, sent: false }
@@ -59,6 +63,10 @@ export const issuesRoutes = (issues, { json, readBody }) => async (req, res, [id
     if (!ISSUE_ID.test(id || '')) return json(res, 404, { error: 'No existe.' });
     if (action === 'release' && req.method === 'POST') { await issues.release(who, id); return json(res, 200, { ok: true }); }
     if (action === 'take' && req.method === 'POST') { await issues.take(who, id); return json(res, 200, { ok: true }); }
+    if (action === 'categorization' && !part) {
+      if (req.method === 'GET') return json(res, 200, await issues.categorization(who, id));
+      if (req.method === 'PUT') return json(res, 200, await issues.saveCategorization(who, id, await readBody(req)));
+    }
     if (action === 'resolve' && !part) {
       if (req.method === 'GET') return json(res, 200, await issues.startResolve(who, id));
       if (req.method === 'POST') return json(res, 200, await issues.resolve(who, id, await readBody(req)));

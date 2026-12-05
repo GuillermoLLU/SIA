@@ -78,3 +78,9 @@ test('desde el «Incident details» de la consola: los valores de Helix, las fec
   assert.deepEqual([data.worklogs, data.audit], [[], []]);
   assert.equal(seedOf([consoleRow({ IncidentID: 'INC3', Status: 'In Progress', ReportedDate: '1/2/2026, 12:05:00 AM' })]).incidents[0]['Reported Date'], local('2026-01-02T00:05:00'));
 });
+
+test('al cargar, los catálogos salen de las categorizaciones que traen', () => {
+  const data = seedOf(DEMO_ROWS);
+  assert.deepEqual(data.productCatalog.map((e) => e['Product Categorization Tier 3']), ['Expediciones']);
+  assert.deepEqual(data.operationalCatalog, []);
+});

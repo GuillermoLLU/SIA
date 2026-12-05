@@ -8,6 +8,9 @@
 // - Notas de trabajo (HPD:WorkLog): se leen y se añaden, internas o públicas.
 // - Historial (HPD:HelpDesk_AuditLogSystem): solo lectura; cada cambio de un
 //   campo deja una entrada con quién y cuándo, como en Remedy.
+// - Catálogos de categorización, de producto y operacional: solo lectura; la
+//   categorización de una incidencia tiene que ser una de sus combinaciones. Los
+//   nombres de sus formularios están por confirmar con la API real.
 //
 // Permisos por persona (access): 'write' lee y escribe, 'read' solo lee y
 // 'none' no ve nada. Un rechazo sale como lo daría Remedy (errors.js).
@@ -17,6 +20,10 @@ import { compile, sorter } from './qualification.js';
 export const INCIDENT = 'HPD:IncidentInterface';
 export const WORKLOG = 'HPD:WorkLog';
 export const AUDIT = 'HPD:HelpDesk_AuditLogSystem';
+export const PRODUCT_CATALOG = 'PCT:Product Catalog';
+export const OPERATIONAL_CATALOG = 'CFG:Operational Catalog';
+export const PRODUCT_FIELDS = ['Product Categorization Tier 1', 'Product Categorization Tier 2', 'Product Categorization Tier 3', 'Product Name'];
+export const OPERATIONAL_FIELDS = ['Categorization Tier 1', 'Categorization Tier 2', 'Categorization Tier 3'];
 
 export const STATUSES = ['New', 'Assigned', 'In Progress', 'Pending', 'Resolved', 'Closed', 'Cancelled'];
 // Los motivos con los que una incidencia queda Pendiente (los de Métricas:
@@ -29,24 +36,43 @@ export const PENDING_REASONS = [
 ];
 export const VIEW_ACCESS = ['Internal', 'Public'];
 const ENUMS = { Status: STATUSES };
-const EDITABLE = new Set(['Status', 'Status_Reason', 'Assignee', 'Vendor Ticket Number', 'Resolution']);
+const EDITABLE = new Set(['Status', 'Status_Reason', 'Assignee', 'Vendor Ticket Number', 'Resolution', 'Description', ...PRODUCT_FIELDS, ...OPERATIONAL_FIELDS]);
 const NOTE_FIELDS = new Set(['Incident Number', 'Description', 'Detailed Description', 'View Access', 'Work Log Type']);
 const VENDOR_MAX = 50;   // lo que admite el campo en Remedy
+export const SUMMARY_MAX = 100;   // el resumen (Description), como en Helix
 
-const ID = { [INCIDENT]: 'Request ID', [WORKLOG]: 'Work Log ID', [AUDIT]: 'Request ID' };
-const PREFIX = { [INCIDENT]: '', [WORKLOG]: 'WLG', [AUDIT]: 'AUD' };
+const ID = { [INCIDENT]: 'Request ID', [WORKLOG]: 'Work Log ID', [AUDIT]: 'Request ID', [PRODUCT_CATALOG]: 'Request ID', [OPERATIONAL_CATALOG]: 'Request ID' };
+const PREFIX = { [INCIDENT]: '', [WORKLOG]: 'WLG', [AUDIT]: 'AUD', [PRODUCT_CATALOG]: 'PCT', [OPERATIONAL_CATALOG]: 'OPC' };
 
+// sin catálogos: los monta la carga (seed.js) o, si faltan, createRemedy con lo que haya
 export const emptyData = () => ({ seq: 0, incidents: [], worklogs: [], audit: [] });
 
 // el siguiente id de un formulario, de 15 caracteres como los de Remedy
 export const nextId = (data, form) => `${PREFIX[form]}${String(++data.seq).padStart(15 - PREFIX[form].length, '0')}`;
 
 const blank = (v) => v === undefined || v === null || String(v).trim() === '';
+const combo = (row, fields) => fields.map((f) => (blank(row[f]) ? null : String(row[f]).trim()));
+const sameCombo = (a, b) => a.every((v, i) => v === b[i]);
+
+// Un catálogo con las combinaciones que hay en las incidencias (sin repetir ni vacías):
+// el falso no tiene otro de dónde sacarlo
+export const catalogOf = (data, form, fields) => {
+  const seen = [];
+  for (const i of data.incidents) {
+    const c = combo(i, fields);
+    if (c.some((v) => v !== null) && !seen.some((x) => sameCombo(x, c))) seen.push(c);
+  }
+  return seen.map((c) => ({ 'Request ID': nextId(data, form), ...Object.fromEntries(fields.map((f, k) => [f, c[k]])), Status: 'Enabled' }));
+};
 const pick = (values, fields) => (fields ? Object.fromEntries(fields.map((f) => [f, values[f] ?? null])) : { ...values });
 
 export const createRemedy = (data, { now = () => new Date() } = {}) => {
+  // sin catálogos (datos de antes, o de prueba): se montan con lo que hay
+  data.productCatalog ??= catalogOf(data, PRODUCT_CATALOG, PRODUCT_FIELDS);
+  data.operationalCatalog ??= catalogOf(data, OPERATIONAL_CATALOG, OPERATIONAL_FIELDS);
   const rows = (form) => {
-    const all = { [INCIDENT]: data.incidents, [WORKLOG]: data.worklogs, [AUDIT]: data.audit }[form];
+    const all = { [INCIDENT]: data.incidents, [WORKLOG]: data.worklogs, [AUDIT]: data.audit,
+      [PRODUCT_CATALOG]: data.productCatalog, [OPERATIONAL_CATALOG]: data.operationalCatalog }[form];
     if (!all) throw remedyError('NO_FORM', form);
     return all;
   };
@@ -80,6 +106,14 @@ export const createRemedy = (data, { now = () => new Date() } = {}) => {
     if (after.Status === 'In Progress' && blank(after.Assignee)) throw remedyError('REQUIRED', 'Assignee');
     if (after.Status === 'Resolved' && blank(after.Resolution)) throw remedyError('REQUIRED', 'Resolution');
     if (String(after['Vendor Ticket Number'] ?? '').length > VENDOR_MAX) throw remedyError('BAD_VALUE', 'Vendor Ticket Number');
+    if ('Description' in values) {
+      if (blank(after.Description)) throw remedyError('REQUIRED', 'Description');
+      if (String(after.Description).length > SUMMARY_MAX) throw remedyError('BAD_VALUE', 'Description');
+    }
+    // la categorización que se cambia tiene que estar en su catálogo
+    for (const [fields, catalog, name] of [[PRODUCT_FIELDS, data.productCatalog, 'Product Categorization'], [OPERATIONAL_FIELDS, data.operationalCatalog, 'Operational Categorization']]) {
+      if (fields.some((f) => f in values) && !catalog.some((e) => sameCombo(combo(e, fields), combo(after, fields)))) throw remedyError('BAD_VALUE', name);
+    }
     return after;
   };
 
