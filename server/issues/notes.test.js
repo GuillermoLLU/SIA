@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { editProblem, canEdit, EDIT_WINDOW_MS, noteInput } from './notes.js';
+import { editProblem, canEdit, EDIT_WINDOW_MS, noteInput, withTeamNotes } from './notes.js';
 
 const note = (o = {}) => ({ id: 1, author_id: 'u-ana', created_at: '2026-10-29T10:00:00+00:00', ...o });
 const at = (iso) => new Date(iso);
@@ -25,4 +25,27 @@ test('una nota nueva: con texto; interna y sin etiqueta si no se dice; la visibi
   assert.match(noteInput({}).error, /Escribe la nota/);
   assert.match(noteInput({ body: 'x', visibility: 'secreta' }).error, /privada, interna o pública/);
   assert.match(noteInput({ body: 'x', tag: 'analisis' }).error, /etiqueta/);
+});
+
+test('withTeamNotes: las de SIA con etiqueta y no privadas, como notas de trabajo, por orden con las de Remedy', () => {
+  const local = (iso) => { const d = new Date(iso); const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+  const issue = { id: 'INC1', worklog: [{ at: '2026-10-28 09:00', who: 'ANA', text: '[SITUACION INICIAL] de Remedy' }] };
+  const notes = [
+    { author_name: 'Ana López', body: 'mirado', visibility: 'internal', tag: 'ANALISIS', created_at: '2026-10-28T12:00:00Z', edited_at: null },
+    { author_name: 'Ana López', body: 'mía', visibility: 'private', tag: 'ANTECEDENTES', created_at: '2026-10-28T12:00:00Z', edited_at: null },
+    { author_name: 'Ana López', body: 'suelta', visibility: 'internal', tag: null, created_at: '2026-10-28T12:00:00Z', edited_at: null },
+    { author_name: 'Luis', body: 'corregido', visibility: 'public', tag: 'RECURRENCIA', created_at: '2026-10-27T08:00:00Z', edited_at: '2026-10-29T08:00:00Z' },
+  ];
+  assert.deepEqual(withTeamNotes(issue, notes).worklog, [
+    { at: '2026-10-28 09:00', who: 'ANA', text: '[SITUACION INICIAL] de Remedy' },
+    { at: local('2026-10-28T12:00:00Z'), who: 'Ana López', text: '[ANALISIS] mirado' },
+    { at: local('2026-10-29T08:00:00Z'), who: 'Luis', text: '[RECURRENCIA] corregido' },
+  ]);
+  assert.equal(withTeamNotes(issue, []), issue, 'sin notas de SIA, la misma');
+});
+
+test('se pueden etiquetar desde SIA todas las notas que piden Resolver y Escalar', () => {
+  for (const tag of ['SITUACION INICIAL', 'MAJOR INCIDENT', 'RECURRENCIA', 'ANTECEDENTES', 'ANALISIS', 'DIAGNOSTICO', 'SERVREST', 'RESOLUCION']) {
+    assert.equal(noteInput({ body: 'x', tag }).tag, tag);
+  }
 });

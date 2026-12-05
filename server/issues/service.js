@@ -11,7 +11,7 @@ import { resolveDraft, checkResolve, OPEN } from './resolve.js';
 import { CATEGORIES } from './categories.js';
 import { escalateCheck, checkEscalate, cleanEscalate, ESCALABLE } from './escalate.js';
 import { timeline } from './timeline.js';
-import { editProblem } from './notes.js';
+import { editProblem, withTeamNotes } from './notes.js';
 import { forGroups, originArg } from './origin.js';
 import { teamEscalations } from './escalations.js';
 import { searchIssues } from './search.js';
@@ -54,13 +54,14 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
   const quiet = (fn, fallback) => { try { return fn(store()); } catch { return fallback; } };
 
   // Resolver (y su borrador) solo sobre una issue de la foto, mía y aún abierta:
-  // la web lo enseña así, pero el bridge no se fía de lo que le llegue.
+  // la web lo enseña así, pero el bridge no se fía de lo que le llegue. Sus notas
+  // del método son las de Remedy más las de SIA con etiqueta (notes.js).
   const mine = async ({ user, accessToken: jwt }, id, verb) => {
     const { issues, claims } = await snapshot(jwt);
     const issue = issues.find((i) => i.id === id);
     if (!issue) throw fail('Esa incidencia ya no está en la foto.', 404);
     if (!deskOf(issues, user, claims).some((i) => i.id === id)) throw fail(`Solo puedes ${verb} tus incidencias.`, 403);
-    return issue;
+    return withTeamNotes(issue, await platform.rpc(jwt, 'platform_issue_notes', { p_issue: id }));
   };
   const resolvable = async (who, id) => {
     const issue = await mine(who, id, 'resolver');

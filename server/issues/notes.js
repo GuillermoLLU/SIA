@@ -11,8 +11,9 @@ export const EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;
 // queda en SIA). Sin decirlo, interna.
 const VISIBILITIES = ['private', 'internal', 'public'];
 // Las etiquetas del método del equipo, las mismas que pone en Remedy delante de
-// la nota («[ANALISIS] …»). Opcionales.
-const NOTE_TAGS = ['SITUACION INICIAL', 'ANTECEDENTES', 'ANALISIS', 'DIAGNOSTICO', 'ACT', 'INF', 'ESCALADO', 'CALLOK', 'CALLKO', 'SERVREST', 'RESOLUCION'];
+// la nota («[ANALISIS] …»). Opcionales. Están todas las que piden Resolver y
+// Escalar (resolve.js), para poder completarlas desde SIA.
+const NOTE_TAGS = ['SITUACION INICIAL', 'MAJOR INCIDENT', 'RECURRENCIA', 'ANTECEDENTES', 'ANALISIS', 'DIAGNOSTICO', 'ACT', 'INF', 'ESCALADO', 'CALLOK', 'CALLKO', 'SERVREST', 'RESOLUCION'];
 
 // Lo que llega para añadir una nota → { body, visibility, tag } o { error }.
 export const noteInput = ({ body, visibility = 'internal', tag = null } = {}) => {
@@ -31,3 +32,19 @@ export const editProblem = (note, userId, now = new Date()) => {
   return null;
 };
 export const canEdit = (note, userId, now) => editProblem(note, userId, now) === null;
+
+// Las notas de SIA con etiqueta, como notas de trabajo de Remedy («[ETIQUETA] texto», con su
+// minuto local y su autor), para que Resolver y Escalar cuenten lo que ya está escrito en SIA y
+// no solo lo de Remedy. Las privadas no cuentan: solo las ve quien las escribió.
+// notes: como las devuelve platform_issue_notes.
+const pad = (n) => String(n).padStart(2, '0');
+const minuteOf = (iso) => {
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+export const withTeamNotes = (issue, notes) => {
+  const team = notes.filter((n) => n.tag && n.visibility !== 'private')
+    .map((n) => ({ at: minuteOf(n.edited_at || n.created_at), who: n.author_name, text: `[${n.tag}] ${n.body}` }));
+  if (!team.length) return issue;
+  return { ...issue, worklog: [...(issue.worklog || []), ...team].sort((a, b) => a.at.localeCompare(b.at)) };
+};

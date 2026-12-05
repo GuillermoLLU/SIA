@@ -20,6 +20,8 @@ export const VISIBILITIES = ['private', 'internal', 'public'];
 // valida estas y las de llamada, server/issues/notes.js), con su nombre.
 export const NOTE_TAGS = [
   { code: 'SITUACION INICIAL', label: 'Situación inicial' },
+  { code: 'MAJOR INCIDENT', label: 'Incidente mayor' },
+  { code: 'RECURRENCIA', label: 'Recurrencia' },
   { code: 'ANTECEDENTES', label: 'Antecedentes' },
   { code: 'ANALISIS', label: 'Análisis' },
   { code: 'DIAGNOSTICO', label: 'Diagnóstico' },
@@ -31,7 +33,7 @@ export const NOTE_TAGS = [
 ];
 // las que no se ofrecen en la barra, pero se leen: las de llamada (se registran
 // con el botón «Llamada» de la issue, call.js) y otras de Remedy
-const READ_ONLY = { CALLOK: 'Llamada atendida', CALLKO: 'Llamada sin respuesta', RESOLUTION: 'Resolución', REAP: 'Reapertura', TOOLS: 'Herramientas', 'MAJOR INCIDENT': 'Incidente mayor' };
+const READ_ONLY = { CALLOK: 'Llamada atendida', CALLKO: 'Llamada sin respuesta', RESOLUTION: 'Resolución', REAP: 'Reapertura', TOOLS: 'Herramientas' };
 
 // La etiqueta como se guarda: en mayúsculas y sin tildes («Análisis» → «ANALISIS»).
 const code = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();

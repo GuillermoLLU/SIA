@@ -10,7 +10,7 @@ const issue = (id, o = {}) => ({ id, center: '100', text: id, priority: 'HIGH', 
 const ISSUES = [issue('INC1'), issue('INC2', { prio: true }), issue('INC3', { assignee: 'ANA LOPEZ GARCIA', status: 'PENDING' })];
 const WHO = { user: { id: 'u-ana', name: 'Ana López' }, accessToken: 'jwt' };
 
-const setup = (claims = [], { issues = ISSUES, broken, transfers = [], rules = [], who = WHO, jira, jiraUrl, remedyFails } = {}) => {
+const setup = (claims = [], { issues = ISSUES, broken, transfers = [], rules = [], who = WHO, jira, jiraUrl, remedyFails, teamNotes } = {}) => {
   const calls = [];
   const platform = {
     rpc: async (jwt, fn, args) => {
@@ -21,6 +21,7 @@ const setup = (claims = [], { issues = ISSUES, broken, transfers = [], rules = [
       if (fn === 'platform_issue_teammates') return [{ id: 'u-ana', name: 'Ana López' }, { id: 'u-luis', name: 'Luis' }];
       if (fn === 'platform_claim_next_issue') return args.p_candidates[0] ?? null;
       if (fn === 'platform_issue_events') return args.p_issue === 'INC1' ? [{ id: 1, action: 'claimed', actor_name: 'Ana López', from_name: null, to_name: 'Ana López', happened_at: '2026-10-06T08:00:00+00:00' }] : [];
+      if (fn === 'platform_issue_notes' && teamNotes) return teamNotes;
       if (fn === 'platform_issue_notes') return args.p_issue === 'INC1' ? [
         { id: 5, author_id: 'u-ana', author_name: 'Ana López', kind: 'note', body: 'ojo', created_at: '2026-10-04T09:00:00+00:00', edited_at: null },
         { id: 6, author_id: 'u-luis', author_name: 'Luis', kind: 'note', body: 'ajena', created_at: '2026-10-04T09:30:00+00:00', edited_at: null },
@@ -430,4 +431,25 @@ test('POST /:id/take: quitársela a un compañero cambia solo el asignado en Rem
   assert.equal(r.status, 400);
   assert.match(r.body.error, /INC1 ya es tuya en SIA, pero Remedy no la ha cambiado: caído/);
   assert.equal(failing.calls.filter(([fn]) => fn === 'platform_take_issue').length, 1);
+});
+
+// Las notas del método escritas en el Seguimiento de SIA cuentan como las de Remedy
+const teamNote = (tag, o = {}) => ({ id: tag, author_id: 'u-ana', author_name: 'Ana López', kind: 'note', body: 'hecho en SIA', visibility: 'internal', tag, created_at: '2026-10-28T11:00:00Z', edited_at: null, ...o });
+
+test('abrir Escalar: las notas del método escritas en SIA cuentan; las privadas y las que no llevan etiqueta, no', async () => {
+  const bare = issue('INC7', { assignee: 'ANA LOPEZ GARCIA', status: 'IN_PROGRESS', worklog: [] });
+  const tags = ['SITUACION INICIAL', 'RECURRENCIA', 'ANTECEDENTES'];
+  const { call } = setup([], { issues: [bare], teamNotes: [
+    ...tags.map((t) => teamNote(t)), teamNote('ANALISIS', { visibility: 'private' }), teamNote(null, { body: '[ANALISIS] sin etiqueta' }),
+  ] });
+  const { check } = (await call('GET', ['INC7', 'escalate'])).body;
+  assert.deepEqual(check.missing, ['Análisis']);
+  assert.equal(check.background.text, 'hecho en SIA');
+  const done = setup([], { issues: [bare], teamNotes: [...tags, 'ANALISIS'].map((t) => teamNote(t)) });
+  assert.deepEqual((await done.call('GET', ['INC7', 'escalate'])).body.check.missing, []);
+});
+
+test('abrir Resolver: el diagnóstico escrito en SIA completa lo que falta en Remedy', async () => {
+  const { call } = setup([], { issues: RES, teamNotes: [teamNote('DIAGNOSTICO')] });
+  assert.deepEqual((await call('GET', ['INC6', 'resolve'])).body.check.missing, []);
 });
