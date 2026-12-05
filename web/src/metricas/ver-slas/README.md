@@ -30,4 +30,4 @@ Las pruebas encuentran las tablas y el selector por su marca `data-marca` (`cuan
 
 ## Estilos
 
-`ver-slas.css`: los tramos dentro del plazo de cada prioridad, en verde (`.mt-insla`), y la cabecera de cuándo pasan a En curso en varias líneas (`.mt-start`). El resto de la pestaña usa las clases de la hoja de Métricas (`web/src/metrics/metrics.css`), con sus colores, también la tabla de reparto (`.mt-ttr`) y la de mes a mes (`.mt-res-month`), que comparte con [ver-resolucion](../ver-resolucion/).
+`ver-slas.css`: la tabla de cuándo pasan a En curso (`.mt-start`: los bloques, el total, la fila de cada lado, quién va mejor y la cabecera en varias líneas), el ocre de mes a mes (`.mt-res-month`) y los tramos dentro del plazo de cada prioridad, en verde (`.mt-insla`). La tabla de reparto y el ocre de mes a mes son copia de los de [ver-resolucion](../ver-resolucion/), que también los usa: la tabla, con la clase propia de aquí, porque allí el total de cada bloque refina las celdas de quién va mejor con la misma especificidad. El resto de la pestaña usa las clases de la hoja de Métricas (`web/src/metrics/metrics.css`), con sus colores.
