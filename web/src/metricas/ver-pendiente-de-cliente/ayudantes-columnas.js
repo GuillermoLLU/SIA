@@ -1,4 +1,5 @@
-import { duracion, duracionConSigno, numero } from '../compartido/ayudantes-formato.js';
+import { duracion, numero } from '../compartido/ayudantes-formato.js';
+import { duracionConSigno } from './ayudantes-duracion.js';
 import { tituloTrasElGuion } from '../compartido/ayudantes-sabana.js';
 import { COLUMNAS_DE_LA_SABANA } from '../compartido/constantes-sabana.js';
 import { enPendiente, hayNotas, motivoDe } from './ayudantes-pendiente.js';

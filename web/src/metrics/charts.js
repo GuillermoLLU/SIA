@@ -6,7 +6,7 @@
 // A respecto a B (compare.js); data-cmp lleva lo que enseña
 // la tarjeta al pasar el ratón.
 import { esc } from '../ui/html.js';
-import { numero as num, enPorcentaje as pct, duracion as dur, duracionConSigno as signedDur } from '../metricas/compartido/ayudantes-formato.js';
+import { numero as num, enPorcentaje as pct, duracion as dur } from '../metricas/compartido/ayudantes-formato.js';
 import { compareFigure } from './compare.js';
 import { mttrOf } from './resolution.js';
 import { SHIFTS } from './shifts.js';
@@ -14,6 +14,7 @@ import { MIN_ISSUES, clearlyWorse, trendDelta, shadeSoft, HOT } from './rules.js
 import { DIA as DAY } from '../metricas/compartido/constantes-tiempo.js';
 import { blockHead, blocksOf } from './pieces.js';
 import { periodSeries, monthTicks, dayTicks, lineScale, dayScale, scorecardOrder, shownRows, heatCounts, matrixCounts, groupMax, LINE_MIN } from './plot.js';
+import { duracionConSigno as signedDur } from './format.js';
 
 // La rejilla de una gráfica de W de ancho con márgenes L y R: tres líneas (0, la mitad y el máximo, en y) con su cifra
 // a la izquierda, en fmt.

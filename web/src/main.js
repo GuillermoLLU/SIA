@@ -92,6 +92,7 @@ import { abrirPrimeraCarga } from './metricas/primera-carga/primera-carga.js';
 import { abrirExportarPdf } from './metricas/exportar-pdf/exportar-pdf.js';
 import { crearPestanaModulos } from './metricas/ver-modulos/ver-modulos.js';
 import { crearPestanaPendienteDeCliente } from './metricas/ver-pendiente-de-cliente/ver-pendiente-de-cliente.js';
+import { crearPestanaTiempos } from './metricas/ver-tiempos/ver-tiempos.js';
 import { createMetricsApi } from './metrics/metrics-api.js';
 
 const $ = (id) => document.getElementById(id);
@@ -234,7 +235,7 @@ const montarMetricas = (raiz) => {
     abrirConstruirSql: () => abrirConstruirSql({ api, avisar: toast, ahora: () => new Date() }),
     abrirCargarCsv: () => abrirCargarCsv({ raiz, api, avisar: toast, alCargar: () => vista.recargar() }),
     abrirBorrarHistorico: () => abrirBorrarHistorico({ raiz, api, avisar: toast, alBorrar: () => vista.vaciar() }),
-    pestanas: { modulos: crearPestanaModulos, cliente: crearPestanaPendienteDeCliente },
+    pestanas: { modulos: crearPestanaModulos, cliente: crearPestanaPendienteDeCliente, tiempos: crearPestanaTiempos },
     team: { id: 'equipo', label: 'Equipo soporte', mount: (host) => mountWorkView(host, { api: createMetricsApi(api), toast }) } });
   return vista;
 };

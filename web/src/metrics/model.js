@@ -1,8 +1,9 @@
 import { enEspanol as nice, comoTitulo as title, duracion as dur } from '../metricas/compartido/ayudantes-formato.js';
-import { MESES as MONTHS, DIAS_DE_LA_SEMANA as DOWS } from '../metricas/compartido/constantes-formato.js';
+import { MESES as MONTHS } from '../metricas/compartido/constantes-formato.js';
 import { SHIFTS, SHIFT_HOURS, DAYS, slotOf, weekendOf, typeOf, slotsIn, carry, shiftWork } from './shifts.js';
 import { IA_MARKS, IA_NAMES, iaKind } from './ia.js';
 import { SISU_SHIFTS, SISU_SHIFT_HOURS, shiftOf as sisuShiftOf } from './sisu-shifts.js';
+import { DIAS_DE_LA_SEMANA as DOWS } from './format-constants.js';
 
 export const COMPANIES = ['Indra', 'T-Systems', 'Sin asignar / fuera'];
 export const SCOPE = { OUT: 0, SGA: 1, SISU: 2, REQUEST: 3 };
@@ -12,7 +13,7 @@ export const SEARCH_OWNER = 0;
 const PRIO = 2, NO_RESOLUTION = 32768;
 export const REOPENED = 512;
 // escalada (#48): ha estado en Pendiente con motivo Third Party Vendor Action Reqd, tenga o no ticket
-export const THIRD_PARTY = 131072;
+const THIRD_PARTY = 131072;
 export const JIRA_OPEN = 524288;
 export const isEscalated = (C, i) => (C.fl[i] & THIRD_PARTY) !== 0;
 export const MISROUTED = 2097152, JIRA_DISCARDED = 4194304, JIRA_MOVED = 8388608;

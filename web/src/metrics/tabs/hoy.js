@@ -2,7 +2,7 @@
 // SISU o SGA arriba del todo. Lo recibido en el periodo, por preguntas, está en el Histórico (historico.js); la corona
 // (stateCard) la comparte el Resumen (resumen.js).
 import { esc } from '../../ui/html.js';
-import { numero as num, enPorcentaje as pct, duracion as dur, enEspanol as nice, duracionConSigno as signedDur } from '../../metricas/compartido/ayudantes-formato.js';
+import { numero as num, enPorcentaje as pct, duracion as dur, enEspanol as nice } from '../../metricas/compartido/ayudantes-formato.js';
 import { ages, meanAge } from '../backlog.js';
 import { whoHas } from '../today.js';
 import { sheetOf } from '../sheet.js';
@@ -12,6 +12,7 @@ import { mttrOf, idmttr, hoursOf } from '../resolution.js';
 import { MTTR_TARGET, monthTrend } from '../rules.js';
 import { tituloTrasElGuion as afterDash } from '../../metricas/compartido/ayudantes-sabana.js';
 import { COLUMNAS_DE_LA_SABANA as SHEET_COLS } from '../../metricas/compartido/constantes-sabana.js';
+import { duracionConSigno as signedDur } from '../format.js';
 
 // Las columnas de la sábana de Foto de hoy: las de siempre, con el título del guion en adelante y el estado sin su motivo
 const HOY_COLS = SHEET_COLS.map((c) => (c[0] === 'Título' ? ['Título', (mm, i) => afterDash(mm.C.su[i])]

@@ -12,3 +12,4 @@ export const MODELO_DE_LA_SABANA = {
   },
 };
 export const MODELO_ANTIGUO = { DI: {}, C: {} };
+export const MODELO_SIN_VN = { DI: { vtext: ['', 'TEC: SGA-1'] }, C: {} };

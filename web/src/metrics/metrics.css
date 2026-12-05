@@ -559,26 +559,6 @@
 .mt-view table.mt-pair tr.mt-gfirst > * { border-top: 3px solid var(--mt-line); }
 
 .mt-view .mt-card .mt-tablewrap + .mt-tablewrap { margin-top: 14px; }
-/* En qué se va el tiempo: las escaladas (pe1–2) y las que no (pp0–3), cada tramo de un color. Validados para
-   daltonismo los que se tocan en cada barra, con fondo claro y oscuro; ninguno es el verde ni el ocre de cumple y no
-   cumple; «otras esperas», en gris neutro. Entre tramos, 2 px del fondo; la cifra, en la tinta del texto */
-.mt-view { --mt-svc-pe1: #6250d6; --mt-svc-pe2: #e87ba4; --mt-svc-pp0: #2a78d6; --mt-svc-pp1: #1baf7a; --mt-svc-pp2: #eda100; --mt-svc-pp3: var(--mt-c2); }
-:root[data-mode="dark"] .mt-view { --mt-svc-pe1: #9085e9; --mt-svc-pe2: #d55181; --mt-svc-pp0: #3987e5; --mt-svc-pp1: #199e70; --mt-svc-pp2: #c98500; }
-.mt-svc-pe1 { background: var(--mt-svc-pe1); } .mt-svc-pe2 { background: var(--mt-svc-pe2); }
-.mt-svc-pp0 { background: var(--mt-svc-pp0); } .mt-svc-pp1 { background: var(--mt-svc-pp1); } .mt-svc-pp2 { background: var(--mt-svc-pp2); } .mt-svc-pp3 { background: var(--mt-svc-pp3); }
-.mt-svc-times { display: grid; gap: 22px; }
-.mt-svc-th { margin: 0 0 4px; font-size: 13px; }
-.mt-svc-row { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: center; gap: 8px; margin-top: 2px; padding: 2px 0; }
-.mt-svc-row:hover { background: var(--mt-soft); }
-.mt-svc-who { overflow: hidden; font-size: 12.5px; color: var(--mt-low); text-overflow: ellipsis; white-space: nowrap; }
-/* --mt-at: la barra entera frente a la más larga (0–1); a la derecha queda sitio para su cifra */
-.mt-svc-track { --mt-svc-label: 84px; display: flex; align-items: center; gap: 6px; height: 22px; }
-.mt-svc-stack { display: flex; flex: none; gap: 2px; width: calc((100% - var(--mt-svc-label)) * var(--mt-at)); min-width: 2px; height: 20px; }
-.mt-svc-stack i { flex-basis: 0; min-width: 0; overflow: hidden; font-size: 11.5px; font-style: normal; font-weight: 600; line-height: 20px; text-align: center; white-space: nowrap; color: #fff; }
-.mt-svc-stack i:last-child { border-radius: 0 4px 4px 0; }
-.mt-svc-stack i.mt-svc-pp2 { color: #0b0b0b; } .mt-svc-stack i.mt-svc-pp3 { color: var(--text); }
-.mt-svc-track b { font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text); }
-.mt-svc-track em { font-size: 12px; font-style: normal; color: var(--mt-low); }
 /* Resumen, ¿Qué tenemos?: lo pendiente en una corona (charts.js, donut), con los colores de cada situación en la barra
    de la pestaña Backlog (.mt-sit*); cada parte lleva su cifra al lado */
 .mt-view { --mt-dn-asig: color-mix(in srgb, #c98a2b 78%, var(--text)); --mt-dn-prov: color-mix(in srgb, var(--mt-c0) 55%, var(--mt-card));
@@ -622,17 +602,6 @@ i.mt-dn-curso { background: var(--mt-dn-curso); } i.mt-dn-otro { background: var
 .mt-rd-kind { margin: 4px 0 2px; font-size: 12px; font-weight: 650; color: var(--mt-low); }
 .mt-rd-kind.mt-rd-gap { margin-top: 12px; }
 .mt-dn-legend tr.mt-dn-head th { padding-bottom: 3px; font-size: 12px; font-weight: 600; text-align: right; }
-/* Resumen, ¿Cómo está el backlog ahora?: cada reparto, de un solo lado, en filas con su cifra, su parte de lo
-   pendiente y una barra con esa parte (en el color del lado); en la evolución, la franja de cada día para su nota */
-.mt-blist { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
-.mt-blist th { width: 42%; padding: 5px 8px 5px 0; overflow: hidden; font-weight: 400; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
-.mt-blist td { padding: 5px 0 5px 8px; white-space: nowrap; }
-.mt-blist td.mt-num:first-of-type { width: 14%; font-weight: 600; font-variant-numeric: tabular-nums; }
-.mt-blist td.mt-num.mt-mut { width: 12%; }
-.mt-blist-bar i { display: block; height: 10px; min-width: 2px; border-radius: 0 3px 3px 0; }
-.mt-blist tr + tr { border-top: 1px solid var(--border); }
-.mt-blist tr.mt-clk { cursor: pointer; } .mt-blist tr.mt-clk:hover { background: var(--mt-soft); }
-.mt-blist tr.mt-sel { background: var(--mt-sel); }
 .mt-svg .mt-hit { fill: transparent; }
 .mt-svg .mt-hit:hover { fill: color-mix(in srgb, var(--text) 6%, transparent); }
 .mt-kpi.mt-clk { cursor: pointer; } .mt-kpi.mt-clk:hover { border-color: var(--mt-line); background: var(--mt-soft); }
@@ -741,14 +710,6 @@ i.mt-pq0 { background: var(--mt-pq0); } i.mt-pq1 { background: var(--mt-pq1); } 
 /* la evolución del backlog: sus selectores (qué se ve y cada cuánto), en una fila */
 .mt-evo-picks { display: flex; flex-wrap: wrap; gap: 8px; }
 .mt-evo-picks:empty { display: none; }
-/* Análisis tiempos, por módulo: una barra de su tiempo total (a la escala del que más), partida por estados */
-.mt-mo-times .mt-mo-cell { width: 26%; min-width: 120px; }
-.mt-mo-bar { display: flex; height: 12px; min-width: 2px; overflow: hidden; border-radius: 0 3px 3px 0; }
-.mt-mo-bar i { display: block; height: 100%; }
-.mt-mo-times th .mt-dn-sw { margin-right: 4px; }
-/* Análisis tiempos, problemas comunes: la barra de cuántas, y los módulos, que no ensanchen la tabla */
-.mt-pc-times td.mt-blist-bar { width: 18%; min-width: 90px; }
-.mt-pc-times td:last-child { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Estado de SLAs (informe): el detalle de cada parámetro, sus cortes de dos en dos */
 .mt-sla-dets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 22px; }
 .mt-sla-dets h4 { margin: 0 0 8px; font-size: 13px; }

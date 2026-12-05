@@ -3,13 +3,14 @@
 //             periodo (m.today). Se abre así llegando desde Backlog o desde el enlace de Pendiente (proveedor) de Foto de hoy o del Resumen.
 //   Histórico lo escalado y resuelto del periodo. Se abre así llegando desde cualquier otra pestaña.
 import { esc } from '../../ui/html.js';
-import { numero as num, duracion as dur, duracionConSigno as signedDur } from '../../metricas/compartido/ayudantes-formato.js';
+import { numero as num, duracion as dur } from '../../metricas/compartido/ayudantes-formato.js';
 import { MISROUTED } from '../model.js';
 import { escalationTimes, jiraComparison, variation, tescOf, hoursOf, mttrOf, idmttr, idmttrOf, JIRA_MAX } from '../resolution.js';
 import { remedyUrl } from '../sheet.js';
 import { periodoEnPalabras as periodLabel } from '../../metricas/compartido/ayudantes-periodo.js';
 import { idDeLaIncidencia as incId, tituloTrasElGuion as afterDash } from '../../metricas/compartido/ayudantes-sabana.js';
 import { COLUMNAS_DE_LA_SABANA as SHEET_COLS } from '../../metricas/compartido/constantes-sabana.js';
+import { duracionConSigno as signedDur } from '../format.js';
 
 // lo que cambia de una vista a otra: el nombre del tiempo total y su explicación
 const TOTAL = { now: ['Antigüedad media', 'De la apertura a la última carga.'], past: ['Tiempo total medio', 'De la apertura a la resolución.'] };

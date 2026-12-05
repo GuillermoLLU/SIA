@@ -1,4 +1,5 @@
-import { duracion, duracionConSigno, numero } from '../compartido/ayudantes-formato.js';
+import { duracion, numero } from '../compartido/ayudantes-formato.js';
+import { duracionConSigno } from './ayudantes-duracion.js';
 import { cifraOSinDato, conRebotes, enPendiente, hayNotas, media, sinReclamar } from './ayudantes-pendiente.js';
 import { idmttrDe, mttrDe } from './ayudantes-resolucion.js';
 import { NOTA_EN_PENDIENTE, NOTA_IDMTTR, NOTA_MTTR, NOTA_PENDIENTES, NOTA_REBOTES, NOTA_SIN_RECLAMAR } from './constantes.js';

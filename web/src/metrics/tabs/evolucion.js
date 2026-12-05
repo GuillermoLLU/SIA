@@ -3,12 +3,13 @@
 // Histórico enseñan el backlog de cada día (render({ only: 'backlog' })); Entrantes, lo que entra frente a lo atendido
 // (render({ views: ['flow', 'flowAll'] })). t: lo común de las pestañas (common.js).
 import { esc } from '../../ui/html.js';
-import { numero as num, decimal as dec, enPorcentaje as pct, enEspanol as nice } from '../../metricas/compartido/ayudantes-formato.js';
+import { numero as num, enPorcentaje as pct, enEspanol as nice } from '../../metricas/compartido/ayudantes-formato.js';
 import { backlogByDay, trendOf, flowByDay, flowByShift } from '../backlog.js';
 import { SHIFTS, SHIFT_HOURS } from '../shifts.js';
 import { lineScale, dayTicks, dayBuckets, bucketTicks } from '../plot.js';
 import { yGrid } from '../charts.js';
 import { DIA as DAY } from '../../metricas/compartido/constantes-tiempo.js';
+import { decimal as dec } from '../format.js';
 
 // En el Resumen, la evolución del backlog, a esta parte de su altura (render, compact)
 const SHORT = 0.65;

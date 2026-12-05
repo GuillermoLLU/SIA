@@ -4,7 +4,7 @@
 //   %IQA          de las auditadas, el % con calidad 3 o 4. Aún sin datos: la nota del agente de calidad (#55) no llega
 //   Uso de la IA  de lo recibido, lo que tiene alguna marca de IA (ia.js, iaStats; como «Con IA» de la pestaña IA)
 import { esc } from '../../ui/html.js';
-import { numero as num, decimal as dec, enPorcentaje as pct, duracion as dur } from '../../metricas/compartido/ayudantes-formato.js';
+import { numero as num, enPorcentaje as pct, duracion as dur } from '../../metricas/compartido/ayudantes-formato.js';
 import { rangeLabel } from '../period.js';
 import { mttrOf } from '../resolution.js';
 import { iaStats } from '../ia.js';
@@ -14,6 +14,7 @@ import { MISROUTED_FILTER } from '../backlog.js';
 import { MTTR_TARGET, monthTrend } from '../rules.js';
 import { DIA as DAY } from '../../metricas/compartido/constantes-tiempo.js';
 import { resolvedAt } from '../flow.js';
+import { decimal as dec } from '../format.js';
 
 export const IQA_NOTE = 'De las auditadas, el % con calidad 3 o 4 (sobre 4: la nota mínima de técnica, proceso y comunicación). Aún sin datos: la nota del agente de calidad (tarea #55) no llega a SIA.';
 

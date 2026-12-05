@@ -337,7 +337,7 @@ test('Foto de hoy, la sábana: de la más reciente a la más antigua, el título
 test('la sábana ya no se ve en ninguna pestaña; lo que exporta (los tres puntos, Exportar sábana a CSV), sí', () => {
   const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
   const ui = { exp: {}, sort: {}, escNow: true }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS);
-  for (const [tab, key] of [['backlog', 'hoySheet'], ['escalados', 'escSheet'], ['tiempos', 'timesSheet']]) {
+  for (const [tab, key] of [['backlog', 'hoySheet'], ['escalados', 'escSheet']]) {
     delete ui[key];
     const html = tabs.render(tab, m.rows());
     assert.doesNotMatch(html, /Sábana de incidencias|data-export/, tab);

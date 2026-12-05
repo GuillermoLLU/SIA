@@ -4,7 +4,7 @@ import { COLUMNAS_DE_LA_SABANA } from '../constantes-sabana.js';
 import { abiertaEl, idDeLaIncidencia, tituloTrasElGuion } from '../ayudantes-sabana.js';
 import { periodoEnPalabras } from '../ayudantes-periodo.js';
 import { DIA } from '../constantes-tiempo.js';
-import { MODELO_ANTIGUO, MODELO_DE_LA_SABANA } from './constantes-sabana.js';
+import { MODELO_ANTIGUO, MODELO_DE_LA_SABANA, MODELO_SIN_VN } from './constantes-sabana.js';
 
 test('la sábana: cada columna de cada incidencia, con su nombre, si va como cifra y por qué se ordena', () => {
   const filas = [0, 1].map((i) => COLUMNAS_DE_LA_SABANA.map(([, valor]) => valor(MODELO_DE_LA_SABANA, i)));
@@ -18,7 +18,7 @@ test('la sábana: cada columna de cada incidencia, con su nombre, si va como cif
 });
 
 test('la sábana con una copia calculada antigua, sin el Vendor Ticket Number: vacío', () => {
-  assert.equal(COLUMNAS_DE_LA_SABANA.at(-1)[1](MODELO_ANTIGUO, 0), '');
+  assert.deepEqual([COLUMNAS_DE_LA_SABANA.at(-1)[1](MODELO_ANTIGUO, 0), COLUMNAS_DE_LA_SABANA.at(-1)[1](MODELO_SIN_VN, 0)], ['', '']);
 });
 
 test('el número de una incidencia, con sus ceros, y cuándo se abrió, con la hora tal cual viene', () => {
@@ -27,10 +27,11 @@ test('el número de una incidencia, con sus ceros, y cuándo se abrió, con la h
 });
 
 test('el título tras el guion: sin guion, entero; acabado en guion, entero también', () => {
-  assert.deepEqual(['100001 High ECOM ZARA C1 EWMS - Etiqueta mal', 'Sin guion', 'Acaba en guion -', 'a-b-c', '-'].map(tituloTrasElGuion), ['Etiqueta mal', 'Sin guion', 'Acaba en guion -', 'b-c', '-']);
+  assert.deepEqual(['100001 High ECOM ZARA C1 EWMS - Etiqueta mal', 'Sin guion', 'Acaba en guion -', 'a-b-c', '-', '-abc'].map(tituloTrasElGuion), ['Etiqueta mal', 'Sin guion', 'Acaba en guion -', 'b-c', '-', 'abc']);
 });
 
 test('el periodo en palabras: del primer día al último, incluido', () => {
   assert.equal(periodoEnPalabras(MODELO_DE_LA_SABANA), '02/01/2026 – 02/01/2026');
   assert.equal(periodoEnPalabras({ BASE: MODELO_DE_LA_SABANA.BASE, S: { d0: 0, d1: 31 * DIA } }), '01/01/2026 – 31/01/2026');
+  assert.equal(periodoEnPalabras({ BASE: MODELO_DE_LA_SABANA.BASE, S: { d0: DIA - 1, d1: DIA } }), '01/01/2026 – 01/01/2026');
 });

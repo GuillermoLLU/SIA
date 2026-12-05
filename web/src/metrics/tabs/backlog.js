@@ -3,11 +3,12 @@
 // (sin el total: está en la corona) y las tablas de detalle; comparando, las cifras de cómo está lo pendiente de cada
 // uno y su tabla (sin la de qué tiene pendiente: es el «Cómo se reparte» de Foto de hoy).
 import { esc } from '../../ui/html.js';
-import { numero as num, decimal as dec, enPorcentaje as pct, duracion as dur } from '../../metricas/compartido/ayudantes-formato.js';
+import { numero as num, enPorcentaje as pct, duracion as dur } from '../../metricas/compartido/ayudantes-formato.js';
 import { OLD_DAYS } from '../rules.js';
 import { situations, ages, OLD_FILTER, watchList, pendingCells, backlogFigures, reopened, REOPEN_FILTER, REOPEN_TIP,
   misrouted, MISROUTED_FILTER, MISROUTED_TIP } from '../backlog.js';
 import { blocksOf } from '../pieces.js';
+import { decimal as dec } from '../format.js';
 
 // card: cómo se pinta cada tarjeta (de partida, la de siempre; Foto de hoy, con las explicaciones en el tooltip)
 export const backlogParts = (t, { card: cardOf = null } = {}) => {

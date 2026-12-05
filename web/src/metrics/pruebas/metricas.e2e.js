@@ -45,13 +45,8 @@ test('Servicio: fechas rápidas y doble clic en descargar', async () => {
   await page.close();
 });
 
-test('Técnicas y Equipo: Análisis tiempos con sus fases y Equipo soporte desde metrics/equipo', async () => {
+test('Técnicas y Equipo: Equipo soporte desde metrics/equipo', async () => {
   const { page, errors, navs } = await open('tecnicas');
-  await page.click('[data-tab="tiempos"]');
-  const times = await page.locator('[data-main]').innerText();
-  assert.match(times, /Escaladas/);
-  assert.match(times, /Sin escalar/);
-  assert.doesNotMatch(times, /undefined|NaN/);
   await page.goto(mesa.url);
   await page.click('[data-face="equipo"]');
   await page.waitForSelector('.wk-panel');

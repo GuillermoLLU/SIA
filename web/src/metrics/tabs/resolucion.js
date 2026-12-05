@@ -3,13 +3,14 @@
 // cada estado, la media por resuelta (model.js, stats rt). Entre empresas no se compara (resolutionCmp es
 // para personas).
 import { esc } from '../../ui/html.js';
-import { numero as num, decimal as dec, enPorcentaje as pct, duracion as dur } from '../../metricas/compartido/ayudantes-formato.js';
+import { numero as num, enPorcentaje as pct, duracion as dur } from '../../metricas/compartido/ayudantes-formato.js';
 import { COMPANIES, CARDS } from '../model.js';
 import { BETTER_MIN } from '../rules.js';
 import { blockHead } from '../pieces.js';
 import { personVsTeam, expectedAvg } from '../peers.js';
 import { ttrBlocks, bestOf, resolutionParts, partValue, partWorse, resolvedPair, modulesBySide } from '../resolution.js';
 import { WORSE_NOTE, MONTH_NOTE, opt, optDur, avgOf } from './common.js';
+import { decimal as dec } from '../format.js';
 
 const STATES = [['En cola', 'En Asignada: sin coger o de vuelta a la cola. Incluye lo que espera a otros sin pasar a Pendiente.'], ['En curso', 'En En curso.'],
   ['Espera cliente', 'En Pendiente del centro o del cliente.'], ['Espera tercero', 'En Pendiente de un tercero.'], ['Otro motivo', 'En Pendiente por otro motivo o sin motivo.']];
