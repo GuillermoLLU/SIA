@@ -1,5 +1,4 @@
 import { createCommon } from './tabs/common.js';
-import { entradaTab } from './tabs/entrada.js';
 import { escaladosTab } from './tabs/escalados.js';
 import { turnosTab } from './tabs/turnos.js';
 import { pendingTab } from './tabs/pending.js';
@@ -20,7 +19,7 @@ export const headerOnly = (html) => html
 export const createTabs = (m, ch, ui, pestanas) => {
   const t = createCommon(m, ch, ui);
   const resumen = pestanas.resumen(t), periodos = pestanas.periodos(t);
-  const VIEWS = { resumen: (A, opts) => (opts.vsPeriod ? periodos(opts.vsPeriod) : resumen(A)), backlog: pestanas.backlog(t), entrada: entradaTab(t), modulos: pestanas.modulos(t),
+  const VIEWS = { resumen: (A, opts) => (opts.vsPeriod ? periodos(opts.vsPeriod) : resumen(A)), backlog: pestanas.backlog(t), entrada: pestanas.entrada(t), modulos: pestanas.modulos(t),
     resolucion: pestanas.resolucion(t), tiempos: pestanas.tiempos(t), cliente: pestanas.cliente(t), escalados: escaladosTab(t), sla: pestanas.sla(t), calidad: pendingTab(t, 'calidad'),
     ia: pestanas.ia(t), turnos: turnosTab(t), rendimiento: rendimientoTab(t) };
   // Las que van juntas (Servicio), una debajo de otra: SLA y calidad (SLAs y Calidad)

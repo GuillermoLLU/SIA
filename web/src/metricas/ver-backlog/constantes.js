@@ -26,3 +26,6 @@ export const GRUPOS_DE_SITUACION = [['En curso', [0], 'Alguien está trabajando 
   ['Pendiente proveedor externo', [3], 'En Pendiente por una acción de un tercero (desarrollo, proveedor…).'],
   ['Pendiente (otro motivo)', [5], 'En Pendiente con otro motivo o sin motivo informado.']];
 export const TARJETAS = ['SGA', 'SISU', 'PRIO'];
+export const PASOS = [['day', 'Días', 'cada día', 'al día'], ['week', 'Semanas', 'cada semana', 'a la semana'], ['month', 'Meses', 'cada mes', 'al mes']];
+export const DE_UN_LADO = { ancho: 900, alto: 1.3 };
+export const COMPARANDO = { ancho: 1240, alto: 0.65 };

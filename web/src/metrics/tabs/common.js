@@ -10,9 +10,10 @@ import { isPicked } from '../view.js';
 import { resolvedAt, startedAt } from '../flow.js';
 import { escalated as escalatedOf } from '../backlog.js';
 import { solved as solvedOf } from '../resolution.js';
-import { evolutionOf } from './evolucion.js';
 import { conRaya as opt } from '../../metricas/compartido/ayudantes-formato.js';
 import { porCabeza as perHeadOf } from '../../metricas/compartido/ayudantes-lados.js';
+import { yGrid } from '../charts.js';
+import { dayTicks, lineScale } from '../plot.js';
 
 export const TABS = [['resumen', 'Resumen'], ['hoy', 'Foto de hoy'], ['escalados', 'Escalados'], ['cliente', 'Pendiente de cliente'],
   ['entrada', 'Entrantes'], ['tiempos', 'Análisis tiempos'], ['calidad', 'Calidad'], ['ia', 'Uso de la IA'],
@@ -103,6 +104,5 @@ export const createCommon = (m, ch, ui) => {
   // lo abierto ahora de cada una. Son filtros: salen con los demás y se quitan con ellos.
   const filterPicks = () => `${systemPicker('mt-seg mt-seg-sm')}${prioPicker(m.today(false, 'pr').filter((i) => m.OPEN[i]), 'mt-seg mt-seg-sm')}`;
 
-  const t = { m, ch, ui, name, wide, focusCls, noK, prioPicker, filterPicks, noTheme, slaPct, heads, escd, solved, resAt, startAt, shareOf, grid, ask, SLICE, cell, table, slices };
-  return Object.assign(t, { evolution: evolutionOf(t) });
+  return { m, ch, ui, name, yGrid, dayTicks, lineScale, wide, focusCls, noK, prioPicker, filterPicks, noTheme, slaPct, heads, escd, solved, resAt, startAt, shareOf, grid, ask, SLICE, cell, table, slices };
 };

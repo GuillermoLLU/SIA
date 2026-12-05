@@ -99,6 +99,7 @@ import { crearPestanaSlas } from './metricas/ver-slas/ver-slas.js';
 import { crearPestanaResumen } from './metricas/ver-resumen/ver-resumen.js';
 import { crearComparacionDePeriodos } from './metricas/comparar-periodos/comparar-periodos.js';
 import { crearPestanaBacklog } from './metricas/ver-backlog/ver-backlog.js';
+import { crearPestanaEntrantes } from './metricas/ver-entrantes/ver-entrantes.js';
 import { createMetricsApi } from './metrics/metrics-api.js';
 
 const $ = (id) => document.getElementById(id);
@@ -241,7 +242,7 @@ const montarMetricas = (raiz) => {
     abrirConstruirSql: () => abrirConstruirSql({ api, avisar: toast, ahora: () => new Date() }),
     abrirCargarCsv: () => abrirCargarCsv({ raiz, api, avisar: toast, alCargar: () => vista.recargar() }),
     abrirBorrarHistorico: () => abrirBorrarHistorico({ raiz, api, avisar: toast, alBorrar: () => vista.vaciar() }),
-    pestanas: { modulos: crearPestanaModulos, cliente: crearPestanaPendienteDeCliente, tiempos: crearPestanaTiempos, ia: crearPestanaUsoDeLaIa, resolucion: crearPestanaResolucion, sla: crearPestanaSlas, resumen: crearPestanaResumen, periodos: crearComparacionDePeriodos, backlog: crearPestanaBacklog },
+    pestanas: { modulos: crearPestanaModulos, cliente: crearPestanaPendienteDeCliente, tiempos: crearPestanaTiempos, ia: crearPestanaUsoDeLaIa, resolucion: crearPestanaResolucion, sla: crearPestanaSlas, resumen: crearPestanaResumen, periodos: crearComparacionDePeriodos, backlog: crearPestanaBacklog, entrada: crearPestanaEntrantes },
     team: { id: 'equipo', label: 'Equipo soporte', mount: (host) => mountWorkView(host, { api: createMetricsApi(api), toast }) } });
   return vista;
 };

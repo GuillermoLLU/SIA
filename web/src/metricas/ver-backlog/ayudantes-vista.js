@@ -10,6 +10,7 @@ import { seccion } from '../compartido/ayudantes-seccion.js';
 import { filasPorPrioridad, losQueMas } from '../compartido/ayudantes-filas.js';
 import { mezclaComparada } from '../compartido/ayudantes-mezcla.js';
 import { comoFilas } from './ayudantes-filas.js';
+import { evolucionComparando, evolucionDeUnLado } from './ayudantes-evolucion.js';
 
 const comoSeReparte = (t, abiertas) => [
   { head: 'Antigüedad', note: 'Desde que se abrió.' }, ...edades(t.m),
@@ -20,12 +21,12 @@ const comoSeReparte = (t, abiertas) => [
 
 const comparando = (t, filas, anillo, todas, P) => {
   const lp = comparandoLoPendiente(t, t.m.today(), filas), abiertas = t.m.today().filter((i) => t.m.OPEN[i]);
-  return [anillo, t.ch.kpis(...lp.kpis), losMeses(t, todas, P), t.evolution({ only: 'backlog', compact: true }),
+  return [anillo, t.ch.kpis(...lp.kpis), losMeses(t, todas, P), evolucionComparando(t),
     tarjeta(t, 'Cómo se reparte', mezclaComparada(t, comoSeReparte(t, abiertas), abiertas, 'Pendientes'), { span: 's12', sub: 'De cada uno, cuántas y qué parte de lo suyo. Clic en una fila para filtrar.' }),
     seccion('¿En qué punto está lo pendiente?'), lp.table];
 };
 
-const deUnLado = (t, anillo, todas, P) => [`<div class="mt-s4 mt-stackcol">${anillo}${losMeses(t, todas, P)}</div>`, t.evolution({ only: 'backlog', span: 's8', fixedScale: true }), ...loPendiente(t, t.m.today())];
+const deUnLado = (t, anillo, todas, P) => [`<div class="mt-s4 mt-stackcol">${anillo}${losMeses(t, todas, P)}</div>`, evolucionDeUnLado(t), ...loPendiente(t, t.m.today())];
 
 export const pintarBacklog = (t, filas) => {
   const { m } = t;
