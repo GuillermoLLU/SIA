@@ -23,13 +23,15 @@ export const statusChanges = (audit) => String(audit || '').split(' | ')
 // por orden, como changes. Se reconstruye hacia delante
 // desde el primer valor conocido de cada campo. Si el historial no trae ningún
 // cambio de responsable, no se sabe de quién era en cada momento: who va null.
+// Un cambio de responsable y uno de estado del mismo instante (una sola escritura
+// en Remedy) van primero el responsable: en Remedy, En curso es de alguien.
 // → [{ at, from: { status, who }, to: { status, who } }]; who '' es la cola (nadie).
 const MOVE = /^(Status|Assignee):\s?(.*?)\s→\s?(.*)$/;
 export const statusHistory = (audit, status, assignee) => {
   const moves = entries(audit)
     .map((e) => ({ full: e.at.trim(), m: e.text.trim().match(MOVE) }))
     .filter((e) => e.m)
-    .sort((a, b) => a.full.localeCompare(b.full))
+    .sort((a, b) => a.full.localeCompare(b.full) || (a.m[1] === 'Assignee' ? -1 : 0) + (b.m[1] === 'Assignee' ? 1 : 0))
     .map(({ full, m: [, field, from, to] }) => ({ at: minute(full), field, from: from.trim(), to: to.trim() }));
   const known = moves.some((m) => m.field === 'Assignee');
   const first = (field, now) => moves.find((m) => m.field === field)?.from ?? now;

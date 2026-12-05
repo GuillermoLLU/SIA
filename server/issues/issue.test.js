@@ -97,3 +97,11 @@ test('statusHistory: un responsable que se quita vuelve a la cola; lo que no es 
   const audit = '2026-12-05 11:00:00.000 - x - Assignee: Ana López → | 2026-12-05 10:59:00.000 - x - Vendor Ticket Number:  → SISUPAC-1 | 2026-12-05 10:00:00.000 - x - Assignee: Luis → Ana López';
   assert.deepEqual(statusHistory(audit, 'ASSIGNED', '').map(({ from, to }) => [from.who, to.who]), [['Luis', 'Ana López'], ['Ana López', '']]);
 });
+
+test('statusHistory: responsable y estado en la misma escritura van primero el responsable, vengan como vengan', () => {
+  const same = (first, second) => `2026-12-05 21:20:25.252 - x - ${first} | 2026-12-05 21:20:25.252 - x - ${second}`;
+  const expected = [['Assigned', '', 'Assigned', 'Javi'], ['Assigned', 'Javi', 'In Progress', 'Javi']];
+  const flat = (h) => h.map(({ from, to }) => [from.status, from.who, to.status, to.who]);
+  assert.deepEqual(flat(statusHistory(same('Status: Assigned → In Progress', 'Assignee:  → Javi'), 'IN_PROGRESS', 'Javi')), expected);
+  assert.deepEqual(flat(statusHistory(same('Assignee:  → Javi', 'Status: Assigned → In Progress'), 'IN_PROGRESS', 'Javi')), expected);
+});
