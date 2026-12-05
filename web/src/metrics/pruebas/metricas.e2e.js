@@ -2,7 +2,6 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { startMesa } from './mesa-server.js';
-import { lightVars } from '../../theme/print-vars-helpers.js';
 import { conMarca } from '../../ui/pruebas/ayudantes-marcas.js';
 
 let mesa, browser;
@@ -26,34 +25,14 @@ const open = async (face, theme = 'light') => {
   await page.waitForSelector('.mt-tabs');
   return { page, errors, navs };
 };
-const previews = (page) => page.locator('.mt-modal-preview').count();
 
-test('Servicio: fechas rápidas, Exportar PDF en tema claro, soltar fuera y doble clic en exportar y descargar', async () => {
+test('Servicio: fechas rápidas y doble clic en descargar', async () => {
   const { page, errors, navs } = await open('servicio', 'dark');
   await page.click('[data-calendar]');
   await page.click('[data-preset="week"]');
   await page.click('[data-calendar]');
   assert.equal(await page.getAttribute('[data-preset="week"]', 'aria-pressed'), 'true');
   await page.keyboard.press('Escape');
-
-  await page.click('[data-export-tab]');
-  await page.waitForSelector('[data-print]:not([disabled])');
-  const style = await page.evaluate(() => document.querySelector('.mt-preview-sheet').contentDocument.documentElement.getAttribute('style'));
-  assert.equal(style, lightVars('dark'));
-
-  const title = await page.locator('#mt-preview-title').boundingBox();
-  await page.mouse.move(title.x + 10, title.y + 5);
-  await page.mouse.down();
-  await page.mouse.move(5, 5, { steps: 5 });
-  await page.mouse.up();
-  assert.equal(await previews(page), 1);
-  await page.mouse.click(5, 5);
-  assert.equal(await previews(page), 0);
-
-  await page.dblclick('[data-export-tab]');
-  await page.waitForSelector('.mt-modal-preview');
-  assert.equal(await previews(page), 1);
-  await page.click('.mt-modal-preview [data-close]');
 
   const downloads = [];
   page.on('download', (d) => downloads.push(d.suggestedFilename()));

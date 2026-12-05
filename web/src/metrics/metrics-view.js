@@ -18,8 +18,6 @@ import { createCharts } from './charts.js';
 import { createTabs } from './tabs.js';
 import { FACES, faceOf, faceTabs, firstTab, routeTo, hasIncidentList } from './faces.js';
 import { periodLabel, presetRange, presetOf, PRESETS, prevRange, wholeMonth, rangeLabel } from './period.js';
-import { tabReportTitle, tabReportHead } from './tab-report.js';
-import { previewTabs } from './print.js';
 import { firstClick } from './clicks.js';
 import { presetPick } from './quick-bar.js';
 import { mountPeriodPanel } from './period-panel.js';
@@ -40,7 +38,7 @@ const CHEVRON = svg('<path d="m6 9 6 6 6-6"/>');
 // team: una pestaña más, que es otra vista con sus propios datos, periodo y filtros (Equipo soporte): { id, label,
 // mount(host) → { show() } }. Se monta una vez, al abrirla; sus clics y su tarjeta se quedan en ella.
 // setTitle(texto): el título de la barra de arriba de SIA («Métricas», o «Métricas - Servicio» dentro de una vista).
-export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team = null, themeVars = () => '', actualizar, abrirPrimeraCarga, abrirConstruirSql = null, abrirCargarCsv = null, abrirBorrarHistorico = null }) => {
+export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team = null, actualizar, abrirPrimeraCarga, exportarPdf, abrirConstruirSql = null, abrirCargarCsv = null, abrirBorrarHistorico = null }) => {
   const teamHost = team && Object.assign(document.createElement('div'), { hidden: true });
   let teamView = null;
   for (const type of ['click', 'mousemove']) teamHost?.addEventListener(type, (e) => e.stopPropagation());
@@ -329,34 +327,26 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
     toast?.(`Descargadas ${num(list.length)} incidencias en ${file}.`);
   };
 
-  // «Exportar PDF» de la pestaña (la barra de filtros): su vista previa (print.js, previewTabs), con la pestaña que se mira
-  // y las demás de la vista que se añadan, todas como se ven ahora (las mismas fechas, lados, filtros y modos), cada una en
-  // hojas propias; la cabecera, con todo eso (tab-report.js). Equipo soporte, no (va por su cuenta).
   const exportTab = () => {
     if (!m) return;
     periodOnly();
     const options = faceTabs(face, null), labelOf = (k) => options.find(([o]) => o === k)?.[1] ?? k;
     const picked = options.some(([k]) => k === tab) ? [tab] : [options[0][0]];
     const faceName = faceOf(face)?.label || '';
-    previewTabs({ options, picked, logo: logoUrl, vars: themeVars(), partsOf: (keys) => {
-      const { S, DIMS } = m, A = m.rows(), names = m.NAMES(), cos = m.CO(), period = periodLabel(m);
-      // cada pestaña, con su número de orden si hay varias (el mismo que en la vista previa: print.js, previewTabs)
-      const body = vsCard(A) + keys.map((k, j) => `<h2 class="mt-rep-tab${j ? ' mt-rep-break' : ''}">${keys.length > 1 ? `${j + 1}. ` : ''}${esc(labelOf(k))}</h2>${tabs.render(k, A, { face })}`).join('');
+    exportarPdf({ opciones: options, elegidas: picked, contenidoDe: (keys) => {
+      const { S, DIMS } = m, A = m.rows(), names = m.NAMES(), cos = m.CO();
       const filters = [...Object.keys(S.f).flatMap((dim) => [...S.f[dim]].map((k) => `${DIMS[dim].name}: ${DIMS[dim].label(k)}`)), ...(S.q ? [`Búsqueda: ${S.q}`] : [])];
-      // SISU frente a SGA, solo si alguna de las pestañas lo pinta (la corona, Rendimiento equipos y Turnos)
       const ssCmp = ui.ssCmp && !m.CMP() && keys.some((k) => ['resumen', 'backlog', 'rendimiento', 'turnos'].includes(k));
       const periods = ui.vsPeriod && !m.CMP() ? [curLabel(), vsLabel()] : null;
-      const compare = ssCmp ? `${DIMS.ss.label(0)} frente a ${DIMS.ss.label(1)}` : periods ? periods.join(' frente a ') : '';
-      // el título: qué se compara (SISU y SGA, dos lados o dos periodos) o qué se mira (con un solo sistema elegido, ese;
-      // si no, lo de arriba: la empresa o la persona, y su sistema)
       const sys = S.f.ss?.size === 1 ? DIMS.ss.label([...S.f.ss][0]) : '';
-      const versus = ssCmp ? [DIMS.ss.label(0), DIMS.ss.label(1)] : cos.length > 1 ? cos.map((k) => names[k]) : periods;
-      const subject = S.sides[cos[0]]?.people ? `${names[cos[0]]}${sys ? ` (${sys})` : ''}` : sys || names[cos[0]];
-      const labels = keys.map(labelOf), title = tabReportTitle({ tabs: labels, versus, subject });
-      return { title,
-        head: tabReportHead({ title, face: faceName, tabs: labels, period, sides: cos.map((k) => names[k]), compare, filters, coverage: coverage(m) }),
-        body, sideStyle: root.getAttribute('style') || '', logo: new URL(logoUrl, document.baseURI).href };   // absoluta: vale también en el PDF guardado desde otra carpeta
-    } }, { toast });
+      return {
+        vista: faceName, periodo: periodLabel(m), lados: cos.map((k) => names[k]), filtros: filters, datos: coverage(m),
+        comparando: ssCmp ? `${DIMS.ss.label(0)} frente a ${DIMS.ss.label(1)}` : periods ? periods.join(' frente a ') : '',
+        frente: ssCmp ? [DIMS.ss.label(0), DIMS.ss.label(1)] : cos.length > 1 ? cos.map((k) => names[k]) : periods,
+        sujeto: S.sides[cos[0]]?.people ? `${names[cos[0]]}${sys ? ` (${sys})` : ''}` : sys || names[cos[0]],
+        arriba: vsCard(A), pestanas: keys.map((k) => ({ nombre: labelOf(k), html: tabs.render(k, A, { face }) })), colores: root.getAttribute('style') || '',
+      };
+    } });
   };
 
   const pressedInPop = pressStartedIn(root, (t) => !!t.closest('.mt-pop'));

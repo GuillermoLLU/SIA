@@ -1,8 +1,6 @@
 export const MUTANTES = [
   { fichero: '../clicks.js', busca: 'clicks <= 1', cambia: 'clicks < 1', pruebas: ['./clicks.test.js'] },
   { fichero: '../clicks.js', busca: 'clicks <= 1', cambia: 'clicks <= 2', pruebas: ['./clicks.test.js'] },
-  { fichero: '../clicks.js', busca: 'onBackdrop && clicks === 1', cambia: 'onBackdrop || clicks === 1', pruebas: ['./clicks.test.js'] },
-  { fichero: '../clicks.js', busca: 'clicks === 1', cambia: 'clicks >= 1', pruebas: ['./clicks.test.js'] },
   { fichero: '../quick-bar.js', busca: "now === k ? 'mt-on' : ''", cambia: "''", pruebas: ['../presets.test.js'] },
   { fichero: '../quick-bar.js', busca: 'aria-pressed="${now === k}"', cambia: 'aria-pressed="${now !== k}"', pruebas: ['../presets.test.js'] },
   { fichero: '../quick-bar.js', busca: "${now === k ? '' : ' data-tip", cambia: "${now !== k ? '' : ' data-tip", pruebas: ['../presets.test.js'] },

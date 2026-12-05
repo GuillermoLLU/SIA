@@ -15,7 +15,7 @@ export const pieza = (marca) => document.querySelector(conMarca(marca));
 
 export const pulsar = (elemento) => elemento.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
 
-export const apretar = (elemento) => elemento.dispatchEvent(new window.MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+export const apretar = (elemento, clics = 1) => elemento.dispatchEvent(new window.MouseEvent('mousedown', { bubbles: true, cancelable: true, detail: clics }));
 
 const avanceDePrueba = (ultimo, { elapsed, faseMs }) => ({ percent: ultimo?.done ?? 0, left: `${elapsed} ${faseMs}` });
 

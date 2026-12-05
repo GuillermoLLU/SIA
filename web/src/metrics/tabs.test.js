@@ -4,6 +4,7 @@ import { createModel } from './model.js';
 import { createCharts } from './charts.js';
 import { createTabs, headerOnly } from './tabs.js';
 import { data } from './fixture.js';
+import { faceTabs, FACES } from './faces.js';
 
 test('headerOnly: las celdas pierden su filtro y su clase de clic; el de una fila entera pasa a su primera celda', () => {
   const html = '<tr class="mt-clk mt-sel" data-f="pr:1"><th class="mt-r">Alta</th><td class="mt-num mt-clkc" data-f2="pr:1|ini:0">3</td></tr>';
@@ -29,4 +30,13 @@ test('en SLAs, solo en la pestaña (live), las tablas filtran por su cabecera de
   assert.match(live, /<th class="mt-r mt-clk" data-f="pr:\d+"/);
   assert.match(report, /<td[^>]*data-f2="pr:\d+\|ini:\d+"/);
   assert.doesNotMatch(tabs.render('resumen', m.rows(), { live: true }), /undefined|NaN/);
+});
+
+test('todas las pestañas de todas las vistas se pintan para el informe de Exportar PDF (sin la vista en vivo), con su vista', () => {
+  const m = createModel(data()); m.refilter();
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
+  for (const f of FACES) for (const [k] of faceTabs(f.id)) {
+    const html = tabs.render(k, m.rows(), { face: f.id });
+    assert.ok(html.length > 100 && !/undefined|NaN/.test(html.replace(/data-tip="[^"]*"/g, '')), `${f.id} · ${k}`);
+  }
 });

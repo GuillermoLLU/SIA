@@ -15,6 +15,12 @@ test('apretar dentro y soltar fuera no la cierra; apretar en el fondo, sí', (t)
   assert.equal(fondo.isConnected, false);
 });
 
+test('la segunda pulsación de un doble clic en el fondo no la cierra, como la del clic que la abrió', (t) => {
+  const { fondo } = abrirLaDePrueba(t);
+  apretar(fondo, 2);
+  assert.equal(fondo.isConnected, true);
+});
+
 test('un clic en lo que lleva data-close la cierra', (t) => {
   const { fondo } = abrirLaDePrueba(t);
   pulsar(pieza('cerrar-la-de-prueba'));

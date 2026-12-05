@@ -89,6 +89,7 @@ import { abrirCargarCsv } from './metricas/cargar-csv/cargar-csv.js';
 import { abrirBorrarHistorico } from './metricas/borrar-historico/borrar-historico.js';
 import { prepararActualizarMetricas } from './metricas/actualizar-metricas/actualizar-metricas.js';
 import { abrirPrimeraCarga } from './metricas/primera-carga/primera-carga.js';
+import { abrirExportarPdf } from './metricas/exportar-pdf/exportar-pdf.js';
 import { createMetricsApi } from './metrics/metrics-api.js';
 
 const $ = (id) => document.getElementById(id);
@@ -225,7 +226,8 @@ const montarElBacklog = (root) => {
 };
 const montarMetricas = (raiz) => {
   const actualizar = prepararActualizarMetricas({ raiz, api, avisar: toast, alEmpezar: () => vista.ocupar(), alFallar: () => vista.soltar(), alAcabar: (datos) => vista.abrir(datos) });
-  const vista = mountMetricsView(raiz, { api: createMetricsApi(api), toast, setTitle: (t) => topbar.setTitle(t), themeVars: currentLightVars, actualizar,
+  const vista = mountMetricsView(raiz, { api: createMetricsApi(api), toast, setTitle: (t) => topbar.setTitle(t), actualizar,
+    exportarPdf: (peticion) => abrirExportarPdf({ ...peticion, logo: logoUrl, vars: currentLightVars(), avisar: toast }),
     abrirPrimeraCarga: () => abrirPrimeraCarga({ alElegir: actualizar }),
     abrirConstruirSql: () => abrirConstruirSql({ api, avisar: toast, ahora: () => new Date() }),
     abrirCargarCsv: () => abrirCargarCsv({ raiz, api, avisar: toast, alCargar: () => vista.recargar() }),
