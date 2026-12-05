@@ -22,7 +22,7 @@ const cifrasDe = (C) => (filas) => {
 
 const celdasDe = (definiciones, x) => definiciones.map(([l, valor, formato]) => `${l}=${valor(x) == null ? '·' : formato(valor(x), x)}`).join(' ');
 
-export const modeloDePrueba = ({ lados = [{ company: 0 }, null], porCabeza = false, columnas = COLUMNAS, lado = LADO, meses = MESES, elegido = [] } = {}) => ({
+const modeloDePrueba = ({ lados = [{ company: 0 }, null], porCabeza = false, columnas = COLUMNAS, lado = LADO, meses = MESES, elegido = [] } = {}) => ({
   C: columnas, MONTH: meses, S: { sides: lados },
   CMP: () => lados[1] !== null, perHead: () => porCabeza, heads: (k) => new Set(k ? [1, 2] : [1, 2, 3]),
   bySide: (filas) => [filas.filter((i) => lado[i] === 0), filas.filter((i) => lado[i] === 1), []],

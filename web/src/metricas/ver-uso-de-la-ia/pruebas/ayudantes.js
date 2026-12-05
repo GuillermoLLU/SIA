@@ -18,7 +18,7 @@ const cifrasDe = (C) => (filas) => {
 
 const celdasDe = (definiciones, x) => definiciones.map(([l, valor, formato, , , cuenta]) => `${l}=${valor(x) == null ? '·' : formato(valor(x), x)}${cuenta ? `/${cuenta(x)}` : ''}`).join(' ');
 
-export const modeloDePrueba = ({ lados = [{ company: 0 }, null], porCabeza = false, columnas = COLUMNAS, meses = MESES, lado = LADO } = {}) => {
+const modeloDePrueba = ({ lados = [{ company: 0 }, null], porCabeza = false, columnas = COLUMNAS, meses = MESES, lado = LADO } = {}) => {
   const m = {
     C: columnas, DI: { svc: SERVICIOS }, MONTH: meses, S: { sides: lados, from: 1, to: 4 },
     CMP: () => lados[1] !== null, perHead: () => porCabeza,

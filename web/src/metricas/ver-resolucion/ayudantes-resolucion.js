@@ -7,7 +7,7 @@ import { ESCALADA, MODULOS_DE_LA_PERSONA, SIN_RESOLVER } from './constantes.js';
 
 export const resuelta = (m) => (i) => m.DIMS.tb.get(i) < SIN_RESOLVER;
 
-export const escalada = (m) => (i) => (m.C.fl[i] & ESCALADA) !== 0;
+const escalada = (m) => (i) => (m.C.fl[i] & ESCALADA) !== 0;
 
 const fila = (m, [etiqueta, cumple, filtro], k, lista) => {
   const l = cumple ? lista.filter(cumple) : lista, c = new Array(8).fill(0);
@@ -52,7 +52,7 @@ export const modulosPorLado = (m, R, porLado, primero) => {
 
 export const personaFrenteAlEquipo = (m) => {
   const { sides } = m.S, p = sides[0].people ? 0 : 1, t = 1 - p;
-  return !sides[1] || !sides[p].people || sides[t].people ? null : { p, t };
+  return !sides[p].people || sides[t].people ? null : { p, t };
 };
 
 export const mediaEsperada = (m, R, { p, t }) => {
