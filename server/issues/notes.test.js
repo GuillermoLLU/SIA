@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { editProblem, canEdit, EDIT_WINDOW_MS, noteInput, withTeamNotes } from './notes.js';
+import { editProblem, canEdit, EDIT_WINDOW_MS, noteInput, withTeamNotes, remedyNote } from './notes.js';
 
 const note = (o = {}) => ({ id: 1, author_id: 'u-ana', created_at: '2026-10-29T10:00:00+00:00', ...o });
 const at = (iso) => new Date(iso);
@@ -48,4 +48,10 @@ test('se pueden etiquetar desde SIA todas las notas que piden Resolver y Escalar
   for (const tag of ['SITUACION INICIAL', 'MAJOR INCIDENT', 'RECURRENCIA', 'ANTECEDENTES', 'ANALISIS', 'DIAGNOSTICO', 'SERVREST', 'RESOLUCION']) {
     assert.equal(noteInput({ body: 'x', tag }).tag, tag);
   }
+});
+
+test('remedyNote: la nota de trabajo de Remedy, con su etiqueta delante y su visibilidad; la privada no sale', () => {
+  assert.deepEqual(remedyNote({ body: 'Mirado', visibility: 'internal', tag: 'ANALISIS' }), { 'Detailed Description': '[ANALISIS] Mirado', 'View Access': 'Internal' });
+  assert.deepEqual(remedyNote({ body: 'Hola', visibility: 'public', tag: null }), { 'Detailed Description': 'Hola', 'View Access': 'Public' });
+  assert.equal(remedyNote({ body: 'x', visibility: 'private', tag: 'ANALISIS' }), null);
 });

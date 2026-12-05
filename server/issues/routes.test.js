@@ -42,6 +42,11 @@ const setup = (claims = [], { issues = ISSUES, broken, transfers = [], rules = [
       writes.push([id, values]);
       return true;
     },
+    note: async (id, values) => {
+      if (remedyFails) throw Object.assign(new Error(remedyFails), { status: 400 });
+      writes.push(['nota', id, values]);
+      return true;
+    },
     load: () => { loads.n++; return { taken: '2026-10-04T09:44:00.000Z', issues }; },
     importCsv: async (chunks, name) => { const got = [name]; for await (const c of chunks) got.push(c); imports.push(got); return { file: name, taken: 't', issues: 1 }; },
   };
@@ -149,7 +154,7 @@ test('GET /search: por su número, sea de quien sea, con quién la tiene en SIA;
 
 test('notas: añadir devuelve el id; vacía, 400; el histórico, aparte', async () => {
   const { call, calls } = setup();
-  assert.deepEqual((await call('POST', ['INC1', 'notes'], { body: ' El centro confirma. ' })).body, { id: 9 });
+  assert.deepEqual((await call('POST', ['INC1', 'notes'], { body: ' El centro confirma. ' })).body, { id: 9, remedy: true });
   assert.deepEqual(calls.at(-1), ['platform_add_issue_note', { p_issue: 'INC1', p_body: 'El centro confirma.', p_visibility: 'internal', p_tag: null }]);
   await call('POST', ['INC1', 'notes'], { body: 'Os escribimos.', visibility: 'public', tag: 'ESCALADO' });
   assert.deepEqual(calls.at(-1), ['platform_add_issue_note', { p_issue: 'INC1', p_body: 'Os escribimos.', p_visibility: 'public', p_tag: 'ESCALADO' }]);
@@ -452,4 +457,23 @@ test('abrir Escalar: las notas del método escritas en SIA cuentan; las privadas
 test('abrir Resolver: el diagnóstico escrito en SIA completa lo que falta en Remedy', async () => {
   const { call } = setup([], { issues: RES, teamNotes: [teamNote('DIAGNOSTICO')] });
   assert.deepEqual((await call('GET', ['INC6', 'resolve'])).body.check.missing, []);
+});
+
+test('POST /:id/notes: la interna y la pública van también a Remedy, con su etiqueta; la privada, no', async () => {
+  const { call, writes } = setup();
+  await call('POST', ['INC1', 'notes'], { body: 'Mirado el log.', tag: 'ANALISIS' });
+  await call('POST', ['INC1', 'notes'], { body: 'Os escribimos.', visibility: 'public' });
+  assert.deepEqual((await call('POST', ['INC1', 'notes'], { body: 'Para mí.', visibility: 'private', tag: 'ANTECEDENTES' })).body, { id: 9, remedy: false });
+  assert.deepEqual(writes, [
+    ['nota', 'INC1', { 'Detailed Description': '[ANALISIS] Mirado el log.', 'View Access': 'Internal' }],
+    ['nota', 'INC1', { 'Detailed Description': 'Os escribimos.', 'View Access': 'Public' }],
+  ]);
+});
+
+test('POST /:id/notes: si Remedy no la acepta, queda en SIA y se avisa, sin error', async () => {
+  const { call, calls } = setup([], { remedyFails: 'Remedy dice que no tienes permiso' });
+  const r = await call('POST', ['INC1', 'notes'], { body: 'Mirado.', tag: 'ANALISIS' });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.body, { id: 9, remedy: false, warning: 'Nota guardada en SIA, pero no en Remedy: Remedy dice que no tienes permiso' });
+  assert.equal(calls.filter(([fn]) => fn === 'platform_add_issue_note').length, 1);
 });

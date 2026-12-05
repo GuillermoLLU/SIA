@@ -31,7 +31,7 @@
 //                         (lo comprueba otra vez y borra el borrador)
 //   PUT  /:id/escalate/draft { mode, dest, …, step } → { at }
 //   POST /:id/transfer  { to, comment } → { ok }  (a un compañero; el motivo, obligatorio, queda como nota)
-//   POST /:id/notes     { body, visibility?, tag? } → { id }  (una nota: privada, interna
+//   POST /:id/notes     { body, visibility?, tag? } → { id, remedy, warning? }  (una nota: privada, interna
 //                       —la de serie— o pública, con una etiqueta del método opcional; notes.js)
 //   PUT  /:id/notes/:nota { body } → { ok }  (editar la propia, hasta 24 h después; si no, 403)
 //   POST /csv?name=<fichero>  cuerpo: el CSV de la consulta, tal cual → { meta }
@@ -89,7 +89,7 @@ export const issuesRoutes = (issues, { json, readBody }) => async (req, res, [id
     if (action === 'notes' && req.method === 'POST') {
       const note = noteInput(await readBody(req));
       if (note.error) return json(res, 400, { error: note.error });
-      return json(res, 200, { id: await issues.addNote(who, id, note) });
+      return json(res, 200, await issues.addNote(who, id, note));
     }
     if (action === 'notes' && part && req.method === 'PUT') {
       const noteId = Number(part);

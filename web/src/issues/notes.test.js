@@ -87,3 +87,14 @@ test('hasMore: si queda algo después de la primera frase (si no, plegada ya se 
   assert.equal(hasMore('Primera frase. Segunda.'), true);
   assert.equal(hasMore('Primera línea\nsegunda línea'), true);
 });
+
+test('notesFeed: la copia en Remedy de una nota de SIA no se repite; una igual de otro momento, sí', () => {
+  const at = (iso) => { const d = new Date(iso); const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+  const timeline = [{ type: 'note', id: 1, at: '2026-12-05T10:00:30Z', by: 'Ana López', byId: 'u1', text: 'Mirado el log.', tag: 'ANALISIS', visibility: 'internal' }];
+  const worklog = [
+    { at: at('2026-12-05T10:01:00Z'), who: 'escritura', text: '[ANALISIS] Mirado el log.' },
+    { at: at('2026-12-05T08:00:00Z'), who: 'escritura', text: '[ANALISIS] Mirado el log.' },
+    { at: at('2026-12-05T10:01:00Z'), who: 'escritura', text: '[ANTECEDENTES] Mirado el log.' },
+  ];
+  assert.deepEqual(notesFeed({ worklog, timeline }).map((e) => [e.src, e.tag]), [['remedy', 'ANALISIS'], ['sia', 'ANALISIS'], ['remedy', 'ANTECEDENTES']]);
+});

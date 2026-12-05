@@ -101,3 +101,11 @@ test('write: cambia la incidencia en Remedy y la siguiente lectura ya lo trae; s
   settings.current = { baseUrl: '', user: '', password: '' };
   assert.equal(await source.write('INC000000900002', { Assignee: 'x' }), false);
 });
+
+test('note: añade la nota de trabajo en Remedy y la siguiente lectura ya la trae', async (t) => {
+  const { source } = await setup(t);
+  await source.fresh();
+  assert.equal(await source.note('INC000000900001', { 'Detailed Description': '[ANALISIS] Desde SIA', 'View Access': 'Internal' }), true);
+  await source.fresh();
+  assert.deepEqual(source.load().issues.find((i) => i.id === 'INC000000900001').worklog.map((n) => [n.who, n.text]), [['ana', '[ANALISIS] Desde SIA']]);
+});

@@ -98,6 +98,10 @@ export const createRemedyClient = ({ config, fetch = globalThis.fetch }) => {
     },
     // Las entradas de un formulario que cumplen q (la qualification de AR System) → [values]
     search,
+    // Añadir una nota de trabajo a una incidencia (INC…) → values: { 'Detailed Description', 'View Access' }
+    async addWorklog(number, values) {
+      await request('POST', `entry/${encodeURIComponent(FORMS.WORKLOG)}`, { ...values, 'Incident Number': number });
+    },
     // Cambiar campos de una incidencia por su número (INC…): Remedy la escribe por su Request ID
     async updateIncident(number, values) {
       const [found] = await search(FORMS.INCIDENT, `'Incident Number' = "${number.replace(/"/g, '""')}"`);

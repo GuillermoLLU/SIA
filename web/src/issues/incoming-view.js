@@ -77,11 +77,11 @@ export const createIncoming = ({ root, api, toast }) => {
     const id = modal.dataset.issue;
     try {
       const note = callNote({ ...values, answered: true });
-      await api.addNote(id, note.body, { visibility: note.visibility, tag: note.tag });
+      const r = await api.addNote(id, note.body, { visibility: note.visibility, tag: note.tag });
       close();
       const q = input(); if (q) q.value = '';
       results = [];
-      toast?.(`Llamada registrada en el Seguimiento de ${id}. Aún no llega a Remedy: irá por SIGLO cuando lo conectemos.`);
+      toast?.(r?.warning || `Llamada registrada en el Seguimiento de ${id}${r?.remedy ? ' y en Remedy' : ''}.`);
     } catch (e) { err.textContent = e.message; err.hidden = false; btn.disabled = false; }
   };
   const wireModal = (m) => {

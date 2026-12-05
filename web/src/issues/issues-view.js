@@ -464,10 +464,10 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
         await loadDesk();
         return toast?.(`Traspasada a ${who}.`);
       }
-      await api.addNote(opened, transferNote(values));
+      const r = await api.addNote(opened, transferNote(values));
       closeAction();
       await notes.refresh();
-      toast?.(`Traspaso a ${values.teamName} anotado en Seguimiento. Aún no llega a Remedy: irá por SIGLO cuando lo conectemos.`);
+      toast?.(r?.warning || `Traspaso a ${values.teamName} anotado en Seguimiento${r?.remedy ? ' y en Remedy' : ''}.`);
     } catch (e2) { fail(e2.message); }
   };
   // Reasignar: a mí, pasa a mi mesa (y el motivo queda como nota en su Seguimiento) y, si estaba
@@ -504,10 +504,10 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
     buttons.forEach((b) => { b.disabled = true; });
     try {
       const note = callNote({ ...values, answered });
-      await api.addNote(opened, note.body, { visibility: note.visibility, tag: note.tag });
+      const r = await api.addNote(opened, note.body, { visibility: note.visibility, tag: note.tag });
       closeAction();
       await notes.refresh();
-      toast?.(`${answered ? 'Llamada registrada' : 'Intento de llamada registrado'} en Seguimiento. Aún no llega a Remedy: irá por SIGLO cuando lo conectemos.`);
+      toast?.(r?.warning || `${answered ? 'Llamada registrada' : 'Intento de llamada registrado'} en Seguimiento${r?.remedy ? ' y en Remedy' : ''}.`);
     } catch (e2) { fail(e2.message); }
   };
   const upload = async (file) => {

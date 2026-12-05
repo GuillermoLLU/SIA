@@ -7,8 +7,8 @@
 export const EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 // Quién ve una nota: privada (solo quien la escribió), interna (el equipo) o
-// pública (también el centro, cuando SIA envíe por SIGLO; hasta entonces se
-// queda en SIA). Sin decirlo, interna.
+// pública (también el centro). Sin decirlo, interna. Con Remedy configurado, las
+// internas y las públicas se escriben también como notas de trabajo (remedyNote).
 const VISIBILITIES = ['private', 'internal', 'public'];
 // Las etiquetas del método del equipo, las mismas que pone en Remedy delante de
 // la nota («[ANALISIS] …»). Opcionales. Están todas las que piden Resolver y
@@ -48,3 +48,10 @@ export const withTeamNotes = (issue, notes) => {
   if (!team.length) return issue;
   return { ...issue, worklog: [...(issue.worklog || []), ...team].sort((a, b) => a.at.localeCompare(b.at)) };
 };
+
+// La nota de trabajo de Remedy de una nota de SIA («[ETIQUETA] texto», interna o pública),
+// o null si es privada: esa no sale de SIA.
+export const remedyNote = ({ body, visibility, tag }) => (visibility === 'private' ? null : {
+  'Detailed Description': tag ? `[${tag}] ${body}` : body,
+  'View Access': visibility === 'public' ? 'Public' : 'Internal',
+});

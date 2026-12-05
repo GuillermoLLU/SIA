@@ -104,13 +104,13 @@ export const createNotes = ({ root, api, toast, me }) => {
     const btn = f.querySelector('[type=submit]');
     btn.disabled = true;
     try {
-      await api.addNote(issue.id, body, { visibility: f.dataset.visibility, tag: f.dataset.tag || null });
+      const r = await api.addNote(issue.id, body, { visibility: f.dataset.visibility, tag: f.dataset.tag || null });
       f.note.value = '';
       grow(f.note);
       setVisibility(f, 'internal');
       setTag(f, null);
       await refresh();
-      toast?.('Nota añadida.');
+      toast?.(r?.warning || (r?.remedy ? 'Nota añadida, también en Remedy.' : 'Nota añadida.'));
     } catch (err) { toast?.(err.message); sync(f); }
   };
 

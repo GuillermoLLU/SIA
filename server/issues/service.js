@@ -11,7 +11,7 @@ import { resolveDraft, checkResolve, OPEN } from './resolve.js';
 import { CATEGORIES } from './categories.js';
 import { escalateCheck, checkEscalate, cleanEscalate, ESCALABLE } from './escalate.js';
 import { timeline } from './timeline.js';
-import { editProblem, withTeamNotes } from './notes.js';
+import { editProblem, withTeamNotes, remedyNote } from './notes.js';
 import { forGroups, originArg } from './origin.js';
 import { teamEscalations } from './escalations.js';
 import { searchIssues } from './search.js';
@@ -141,8 +141,17 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
     // con el origen de la issue: la base solo la deja pasar a quien tiene ese conocimiento
     transfer: ({ accessToken: jwt }, id, { to, comment }) =>
       platform.rpc(jwt, 'platform_transfer_issue', { p_issue: id, p_to: to, p_comment: comment, ...originArg(source.load().issues, id) }),
-    // una nota (privada, interna o pública, con su etiqueta o sin ella: notes.js) → su id
-    addNote: ({ accessToken: jwt }, id, { body, visibility, tag }) => platform.rpc(jwt, 'platform_add_issue_note', { p_issue: id, p_body: body, p_visibility: visibility, p_tag: tag }),
+    // una nota (privada, interna o pública, con su etiqueta o sin ella: notes.js) → { id, remedy, warning? }.
+    // La interna o pública va también a Remedy (remedy: si ha llegado); si no la acepta, se queda en SIA y se avisa (warning),
+    // sin error: reintentarla la duplicaría en SIA.
+    async addNote({ accessToken: jwt }, id, note) {
+      const noteId = await platform.rpc(jwt, 'platform_add_issue_note', { p_issue: id, p_body: note.body, p_visibility: note.visibility, p_tag: note.tag });
+      const values = remedyNote(note);
+      if (!values) return { id: noteId, remedy: false };
+      try { return { id: noteId, remedy: await source.note(id, values) }; } catch (e) {
+        return { id: noteId, remedy: false, warning: `Nota guardada en SIA, pero no en Remedy: ${e.message}` };
+      }
+    },
     // editar una nota propia, dentro de su plazo (notes.js) → { ok } | { error }
     async editNote({ user, accessToken: jwt }, id, noteId, body) {
       const notes = await platform.rpc(jwt, 'platform_issue_notes', { p_issue: id });

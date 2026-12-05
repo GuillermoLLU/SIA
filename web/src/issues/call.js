@@ -3,8 +3,8 @@
 // o solo el teléfono si no respondieron («No responden»). Queda como una nota
 // interna con la etiqueta de llamada de Remedy (CALLOK o CALLKO) y el teléfono
 // delante, que es como la pinta Seguimiento (notes.js: callOf) y como el equipo
-// la escribe en Remedy («[CALLKO] +90 212 555 0143»). Aún no llega a Remedy:
-// irá por SIGLO cuando lo conectemos, como Resolver, Escalar o Reclamar.
+// la escribe en Remedy («[CALLKO] +90 212 555 0143»). Con Remedy configurado,
+// llega también allí como nota de trabajo (el bridge, server/issues/notes.js).
 import { esc } from '../ui/html.js';
 import { callOf, isPhone, PHONE } from './notes.js';
 
