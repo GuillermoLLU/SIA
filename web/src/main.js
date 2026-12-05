@@ -225,7 +225,7 @@ const montarMetricas = (raiz) => {
   const vista = mountMetricsView(raiz, { api: createMetricsApi(api), toast, setTitle: (t) => topbar.setTitle(t), themeVars: currentLightVars,
     abrirConstruirSql: () => abrirConstruirSql({ api, avisar: toast, ahora: () => new Date() }),
     abrirCargarCsv: () => abrirCargarCsv({ raiz, api, avisar: toast, alCargar: () => vista.recargar(), ahora: () => Date.now() }),
-    abrirBorrarHistorico: () => abrirBorrarHistorico({ raiz, api, avisar: toast, alBorrar: () => vista.vaciar(), ahora: () => Date.now() }),
+    abrirBorrarHistorico: () => abrirBorrarHistorico({ raiz, api, avisar: toast, alBorrar: () => vista.vaciar() }),
     team: { id: 'equipo', label: 'Equipo soporte', mount: (host) => mountWorkView(host, { api: createMetricsApi(api), toast }) } });
   return vista;
 };

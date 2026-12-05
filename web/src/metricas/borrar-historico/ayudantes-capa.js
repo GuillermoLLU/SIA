@@ -7,8 +7,8 @@ const sondear = async (api, tarjeta) => {
   if (avance !== SIN_NOVEDADES) tarjeta.set(avance);
 };
 
-export const ponerLaCapa = ({ raiz, api, ahora }) => {
-  const tarjeta = crearTarjeta(ahora(), ahora);
+export const ponerLaCapa = ({ raiz, api }) => {
+  const tarjeta = crearTarjeta();
   const tapadas = [...raiz.children];
   raiz.scrollTop = 0;
   raiz.classList.add('mt-updating');

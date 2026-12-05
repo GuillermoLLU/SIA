@@ -12,7 +12,8 @@ const pintar = (el, vista) => {
   ponerAlDia(el, vista);
 };
 
-export const crearTarjeta = (t0, ahora) => {
+export const crearTarjeta = () => {
+  const t0 = Date.now();
   const el = document.createElement('div');
   el.className = 'mt-loading';
   el.dataset.marca = 'capa-del-borrado';
@@ -20,11 +21,11 @@ export const crearTarjeta = (t0, ahora) => {
   return {
     el,
     set: (p) => {
-      if ((p?.phase ?? null) !== (estado.ultimo?.phase ?? null)) estado.inicioDeFase = ahora();
+      if ((p?.phase ?? null) !== (estado.ultimo?.phase ?? null)) estado.inicioDeFase = Date.now();
       estado.ultimo = p ?? estado.ultimo;
     },
     tick: () => {
-      const t = ahora(), vista = avanceDe(estado.ultimo, { elapsed: t - t0, faseMs: t - estado.inicioDeFase });
+      const t = Date.now(), vista = avanceDe(estado.ultimo, { elapsed: t - t0, faseMs: t - estado.inicioDeFase });
       estado.tope = Math.max(estado.tope, vista.percent);
       pintar(el, { ...vista, percent: estado.tope });
     },

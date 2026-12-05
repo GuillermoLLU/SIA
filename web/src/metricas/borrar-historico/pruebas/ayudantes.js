@@ -26,7 +26,7 @@ export const montarMetricas = (t, respuestas) => {
   const pedidas = redDelBorrado(t, respuestas);
   const raiz = document.querySelector(conMarca('metricas'));
   const sucesos = [];
-  abrirBorrarHistorico({ raiz, api: createApi(API_BASE, () => ({})), avisar: (texto) => sucesos.push(['aviso', texto]), alBorrar: () => sucesos.push(['vaciar']), ahora: () => Date.now() });
+  abrirBorrarHistorico({ raiz, api: createApi(API_BASE, () => ({})), avisar: (texto) => sucesos.push(['aviso', texto]), alBorrar: () => sucesos.push(['vaciar']) });
   return { raiz, pedidas, sucesos };
 };
 
@@ -61,9 +61,10 @@ export const avances = (...lista) => async () => {
   return { status: 200, body: { progress: siguiente } };
 };
 
-export const tarjetaConReloj = () => {
-  const reloj = { ms: 0 };
-  return { reloj, tarjeta: crearTarjeta(0, () => reloj.ms) };
+export const tarjetaEnHora = (t, ahora) => {
+  conDom(t);
+  t.mock.timers.enable({ apis: ['Date'], now: ahora });
+  return crearTarjeta();
 };
 
 export const de = (tarjeta, marca) => tarjeta.el.querySelector(conMarca(marca)).textContent;
