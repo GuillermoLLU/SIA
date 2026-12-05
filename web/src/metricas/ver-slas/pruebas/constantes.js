@@ -24,6 +24,5 @@ export const COLUMNAS = {
   ro: [0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1],
   bo: [0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1],
   tj: [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1],
-  su: ['ECOM ZARA C1 - Caso 0', 'Caso 1', 'ECOM - Caso 2', 'ECOM - Caso 3', 'ECOM - Caso 4', 'ECOM - Caso 5', 'ECOM - Caso 6', 'ECOM - Caso 7', 'Caso 8', 'Caso 9', 'Caso 10', 'Caso 11', 'Caso 12', 'Caso 13', 'Caso 14', 'Caso 15'],
 };
 export const LADO = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 0];

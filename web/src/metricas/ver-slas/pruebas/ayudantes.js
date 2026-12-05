@@ -28,7 +28,7 @@ const tramoDe = (C) => (i) => {
 const modeloDePrueba = ({ lados = UN_LADO, porCabeza = false, columnas = COLUMNAS, lado = LADO, prios = [1, 2, 3, 4], elegido = [] } = {}) => {
   const pasos = [], filas = columnas.pr.map((_, i) => i);
   const m = {
-    C: columnas, DI: { prio: PRIORIDADES }, PRIOS: prios, SLA: LIMITES_DEL_SLA, SNAP, OPEN: columnas.ab, BASE: Date.UTC(2026, 0, 1), MIN_D: 0, END_D: 9999, S: { sides: lados, d0: 1440, d1: 2880, wideKeep: null }, pasos,
+    C: columnas, DI: { prio: PRIORIDADES }, PRIOS: prios, SLA: LIMITES_DEL_SLA, OPEN: columnas.ab, BASE: Date.UTC(2026, 0, 1), MIN_D: 0, END_D: 9999, S: { sides: lados, d0: 1440, d1: 2880, wideKeep: null }, pasos,
     slaLabel: (p) => `${PRIORIDADES[p]} · ${LIMITES_DEL_SLA[p]} min`, CMP: () => lados[1] !== null, perHead: () => porCabeza, heads: (k) => new Set(k ? [1, 2] : [1, 2, 3]),
     bySide: (l) => [0, 1, 2].map((k) => l.filter((i) => lado[i] === k)), isSel: (dim, k) => typeof k === 'number' && elegido.includes(`${dim}:${k}`), stats: cifrasDe(columnas),
     widen: (l, dims) => { pasos.push(`ancho ${dims}`); return l; },
