@@ -4,8 +4,10 @@
 
 - **La vista previa:** de tamaño fijo, con el informe en un marco del ancho útil de un A4 apaisado, tal como sale en el PDF, en tema claro aunque la app esté en oscuro. Mientras se compone, el logo de SIA late con «Generando vista previa…» y Exportar PDF está apagado. Se cierra con la ×, Escape o apretando en el fondo; apretar dentro y soltar fuera no la cierra, y un doble clic en el botón que la abre la abre una sola vez.
 - **Las pestañas:** de partida, la que se está mirando. El «+» abre la lista de las demás de la vista, con casillas: se marcan varias y «Añadir (n)» las suma en el orden de la vista; un clic fuera de la lista la cierra. Con dos o más, cada una lleva su número y su ×, y se ordenan arrastrándolas (delante o detrás según en qué mitad de otra se suelten) o con ← y → con una elegida, que se queda con el foco. Cada cambio vuelve a componer el informe.
+
+En toda la vista previa, el segundo clic de un doble clic no hace nada: el «+», las pestañas de su lista, Añadir, la × de una pestaña y Exportar PDF van una sola vez.
 - **El informe:** el título para personas (lo que se compara o lo que se mira y las pestañas, como «Comparativa SISU vs. SGA: resumen y backlog»), la cabecera (la vista, las pestañas numeradas, el periodo, lo que se mira o se compara, los filtros, hasta dónde llegan los datos y cuándo se generó), el logo de SIA arriba a la derecha y cada pestaña con su título; con varias, numeradas y de la segunda en adelante en hoja nueva.
-- **Exportar PDF:** en la app de escritorio lo guarda directamente (`window.sia.savePdf`), avisa de dónde y cierra la vista previa; si no se puede, avisa del fallo, y si se cancela, nada. En el navegador abre el diálogo de impresión del marco. Un doble clic exporta una sola vez, y mientras guarda no vuelve a guardar.
+- **Exportar PDF:** en la app de escritorio lo guarda directamente (`window.sia.savePdf`), avisa de dónde y cierra la vista previa; si no se puede, avisa del fallo, y si se cancela, nada. En el navegador abre el diálogo de impresión del marco. Mientras guarda no vuelve a guardar.
 
 ## Cómo se invoca
 
