@@ -1,6 +1,6 @@
 # compartido de métricas (web)
 
-Lo que usan tres o más features del dominio métricas de la web, y nada más.
+Lo que usan tres o más features del dominio métricas de la web, y nada más. `web/src/metrics`, la parte de Métricas aún sin migrar, cuenta como parte del dominio e importa de aquí lo que ya ha subido, para que el núcleo de Métricas exista una sola vez.
 
 | Pieza | Qué es | Quién lo usa |
 |---|---|---|
@@ -11,6 +11,8 @@ Lo que usan tres o más features del dominio métricas de la web, y nada más.
 | `supuesto(usual, ms)`, `porcentaje(elapsed, s)` y `quedaTexto(s)` (`ayudantes-avance.js`) | Lo que le queda a una fase sin cifras (lo que suele tardar menos lo que lleva, nunca menos del 15 %), el porcentaje de tiempo (lo que lleva frente a lo que lleva más lo que queda, hacia abajo y nunca 100) y lo que queda en palabras («Casi está», segundos de cinco en cinco, un minuto o varios) | cargar-csv, borrar-historico y actualizar-metricas |
 | `constantes.js` | `ASENTADO_MS` (antes de dos segundos, el ritmo de una fase no dice nada) y `CALCULANDO` («Calculando cuánto queda…»), que usan las tres en su estimación; el resto es de la capa | cargar-csv, borrar-historico y actualizar-metricas |
 | `capa.css` | La capa encima de la vista (`.mt-view.mt-updating`, `.mt-loading`) con los colores que usan sus reglas (`--mt-low`, `--mt-line`, `--mt-card` y `--mt-track`), la tarjeta (el porcentaje, la barra con su brillo, la fase con lo que queda, el detalle, los pasos con el de ahora y la nota) y sus animaciones, sin ellas si se piden menos. Cada feature la importa antes que su propia hoja, que añade lo suyo (los pasos hechos, Cancelar) | cargar-csv, borrar-historico y actualizar-metricas |
+| `numero`, `decimal`, `enPorcentaje`, `duracion`, `duracionConSigno`, `fechaCorta`, `enEspanol` y `comoTitulo` (`ayudantes-formato.js`) | Los formatos de Métricas: las cifras redondeadas con los miles separados, un decimal, un porcentaje con o sin decimal, una duración en minutos (en minutos por debajo de una hora, en horas hasta casi un día, con un decimal hasta las 10 h, y en días y horas o minutos; sin dato, una raya), la misma con signo (sin signo si redondea a cero), la fecha corta en UTC, los nombres en español de lo que Remedy da en inglés y un código de Remedy como título | [cargar-csv](../cargar-csv/) y [actualizar-metricas](../actualizar-metricas/) (`numero`), [construir-sql](../construir-sql/) y [primera-carga](../primera-carga/) (`fechaCorta`) y `web/src/metrics` |
+| `constantes-formato.js` | Los meses y los días de la semana cortos (`MESES` y `DIAS_DE_LA_SEMANA`) y lo que usan los formatos | construir-sql y primera-carga (`MESES`) y `web/src/metrics` |
 
 
 ## De qué depende
@@ -20,4 +22,4 @@ Lo que usan tres o más features del dominio métricas de la web, y nada más.
 - Compartido global: `ui/dialog.js` (`onEscape`).
 - Compartido global, solo en las pruebas: `ui/api.js` (`createApi`), `ui/pruebas/ayudantes-dom.js` (`conDom`, `asentar` y `tecla`) y `ayudantes-marcas.js` (`conMarca`), con una ventana, una vista y una tarjeta de prueba (`pruebas/constantes.js` y `pruebas/ayudantes.js`), una red falsa para el avance y los temporizadores y el reloj falsos de `node:test`.
 
-Las pruebas van en `pruebas/`, con Escape en ficheros aparte porque `onEscape` engancha su escucha una sola vez por proceso. La lógica pura (`ayudantes-avance.js` y `ayudantes-bridge.js`) lleva unitarias y mutantes; la ventana, la tarjeta y la capa, unitarias con el DOM simulado.
+Las pruebas van en `pruebas/`, con Escape en ficheros aparte porque `onEscape` engancha su escucha una sola vez por proceso. La lógica pura (`ayudantes-avance.js`, `ayudantes-bridge.js` y `ayudantes-formato.js`) lleva unitarias y mutantes; la ventana, la tarjeta y la capa, unitarias con el DOM simulado.

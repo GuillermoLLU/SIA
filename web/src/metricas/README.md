@@ -15,7 +15,7 @@ De momento están migradas seis features; el resto de Métricas aún es `web/src
 
 La composición (`web/src/main.js`, `montarMetricas`) crea cada feature con el cliente del bridge de la app y se la pasa a la vista de Métricas (`mountMetricsView`), que aún no está migrada y no importa de aquí. Lo que provocan en la vista lo enlaza la composición: cargar-csv, volver a leer y abrir los datos (`recargar()`); borrar-historico, dejarla sin datos (`vaciar()`); actualizar-metricas, el botón ocupado y libre otra vez (`ocupar()` y `soltar()`) y abrir los datos nuevos (`abrir(datos)`); primera-carga, cargar el periodo elegido con actualizar-metricas; y exportar-pdf, que no provoca nada en la vista, la recibe con el logo, el tema claro y el aviso. A actualizar-metricas la prepara una sola vez, para que no se repita mientras está en curso.
 
-El marco de las ventanas, que usan construir-sql, cargar-csv, borrar-historico, primera-carga y exportar-pdf, y la capa de avance, que usan cargar-csv, borrar-historico y actualizar-metricas, están en su [compartido](compartido/).
+El marco de las ventanas, que usan construir-sql, cargar-csv, borrar-historico, primera-carga y exportar-pdf, la capa de avance, que usan cargar-csv, borrar-historico y actualizar-metricas, y el núcleo de Métricas que ya ha subido (de momento, los formatos), están en su [compartido](compartido/). `web/src/metrics`, aún sin migrar, cuenta como parte del dominio e importa de ahí ese núcleo, que así existe una sola vez.
 
 ## Datos
 
