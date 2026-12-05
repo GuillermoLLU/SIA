@@ -9,7 +9,7 @@ import { SHIFTS, SHIFT_HOURS } from '../shifts.js';
 import { lineScale, dayTicks, dayBuckets, bucketTicks } from '../plot.js';
 import { yGrid } from '../charts.js';
 import { DIA as DAY } from '../../metricas/compartido/constantes-tiempo.js';
-import { decimal as dec } from '../format.js';
+import { decimal as dec } from '../../metricas/compartido/ayudantes-formato.js';
 
 // En el Resumen, la evolución del backlog, a esta parte de su altura (render, compact)
 const SHORT = 0.65;

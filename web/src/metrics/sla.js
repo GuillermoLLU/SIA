@@ -1,7 +1,7 @@
 // SLA y calidad (sin DOM): cuándo pasan a En curso por prioridad, los indicadores con el SLA de cada prioridad y,
 // comparando, lo de cada lado. m: el modelo (model.js).
 import { START_LIMITS } from './model.js';
-import { perHead } from './resolution.js';
+import { porCabeza as perHead } from '../metricas/compartido/ayudantes-lados.js';
 
 // Cuándo pasan a En curso, por prioridad y lado (P): cada fila repartida entre los tramos de paso a En curso (c) y
 // hasta qué tramo (lim) se está dentro del plazo de esa prioridad. La última fila, todas. max: la parte mayor.

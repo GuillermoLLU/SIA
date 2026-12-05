@@ -7,10 +7,11 @@ import { slaText } from '../model.js';
 import { IA_MARKS } from '../ia.js';
 import { SHIFTS } from '../shifts.js';
 import { monthVsPrev as monthVsPrevOf } from '../flow.js';
-import { TABS, QUESTIONS, MONTH_NOTE, DAY_NOTE, opt } from './common.js';
+import { TABS, QUESTIONS, DAY_NOTE } from './common.js';
 import { evolutionOf } from './evolucion.js';
 import { DIA as DAY } from '../../metricas/compartido/constantes-tiempo.js';
-import { decimal as dec } from '../format.js';
+import { conRaya as opt, decimal as dec } from '../../metricas/compartido/ayudantes-formato.js';
+import { NOTA_DEL_MES as MONTH_NOTE } from '../../metricas/compartido/constantes-notas.js';
 
 export const historicoTab = (t) => {
   const { m, ch, shareOf, grid, ask, slaPct, days } = t;

@@ -1,8 +1,10 @@
 // Cómo lo resolvemos (sin DOM): cuánto tarda lo resuelto por tramos, mes a mes, los tiempos de lo escalado y, comparando
 // personas, lo resuelto de cada lado.
 // m: el modelo (model.js).
-import { MIN_ISSUES, clearlyWorse } from './rules.js';
 import { isEscalated, JIRA_OPEN } from './model.js';
+import { porCabeza as perHead } from '../metricas/compartido/ayudantes-lados.js';
+import { claramentePeor as clearlyWorse } from '../metricas/compartido/ayudantes-reglas.js';
+import { MINIMO_DE_INCIDENCIAS as MIN_ISSUES } from '../metricas/compartido/constantes-reglas.js';
 
 export const solved = (m) => (i) => m.DIMS.tb.get(i) < 8;
 export const escalated = (m) => (i) => isEscalated(m.C, i);
@@ -78,8 +80,6 @@ export const escalationTimes = (m, list) => {
   };
   return { n: list.length, the: meanOf((i) => C.the?.[i] ?? -1), tes: meanOf((i) => tescOf(m, i)), tsr: meanOf((i) => C.tsr?.[i] ?? -1), total: meanOf((i) => hoursOf(m, i) ?? -1), jiraOpen: list.filter((i) => tescRunning(m, i)).length };
 };
-// cuántas de cada lado (por persona, comparando con personas): H, el divisor de cada lado
-export const perHead = (m) => [0, 1].map((k) => (m.perHead() ? m.heads(k).size || 1 : 1));
 
 // Cuánto tardan: lo resuelto sin escalar, escalado y todo, de cada lado (P), repartido entre los tramos de tiempo
 // (c: cuántas en cada uno; cada fila suma el 100 %). → blocks: por clase, una fila por lado; max: la parte mayor.

@@ -6,9 +6,8 @@ import { CARDS } from '../model.js';
 import { OLD_DAYS } from '../rules.js';
 import { DIA as DAY } from '../../metricas/compartido/constantes-tiempo.js';
 import { closedInPeriod as closedIn, ledger as ledgerOf } from '../flow.js';
-import { opt } from './common.js';
 import { evolutionOf } from './evolucion.js';
-import { decimal as dec } from '../format.js';
+import { conRaya as opt, decimal as dec } from '../../metricas/compartido/ayudantes-formato.js';
 
 const PLURAL = { CRITICAL: 'Críticas', HIGH: 'Altas', MEDIUM: 'Medias', LOW: 'Bajas' };
 

@@ -2,6 +2,10 @@ import { CIFRAS, CIFRAS_CON_UNA, EN_ESPANOL, HORAS } from './constantes-formato.
 
 export const numero = (n) => CIFRAS.format(Math.round(n));
 
+export const decimal = (x) => CIFRAS_CON_UNA.format(x);
+
+export const conRaya = (formato) => (v) => (v == null ? '—' : formato(v));
+
 export const enPorcentaje = (x, decimales = 0) => `${decimales ? CIFRAS_CON_UNA.format(x * 100) : Math.round(x * 100)} %`;
 
 const dias = (d) => `${d} ${d === 1 ? 'día' : 'días'}`;

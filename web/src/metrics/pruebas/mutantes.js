@@ -11,5 +11,4 @@ export const MUTANTES = [
   { fichero: "../format.js", busca: "duracion(Math.abs(v))", cambia: "duracion(v)", pruebas: ["../format.test.js"] },
   { fichero: "../format.js", busca: "texto === '0 min' ? texto", cambia: "texto !== '0 min' ? texto", pruebas: ["../format.test.js"] },
   { fichero: "../format.js", busca: "`${v > 0 ? '+' : '\u2212'}${texto}`", cambia: "`${v > 0 ? '\u2212' : '+'}${texto}`", pruebas: ["../format.test.js"] },
-  { fichero: "../format.js", busca: "export const decimal = (x) => CIFRAS_CON_UNA.format(x);", cambia: "export const decimal = (x) => CIFRAS_CON_UNA.format(Math.round(x));", pruebas: ["../format.test.js"] },
 ];

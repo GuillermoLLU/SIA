@@ -17,7 +17,8 @@ import { shiftCounts, perTurn, teamPerTurn } from './per-shift.js';
 import { weekdayAverages } from './weekdays.js';
 import { dailyActivity, turnsByDay, comparePerDay, activityPanel, axisDay } from './activity.js';
 import { DIAS_DE_LA_SEMANA as DOWS } from '../format-constants.js';
-import { decimal as dec, duracionConSigno as signedDur } from '../format.js';
+import { duracionConSigno as signedDur } from '../format.js';
+import { decimal as dec } from '../../metricas/compartido/ayudantes-formato.js';
 
 const MIN = 10;
 const DAY = 1440;   // minutos

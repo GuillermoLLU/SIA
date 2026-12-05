@@ -14,7 +14,7 @@ import { MISROUTED_FILTER } from '../backlog.js';
 import { MTTR_TARGET, monthTrend } from '../rules.js';
 import { DIA as DAY } from '../../metricas/compartido/constantes-tiempo.js';
 import { resolvedAt } from '../flow.js';
-import { decimal as dec } from '../format.js';
+import { decimal as dec } from '../../metricas/compartido/ayudantes-formato.js';
 
 export const IQA_NOTE = 'De las auditadas, el % con calidad 3 o 4 (sobre 4: la nota mínima de técnica, proceso y comunicación). Aún sin datos: la nota del agente de calidad (tarea #55) no llega a SIA.';
 

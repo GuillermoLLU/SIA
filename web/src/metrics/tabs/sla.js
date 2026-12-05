@@ -6,14 +6,16 @@
 //              final y, en ocre, lo que va claramente peor que el total (rules.js, con al menos MIN_ISSUES issues).
 import { esc } from '../../ui/html.js';
 import { numero as num, enPorcentaje as pct, duracion as dur, enEspanol as nice } from '../../metricas/compartido/ayudantes-formato.js';
-import { MIN_ISSUES, BETTER_MIN, clearlyWorse } from '../rules.js';
 import { personVsTeam, expectedSla } from '../peers.js';
 import { startBlocks, slaStats as slaStatsOf, slaPair as slaPairOf } from '../sla.js';
-import { WORSE_NOTE, MONTH_NOTE, opt, P1, optDur } from './common.js';
+import { P1, optDur } from './common.js';
 import { periodoEnPalabras as periodLabel } from '../../metricas/compartido/ayudantes-periodo.js';
 import { tituloTrasElGuion as afterDash } from '../../metricas/compartido/ayudantes-sabana.js';
 import { COLUMNAS_DE_LA_SABANA as SHEET_COLS } from '../../metricas/compartido/constantes-sabana.js';
-import { decimal as dec } from '../format.js';
+import { conRaya as opt, decimal as dec } from '../../metricas/compartido/ayudantes-formato.js';
+import { claramentePeor as clearlyWorse } from '../../metricas/compartido/ayudantes-reglas.js';
+import { NOTA_DEL_MES as MONTH_NOTE, NOTA_DE_PEOR as WORSE_NOTE } from '../../metricas/compartido/constantes-notas.js';
+import { MINIMO_DE_INCIDENCIAS as MIN_ISSUES, MINIMO_PARA_MEJOR as BETTER_MIN } from '../../metricas/compartido/constantes-reglas.js';
 
 const QUALITY_COLS = [
   ['Trabajo', [['Reabiertas', (s) => (s.n ? s.reop : null), P1, 'low', 'Volvieron de Resuelta a abierta.', 0],

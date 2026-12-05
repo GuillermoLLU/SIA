@@ -5,12 +5,13 @@
 import { esc } from '../../ui/html.js';
 import { numero as num, enPorcentaje as pct, duracion as dur } from '../../metricas/compartido/ayudantes-formato.js';
 import { COMPANIES, CARDS } from '../model.js';
-import { BETTER_MIN } from '../rules.js';
 import { blockHead } from '../pieces.js';
 import { personVsTeam, expectedAvg } from '../peers.js';
 import { ttrBlocks, bestOf, resolutionParts, partValue, partWorse, resolvedPair, modulesBySide } from '../resolution.js';
-import { WORSE_NOTE, MONTH_NOTE, opt, optDur, avgOf } from './common.js';
-import { decimal as dec } from '../format.js';
+import { optDur, avgOf } from './common.js';
+import { conRaya as opt, decimal as dec } from '../../metricas/compartido/ayudantes-formato.js';
+import { NOTA_DEL_MES as MONTH_NOTE, NOTA_DE_PEOR as WORSE_NOTE } from '../../metricas/compartido/constantes-notas.js';
+import { MINIMO_PARA_MEJOR as BETTER_MIN } from '../../metricas/compartido/constantes-reglas.js';
 
 const STATES = [['En cola', 'En Asignada: sin coger o de vuelta a la cola. Incluye lo que espera a otros sin pasar a Pendiente.'], ['En curso', 'En En curso.'],
   ['Espera cliente', 'En Pendiente del centro o del cliente.'], ['Espera tercero', 'En Pendiente de un tercero.'], ['Otro motivo', 'En Pendiente por otro motivo o sin motivo.']];

@@ -4,12 +4,11 @@ import { numero as num, enPorcentaje as pct, duracion as dur } from '../../metri
 import { SHIFTS, SHIFT_HOURS, DAYS, MIN_ACTIONS } from '../shifts.js';
 import { shade, HOT } from '../rules.js';
 import { perShiftType, byHour, carryRows as carryRowsOf, clockMatrix } from '../turns.js';
-import { opt } from './common.js';
 import { isPicked } from '../view.js';
 import { workMinutes } from '../hours.js';
 import { SISU_SHIFTS, SISU_SHIFT_HOURS, shiftOf, endOf, slotsIn as sisuSlotsIn, carry as sisuCarry, work as sisuWork } from '../sisu-shifts.js';
 import { DIAS_DE_LA_SEMANA as DOWS } from '../format-constants.js';
-import { decimal as dec } from '../format.js';
+import { conRaya as opt, decimal as dec } from '../../metricas/compartido/ayudantes-formato.js';
 
 export const turnosTab = (t) => {
   const { m, ch, name, grid, ask, wide, focusCls, noK, slaPct, resAt, startAt, shareOf, cell, table } = t;

@@ -8,7 +8,7 @@ import { OLD_DAYS } from '../rules.js';
 import { situations, ages, OLD_FILTER, watchList, pendingCells, backlogFigures, reopened, REOPEN_FILTER, REOPEN_TIP,
   misrouted, MISROUTED_FILTER, MISROUTED_TIP } from '../backlog.js';
 import { blocksOf } from '../pieces.js';
-import { decimal as dec } from '../format.js';
+import { decimal as dec } from '../../metricas/compartido/ayudantes-formato.js';
 
 // card: cómo se pinta cada tarjeta (de partida, la de siempre; Foto de hoy, con las explicaciones en el tooltip)
 export const backlogParts = (t, { card: cardOf = null } = {}) => {

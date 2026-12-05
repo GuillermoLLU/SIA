@@ -11,7 +11,7 @@ import { esc } from '../../ui/html.js';
 import { numero as num } from '../../metricas/compartido/ayudantes-formato.js';
 import { MESES as MONTHS } from '../../metricas/compartido/constantes-formato.js';
 import { KINDS, sessionAt } from './per-shift.js';
-import { decimal as dec } from '../format.js';
+import { decimal as dec } from '../../metricas/compartido/ayudantes-formato.js';
 
 const DAY = 1440;
 const LABELLED = 31;   // hasta estos días, cada barra lleva su total y su día; con más no caben

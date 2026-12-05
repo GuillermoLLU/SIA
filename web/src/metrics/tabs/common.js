@@ -8,12 +8,15 @@ import { COMPANIES, CARDS, ACTIVE_DAYS, share, slaText } from '../model.js';
 import { SHIFTS, SHIFT_HOURS } from '../shifts.js';
 import { pairTable as pairTableOf } from '../pair-table.js';
 import { isPicked } from '../view.js';
-import { MIN_ISSUES, WORSE, clearlyWorse, shade, HOT } from '../rules.js';
+import { shade, HOT } from '../rules.js';
 import { monthsIn as monthsOf, resolvedAt, startedAt } from '../flow.js';
 import { late as lateOf, isOld, escalated as escalatedOf } from '../backlog.js';
 import { blockHead, blocksOf } from '../pieces.js';
-import { perHead as perHeadOf, solved as solvedOf } from '../resolution.js';
-import { decimal as dec } from '../format.js';
+import { solved as solvedOf } from '../resolution.js';
+import { conRaya as opt, decimal as dec } from '../../metricas/compartido/ayudantes-formato.js';
+import { porCabeza as perHeadOf } from '../../metricas/compartido/ayudantes-lados.js';
+import { claramentePeor as clearlyWorse } from '../../metricas/compartido/ayudantes-reglas.js';
+import { MINIMO_DE_INCIDENCIAS as MIN_ISSUES } from '../../metricas/compartido/constantes-reglas.js';
 
 // el orden: primero las que se miran a diario (de Resumen a Histórico); el resto, de momento, en el de antes
 export const TABS = [['resumen', 'Resumen'], ['hoy', 'Foto de hoy'], ['escalados', 'Escalados'], ['cliente', 'Pendiente de cliente'],
@@ -37,11 +40,8 @@ export const QUESTIONS = {
   turnos: ['¿Cuándo entra y cuándo lo trabajamos?', `Por turnos: ${SHIFTS.map((s, k) => `${s.toLowerCase()} de ${SHIFT_HOURS[k]}`).join(', ')}. El turno se cuenta por la hora en que empieza: la noche del domingo es de fin de semana.`],
 };
 
-export const WORSE_NOTE = `En ocre, lo que va un ${Math.round(WORSE * 100)} % o más peor que el total (con al menos ${MIN_ISSUES} incidencias).`;
-export const MONTH_NOTE = 'Por mes de apertura. * mes incompleto: los últimos meses salen mejor de lo que acabarán, porque lo lento aún no se ha resuelto.';
 // la evolución día a día (periodos de un mes o menos)
 export const DAY_NOTE = 'Por día de apertura. * día de la última carga, incompleto. Los últimos días salen mejor de lo que acabarán, porque lo lento aún no se ha resuelto. Un día con menos de 10 incidencias no se pinta.';
-export const opt = (f) => (v) => (v == null ? '—' : f(v));
 export const P1 = (v) => pct(v, 1);
 export const optDur = (v) => (v == null ? '—' : dur(v));
 export const avgOf = (s) => optDur(s.resolved ? s.avg : null);

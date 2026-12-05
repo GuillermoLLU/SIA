@@ -8,10 +8,12 @@ import { esc } from '../../ui/html.js';
 import { numero as num, enPorcentaje as pct, duracion as dur } from '../../metricas/compartido/ayudantes-formato.js';
 import { share } from '../model.js';
 import { IA_NONE, iaStats as iaStatsOf, iaMonths, iaTop } from '../ia.js';
-import { MIN_ISSUES, BETTER_MIN, clearlyWorse } from '../rules.js';
 import { monthsIn as monthsOf } from '../flow.js';
-import { WORSE_NOTE, MONTH_NOTE, opt, P1 } from './common.js';
-import { decimal as dec } from '../format.js';
+import { P1 } from './common.js';
+import { conRaya as opt, decimal as dec } from '../../metricas/compartido/ayudantes-formato.js';
+import { claramentePeor as clearlyWorse } from '../../metricas/compartido/ayudantes-reglas.js';
+import { NOTA_DEL_MES as MONTH_NOTE, NOTA_DE_PEOR as WORSE_NOTE } from '../../metricas/compartido/constantes-notas.js';
+import { MINIMO_DE_INCIDENCIAS as MIN_ISSUES, MINIMO_PARA_MEJOR as BETTER_MIN } from '../../metricas/compartido/constantes-reglas.js';
 
 // el reparto de las de IA en una barra: revisadas OK, con fallo y sin revisar
 const IA_SPLIT = [['Revisada OK', 'ok', 'mt-ia0'], ['Con fallo', 'fail', 'mt-ia1'], ['Sin revisar', 'unrev', 'mt-ia2']];

@@ -10,11 +10,13 @@ import { numero as num, enPorcentaje as pct, duracion as dur } from '../metricas
 import { compareFigure } from './compare.js';
 import { mttrOf } from './resolution.js';
 import { SHIFTS } from './shifts.js';
-import { MIN_ISSUES, clearlyWorse, trendDelta, shadeSoft, HOT } from './rules.js';
+import { trendDelta, shadeSoft, HOT } from './rules.js';
 import { DIA as DAY } from '../metricas/compartido/constantes-tiempo.js';
 import { blockHead, blocksOf } from './pieces.js';
 import { periodSeries, monthTicks, dayTicks, lineScale, dayScale, scorecardOrder, shownRows, heatCounts, matrixCounts, groupMax, LINE_MIN } from './plot.js';
 import { duracionConSigno as signedDur } from './format.js';
+import { claramentePeor as clearlyWorse } from '../metricas/compartido/ayudantes-reglas.js';
+import { MINIMO_DE_INCIDENCIAS as MIN_ISSUES } from '../metricas/compartido/constantes-reglas.js';
 
 // La rejilla de una gráfica de W de ancho con márgenes L y R: tres líneas (0, la mitad y el máximo, en y) con su cifra
 // a la izquierda, en fmt.
