@@ -11,8 +11,8 @@ import { iaStats } from '../ia.js';
 import { stateCard } from './hoy.js';
 import { backlogParts } from './backlog.js';
 import { MISROUTED_FILTER } from '../backlog.js';
-import { tendenciaDelMes as monthTrend } from '../../metricas/compartido/ayudantes-reglas.js';
-import { MTTR_OBJETIVO as MTTR_TARGET, DIA as DAY } from '../../metricas/compartido/constantes-reglas.js';
+import { MTTR_TARGET, monthTrend } from '../rules.js';
+import { DIA as DAY } from '../../metricas/compartido/constantes-tiempo.js';
 import { resolvedAt } from '../flow.js';
 
 export const IQA_NOTE = 'De las auditadas, el % con calidad 3 o 4 (sobre 4: la nota mínima de técnica, proceso y comunicación). Aún sin datos: la nota del agente de calidad (tarea #55) no llega a SIA.';
@@ -67,7 +67,7 @@ Clic para filtrar toda la página por esta prioridad.`)}"><span class="mt-hb-x">
 
   // Mes a mes (la pestaña, debajo de la corona): los KPIs de Del periodo, una fila cada uno y una columna por cada mes del
   // periodo (el primero y el último, solo con sus días dentro de él), de lo recibido en ese mes. Comparando, una fila por
-  // lado en cada KPI, con su color. Junto a cada cifra, su tendencia frente al mes anterior (monthTrend): una
+  // lado en cada KPI, con su color. Junto a cada cifra, su tendencia frente al mes anterior (rules.js, monthTrend): una
   // flecha, en verde si mejora y en rojo si empeora; y la cifra, frente a la media del año fiscal (la última columna): en
   // verde si es mejor que ella y en rojo si es peor (las entrantes, mejor si bajan). La de la media, del MTTR, frente a
   // MTTR_TARGET. El primer mes, frente al de antes del periodo (entero, aunque quede fuera). Al

@@ -1,8 +1,8 @@
 // Lo pendiente (sin DOM): en qué situación está, qué conviene vigilar, lo que no tiene a nadie y, comparando,
 // cómo está lo de cada lado. m: el modelo (model.js).
 import { SITUATIONS, REOPENED, MISROUTED, isEscalated } from './model.js';
-import { vaFueraDePlazo as isLate } from '../metricas/compartido/ayudantes-reglas.js';
-import { DIAS_PARA_VIEJA as OLD_DAYS, DIA as DAY } from '../metricas/compartido/constantes-reglas.js';
+import { OLD_DAYS, isLate } from './rules.js';
+import { DIA as DAY } from '../metricas/compartido/constantes-tiempo.js';
 import { slotOf, kindOf, startOf } from './shifts.js';
 
 // Su situación (model.js, SITUATIONS): en curso, en Asignada sin tocar o devuelta, o en espera (Pendiente) de un

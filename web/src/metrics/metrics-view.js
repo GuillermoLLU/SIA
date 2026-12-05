@@ -12,7 +12,7 @@ import './metrics.css';
 import logoUrl from '../logo.png';
 import { esc, fold } from '../ui/html.js';
 import { numero as num } from '../metricas/compartido/ayudantes-formato.js';
-import { DIA as DAY } from '../metricas/compartido/constantes-reglas.js';
+import { DIA as DAY } from '../metricas/compartido/constantes-tiempo.js';
 import { createModel, COMPANIES } from './model.js';
 import { createCharts } from './charts.js';
 import { createTabs } from './tabs.js';

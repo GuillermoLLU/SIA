@@ -1,4 +1,4 @@
-import { DIA } from '../compartido/constantes-reglas.js';
+import { DIA } from '../compartido/constantes-tiempo.js';
 import { MS_POR_MINUTO } from './constantes.js';
 import { fechaCorta } from '../compartido/ayudantes-formato.js';
 

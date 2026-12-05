@@ -1,7 +1,7 @@
 // Módulos y focos (sin DOM): lo que cada centro o problema añade a su ficha y quién lleva cada módulo.
 // m: el modelo (model.js).
 import { MAJOR } from './model.js';
-import { PARTE_DE_LOS_DUENOS as OWNERS_SHARE } from '../metricas/compartido/constantes-reglas.js';
+import { OWNERS_SHARE } from './rules.js';
 
 // la ficha de los centros: lo que más les falla (su módulo con más issues) y sus major incidents
 export const centreExtra = (m) => (st, l) => {

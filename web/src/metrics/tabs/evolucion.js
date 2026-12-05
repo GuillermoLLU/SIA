@@ -8,7 +8,7 @@ import { backlogByDay, trendOf, flowByDay, flowByShift } from '../backlog.js';
 import { SHIFTS, SHIFT_HOURS } from '../shifts.js';
 import { lineScale, dayTicks, dayBuckets, bucketTicks } from '../plot.js';
 import { yGrid } from '../charts.js';
-import { DIA as DAY } from '../../metricas/compartido/constantes-reglas.js';
+import { DIA as DAY } from '../../metricas/compartido/constantes-tiempo.js';
 
 // En el Resumen, la evolución del backlog, a esta parte de su altura (render, compact)
 const SHORT = 0.65;

@@ -1,4 +1,4 @@
-import { DIA } from '../compartido/constantes-reglas.js';
+import { DIA } from '../compartido/constantes-tiempo.js';
 import { DESDE_EL_ANO, MS_POR_DIA, MS_POR_MINUTO } from './constantes.js';
 
 export const modeloDelCalendario = (ahora) => {

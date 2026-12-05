@@ -10,8 +10,7 @@ import { afterDash } from './escalados.js';
 import { backlogParts } from './backlog.js';
 import { evolutionOf } from './evolucion.js';
 import { mttrOf, idmttr, hoursOf } from '../resolution.js';
-import { tendenciaDelMes as monthTrend } from '../../metricas/compartido/ayudantes-reglas.js';
-import { MTTR_OBJETIVO as MTTR_TARGET } from '../../metricas/compartido/constantes-reglas.js';
+import { MTTR_TARGET, monthTrend } from '../rules.js';
 
 // Las columnas de la sábana de Foto de hoy: las de siempre, con el título del guion en adelante y el estado sin su motivo
 const HOY_COLS = SHEET_COLS.map((c) => (c[0] === 'Título' ? ['Título', (mm, i) => afterDash(mm.C.su[i])]

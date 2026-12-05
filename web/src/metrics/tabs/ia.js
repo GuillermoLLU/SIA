@@ -8,8 +8,7 @@ import { esc } from '../../ui/html.js';
 import { numero as num, decimal as dec, enPorcentaje as pct, duracion as dur } from '../../metricas/compartido/ayudantes-formato.js';
 import { share } from '../model.js';
 import { IA_NONE, iaStats as iaStatsOf, iaMonths, iaTop } from '../ia.js';
-import { claramentePeor as clearlyWorse } from '../../metricas/compartido/ayudantes-reglas.js';
-import { MINIMO_DE_INCIDENCIAS as MIN_ISSUES, MINIMO_PARA_MEJOR as BETTER_MIN } from '../../metricas/compartido/constantes-reglas.js';
+import { MIN_ISSUES, BETTER_MIN, clearlyWorse } from '../rules.js';
 import { monthsIn as monthsOf } from '../flow.js';
 import { WORSE_NOTE, MONTH_NOTE, opt, P1 } from './common.js';
 

@@ -1,8 +1,7 @@
 // Cómo lo resolvemos (sin DOM): cuánto tarda lo resuelto por tramos, mes a mes, los tiempos de lo escalado y, comparando
 // personas, lo resuelto de cada lado.
 // m: el modelo (model.js).
-import { claramentePeor as clearlyWorse } from '../metricas/compartido/ayudantes-reglas.js';
-import { MINIMO_DE_INCIDENCIAS as MIN_ISSUES } from '../metricas/compartido/constantes-reglas.js';
+import { MIN_ISSUES, clearlyWorse } from './rules.js';
 import { isEscalated, JIRA_OPEN } from './model.js';
 
 export const solved = (m) => (i) => m.DIMS.tb.get(i) < 8;

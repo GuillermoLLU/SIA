@@ -5,7 +5,7 @@
 import { esc } from '../../ui/html.js';
 import { numero as num, decimal as dec, enPorcentaje as pct, duracion as dur } from '../../metricas/compartido/ayudantes-formato.js';
 import { COMPANIES, CARDS } from '../model.js';
-import { MINIMO_PARA_MEJOR as BETTER_MIN } from '../../metricas/compartido/constantes-reglas.js';
+import { BETTER_MIN } from '../rules.js';
 import { blockHead } from '../pieces.js';
 import { personVsTeam, expectedAvg } from '../peers.js';
 import { ttrBlocks, bestOf, resolutionParts, partValue, partWorse, resolvedPair, modulesBySide } from '../resolution.js';
@@ -19,7 +19,7 @@ const STATES = [['En cola', 'En Asignada: sin coger o de vuelta a la cola. Inclu
 // y, en verde, quien resuelve más en menos de 24 h y menos en más de 168 h (en los totales de esos bloques).
 const TTR_GROUPS = [['Menos de 24 h', [0, 1, 2, 3], 'high'], ['De 24 a 168 h', [4, 5], null], ['Más de 168 h', [6, 7], 'low']];
 // Mes a mes (por mes de apertura): lo resuelto de lo recibido ese mes y cuánto tardó, todo, sin escalar y escalado.
-// En ocre, lo que va claramente peor que el total (con al menos MIN_ISSUES resueltas).
+// En ocre, lo que va claramente peor que el total (rules.js, con al menos MIN_ISSUES resueltas).
 // Cada dato: [nombre, parte (a todo, n sin escalar, e escalado), valor, formato, mejor, nota].
 const RES_MONTH = [
   ['Volumen', [['Resueltas', 'a', (s) => s.resolved, num, null, 'De las recibidas ese mes, las ya resueltas.'],
