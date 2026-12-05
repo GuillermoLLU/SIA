@@ -8,9 +8,9 @@
 import { esc } from '../../ui/html.js';
 import { duracion as dur, duracionConSigno as signedDur, enPorcentaje as pct, numero as num } from '../../metricas/compartido/ayudantes-formato.js';
 import { workMinutes, WORK_NOTE } from '../hours.js';
-import { sysBarOf, sysCmpOf, ofSysOf } from './hoy.js';
 import { DIA as DAY } from '../../metricas/compartido/constantes-tiempo.js';
 import { idmttr } from '../../metricas/compartido/ayudantes-mttr.js';
+import { deUnSistema as ofSysOf, selectorDeSistemas as sysBarOf, sistemasComparados as sysCmpOf } from '../../metricas/compartido/ayudantes-sistemas.js';
 
 // la corona: las situaciones de lo abierto (model.js, SITUATIONS) y lo resuelto (sit 6: Resuelta o Cerrada)
 const PARTS = [

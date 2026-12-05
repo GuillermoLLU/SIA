@@ -4,8 +4,6 @@
 //   Equipo: qué hace cada técnico (Equipo soporte, con su propio periodo, y los turnos).
 //   Técnicas: el detalle para entender el porqué (escalados, módulos y focos, pendiente de cliente…).
 // tsys: si la vista deja mirar o comparar con T-Systems; sin él, solo Indra (y sus personas, frente a frente).
-// Una pestaña puede ir en más de una vista: Servicio lleva todas las que tenía antes Métricas del servicio, y Técnicas y
-// Equipo repiten algunas (Resumen, Histórico, Entrantes, Calidad, Módulos y focos).
 import { svg } from '../ui/html.js';
 import { TABS } from './tabs.js';
 
@@ -39,8 +37,6 @@ export const LIST_TABS = {
 };
 export const hasIncidentList = (face, tab) => !!LIST_TABS[face]?.includes(tab);
 
-// Pestañas que ya no van solas: Foto de hoy, partida entre el Resumen (la corona) y Backlog (lo demás). Un enlace a
-// ella, a Backlog. El Histórico ya no está en ninguna vista.
 export const TAB_ALIAS = { hoy: 'backlog' };
 // Pestañas que van juntas en una (tabs.js): en una vista que tiene la de las dos, un enlace a una de ellas lleva a esa.
 export const JOINED = { slaq: ['sla', 'calidad'] };

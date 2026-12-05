@@ -17,7 +17,7 @@ import { createModel, COMPANIES } from './model.js';
 import { createCharts } from './charts.js';
 import { createTabs } from './tabs.js';
 import { FACES, faceOf, faceTabs, firstTab, routeTo, hasIncidentList } from './faces.js';
-import { presetRange, presetOf, PRESETS, prevRange, wholeMonth, rangeLabel } from './period.js';
+import { presetRange, presetOf, PRESETS, prevRange, wholeMonth } from './period.js';
 import { firstClick } from './clicks.js';
 import { presetPick } from './quick-bar.js';
 import { mountPeriodPanel } from './period-panel.js';
@@ -28,7 +28,7 @@ import { COLORS, defaultColors, freeColor, dayOf, coverage, withoutSide, toggleP
 import { sheetOf, sheetCsv, sheetFile } from './sheet.js';
 import { downloadText } from './download.js';
 import { pressStartedIn } from '../ui/dom.js';
-import { periodoEnPalabras as periodLabel } from '../metricas/compartido/ayudantes-periodo.js';
+import { periodoEnPalabras as periodLabel, rangoEnPalabras as rangeLabel } from '../metricas/compartido/ayudantes-periodo.js';
 
 const LOAD = 'Actualizar y generar informe';
 const FIRST_LOAD = 'Cargar datos';   // la primera vez, con la base local vacía
@@ -430,9 +430,6 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
       // en Histórico. Dentro, se cambia con data-esc-mode.
       if (tab === 'escalados' && from !== tab) { ui.escNow = from === 'resumen' || from === 'backlog' || d.escNow != null; ui.escNoJira = false; }
       if (d.rm) { const [dim, k] = filterKey(d.rm); S.f[dim]?.delete(k); }   // un enlace que quita un filtro al ir (Resumen → Escalados)
-      // un enlace con fechas y vista (Resumen → Histórico): esas fechas arriba y esa vista de la evolución
-      if (d.period) { const [a, b] = d.period.split(':').map(Number); m.setPeriod(a, b); }
-      if (d.goEvo) ui.evo = d.goEvo;
     }
     else if (d.evo) ui.evo = d.evo;   // Histórico: la evolución del backlog o entrantes frente a atendidas
     else if (d.evoStep) ui.evoStep = d.evoStep;   // la evolución del backlog: por días, semanas o meses

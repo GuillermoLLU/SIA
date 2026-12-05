@@ -1,13 +1,4 @@
-// Las pestañas de las Métricas. Siguen el orden en que se analiza el servicio y cada una responde
-// a una pregunta (tabs/common.js, QUESTIONS): el Resumen, de un vistazo, el estado de ahora y los KPIs del periodo; la
-// Foto de hoy, el backlog de ahora; el Histórico las contesta todas de
-// un vistazo para el periodo y cada pestaña da el detalle en su fichero de tabs/. Reciben las issues que pasan los filtros (A) y devuelven su HTML. Se mira un
-// lado (el equipo, una persona o varias); si se compara con otro, cada indicador es la diferencia de A
-// respecto a B.
 import { createCommon } from './tabs/common.js';
-import { resumenTab } from './tabs/resumen.js';
-import { hoyTab } from './tabs/hoy.js';
-import { historicoTab } from './tabs/historico.js';
 import { entradaTab } from './tabs/entrada.js';
 import { escaladosTab } from './tabs/escalados.js';
 import { turnosTab } from './tabs/turnos.js';
@@ -28,13 +19,12 @@ export const headerOnly = (html) => html
 
 export const createTabs = (m, ch, ui, pestanas) => {
   const t = createCommon(m, ch, ui);
-  const VIEWS = { resumen: resumenTab(t), hoy: hoyTab(t), historico: historicoTab(t), entrada: entradaTab(t), modulos: pestanas.modulos(t),
+  const resumen = pestanas.resumen(t), periodos = pestanas.periodos(t);
+  const VIEWS = { resumen: (A, opts) => (opts.vsPeriod ? periodos(opts.vsPeriod) : resumen(A)), backlog: pestanas.backlog(t), entrada: entradaTab(t), modulos: pestanas.modulos(t),
     resolucion: pestanas.resolucion(t), tiempos: pestanas.tiempos(t), cliente: pestanas.cliente(t), escalados: escaladosTab(t), sla: pestanas.sla(t), calidad: pendingTab(t, 'calidad'),
     ia: pestanas.ia(t), turnos: turnosTab(t), rendimiento: rendimientoTab(t) };
   // Las que van juntas (Servicio), una debajo de otra: SLA y calidad (SLAs y Calidad)
   VIEWS.slaq = (A, opts) => VIEWS.sla(A, opts) + VIEWS.calidad(A, opts);
-  // Backlog: lo de Foto de hoy sin su corona (la del Resumen)
-  VIEWS.backlog = (A, opts) => VIEWS.hoy(A, { ...opts, backlog: true });
   // picks: los selectores comunes de la barra de arriba (SISU o SGA y la prioridad: tabs/common.js)
   // live (la vista de Métricas, no un informe): las explicaciones, en tooltips (ui.subTips; charts.js, card)
   const render = (tab, A, opts = {}) => {

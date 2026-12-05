@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { COLUMNAS_DE_LA_SABANA } from '../constantes-sabana.js';
 import { abiertaEl, idDeLaIncidencia, tituloTrasElGuion } from '../ayudantes-sabana.js';
-import { periodoEnPalabras } from '../ayudantes-periodo.js';
+import { periodoEnPalabras, rangoEnPalabras } from '../ayudantes-periodo.js';
 import { DIA } from '../constantes-tiempo.js';
 import { MODELO_ANTIGUO, MODELO_DE_LA_SABANA, MODELO_SIN_VN } from './constantes-sabana.js';
 
@@ -39,4 +39,8 @@ test('el periodo en palabras: del primer día al último, incluido', () => {
   assert.equal(periodoEnPalabras(MODELO_DE_LA_SABANA), '02/01/2026 – 02/01/2026');
   assert.equal(periodoEnPalabras({ BASE: MODELO_DE_LA_SABANA.BASE, S: { d0: 0, d1: 31 * DIA } }), '01/01/2026 – 31/01/2026');
   assert.equal(periodoEnPalabras({ BASE: MODELO_DE_LA_SABANA.BASE, S: { d0: DIA - 1, d1: DIA } }), '01/01/2026 – 01/01/2026');
+});
+
+test('un rango en palabras: del primer día al último, incluido', () => {
+  assert.deepEqual([rangoEnPalabras(MODELO_DE_LA_SABANA, [0, 31 * DIA]), rangoEnPalabras(MODELO_DE_LA_SABANA, [DIA - 1, DIA])], ['01/01/2026 – 31/01/2026', '01/01/2026 – 01/01/2026']);
 });

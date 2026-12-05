@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createModel } from './model.js';
 import { data } from './fixture.js';
-import { closedInPeriod, ledger, monthVsPrev } from './flow.js';
+import { closedInPeriod, ledger } from './flow.js';
 
 // el periodo en minutos desde el 1 de enero de 2026: de un día (mes, día) a otro
 const at = (mo, d) => (Date.UTC(2026, mo, d) - Date.UTC(2026, 0, 1)) / 6e4;
@@ -10,6 +10,12 @@ const model = (period) => { const m = createModel(data()); if (period) m.setPeri
 const JAN = [at(0, 1), at(1, 1)], MAR = [at(2, 1), at(3, 1)];
 
 const units = (m) => ledger(m, m.rows()).units.filter((u) => !u.after);
+
+test('lo cerrado dentro del periodo, se abriera cuando se abriera', () => {
+  const m = model();
+  assert.deepEqual(closedInPeriod(m)[0], [0, 3]);
+  assert.deepEqual(closedInPeriod(model(MAR))[0], []);
+});
 
 test('los tramos: los meses del periodo o, si es de un mes o menos, sus días; el mes en curso, hasta la foto', () => {
   assert.deepEqual(units(model()).map((u) => u.label), ['ene', 'feb', 'mar*']);
@@ -46,13 +52,3 @@ test('si el periodo acaba antes de la foto, un tramo más hasta hoy; con un mes,
   assert.deepEqual([per[0][32].out, per[0][32].open], [2, 0]);   // las dos de enero, resueltas; nada de enero sigue abierto
 });
 
-test('lo cerrado dentro del periodo, se abriera cuando se abriera, y el último mes completo frente al anterior', () => {
-  const m = model();
-  assert.deepEqual(closedInPeriod(m)[0], [0, 3]);
-  assert.deepEqual(closedInPeriod(model(MAR))[0], []);
-  const [month, sides] = monthVsPrev(m);
-  assert.equal(month, 1);   // febrero (marzo está a medias)
-  assert.deepEqual(sides[0], { n: 2, v: -1 });
-  assert.equal(monthVsPrev(model(MAR)), null);
-  assert.equal(monthVsPrev(model([at(1, 1), at(1, 15)])), null);   // media quincena: ningún mes entero
-});

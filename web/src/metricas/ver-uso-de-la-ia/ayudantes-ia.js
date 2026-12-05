@@ -1,25 +1,6 @@
 import { tipoDeIa } from '../compartido/ayudantes-ia.js';
-import { IA_CON_FALLO, IA_OK, RESUELTA_POR_LA_IA, SIN_IA } from '../compartido/constantes-ia.js';
+import { SIN_IA } from '../compartido/constantes-ia.js';
 import { LOS_QUE_MAS } from './constantes.js';
-
-const contar = (C, i, cuenta) => {
-  if (C.as[i]) cuenta.personas.add(C.as[i]);
-  const tipo = tipoDeIa(C.fl[i]);
-  if (tipo === SIN_IA) return;
-  cuenta.ia++;
-  if (C.as[i]) cuenta.usuarios.add(C.as[i]);
-  if (C.fl[i] & RESUELTA_POR_LA_IA) cuenta.resueltas++;
-  if (tipo === IA_OK) cuenta.ok++;
-  if (tipo === IA_CON_FALLO) cuenta.fallo++;
-};
-
-export const cifrasDeIa = (filas, C) => {
-  const cuenta = { ia: 0, resueltas: 0, ok: 0, fallo: 0, usuarios: new Set(), personas: new Set() };
-  for (const i of filas) contar(C, i, cuenta);
-  const { ia, ok, fallo } = cuenta, de = (v) => (ia ? v / ia : null);
-  return { n: filas.length, ia, solved: cuenta.resueltas, ok, fail: fallo, unrev: ia - ok - fallo, users: cuenta.usuarios.size, people: cuenta.personas.size,
-    share: filas.length ? ia / filas.length : null, okShare: de(ok), failShare: de(fallo), unrevShare: de(ia - ok - fallo) };
-};
 
 const conIa = (m, i) => tipoDeIa(m.C.fl[i]) !== SIN_IA;
 

@@ -61,8 +61,6 @@ export const prevRange = (m) => {
   const a = Math.max(whole ? m.minuteOf(k0 - (k1 - k0 + 1)) : d0 - (d1 - d0), m.MIN_D), b = d0;
   return a < b ? [a, b] : null;
 };
-// «01/10/2026 – 08/10/2026» de un rango [d0, d1)
-export const rangeLabel = (m, [a, b]) => `${dmy(m.BASE + a * 6e4)} – ${dmy(m.BASE + (b - 1) * 6e4)}`;
 
 // el día (sus 00:00) de cada extremo del periodo
 export const sideDay = (m, side) => (side === 'from' ? m.S.d0 : m.S.d1 - DAY);

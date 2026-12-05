@@ -1,4 +1,4 @@
-import { REOPENED } from '../model.js';
+import { REABIERTA as REOPENED } from '../../metricas/compartido/constantes-marcas.js';
 
 const TURN = 8 * 60;
 export const KINDS = ['r', 'v', 'c'];   // el tipo de cada paso de cols.sp, por su índice

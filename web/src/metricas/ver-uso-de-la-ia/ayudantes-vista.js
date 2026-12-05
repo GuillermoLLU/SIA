@@ -1,8 +1,9 @@
 import { NOTA_DE_PEOR } from '../compartido/constantes-notas.js';
 import { tablaDeCalidad } from './ayudantes-calidad.js';
 import { cabecera } from './ayudantes-cabecera.js';
-import { cifrasDeIa, parte } from './ayudantes-ia.js';
+import { parte } from './ayudantes-ia.js';
 import { tablaMesAMes } from './ayudantes-mes.js';
+import { cifrasDeIa } from '../compartido/ayudantes-ia.js';
 
 const extraDeLaFicha = (t) => (ficha, filas) => {
   const x = cifrasDeIa(filas, t.m.C);

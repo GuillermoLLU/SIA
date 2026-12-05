@@ -25,11 +25,11 @@ test('cada vista, con sus pestañas y sus nombres', () => {
   assert.deepEqual(Object.keys(JOINED), ['slaq']);   // Resolución y Escalados, cada una en su pestaña
 });
 
-test('ninguna pestaña se queda sin vista, salvo el Histórico; Foto de hoy, partida entre el Resumen y Backlog', () => {
+test('ninguna pestaña se queda sin vista; Foto de hoy, partida entre el Resumen y Backlog', () => {
   const all = new Set(FACES.flatMap((f) => f.tabs));
   const joined = (k) => Object.keys(JOINED).some((j) => JOINED[j].includes(k) && all.has(j));
-  for (const [k] of TABS) assert.ok(all.has(k) || all.has(TAB_ALIAS[k]) || joined(k) || k === 'historico', `${k} sin vista`);
-  assert.ok(!all.has('historico') && !all.has('hoy'));
+  for (const [k] of TABS) assert.ok(all.has(k) || all.has(TAB_ALIAS[k]) || joined(k), `${k} sin vista`);
+  assert.ok(!all.has('hoy'));
   assert.equal(TAB_ALIAS.hoy, 'backlog');
   for (const k of ['modulos', 'calidad']) assert.ok(FACES.filter((f) => f.tabs.includes(k)).length >= 2, k);
   assert.deepEqual(FACES.filter((f) => f.tabs.includes('turnos')).map((f) => f.id), ['servicio', 'equipo']);

@@ -13,19 +13,17 @@ import { late as lateOf, isOld, escalated as escalatedOf } from '../backlog.js';
 import { blocksOf } from '../pieces.js';
 import { cabeceraDeBloque as blockHead } from '../../metricas/compartido/ayudantes-tablas.js';
 import { solved as solvedOf } from '../resolution.js';
+import { evolutionOf } from './evolucion.js';
 import { conRaya as opt, decimal as dec } from '../../metricas/compartido/ayudantes-formato.js';
 import { porCabeza as perHeadOf } from '../../metricas/compartido/ayudantes-lados.js';
 
-// el orden: primero las que se miran a diario (de Resumen a Histórico); el resto, de momento, en el de antes
 export const TABS = [['resumen', 'Resumen'], ['hoy', 'Foto de hoy'], ['escalados', 'Escalados'], ['cliente', 'Pendiente de cliente'],
-  ['entrada', 'Entrantes'], ['tiempos', 'Análisis tiempos'], ['calidad', 'Calidad'], ['ia', 'Uso de la IA'], ['historico', 'Histórico'],
+  ['entrada', 'Entrantes'], ['tiempos', 'Análisis tiempos'], ['calidad', 'Calidad'], ['ia', 'Uso de la IA'],
   ['sla', 'SLAs'], ['modulos', 'Módulos y focos'], ['resolucion', 'Resolución'], ['turnos', 'Turnos'],
   // juntas, como en la antigua Métricas del servicio (faces.js: Servicio; tabs.js)
   ['slaq', 'SLA y calidad'], ['backlog', 'Backlog'], ['rendimiento', 'Rendimiento equipos']];
-export const QUESTIONS = {
+const QUESTIONS = {
   resumen: ['¿Cómo vamos?', 'De un vistazo: en qué estado está lo abierto ahora y, de lo recibido en el periodo, el MTTR, el %IQA y el uso de la IA. El detalle, en cada pestaña.'],
-  hoy: ['¿Cómo está hoy?', 'Cómo está el backlog ahora: en qué estado, desde cuándo, de qué y qué conviene vigilar. Lo recibido en el periodo y cómo ha ido el backlog día a día, en el Histórico.'],
-  historico: ['¿Cómo ha ido en el periodo?', 'Lo recibido en las fechas elegidas: cada bloque responde a una pregunta con sus cifras clave (el detalle, en su pestaña), y cómo ha ido el backlog día a día.'],
   entrada: ['¿Qué nos entra?', 'Cuánto entra, cuánto se cierra y de qué tipo, mes a mes. Cada tabla lleva su total y los totales cuadran con las cifras de arriba.'],
   modulos: ['¿De dónde viene?', 'Los módulos, centros y problemas que concentran el trabajo, y lo que se repite.'],
   resolucion: ['¿Cómo lo resolvemos?', 'Cuánto tardamos, en qué se va el tiempo, y qué módulos tardan más. Tiempos de lo resuelto, en tiempo natural.'],
@@ -38,8 +36,6 @@ export const QUESTIONS = {
   turnos: ['¿Cuándo entra y cuándo lo trabajamos?', `Por turnos: ${SHIFTS.map((s, k) => `${s.toLowerCase()} de ${SHIFT_HOURS[k]}`).join(', ')}. El turno se cuenta por la hora en que empieza: la noche del domingo es de fin de semana.`],
 };
 
-// la evolución día a día (periodos de un mes o menos)
-export const DAY_NOTE = 'Por día de apertura. * día de la última carga, incompleto. Los últimos días salen mejor de lo que acabarán, porque lo lento aún no se ha resuelto. Un día con menos de 10 incidencias no se pinta.';
 
 export const createCommon = (m, ch, ui) => {
   const { C, DI, S, LASTM, PRIOS, MONTH, CMP, CO, NAMES, isSel, stats, group, bySide } = m;
@@ -169,7 +165,8 @@ export const createCommon = (m, ch, ui) => {
   // lo abierto ahora de cada una. Son filtros: salen con los demás y se quitan con ellos.
   const filterPicks = () => `${systemPicker('mt-seg mt-seg-sm')}${prioPicker(m.today(false, 'pr').filter((i) => m.OPEN[i]), 'mt-seg mt-seg-sm')}`;
 
-  return { m, ch, ui, name, wide, focusCls, noK, prioPicker, filterPicks, noTheme, REQ, slaPct, monthsIn, heads, sideLabel, selRow, monthRows, prioRows, asRows,
+  const t = { m, ch, ui, name, wide, focusCls, noK, prioPicker, filterPicks, noTheme, REQ, slaPct, monthsIn, heads, sideLabel, selRow, monthRows, prioRows, asRows,
     late, old, escd, solved, resAt, startAt, shareOf, grid, ask, section, SLICE, cell, table, slices, cardsOf, CARD_ROWS, days, topRows,
     volume, teamNames, headsNote, sideTable, mixCmp, pairTable };
+  return Object.assign(t, { evolution: evolutionOf(t) });
 };

@@ -3,11 +3,10 @@
 // atendido día a día: de lo que entró, o de todo (evolucion.js; antes, en el Histórico).
 import { numero as num, enPorcentaje as pct, enEspanol as nice } from '../../metricas/compartido/ayudantes-formato.js';
 import { CARDS } from '../model.js';
-import { OLD_DAYS } from '../rules.js';
 import { DIA as DAY } from '../../metricas/compartido/constantes-tiempo.js';
 import { closedInPeriod as closedIn, ledger as ledgerOf } from '../flow.js';
-import { evolutionOf } from './evolucion.js';
 import { conRaya as opt, decimal as dec } from '../../metricas/compartido/ayudantes-formato.js';
+import { DIAS_PARA_VIEJA as OLD_DAYS } from '../../metricas/compartido/constantes-reglas.js';
 
 const PLURAL = { CRITICAL: 'Críticas', HIGH: 'Altas', MEDIUM: 'Medias', LOW: 'Bajas' };
 
@@ -58,7 +57,7 @@ export const entradaTab = (t) => {
   const { m, ch, grid, REQ, slaPct, heads, monthRows, prioRows, asRows, shareOf, table, cardsOf, days, topRows, volume, teamNames, headsNote, mixCmp, pairTable } = t;
   const { C, DI, S, PRIOS, slaLabel, CMP, stats, bySide } = m;
   const { card, kpis, kpiCo, matrix } = ch;
-  const evolution = evolutionOf(t);
+  const { evolution } = t;
   const ledgerCmp = (units, per, day) => {
     const pp = m.perHead(), H = heads(), groups = LEDGER_CMP[pp ? 'pp' : 'co'];
     const dayText = (x) => (day ? x.replace('pasó en el mes', 'pasó en el día').replace('ese mes', 'ese día').replace('en el mes', 'el mismo día').replace('meses anteriores', 'días anteriores').replace('acabar el mes', 'acabar el día').replace('el mismo mes', 'el mismo día') : x);
