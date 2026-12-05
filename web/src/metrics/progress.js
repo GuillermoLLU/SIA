@@ -47,18 +47,18 @@ export const progressOf = (last, { elapsed, phaseMs }) => {
   const detail = DETAIL[id]
     ?? (id === 'download' && !p.total ? 'Sin cambios desde la última actualización.'
         : !Number.isFinite(p.total) ? 'Preparando…'   // todavía no hay cifras del servidor
-          : `${num(p.done ?? 0)} de ${num(p.total)} ${PHASES[phase].unit || 'incidencias'}`);
+          : `${num(p.done || 0)} de ${num(p.total)} ${PHASES[phase].unit || 'incidencias'}`);
   return { phase, percent, detail, left: known ? leftLabel(s) : 'Calculando cuánto queda…' };
 };
 
 // La tarjeta: el porcentaje, la barra, la fase con lo que queda y su detalle, y los pasos (hechos, el de ahora, los que faltan).
 export const progressHtml = ({ phase, percent, detail, left }) => `
-  <div class="mt-load-card" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}" aria-label="Actualizando las métricas">
+  <div class="mt-load-card" data-marca="tarjeta-de-la-actualizacion" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}" aria-label="Actualizando las métricas">
     <p class="mt-load-eyebrow">Actualizando las métricas</p>
-    <div class="mt-load-figure"><b>${percent}</b><span>%</span></div>
-    <div class="mt-load-bar"><i style="width:${percent}%"></i></div>
-    <div class="mt-load-now"><b>${esc(PHASES[phase].label)}</b><span>${esc(left)}</span></div>
-    <p class="mt-load-detail">${esc(detail)}</p>
-    <ol class="mt-load-steps">${PHASES.map((x, i) => `<li class="${i < phase ? 'mt-done' : i === phase ? 'mt-now' : ''}"><i></i>${esc(x.label)}</li>`).join('')}</ol>
+    <div class="mt-load-figure"><b data-marca="porcentaje-de-la-actualizacion">${percent}</b><span>%</span></div>
+    <div class="mt-load-bar"><i data-marca="barra-de-la-actualizacion" style="width:${percent}%"></i></div>
+    <div class="mt-load-now"><b data-marca="fase-de-la-actualizacion">${esc(PHASES[phase].label)}</b><span data-marca="queda-de-la-actualizacion">${esc(left)}</span></div>
+    <p class="mt-load-detail" data-marca="detalle-de-la-actualizacion">${esc(detail)}</p>
+    <ol class="mt-load-steps" data-marca="pasos-de-la-actualizacion">${PHASES.map((x, i) => `<li class="${i < phase ? 'mt-done' : i === phase ? 'mt-now' : ''}"><i></i>${esc(x.label)}</li>`).join('')}</ol>
     <p class="mt-load-note">Mientras tanto, las métricas no se pueden usar: al acabar se abren con los datos nuevos.</p>
   </div>`;

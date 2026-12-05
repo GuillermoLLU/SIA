@@ -370,7 +370,7 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
     }
     closeNet();
     if (m) $('.mt-load').outerHTML = loadButton(); else renderEmpty();
-    const c = progressCover(Date.now(), () => api.cancel());
+    const c = progressCover(() => api.cancel());
     root.scrollTop = 0;
     root.classList.add('mt-updating');
     $('.mt-page').inert = true;

@@ -2,9 +2,11 @@
 // queda como está. La capa se pinta una vez y luego solo cambian sus cifras, para que la barra avance suave.
 import { PHASES, progressOf, progressHtml } from './progress.js';
 
-export const progressCover = (t0, onCancel) => {
+export const progressCover = (onCancel) => {
+  const t0 = Date.now();
   const el = document.createElement('div');
   el.className = 'mt-loading';
+  el.dataset.marca = 'capa-de-la-actualizacion';
   el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-cancel]');
     if (!b) return;
@@ -15,10 +17,10 @@ export const progressCover = (t0, onCancel) => {
   const paint = (view) => {
     if (!el.firstElementChild) {
       el.innerHTML = progressHtml(view);
-      el.querySelector('.mt-load-card').insertAdjacentHTML('beforeend', '<button class="mt-btn mt-load-cancel" data-cancel>Cancelar</button>');
+      el.querySelector('.mt-load-card').insertAdjacentHTML('beforeend', '<button class="mt-btn mt-load-cancel" data-cancel data-marca="cancelar-la-actualizacion">Cancelar</button>');
     }
     el.querySelector('[role=progressbar]').setAttribute('aria-valuenow', view.percent);
-    el.querySelector('.mt-load-figure b').textContent = view.percent;
+    el.querySelector('.mt-load-figure b').textContent = `${view.percent}`;
     el.querySelector('.mt-load-bar i').style.width = `${view.percent}%`;
     el.querySelector('.mt-load-now b').textContent = PHASES[view.phase].label;
     el.querySelector('.mt-load-now span').textContent = view.left;

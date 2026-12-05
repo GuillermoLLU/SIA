@@ -1,4 +1,4 @@
-import test from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { progressOf, estimate, leftLabel, progressHtml, PHASES } from './progress.js';
 
@@ -63,9 +63,9 @@ test('lo que queda, en palabras', () => {
 test('la tarjeta: el porcentaje, la barra, lo que queda y los pasos hechos, el de ahora y los que faltan', () => {
   const html = progressHtml({ phase: 2, percent: 19, detail: '15.000 de 30.000 incidencias', left: 'Quedan unos 40 s' });
   assert.match(html, /aria-valuenow="19"/);
-  assert.match(html, /<b>19<\/b><span>%<\/span>/);
+  assert.match(html, /<b data-marca="porcentaje-de-la-actualizacion">19<\/b><span>%<\/span>/);
   assert.match(html, /width:19%/);
-  assert.match(html, /<b>Sincronizando nuevas y modificadas<\/b><span>Quedan unos 40 s<\/span>/);
+  assert.match(html, /<b data-marca="fase-de-la-actualizacion">Sincronizando nuevas y modificadas<\/b><span data-marca="queda-de-la-actualizacion">Quedan unos 40 s<\/span>/);
   assert.deepEqual([...html.matchAll(/<li class="([^"]*)">/g)].map((x) => x[1]), ['mt-done', 'mt-done', 'mt-now', '', '']);
 });
 
@@ -76,4 +76,20 @@ test('sin avance aún (null), la primera pintura no falla y va en la primera fas
 
 test('sin cifras aún, el detalle dice que se prepara', () => {
   assert.equal(progressOf({ phase: 'compute' }, { elapsed: 0, phaseMs: 0 }).detail, 'Preparando…');
+});
+
+test('con total y sin ninguna hecha aún, el detalle cuenta desde cero', () => {
+  assert.equal(progressOf({ phase: 'compute', total: 100 }, { elapsed: 0, phaseMs: 0 }).detail, '0 de 100 incidencias');
+});
+
+test('a los dos segundos justos de su fase ya cuenta su ritmo', () => {
+  assert.deepEqual(estimate({ phase: 'compute', done: 10, total: 100 }, 2000), { s: 28, known: true });
+});
+
+test('si no hay nada que traer, el detalle dice que no hay cambios', () => {
+  assert.equal(progressOf({ phase: 'download', done: 0, total: 0 }, { elapsed: 0, phaseMs: 0 }).detail, 'Sin cambios desde la última actualización.');
+});
+
+test('lo que queda, justo en las fronteras de 10 s y de un minuto', () => {
+  assert.deepEqual([leftLabel(10), leftLabel(60)], ['Quedan unos 10 s', 'Queda un minuto, más o menos']);
 });
