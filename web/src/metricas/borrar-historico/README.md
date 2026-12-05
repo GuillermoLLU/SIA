@@ -10,13 +10,14 @@ La ventana «Eliminar el histórico», que abre «Eliminar histórico…» en el
 
 ## Cómo se invoca
 
-`abrirBorrarHistorico({ raiz, api, avisar, alBorrar, ahora })` abre la ventana. La composición (`web/src/main.js`, `montarMetricas`) se la pasa a la vista de Métricas como `abrirBorrarHistorico`, que la llama desde su menú, con:
+`abrirBorrarHistorico({ raiz, api, avisar, alBorrar })` abre la ventana. La composición (`web/src/main.js`, `montarMetricas`) se la pasa a la vista de Métricas como `abrirBorrarHistorico`, que la llama desde su menú, con:
 
 - `raiz`: la raíz de la vista de Métricas, que tapa la capa.
 - `api`: el cliente del bridge de la app (`ui/api.js`), con el que borra y pregunta el avance (`ayudantes-bridge.js`).
 - `avisar`: el aviso de la app.
 - `alBorrar()`: dejar Métricas sin datos; la composición lo enlaza con `vaciar()` de la vista.
-- `ahora()`: el reloj, en milisegundos, para el ritmo del avance.
+
+El ritmo del avance lo mide con el reloj del navegador (`Date.now()`); las pruebas lo falsean con los temporizadores de `node:test`.
 
 ## De qué depende
 
