@@ -23,7 +23,7 @@ API y su vista:
 | Carpeta | Qué es |
 |---|---|
 | `app/` | Descubrir el bridge, la navegación (`nav.js`, puro: qué iconos lleva el dock de cada persona, cómo va la barra de arriba, con qué vista se abre y a cuál se vuelve desde el Chat), qué vista se ve (`views.js`), la barra de arriba, el dock y la relectura de permisos (`perms.js`) |
-| `metrics/` | Métricas: reglas (`rules.js`) y cálculo por pestaña en módulos puros; el HTML de cada pestaña en `metrics/tabs/`; Equipo soporte, su pestaña con periodo propio, en `metrics/equipo/`; Construir SQL, Cargar CSV, Eliminar histórico, Actualizar, la ventana de la primera carga y Exportar PDF ya están en `metricas/` |
+| `metrics/` | Métricas: el cálculo por pestaña en módulos puros, con las reglas y los formatos ya en el compartido de `metricas/`; el HTML de cada pestaña en `metrics/tabs/`; Equipo soporte, su pestaña con periodo propio, en `metrics/equipo/`; Construir SQL, Cargar CSV, Eliminar histórico, Actualizar, la ventana de la primera carga y Exportar PDF ya están en `metricas/` |
 | `users/` | El catálogo de vistas con su etiqueta y su icono (`views.js`), que usan la navegación y el dock; Equipo ya está en `acceso/` |
 | `settings/`, `theme/` | Configuración (sus cajas por sección y su cabecera, `head.js`) y temas |
 | `acceso/` | Dominio acceso, ya en VSA + dominio: iniciar sesión, elegir la contraseña, cerrar sesión, el candado, Equipo y los roles (`iniciar-sesion`, `elegir-contrasena`, `cerrar-sesion`, `bloquear`, `cambiar-pin`, `desbloquear`, `gestionar-personas`, `gestionar-roles`); ver su [README](../web/src/acceso/README.md) |
