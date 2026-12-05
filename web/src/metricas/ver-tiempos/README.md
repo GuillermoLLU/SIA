@@ -17,7 +17,7 @@ Lo que cambia entre lo resuelto y lo abierto (qué incidencias cuentan, su tiemp
 ## De qué depende
 
 - No habla con el bridge: todo sale del modelo que le da la vista.
-- Compartido de métricas ([compartido](../compartido/)): los formatos (`numero`, `enPorcentaje` y `duracion`), el periodo en palabras (`periodoEnPalabras`), en el tooltip de «Del periodo», y la sábana (las columnas comunes, `COLUMNAS_DE_LA_SABANA`, y el título tras el guion, `tituloTrasElGuion`).
+- Compartido de métricas ([compartido](../compartido/)): los formatos (`numero`, `enPorcentaje` y `duracion`), el periodo en palabras (`periodoEnPalabras`), en el tooltip de «Del periodo», y la sábana (las columnas comunes, `COLUMNAS_DE_LA_SABANA`, y el título tras el guion, `tituloTrasElGuion`); y su hoja de los selectores de la tarjeta, por la fila del selector de en qué se va el tiempo.
 - Compartido global: `ui/html.js` (`esc`); y, solo en las pruebas, `ui/pruebas/ayudantes-marcas.js` (`conMarca`) y, en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, `abrirSia`) y `E2E` (`ui/pruebas/constantes.js`), con un CSV inventado que carga en el bridge (`pruebas/ayudantes-e2e.js` y `pruebas/constantes-e2e.js`).
 
 Las marcas de una incidencia escalada, mal escalada, con el Jira abierto y cerrada antes que su Jira (`constantes.js`) son copia de las del modelo de `web/src/metrics`, que las calcula el bridge.
@@ -28,4 +28,4 @@ Las pruebas encuentran el selector de lo resuelto o lo abierto, la gráfica, el 
 
 ## Estilos
 
-`ver-tiempos.css`: los colores de los tramos (`--mt-svc-*`, en claro y en oscuro, validados para daltonismo), las barras de en qué se va el tiempo (`.mt-svc-*`), la barra de cada módulo o centro partida por estados (`.mt-mo-times` y `.mt-mo-bar`), la tabla de los problemas comunes (`.mt-pc-times`) y la barra de cuántas (`.mt-blist-bar`, copia de la de Pendiente de cliente). El resto de la pestaña usa las clases de la hoja de Métricas (`web/src/metrics/metrics.css`), con sus colores.
+`ver-tiempos.css`: los colores de los tramos (`--mt-svc-*`, en claro y en oscuro, validados para daltonismo), las barras de en qué se va el tiempo (`.mt-svc-*`), la barra de cada módulo o centro partida por estados (`.mt-mo-times` y `.mt-mo-bar`), la tabla de los problemas comunes (`.mt-pc-times`) y la barra de cuántas (`.mt-blist-bar`, copia de la de Pendiente de cliente). Antes, la hoja de los selectores del compartido. El resto de la pestaña usa las clases de la hoja de Métricas (`web/src/metrics/metrics.css`), con sus colores.

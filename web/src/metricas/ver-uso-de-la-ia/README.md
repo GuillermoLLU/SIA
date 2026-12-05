@@ -12,12 +12,12 @@ La pestaña «Uso de la IA» de Métricas (¿Cuánto usamos la IA y cómo sale?)
 
 ## Cómo se invoca
 
-`crearPestanaUsoDeLaIa(t)` devuelve la pestaña, que pinta su HTML con `(filas)`, las filas de lo que se mira. `t` son las herramientas comunes de las pestañas de Métricas (el modelo, los gráficos, la rejilla, la tabla de comparar, las filas por mes y por prioridad, centrarse en una fila…), que crea la vista de Métricas. La composición (`web/src/main.js`, `montarMetricas`) se la pasa a la vista en `pestanas.ia`.
+`crearPestanaUsoDeLaIa(t)` devuelve la pestaña, que pinta su HTML con `(filas)`, las filas de lo que se mira. `t` son las herramientas comunes de las pestañas de Métricas (el modelo, los gráficos, la rejilla, lo resuelto y lo escalado, las personas de cada lado, centrarse en una fila…), que crea la vista de Métricas. La composición (`web/src/main.js`, `montarMetricas`) se la pasa a la vista en `pestanas.ia`.
 
 ## De qué depende
 
 - No habla con el bridge: todo sale del modelo que le da la vista.
-- Compartido de métricas ([compartido](../compartido/)): los formatos (`numero`, `decimal`, `enPorcentaje`, `duracion` y `conRaya`), «claramente peor» y sus umbrales (`claramentePeor`, `MINIMO_DE_INCIDENCIAS` y `MINIMO_PARA_MEJOR`) las notas de las tablas (`NOTA_DE_PEOR` y `NOTA_DEL_MES`), las filas por mes (`filasPorMes`), la cabecera de un bloque (`cabeceraDeBloque`), la IA (`cifrasDeIa`, `tipoDeIa` y `SIN_IA`) y el título de cada sección (`seccion`).
+- Compartido de métricas ([compartido](../compartido/)): los formatos (`numero`, `decimal`, `enPorcentaje`, `duracion` y `conRaya`), «claramente peor» y sus umbrales (`claramentePeor`, `MINIMO_DE_INCIDENCIAS` y `MINIMO_PARA_MEJOR`), las notas de las tablas (`NOTA_DE_PEOR` y `NOTA_DEL_MES`), las filas por mes (`filasPorMes`), la cabecera de un bloque (`cabeceraDeBloque`), la IA (`cifrasDeIa`, `tipoDeIa` y `SIN_IA`), el título de cada sección (`seccion`), las filas por prioridad y por mes (`filasPorPrioridad` y `mesesComoFilas`), lo de cada lado comparando (`volumenPorLado`, `nombresDeLosLados` y `notaPorPersona`) y la tabla de comparar (`tablaDeComparar`), con su hoja.
 - Compartido global: `ui/html.js` (`esc`); y, solo en las pruebas, `ui/pruebas/ayudantes-marcas.js` (`conMarca`) y, en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, `abrirSia`) y `E2E` (`ui/pruebas/constantes.js`), con un CSV inventado que carga en el bridge (`pruebas/ayudantes-e2e.js` y `pruebas/constantes-e2e.js`).
 
 Cómo sale una incidencia, sus marcas de IA y las cifras de IA de una lista están en el compartido de métricas, porque también los usan el Resumen, la comparación de periodos y el modelo. Qué parte de una lista cumple algo (`parte`, en `ayudantes-ia.js`) es copia de `share` de `web/src/metrics/model.js`, que también la usan otras pestañas. Los meses con IA y los que más la usan eran solo de esta pestaña y salieron de `ia.js` con ella. Las filas de cada lado (`filasDeIa`, en `ayudantes-pares.js`) y la tabla de según cómo sale (`ayudantes-calidad.js`) salen de las herramientas comunes de Métricas, que ya no las tienen: [ver-slas](../ver-slas/) lleva su propia versión de las dos.
@@ -28,4 +28,4 @@ Las pruebas encuentran las cajas de arriba y la tabla mes a mes por su marca `da
 
 ## Estilos
 
-`ver-uso-de-la-ia.css`: los colores del reparto (`.mt-ia0`, `.mt-ia1` y `.mt-ia2`), las cajas de arriba con su barra, su uso y sus tres primeros (`.mt-iaboxes`, `.mt-iabox`, `.mt-iause` y `.mt-iarank`), la barra de cada uso (`.mt-bt`) y la barra del reparto en la tabla mes a mes. El resto de la pestaña usa las clases de la hoja de Métricas (`web/src/metrics/metrics.css`), con sus colores.
+`ver-uso-de-la-ia.css`: los colores del reparto (`.mt-ia0`, `.mt-ia1` y `.mt-ia2`), las cajas de arriba con su barra, su uso y sus tres primeros (`.mt-iaboxes`, `.mt-iabox`, `.mt-iause` y `.mt-iarank`), la barra de cada uso (`.mt-bt`) y la barra del reparto en la tabla mes a mes. Antes, la hoja de la tabla de comparar del compartido. El resto de la pestaña usa las clases de la hoja de Métricas (`web/src/metrics/metrics.css`), con sus colores.
