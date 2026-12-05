@@ -101,7 +101,4 @@ export const MUTANTES = [
   { fichero: "../ayudantes-filas.js", busca: "x: paresDeSla(t.m, porLado.map((l) => l.filter(cumple)))", cambia: "x: paresDeSla(t.m, porLado)", pruebas: ["./slas.test.js"] },
   { fichero: "../ayudantes-filas.js", busca: "cls: `mt-clk ${t.focusCls(filtro)}`", cambia: "cls: 'mt-clk'", pruebas: ["./slas.test.js"] },
   { fichero: "../ayudantes-filas.js", busca: "{ label: total, x: paresDeSla(t.m, porLado), cls: 'mt-tot' }", cambia: "{ label: total, x: paresDeSla(t.m, porLado), cls: '' }", pruebas: ["./slas.test.js"] },
-  { fichero: "../ayudantes-tarjetas.js", busca: "m.DIMS.tj.get(i).includes(k)", cambia: "m.DIMS.tj.get(i).includes(0)", pruebas: ["./slas.test.js"] },
-  { fichero: "../ayudantes-tarjetas.js", busca: "`tj:${k}`", cambia: "'tj:0'", pruebas: ["./slas.test.js"] },
-  { fichero: "../ayudantes-tarjetas.js", busca: "[tarjeta, (i)", cambia: "['', (i)", pruebas: ["./slas.test.js"] },
 ];

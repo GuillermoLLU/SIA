@@ -1,0 +1,10 @@
+export const DESDE_ENERO = { BASE: Date.UTC(2026, 0, 1), S: { d0: 0 } };
+export const HERRAMIENTAS_DE_ENERO = { m: DESDE_ENERO, dayTicks: (m, n) => [{ k: 0, label: `días ${n}`, sub: null }] };
+export const TRES_INCIDENCIAS = { C: { rep: [100, 99800, 3 * 1440 + 10], res: [1440 + 5, -1, 3 * 1440 + 20], lm: [-1, -1, -1] }, OPEN: [0, 1, 0] };
+export const CANCELADA = { C: { rep: [100, 200], res: [-1, -1], lm: [2 * 1440 + 1, -1] }, OPEN: [0, 0] };
+export const RESUELTA_AL_EMPEZAR = { C: { rep: [0], res: [0], lm: [2000] }, OPEN: [0] };
+export const PERIODO_DE_62_DIAS = [0, 62 * 1440];
+export const TODOS_DEL_EQUIPO = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+export const PERIODO_LARGO = [0, 70 * 1440];
+export const PERIODO_CORTO = [2 * 43200, 2 * 43200 + 5 * 1440];
+export const UNA_PERSONA = [{ people: new Set([1]) }, null];

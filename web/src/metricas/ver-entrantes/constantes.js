@@ -2,7 +2,6 @@ import { enPorcentaje, numero } from '../compartido/ayudantes-formato.js';
 import { DIAS_PARA_VIEJA } from '../compartido/constantes-reglas.js';
 
 export const PLURALES = { CRITICAL: 'Críticas', HIGH: 'Altas', MEDIUM: 'Medias', LOW: 'Bajas' };
-export const TARJETAS = ['SGA', 'SISU', 'PRIO', 'Sin tarjeta'];
 export const NOMBRES_POR_DIA = { '% cerrado en el mes': '% cerrado el mismo día', 'De meses anteriores': 'De días anteriores' };
 export const DESPUES_DEL_PERIODO = 'Después del periodo, hasta hoy';
 export const FLUJO = [['res', 'Resueltas', 'mt-fl-res'], ['ven', 'Pendiente (proveedor)', 'mt-dn-prov'], ['cli', 'Pendiente (cliente)', 'mt-dn-cli']];

@@ -10,8 +10,7 @@ import { cifrasDeSla } from './ayudantes-sla.js';
 import { COLUMNAS_DE_CALIDAD } from './constantes-columnas.js';
 import { FICHA, FILTRO_DE_DEVUELTAS, FILTRO_DE_REABIERTAS } from './constantes.js';
 import { seccion } from '../compartido/ayudantes-seccion.js';
-import { filasPorTarjeta } from './ayudantes-tarjetas.js';
-import { filasPorPrioridad } from '../compartido/ayudantes-filas.js';
+import { filasPorPrioridad, filasPorTarjeta } from '../compartido/ayudantes-filas.js';
 
 const cifras = (t, filas) => {
   const { m } = t, { kpi } = t.ch, s = m.stats(filas), porPrioridad = cifrasDeSla(m)(filas);

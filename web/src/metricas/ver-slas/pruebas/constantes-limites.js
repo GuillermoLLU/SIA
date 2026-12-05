@@ -1,6 +1,7 @@
 import { columnasDe, filasDe, ladoDe } from './ayudantes-datos.js';
 
 const TROZOS_DE_MEJORES = [[1, 0, 10, 10, 1, 1], [1, 1, 10, 30, 1, 1], [2, 0, 9, 10, 1, 1], [2, 1, 10, 50, 1, 1], [3, 0, 10, 10, 1, 1], [3, 1, 10, 10.2, 1, 1], [4, 0, 10, 10, 1, 1], [4, 1, 10, -1, 1, 1]];
+const TROZOS_DE_POCAS_ALTAS = [[1, 0, 10, 10, 1, 1], [2, 0, 5, 10, 1, 1], [1, 1, 10, 10, 1, 1], [2, 1, 5, 500, 1, 1]];
 const TROZOS_AL_REVES = [[2, 0, 10, 10, 1, 1], [2, 1, 9, 50, 1, 1]];
 const TROZOS_DEL_MES_PEOR = [[1, 0, 35, 30, 1, 1], [1, 0, 35, 10, 2, 1]];
 const TROZOS_DE_JUSTO_TREINTA = [[1, 0, 30, 30, 1, 1], [1, 0, 40, 10, 2, 1]];
@@ -17,3 +18,4 @@ export const SIN_PRIORIDAD = { columnas: columnasDe(TROZOS_DE_SIN_PRIORIDAD), la
 export const CON_CUATRO = { columnas: columnasDe(TROZOS_CON_CUATRO), lado: ladoDe(TROZOS_CON_CUATRO), filas: filasDe(TROZOS_CON_CUATRO) };
 export const TURNO_PEOR = { ...MES_PEOR, columnas: { ...MES_PEOR.columnas, tu: MES_PEOR.columnas.me.map((k) => k - 1) } };
 export const TURNO_JUSTO_TREINTA = { ...JUSTO_TREINTA, columnas: { ...JUSTO_TREINTA.columnas, tu: JUSTO_TREINTA.columnas.me.map((k) => k - 1) } };
+export const POCAS_ALTAS = { columnas: columnasDe(TROZOS_DE_POCAS_ALTAS), lado: ladoDe(TROZOS_DE_POCAS_ALTAS), filas: filasDe(TROZOS_DE_POCAS_ALTAS) };

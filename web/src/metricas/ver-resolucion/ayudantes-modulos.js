@@ -1,7 +1,8 @@
 import { duracion, enPorcentaje } from '../compartido/ayudantes-formato.js';
 import { mediaEsperada, modulosPorLado, paresResueltos, personaFrenteAlEquipo } from './ayudantes-resolucion.js';
 import { COLUMNA_DE_RESUELTAS, COLUMNAS_DE_RESOLUCION } from './constantes-columnas.js';
-import { EMPRESAS, MODULOS_DE_LA_PERSONA } from './constantes.js';
+import { MODULOS_DE_LA_PERSONA } from './constantes.js';
+import { EMPRESAS } from '../compartido/constantes-lados.js';
 import { tablaDeComparar } from '../compartido/ayudantes-comparar.js';
 
 const repartir = (m, porLado) => (filas) => {

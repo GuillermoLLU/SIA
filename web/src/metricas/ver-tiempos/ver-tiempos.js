@@ -1,3 +1,4 @@
+import '../compartido/selectores.css';
 import './ver-tiempos.css';
 import { tarjetaDelDesglose } from './ayudantes-desglose.js';
 import { tarjetaDeFases } from './ayudantes-fases.js';

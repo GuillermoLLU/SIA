@@ -1,3 +1,4 @@
+import '../compartido/comparar.css';
 import './ver-uso-de-la-ia.css';
 import { comparar } from './ayudantes-comparar.js';
 import { vistaDeIa } from './ayudantes-vista.js';

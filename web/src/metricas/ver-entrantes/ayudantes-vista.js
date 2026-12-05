@@ -1,15 +1,14 @@
-import { filasPorPrioridad, losQueMas, mesesComoFilas } from '../compartido/ayudantes-filas.js';
+import { filasPorPrioridad, filasPorTarjeta, losQueMas, mesesComoFilas } from '../compartido/ayudantes-filas.js';
 import { mezclaComparada } from '../compartido/ayudantes-mezcla.js';
 import { cifrasDeEntrantes } from './ayudantes-cifras.js';
 import { entrantesFrenteAAtendidas } from './ayudantes-evolucion.js';
 import { comoFilas } from './ayudantes-filas.js';
 import { tablaDelLibro } from './ayudantes-tablas.js';
-import { TARJETAS } from './constantes.js';
 
 const loQueEntra = (m, filas) => [
   { head: 'Prioridad' }, ...comoFilas(filasPorPrioridad(m)),
   { head: 'Tipo de servicio' }, ...losQueMas(m, 'sv', filas, 4),
-  ...(m.CMP() ? [] : [{ head: 'Tarjeta', note: 'Una PRIO cuenta también en su SGA o SISU.' }, ...TARJETAS.map((c, k) => ({ label: c, test: (i) => m.DIMS.tj.get(i).includes(k), f: `tj:${k}` }))]),
+  ...(m.CMP() ? [] : [{ head: 'Tarjeta', note: 'Una PRIO cuenta también en su SGA o SISU.' }, ...comoFilas(filasPorTarjeta(m))]),
   { head: 'Tipo de operación' }, ...losQueMas(m, 'op', filas, 7),
 ];
 

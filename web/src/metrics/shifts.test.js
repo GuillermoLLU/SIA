@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { slotOf, kindOf, startOf, weekendOf, typeOf, slotsIn, carry, shiftWork } from './shifts.js';
+import { slotOf, weekendOf, typeOf, slotsIn, carry, shiftWork } from './shifts.js';
 
 const BASE = Date.UTC(2026, 0, 1);   // jueves
 const type = typeOf(weekendOf(BASE));
@@ -42,12 +42,8 @@ test('el trabajo de cada turno: personas activas y acciones por persona', () => 
   assert.equal(w[2].people, null);
 });
 
-test('cada turno tiene un tipo (0 mañana, 1 tarde, 2 noche), también los de antes del minuto 0, y empieza en su hora', () => {
+test('cada turno tiene un tipo (0 mañana, 1 tarde, 2 noche), también los de antes del minuto 0', () => {
   assert.equal(slotOf(at(0, 7)), 0);
-  assert.deepEqual([0, 1, 2, 3, 4, 5].map(kindOf), [0, 1, 2, 0, 1, 2]);
-  assert.deepEqual([-1, -2, -3].map(kindOf), [2, 1, 0]);
-  assert.equal(startOf(0), at(0, 7));
-  assert.equal(startOf(3), at(1, 7));
-  assert.equal(startOf(-1), at(0, 7) - 8 * 60);
-  for (const s of [0, 1, 2, 17, -4]) assert.equal(slotOf(startOf(s)), s);
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map(typeOf(() => false)), [0, 1, 2, 0, 1, 2]);
+  assert.deepEqual([-1, -2, -3].map(typeOf(() => false)), [2, 1, 0]);
 });

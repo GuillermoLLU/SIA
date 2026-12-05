@@ -12,7 +12,7 @@ const ayuda = (t, comparando) => `Cuántas había abiertas al acabar ${pasoElegi
 const tarjeta = (t, cuerpo, o) => t.ch.card('Evolución del backlog', `<div class="mt-evo-picks">${selectorDePasos(t.ui)}</div>${cuerpo}`, o);
 
 const delEquipo = (t, s, d0, dias) => {
-  const { m } = t, lado = m.S.sides[0], empresa = lado?.people ? 0 : lado?.company ?? 0;
+  const { m } = t, lado = m.S.sides[0], empresa = lado.people ? 0 : lado.company;
   return Math.max(0, ...s.en(backlogDeCadaDia(m, m.today(true, 'as').filter((i) => m.TEAM[i] === empresa), d0, dias)));
 };
 

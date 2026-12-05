@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pintar } from './ayudantes.js';
-import { conElMismoTrabajo, cuandoPasanAEnCurso, lasCifras, mesAMes, porTurno } from './ayudantes-trozos.js';
+import { conElMismoTrabajo, cuandoPasanAEnCurso, lasCifras, mesAMes, mesAMesComparando, porTurno } from './ayudantes-trozos.js';
 import { DOS_PERSONAS, EMPRESAS, EQUIPO_Y_PERSONA, PERSONA_Y_EQUIPO } from './constantes.js';
-import { AL_REVES, CON_CUATRO, JUSTO_TREINTA, LO_ESPERADO, MEJORES, MES_PEOR, SIN_PRIORIDAD, TURNO_JUSTO_TREINTA, TURNO_PEOR } from './constantes-limites.js';
-import { SALIDA_ABIERTAS_AHORA, SALIDA_CIFRAS_CON_FILTROS, SALIDA_CIFRAS_CON_FILTROS_EMPRESAS, SALIDA_CON_CUATRO, SALIDA_DE_UN_LADO, SALIDA_DOS_PERSONAS, SALIDA_EMPRESAS, SALIDA_EQUIPO_Y_PERSONA, SALIDA_INICIO_AL_REVES, SALIDA_INICIO_MEJORES, SALIDA_INICIO_SIN_PRIORIDAD, SALIDA_LO_ESPERADO, SALIDA_MES_JUSTO_TREINTA, SALIDA_MES_PEOR, SALIDA_PERSONA_Y_EQUIPO, SALIDA_SIN_ALTAS, SALIDA_SIN_FILAS, SALIDA_SIN_FILAS_EMPRESAS, SALIDA_SOLO_DEL_PERIODO, SALIDA_TURNO_JUSTO_TREINTA, SALIDA_TURNO_PEOR } from './constantes-salidas.js';
+import { AL_REVES, CON_CUATRO, JUSTO_TREINTA, LO_ESPERADO, MEJORES, MES_PEOR, POCAS_ALTAS, SIN_PRIORIDAD, TURNO_JUSTO_TREINTA, TURNO_PEOR } from './constantes-limites.js';
+import { SALIDA_ABIERTAS_AHORA, SALIDA_CIFRAS_CON_FILTROS, SALIDA_CIFRAS_CON_FILTROS_EMPRESAS, SALIDA_CON_CUATRO, SALIDA_DE_UN_LADO, SALIDA_DOS_PERSONAS, SALIDA_EMPRESAS, SALIDA_EQUIPO_Y_PERSONA, SALIDA_INICIO_AL_REVES, SALIDA_INICIO_MEJORES, SALIDA_INICIO_SIN_PRIORIDAD, SALIDA_LO_ESPERADO, SALIDA_MES_JUSTO_TREINTA, SALIDA_MES_PEOR, SALIDA_PERSONA_Y_EQUIPO, SALIDA_POCAS_ALTAS, SALIDA_SIN_ALTAS, SALIDA_SIN_FILAS, SALIDA_SIN_FILAS_EMPRESAS, SALIDA_SOLO_DEL_PERIODO, SALIDA_TURNO_JUSTO_TREINTA, SALIDA_TURNO_PEOR } from './constantes-salidas.js';
 
 test('SLAs de un lado, del periodo: el selector, las cifras, cuándo pasan a En curso, mes a mes, por turno, por prioridad y tarjeta y las fichas', () => {
   const { m, html } = pintar();
@@ -67,4 +67,8 @@ test('cuándo pasan a En curso: el tono de cada tramo, por la parte mayor de las
 
 test('por turno: en ocre un turno con al menos 30 incidencias que va claramente peor que el total, con el total en su tooltip; con justo 30, también', () => {
   assert.deepEqual([porTurno(pintar(TURNO_PEOR).html), porTurno(pintar(TURNO_JUSTO_TREINTA).html)], [SALIDA_TURNO_PEOR, SALIDA_TURNO_JUSTO_TREINTA]);
+});
+
+test('comparando mes a mes: lo dentro del SLA de las altas no se marca si un lado tiene menos de 10 altas, aunque tenga más incidencias', () => {
+  assert.equal(mesAMesComparando(pintar({ ...POCAS_ALTAS, lados: EMPRESAS }).html), SALIDA_POCAS_ALTAS);
 });

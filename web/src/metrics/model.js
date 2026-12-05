@@ -7,8 +7,9 @@ import { DIAS_DE_LA_SEMANA as DOWS } from './format-constants.js';
 import { MARCAS_DE_IA as IA_MARKS } from '../metricas/compartido/constantes-ia.js';
 import { tipoDeIa as iaKind } from '../metricas/compartido/ayudantes-ia.js';
 import { REABIERTA as REOPENED } from '../metricas/compartido/constantes-marcas.js';
+import { EMPRESAS as COMPANIES } from '../metricas/compartido/constantes-lados.js';
+import { TARJETAS as CARDS } from '../metricas/compartido/constantes-tarjetas.js';
 
-export const COMPANIES = ['Indra', 'T-Systems', 'Sin asignar / fuera'];
 export const SCOPE = { OUT: 0, SGA: 1, SISU: 2, REQUEST: 3 };
 // de quién son esas búsquedas: lo que cae en ellas (SGA, SISU o PRIO) y no tiene técnico es de Indra (TEAM): cuenta
 // en su lado en todas las pestañas, como en Equipo soporte
@@ -26,7 +27,6 @@ const SISU_MODULES = new Set(['PACKING', 'ORDERS', 'DEVOLUCION PRODUCTO', 'SORTI
 const SYSTEMS = ['SISU', 'SGA'];
 // Tarjetas: como reconoce el equipo su trabajo. SGA y SISU, por los filtros de Remedy (ámbito); PRIO, por la
 // etiqueta de priorizada por negocio, que va además de su SGA o SISU. 3: sin tarjeta.
-export const CARDS = ['SGA', 'SISU', 'PRIO', 'Sin tarjeta'];
 
 const SITUATIONS = ['En curso', 'Sin tocar', 'Devuelta a Asignada', 'Espera tercero', 'Espera cliente', 'Espera otro motivo', 'Cerrada'];
 
@@ -54,7 +54,7 @@ const QUALITY_NAMES = ['Reabierta', 'Devuelta a cola', 'Cerrada sin pasar por En
   'Sin tipología', 'Título sin descripción', 'Cerrada sin texto de resolución', 'Ninguna'];
 
 const DAY = 1440;
-export const ACTIVE_DAYS = 30;   // el equipo de una empresa, comparando con personas: quien ha tenido actividad en estos días antes del final del periodo
+const ACTIVE_DAYS = 30;   // el equipo de una empresa, comparando con personas: quien ha tenido actividad en estos días antes del final del periodo
 
 const quant = (arr, p) => { if (!arr.length) return null; const a = Float64Array.from(arr).sort(); return a[Math.min(a.length - 1, Math.floor(a.length * p))]; };
 const mean = (arr) => { if (!arr.length) return null; let t = 0; for (const x of arr) t += x; return t / arr.length; };
@@ -208,7 +208,7 @@ export const createModel = (data) => {
   const CO = () => (S.sides[1] ? [0, 1] : [0]);
   const CMP = () => !!S.sides[1];
   const sideName = (k) => {
-    const s = S.sides[k], o = S.sides[1 - k];
+    const s = S.sides[k];
     if (!s) return '';
     if (s.people) {
       const n = s.people.size;

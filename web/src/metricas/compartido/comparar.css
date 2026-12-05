@@ -1,0 +1,21 @@
+.mt-view table.mt-led2 th.mt-led-m { padding: 4px 6px; text-align: center; }
+.mt-view table.mt-led2 th.mt-led-side { padding: 0 6px 5px; text-align: center; }
+.mt-view table.mt-led2 th.mt-led-side i { display: inline-block; width: 18px; height: 4px; }
+.mt-view table.mt-led2 td.mt-num { padding: 4px 6px; text-align: center; }
+.mt-view table.mt-led2 td.mt-msep { border-left: 1px dashed var(--mt-line); }
+.mt-view table.mt-led2 td.mt-gsep { border-left: 1px solid var(--mt-line); }
+.mt-view table.mt-led2 td.mt-better { font-weight: 650; color: var(--mt-good); background: color-mix(in srgb, var(--mt-good) 9%, transparent); }
+.mt-view table.mt-led2 td.mt-warn { font-weight: 650; color: color-mix(in srgb, #c98a2b 70%, var(--text)); background: color-mix(in srgb, #c98a2b 16%, var(--mt-card)); }
+.mt-view table.mt-pair col.mt-first { width: 15%; }
+.mt-view table.mt-pair td.mt-r { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mt-view table.mt-pair th.mt-gsep { border-left: 1px solid var(--mt-line); }
+.mt-view table.mt-pair th.mt-msep { border-left: 1px dashed var(--mt-line); }
+.mt-view table.mt-pair tr.mt-cgrp th + th { border-left: 1px solid var(--mt-line); }
+.mt-view table.mt-pair-b col.mt-first:first-child { width: 110px; } .mt-view table.mt-pair-b col.mt-first + col.mt-first { width: 19%; }
+.mt-view table.mt-pair th.mt-gl { padding: 9px 10px; font-size: 11px; font-weight: 700; letter-spacing: .4px; text-align: left; vertical-align: top; text-transform: uppercase; white-space: normal; color: var(--text); background: var(--mt-soft); }
+.mt-view table.mt-pair th.mt-gl small { display: block; margin-top: 4px; font-size: 11px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--mt-low); }
+.mt-view table.mt-pair tr.mt-gfirst > * { border-top: 3px solid var(--mt-line); }
+.mt-warn { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; background: color-mix(in srgb, var(--mt-bad) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--mt-bad) 40%, transparent); }
+.mt-warn svg { flex: none; width: 22px; height: 22px; margin-top: 1px; color: var(--mt-bad); }
+.mt-warn b { display: block; margin-bottom: 4px; font-size: 14px; font-weight: 600; color: var(--text); }
+.mt-warn span { font-size: 12.5px; line-height: 1.5; color: var(--mt-low); }

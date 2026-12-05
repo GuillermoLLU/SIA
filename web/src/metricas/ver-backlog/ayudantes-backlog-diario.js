@@ -20,7 +20,7 @@ export const backlogDeCadaDia = (m, filas, d0, n) => {
 
 export const tendencia = (v) => {
   const n = v.length;
-  if (n < 2) return { a: v[0] ?? 0, b: 0 };
+  if (n < 2) return { a: v[0], b: 0 };
   const mx = (n - 1) / 2, my = v.reduce((s, y) => s + y, 0) / n;
   let sxy = 0, sxx = 0;
   v.forEach((y, x) => { sxy += (x - mx) * (y - my); sxx += (x - mx) ** 2; });

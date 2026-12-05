@@ -1,3 +1,4 @@
+import '../compartido/mezcla.css';
 import './ver-modulos.css';
 import { abiertasAhora } from './ayudantes-abiertas.js';
 import { vistaDeEquipo } from './ayudantes-equipo.js';

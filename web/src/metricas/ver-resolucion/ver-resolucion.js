@@ -1,3 +1,4 @@
+import '../compartido/comparar.css';
 import './ver-resolucion.css';
 import { comparar } from './ayudantes-comparar.js';
 import { vistaDeResolucion } from './ayudantes-vista.js';

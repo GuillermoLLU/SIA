@@ -20,7 +20,7 @@ const nota = (m, d0, flujo, todo, total) => (i) => `${m.dayName(d0 + i * DIA)}\n
   + `\nAtendidas de las que entraron ese día: ${numero(todo(i))} (${FLUJO.map(([k, l]) => `${numero(flujo[k][i])} ${l.toLowerCase()}`).join(', ')})`
   + (total ? `\nAtendidas del backlog: ${numero(flujo.bkl[i])}\nEn total: ${numero(todo(i) + flujo.bkl[i])}` : '');
 
-const leyenda = (ui, flujo, hechas, delBacklog, total) => `<div class="mt-legend"><span><i class="mt-dn-sw mt-dn-asig"></i>Entrantes</span>${FLUJO.map(([k, l, cls]) => clave(ui, k, l, cls)).join('')}
+const leyenda = (ui, flujo, hechas, delBacklog, total) => `<div class="mt-legend" data-marca="leyenda-de-lo-atendido"><span><i class="mt-dn-sw mt-dn-asig"></i>Entrantes</span>${FLUJO.map(([k, l, cls]) => clave(ui, k, l, cls)).join('')}
       ${total ? clave(ui, 'bkl', 'Atendidas del backlog', 'mt-fl-bkl', DEL_BACKLOG) : ''}
       <span class="mt-mut">En el periodo${enFoco(ui).length > 0 ? ', con lo marcado' : ''}: ${numero(suma(flujo.inc))} entrantes · ${numero(suma(hechas))} atendidas el día que entraron (${suma(flujo.inc) ? enPorcentaje(suma(hechas) / suma(flujo.inc)) : '—'})${total ? ` · ${numero(suma(delBacklog))} del backlog` : ''}</span></div>`;
 

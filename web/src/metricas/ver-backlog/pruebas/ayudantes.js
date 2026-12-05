@@ -1,12 +1,12 @@
 import { crearPestanaBacklog } from '../ver-backlog.js';
 import { COLUMNAS, ESTADOS, LADO, MES, NOMBRES, PERSONAS, PLAZOS, PRIORIDADES, UN_LADO } from './constantes.js';
 
-const modeloDePrueba = ({ lados = UN_LADO, columnas = COLUMNAS, elegido = {}, porPersona = false, snap = 130000, cabezas = [1, 1], dias = 30 }) => {
+const modeloDePrueba = ({ lados = UN_LADO, columnas = COLUMNAS, elegido = {}, porPersona = false, snap = 130000, cabezas = [1, 1], dias = 30, periodo = [2 * MES, 2 * MES + 40000], desde = 0, equipo = LADO }) => {
   const filas = columnas.rep.map((_, i) => i), anchos = [];
   return {
-    C: columnas, OPEN: columnas.ab, SIDE: LADO, SNAP: snap, SLA: PLAZOS, S: { d0: 2 * MES, d1: 2 * MES + 40000, f: elegido, sides: lados }, BASE: Date.UTC(2026, 0, 1), MIN_D: 0, END_D: 3 * MES, TEAM: LADO, anchos, CRIT: 1, PRIOS: [1, 2], DI: { status: ESTADOS, prio: PRIORIDADES }, NAMES: () => NOMBRES,
+    C: columnas, OPEN: columnas.ab, SIDE: LADO, SNAP: snap, SLA: PLAZOS, S: { d0: periodo[0], d1: periodo[1], f: elegido, sides: lados }, BASE: Date.UTC(2026, 0, 1), MIN_D: desde, END_D: 3 * MES, TEAM: equipo, anchos, CRIT: 1, PRIOS: [1, 2], DI: { status: ESTADOS, prio: PRIORIDADES }, NAMES: () => NOMBRES,
     heads: (k) => new Set(Array.from({ length: cabezas[k] }, (_, j) => j)), periodSlots: () => [dias, dias, dias],
-    CMP: () => lados[1] !== null, CO: () => (lados[1] ? [0, 1] : [0]), bySide: (l) => [0, 1, 2].map((k) => l.filter((i) => LADO[i] === k)), today: () => filas, dayName: (minuto) => `día ${Math.floor(minuto / 1440)}`,
+    CMP: () => lados[1] !== null, CO: () => (lados[1] ? [0, 1] : [0]), bySide: (l) => [0, 1, 2].map((k) => l.filter((i) => LADO[i] === k)), today: (sinFiltro = false, dim = null) => (dim && !sinFiltro ? filas.filter((i) => LADO[i] === 0) : filas), dayName: (minuto) => `día ${Math.floor(minuto / 1440)}`,
     perHead: () => porPersona, monthAt: (minuto) => Math.floor(minuto / MES), monthName: (k) => `mes ${k}`,
     widen: (l, dims, o = {}) => { anchos.push(`${dims.join(',')}:${o.now}:${l.length}/${filas.filter(o.keep ?? (() => true)).length}`); return l; },
     isSel: (dim, k) => !!elegido[dim]?.has(k), anySel: (dim) => !!elegido[dim]?.size,
@@ -33,9 +33,9 @@ const herramientasDePrueba = (m, ui, { cabezas = [1, 1] }) => ({
   },
   name: (k) => NOMBRES[k],
   grid: (...partes) => `<grid>${partes.join('')}</grid>`,
-  dayTicks: (m0, n) => [{ k: 0, label: `0 de ${n}`, sub: 'mes' }, { k: n - 1, label: `${n - 1}`, sub: null }],
+  dayTicks: (m0, n) => [{ k: 0, label: `0 de ${n}`, sub: n > 7 ? 'mes' : null }, { k: n - 1, label: `${n - 1}`, sub: null }],
   yGrid: (dibujo, y, max) => `<rejilla ${dibujo.W} ${max.toFixed(1)}>`,
-  lineScale: (valores, n, dibujo) => ({ max: Math.max(1, ...valores), x: (i) => dibujo.L + i * 10, y: (v) => dibujo.T + v }),
+  lineScale: (valores, n, dibujo) => ({ max: Math.max(1, ...valores), x: (i) => dibujo.L + i * (dibujo.W - dibujo.L - dibujo.R) / Math.max(n, 1), y: (v) => dibujo.T + v }),
   focusCls: (f) => (f === 'sit:1|sit:2' ? 'mt-focus' : ''),
   escd: (i) => m.C.vt[i] > 0,
   heads: () => cabezas,

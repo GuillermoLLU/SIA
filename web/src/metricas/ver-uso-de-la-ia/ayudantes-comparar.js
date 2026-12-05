@@ -36,7 +36,7 @@ const segunComoSale = (t, porLado, lados, notas) => t.ch.card('Según cómo sale
     { label: 'Todas las resueltas', x: porLado.slice(0, 2).map((l, j) => ({ r: t.m.stats(l.filter(t.solved)), H: lados[j].H })), cls: 'mt-tot' }], (x) => x.r.resolved, [['Volumen', 1], ['Resolución', 2], ['Seguimiento', 2]]),
 { span: 's12', sub: `Lo resuelto de cada uno, según sus marcas de IA. ${notas}` });
 
-const moduloAModulo = (t, filas, modulos, primero, notas) => t.ch.card('Módulo a módulo', tablaDeComparar(t.m, 'Módulo', [PARES.vol, PARES.ia, PARES.share, PARES.ok, PARES.fail, PARES.avg], filasDeIa(t, filas, modulos, 'Todo'), (x) => x.n, [['Volumen', 1], ['Uso de IA', 2], ['Cómo sale, de las de IA', 2], ['Resolución', 1]]),
+const moduloAModulo = (t, filas, modulos, primero, notas) => t.ch.card('Módulo a módulo', tablaDeComparar(t.m, 'Módulo', [PARES.vol, PARES.ia, PARES.share, PARES.ok, PARES.fail, PARES.avg], filasDeIa(t, filas, modulos, 'Todo'), undefined, [['Volumen', 1], ['Uso de IA', 2], ['Cómo sale, de las de IA', 2], ['Resolución', 1]]),
   { span: 's12', sub: `Los 15 módulos con más incidencias de ${esc(t.name(primero))}; cada uno, frente al otro en el mismo módulo. ${notas} Clic en un módulo para filtrar.` });
 
 export const comparar = (t, filas) => {
@@ -46,10 +46,10 @@ export const comparar = (t, filas) => {
   return t.grid(t.ask('ia'),
     ch.kpis(...cifrasDeArriba(t, porLado, lados, { porPersona, equipo }).filter(Boolean)),
     seccion('¿Cuánto la usamos?'),
-    ch.card('Mes a mes', tablaDeComparar(t.m, 'Mes de apertura', [PARES.vol, PARES.ia, PARES.share, PARES.ok, PARES.fail, ...(porPersona ? [PARES.avg] : [])], filasDeIa(t, filas, mesesComoFilas(t.m), 'Total'), (x) => x.n, [['Volumen', 1], ['Uso de IA', 2], ['Cómo sale, de las de IA', 2], ...(porPersona ? [['Resolución', 1]] : [])]),
+    ch.card('Mes a mes', tablaDeComparar(t.m, 'Mes de apertura', [PARES.vol, PARES.ia, PARES.share, PARES.ok, PARES.fail, ...(porPersona ? [PARES.avg] : [])], filasDeIa(t, filas, mesesComoFilas(t.m), 'Total'), undefined, [['Volumen', 1], ['Uso de IA', 2], ['Cómo sale, de las de IA', 2], ...(porPersona ? [['Resolución', 1]] : [])]),
       { span: 's12', sub: `${NOTA_DEL_MES} ${notas} Clic en un mes para filtrar.` }),
     seccion('¿En qué trabajo la usamos?'),
-    ch.card('En qué trabajo', tablaDeComparar(t.m, 'Corte', [PARES.vol, PARES.ia, PARES.share, PARES.part, PARES.ok, PARES.fail], filasDelTrabajo(t, filas), (x) => x.n, GRUPOS_DEL_TRABAJO),
+    ch.card('En qué trabajo', tablaDeComparar(t.m, 'Corte', [PARES.vol, PARES.ia, PARES.share, PARES.part, PARES.ok, PARES.fail], filasDelTrabajo(t, filas), undefined, GRUPOS_DEL_TRABAJO),
       { span: 's12', sub: `«% de su IA»: de todas las incidencias con IA de cada uno, las de esta fila (cada bloque suma el 100 %). ${notas} Clic en una fila para filtrar.` }),
     porPersona && modulos.length ? moduloAModulo(t, filas, modulos, primero, notas) : '',
     porPersona ? seccion('¿Cómo sale?') : '',

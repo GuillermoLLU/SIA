@@ -1,3 +1,5 @@
+import '../compartido/mezcla.css';
+import '../compartido/selectores.css';
 import './ver-backlog.css';
 import { pintarBacklog } from './ayudantes-vista.js';
 

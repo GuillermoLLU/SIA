@@ -4,7 +4,7 @@ import { DESPUES_DEL_PERIODO } from './constantes.js';
 
 const resueltaEl = (m, i) => (!m.OPEN[i] && m.C.res[i] >= 0 ? m.C.res[i] : null);
 
-export const tramosDelPeriodo = (m) => {
+const tramosDelPeriodo = (m) => {
   const { S } = m;
   if (!m.daily()) return Array.from({ length: S.to - S.from + 1 }, (_, j) => S.from + j).map((k) => ({ label: m.monthName(k) + (k === m.LASTM ? '*' : ''), from: Math.max(m.minuteOf(k), S.d0), to: Math.min(m.minuteOf(k + 1), S.d1), f: `month:${k}` }));
   return Array.from({ length: Math.round((S.d1 - S.d0) / DIA) }, (_, j) => ({ label: m.dayName(S.d0 + j * DIA), from: S.d0 + j * DIA, to: S.d0 + (j + 1) * DIA }));

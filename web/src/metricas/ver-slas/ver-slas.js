@@ -1,3 +1,4 @@
+import '../compartido/comparar.css';
 import './ver-slas.css';
 import { abiertasAhora } from './ayudantes-abiertas.js';
 import { pintarSlas } from './ayudantes-pintar.js';

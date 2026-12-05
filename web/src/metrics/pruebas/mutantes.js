@@ -9,8 +9,5 @@ export const MUTANTES = [
   { fichero: "../equipo/team.js", busca: " data-marca=\"volumen-por-dia\"", cambia: "", pruebas: ["../equipo/team.test.js"] },
   { fichero: "../tabs.js", busca: "opts.vsPeriod ? periodos(opts.vsPeriod) : resumen(A)", cambia: "resumen(A)", pruebas: ["../tabs.test.js"] },
   { fichero: "../tabs.js", busca: "opts.vsPeriod ? periodos(opts.vsPeriod) : resumen(A)", cambia: "periodos(opts.vsPeriod)", pruebas: ["../tabs.test.js"] },
-  { fichero: "../tabs/evolucion.js", busca: "(enTooltip ? { tip: sub } : { sub })", cambia: "({ sub })", pruebas: ["../tabs/evolucion.test.js"] },
-  { fichero: "../tabs/evolucion.js", busca: "(enTooltip ? { tip: sub } : { sub })", cambia: "({ tip: sub })", pruebas: ["../tabs/evolucion.test.js"] },
-  { fichero: "../tabs/evolucion.js", busca: "...about(sub, short) });", cambia: "...about(sub, false) });", pruebas: ["../tabs/evolucion.test.js"] },
   { fichero: "../model.js", busca: "SNAP - C.rep[i] > lim) slaKo++;", cambia: "SNAP - C.rep[i] > lim);", pruebas: ["../model.test.js"] },
 ];

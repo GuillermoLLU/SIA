@@ -1,5 +1,3 @@
-export const EMPRESAS = ['Indra', 'T-Systems', 'Sin asignar / fuera'];
-export const TARJETAS = ['SGA', 'SISU', 'PRIO', 'Sin tarjeta'];
 export const MODULOS_DE_LA_PERSONA = 15;
 export const SIN_RESOLVER = 8;
 export const ESCALADA = 131072;

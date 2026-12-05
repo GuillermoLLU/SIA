@@ -1,0 +1,41 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { pintar } from './ayudantes.js';
+import { DIA_A_DIA, EMPRESAS, HASTA_LA_FOTO, PERSONA_Y_EMPRESA, SIN_DIAS_DE_CAMBIO, SIN_ENTRADAS } from './constantes.js';
+import * as S from './constantes-salidas.js';
+
+test('Entrantes de un lado: las cifras, lo que entra frente a lo atendido, mes a mes con lo de después del periodo y qué entra cada mes', () => {
+  assert.equal(pintar(), S.SALIDA_DE_UN_LADO);
+});
+
+test('comparando empresas: cada dato en dos columnas, en relación a lo que entra, y qué recibe cada una, sin tarjetas', () => {
+  assert.equal(pintar({ lados: EMPRESAS }), S.SALIDA_EMPRESAS);
+});
+
+test('una persona frente a su empresa: el volumen por persona y la media del equipo', () => {
+  assert.equal(pintar({ lados: PERSONA_Y_EMPRESA, porPersona: true }), S.SALIDA_POR_PERSONA);
+});
+
+test('un periodo de días: día a día, también comparando, y sin días en el periodo cuenta uno', () => {
+  assert.deepEqual([pintar({ periodo: DIA_A_DIA, dias: 0 }), pintar({ lados: EMPRESAS, periodo: DIA_A_DIA })], [S.SALIDA_DIA_A_DIA, S.SALIDA_DIA_A_DIA_EMPRESAS]);
+});
+
+test('frente a todo lo atendido: lo del backlog encima; con el foco en una serie, las demás apagadas y fuera de las cifras', () => {
+  assert.deepEqual([pintar({}, { evo: 'flowAll' }), pintar({}, { evo: 'flowAll', flowFocus: ['res'] }), pintar({ lados: EMPRESAS }, { evo: 'flowAll', flowFocus: ['bkl'] })], [S.SALIDA_TODO_LO_ATENDIDO, S.SALIDA_CON_EL_BACKLOG, S.SALIDA_SIN_EL_BACKLOG]);
+});
+
+test('el tramo de después del periodo: solo si el periodo acaba antes de la foto o justo en ella', () => {
+  assert.deepEqual([pintar({ foto: HASTA_LA_FOTO - 1 }), pintar({ foto: HASTA_LA_FOTO })], [S.SALIDA_HASTA_LA_FOTO, S.SALIDA_JUSTO_EN_LA_FOTO]);
+});
+
+test('sin filas: las cifras sin dato', () => {
+  assert.equal(pintar({ filas: [] }), S.SALIDA_SIN_FILAS);
+});
+
+test('sin los días en que pasaron a Resuelta, a proveedor o a cliente: nada atendido el día que entró', () => {
+  assert.equal(pintar({ columnas: SIN_DIAS_DE_CAMBIO }), S.SALIDA_SIN_DIAS_DE_CAMBIO);
+});
+
+test('un periodo en el que no entra nada: lo atendido el día que entró, sin porcentaje', () => {
+  assert.equal(pintar({ periodo: SIN_ENTRADAS }), S.SALIDA_SIN_ENTRADAS);
+});

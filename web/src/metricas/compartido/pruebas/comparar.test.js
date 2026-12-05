@@ -19,13 +19,14 @@ test('en ocre, el más alto de un aviso; sin cuántas cuentan, lo resuelto de ca
 
 test('la tabla: leyenda, dos columnas por dato, grupos y bloques con el título a la izquierda', () => {
   const html = tablaDeComparar(MODELO_DE_EMPRESAS, 'Corte', [PARTE, ['Incidencias', (x) => x.n, String]],
-    [{ head: 'Prioridad', note: 'por su prioridad', rows: [fila('Alta', 0.6, 0.4), fila('Baja', 0.2, 0.2)] }, { ...fila('Todo', 0.5, 0.3), cls: 'mt-tot' }], undefined, [['Cómo sale', 1], ['Volumen', 1]]);
+    [{ head: 'Prioridad', note: 'por su prioridad', rows: [fila('Alta', 0.6, 0.4), { ...fila('Baja', 0.2, 0.2), cls: 'mt-propia' }] }, { ...fila('Todo', 0.5, 0.3), cls: 'mt-tot' }], undefined, [['Cómo sale', 1], ['Volumen', 1]]);
   assert.match(html, /<span><i class="mt-c0"><\/i>Indra<\/span><span><i class="mt-c1"><\/i>T-Systems<\/span>/);
   assert.match(html, /<th colspan="2"><\/th><th colspan="2">Cómo sale<\/th><th colspan="2">Volumen<\/th>/);
   assert.match(html, /<th class="mt-gl" rowspan="2">Prioridad<small>por su prioridad<\/small><\/th>/);
   assert.equal((html.match(/mt-better/g) || []).length, 2);
   assert.match(html, /<tr class="mt-tot" ><td class="mt-r" colspan="2"/);
   assert.equal((html.match(/<td class="mt-num/g) || []).length, 3 * 2 * 2);
+  assert.deepEqual([(html.match(/<td class="mt-r" colspan="2"/g) || []).length, /<tr class="mt-propia " >/.test(html)], [1, true]);
 });
 
 test('sin grupos, cada dato con su línea continua; con grupos, discontinua dentro del grupo', () => {
