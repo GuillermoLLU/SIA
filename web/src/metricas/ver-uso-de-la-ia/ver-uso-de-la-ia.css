@@ -1,3 +1,5 @@
+.mt-bt { display: flex; height: 14px; overflow: hidden; background: var(--mt-track); }
+.mt-bt i { display: block; height: 100%; }
 .mt-ia0 { background: var(--mt-c0); } .mt-ia1 { background: color-mix(in srgb, #b5524a 80%, var(--text)); } .mt-ia2 { background: var(--mt-c2); }
 .mt-iaboxes { grid-column: span 12; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .mt-iabox { display: flex; flex-direction: column; padding: 13px 16px; background: var(--mt-card); border: 1px solid var(--mt-line); box-shadow: var(--mt-shadow); }
