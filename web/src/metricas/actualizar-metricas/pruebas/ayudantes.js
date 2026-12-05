@@ -41,6 +41,8 @@ export const pieza = (marca) => document.querySelector(conMarca(marca));
 
 export const pulsar = (elemento) => elemento.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
 
+export const apretar = (elemento) => elemento.dispatchEvent(new window.MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+
 export const pasar = async (t, ms) => {
   t.mock.timers.tick(ms);
   await asentar();

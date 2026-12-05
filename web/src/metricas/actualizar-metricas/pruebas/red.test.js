@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
-import { anotarElFoco, avances, enEspera, enOrden, fallaLaRed, montarMetricas, pieza, pulsar, respondeCon } from './ayudantes.js';
+import { anotarElFoco, apretar, avances, enEspera, enOrden, fallaLaRed, montarMetricas, pieza, pulsar, respondeCon } from './ayudantes.js';
 import { FUERA_DE_LA_VPN, SIN_USUARIO } from './constantes.js';
 
 test('fuera de la VPN: el aviso de la red tapa Métricas, sin capa de avance ni botón ocupado, con el foco en Reintentar', async (t) => {
@@ -13,14 +13,24 @@ test('fuera de la VPN: el aviso de la red tapa Métricas, sin capa de avance ni 
   assert.deepEqual([pedidas.length, sucesos, Boolean(pieza('capa-de-la-actualizacion')), raiz.classList.contains('mt-updating'), pieza('pagina-de-metricas').inert, document.activeElement === reintentar, foco, raiz.lastElementChild === pieza('aviso-de-red-de-la-actualizacion')], [1, [], false, true, true, true, [{ preventScroll: true }], true]);
 });
 
-test('un clic fuera del aviso lo cierra y deja usar Métricas; uno dentro, no', async (t) => {
+test('apretar en el fondo del aviso lo cierra y deja usar Métricas; apretar o pulsar dentro de la tarjeta, no', async (t) => {
   const { raiz, actualizar } = montarMetricas(t, { 'GET /api/metrics/ready': respondeCon(503, FUERA_DE_LA_VPN) });
   actualizar();
   await asentar();
+  apretar(pieza('aviso-de-red-de-la-actualizacion').firstElementChild);
   pulsar(pieza('aviso-de-red-de-la-actualizacion').firstElementChild);
   assert.equal(Boolean(pieza('aviso-de-red-de-la-actualizacion')), true);
-  pulsar(pieza('aviso-de-red-de-la-actualizacion'));
+  apretar(pieza('aviso-de-red-de-la-actualizacion'));
   assert.deepEqual([Boolean(pieza('aviso-de-red-de-la-actualizacion')), raiz.classList.contains('mt-updating'), pieza('pagina-de-metricas').inert], [false, false, false]);
+});
+
+test('apretar dentro de la tarjeta y soltar en el fondo, como al seleccionar su texto y pasarse, no cierra el aviso', async (t) => {
+  const { actualizar } = montarMetricas(t, { 'GET /api/metrics/ready': respondeCon(503, FUERA_DE_LA_VPN) });
+  actualizar();
+  await asentar();
+  apretar(pieza('aviso-de-red-de-la-actualizacion').firstElementChild);
+  pulsar(pieza('aviso-de-red-de-la-actualizacion'));
+  assert.equal(Boolean(pieza('aviso-de-red-de-la-actualizacion')), true);
 });
 
 test('Reintentar se apaga y vuelve a comprobar; si sigue faltando, el aviso se sacude y se queda solo uno', async (t) => {

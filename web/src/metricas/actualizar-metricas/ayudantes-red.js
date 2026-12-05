@@ -13,10 +13,13 @@ const reintentarDesde = (boton, reintentar) => {
   reintentar();
 };
 
-const alPulsarElAviso = (evento, raiz, reintentar) => {
+const alPulsarElAviso = (evento, reintentar) => {
   const boton = evento.target.closest('[data-net-retry]');
-  if (boton) return reintentarDesde(boton, reintentar);
-  if (!evento.currentTarget.firstElementChild.contains(evento.target)) quitarElAvisoDeRed(raiz);
+  if (boton) reintentarDesde(boton, reintentar);
+};
+
+const alApretarElAviso = (evento, raiz) => {
+  if (evento.target === evento.currentTarget) quitarElAvisoDeRed(raiz);
 };
 
 const ponerLaCaja = (raiz, reintentar) => {
@@ -24,7 +27,8 @@ const ponerLaCaja = (raiz, reintentar) => {
   caja.className = 'mt-loading mt-net';
   caja.dataset.marca = 'aviso-de-red-de-la-actualizacion';
   caja.innerHTML = '<div class="mt-load-card net-warn" role="alert"></div>';
-  caja.addEventListener('click', (evento) => alPulsarElAviso(evento, raiz, reintentar));
+  caja.addEventListener('mousedown', (evento) => alApretarElAviso(evento, raiz));
+  caja.addEventListener('click', (evento) => alPulsarElAviso(evento, reintentar));
   for (const hijo of raiz.children) hijo.inert = true;
   raiz.classList.add('mt-updating');
   raiz.append(caja);
