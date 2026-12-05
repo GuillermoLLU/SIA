@@ -4,7 +4,7 @@ import { createModel } from '../model.js';
 import { createCharts } from '../charts.js';
 import { createTabs } from '../tabs.js';
 import { data, SNAP } from '../fixture.js';
-import { dur } from '../format.js';
+import { duracion as dur } from '../../metricas/compartido/ayudantes-formato.js';
 const REASONS = data().pendingReasons;
 
 // De Indra (ANA): la 1 y la 3, en Pendiente de cliente; la 4, en Pendiente de un tercero. La 1, abierta hace mucho, sin

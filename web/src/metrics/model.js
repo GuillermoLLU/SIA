@@ -1,4 +1,5 @@
-import { MONTHS, DOWS, nice, title, dur } from './format.js';
+import { enEspanol as nice, comoTitulo as title, duracion as dur } from '../metricas/compartido/ayudantes-formato.js';
+import { MESES as MONTHS, DIAS_DE_LA_SEMANA as DOWS } from '../metricas/compartido/constantes-formato.js';
 import { SHIFTS, SHIFT_HOURS, DAYS, slotOf, weekendOf, typeOf, slotsIn, carry, shiftWork } from './shifts.js';
 import { IA_MARKS, IA_NAMES, iaKind } from './ia.js';
 import { SISU_SHIFTS, SISU_SHIFT_HOURS, shiftOf as sisuShiftOf } from './sisu-shifts.js';

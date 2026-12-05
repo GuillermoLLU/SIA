@@ -2,7 +2,7 @@
 // para verla y para exportarla a CSV. En el Resumen, lo abierto ahora que pasa los filtros y los lados de arriba
 // (sheetOf); en Equipo soporte, lo que hay en su panel. m: el modelo (model.js).
 import { esc } from '../ui/html.js';
-import { nice, title, num, dur, dmy } from './format.js';
+import { enEspanol as nice, comoTitulo as title, numero as num, duracion as dur, fechaCorta as dmy } from '../metricas/compartido/ayudantes-formato.js';
 import { cellValue, orderOf } from './table-sort.js';
 
 export const REMEDY = 'https://itx.onbmc.com/arsys/servlet/ViewFormServlet?server=onbmc-s&form=HPD:Help+Desk&qual=%271000000161%27%3D%22';

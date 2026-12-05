@@ -3,7 +3,7 @@
 // reparto por tramos, tabla dinámica de calidad). createCommon las prepara una vez para un modelo (m), unas
 // gráficas (ch) y el estado de la vista (ui); cada pestaña recibe ese conjunto y saca de él lo que necesita.
 import { esc } from '../../ui/html.js';
-import { num, dec, pct, dur, nice } from '../format.js';
+import { numero as num, decimal as dec, enPorcentaje as pct, duracion as dur, enEspanol as nice } from '../../metricas/compartido/ayudantes-formato.js';
 import { COMPANIES, CARDS, ACTIVE_DAYS, share, slaText } from '../model.js';
 import { SHIFTS, SHIFT_HOURS } from '../shifts.js';
 import { pairTable as pairTableOf } from '../pair-table.js';

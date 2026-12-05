@@ -34,7 +34,6 @@ export const MUTANTES = [
   { fichero: '../ayudantes-aviso.js', busca: '${numero(cuentas.inserted)} nuevas', cambia: '${numero(cuentas.updated)} nuevas', pruebas: ['./aviso.test.js'] },
   { fichero: '../ayudantes-aviso.js', busca: "datos?.meta.jira?.message ? ` Jira: ${datos.meta.jira.message}` : ''", cambia: "''", pruebas: ['./aviso.test.js'] },
   { fichero: '../ayudantes-aviso.js', busca: "datos?.meta.jira?.message ? ` Jira", cambia: "datos ? ` Jira", pruebas: ['./aviso.test.js'] },
-  { fichero: '../ayudantes-numeros.js', busca: 'CIFRAS.format(Math.round(n))', cambia: 'CIFRAS.format(n)', pruebas: ['./aviso.test.js'] },
   { fichero: '../ayudantes-bridge.js', busca: "api('/metrics/ready')", cambia: "api('/metrics')", pruebas: ['./bridge.test.js'] },
   { fichero: '../ayudantes-bridge.js', busca: "...(rango ? { body: rango } : {})", cambia: "body: rango", pruebas: ['./bridge.test.js'] },
   { fichero: '../ayudantes-bridge.js', busca: "api('/metrics/cancel', { method: 'POST' })", cambia: "api('/metrics/cancel')", pruebas: ['./bridge.test.js'] },

@@ -6,7 +6,7 @@
 // Comparando (SISU frente a SGA o, en la barra de arriba, una persona frente a otra), cada gráfica, una por lado, y en
 // cada indicador las cifras de los dos: en verde la mejor y en rojo la peor (las de volumen, sin color).
 import { esc } from '../../ui/html.js';
-import { num, pct, dur, signedDur } from '../format.js';
+import { numero as num, enPorcentaje as pct, duracion as dur, duracionConSigno as signedDur } from '../../metricas/compartido/ayudantes-formato.js';
 import { idmttr } from '../resolution.js';
 import { workMinutes, WORK_NOTE } from '../hours.js';
 import { sysBarOf, sysCmpOf, ofSysOf } from './hoy.js';

@@ -1,4 +1,4 @@
-import { numero } from './ayudantes-numeros.js';
+import { numero } from '../compartido/ayudantes-formato.js';
 
 const cifras = (cuentas) => (cuentas.inserted || cuentas.updated
   ? `Informe actualizado: ${numero(cuentas.inserted)} nuevas y ${numero(cuentas.updated)} actualizadas.`

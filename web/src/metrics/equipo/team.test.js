@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createModel } from '../model.js';
 import { createCharts } from '../charts.js';
-import { dur } from '../format.js';
+import { duracion as dur } from '../../metricas/compartido/ayudantes-formato.js';
 import { sheetCsv } from '../sheet.js';
 import { TEAM_SHEET_COLS } from './team-sheet.js';
 import { teamPanel, conclusionsPanel, teamIssues, compareTech } from './team.js';

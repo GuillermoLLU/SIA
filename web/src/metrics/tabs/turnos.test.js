@@ -6,7 +6,7 @@ import { createTabs } from '../tabs.js';
 import { createCommon } from './common.js';
 import { evolutionOf } from './evolucion.js';
 import { data } from '../fixture.js';
-import { dur } from '../format.js';
+import { duracion as dur } from '../../metricas/compartido/ayudantes-formato.js';
 
 const render = (shifts, d = data()) => {
   d.cols.sV[1] = [3];   // la 1 (de T-Systems, la mañana del día 1), a proveedor en su turno

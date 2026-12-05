@@ -1,5 +1,6 @@
-import { DIA, LADOS, MESES, MS_POR_MINUTO, SEMANA } from './constantes.js';
-import { fechaCorta } from './ayudantes-fechas.js';
+import { fechaCorta } from '../compartido/ayudantes-formato.js';
+import { MESES } from '../compartido/constantes-formato.js';
+import { DIA, LADOS, MS_POR_MINUTO, SEMANA } from './constantes.js';
 import { periodSummary, sideDay } from './ayudantes-periodo.js';
 
 const monthsHtml = (m, side, k) => {

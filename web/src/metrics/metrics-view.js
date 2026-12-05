@@ -11,7 +11,7 @@
 import './metrics.css';
 import logoUrl from '../logo.png';
 import { esc, fold } from '../ui/html.js';
-import { num } from './format.js';
+import { numero as num } from '../metricas/compartido/ayudantes-formato.js';
 import { DAY } from './rules.js';
 import { createModel, COMPANIES } from './model.js';
 import { createCharts } from './charts.js';

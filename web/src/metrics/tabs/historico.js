@@ -2,7 +2,7 @@
 // arriba del todo, la evolución del backlog día a día (evolucion.js), y la de lo recibido mes a mes (o día a día). Cada cifra es la de lo que se mira y, al comparar, al lado, la diferencia con el
 // otro lado. (Lo de ahora, el backlog a fecha de la última carga, está en el Resumen.)
 import { esc } from '../../ui/html.js';
-import { num, dec, pct, dur } from '../format.js';
+import { numero as num, decimal as dec, enPorcentaje as pct, duracion as dur } from '../../metricas/compartido/ayudantes-formato.js';
 import { slaText } from '../model.js';
 import { IA_MARKS } from '../ia.js';
 import { SHIFTS } from '../shifts.js';

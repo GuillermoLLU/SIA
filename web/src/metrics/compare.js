@@ -6,7 +6,7 @@
 // 'high': cuanto más; sin él, el indicador no tiene un sentido mejor).
 // Cualquier diferencia cuenta; «=» si coinciden al redondeo con que se ven.
 // `other` es la otra medida de la diferencia (puntos, o % en tiempos y recuentos).
-import { num, dec, dur } from './format.js';
+import { numero as num, decimal as dec, duracion as dur } from '../metricas/compartido/ayudantes-formato.js';
 
 // ¿a está peor o mejor que b?
 const verdict = (a, b, low = true) => (a === b ? '' : (low ? a > b : a < b) ? 'bad' : 'good');

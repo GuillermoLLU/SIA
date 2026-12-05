@@ -1,5 +1,5 @@
 import { esc } from '../ui/html.js';
-import { num, pct, dur } from './format.js';
+import { numero as num, enPorcentaje as pct, duracion as dur } from '../metricas/compartido/ayudantes-formato.js';
 import { tescOf } from './resolution.js';
 import { THIRD_PARTY, JIRA_OPEN } from './model.js';
 import { BAD_ESCALATION, CLOSED_BEFORE_JIRA } from './flags.js';

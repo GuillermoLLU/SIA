@@ -1,5 +1,5 @@
 // Las columnas de la sábana de Equipo soporte (sin DOM), con el formato de la de Métricas (metrics/sheet.js). m: el modelo.
-import { dur, nice } from '../format.js';
+import { duracion as dur, enEspanol as nice } from '../../metricas/compartido/ayudantes-formato.js';
 import { IA_MARKS } from '../ia.js';
 import { SHEET_COLS } from '../sheet.js';
 

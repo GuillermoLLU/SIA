@@ -3,7 +3,8 @@ import { CALCULANDO } from '../compartido/constantes.js';
 import { porcentaje, quedaTexto } from '../compartido/ayudantes-avance.js';
 import { FASES } from './constantes.js';
 import { estimar, faseDe } from './ayudantes-estimacion.js';
-import { megas, numero } from './ayudantes-numeros.js';
+import { numero } from '../compartido/ayudantes-formato.js';
+import { megas } from './ayudantes-numeros.js';
 
 const detalle = (p, id) => {
   if (p.unit === 'bytes') return p.total ? `${megas(p.done)} de ${megas(p.total)}` : `${megas(p.done)} leídos`;

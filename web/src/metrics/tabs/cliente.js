@@ -1,5 +1,5 @@
 import { esc } from '../../ui/html.js';
-import { num, pct, dur, signedDur } from '../format.js';
+import { numero as num, enPorcentaje as pct, duracion as dur, duracionConSigno as signedDur } from '../../metricas/compartido/ayudantes-formato.js';
 import { mttrOf, hoursOf, idmttr, idmttrOf } from '../resolution.js';
 import { SHEET_COLS } from '../sheet.js';
 import { afterDash } from './escalados.js';

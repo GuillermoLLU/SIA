@@ -4,7 +4,7 @@ import { createModel } from '../model.js';
 import { createCharts } from '../charts.js';
 import { createTabs } from '../tabs.js';
 import { data } from '../fixture.js';
-import { dur } from '../format.js';
+import { duracion as dur } from '../../metricas/compartido/ayudantes-formato.js';
 import { mttrOf } from '../resolution.js';
 import { periodLabel } from '../period.js';
 import { sheetCsv } from '../sheet.js';

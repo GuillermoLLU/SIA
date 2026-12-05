@@ -10,7 +10,8 @@
 // al ordenar por ellos, esas personas van al final.
 import { esc } from '../../ui/html.js';
 import { SCOPE, slaText } from '../model.js';
-import { num, dec, pct, dur, signedDur, DOWS } from '../format.js';
+import { numero as num, decimal as dec, enPorcentaje as pct, duracion as dur, duracionConSigno as signedDur } from '../../metricas/compartido/ayudantes-formato.js';
+import { DIAS_DE_LA_SEMANA as DOWS } from '../../metricas/compartido/constantes-formato.js';
 import { compareFigure } from '../compare.js';
 import { monthTicks } from '../plot.js';
 import { shiftCounts, perTurn, teamPerTurn } from './per-shift.js';

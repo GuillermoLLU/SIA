@@ -2,7 +2,7 @@ import { esc } from '../../ui/html.js';
 import { periodLabel } from '../period.js';
 import { SHEET_COLS } from '../sheet.js';
 import { afterDash } from './escalados.js';
-import { num, pct, dur } from '../format.js';
+import { numero as num, enPorcentaje as pct, duracion as dur } from '../../metricas/compartido/ayudantes-formato.js';
 import { phasesOf, phasesNowOf, phasesChart, PHASES_NOTE, PHASES_NOW_NOTE, groupTimes, PARTS, problemsTimes } from '../phases.js';
 
 const TOP = 15;   // los módulos (o centros) que se ven; el resto, en una fila

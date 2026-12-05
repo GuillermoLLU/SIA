@@ -1,6 +1,7 @@
 // Lo que decide la vista Métricas sin tocar el DOM: los colores de los lados, qué empresa va a un lado nuevo, qué
 // pasa al quitar un lado o marcar a una persona, los meses del calendario y las claves de los filtros.
-import { MONTHS, dmy } from './format.js';
+import { fechaCorta as dmy } from '../metricas/compartido/ayudantes-formato.js';
+import { MESES as MONTHS } from '../metricas/compartido/constantes-formato.js';
 
 // colores para elegir en cada lado (no el rojo ni el verde: son peor y mejor); de partida, azul y ocre
 export const COLORS = [['#2f6fb5', 'azul'], ['#c98a3a', 'ocre'], ['#7c4dcc', 'morado'], ['#14919b', 'turquesa'], ['#d6457f', 'rosa'],

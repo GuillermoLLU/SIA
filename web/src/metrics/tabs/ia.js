@@ -5,7 +5,7 @@
 // fallos, en verde; lo que no tiene un mejor, sin color. Entre empresas no se comparan tiempos (como en
 // Resolución: cada una recibe trabajo distinto).
 import { esc } from '../../ui/html.js';
-import { num, dec, pct, dur } from '../format.js';
+import { numero as num, decimal as dec, enPorcentaje as pct, duracion as dur } from '../../metricas/compartido/ayudantes-formato.js';
 import { share } from '../model.js';
 import { IA_NONE, iaStats as iaStatsOf, iaMonths, iaTop } from '../ia.js';
 import { MIN_ISSUES, BETTER_MIN, clearlyWorse } from '../rules.js';

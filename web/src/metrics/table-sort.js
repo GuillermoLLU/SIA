@@ -8,7 +8,7 @@
 //     «03/09/2026 14:05» (por fecha y hora, no como texto).
 //   - Las tablas que ya se ordenan solas (con th[data-sort]) no se tocan.
 // ui.colSort: { clave de la tabla: [columna, 1 | -1] }, para que el orden siga al repintar (filtros, periodo…).
-import { MONTHS } from './format.js';
+import { MESES as MONTHS } from '../metricas/compartido/constantes-formato.js';
 
 const UNIT = { '': 1, '%': 1, pts: 1, min: 1, h: 60, d: 1440 };
 // el valor con el que se ordena una celda: un número, un texto o null (vacía)

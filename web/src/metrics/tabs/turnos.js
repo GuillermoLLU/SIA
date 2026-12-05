@@ -1,6 +1,7 @@
 // Turnos: cuándo entra el trabajo y cuándo se hace (turns.js), por turno, por hora y por día de la semana.
 import { esc } from '../../ui/html.js';
-import { num, dec, pct, dur, DOWS } from '../format.js';
+import { numero as num, decimal as dec, enPorcentaje as pct, duracion as dur } from '../../metricas/compartido/ayudantes-formato.js';
+import { DIAS_DE_LA_SEMANA as DOWS } from '../../metricas/compartido/constantes-formato.js';
 import { SHIFTS, SHIFT_HOURS, DAYS, MIN_ACTIONS } from '../shifts.js';
 import { shade, HOT } from '../rules.js';
 import { perShiftType, byHour, carryRows as carryRowsOf, clockMatrix } from '../turns.js';

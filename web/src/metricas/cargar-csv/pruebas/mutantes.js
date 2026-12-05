@@ -22,7 +22,6 @@ export const MUTANTES = [
   { fichero: "../ayudantes-estimacion.js", busca: "known: id === 'compute' }", cambia: "known: id === 'download' }", pruebas: ["./avance.test.js", "./reglas.test.js", "./numeros.test.js", "./bridge.test.js"] },
   { fichero: "../ayudantes-avance.js", busca: "known ? quedaTexto(s) : CALCULANDO", cambia: "quedaTexto(s)", pruebas: ["./avance.test.js", "./reglas.test.js", "./numeros.test.js", "./bridge.test.js"] },
   { fichero: "../ayudantes-avance.js", busca: "${esc(detail)}", cambia: "${detail}", pruebas: ["./avance.test.js", "./reglas.test.js", "./numeros.test.js", "./bridge.test.js"] },
-  { fichero: "../ayudantes-numeros.js", busca: "CIFRAS.format(Math.round(n))", cambia: "CIFRAS.format(n)", pruebas: ["./avance.test.js", "./reglas.test.js", "./numeros.test.js", "./bridge.test.js"] },
   { fichero: "../ayudantes-numeros.js", busca: "maximumFractionDigits: 1", cambia: "maximumFractionDigits: 2", pruebas: ["./avance.test.js", "./reglas.test.js", "./numeros.test.js", "./bridge.test.js"] },
   { fichero: "../ayudantes-reglas.js", busca: "nombre.toLowerCase().endsWith('.csv')", cambia: "nombre.endsWith('.csv')", pruebas: ["./avance.test.js", "./reglas.test.js", "./numeros.test.js", "./bridge.test.js"] },
   { fichero: "../ayudantes-reglas.js", busca: "error.name === 'AbortError'", cambia: "error.name === 'Error'", pruebas: ["./avance.test.js", "./reglas.test.js", "./numeros.test.js", "./bridge.test.js"] },

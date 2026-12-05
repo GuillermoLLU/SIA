@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dur, nice } from '../format.js';
+import { duracion as dur, enEspanol as nice } from '../../metricas/compartido/ayudantes-formato.js';
 import { shortTitle, TEAM_SHEET_COLS } from './team-sheet.js';
 
 test('el título: lo que viene tras el primer guion, sin espacios; sin guion o sin nada detrás, el resumen', () => {

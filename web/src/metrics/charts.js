@@ -6,7 +6,7 @@
 // A respecto a B (compare.js); data-cmp lleva lo que enseña
 // la tarjeta al pasar el ratón.
 import { esc } from '../ui/html.js';
-import { num, pct, dur, signedDur } from './format.js';
+import { numero as num, enPorcentaje as pct, duracion as dur, duracionConSigno as signedDur } from '../metricas/compartido/ayudantes-formato.js';
 import { compareFigure } from './compare.js';
 import { mttrOf } from './resolution.js';
 import { SHIFTS } from './shifts.js';

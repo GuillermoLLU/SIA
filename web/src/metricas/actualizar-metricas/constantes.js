@@ -10,7 +10,6 @@ export const DETALLE = {
   connect: 'Si se abre el navegador, entra con tu cuenta de Inditex.',
 };
 export const FIN_MS = 450;
-export const CIFRAS = new Intl.NumberFormat('es-ES');
 export const CANCELAR = 'Cancelar';
 export const CANCELANDO = 'Cancelando…';
 export const SIN_CANCELAR = { cancelled: false };

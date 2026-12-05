@@ -8,7 +8,8 @@
 // la media al día del periodo de partida (comparePerDay). Una persona: lo suyo de cada día por turno trabajado frente a la media
 // por persona y turno de todo el equipo (turnsByDay; per-shift.js, la fila del equipo de la tabla). Cada paso es de quien lo hizo.
 import { esc } from '../../ui/html.js';
-import { num, dec, MONTHS } from '../format.js';
+import { numero as num, decimal as dec } from '../../metricas/compartido/ayudantes-formato.js';
+import { MESES as MONTHS } from '../../metricas/compartido/constantes-formato.js';
 import { KINDS, sessionAt } from './per-shift.js';
 
 const DAY = 1440;

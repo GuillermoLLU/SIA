@@ -1,7 +1,7 @@
 // Lo que hay detrás de las piezas de pantalla (sin DOM): las series y escalas de las gráficas, el orden y el
 // reparto de las fichas y los recuentos de los mapas de calor y las tablas de recuentos.
 import { MIN_ISSUES, DAY } from './rules.js';
-import { MONTHS } from './format.js';
+import { MESES as MONTHS } from '../metricas/compartido/constantes-formato.js';
 
 export const LINE_MIN = 10;   // un tramo (mes o día) con menos issues no se pinta en las líneas: su cifra dice poco
 const AIR = 1.1;              // la escala deja un 10 % de aire por encima del máximo

@@ -4,7 +4,7 @@
 //   Histórico lo escalado y resuelto del periodo. Se abre así llegando desde cualquier otra pestaña.
 import { esc } from '../../ui/html.js';
 import { periodLabel } from '../period.js';
-import { num, dur, signedDur } from '../format.js';
+import { numero as num, duracion as dur, duracionConSigno as signedDur } from '../../metricas/compartido/ayudantes-formato.js';
 import { MISROUTED } from '../model.js';
 import { escalationTimes, jiraComparison, variation, tescOf, hoursOf, mttrOf, idmttr, idmttrOf, JIRA_MAX } from '../resolution.js';
 import { SHEET_COLS, incId, remedyUrl } from '../sheet.js';

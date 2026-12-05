@@ -2,7 +2,7 @@
 // SISU o SGA arriba del todo. Lo recibido en el periodo, por preguntas, está en el Histórico (historico.js); la corona
 // (stateCard) la comparte el Resumen (resumen.js).
 import { esc } from '../../ui/html.js';
-import { num, pct, dur, nice, signedDur } from '../format.js';
+import { numero as num, enPorcentaje as pct, duracion as dur, enEspanol as nice, duracionConSigno as signedDur } from '../../metricas/compartido/ayudantes-formato.js';
 import { ages, meanAge } from '../backlog.js';
 import { whoHas } from '../today.js';
 import { sheetOf, SHEET_COLS } from '../sheet.js';

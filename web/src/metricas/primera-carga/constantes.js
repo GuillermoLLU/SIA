@@ -3,7 +3,6 @@ export const ABRE_EN_EL_ANO = 2025;
 export const DIA = 1440;
 export const MS_POR_MINUTO = 6e4;
 export const MS_POR_DIA = 864e5;
-export const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 export const SEMANA = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 export const LADOS = { from: 'Desde', to: 'Hasta' };
 const PISTA = 'Se traen de Snowflake las incidencias abiertas en el periodo elegido, con sus notas, hijas e historial. Lo que llegue después de ese periodo se traerá en las próximas actualizaciones.';

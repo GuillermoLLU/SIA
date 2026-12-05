@@ -6,7 +6,7 @@
 //              final y, en ocre, lo que va claramente peor que el total (rules.js, con al menos MIN_ISSUES issues).
 import { esc } from '../../ui/html.js';
 import { periodLabel } from '../period.js';
-import { num, dec, pct, dur, nice } from '../format.js';
+import { numero as num, decimal as dec, enPorcentaje as pct, duracion as dur, enEspanol as nice } from '../../metricas/compartido/ayudantes-formato.js';
 import { MIN_ISSUES, BETTER_MIN, clearlyWorse } from '../rules.js';
 import { personVsTeam, expectedSla } from '../peers.js';
 import { startBlocks, slaStats as slaStatsOf, slaPair as slaPairOf } from '../sla.js';

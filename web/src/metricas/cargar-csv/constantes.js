@@ -4,7 +4,6 @@ export const FASES = [
 ];
 export const FIN_MS = 450;
 export const BYTES_POR_MEGA = 1048576;
-export const CIFRAS = new Intl.NumberFormat('es-ES');
 export const NOMBRE_DE_CSV = /^[^/\\]{1,200}$/;
 export const NO_ES_CSV = 'Elige un fichero .csv.';
 export const CANCELADO = 'Cancelado: no ha entrado nada nuevo.';

@@ -7,7 +7,7 @@ import { periodLabel, lastDays, sinceOldestOpen } from '../period.js';
 import { mountPeriodPanel } from '../period-panel.js';
 import { attachTip } from '../tip.js';
 import { coverage } from '../view.js';
-import { num } from '../format.js';
+import { numero as num } from '../../metricas/compartido/ayudantes-formato.js';
 import { sheetCsv, sheetFile } from '../sheet.js';
 import { downloadText } from '../download.js';
 import { teamPanel, conclusionsPanel, teamIssues, compareTech } from './team.js';

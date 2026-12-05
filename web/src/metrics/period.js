@@ -4,7 +4,8 @@
 // clic, el periodo es ese mes entero; un día fija ese extremo. Lo usan Métricas y Equipo soporte; los eventos, en period-panel.js. m: el modelo (model.js), que guarda
 // el periodo como un rango de minutos (S.d0, S.d1; d1 excluido) y lo limita a lo cargado (setPeriod). Los meses van
 // numerados desde el enero del primer año de los datos.
-import { MONTHS, dmy } from './format.js';
+import { fechaCorta as dmy } from '../metricas/compartido/ayudantes-formato.js';
+import { MESES as MONTHS } from '../metricas/compartido/constantes-formato.js';
 import { DAY } from './rules.js';
 
 const WEEK = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];

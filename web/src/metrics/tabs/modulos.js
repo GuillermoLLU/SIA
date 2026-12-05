@@ -5,7 +5,7 @@
 // ahora, se abriera cuando se abriera, con los mismos cuadros. Y a su lado, la criticidad.
 import { esc } from '../../ui/html.js';
 import { periodLabel } from '../period.js';
-import { num, pct } from '../format.js';
+import { numero as num, enPorcentaje as pct } from '../../metricas/compartido/ayudantes-formato.js';
 import { OWNERS_SHARE } from '../rules.js';
 import { centreExtra as centreExtraOf, problemExtra as problemExtraOf, owners as ownersOf } from '../focus.js';
 

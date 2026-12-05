@@ -1,5 +1,5 @@
 import { DIA, MS_POR_MINUTO } from './constantes.js';
-import { fechaCorta } from './ayudantes-fechas.js';
+import { fechaCorta } from '../compartido/ayudantes-formato.js';
 
 const periodLabel = (m) => `${fechaCorta(m.BASE + m.S.d0 * MS_POR_MINUTO)} – ${fechaCorta(m.BASE + (m.S.d1 - 1) * MS_POR_MINUTO)}`;
 

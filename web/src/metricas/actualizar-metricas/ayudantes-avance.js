@@ -3,7 +3,7 @@ import { CALCULANDO } from '../compartido/constantes.js';
 import { porcentaje, quedaTexto } from '../compartido/ayudantes-avance.js';
 import { DETALLE, FASES } from './constantes.js';
 import { estimar, faseDe } from './ayudantes-estimacion.js';
-import { numero } from './ayudantes-numeros.js';
+import { numero } from '../compartido/ayudantes-formato.js';
 
 const cifras = (p, fase) => {
   if (FASES[fase].id === 'download' && !p.total) return 'Sin cambios desde la última actualización.';

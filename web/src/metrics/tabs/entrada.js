@@ -1,7 +1,7 @@
 // Entrantes: lo que entra, cómo se va cerrando y lo que queda pendiente, con tablas que cuadran (flow.js):
 // cada una con su total, y los totales iguales a las cifras de arriba. Debajo de las cifras, lo que entra frente a lo
 // atendido día a día: de lo que entró, o de todo (evolucion.js; antes, en el Histórico).
-import { num, dec, pct, nice } from '../format.js';
+import { numero as num, decimal as dec, enPorcentaje as pct, enEspanol as nice } from '../../metricas/compartido/ayudantes-formato.js';
 import { CARDS } from '../model.js';
 import { OLD_DAYS, DAY } from '../rules.js';
 import { closedInPeriod as closedIn, ledger as ledgerOf } from '../flow.js';

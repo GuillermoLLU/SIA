@@ -3,7 +3,7 @@
 // cada estado, la media por resuelta (model.js, stats rt). Entre empresas no se compara (resolutionCmp es
 // para personas).
 import { esc } from '../../ui/html.js';
-import { num, dec, pct, dur } from '../format.js';
+import { numero as num, decimal as dec, enPorcentaje as pct, duracion as dur } from '../../metricas/compartido/ayudantes-formato.js';
 import { COMPANIES, CARDS } from '../model.js';
 import { BETTER_MIN } from '../rules.js';
 import { blockHead } from '../pieces.js';

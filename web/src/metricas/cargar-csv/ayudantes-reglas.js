@@ -1,5 +1,5 @@
 import { CANCELADO, NOMBRE_DE_CSV } from './constantes.js';
-import { numero } from './ayudantes-numeros.js';
+import { numero } from '../compartido/ayudantes-formato.js';
 
 export const esCsv = (nombre) => NOMBRE_DE_CSV.test(nombre) && nombre.toLowerCase().endsWith('.csv');
 
