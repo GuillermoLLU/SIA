@@ -1,0 +1,8 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { valida } from '../../compartido/pruebas/ayudantes.js';
+import { PARAMETROS } from '../constantes.js';
+
+for (const [id, vale] of [[1, true], [700, true], [Number.MAX_SAFE_INTEGER, true], [Number.MAX_SAFE_INTEGER + 1, false], [0, false], [1.5, false], ['700', false], [null, false], [undefined, false]]) {
+  test(`la entrada ${JSON.stringify(id)} ${vale ? 'vale' : 'no vale'}`, () => assert.equal(valida(PARAMETROS, { entry_id: id }), vale));
+}

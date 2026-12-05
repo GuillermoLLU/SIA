@@ -1,0 +1,9 @@
+export const LOTE = 100;
+export const SUELTOS = 8;
+export const CAMPO_DE_EQUIPO = 'customfield_18260';
+export const CAMPOS = `created,resolutiondate,status,${CAMPO_DE_EQUIPO}`;
+export const ES_CAMPO_DE_EQUIPO = /^equipos?\b/i;
+export const HORA_DE_MADRID = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+export const SIN_LLEGAR = /ENOTFOUND|ECONNREFUSED|ETIMEDOUT|fetch failed|CERT|certificate/i;
+export const SIN_CONFIGURAR = 'Configura Jira en ⚙️ Credenciales → Jira para medir THesc, Tesc y Tesc-r.';
+export const NO_LO_CONOCE = [400, 403, 404];

@@ -1,0 +1,18 @@
+export const CUENTA = '/providers/copilot';
+export const ENTRADA = '/providers/copilot/login';
+export const CANCELAR = '/providers/copilot/cancel';
+export const SALIR = '/providers/copilot/logout';
+export const SECCION = 'proveedores';
+export const SONDEO_MS = 2000;
+export const USO_ALTO = 90;
+export const GITHUB = 'https://github.com/login/device';
+export const CANCELADA = 'Cancelado.';
+export const SIN_BRIDGE = { ok: false, error: 'No se pudo comprobar (bridge sin arrancar).' };
+export const PIDIENDO = 'Pidiendo el código a GitHub…';
+export const METELO = 'Mete el código en GitHub para terminar.';
+export const DENTRO = 'Sesión iniciada en Copilot';
+export const COPIADO = 'Código copiado';
+export const COPIADO_MS = 1200;
+export const SIN_COPIAR = 'No se pudo copiar';
+export const SIN_SALIR = 'No se pudo cerrar la sesión.';
+export const CONFIRMAR_SALIR = ['Cerrar la sesión de Copilot', '<p class="dlg-lead">Los chats de Copilot no podrán seguir hasta que vuelvas a entrar.</p>', 'Cerrar sesión'];

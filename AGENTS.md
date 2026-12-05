@@ -15,9 +15,11 @@ Reglas que no se negocian:
 
 1. **Ramas**: todo cambio en una rama `feature/<nombre>` desde `develop`, con
    pull request a `develop`. Nunca un commit directo a `main` ni a `develop`.
-2. **Slices**: cada funcionalidad en su carpeta (`server/<slice>/`,
-   `web/src/<slice>/`) con dominio puro (sin E/S ni DOM) y su `*.test.js` al
-   lado; la E/S y la vista reciben sus dependencias inyectadas.
+2. **Slices**: cada funcionalidad en su carpeta con dominio puro (sin E/S ni
+   DOM) y sus pruebas: en `<raíz>/<dominio>/<feature>/pruebas/` lo ya migrado
+   a dominios (ver «Cómo se organiza el código» en el README) y con su
+   `*.test.js` al lado lo que aún no; la E/S y la vista reciben sus
+   dependencias inyectadas.
    `server/index.js` y `web/src/main.js` solo cablean.
 3. **Pruebas**: una regla nueva sin prueba no entra. `npm test` y
    `cd web && npx vite build` en verde antes de dar algo por hecho.

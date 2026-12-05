@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { json, readBody, failed, mimeOf, sendFile, isLoopback } from './http.js';
+import { json, readBody, failed, isLoopback } from './http.js';
 
 const capture = () => {
   const res = {};
@@ -23,6 +23,13 @@ test('readBody: el JSON del cuerpo; vacío, {}; roto, 400; demasiado grande, 413
   await assert.rejects(body(['"', 'x'.repeat(40_000_001)]), { status: 413 });
 });
 
+test('readBody: un carácter de varios bytes partido entre dos trozos llega entero', async () => {
+  const bytes = Buffer.from('{"t":"😀ñ"}');
+  const req = new EventEmitter();
+  setImmediate(() => { [bytes.subarray(0, 7), bytes.subarray(7, 11), bytes.subarray(11)].forEach((c) => req.emit('data', c)); req.emit('end'); });
+  assert.deepEqual(await readBody(req), { t: '😀ñ' });
+});
+
 test('failed: con estado, su texto (5xx como 503); sin estado, 500 sin detalles', () => {
   const { res, j } = capture();
   failed(j, res, Object.assign(new Error('Ya existe.'), { status: 409 }));
@@ -31,14 +38,6 @@ test('failed: con estado, su texto (5xx como 503); sin estado, 500 sin detalles'
   assert.deepEqual([res.status, res.body], [503, { error: 'la base no responde' }]);
   failed(j, res, new Error('disco'));
   assert.deepEqual([res.status, res.body], [500, { error: 'Error interno.' }]);
-});
-
-test('sendFile: el tipo por la extensión; lo raro, binario', () => {
-  assert.equal(mimeOf('.CSS'), 'text/css; charset=utf-8');
-  assert.equal(mimeOf('.exe'), 'application/octet-stream');
-  const out = [];
-  sendFile({ writeHead: (c, h) => out.push(c, h), end: (b) => out.push(b) }, '.png', 'img');
-  assert.deepEqual(out, [200, { 'Content-Type': 'image/png' }, 'img']);
 });
 
 test('un fallo sin estado: 500 genérico al cliente, y el log dice qué pasó', () => {

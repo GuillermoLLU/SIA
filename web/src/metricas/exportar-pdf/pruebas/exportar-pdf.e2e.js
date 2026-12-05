@@ -1,0 +1,52 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { abrirSia } from '../../../ui/pruebas/ayudantes-e2e.js';
+import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
+import { E2E } from '../../../ui/pruebas/constantes.js';
+import { cargarEnElBridge, contarImpresiones, estiloDelInforme, fichasDe, impresiones, vistasPrevias } from './ayudantes-e2e.js';
+import { CSV_DE_PRUEBA } from './constantes-e2e.js';
+
+test('Exportar PDF: un doble clic abre una sola vista previa en tema claro; con dobles clics en el «+» y en una pestaña de su lista, abierta y marcada; añadir, ordenar y quitar pestañas recompone el informe; Exportar PDF lo imprime una vez', E2E, async (t) => {
+  const { pagina, errores } = await abrirSia(t);
+  assert.equal(await cargarEnElBridge(pagina, CSV_DE_PRUEBA), 200);
+  await pagina.evaluate(() => localStorage.setItem('sia-theme', 'dark'));
+  await pagina.reload();
+  await pagina.click('[data-face="servicio"]');
+  await pagina.dblclick('[data-export-tab]');
+  await pagina.waitForSelector(`${conMarca('exportar-el-pdf')}:not([disabled])`);
+  assert.deepEqual([await vistasPrevias(pagina), await fichasDe(pagina)], [1, ['resumen']]);
+  assert.match(await estiloDelInforme(pagina), /--/);
+  await pagina.dblclick('[data-add-btn]');
+  await pagina.dblclick('[data-add-opt="backlog"]');
+  await pagina.click('[data-add-opt="modulos"]');
+  await pagina.click('[data-add-apply]');
+  assert.deepEqual(await fichasDe(pagina), ['resumen', 'backlog', 'modulos']);
+  await pagina.dragAndDrop('[data-key="modulos"]', '[data-key="resumen"]', { targetPosition: { x: 2, y: 5 } });
+  assert.deepEqual(await fichasDe(pagina), ['modulos', 'resumen', 'backlog']);
+  await pagina.focus('[data-key="modulos"]');
+  await pagina.keyboard.press('ArrowRight');
+  assert.deepEqual(await fichasDe(pagina), ['resumen', 'modulos', 'backlog']);
+  await pagina.click('[data-drop="backlog"]');
+  assert.deepEqual(await fichasDe(pagina), ['resumen', 'modulos']);
+  await pagina.waitForSelector(`${conMarca('exportar-el-pdf')}:not([disabled])`);
+  await contarImpresiones(pagina);
+  await pagina.dblclick(conMarca('exportar-el-pdf'));
+  assert.deepEqual([await impresiones(pagina), errores], [1, []]);
+});
+
+test('Exportar PDF: apretar en el título y soltar fuera no cierra la vista previa; un clic fuera, sí', E2E, async (t) => {
+  const { pagina, errores } = await abrirSia(t);
+  assert.equal(await cargarEnElBridge(pagina, CSV_DE_PRUEBA), 200);
+  await pagina.reload();
+  await pagina.click('[data-face="servicio"]');
+  await pagina.click('[data-export-tab]');
+  await pagina.waitForSelector(conMarca('vista-previa'));
+  const titulo = await pagina.locator(conMarca('titulo-de-la-vista-previa')).boundingBox();
+  await pagina.mouse.move(titulo.x + 10, titulo.y + 5);
+  await pagina.mouse.down();
+  await pagina.mouse.move(5, 5, { steps: 5 });
+  await pagina.mouse.up();
+  const trasSoltarFuera = await vistasPrevias(pagina);
+  await pagina.mouse.click(5, 5);
+  assert.deepEqual([trasSoltarFuera, await vistasPrevias(pagina), errores], [1, 0, []]);
+});

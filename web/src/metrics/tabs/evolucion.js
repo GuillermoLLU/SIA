@@ -3,12 +3,13 @@
 // Histórico enseñan el backlog de cada día (render({ only: 'backlog' })); Entrantes, lo que entra frente a lo atendido
 // (render({ views: ['flow', 'flowAll'] })). t: lo común de las pestañas (common.js).
 import { esc } from '../../ui/html.js';
-import { num, dec, pct, nice } from '../format.js';
+import { numero as num, enPorcentaje as pct, enEspanol as nice } from '../../metricas/compartido/ayudantes-formato.js';
 import { backlogByDay, trendOf, flowByDay, flowByShift } from '../backlog.js';
 import { SHIFTS, SHIFT_HOURS } from '../shifts.js';
 import { lineScale, dayTicks, dayBuckets, bucketTicks } from '../plot.js';
 import { yGrid } from '../charts.js';
-import { DAY } from '../rules.js';
+import { DIA as DAY } from '../../metricas/compartido/constantes-tiempo.js';
+import { decimal as dec } from '../../metricas/compartido/ayudantes-formato.js';
 
 // En el Resumen, la evolución del backlog, a esta parte de su altura (render, compact)
 const SHORT = 0.65;
@@ -142,48 +143,14 @@ export const evolutionOf = (t) => {
     return `<svg viewBox="0 0 ${W} ${H}" class="mt-svg">${grid0}${xs}${ser}${hits}</svg>`;
   };
 
-  // Comparando un periodo con otro (el Resumen: periods, [{ label, range }]): una línea por periodo, cada una desde su
-  // primer día, para verlas una sobre otra (el eje cuenta días, semanas o meses desde el principio de cada periodo).
-  // list: lo del primer lado, se abriera cuando se abriera (su backlog de cada día).
-  const evolutionPeriods = (list, periods) => {
-    const unit = { day: 'Día', week: 'Semana', month: 'Mes' }[stepOf()[0]];
-    const ser = periods.map(({ label, range }) => {
-      if (!range) return { label, v: [], when: [] };
-      const days = Math.max(1, Math.round((Math.min(range[1], m.END_D) - range[0]) / DAY)), s = byStep(days, range[0]);
-      return { label, v: s.at(backlogByDay(m, list, range[0], days)), when: s.bs.map(s.when) };
-    });
-    const n = Math.max(1, ...ser.map((x) => x.v.length)), every = Math.ceil(n / 12);
-    const ticks = [];
-    for (let k = 0; k < n; k += every) ticks.push({ k, label: String(k + 1), sub: k ? null : unit.toLowerCase() });
-    const W = width(), H = tall(230), L = 52, R = 12, T = 12, B = 38;
-    const { max, x, y } = lineScale([0, ...ser.flatMap((s) => s.v)], n - 1, { W, H, L, R, T, B });
-    const grid0 = yGrid({ W, L, R }, y, max);
-    const xs = ticks.map(({ k, label, sub }) => `<text x="${x(k)}" y="${H - 19}" text-anchor="middle" class="mt-axis">${label}</text>`
-      + (sub ? `<text x="${x(k)}" y="${H - 4}" text-anchor="middle" class="mt-axis">${sub}</text>` : '')).join('');
-    const lines = ser.map((s, j) => (s.v.length ? `<polyline class="mt-line mt-s${j}" points="${s.v.map((p, i) => `${x(i).toFixed(1)},${y(p).toFixed(1)}`).join(' ')}"/>`
-      + (n <= 62 ? s.v.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p).toFixed(1)}" r="2.5" class="mt-f${j}"/>`).join('') : '') : '')).join('');
-    const stepW = (W - L - R) / Math.max(n - 1, 1);
-    const hits = Array.from({ length: n }, (_, i) => `<rect class="mt-hit" x="${(x(i) - stepW / 2).toFixed(1)}" y="${T}" width="${stepW.toFixed(1)}" height="${H - T - B}" data-tip="${esc(`${unit} ${i + 1}\n${ser.map((s) => `${s.label}: ${s.v[i] == null ? 'sin datos' : `${num(s.v[i])} pendientes (${s.when[i]})`}`).join('\n')}`)}"/>`).join('');
-    const key = `<div class="mt-legend">${ser.map((s, j) => `<span><i class="mt-c${j}"></i>${esc(s.label)}</span>`).join('')}</div>`;
-    return `${key}<svg viewBox="0 0 ${W} ${H}" class="mt-svg">${grid0}${xs}${lines}${hits}</svg>`;
-  };
-
   // La evolución del backlog, con su selector (ui.evo): el backlog de cada día (por prioridad y su tendencia), lo que
   // entra frente a lo atendido de eso mismo el día en que entró (flow) o frente a todo lo atendido ese día, también del
   // backlog (flowAll). Comparando, una línea por lado del backlog, sin selector. Con only, solo esa vista, sin selector;
   // con views, solo esas, con su selector si son varias (lo que entra frente a lo atendido, comparando, del primer lado).
   const VIEWS = [['backlog', 'Backlog', 'Evolución del backlog'], ['flow', 'Entrantes vs atendidas entrantes', 'Entrantes frente a atendidas entrantes'],
     ['flowAll', 'Entrantes vs atendidas totales', 'Entrantes frente a atendidas totales']];
-  // link (el Resumen): un enlace al Histórico, debajo, con las fechas de la gráfica (data-period: las de arriba o,
-  // comparando periodos, las del primero) y en su vista del backlog (data-go-evo; metrics-view.js)
-  const toHistory = (range) => ({ tab: 'historico', label: 'el Histórico con estas mismas fechas', attrs: `data-go-evo="backlog"${range ? ` data-period="${range[0]}:${range[1]}"` : ''}` });
-  // en el Resumen (link o short), la explicación no se ve: va en el tooltip del título
-  const about = (sub, link) => (link ? { tip: sub } : { sub });
-  const evolutionCard = (all, cmp, loaded, only = null, periods = null, link = false, views = null) => {
-    if (periods && !cmp) {
-      const sub = `Cuántas había abiertas al acabar ${stepOf()[2]} de cada periodo, contando desde su primer día: ${periods.map((p) => `${esc(p.label)} (${p.range ? `${m.dayName(p.range[0])} – ${m.dayName(Math.min(p.range[1], m.END_D) - DAY)}` : 'sin datos'})`).join(' frente a ')}. Pasa el ratón por un punto para ver sus cifras.`;
-      return card('Evolución del backlog', `<div class="mt-evo-picks">${stepPick()}</div>${evolutionPeriods(all[CO()[0]], periods)}`, { span: span || 's12', ...about(sub, link || short), go: link ? toHistory(periods[0].range) : null });
-    }
+  const about = (sub, enTooltip) => (enTooltip ? { tip: sub } : { sub });
+  const evolutionCard = (all, cmp, loaded, only = null, views = null) => {
     const shown = views ? VIEWS.filter(([k]) => views.includes(k)) : VIEWS;
     const view = views ? (views.includes(ui.evo) ? ui.evo : views[0]) : cmp ? 'backlog' : only || (VIEWS.some(([k]) => k === ui.evo) ? ui.evo : 'backlog');
     const pick = (cmp && !views) || only || shown.length < 2 ? '' : `<div class="mt-seg mt-seg-sm" role="group" aria-label="Qué se ve">${shown.map(([k, l]) => `<button class="mt-seg-b ${k === view ? 'mt-on' : ''}" data-evo="${k}" aria-pressed="${k === view}">${l}</button>`).join('')}</div>`;
@@ -195,16 +162,15 @@ export const evolutionOf = (t) => {
     const sub = view === 'flow' ? `${same} Pasa el ratón por un día para ver sus cifras.${whose}`
       : view === 'flowAll' ? `${same} Encima, en violeta, lo atendido ese día del backlog: lo que entró antes (una vez por incidencia y día). Pasa el ratón por un día para ver sus cifras.${whose}`
         : `Cuántas había abiertas al acabar ${stepOf()[2]} del periodo${cmp ? '' : ', por prioridad, y su tendencia'}.${loaded} Pasa el ratón por una barra para ver su cifra.`;
-    return card(VIEWS.find(([k]) => k === view)[2], `<div class="mt-evo-picks">${pick}${steps}</div>` + body, { span: span || 's12', ...about(sub, link || short), go: link ? toHistory([m.S.d0, m.S.d1]) : null });
+    return card(VIEWS.find(([k]) => k === view)[2], `<div class="mt-evo-picks">${pick}${steps}</div>` + body, { span: span || 's12', ...about(sub, short) });
   };
 
   // con todo lo de ahora (se abriera cuando se abriera: lo abierto antes del periodo también cuenta en su backlog), por lado
-  // periods: comparar periodos (el Resumen), una línea por periodo; link: el enlace al Histórico; views: qué vistas;
   // compact: más baja (el Resumen); span: el ancho de la tarjeta, si no va a todo el ancho (más estrecha)
-  const render = ({ only = null, periods = null, link = false, views = null, compact = false, span: sp = null, fixedScale = false } = {}) => {
+  const render = ({ only = null, views = null, compact = false, span: sp = null, fixedScale = false } = {}) => {
     short = compact; span = sp; keepScale = fixedScale;
     const loaded = m.S.d0 - m.MIN_D < 30 * DAY ? ` Lo cargado empieza el ${m.dayName(m.MIN_D)}: lo abierto antes no está y los primeros días salen por debajo.` : '';
-    return evolutionCard(bySide(m.today()), CMP(), loaded, only, periods, link, views);
+    return evolutionCard(bySide(m.today()), CMP(), loaded, only, views);
   };
 
   // Turnos: entrantes frente a atendidas en el mismo turno, de los turnos elegidos (ui.shifts: mañana, tarde y noche;

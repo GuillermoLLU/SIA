@@ -1,0 +1,11 @@
+export const MAYOR = 256;
+export const PARTE_DE_LOS_DUENOS = 0.8;
+export const MODULOS_CON_DUENOS = 15;
+export const LOS_QUE_MAS_LLEVAN = 3;
+export const GRUPOS_DE_MODULOS = [['Volumen', ['n', 'dl']], ['Cómo se atiende', ['sla', 'avg', 'd1', 'reop']], ['Qué trae', ['crit', 'vend']], ['Hoy', ['open']]];
+export const GRUPOS_DE_CENTROS = [['Volumen', ['n', 'dl']], ['Cómo se atiende', ['sla', 'avg']], ['Qué trae', ['top', 'crit', 'vend', 'mi']], ['Hoy', ['open']]];
+export const GRUPOS_DE_PROBLEMAS = [['Volumen', ['n', 'dl', 'nce']], ['Cómo se resuelve', ['avg', 'd1', 'reop', 'vend', 'same']], ['Hoy', ['open']]];
+export const TECNICOS_DEL_EQUIPO = 40;
+export const MODULOS_DEL_EQUIPO = 14;
+export const CENTROS_DEL_EQUIPO = 12;
+export const AHORA = 'Lo que sigue abierto, a fecha de la última carga: no depende de las fechas de arriba.';

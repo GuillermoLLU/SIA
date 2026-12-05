@@ -6,11 +6,11 @@
 // Comparando (SISU frente a SGA o, en la barra de arriba, una persona frente a otra), cada gráfica, una por lado, y en
 // cada indicador las cifras de los dos: en verde la mejor y en rojo la peor (las de volumen, sin color).
 import { esc } from '../../ui/html.js';
-import { num, pct, dur, signedDur } from '../format.js';
-import { idmttr } from '../resolution.js';
+import { duracion as dur, duracionConSigno as signedDur, enPorcentaje as pct, numero as num } from '../../metricas/compartido/ayudantes-formato.js';
 import { workMinutes, WORK_NOTE } from '../hours.js';
-import { sysBarOf, sysCmpOf, ofSysOf } from './hoy.js';
-import { DAY } from '../rules.js';
+import { DIA as DAY } from '../../metricas/compartido/constantes-tiempo.js';
+import { idmttr } from '../../metricas/compartido/ayudantes-mttr.js';
+import { deUnSistema as ofSysOf, selectorDeSistemas as sysBarOf, sistemasComparados as sysCmpOf } from '../../metricas/compartido/ayudantes-sistemas.js';
 
 // la corona: las situaciones de lo abierto (model.js, SITUATIONS) y lo resuelto (sit 6: Resuelta o Cerrada)
 const PARTS = [

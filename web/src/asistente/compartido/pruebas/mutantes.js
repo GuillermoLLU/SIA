@@ -1,0 +1,15 @@
+export const MUTANTES = [
+  { fichero: '../ayudantes-markdown.js', busca: '? ` title="${titulo}"` : ', cambia: '? undefined : ', pruebas: ['./markdown.test.js'] },
+  { fichero: '../ayudantes-markdown.js', busca: 'if (!ENLACE_SEGURO.test(url)) ', cambia: 'if (true) ', pruebas: ['./markdown.test.js'] },
+  { fichero: '../ayudantes-markdown.js', busca: 'if (!ENLACE_SEGURO.test(url)) ', cambia: 'if (false) ', pruebas: ['./markdown.test.js'] },
+  { fichero: '../ayudantes-markdown.js', busca: ' ? ', cambia: ' && false ? ', pruebas: ['./markdown.test.js'] },
+  { fichero: '../ayudantes-markdown.js', busca: ' ? ', cambia: ' || true ? ', pruebas: ['./markdown.test.js'] },
+  { fichero: '../ayudantes-markdown.js', busca: '  if (!ENLACE_SEGURO.test(url)) return texto;', cambia: '', pruebas: ['./markdown.test.js'] },
+  { fichero: '../ayudantes-markdown.js', busca: '(url))', cambia: '(null))', pruebas: ['./markdown.test.js'] },
+  { fichero: '../ayudantes-markdown.js', busca: '(url)}', cambia: '(null)}', pruebas: ['./markdown.test.js'] },
+  { fichero: '../ayudantes-markdown.js', busca: 'return texto;', cambia: 'return null;', pruebas: ['./markdown.test.js'] },
+  { fichero: '../markdown.js', busca: 'html: esc, ', cambia: '', pruebas: ['./markdown.test.js'] },
+  { fichero: '../markdown.js', busca: 'link: enlace, ', cambia: '', pruebas: ['./markdown.test.js'] },
+  { fichero: '../markdown.js', busca: ', image: soloSuTexto', cambia: '', pruebas: ['./markdown.test.js'] },
+  { fichero: '../markdown.js', busca: 'breaks: true', cambia: 'breaks: false', pruebas: ['./markdown.test.js'] },
+];

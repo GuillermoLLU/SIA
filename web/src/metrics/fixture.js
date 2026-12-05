@@ -1,8 +1,3 @@
-// Datos inventados para las pruebas de las Métricas: lo que calcula el bridge (server/metrics/dataset.js) con
-// cinco issues (minutos desde el 1 de enero; la foto, en el minuto 100.000):
-// 1 Indra crítica, en curso a los 10 min · 2 T-Systems alta, en curso a los 100 min
-// 3 Indra media, abierta y sin iniciar · 4 Indra baja, cerrada sin pasar por En curso
-// 5 sin responsable
 export const SNAP = 100000;
 export const data = () => ({
   meta: { file: 'x.csv', start: 2026, first: 1000, last: 99800, group: 'AYS SOPORTE', rows: 5, total: 5, snapshot: SNAP, generated: '2026-10-14T08:00:00Z' },
@@ -11,6 +6,7 @@ export const data = () => ({
     vtype: ['', 'TEC'], vproj: ['', 'SGA'], vkey: ['', 'SGA-1'], vtext: ['', 'TEC: SGA-1 / SGA-2'], resol: ['', 'reinicio'], problem: ['', 'etiqueta mal'] },
   themes: ['Tema A', 'Tema B'],
   reasons: { client: ['CLIENT_ACTION_REQUIRED', 'CUSTOMER_FOLLOW_UP_REQUIRED'], vendor: ['THIRD_PARTY_VENDOR_ACTION_REQD'] },
+  pendingReasons: ['Sin nota pública', 'Información/evidencias solicitadas', 'Validación de solución/workaround', 'Resolución/cierre comunicado', 'Decisión del cliente', 'Otro motivo'],
   company: [2, 0, 1],
   cols: {
     id: [1, 2, 3, 4, 5], rep: [1000, 2000, SNAP - 200, 5000, 6000], res: [1060, 5000, -1, 5100, 6001],
@@ -26,3 +22,5 @@ export const data = () => ({
     su: ['100001 High ECOM ZARA C1 EWMS - Etiqueta mal', 'Otro título', 'Abierta', '100002 Low ALGO', 'Sin responsable'],
   },
 });
+
+export const PESTANAS = { modulos: () => () => '', cliente: () => () => '', tiempos: () => () => '', ia: () => () => '', resolucion: () => () => '', sla: () => () => '', resumen: () => () => '', periodos: () => () => '', backlog: () => () => '' };

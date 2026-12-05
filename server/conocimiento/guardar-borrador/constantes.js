@@ -1,0 +1,14 @@
+export const MAX_FICHEROS = 200;
+export const MAX_RUTA = 200;
+export const MAX_NOMBRE = 255;
+export const MAX_CONTENIDO = 1_000_000;
+export const TRAMO = /^[\p{L}\p{N}_](?:[\p{L}\p{N} ._()-]*[\p{L}\p{N}_()-])?$/u;
+export const SIN_FICHEROS = 'el borrador no trae ficheros';
+export const DEMASIADOS = 'un borrador no puede pasar de 200 ficheros';
+export const FICHERO_MAL = 'cada fichero necesita su ruta y su contenido como texto';
+export const RUTA_LARGA = 'la ruta de un fichero no puede pasar de 200 caracteres';
+export const RUTA_MAL = 'hay una ruta de fichero que no vale: carpetas y nombre separados por /, con letras, números, espacios, puntos, guiones o paréntesis, que empiecen por letra, número o guion bajo y no acaben en espacio ni en punto';
+export const NOMBRE_LARGO = 'hay un nombre de fichero o de carpeta demasiado largo';
+export const CONTENIDO_LARGO = 'un fichero no puede pasar de 1.000.000 caracteres';
+export const RUTA_REPETIDA = 'hay dos ficheros con la misma ruta';
+export const RUTA_DE_OTRA = 'hay una ruta que es a la vez fichero y carpeta de otro';

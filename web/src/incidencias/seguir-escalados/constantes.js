@@ -1,0 +1,10 @@
+export const PESTANA = '[data-follow]';
+export const TRASPASAR = '[data-desk-transfer]';
+export const REASIGNAR = '[data-esc-reassign]';
+export const MAXIMO_DE_MIAS = 12;
+export const DE_QUIEN = [['mine', 'Mías'], ['team', 'Equipo']];
+export const TITULO = 'Seguimiento';
+export const PISTA = 'Pendientes de terceros: lo tuyo o los escalados de todo el equipo';
+export const NADA_MIO = 'Nada esperando a otros.';
+export const NADA_DEL_EQUIPO = 'Nadie del equipo espera a un Jira.';
+export const ESTADO_DEL_JIRA = { open: 'Abierto', resolved: 'Resuelto', discarded: 'Descartado' };

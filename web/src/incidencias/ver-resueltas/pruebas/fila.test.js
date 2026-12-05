@@ -1,0 +1,20 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { filaHtml } from '../ayudantes-vista.js';
+import { issue } from './ayudantes-puras.js';
+
+test('la fila de una issue resuelta: su criticidad, su centro, su origen, cuándo se resolvió y su texto, escapado', () => {
+  assert.equal(filaHtml(issue()), `<button class="iss-item" data-id="INC1">
+    <span class="iss-line"><span class="iss-sev CRITICAL">Crítica</span><span class="iss-code">100</span><span class="iss-origin">SGA</span><span class="iss-when">29/10 10:05</span></span>
+    <span class="iss-text">PDA &lt;sin red&gt;</span>
+  </button>`);
+});
+
+test('sin centro, una raya; de SISU y traspasada, con su origen y su marca', () => {
+  const html = filaHtml(issue({ center: '', sisu: true, transferred: { from: 'Ana', at: '2026-10-29T10:30:00', reason: '' } }));
+  assert.match(html, /<span class="iss-code">—<\/span><span class="iss-origin sisu">SISU<\/span><span class="iss-handed">[^]*<\/span><span class="iss-when">29\/10 10:05<\/span>/);
+});
+
+test('sin fecha de resolución, una raya; el id y el centro se escapan', () => {
+  assert.match(filaHtml(issue({ resolved: '', id: 'INC"1', center: '<b>' })), /data-id="INC&quot;1"[^]*<span class="iss-code">&lt;b&gt;<\/span>[^]*<span class="iss-when">—<\/span>/);
+});

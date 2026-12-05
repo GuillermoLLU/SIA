@@ -1,0 +1,9 @@
+.iss-col { min-height: 0; gap: 8px; padding: 14px 20px 8px; }
+.iss-col .iss-card-h { padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.iss-col h3 { font-size: 11px; line-height: 16px; letter-spacing: .6px; color: var(--text-low); }
+.iss-col .iss-card-h > span { font-size: 11px; }
+.iss-col .iss-items { flex: 1; min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: transparent transparent; transition: scrollbar-color .25s ease; }
+.iss-col .iss-items:hover { scrollbar-color: var(--border) transparent; }
+@media (max-width: 1100px) {
+  .iss-col .iss-items { overflow-y: visible; }
+}

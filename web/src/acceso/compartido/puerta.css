@@ -1,0 +1,14 @@
+body.locked .app { visibility: hidden; }
+.lock-gate {
+  position: fixed; inset: 0; z-index: 9999;
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+  background:
+    radial-gradient(620px 420px at 50% 42%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 70%),
+    var(--bg);
+  color: var(--text); font-family: var(--font-ui);
+  transition: opacity 0.22s ease;
+  animation: lock-in 0.22s ease;
+}
+.lock-gate.leaving { opacity: 0; }
+@keyframes lock-in { from { opacity: 0; } to { opacity: 1; } }
+.lock-card { display: flex; flex-direction: column; align-items: center; text-align: center; }

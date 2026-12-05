@@ -1,0 +1,9 @@
+export const OPCIONES = [['resumen', 'Resumen'], ['backlog', 'Backlog'], ['turnos', 'Turnos']];
+export const NOMBRES = { resumen: 'Resumen', backlog: 'Backlog', turnos: 'Turnos' };
+export const LOGO = '/logo.png';
+export const VARS = '--bg: #fff';
+export const COLORES = '--mt-base0: #2f6fb5';
+export const GENERADO = new Date(2026, 10, 20, 9, 5);
+export const CABECERA = { vista: 'Servicio', pestanas: ['Resumen'], periodo: '01/11/2026 – 20/11/2026', lados: ['Indra'], comparando: '', filtros: [], datos: 'Datos desde el 01/11/2026' };
+export const GUARDADO = '/Users/x/Downloads/Indra- resumen.pdf';
+export const SIN_DISCO = 'disco lleno';

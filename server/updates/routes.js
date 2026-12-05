@@ -7,8 +7,8 @@ export const updatesRoutes = (current, { json }) => async (req, res, db) => {
   if (req.method !== 'GET') return json(res, 404, { error: 'no encontrado' });
   let latest = null;
   try {
-    const { data } = await db.from('app_version').select('version, url, notes').eq('id', 1).single();
-    if (data) latest = data;
+    const respuesta = await db?.from('app_version').select('version, url, notes').eq('id', 1).single();
+    if (respuesta?.data) latest = respuesta.data;
   } catch { /* sin aviso */ }
   return json(res, 200, versionInfo(current, latest));
 };

@@ -4,20 +4,24 @@
 // (sesiones, candado…).
 import fs from 'node:fs';
 import path from 'node:path';
-import { liveSessions } from '../auth/sessions.js';
 import { migrate } from './config.js';
 
 export const createConfigStore = (file) => {
   const read = () => {
-    try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return {}; }
+    try {
+      const datos = JSON.parse(fs.readFileSync(file));
+      return datos && typeof datos === 'object' && !Array.isArray(datos) ? datos : {};
+    } catch { return {}; }
   };
   const write = (cfg) => {
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, JSON.stringify(cfg, null, 2), { mode: 0o600 });
+    fs.closeSync(fs.openSync(file, 'a'));
+    fs.chmodSync(file, 0o600);
+    fs.writeFileSync(file, JSON.stringify(cfg, null, 2));
   };
   const patch = (changes) => write({ ...read(), ...changes });
   // formatos de versiones anteriores, al arrancar
-  const migrated = migrate(read(), liveSessions);
+  const migrated = migrate(read());
   if (migrated) { write(migrated); console.log('[sia] config personal puesta al día'); }
   return { read, write, patch };
 };

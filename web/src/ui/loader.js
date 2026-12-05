@@ -1,8 +1,3 @@
-// El proceso en marcha, igual en toda la web: el título, el giro y, debajo,
-// sus fases, que se van marcando (la hecha con ✓, la actual latiendo, las que
-// faltan en gris). Lo usan Resolver (issues/resolve-form.js) y el chat mientras
-// Copilot arranca (chat/conversation/view.js). Sus estilos, en loader.css
-// (los carga main.js: este módulo es puro y se prueba en Node).
 import { esc } from './html.js';
 
 // phases: los textos de las fases, en orden (sin ninguna, solo el giro)

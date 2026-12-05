@@ -1,0 +1,1 @@
+export const PAUSA_ENTRE_DIALOGOS_MS = 500;

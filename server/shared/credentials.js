@@ -12,9 +12,3 @@ export const headerValue = (list) => (Array.isArray(list) ? list : [list])
   .map((t) => String(t || '').trim())
   .filter((t) => /^[\x21-\x7e]+$/.test(t) && !t.includes(','))
   .join(',');
-
-// Las cabeceras que la base espera (vacías = no se mandan).
-export const siaHeaders = (tokens, powerKey) => ({
-  ...(headerValue(tokens) ? { 'x-sia-tokens': headerValue(tokens) } : {}),
-  ...(headerValue(powerKey) ? { 'x-sia-power': headerValue(powerKey) } : {}),
-});

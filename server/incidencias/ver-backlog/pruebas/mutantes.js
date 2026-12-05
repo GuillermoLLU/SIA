@@ -1,0 +1,16 @@
+export const MUTANTES = [
+  { fichero: '../ayudantes.js', busca: 'await ', cambia: '', pruebas: ['./backlog.test.js'] },
+  { fichero: '../ayudantes.js', busca: 'todas,', cambia: 'null,', pruebas: ['./backlog.test.js'] },
+  { fichero: '../ayudantes.js', busca: 'user.groups', cambia: 'null', pruebas: ['./backlog.test.js'] },
+  { fichero: '../ayudantes.js', busca: 'accessToken,', cambia: 'null,', pruebas: ['./backlog.test.js'] },
+  { fichero: '../ayudantes.js', busca: 'platform,', cambia: 'null,', pruebas: ['./backlog.test.js'] },
+  { fichero: '../ayudantes.js', busca: 'accessToken)', cambia: 'null)', pruebas: ['./backlog.test.js'] },
+  { fichero: '../ayudantes.js', busca: 'reglas,', cambia: 'null,', pruebas: ['./backlog.test.js'] },
+  { fichero: '../ayudantes.js', busca: 'pedida)', cambia: 'null)', pruebas: ['./backlog.test.js'] },
+  { fichero: '../ayudantes.js', busca: 'issues,', cambia: 'null,', pruebas: ['./backlog.test.js'] },
+  { fichero: '../ayudantes.js', busca: 'ahora,', cambia: 'null,', pruebas: ['./backlog.test.js'] },
+  { fichero: '../ayudantes.js', busca: 'regla.criteria', cambia: 'null', pruebas: ['./backlog.test.js'] },
+  { fichero: '../ayudantes.js', busca: '(id))', cambia: '(null))', pruebas: ['./backlog.test.js'] },
+  { fichero: '../ayudantes.js', busca: 'regla.id', cambia: 'null', pruebas: ['./backlog.test.js'] },
+  { fichero: '../ayudantes.js', busca: ' ({ id, ', cambia: ' ({ id: null, ', pruebas: ['./backlog.test.js'] },
+];

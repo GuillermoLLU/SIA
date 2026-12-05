@@ -6,13 +6,18 @@
 // A respecto a B (compare.js); data-cmp lleva lo que enseña
 // la tarjeta al pasar el ratón.
 import { esc } from '../ui/html.js';
-import { num, pct, dur, signedDur } from './format.js';
+import { duracion as dur, duracionConSigno as signedDur, enPorcentaje as pct, numero as num } from '../metricas/compartido/ayudantes-formato.js';
 import { compareFigure } from './compare.js';
-import { mttrOf } from './resolution.js';
 import { SHIFTS } from './shifts.js';
-import { MIN_ISSUES, DAY, clearlyWorse, trendDelta, shadeSoft, HOT } from './rules.js';
-import { blockHead, blocksOf } from './pieces.js';
+import { trendDelta, shadeSoft } from './rules.js';
+import { TONO_FUERTE as HOT } from '../metricas/compartido/constantes-tono.js';
+import { DIA as DAY } from '../metricas/compartido/constantes-tiempo.js';
+import { blocksOf } from './pieces.js';
+import { cabeceraDeBloque as blockHead } from '../metricas/compartido/ayudantes-tablas.js';
 import { periodSeries, monthTicks, dayTicks, lineScale, dayScale, scorecardOrder, shownRows, heatCounts, matrixCounts, groupMax, LINE_MIN } from './plot.js';
+import { claramentePeor as clearlyWorse } from '../metricas/compartido/ayudantes-reglas.js';
+import { MINIMO_DE_INCIDENCIAS as MIN_ISSUES } from '../metricas/compartido/constantes-reglas.js';
+import { mttrDe as mttrOf } from '../metricas/compartido/ayudantes-mttr.js';
 
 // La rejilla de una gráfica de W de ancho con márgenes L y R: tres líneas (0, la mitad y el máximo, en y) con su cifra
 // a la izquierda, en fmt.

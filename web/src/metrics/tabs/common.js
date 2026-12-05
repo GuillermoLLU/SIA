@@ -3,27 +3,27 @@
 // reparto por tramos, tabla dinámica de calidad). createCommon las prepara una vez para un modelo (m), unas
 // gráficas (ch) y el estado de la vista (ui); cada pestaña recibe ese conjunto y saca de él lo que necesita.
 import { esc } from '../../ui/html.js';
-import { num, dec, pct, dur, nice } from '../format.js';
-import { COMPANIES, CARDS, ACTIVE_DAYS, share, slaText } from '../model.js';
+import { numero as num, enPorcentaje as pct, duracion as dur, enEspanol as nice } from '../../metricas/compartido/ayudantes-formato.js';
+import { COMPANIES, ACTIVE_DAYS, share, slaText } from '../model.js';
 import { SHIFTS, SHIFT_HOURS } from '../shifts.js';
 import { pairTable as pairTableOf } from '../pair-table.js';
 import { isPicked } from '../view.js';
-import { MIN_ISSUES, WORSE, clearlyWorse, shade, HOT } from '../rules.js';
 import { monthsIn as monthsOf, resolvedAt, startedAt } from '../flow.js';
-import { late as lateOf, isOld, escalated as escalatedOf } from '../backlog.js';
-import { blockHead, blocksOf } from '../pieces.js';
-import { perHead as perHeadOf, solved as solvedOf } from '../resolution.js';
+import { escalated as escalatedOf } from '../backlog.js';
+import { blocksOf } from '../pieces.js';
+import { cabeceraDeBloque as blockHead } from '../../metricas/compartido/ayudantes-tablas.js';
+import { solved as solvedOf } from '../resolution.js';
+import { evolutionOf } from './evolucion.js';
+import { conRaya as opt, decimal as dec } from '../../metricas/compartido/ayudantes-formato.js';
+import { porCabeza as perHeadOf } from '../../metricas/compartido/ayudantes-lados.js';
 
-// el orden: primero las que se miran a diario (de Resumen a Histórico); el resto, de momento, en el de antes
 export const TABS = [['resumen', 'Resumen'], ['hoy', 'Foto de hoy'], ['escalados', 'Escalados'], ['cliente', 'Pendiente de cliente'],
-  ['entrada', 'Entrantes'], ['tiempos', 'Análisis tiempos'], ['calidad', 'Calidad'], ['ia', 'Uso de la IA'], ['historico', 'Histórico'],
+  ['entrada', 'Entrantes'], ['tiempos', 'Análisis tiempos'], ['calidad', 'Calidad'], ['ia', 'Uso de la IA'],
   ['sla', 'SLAs'], ['modulos', 'Módulos y focos'], ['resolucion', 'Resolución'], ['turnos', 'Turnos'],
   // juntas, como en la antigua Métricas del servicio (faces.js: Servicio; tabs.js)
   ['slaq', 'SLA y calidad'], ['backlog', 'Backlog'], ['rendimiento', 'Rendimiento equipos']];
-export const QUESTIONS = {
+const QUESTIONS = {
   resumen: ['¿Cómo vamos?', 'De un vistazo: en qué estado está lo abierto ahora y, de lo recibido en el periodo, el MTTR, el %IQA y el uso de la IA. El detalle, en cada pestaña.'],
-  hoy: ['¿Cómo está hoy?', 'Cómo está el backlog ahora: en qué estado, desde cuándo, de qué y qué conviene vigilar. Lo recibido en el periodo y cómo ha ido el backlog día a día, en el Histórico.'],
-  historico: ['¿Cómo ha ido en el periodo?', 'Lo recibido en las fechas elegidas: cada bloque responde a una pregunta con sus cifras clave (el detalle, en su pestaña), y cómo ha ido el backlog día a día.'],
   entrada: ['¿Qué nos entra?', 'Cuánto entra, cuánto se cierra y de qué tipo, mes a mes. Cada tabla lleva su total y los totales cuadran con las cifras de arriba.'],
   modulos: ['¿De dónde viene?', 'Los módulos, centros y problemas que concentran el trabajo, y lo que se repite.'],
   resolucion: ['¿Cómo lo resolvemos?', 'Cuánto tardamos, en qué se va el tiempo, y qué módulos tardan más. Tiempos de lo resuelto, en tiempo natural.'],
@@ -36,14 +36,6 @@ export const QUESTIONS = {
   turnos: ['¿Cuándo entra y cuándo lo trabajamos?', `Por turnos: ${SHIFTS.map((s, k) => `${s.toLowerCase()} de ${SHIFT_HOURS[k]}`).join(', ')}. El turno se cuenta por la hora en que empieza: la noche del domingo es de fin de semana.`],
 };
 
-export const WORSE_NOTE = `En ocre, lo que va un ${Math.round(WORSE * 100)} % o más peor que el total (con al menos ${MIN_ISSUES} incidencias).`;
-export const MONTH_NOTE = 'Por mes de apertura. * mes incompleto: los últimos meses salen mejor de lo que acabarán, porque lo lento aún no se ha resuelto.';
-// la evolución día a día (periodos de un mes o menos)
-export const DAY_NOTE = 'Por día de apertura. * día de la última carga, incompleto. Los últimos días salen mejor de lo que acabarán, porque lo lento aún no se ha resuelto. Un día con menos de 10 incidencias no se pinta.';
-export const opt = (f) => (v) => (v == null ? '—' : f(v));
-export const P1 = (v) => pct(v, 1);
-export const optDur = (v) => (v == null ? '—' : dur(v));
-export const avgOf = (s) => optDur(s.resolved ? s.avg : null);
 
 export const createCommon = (m, ch, ui) => {
   const { C, DI, S, LASTM, PRIOS, MONTH, CMP, CO, NAMES, isSel, stats, group, bySide } = m;
@@ -58,7 +50,6 @@ export const createCommon = (m, ch, ui) => {
   // el nombre de cada lado; comparando con personas, la empresa es la media de su equipo («Media de Indra»)
   const sideLabel = (k) => (m.perHead() && !S.sides[k].people ? `Media de ${COMPANIES[S.sides[k].company]}` : name(k));
   // si una fila con filtro f está marcada (los filtros dobles «a|b» y las filas sin filtro, no)
-  const selRow = (f) => !!f && !f.includes('|') && isSel(f.split(':')[0], +f.split(':')[1]);
   // Centrarse en una fila sin que desaparezcan las demás (model.js, widen): las dimensiones de unos filtros («dim:k» o
   // «a:1|b:2»), lo de A con las filas que solo deja fuera el filtro de esas dimensiones y la clase de cada fila: la
   // elegida, destacada (mt-sel); las demás de esa dimensión, apagadas (mt-off)
@@ -73,16 +64,7 @@ export const createCommon = (m, ch, ui) => {
   const monthRows = () => monthsIn().map((k) => [`${m.monthName(k)}${k === LASTM ? '*' : ''}`, (i) => MONTH[i] === k, `month:${k}`]);
   const prioRows = () => PRIOS.map((p) => [nice(DI.prio[p]), (i) => C.pr[i] === p, `pr:${p}`]);
   const asRows = (rows) => rows.map(([label, test, f]) => ({ label, test, f }));
-  // una fila por mes con sus celdas (cells: de las issues del mes); el nombre del mes en `tag`
-  // skipEmpty: sin los meses en que no hay ninguna de A
-  const monthBody = (A0, cells, tag = 'td', skipEmpty = false) => { const A = wide(A0, ['month:0']); return monthRows().filter(([, t]) => !skipEmpty || A.some(t)).map(([label, t, f]) => `<tr class="mt-clk ${focusCls(f)}" data-f="${f}"><${tag}${tag === 'th' ? ' class="mt-r"' : ''}>${label}</${tag}>${cells(A.filter(t))}</tr>`).join(''); };
-  // filas de una tabla por lado (pair: lo de cada lado de una lista): una por corte y, al final, el total
-  const sideRows = (A0, defs, pair, total) => {
-    const A = wide(A0, defs.map(([, , f]) => f)), T = bySide(A);
-    return [...defs.filter(([, t]) => A.some(t)).map(([label, t, f]) => ({ label, x: pair(T.map((l) => l.filter(t))), cls: `mt-clk ${focusCls(f)}`, attrs: f ? `data-f="${f}"` : '' })),
-      { label: total, x: pair(T), cls: 'mt-tot' }];
-  };
-  const late = lateOf(m), old = isOld(m), escd = escalatedOf(m), solved = solvedOf(m), resAt = resolvedAt(m), startAt = startedAt(m);
+  const escd = escalatedOf(m), solved = solvedOf(m), resAt = resolvedAt(m), startAt = startedAt(m);
   // lo de cada lado que cumple algo: { n, v } con v la proporción (para kpiCo y las cifras del resumen)
   const shareOf = (T, test) => T.map((l) => ({ n: l.length, v: share(l, test) }));
 
@@ -92,8 +74,6 @@ export const createCommon = (m, ch, ui) => {
   const tipOf = (h) => String(h).replace(/<[^>]+>/g, '');
   const ask = (tab, text = true) => (ui.subTips ? `<p class="mt-ask"><b${text ? ` data-tip="${esc(tipOf(QUESTIONS[tab][1]))}"` : ''}>${QUESTIONS[tab][0]}</b></p>`
     : `<p class="mt-ask"><b>${QUESTIONS[tab][0]}</b>${text ? `<span>${QUESTIONS[tab][1]}</span>` : ''}</p>`);
-  const section = (t, small = '') => (ui.subTips && small ? `<h2 class="mt-sec" data-tip="${esc(tipOf(small).replace(/^./, (c) => c.toUpperCase()))}">${t}</h2>`
-    : `<h2 class="mt-sec">${t}${small ? `<small>${small}</small>` : ''}</h2>`);
 
   // Tabla de cortes fijos (prioridad, ámbito, turno, día…): una fila por corte; la diferencia entre los lados o el valor del único que se mira.
   const SLICE = {
@@ -112,7 +92,6 @@ export const createCommon = (m, ch, ui) => {
     return `<tr ${f ? `class="mt-clk ${focusCls(f)}" data-f${f.includes('|') ? '2' : ''}="${f}"` : ''}><td>${label}</td>${cols.map((c) => `<td class="mt-num">${cell(st, SLICE[c])}</td>`).join('')}</tr>`;
   }).join('')); };
   const cardsOf = (i) => m.DIMS.tj.get(i);
-  const CARD_ROWS = () => CARDS.map((c, k) => [c, (i) => cardsOf(i).includes(k), `tj:${k}`]);
   const days = () => m.periodSlots().reduce((a, b) => a + b, 0) / 3;
 
   // filas de una dimensión: las n con más issues en `list` y, si hay más, «Resto» (así la tabla suma el total)
@@ -162,36 +141,7 @@ export const createCommon = (m, ch, ui) => {
   const pairTable = (first, defs, rows, base = (x) => x.resolved, groups = null) =>
     pairTableOf({ names: teamNames() || [name(0), name(1)], first, defs, rows, base, groups });
 
-  // Las tablas de reparto por tramos (Cuánto tardan, Cuándo pasan a En curso): bloques de filas (comparando, una por
-  // lado) y, en cada tramo, su parte, más oscura cuanto mayor (la fila de todas, sin color). Las piezas comunes: la
-  // cabecera de la fila (comparando, el corte en la primera y el lado con su color en cada una), la clase de la fila,
-  // el lado tras el nombre en las notas y la celda de un tramo.
-  const spreadHead = (x, n, cmp) => (cmp ? `${x.k ? '' : `<th class="mt-r ${x.f ? 'mt-clk' : ''}" rowspan="${n}" ${x.f ? `data-f="${x.f}"` : ''}>${x.label}</th>`}<th class="mt-r mt-ttr-who" data-tip="${esc(name(x.k))}"><i class="mt-sw mt-c${x.k}"></i>${esc(name(x.k))}</th>`
-    : `<th class="mt-r ${x.f ? 'mt-clk' : ''}" ${x.f ? `data-f="${x.f}"` : ''}>${x.label}</th>`);
-  const spreadRow = (x, last, cmp) => `${last && !x.k ? 'mt-tot' : last ? 'mt-tot2' : ''} ${cmp && !x.k ? 'mt-gfirst' : ''}`;
-  const spreadWho = (x, cmp) => (cmp ? ` · ${name(x.k)}` : '');
-  const spreadCell = (x, k, max, last, cls, f, tip) => {
-    const sh = x.c[k] / (x.n || 1), a = last ? 0 : shade(sh, max);
-    return `<td class="${cls} ${a > HOT ? 'mt-hot' : ''}" style="--mt-a:${a}%" ${f} data-tip="${esc(tip(sh))}">${x.c[k] ? pct(sh) : ''}</td>`;
-  };
 
-  // Tabla dinámica de calidad: bloques de filas (cada fila, [nombre, prueba, filtro]) por grupos de columnas (cada una,
-  // [nombre, valor de stats, formato, mejor, nota, marca de calidad para el clic]), con el total al final. En ocre, lo
-  // que va claramente peor que el total, con al menos MIN_ISSUES issues.
-  const qualityPivot = (A0, blocks, groups, first = '', st = stats) => {
-    const A = wide(A0, blocks.flatMap(([, , rowsB]) => rowsB.map(([, , f]) => f))), defs = groups.flatMap(([, d]) => d), firsts = new Set(groups.map(([, d]) => d[0])), tot = st(A);
-    const worse = (s, d, v) => s.n >= MIN_ISSUES && clearlyWorse(v, d[1](tot), d[3]);
-    const cells = (s, f, isTot) => defs.map((d) => {
-      const v = d[1](s), bad = !isTot && worse(s, d, v), click = d[5] != null ? (f ? `data-f2="${f}|q:${d[5]}"` : `data-f="q:${d[5]}"`) : '';
-      return `<td class="mt-num ${firsts.has(d) ? 'mt-gsep' : ''} ${bad ? 'mt-worse' : ''} ${click ? 'mt-clkc' : ''}" ${click} ${bad ? `data-tip="${esc(`Peor que el total: ${d[2](d[1](tot))}`)}"` : ''}>${v == null ? '—' : d[2](v)}</td>`;
-    }).join('');
-    const body = blocks.map(([head, note, rowsB]) => rowsB.filter(([, t]) => A.some(t)).map(([label, t, f], j, arr) => `<tr class="${j ? '' : 'mt-gfirst'} ${focusCls(f)}">
-      ${j ? '' : blockHead(head, note, arr.length)}<th class="mt-r ${f ? 'mt-clk' : ''}" ${f ? `data-f="${f}"` : ''}>${esc(label)}</th>${cells(st(A.filter(t)), f)}</tr>`).join('')).join('');
-    return `<div class="mt-tablewrap"><table class="mt-mx mt-qpivot"><colgroup><col style="width:10%"><col style="width:13%">${'<col>'.repeat(defs.length)}</colgroup><thead>
-      <tr class="mt-cgrp"><th colspan="2"></th>${groups.map(([g, d]) => `<th colspan="${d.length}">${g}</th>`).join('')}</tr>
-      <tr><th colspan="2">${first}</th>${defs.map((d) => `<th class="mt-num" ${d[4] ? `data-tip="${esc(d[4])}"` : ''}>${d[0]}</th>`).join('')}</tr></thead>
-      <tbody>${body}<tr class="mt-lead mt-lead-end"><th class="mt-r" colspan="2">Todas</th>${cells(tot, null, true)}</tr></tbody></table></div>`;
-  };
 
   // El selector de criticidad (Foto de hoy, Módulos y focos): un filtro de pr, una sola o todas (data-only, como el de
   // SISU o SGA: sale con los demás filtros y vale para todas las pestañas). Cada una, con cuántas hay en list, que debe
@@ -211,7 +161,8 @@ export const createCommon = (m, ch, ui) => {
   // lo abierto ahora de cada una. Son filtros: salen con los demás y se quitan con ellos.
   const filterPicks = () => `${systemPicker('mt-seg mt-seg-sm')}${prioPicker(m.today(false, 'pr').filter((i) => m.OPEN[i]), 'mt-seg mt-seg-sm')}`;
 
-  return { m, ch, ui, name, wide, focusCls, noK, prioPicker, filterPicks, noTheme, REQ, slaPct, monthsIn, heads, sideLabel, selRow, monthRows, prioRows, asRows, monthBody, sideRows,
-    late, old, escd, solved, resAt, startAt, shareOf, grid, ask, section, SLICE, cell, table, slices, cardsOf, CARD_ROWS, days, topRows,
-    volume, teamNames, headsNote, sideTable, mixCmp, pairTable, spreadHead, spreadRow, spreadWho, spreadCell, qualityPivot };
+  const t = { m, ch, ui, name, wide, focusCls, noK, prioPicker, filterPicks, noTheme, REQ, slaPct, monthsIn, heads, sideLabel, monthRows, prioRows, asRows,
+    escd, solved, resAt, startAt, shareOf, grid, ask, SLICE, cell, table, slices, cardsOf, days, topRows,
+    volume, teamNames, headsNote, sideTable, mixCmp, pairTable };
+  return Object.assign(t, { evolution: evolutionOf(t) });
 };

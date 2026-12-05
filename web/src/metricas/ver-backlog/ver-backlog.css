@@ -1,0 +1,13 @@
+.mt-stackcol { display: flex; flex-direction: column; gap: 16px; min-width: 0; } .mt-stackcol > .mt-card { flex: 0 0 auto; }
+.mt-mm-total { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 6px; font-size: 13px; color: var(--mt-low); } .mt-mm-total b { color: var(--text); } .mt-mm-total .mt-sw { margin-right: 5px; }
+.mt-svg .mt-mm-off { opacity: .35; }
+.mt-svg .mt-mm-n { font-size: 13px; font-weight: 600; fill: var(--text); }
+.mt-svg .mt-mm-t { font-size: 12px; font-weight: 600; fill: var(--mt-low); } .mt-svg .mt-mm-t.good { fill: var(--mt-good); } .mt-svg .mt-mm-t.bad { fill: var(--mt-bad); }
+.mt-view table.mt-pend2 td.mt-better { font-weight: 650; color: var(--mt-good); background: color-mix(in srgb, var(--mt-good) 9%, transparent); }
+.mt-dn.mt-dn-cmp { flex-direction: column; align-items: stretch; gap: 10px; }
+.mt-dn-rings { display: flex; justify-content: center; gap: 18px; }
+.mt-dn-fig { margin: 0; text-align: center; }
+.mt-dn-fig figcaption { margin-bottom: 4px; overflow: hidden; font-size: 12px; color: var(--mt-low); text-overflow: ellipsis; white-space: nowrap; }
+.mt-dn-legend tr.mt-dn-sum th { padding-left: 18px; font-weight: 600; color: var(--text); }
+.mt-dn-legend tr.mt-dn-head th { padding-bottom: 3px; font-size: 12px; font-weight: 600; text-align: right; }
+@media (max-width: 1100px) { .mt-stackcol { grid-column: span 12; } }

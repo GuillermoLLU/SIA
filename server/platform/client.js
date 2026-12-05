@@ -53,7 +53,7 @@ export const createPlatformClient = ({ url, key, fetch, certsHelpUrl = '' }) => 
   const tokens = (d) => ({ accessToken: d.access_token, refreshToken: d.refresh_token, expiresAt: Date.now() + d.expires_in * 1000 });
 
   return {
-    health: () => request('/auth/v1/health'),   // ¿se llega a la base? (auth/preflight.js)
+    health: () => request('/auth/v1/health'),
     signIn: async (email, password) => tokens(await request('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } })),
     refresh: async (refreshToken) => tokens(await request('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: refreshToken } })),
     signOut: (jwt) => request('/auth/v1/logout?scope=local', { method: 'POST', jwt }),

@@ -4,8 +4,6 @@
 //   Equipo: qué hace cada técnico (Equipo soporte, con su propio periodo, y los turnos).
 //   Técnicas: el detalle para entender el porqué (escalados, módulos y focos, pendiente de cliente…).
 // tsys: si la vista deja mirar o comparar con T-Systems; sin él, solo Indra (y sus personas, frente a frente).
-// Una pestaña puede ir en más de una vista: Servicio lleva todas las que tenía antes Métricas del servicio, y Técnicas y
-// Equipo repiten algunas (Resumen, Histórico, Entrantes, Calidad, Módulos y focos).
 import { svg } from '../ui/html.js';
 import { TABS } from './tabs.js';
 
@@ -18,7 +16,6 @@ const ICONS = {
 // La pestaña de Equipo soporte no está en TABS: la monta main.js aparte (team.id), con su propio periodo.
 export const TEAM_TAB = 'equipo';
 
-// labels: el nombre de una pestaña en esa vista, si no es el de siempre.
 export const FACES = [
   { id: 'servicio', label: 'Servicio', tsys: true, note: 'El estado del servicio y frente a T-Systems',
     tabs: ['resumen', 'backlog', 'entrada', 'modulos', 'resolucion', 'escalados', 'slaq', 'ia', 'turnos'] },   // Equipo soporte, solo en Equipo
@@ -40,10 +37,7 @@ export const LIST_TABS = {
 };
 export const hasIncidentList = (face, tab) => !!LIST_TABS[face]?.includes(tab);
 
-// Pestañas que ya no van solas: Foto de hoy, partida entre el Resumen (la corona) y Backlog (lo demás). Un enlace a
-// ella, a Backlog. El Histórico ya no está en ninguna vista.
 export const TAB_ALIAS = { hoy: 'backlog' };
-export const HIDDEN = ['historico'];
 // Pestañas que van juntas en una (tabs.js): en una vista que tiene la de las dos, un enlace a una de ellas lleva a esa.
 export const JOINED = { slaq: ['sla', 'calidad'] };
 
@@ -51,13 +45,10 @@ export const JOINED = { slaq: ['sla', 'calidad'] };
 export const faceTabs = (id, team = null) => {
   const names = new Map([...TABS, ...(team ? [[team.id, team.label]] : [])]);
   const f = faceOf(id);
-  return (f?.tabs || []).filter((k) => names.has(k)).map((k) => [k, f.labels?.[k] || names.get(k)]);
+  return (f?.tabs || []).filter((k) => names.has(k)).map((k) => [k, names.get(k)]);
 };
 export const firstTab = (id, team = null) => faceTabs(id, team)[0]?.[0] || null;
 
-// Un enlace a una pestaña (data-go): si está en la vista en la que se está, se queda en ella; si no, la primera
-// vista que la tiene.
-export const faceFor = (tab, current) => (faceOf(current)?.tabs.includes(tab) ? current : FACES.find((f) => f.tabs.includes(tab))?.id || current);
 // A dónde lleva un enlace a una pestaña desde una vista: [vista, pestaña]. Foto de hoy, al Resumen (TAB_ALIAS); en la
 // misma vista, a la pestaña o a la que la junta con otra (JOINED); si no, a la primera vista que la tiene.
 export const routeTo = (tab, current) => {

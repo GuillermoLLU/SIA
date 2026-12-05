@@ -1,0 +1,16 @@
+.cv-find {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 5;
+  display: flex; align-items: center; gap: 2px;
+  padding: 4px 6px 4px 12px;
+  background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-float);
+  font: 13px/1.3 var(--font-ui); color: var(--text);
+}
+.cv-find[hidden] { display: none; }
+.cv-find input { width: 220px; min-width: 0; border: 0; background: none; color: var(--text); font: inherit; outline: none; padding: 2px 0; }
+.cv-find input::-webkit-search-cancel-button, .cv-find input::-webkit-search-decoration { display: none; }
+.cv-find-n { flex: none; min-width: 3.5ch; margin: 0 4px; font-size: 12px; text-align: right; color: var(--text-low); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cv-find-n.none { color: var(--danger); }
+.cv-find button { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border: 0; background: none; color: var(--text-low); cursor: pointer; }
+.cv-find button:hover { background: var(--border); color: var(--text); }
+::highlight(cv-find) { background-color: color-mix(in srgb, var(--text) 18%, transparent); }
+::highlight(cv-find-cur) { background-color: var(--accent); color: var(--surface); }

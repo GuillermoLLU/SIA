@@ -1,13 +1,15 @@
 // Turnos: cuándo entra el trabajo y cuándo se hace (turns.js), por turno, por hora y por día de la semana.
 import { esc } from '../../ui/html.js';
-import { num, dec, pct, dur, DOWS } from '../format.js';
+import { numero as num, enPorcentaje as pct, duracion as dur } from '../../metricas/compartido/ayudantes-formato.js';
 import { SHIFTS, SHIFT_HOURS, DAYS, MIN_ACTIONS } from '../shifts.js';
-import { shade, HOT } from '../rules.js';
+import { tono as shade } from '../../metricas/compartido/ayudantes-tono.js';
+import { TONO_FUERTE as HOT } from '../../metricas/compartido/constantes-tono.js';
 import { perShiftType, byHour, carryRows as carryRowsOf, clockMatrix } from '../turns.js';
-import { opt } from './common.js';
 import { isPicked } from '../view.js';
 import { workMinutes } from '../hours.js';
 import { SISU_SHIFTS, SISU_SHIFT_HOURS, shiftOf, endOf, slotsIn as sisuSlotsIn, carry as sisuCarry, work as sisuWork } from '../sisu-shifts.js';
+import { DIAS_DE_LA_SEMANA as DOWS } from '../format-constants.js';
+import { conRaya as opt, decimal as dec } from '../../metricas/compartido/ayudantes-formato.js';
 
 export const turnosTab = (t) => {
   const { m, ch, name, grid, ask, wide, focusCls, noK, slaPct, resAt, startAt, shareOf, cell, table } = t;

@@ -1,0 +1,8 @@
+.handoff {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; text-align: center; padding: 24px;
+}
+.handoff p { margin: 0; font: 14px var(--font-ui); color: var(--text-low); }
+.chat-pane { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg); }
+.chat-pane[hidden] { display: none; }

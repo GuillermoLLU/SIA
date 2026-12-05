@@ -1,8 +1,8 @@
 // La config personal (dominio, sin E/S): lo que guarda ~/.sia/config.json por
 // máquina y fuera del proyecto. Credenciales de Jira y de GitHub (varias
 // claves, solo una activa, que viaja a los chats que se abran a partir de
-// entonces), el usuario de Snowflake de las Métricas, las sesiones guardadas (auth/) y el
-// candado (lock/). Aquí, cómo se sanea lo que llega de la web y qué entorno
+// entonces), el usuario de Snowflake de las Métricas, las sesiones guardadas y el
+// candado. Aquí, cómo se sanea lo que llega de la web y qué entorno
 // reciben los CLIs.
 
 // Claves de GitHub: entradas completas y acotadas, y la activa tiene que
@@ -48,21 +48,17 @@ export const userEnv = (cfg) => {
 // Limpia del entorno heredado los tokens de GitHub: quién manda ahí es la clave
 // activa (userEnv), no lo que llevara puesto el proceso que arrancó el bridge;
 // si no hay ninguna marcada, el chat va sin. COPILOT_GITHUB_TOKEN, además,
-// Copilot lo tomaría como su cuenta, y la suya es su login (providers/).
+// Copilot lo tomaría como su cuenta, y la suya es su login.
 export const cleanEnv = (env) => {
   const e = { ...env };
   for (const k of ['GH_TOKEN', 'GITHUB_TOKEN', 'COPILOT_GITHUB_TOKEN']) delete e[k];
   return e;
 };
 
-// Formatos de versiones anteriores → el actual; null si no hay nada que migrar.
-// - Usuarios locales y sus sesiones (sin refresh token): fuera, se entra con la
-//   cuenta de la instancia.
-// - { github: { token } } → una entrada «Principal», activa.
-export const migrate = (cfg, liveSessions) => {
+export const migrate = (cfg) => {
   let out = null;
-  if (cfg.users || (cfg.sessions || []).some((s) => !s?.refreshToken)) {
-    out = { ...cfg, sessions: liveSessions(cfg.sessions) };
+  if (cfg.users) {
+    out = { ...cfg };
     delete out.users;
   }
   const g = cfg.github;

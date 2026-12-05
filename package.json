@@ -8,8 +8,12 @@
   "main": "electron/main.js",
   "scripts": {
     "dev": "node dev.mjs",
-    "test": "node --test \"server/**/*.test.js\" \"web/src/**/*.test.js\" \"build/**/*.test.js\"",
-    "test:coverage": "node --test --experimental-test-coverage \"server/**/*.test.js\" \"web/src/**/*.test.js\" \"build/**/*.test.js\"",
+    "test": "node scripts/calidad/unitarias/unitarias.js",
+    "test:e2e": "node scripts/calidad/e2e/e2e.js",
+    "test:coverage": "node scripts/calidad/cobertura/cobertura.js",
+    "test:mutation": "node scripts/calidad/mutacion/mutacion.js",
+    "revision": "node scripts/calidad/revision/revision.js",
+    "mesa": "node web/src/metrics/pruebas/abrir-mesa.js",
     "test:rls": "scripts/rls-tests/run.sh",
     "test:platform": "scripts/platform-tests/run.sh",
     "app": "electron .",
@@ -30,7 +34,9 @@
   },
   "devDependencies": {
     "electron": "^37.10.3",
-    "electron-builder": "^25.0.0"
+    "electron-builder": "^25.0.0",
+    "happy-dom": "21.0.4",
+    "playwright-core": "1.65.1"
   },
   "build": {
     "appId": "com.itx.sia",
@@ -50,13 +56,11 @@
       "server/**",
       "!server/**/*.test.js",
       "mcp/**",
+      "!mcp/**/pruebas/**",
       "web/dist/**",
-      "supabase-schema.sql",
       "sia-instance.json",
-      "skills/common/**",
       "workspace/modes/auto/AGENTS.md",
       "workspace/modes/demand/AGENTS.md",
-      "!mcp/seed-skills.mjs",
       "!**/node_modules/**/*.map",
       "!**/node_modules/**/*.{ts,mts,cts}",
       "!**/node_modules/@xenova/transformers/dist/**",

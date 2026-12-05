@@ -93,7 +93,6 @@ body.in-chat .sidebar { transform: translate(-50%, calc(100% + 40px)); opacity: 
    cada vista deja su hueco. ── */
 body.brand-nav .app { padding-top: var(--topbar-h); }
 body.top-nav:not(.brand-nav) #view-chat { padding-top: var(--topbar-h); } /* el fondo del chat llega al borde; su contenido, no */
-body.top-nav:not(.brand-nav) .ai-hero { top: calc(-1 * var(--topbar-h)); padding: calc(var(--topbar-h) + 24px) 16px 24px; }
 /* Blanca y de cristal: lo que sube al hacer scroll pasa por debajo */
 .top-brand {
   position: fixed; inset: 0 0 auto; z-index: 18; height: var(--topbar-h); padding: 0 32px 0 80px; /* a la izquierda, la inicial (.top-user) */
@@ -160,7 +159,7 @@ body.top-nav:not(.brand-nav) .ai-hero { top: calc(-1 * var(--topbar-h)); padding
 /* El cruce (ui/crossfade.js), donde se usa (refrescar la mesa al resolver) */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.32s; animation-timing-function: ease-in-out; }
 /* Entrar en una vista (main.js go): sus bloques suben un poco y aparecen en cascada, como al abrir
-   una issue desde la mesa. La mesa lleva la suya propia (issues.css .iss-enter). */
+   una issue desde la mesa. La mesa lleva la suya propia (ver-la-mesa.css .iss-enter). */
 @media (prefers-reduced-motion: no-preference) {
   .view-enter:not(#view-issues) > * > * { animation: ai-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   .view-enter:not(#view-issues) > * > :nth-child(2) { animation-delay: 70ms; }
@@ -462,28 +461,7 @@ body.top-nav #settings-modal[hidden] .settings-modal { transform: scale(.98); op
 .conn-card .token-list { margin: 0; }
 .conn-card .token-list li { background: var(--surface); }
 .conn-card .token-list .token-empty { padding: 0; border: 0; margin: 0; background: transparent; color: var(--text-low); }
-
-/* Proveedores IA (settings/providers-view.js): el estado de la cuenta de Copilot, lo gastado y el
-   login por código */
-.conn-head .conn-sub { margin: 2px 0 0; font-size: 12.5px; color: var(--text-low); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.conn-head .conn-sub.bad { color: #f25f5c; }
 .conn-head > div { flex: 1; min-width: 0; }
-.conn-badge { flex: none; padding: 3px 9px; border: 1px solid var(--border); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-low); }
-.conn-badge:empty { display: none; }
-.conn-badge.ok { color: #178329; border-color: color-mix(in srgb, #178329 45%, transparent); }
-.conn-badge.bad { color: #f25f5c; border-color: color-mix(in srgb, #f25f5c 45%, transparent); }
-.conn-usage { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-low); }
-.conn-usage[hidden] { display: none; }
-.conn-bar { flex: 0 0 140px; height: 6px; background: color-mix(in srgb, var(--text) 10%, transparent); overflow: hidden; }
-.conn-bar i { display: block; height: 100%; width: var(--used, 0%); background: var(--accent); }
-.conn-bar.high i { background: #f25f5c; }
-.conn-actions { display: flex; align-items: center; gap: 10px; }
-.conn-flow { padding: 12px 14px; border: 1px dashed var(--border); }
-.conn-flow[hidden] { display: none; }
-.conn-steps { margin: 0; padding-left: 20px; font-size: 12.5px; line-height: 1.6; color: var(--text); }
-.conn-steps a { color: var(--text); }
-.conn-code { display: inline-flex; align-items: center; gap: 10px; margin: 8px 0 10px; }
-.conn-code b { font: 700 20px/1 var(--font-mono); letter-spacing: .12em; padding: 9px 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); user-select: all; }
 
 /* ── Configuración: la columna de enlaces, a modo de guía telefónica ── */
 /* Va sobre lo demás, pegada a la derecha: al crecer, lo de debajo se difumina sin moverse */
@@ -572,76 +550,6 @@ body.top-nav #settings-modal[hidden] .settings-modal { transform: scale(.98); op
 .settings-session .lab-btn { height: 28px; padding: 0 12px; font-size: 12.5px; }
 .settings-version { font-size: 11px; color: var(--text-low); font-family: var(--font-mono); }
 
-/* ── Skills command palette ────────────────────────────────── */
-.palette-overlay {
-  position: fixed; inset: 0; z-index: 30;
-  display: flex; align-items: flex-start; justify-content: center;
-  padding-top: 12vh;
-  background: rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(2px);
-}
-.palette-overlay[hidden] { display: none; }
-.palette {
-  width: min(560px, calc(100vw - 32px));
-  display: flex; flex-direction: column;
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: 0; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
-  overflow: hidden;
-}
-.palette-input {
-  height: 48px; padding: 0 16px;
-  border: 0; border-bottom: 1px solid var(--border);
-  background: transparent; color: var(--text);
-  font-size: 15px; outline: none;
-}
-.palette-input::placeholder { color: var(--text-low); }
-.palette-list {
-  list-style: none; margin: 0; padding: 6px;
-  max-height: 320px; overflow-y: auto;
-}
-.palette-list li {
-  display: flex; flex-direction: column; gap: 2px;
-  padding: 9px 11px; border-radius: 0; cursor: pointer;
-}
-.palette-list li.selected { background: color-mix(in srgb, var(--accent) 14%, transparent); }
-.palette-list li:hover:not(.palette-empty) { background: var(--border); }
-.palette-list li.selected:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
-.palette-row { display: flex; align-items: center; gap: 8px; }
-.palette-row .skill-name { font-size: 13.5px; color: var(--text); }
-.palette-row .skill-cat {
-  margin-left: auto; padding: 1px 8px;
-  font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em;
-  color: var(--text-low); border: 1px solid var(--border); border-radius: 0;
-}
-.palette-list li .skill-desc { font-size: 11.5px; color: var(--text-low); line-height: 1.4; }
-.palette-list li.palette-empty { cursor: default; color: var(--text-low); font-size: 12.5px; padding: 14px 11px; }
-.palette-finder {
-  display: flex; align-items: center; gap: 10px;
-  padding: 10px 14px; border-top: 1px solid var(--border);
-}
-.palette-finder .finder-label {
-  font-size: 12px; color: var(--text-low); white-space: nowrap;
-}
-.palette-finder .finder-input {
-  flex: 1; height: 30px; padding: 0 10px;
-  border: 1px solid var(--border); border-radius: 0;
-  background: var(--bg); color: var(--text);
-  font-size: 12.5px; outline: none;
-}
-.palette-finder .finder-input:focus { border-color: var(--accent); }
-
-.palette-hints {
-  display: flex; align-items: center; gap: 14px;
-  padding: 8px 14px; border-top: 1px solid var(--border);
-  font-size: 11px; color: var(--text-low);
-}
-.palette-hints .kbd {
-  display: inline-block; padding: 0 5px; margin-right: 3px;
-  border: 1px solid var(--border); border-radius: 0;
-  font-size: 10.5px; color: var(--text);
-}
-.palette-shortcut { margin-left: auto; }
-
 /* ── Main window ───────────────────────────────────────────── */
 .window {
   flex: 1; min-width: 0;
@@ -649,120 +557,11 @@ body.top-nav #settings-modal[hidden] .settings-modal { transform: scale(.98); op
   overflow: hidden; background: var(--bg);
 }
 
-/* Arrastrando ficheros sobre el chat (chat/uploads.js): un velo y, en medio, la zona de «suelta aquí» */
-#view-chat, .iss-chat-body { position: relative; }
-.drop-zone {
-  position: absolute; inset: 0; z-index: 25;
-  display: flex; align-items: center; justify-content: center;
-  background: color-mix(in srgb, var(--bg) 72%, transparent);
-  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
-  animation: drop-in .15s ease-out;
-}
-.drop-zone[hidden] { display: none; }
-.drop-zone > * { pointer-events: none; } /* el arrastre no entra ni sale por los hijos */
-.drop-zone-box {
-  width: min(420px, 80%); padding: 40px 24px;
-  display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
-  border: 2px dashed var(--text); background: color-mix(in srgb, var(--surface) 88%, transparent);
-  color: var(--text); font-size: 13px;
-}
-.drop-zone-box svg { width: 40px; height: 40px; margin-bottom: 10px; }
-.drop-zone-box b { font-size: 16px; font-weight: 650; }
-.drop-zone-box span { color: var(--text-low); }
-@keyframes drop-in { from { opacity: 0; } }
-
-/* Chat abierto en otro dispositivo: aviso centrado con el botón de traerlo */
-.handoff {
-  position: absolute; inset: 0;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 14px; text-align: center; padding: 24px;
-}
-.handoff p { margin: 0; font: 14px var(--font-ui); color: var(--text-low); }
-
-/* ── Los chats (chat-view.js): un panel por sesión, con la portada o la conversación ── */
-/* overscroll-behavior: al llegar al final del hilo, el gesto no se propaga a la página */
-.chat-stack { flex: 1; min-height: 0; position: relative; overscroll-behavior: contain; }
-.chat-pane { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg); }
-.chat-pane[hidden] { display: none; }
-
-/* El hueco de la portada del Chat dentro del panel (la portada es absoluta). Al abrir el chat se
-   va subiendo y desvaneciéndose por encima de la conversación, que entra debajo (conversation.css) */
-.ai-hero-host { flex: 1; position: relative; }
-.ai-hero-host[hidden] { display: none; }
-.ai-hero-host.leaving { position: absolute; inset: 0; z-index: 2; pointer-events: none; animation: hero-out .4s ease both; }
-/* se va en fundido: la conversación entra detrás con el suyo (conversation.css: cv-enter) */
-@keyframes hero-out { to { opacity: 0; } }
-/* mientras el agente arranca (.waiting): el saludo y lo escrito se difuminan y queda el aviso */
-.ai-hero-host.waiting :is(.ai-hero-hi, .ai-ask) { opacity: 0; filter: blur(8px); transition: opacity .45s ease, filter .45s ease; }
-.ai-hero-host.waiting .ai-ask { pointer-events: none; }
-/* …y el aviso ocupa el centro de la portada (la caja está centrada: su mitad es la de la pantalla) */
-.ai-hero-host.waiting .ai-wait { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); }
-@media (prefers-reduced-motion: reduce) { .ai-hero-host.leaving { animation: none; opacity: 0; } }
-
-/* ── Arranque del chat de una issue: un botón centrado y, debajo, por qué no
-   se puede ─────────────────────────────────────────────────────────────── */
-.ai-start { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px 16px; text-align: center; }
-.ai-start-go { padding: 12px 22px; font-size: 14px; }
-.ai-start-hint { margin: 0; max-width: 300px; font-size: 12.5px; line-height: 1.5; color: var(--text-low); }
-
-/* ── La portada del Chat: saludo, el campo de la pregunta y un fondo que
-   respira (tres manchas del color de acento, desenfocadas, a la deriva) ── */
-.ai-hero {
-  position: absolute; inset: 0; overflow: hidden;
-  display: flex; align-items: center; justify-content: center;
-  padding: 24px 16px;
-}
-.ai-hero-bg { position: absolute; inset: 0; pointer-events: none; }
-.ai-hero-bg i {
-  position: absolute; width: 46vmin; height: 46vmin; border-radius: 50%;
-  filter: blur(70px); opacity: 0.22; will-change: transform;
-  background: var(--accent);
-  animation: ai-drift 22s ease-in-out infinite alternate;
-}
-.ai-hero-bg i:nth-child(1) { left: 18%; top: 12%; }
-.ai-hero-bg i:nth-child(2) { right: 14%; top: 28%; background: color-mix(in srgb, var(--accent) 55%, #7c3aed); animation-duration: 27s; animation-delay: -9s; }
-.ai-hero-bg i:nth-child(3) { left: 36%; bottom: 6%; background: color-mix(in srgb, var(--accent) 55%, #06b6d4); animation-duration: 31s; animation-delay: -17s; }
-@keyframes ai-drift {
-  0% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(9vmin, -6vmin) scale(1.12); }
-  100% { transform: translate(-7vmin, 8vmin) scale(0.94); }
-}
-.ai-hero-box {
-  position: relative; width: min(680px, 100%);
-  display: flex; flex-direction: column; align-items: center; gap: 26px;
-}
-/* El saludo entra una sola vez, al arrancar: al volver al Chat ya está en su sitio, y lo que se mueve es el cruce entre vistas */
-body:not(.ready) .ai-hero-box { animation: ai-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-@keyframes ai-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-.ai-hero-hi { margin: 0; font: 600 34px/1.15 var(--font-ui); letter-spacing: -0.02em; color: var(--text); text-align: center; }
-/* El campo, sin caja: texto grande centrado sobre una línea fina que se
-   enciende con el foco. Se funde con la portada en vez de flotar encima. */
-.ai-ask { width: min(560px, 100%); display: flex; }
-.ai-ask textarea {
-  flex: 1; min-height: 40px; max-height: 180px; padding: 6px 4px 10px;
-  border: 0; border-bottom: 1px solid color-mix(in srgb, var(--text-low) 45%, transparent);
-  outline: none; background: transparent; resize: none;
-  font: 400 20px/1.5 var(--font-ui); color: var(--text); text-align: center;
-  transition: border-color 0.2s ease;
-}
-.ai-ask textarea:focus { border-bottom-color: var(--accent); }
-.ai-ask textarea::placeholder { color: var(--text-low); transition: opacity 0.2s ease; }
-.ai-ask textarea:focus::placeholder { opacity: 0.6; }
-.ai-ask textarea:disabled { opacity: 0.5; }
-.ai-hero-err { margin: 0; font-size: 12.5px; line-height: 1.5; color: #f25f5c; text-align: center; }
-
-/* ── El aviso de que el agente arranca (ui/wait.js): un giro negro fino y una línea sutil al lado.
-   En la portada del Chat va bajo el campo; en el chat de una issue, en el sitio del botón ── */
-.ai-wait { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; font: 500 13px/1 var(--font-ui); color: var(--text-low); letter-spacing: .04em; text-transform: uppercase; animation: ai-in .4s ease .2s both; }
-.ai-wait[hidden] { display: none; }
-/* el giro: un anillo negro fino con un cuarto abierto, que gira suave */
-.ai-wait-spin { flex: none; width: 44px; height: 44px; border: 3px solid var(--text); border-right-color: transparent; border-radius: 50%; animation: spin 1s cubic-bezier(.45, .05, .55, .95) infinite; }
-@media (prefers-reduced-motion: reduce) { .ai-wait { animation: none; } .ai-hero-host.waiting :is(.ai-hero-hi, .ai-ask) { transition: none; } }
-
 /* El arranque (app/intro.js), por fases: mientras `booting`, el dock espera abajo, fuera de la
    pantalla, y el campo de la portada no se ve; con `asking` aparece el campo; con `ready` el dock
    sube (con su transición). La barra de arriba baja y después aparece lo que lleva; una sola vez,
    porque sigue en pantalla al cambiar de vista. */
+@keyframes ai-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 body.booting .sidebar { transform: translate(-50%, calc(100% + 48px)); }
 body.booting :is(.topbar, .top-brand, .top-user) { opacity: 0; }
 body.ready .top-brand { animation: top-drop 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
@@ -773,34 +572,12 @@ body.ready :is(.topbar, .top-user, .top-brand > :not(.top-title)) { animation: t
 @media (prefers-reduced-motion: reduce) { .top-title.in { animation: none; } }
 @keyframes top-drop { from { opacity: 0; transform: translateY(-100%); } }
 @keyframes top-in { from { opacity: 0; transform: translateY(-8px); } }
-body.booting .ai-ask { opacity: 0; transition: opacity 0.6s ease; }
-body.booting.asking .ai-ask { opacity: 1; }
-body.ready .ai-ask { transition: opacity 0.6s ease; } /* si la barra se adelanta, el campo aparece con ella, no de golpe */
-@media (prefers-reduced-motion: reduce) { .ai-hero-bg i, .ai-hero-box { animation: none; } body.ready .sidebar, body.ready .ai-ask { transition: none; } body.ready :is(.top-brand, .topbar, .top-user, .top-brand > *) { animation: none; } }
+@media (prefers-reduced-motion: reduce) { body.ready .sidebar { transition: none; } body.ready :is(.top-brand, .topbar, .top-user, .top-brand > *) { animation: none; } }
 
 /* ── Aviso de actualización (banner superior) ── */
 
 
 /* ── Bloqueo de pantalla del escritorio ── */
-/* La app de debajo no solo queda tapada: se oculta, para que ni un tema con
-   transparencias ni un repintado dejen ver nada. */
-body.locked .app { visibility: hidden; }
-/* Desde el arrastre, la app no se esconde hasta que la puerta ha terminado de entrar: sin un fogonazo de fondo vacío */
-body.locked.slide-lock .app { transition: visibility 0s linear .22s; }
-.lock-gate {
-  position: fixed; inset: 0; z-index: 9999;
-  display: flex; align-items: center; justify-content: center; padding: 24px;
-  /* un halo del color de acento detrás de la tarjeta, sobre el fondo del tema */
-  background:
-    radial-gradient(620px 420px at 50% 42%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 70%),
-    var(--bg);
-  color: var(--text); font-family: var(--font-ui);
-  transition: opacity 0.22s ease;
-  animation: lock-in 0.22s ease;
-}
-.lock-gate.leaving { opacity: 0; }
-@keyframes lock-in { from { opacity: 0; } to { opacity: 1; } }
-.lock-card { display: flex; flex-direction: column; align-items: center; text-align: center; }
 /* La firma de Inditex, abajo y centrada en todas las puertas (app/corp.js): el logotipo en el
    color de texto del tema, que aparece un poco después que la tarjeta */
 .lock-corp { position: absolute; left: 50%; bottom: 48px; transform: translateX(-50%); display: flex; color: var(--text); animation: lock-corp-in .6s ease .15s both; pointer-events: none; }
@@ -816,27 +593,8 @@ body.locked.slide-lock .app { transition: visibility 0s linear .22s; }
   -webkit-mask: var(--logo) center / contain no-repeat;
   mask: var(--logo) center / contain no-repeat;
 }
-/* PIN: cuatro casillas. El campo real va encima, invisible, y es el que recibe
-   el teclado; las casillas solo pintan cuántos dígitos hay. */
-.lock-pin { position: relative; display: flex; gap: 12px; margin-top: 10px; transition: opacity 0.15s ease; }
-.lock-pin.off { opacity: 0.45; }
-.lock-pin input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; cursor: default; caret-color: transparent; }
-.lock-pin .cell {
-  width: 50px; height: 58px; display: grid; place-items: center;
-  border: 1px solid var(--border); background: var(--surface);
-  transition: border-color 0.12s ease, box-shadow 0.12s ease;
-}
-.lock-pin .cell.active { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
-.lock-pin .cell.filled::after { content: ""; width: 11px; height: 11px; border-radius: 50%; background: var(--text); animation: lock-dot 0.12s ease; }
-.lock-pin.ok .cell { border-color: #40c463; }
-.lock-pin.ok .cell.filled::after { background: #40c463; }
 .lock-msg { min-height: 18px; margin-top: 16px; font-size: 12.5px; color: #f25f5c; }
-@keyframes lock-dot { from { transform: scale(0.3); } to { transform: scale(1); } }
-.lock-pin.bad { animation: lock-shake 0.36s ease; }
-.lock-pin.bad .cell { border-color: #f25f5c; }
 @keyframes lock-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-9px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(4px); } }
-/* durante el freno por intentos: solo los segundos que faltan */
-.lock-wait { min-height: 18px; margin-top: 16px; font-size: 13px; color: var(--text-low); font-variant-numeric: tabular-nums; }
 /* un diálogo genérico centrado en vertical (por defecto cuelga de arriba) */
 .modal-overlay.centered { align-items: center; padding-top: 0; }
 /* nota bajo los campos de un diálogo (p. ej. dónde se cambia el PIN) */

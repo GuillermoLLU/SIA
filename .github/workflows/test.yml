@@ -1,22 +1,29 @@
 name: test
 
-# Las pruebas de dominio (npm test) y la compilación de la web, en cada pull
-# request y en cada push a develop y main. Lo que no pase aquí no entra.
 on:
   push:
     branches: ['main', 'develop']
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: 22
       - name: Dependencias
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
         run: |
+          npm ci --no-audit --no-fund
           (cd server && npm ci --no-audit --no-fund)
           (cd web && npm ci --no-audit --no-fund)
           (cd mcp && npm ci --no-audit --no-fund)
@@ -24,3 +31,25 @@ jobs:
         run: npm test
       - name: Web
         run: cd web && npx vite build
+      - name: Features tocadas
+        id: tocadas
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || 'HEAD~1' }}
+        run: |
+          carpetas=$(node scripts/calidad/afectadas/afectadas.js "$BASE")
+          echo "carpetas=$carpetas" >> "$GITHUB_OUTPUT"
+      - name: Cobertura de lo tocado
+        if: steps.tocadas.outputs.carpetas != ''
+        env:
+          CARPETAS: ${{ steps.tocadas.outputs.carpetas }}
+        run: npm run test:coverage -- $CARPETAS
+      - name: Mutación de lo tocado
+        if: steps.tocadas.outputs.carpetas != ''
+        env:
+          CARPETAS: ${{ steps.tocadas.outputs.carpetas }}
+        run: npm run test:mutation -- $CARPETAS
+      - name: E2E de lo tocado
+        if: steps.tocadas.outputs.carpetas != ''
+        env:
+          CARPETAS: ${{ steps.tocadas.outputs.carpetas }}
+        run: npm run test:e2e -- $CARPETAS

@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { periodLabel, daysLabel, periodSummary, sideDay, lastDays, pickMonth, wholeMonth, pickDay, shiftYear, sideHtml, periodPanel } from './period.js';
+import { daysLabel, periodSummary, sideDay, lastDays, pickMonth, wholeMonth, pickDay, shiftYear, sideHtml, periodPanel } from './period.js';
 import { createModel } from './model.js';
 import { data } from './fixture.js';
+import { periodoEnPalabras as periodLabel } from '../metricas/compartido/ayudantes-periodo.js';
 
 // la foto es el 11 de marzo de 2026; las issues, del 1 de enero al 11 de marzo
 const model = () => createModel(data());

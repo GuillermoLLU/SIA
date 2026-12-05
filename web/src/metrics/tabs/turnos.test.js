@@ -5,8 +5,8 @@ import { createCharts } from '../charts.js';
 import { createTabs } from '../tabs.js';
 import { createCommon } from './common.js';
 import { evolutionOf } from './evolucion.js';
-import { data } from '../fixture.js';
-import { dur } from '../format.js';
+import { data, PESTANAS } from '../fixture.js';
+import { duracion as dur } from '../../metricas/compartido/ayudantes-formato.js';
 
 const render = (shifts, d = data()) => {
   d.cols.sV[1] = [3];   // la 1 (de T-Systems, la mañana del día 1), a proveedor en su turno
@@ -19,7 +19,7 @@ const picked = (card) => [...card.matchAll(/<button class="mt-seg-b ([^"]*)" dat
 
 test('Turnos: arriba del todo, las cifras por turno; luego, el día en 24 horas, qué se queda para el siguiente y la prioridad; sin entrantes frente a atendidas', () => {
   const m = createModel(data()); m.refilter();
-  const ui = { exp: {}, sort: {} }, html = createTabs(m, createCharts(m, ui), ui).render('turnos', m.rows());
+  const ui = { exp: {}, sort: {} }, html = createTabs(m, createCharts(m, ui), ui, PESTANAS).render('turnos', m.rows());
   const cards = [...html.matchAll(/<h3>([^<]*)<\/h3>/g)].map((x) => x[1]);
   assert.deepEqual(cards.slice(0, 3), ['El día en 24 horas', '¿Qué se queda para el turno siguiente?', 'Prioridad por turno']);
   assert.ok(html.indexOf('mt-kpis') < html.indexOf('<h3>El día en 24 horas</h3>'));
@@ -55,7 +55,7 @@ test('entrantes frente a atendidas (la pieza): sin los turnos de lo atendido (br
 
 test('Turnos, centrarse sin que lo demás desaparezca: «Turno a turno» con todos los turnos (el elegido, destacado) y el mapa de cuándo llegan', () => {
   const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS);
   const rows = (h) => [...h.matchAll(/<tr class="mt-clk ([^"]*)" data-f2="(tu:\d\|we:\d)"><td>[^<]*<span[^>]*>[^<]*<\/span><\/td><td class="mt-num">([^<]*)<\/td>/g)].map((x) => [x[2], x[1].trim(), x[3]]);
   const before = rows(tabs.render('turnos', m.rows()));
   assert.equal(before.length, 6);
@@ -68,7 +68,7 @@ test('Turnos, centrarse sin que lo demás desaparezca: «Turno a turno» con tod
 
 test('Turnos: «Qué se queda para el turno siguiente» y «Prioridad por turno» (también sus cabeceras) filtran; sin «Por día de la semana»; cuándo llegan, con su total', () => {
   const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui), html = tabs.render('turnos', m.rows());
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS), html = tabs.render('turnos', m.rows());
   const cut = (h, t) => { const a = h.indexOf(`>${t}</h3>`); return h.slice(a, h.indexOf('</section>', a)); };
   assert.deepEqual([...cut(html, '¿Qué se queda para el turno siguiente?').matchAll(/<div class="mt-split mt-clk ?" data-f="(tu:\d)">/g)].map((x) => x[1]), ['tu:0', 'tu:1', 'tu:2']);
   const prio = cut(html, 'Prioridad por turno');
@@ -88,7 +88,7 @@ test('Turnos: «Qué se queda para el turno siguiente» y «Prioridad por turno�
 
 test('Turnos: arriba, el selector de SISU o SGA; solo con SISU, sus turnos (mañana de 7 a 15 y tarde de 14 a 22, de lunes a viernes)', () => {
   const m = createModel(data()); m.refilter();
-  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS);
   const all = tabs.render('turnos', m.rows());
   assert.match(all, /aria-label="SISU o SGA"><button class="mt-seg-b " data-ring-sys="0"[^>]*>SISU<\/button><button class="mt-seg-b " data-ring-sys="1"[^>]*>SGA<\/button>/);
   assert.match(all, /Entran de noche/);                      // los dos: los tres turnos de 24 h
@@ -110,7 +110,7 @@ test('Turnos: arriba, el selector de SISU o SGA; solo con SISU, sus turnos (mañ
 
 test('Turnos: «Entran en fin de semana», con los turnos de 24 h; con SISU, no (lo del fin de semana pasa al lunes)', () => {
   const m = createModel(data()); m.refilter();
-  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS);
   assert.match(tabs.render('turnos', m.rows()), /Entran en fin de semana/);
   m.S.f.ss = new Set([0]); m.refilter();
   assert.doesNotMatch(tabs.render('turnos', m.rows()), /Entran en fin de semana/);
@@ -118,7 +118,7 @@ test('Turnos: «Entran en fin de semana», con los turnos de 24 h; con SISU, no 
 
 test('Turnos con SGA (los turnos de 24 h): también la media hasta En curso y la de resolución, en tiempo natural', () => {
   const m = createModel(data()); m.S.f.ss = new Set([1]); m.refilter();
-  const ui = { exp: {}, sort: {} }, html = createTabs(m, createCharts(m, ui), ui).render('turnos', m.rows());
+  const ui = { exp: {}, sort: {} }, html = createTabs(m, createCharts(m, ui), ui, PESTANAS).render('turnos', m.rows());
   const kpi = (l) => html.match(new RegExp(`<div class="mt-kpi-l">${l}</div><div class="mt-kpi-v">([^<]*)<`))?.[1];
   const st = m.stats(m.rows().filter((i) => m.SIDE[i] === 0));
   assert.ok(kpi('Media hasta En curso') != null && kpi('Media de resolución') != null);
@@ -128,7 +128,7 @@ test('Turnos con SGA (los turnos de 24 h): también la media hasta En curso y la
 
 test('Turnos con SGA (o los dos): el selector de entre semana o fin de semana, que filtra; con SISU, no sale', () => {
   const m = createModel(data()); m.refilter();
-  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS);
   const sel = (h) => h.match(/aria-label="Entre semana o fin de semana">([\s\S]*?)<\/div>/)?.[1];
   const both = tabs.render('turnos', m.rows());
   assert.match(sel(both), /data-only="we:0" aria-pressed="false"[^>]*>Entre semana<\/button>/);
@@ -143,7 +143,7 @@ test('Turnos con SGA (o los dos): el selector de entre semana o fin de semana, q
 
 test('Turnos: Ctrl+clic en SISU o SGA, compararlos, solo entre semana, cada uno con sus turnos', () => {
   const m = createModel(data()); m.refilter();
-  const ui = { exp: {}, sort: {}, ssCmp: true }, html = createTabs(m, createCharts(m, ui), ui).render('turnos', m.rows());
+  const ui = { exp: {}, sort: {}, ssCmp: true }, html = createTabs(m, createCharts(m, ui), ui, PESTANAS).render('turnos', m.rows());
   assert.match(html, /mt-dn-sys-cmp" role="group" aria-label="SISU o SGA"><button class="mt-seg-b mt-on" data-ring-sys="0"/);   // los dos, marcados
   assert.match(html, /Comparando SISU y SGA, solo entre semana/);
   assert.doesNotMatch(html, /aria-label="Entre semana o fin de semana"/);   // sin el selector de días
@@ -159,5 +159,5 @@ test('Turnos: Ctrl+clic en SISU o SGA, compararlos, solo entre semana, cada uno 
   for (const l of ['SISU · entran', 'SISU · se empiezan', 'SISU · se resuelven', 'SGA · entran', 'SGA · se empiezan', 'SGA · se resuelven']) assert.ok(d24.includes(`</i>${l}</span>`), l);
   // y, comparando personas o empresas, no (cada lado, lo suyo)
   m.S.sides = [{ company: 0 }, { company: 1 }]; m.refilter();
-  assert.doesNotMatch(createTabs(m, createCharts(m, ui), ui).render('turnos', m.rows()), /Comparando SISU y SGA/);
+  assert.doesNotMatch(createTabs(m, createCharts(m, ui), ui, PESTANAS).render('turnos', m.rows()), /Comparando SISU y SGA/);
 });
