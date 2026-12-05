@@ -124,8 +124,6 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
   // de las fechas, así que el botón de las fechas se ve apagado y lo dice; elegir unas fechas pasa a la otra vista (la del
   // periodo). NOW_MODE: pestaña → la marca de ui que dice si se mira lo abierto ahora.
   const NOW_MODE = { modulos: 'modNow', sla: 'slaNow', slaq: 'slaNow', escalados: 'escNow', tiempos: 'timesNow' };
-  // En Servicio y en Equipo, solo lo de las fechas de arriba: sin «Abiertas ahora / Del periodo» (lo abierto ahora, en
-  // Backlog). ui.periodOnly quita el selector de esas pestañas (modulos.js, escalados.js, sla.js); en Técnicas se queda.
   const periodOnly = () => {
     ui.periodOnly = face === 'servicio' || face === 'equipo';
     if (ui.periodOnly) for (const k of new Set(Object.values(NOW_MODE))) ui[k] = false;

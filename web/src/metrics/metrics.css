@@ -510,15 +510,12 @@
 .mt-view table.mt-pair col.mt-first { width: 15%; }
 .mt-view table.mt-pair td.mt-r { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* SLA y calidad (propuesta): los tramos dentro del plazo de cada prioridad, en verde; las cifras de calidad, con clic */
-.mt-view .mt-hm td.mt-insla { background: color-mix(in srgb, var(--mt-good) calc(var(--mt-a, 0%) * .8 + 8%), var(--mt-soft)); }
 .mt-view table.mt-qpivot { table-layout: fixed; }
 .mt-view table.mt-qpivot .mt-gsep { border-left: 1px solid var(--mt-line); }
 .mt-view table.mt-qpivot td.mt-clkc { cursor: pointer; }
 .mt-view table.mt-qpivot td.mt-clkc:hover { text-decoration: underline; }
 .mt-view table.mt-qpivot th.mt-r { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mt-view table.mt-qpivot thead th { white-space: normal; vertical-align: bottom; }
-.mt-view table.mt-start thead th { white-space: normal; }
 
 /* tablas por lado con bloques de filas: la fila de título de cada bloque */
 /* la tabla de comparar (pair-table.js): las líneas de cada dato también en la cabecera y, con bloques, el título del

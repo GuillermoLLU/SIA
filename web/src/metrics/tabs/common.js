@@ -42,9 +42,6 @@ export const QUESTIONS = {
 
 // la evolución día a día (periodos de un mes o menos)
 export const DAY_NOTE = 'Por día de apertura. * día de la última carga, incompleto. Los últimos días salen mejor de lo que acabarán, porque lo lento aún no se ha resuelto. Un día con menos de 10 incidencias no se pinta.';
-export const P1 = (v) => pct(v, 1);
-export const optDur = (v) => (v == null ? '—' : dur(v));
-export const avgOf = (s) => optDur(s.resolved ? s.avg : null);
 
 export const createCommon = (m, ch, ui) => {
   const { C, DI, S, LASTM, PRIOS, MONTH, CMP, CO, NAMES, isSel, stats, group, bySide } = m;

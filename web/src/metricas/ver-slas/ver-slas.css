@@ -1,0 +1,2 @@
+.mt-view .mt-hm td.mt-insla { background: color-mix(in srgb, var(--mt-good) calc(var(--mt-a, 0%) * .8 + 8%), var(--mt-soft)); }
+.mt-view table.mt-start thead th { white-space: normal; }
