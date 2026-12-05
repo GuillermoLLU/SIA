@@ -34,4 +34,4 @@ Las pruebas encuentran la ventana, el interruptor y su casilla, la pista, Elimin
 
 ## Estilos
 
-`borrar-historico.css`, después de `compartido/ventana.css` y `compartido/capa.css`: los colores que usan sus reglas (`--mt-bad` y `--mt-low` en el fondo de la ventana), la × (copia de la de cargar-csv), el aviso, el interruptor y el botón de borrar en sus dos estados. La capa con su tarjeta es la del compartido.
+`borrar-historico.css`, después de `compartido/ventana.css` y `compartido/capa.css`: el aviso, el interruptor y el botón de borrar en sus dos estados. Los colores de la ventana y la × son los del compartido. La capa con su tarjeta es la del compartido.

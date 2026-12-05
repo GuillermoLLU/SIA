@@ -24,7 +24,7 @@ Solo es texto: SIA no ejecuta la consulta.
 - Compartido de métricas ([compartido](../compartido/)): el marco de las ventanas (`abrirVentana` y `ventana.css`).
 - Compartido global, solo en las pruebas: `ui/api.js` (`createApi`), `ui/pruebas/ayudantes-dom.js` (`conDom`, `asentar` y `tecla`) y `ayudantes-marcas.js` (`conMarca`), en las unitarias, con una red falsa propia que apunta lo que se pide, con la que abre la ventana `abrirLaConsulta` (`pruebas/ayudantes.js`) y un portapapeles falso (`conPortapapeles`); y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, `abrirSia`), `conMarca` y `E2E` (`ui/pruebas/constantes.js`).
 
-El modelo del calendario, el panel del periodo y sus estilos los usa también `web/src/metrics` (la ventana de la primera carga y la barra de Métricas), que aún no está migrada: cada uno lleva su copia. La de aquí solo tiene lo que usa esta ventana.
+El modelo del calendario, el panel del periodo y sus estilos los usa también [primera-carga](../primera-carga/), que abre en 2025: cada una lleva su copia, y si cambia el panel de una, cambia el de la otra. `web/src/metrics`, que aún no está migrada, lleva el suyo para la barra de Métricas y Equipo soporte. La copia de aquí solo tiene lo que usa esta ventana.
 
 La lógica pura (`ayudantes-calendario.js`: el calendario de 2020 a hoy; `ayudantes-periodo.js`: el resumen del periodo y qué periodo sale de cada elección; `ayudantes-panel.js`: el panel; `ayudantes-fechas.js`: las fechas; y `ayudantes-bridge.js`) lleva unitarias y mutantes; la ventana, sus eventos y el panel en marcha (`construir-sql.js`, `ayudantes-pantalla.js` y `ayudantes-eventos.js`), unitarias con el DOM simulado y el e2e. Escape se prueba en sus propios ficheros, porque la escucha de Escape se pone una sola vez por proceso.
 
@@ -32,4 +32,4 @@ Las pruebas encuentran la ventana, el periodo, Construir, Copiar, la consulta y 
 
 ## Estilos
 
-`construir-sql.css`, después de `compartido/ventana.css`, con las reglas de `web/src/metrics/metrics.css` que usa esta ventana y no da el compartido: los colores que solo usan sus reglas (`--mt-bad`, `--mt-low` y `--mt-sel`), la ventana ancha, el botón principal, la pista y el error (copia de los de cargar-csv), el panel del periodo (su cabecera, los dos lados, los años, los meses y los días, en una columna en pantallas estrechas) y la caja de la consulta, con su desplazamiento propio.
+`construir-sql.css`, después de `compartido/ventana.css`, con lo que usa esta ventana y no da el compartido: el error (copia del de cargar-csv), la ventana ancha, el sitio del calendario y el panel del periodo (su cabecera, los dos lados, los años, los meses y los días, en una columna en pantallas estrechas), copia de los de primera-carga, y la caja de la consulta, con su desplazamiento propio.

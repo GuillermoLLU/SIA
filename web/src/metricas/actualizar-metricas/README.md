@@ -1,6 +1,6 @@
 # actualizar-metricas (web)
 
-«Actualizar y generar informe» de Métricas, y la carga que pide la ventana de la primera carga con la base vacía. Es la mitad web de [actualizar-metricas](../../../../server/metricas/actualizar-metricas/).
+«Actualizar y generar informe» de Métricas, y la carga que pide la ventana de la primera carga ([primera-carga](../primera-carga/)) con la base vacía. Es la mitad web de [actualizar-metricas](../../../../server/metricas/actualizar-metricas/).
 
 - **Antes de empezar:** pregunta al bridge si se llega a Snowflake. Fuera de la VPN o sin los certificados del cliente, tapa Métricas con el aviso de la red del cliente (el mismo que el inicio de sesión), sin enseñar un avance que no va a llegar y con el foco en «Reintentar». Reintentar se apaga, dice «Comprobando…» y vuelve a probar: si sigue faltando, el aviso se sacude; si ya se llega, lo quita y actualiza con el mismo periodo. Apretar en el fondo, fuera de su tarjeta, lo cierra; apretar dentro y soltar fuera (al seleccionar su texto y pasarse), no. Si falla por otra cosa, lo dice.
 - **Actualizar:** deja el botón de Métricas ocupado («Actualizando…»), sube Métricas arriba del todo y la tapa con la capa de avance: el porcentaje, la barra, la fase (preparar el conector, conectar con Snowflake, traer lo nuevo y lo cambiado, recalcular el informe y traer los tickets de Jira) con lo que queda, su detalle y los pasos hechos, el de ahora y los que faltan. Pregunta el avance al bridge cada 400 ms y repinta cada 200 ms; si una pregunta falla, sigue con lo último. La barra nunca retrocede y no llega al 100 % hasta acabar. Con la base vacía, manda el periodo elegido en la ventana de la primera carga.
@@ -12,7 +12,7 @@ Mientras está en curso, pedirla otra vez (dos clics, o Reintentar y el botón) 
 
 ## Cómo se invoca
 
-`prepararActualizarMetricas({ raiz, api, avisar, alEmpezar, alFallar, alAcabar })` devuelve la acción `actualizar(rango)`, que no se repite mientras está en curso (`ui/sin-repetir.js`). La composición (`web/src/main.js`, `montarMetricas`) la prepara una vez y se la pasa a la vista de Métricas como `actualizar`, que la llama desde su botón sin periodo, y desde la ventana de la primera carga con el elegido (`{ from, to }`). Con:
+`prepararActualizarMetricas({ raiz, api, avisar, alEmpezar, alFallar, alAcabar })` devuelve la acción `actualizar(rango)`, que no se repite mientras está en curso (`ui/sin-repetir.js`). La composición (`web/src/main.js`, `montarMetricas`) la prepara una vez y se la pasa a la vista de Métricas como `actualizar`, que la llama desde su botón sin periodo; y la enlaza con la ventana de la primera carga, que la llama con el periodo elegido (`{ from, to }`). Con:
 
 - `raiz`: la raíz de la vista de Métricas, que tapan la capa y el aviso de la red (y a cuyos hijos ponen `inert` mientras están).
 - `api`: el cliente del bridge de la app (`ui/api.js`).

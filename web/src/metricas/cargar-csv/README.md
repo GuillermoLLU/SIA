@@ -38,4 +38,4 @@ Las pruebas encuentran la ventana, la zona, el fichero, su nombre, Cargar CSV, l
 
 ## Estilos
 
-`cargar-csv.css`, después de `compartido/ventana.css` y `compartido/capa.css`, con lo que usa y no dan los compartidos: los colores que usan sus reglas (`--mt-bad`, `--mt-low` y `--mt-sel` en el fondo de la ventana; `--mt-soft` en la capa), la × (copia de la de borrar-historico), el botón principal, la pista y el error (copia de los de construir-sql), la zona de soltar (marcada al arrastrar encima), y los pasos hechos y Cancelar (copia de los de actualizar-metricas).
+`cargar-csv.css`, después de `compartido/ventana.css` y `compartido/capa.css`, con lo que usa y no dan los compartidos: el color del fondo de Cancelar al pasar por encima (`--mt-soft` en la capa), el error (copia del de construir-sql), la zona de soltar (marcada al arrastrar encima), y los pasos hechos y Cancelar (copia de los de actualizar-metricas).
