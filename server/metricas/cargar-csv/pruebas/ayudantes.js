@@ -15,3 +15,22 @@ export const abrirMirandoElAvance = (t) => {
   const metricas = abrirMetricas(t, { ahora: () => { vistos.push({ ...metricas.carga.avance() }); return AHORA(); } });
   return { ...metricas, vistos };
 };
+
+export const trozosQueCancelanAlAcabar = (carga, texto) => (async function* () {
+  yield texto;
+  carga.cancelar();
+})();
+
+export const trozosQueCuentan = (carga, texto) => {
+  const trozos = { pedidos: 0 };
+  trozos.lista = (async function* () {
+    trozos.pedidos++;
+    yield texto;
+    carga.cancelar();
+    trozos.pedidos++;
+    yield '';
+    trozos.pedidos++;
+    yield '';
+  })();
+  return trozos;
+};

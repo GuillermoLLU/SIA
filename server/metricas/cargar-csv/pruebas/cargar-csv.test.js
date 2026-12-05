@@ -4,7 +4,7 @@ import { COLUMNAS_OBLIGATORIAS } from '../../compartido/constantes.js';
 import { abrirMetricas } from '../../compartido/pruebas/ayudantes.js';
 import { INCIDENCIA } from '../../compartido/pruebas/constantes.js';
 import { cargarCsv } from '../cargar-csv.js';
-import { abrirMirandoElAvance, csvDe, trozosDe } from './ayudantes.js';
+import { abrirMirandoElAvance, csvDe, trozosDe, trozosQueCancelanAlAcabar, trozosQueCuentan } from './ayudantes.js';
 
 test('una foto a mano pasa por las reglas de siempre; lo más reciente guardado no se pisa', async (t) => {
   const d = abrirMetricas(t);
@@ -49,6 +49,18 @@ test('cancelar a mitad de la lectura: no entra nada', async (t) => {
   const trozos = (async function* () { yield csvDe(INCIDENCIA); d.carga.cancelar(); yield ''; })();
   await assert.rejects(cargarCsv(d, trozos, 'issues.csv', 0), (e) => e.cancelled === true && e.status === 409 && e.message === 'Cancelado: no ha entrado nada nuevo.');
   assert.deepEqual([d.repositorio.cuantas(), d.carga.avance()], [0, null]);
+});
+
+test('cancelar mientras espera el último trozo: no entra nada aunque ya los haya leído todos', async (t) => {
+  const d = abrirMetricas(t);
+  await assert.rejects(cargarCsv(d, trozosQueCancelanAlAcabar(d.carga, csvDe(INCIDENCIA)), 'issues.csv', 0), (e) => e.cancelled === true && e.status === 409);
+  assert.deepEqual([d.repositorio.cuantas(), d.carga.avance()], [0, null]);
+});
+
+test('al cancelar deja de leer: no pide más trozos que el que ya venía', async (t) => {
+  const d = abrirMetricas(t), trozos = trozosQueCuentan(d.carga, csvDe(INCIDENCIA));
+  await assert.rejects(cargarCsv(d, trozos.lista, 'issues.csv', 0), (e) => e.cancelled === true);
+  assert.equal(trozos.pedidos, 2);
 });
 
 test('mientras calcula, el avance cuenta lo que entra en el informe frente a todas las del grupo', async (t) => {

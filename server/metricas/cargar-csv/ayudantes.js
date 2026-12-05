@@ -5,13 +5,18 @@ import { CANCELADO, SIN_FILAS } from './constantes.js';
 
 const cancelada = () => Object.assign(new Error(CANCELADO), { status: 409, cancelled: true });
 
+const sinCancelar = (senal) => {
+  if (senal.aborted) throw cancelada();
+};
+
 const leer = async (trozos, transaccion, { senal, avance }) => {
   const lector = csvReader((fila) => transaccion.guardar(fila));
   for await (const trozo of trozos) {
-    if (senal.aborted) throw cancelada();
+    sinCancelar(senal);
     lector.push(trozo);
     avance.done += Buffer.byteLength(trozo);
   }
+  sinCancelar(senal);
   lector.end();
   if (!transaccion.leidas) throw new ErrorDeDatos(SIN_FILAS);
 };

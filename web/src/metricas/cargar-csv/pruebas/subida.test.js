@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
-import { CANCELADO, CANCELANDO } from '../constantes.js';
-import { avances, elegir, enEspera, fichero, hastaQueSeCorte, montarMetricas, pasar, pieza, pulsar, recargando, respondeCon } from './ayudantes.js';
+import { CANCELADO, CANCELANDO, CANCELAR } from '../constantes.js';
+import { avances, elegir, enEspera, fichero, hastaQueSeCorte, montarMetricas, pasar, pieza, pulsar, recargando, respondeCon, subidaQueSePuedeCortar } from './ayudantes.js';
 import { CONTENIDO, CUENTAS, MEGA, NO_SE_LEEN, SIN_FILAS } from './constantes.js';
 
 test('Cargar CSV cierra la ventana, tapa Métricas con la capa y sube el fichero tal cual, como CSV', async (t) => {
@@ -105,14 +105,36 @@ test('Cancelar se apaga, corta la subida en el navegador, se lo pide al bridge y
   assert.deepEqual([pedidas.map((p) => p.clave).includes('POST /api/metrics/cancel'), sucesos, Boolean(pieza('capa-de-la-carga'))], [true, [['aviso', CANCELADO]], false]);
 });
 
-test('aunque el bridge no atienda Cancelar, la subida se corta igual', async (t) => {
-  const { sucesos } = montarMetricas(t, { 'POST /api/metrics/csv': hastaQueSeCorte, 'POST /api/metrics/cancel': async () => { throw new TypeError('Failed to fetch'); }, 'GET /api/metrics/progress': avances() }, recargando);
+test('si el bridge ya no puede cancelar, la subida sigue: Cancelar vuelve a estar a mano y al acabar avisa de lo cargado, no de cancelado', async (t) => {
+  const espera = enEspera();
+  const { sucesos } = montarMetricas(t, { 'POST /api/metrics/csv': subidaQueSePuedeCortar(espera), 'POST /api/metrics/cancel': respondeCon(200, { cancelled: false }), 'GET /api/metrics/progress': avances() }, recargando);
   elegir(fichero('consulta.csv', CONTENIDO));
   pulsar(pieza('cargar-el-csv'));
   await asentar();
-  pulsar(pieza('cancelar-la-carga'));
+  const boton = pieza('cancelar-la-carga');
+  pulsar(boton);
   await asentar();
-  assert.deepEqual(sucesos, [['aviso', CANCELADO]]);
+  assert.deepEqual([boton.disabled, boton.textContent, sucesos], [false, CANCELAR, []]);
+  espera.soltar({ status: 200, body: { meta: {}, counts: CUENTAS } });
+  await asentar();
+  await pasar(t, 450);
+  assert.deepEqual(sucesos, [['cargar'], ['aviso', 'CSV cargado: 2 nuevas y 1 actualizadas.']]);
+});
+
+test('si no se llega al bridge para cancelar, la subida sigue y Cancelar vuelve a estar a mano', async (t) => {
+  const espera = enEspera();
+  const { sucesos } = montarMetricas(t, { 'POST /api/metrics/csv': subidaQueSePuedeCortar(espera), 'POST /api/metrics/cancel': async () => { throw new TypeError('Failed to fetch'); }, 'GET /api/metrics/progress': avances() }, recargando);
+  elegir(fichero('consulta.csv', CONTENIDO));
+  pulsar(pieza('cargar-el-csv'));
+  await asentar();
+  const boton = pieza('cancelar-la-carga');
+  pulsar(boton);
+  await asentar();
+  assert.deepEqual([boton.disabled, boton.textContent, sucesos, Boolean(pieza('capa-de-la-carga'))], [false, CANCELAR, [], true]);
+  espera.soltar({ status: 200, body: { meta: {}, counts: CUENTAS } });
+  await asentar();
+  await pasar(t, 450);
+  assert.deepEqual(sucesos, [['cargar'], ['aviso', 'CSV cargado: 2 nuevas y 1 actualizadas.']]);
 });
 
 test('un clic en la capa que no es Cancelar no cancela', async (t) => {

@@ -1,4 +1,4 @@
-import { PASO_MS, SIN_NOVEDADES, SONDEO_MS } from './constantes.js';
+import { CANCELAR, PASO_MS, SIN_CANCELAR, SIN_NOVEDADES, SONDEO_MS } from './constantes.js';
 import { avanceDelBridge, cancelarEnElBridge } from './ayudantes-bridge.js';
 import { crearTarjeta } from './ayudantes-tarjeta.js';
 
@@ -7,13 +7,15 @@ const sondear = async (api, tarjeta) => {
   if (avance !== SIN_NOVEDADES) tarjeta.set(avance);
 };
 
-const cancelar = (api, alCancelar) => {
-  alCancelar();
-  cancelarEnElBridge(api).catch(() => null);
+const cancelar = async (api, alCancelar, boton) => {
+  const { cancelled } = await cancelarEnElBridge(api).catch(() => SIN_CANCELAR);
+  boton.disabled = false;
+  boton.textContent = CANCELAR;
+  if (cancelled) alCancelar();
 };
 
 export const ponerLaCapa = ({ raiz, api, ahora }, alCancelar) => {
-  const tarjeta = crearTarjeta(ahora(), () => cancelar(api, alCancelar), ahora);
+  const tarjeta = crearTarjeta(ahora(), (boton) => cancelar(api, alCancelar, boton), ahora);
   const tapadas = [...raiz.children];
   raiz.scrollTop = 0;
   raiz.classList.add('mt-updating');

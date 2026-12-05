@@ -1,4 +1,4 @@
-import { ABRIENDO, CANCELANDO, FASES, HECHO } from './constantes.js';
+import { ABRIENDO, CANCELANDO, CANCELAR, FASES, HECHO } from './constantes.js';
 import { avanceDe, tarjetaHtml } from './ayudantes-avance.js';
 
 const alPulsarCancelar = (evento, alCancelar) => {
@@ -6,12 +6,12 @@ const alPulsarCancelar = (evento, alCancelar) => {
   if (!boton) return;
   boton.disabled = true;
   boton.textContent = CANCELANDO;
-  alCancelar();
+  alCancelar(boton);
 };
 
 const pintarLaPrimeraVez = (el, vista) => {
   el.innerHTML = tarjetaHtml(vista);
-  el.querySelector('.mt-load-card').insertAdjacentHTML('beforeend', '<button class="mt-btn mt-load-cancel" data-cancel data-marca="cancelar-la-carga">Cancelar</button>');
+  el.querySelector('.mt-load-card').insertAdjacentHTML('beforeend', `<button class="mt-btn mt-load-cancel" data-cancel data-marca="cancelar-la-carga">${CANCELAR}</button>`);
 };
 
 const ponerAlDia = (el, vista) => {

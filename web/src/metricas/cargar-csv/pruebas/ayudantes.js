@@ -80,3 +80,8 @@ export const tarjetaConReloj = () => {
 };
 
 export const de = (tarjeta, marca) => tarjeta.el.querySelector(conMarca(marca)).textContent;
+
+export const subidaQueSePuedeCortar = (espera) => (senal) => new Promise((listo, fallar) => {
+  espera.cuando.then(listo);
+  senal.addEventListener('abort', () => fallar(new DOMException('cortada', 'AbortError')));
+});
