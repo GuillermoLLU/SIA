@@ -1,18 +1,19 @@
 import { esc } from '../../ui/html.js';
 import { enPorcentaje, numero } from '../compartido/ayudantes-formato.js';
 import { bloquesDeTiempo, mediaORaya, mejorQue, resuelta } from './ayudantes-resolucion.js';
+import { cabeceraComparando, cabeceraDelCorte, celdaDelReparto, claseDeLaFila, quienEs } from './ayudantes-reparto.js';
 import { TRAMOS } from './constantes.js';
 
 const suma = (x, tramos) => tramos.reduce((a, k) => a + x.c[k], 0);
 
-const celdaDelTramo = (t, x, contexto, k, j) => t.spreadCell(x, k, contexto.max, contexto.ultima, j ? '' : 'mt-gsep', x.f ? `data-f2="${x.f}|tb:${k}"` : `data-f="tb:${k}"`,
-  (parte) => `${x.label}${t.spreadWho(x, contexto.comparando)} · ${t.m.DIMS.tb.label(k)}\n${numero(x.c[k])} de ${numero(x.n)} (${enPorcentaje(parte, 1)})`);
+const celdaDelTramo = (t, x, contexto, k, j) => celdaDelReparto(x, k, contexto, j ? '' : 'mt-gsep', x.f ? `data-f2="${x.f}|tb:${k}"` : `data-f="tb:${k}"`,
+  (parte) => `${x.label}${quienEs(t, x, contexto.comparando)} · ${t.m.DIMS.tb.label(k)}\n${numero(x.c[k])} de ${numero(x.n)} (${enPorcentaje(parte, 1)})`);
 
-const totalDelTramo = (t, x, o, [g, tramos, mejor], comparando) => `<td class="mt-total mt-ttr-sub ${comparando && mejorQue(x, o, tramos, mejor) ? 'mt-better' : ''}" data-tip="${esc(`${x.label}${t.spreadWho(x, comparando)} · ${g.toLowerCase()}\n${numero(suma(x, tramos))} de ${numero(x.n)}`)}">${enPorcentaje(suma(x, tramos) / (x.n || 1))}</td>`;
+const totalDelTramo = (t, x, o, [g, tramos, mejor], comparando) => `<td class="mt-total mt-ttr-sub ${comparando && mejorQue(x, o, tramos, mejor) ? 'mt-better' : ''}" data-tip="${esc(`${x.label}${quienEs(t, x, comparando)} · ${g.toLowerCase()}\n${numero(suma(x, tramos))} de ${numero(x.n)}`)}">${enPorcentaje(suma(x, tramos) / (x.n || 1))}</td>`;
 
 const celdas = (t, x, o, contexto) => TRAMOS.map((tramo) => tramo[1].map((k, j) => celdaDelTramo(t, x, contexto, k, j)).join('') + totalDelTramo(t, x, o, tramo, contexto.comparando)).join('');
 
-const filaDelBloque = (t, contexto) => (x, k, par) => `<tr class="${t.spreadRow(x, contexto.ultima, contexto.comparando)} ${t.focusCls(x.f)}">${t.spreadHead(x, par.length, contexto.comparando)}<td class="mt-total mt-num">${numero(x.n)}</td><td class="mt-total mt-num"><b>${mediaORaya(x.s)}</b></td>${celdas(t, x, par[1 - k] || x, contexto)}</tr>`;
+const filaDelBloque = (t, contexto) => (x, k, par) => `<tr class="${claseDeLaFila(x, contexto.ultima, contexto.comparando)} ${t.focusCls(x.f)}">${contexto.comparando ? cabeceraComparando(t, x, par.length) : cabeceraDelCorte(x)}<td class="mt-total mt-num">${numero(x.n)}</td><td class="mt-total mt-num"><b>${mediaORaya(x.s)}</b></td>${celdas(t, x, par[1 - k] || x, contexto)}</tr>`;
 
 const cabeceraDeTramos = (t) => TRAMOS.map(([, tramos]) => tramos.map((k, j) => `<th class="${j ? '' : 'mt-gsep'}">${t.m.DIMS.tb.label(k)}</th>`).join('') + '<th class="mt-ttr-sub">Total</th>').join('');
 

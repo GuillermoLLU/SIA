@@ -16,3 +16,5 @@ export const LO_ESPERADO = { columnas: columnasDe(TROZOS_DE_LO_ESPERADO), lado: 
 export const SIN_PRIORIDAD = { columnas: columnasDe(TROZOS_DE_SIN_PRIORIDAD), lado: ladoDe(TROZOS_DE_SIN_PRIORIDAD), filas: filasDe(TROZOS_DE_SIN_PRIORIDAD) };
 export const EMPEZADA_AL_ABRIR = { columnas: { ...columnasDe([[1, 0, 1, 0, 1, 1]]), ab: [1] }, lado: [0], filas: [0] };
 export const CON_CUATRO = { columnas: columnasDe(TROZOS_CON_CUATRO), lado: ladoDe(TROZOS_CON_CUATRO), filas: filasDe(TROZOS_CON_CUATRO) };
+export const TURNO_PEOR = { ...MES_PEOR, columnas: { ...MES_PEOR.columnas, tu: MES_PEOR.columnas.me.map((k) => k - 1) } };
+export const TURNO_JUSTO_TREINTA = { ...JUSTO_TREINTA, columnas: { ...JUSTO_TREINTA.columnas, tu: JUSTO_TREINTA.columnas.me.map((k) => k - 1) } };

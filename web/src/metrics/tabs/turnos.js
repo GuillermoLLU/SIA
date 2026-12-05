@@ -2,7 +2,8 @@
 import { esc } from '../../ui/html.js';
 import { numero as num, enPorcentaje as pct, duracion as dur } from '../../metricas/compartido/ayudantes-formato.js';
 import { SHIFTS, SHIFT_HOURS, DAYS, MIN_ACTIONS } from '../shifts.js';
-import { shade, HOT } from '../rules.js';
+import { tono as shade } from '../../metricas/compartido/ayudantes-tono.js';
+import { TONO_FUERTE as HOT } from '../../metricas/compartido/constantes-tono.js';
 import { perShiftType, byHour, carryRows as carryRowsOf, clockMatrix } from '../turns.js';
 import { isPicked } from '../view.js';
 import { workMinutes } from '../hours.js';

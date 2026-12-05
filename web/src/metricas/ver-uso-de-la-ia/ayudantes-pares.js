@@ -1,3 +1,4 @@
+import { filasPorLado } from './ayudantes-filas.js';
 import { cifrasDeIa } from './ayudantes-ia.js';
 import { LOS_PRIMEROS_SERVICIOS, SIN_IA } from './constantes.js';
 
@@ -11,7 +12,7 @@ export const paresDeIa = (t, listas) => {
   });
 };
 
-export const filasDeIa = (t, filas, definiciones, total) => t.sideRows(filas, definiciones, (listas) => paresDeIa(t, listas), total);
+export const filasDeIa = (t, filas, definiciones, total) => filasPorLado(t, filas, definiciones, (listas) => paresDeIa(t, listas), total);
 
 const servicios = (t, filas) => t.m.group('sv', filas).filter((x) => x.k != null && t.m.DI.svc[x.k]).slice(0, LOS_PRIMEROS_SERVICIOS).map((x) => [t.m.DIMS.sv.label(x.k), (i) => t.m.C.sv[i] === x.k, `sv:${x.k}`]);
 

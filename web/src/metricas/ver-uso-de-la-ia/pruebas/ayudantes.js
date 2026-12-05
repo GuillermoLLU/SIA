@@ -47,19 +47,16 @@ const herramientasDePrueba = (m) => ({
   section: (titulo) => `<h2>${titulo}</h2>`,
   noK: (k) => k === 0,
   heads: () => [3, 1],
-  wide: (filas, claves) => { m.ancho = claves; return filas; },
+  wide: (filas, claves) => { m.ancho = [...(m.ancho ?? []), claves.join(',')]; return filas; },
   focusCls: (filtro) => `foco-${filtro}`,
   monthRows: () => [['mes 1', (i) => m.MONTH[i] === 1, 'mes:1'], ['mes 4', (i) => m.MONTH[i] === 4, 'mes:4']],
   prioRows: () => [['P1', (i) => i % 2 === 0, 'pr:1'], ['P9', () => false, 'pr:9']],
-  monthBody: (filas, celdas, etiqueta) => [1, 2, 3, 4].map((k) => `<tr><${etiqueta}>mes ${k}</${etiqueta}>${celdas(filas.filter((i) => m.MONTH[i] === k))}</tr>`).join(''),
-  sideRows: (filas, definiciones, pares, total) => [...definiciones.map(([l, cumple, f]) => ({ label: l, x: pares(m.bySide(filas.filter(cumple))), cls: 'mt-clk', attrs: `data-f="${f}"` })), { label: total, x: pares(m.bySide(filas)), cls: 'mt-tot' }],
   escd: (i) => m.C.esc[i] === 1,
   solved: (i) => m.C.res[i] >= 0,
   volume: (listas) => listas.slice(0, 2).map((l) => ({ n: l.length, v: l.length / 2 })),
   teamNames: () => NOMBRES,
   headsNote: () => ' (por persona)',
   pairTable: (etiqueta, definiciones, filas, n, grupos) => `<par «${etiqueta}» ${grupos.map(([g, c]) => `${g}:${c}`).join(';')} ${filas.map((f) => `[${f.head ?? f.label} ${f.cls ?? ''} ${f.attrs ?? ''} ${f.note ?? ''} ${(f.rows ?? [f]).map((r) => `${r.label}: ${r.x.map((x) => `${celdasDe(definiciones, x)} n=${n(x)}`).join(' | ')}`).join(' ; ')}]`).join('')}>`,
-  qualityPivot: (filas, grupos, columnas) => `<calidad ${filas.length} ${grupos.map(([g, , cortes]) => `${g}: ${cortes.map(([l, cumple, f]) => `${l} ${f} ${celdasDe(columnas.flatMap(([, c]) => c), m.stats(filas.filter(cumple)))}`).join(' | ')}`).join(' ; ')}>`,
 });
 
 export const pintar = (opciones = {}, filas = TODAS) => {

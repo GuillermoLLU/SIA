@@ -3,6 +3,7 @@ import { NOTA_DEL_MES } from '../compartido/constantes-notas.js';
 import { MINIMO_PARA_MEJOR } from '../compartido/constantes-reglas.js';
 import { estaElegido, etiquetaDePrioridad, notaDePrioridad } from './ayudantes-cifras.js';
 import { columnasDeCalidad, columnasDeSla } from './ayudantes-columnas.js';
+import { filasPorLado } from './ayudantes-filas.js';
 import { conUnDecimal } from './ayudantes-formato.js';
 import { tablaDeInicio } from './ayudantes-inicio.js';
 import { ponerLaSabana } from './ayudantes-sabana.js';
@@ -36,7 +37,7 @@ const cifrasDeArriba = (t, filas, empresas) => {
   return t.ch.kpis(...todas.filter(Boolean));
 };
 
-const filasDeLados = (t, filas, definiciones, total) => t.sideRows(filas, definiciones, (listas) => paresDeSla(t.m, listas), total);
+const filasDeLados = (t, filas, definiciones, total) => filasPorLado(t, filas, definiciones, (listas) => paresDeSla(t.m, listas), total);
 
 export const comparar = (t, filas, selector, filasDe) => {
   const { m, ch, section } = t, porPersona = m.perHead(), empresas = !porPersona, equipo = porPersona && m.S.sides.some((x) => !x.people);

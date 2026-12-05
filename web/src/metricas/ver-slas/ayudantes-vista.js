@@ -1,5 +1,6 @@
 import { conRaya, duracion, enPorcentaje, numero } from '../compartido/ayudantes-formato.js';
 import { NOTA_DE_PEOR, NOTA_DEL_MES } from '../compartido/constantes-notas.js';
+import { tablaDeCalidad } from './ayudantes-calidad.js';
 import { cifraConFiltro, etiquetaDePrioridad, notaDePrioridad } from './ayudantes-cifras.js';
 import { columnasPorTurno, filasPorTurno } from './ayudantes-columnas.js';
 import { conUnDecimal } from './ayudantes-formato.js';
@@ -28,9 +29,9 @@ export const vistaDeSlas = (t, filas, selector, filasDe) => {
     section('¿Empezamos a tiempo?'),
     ch.card('Cuándo pasan a En curso', tablaDeInicio(t, filasDe('ini')), { span: 's12', sub: 'Por prioridad: el SLA de inicio y cómo se reparte (cada fila suma el 100 %) lo que tarda en pasar a En curso; en verde, los tramos dentro del plazo de esa prioridad. Clic en el nombre de una fila para filtrar.' }),
     ch.card('Mes a mes', tablaMesAMes(t, filas), { span: 's12', sub: `${NOTA_DEL_MES} ${NOTA_DE_PEOR} Clic en un mes para filtrar.` }),
-    ch.card('Por turno y día de entrada', t.qualityPivot(filas, filasPorTurno(m), columnasPorTurno(m), '', cifrasDeSla(m)), { span: 's12', sub: `Según cuándo se abrió. ${NOTA_DE_PEOR} Clic en una fila para filtrar.` }),
+    ch.card('Por turno y día de entrada', tablaDeCalidad(t, filas, filasPorTurno(m), columnasPorTurno(m), cifrasDeSla(m)), { span: 's12', sub: `Según cuándo se abrió. ${NOTA_DE_PEOR} Clic en una fila para filtrar.` }),
     section('¿Queda bien hecho y bien registrado?'),
-    ch.card('Por prioridad y tarjeta', t.qualityPivot(filas, [['Prioridad', '', t.prioRows()], ['Tarjeta', 'Una PRIO cuenta también en su SGA o SISU.', t.CARD_ROWS()], ['Escalado', '', porEscalado(t)]], COLUMNAS_DE_CALIDAD),
+    ch.card('Por prioridad y tarjeta', tablaDeCalidad(t, filas, [['Prioridad', '', t.prioRows()], ['Tarjeta', 'Una PRIO cuenta también en su SGA o SISU.', t.CARD_ROWS()], ['Escalado', '', porEscalado(t)]], COLUMNAS_DE_CALIDAD, m.stats),
       { span: 's12', sub: `Trabajo: lo que vuelve atrás. Registro: lo que falta o no se movió en Remedy. ${NOTA_DE_PEOR} Clic en el nombre de una fila para filtrar.` }),
     section('¿Dónde?'),
     ch.card('', ch.scorecard('mo', FICHA, { id: 'sq-mo', rows: filasDe('mo'), skip: t.noK, refLabel: 'Todos los módulos', title: 'Módulos' }), { span: 's12' }),

@@ -7,7 +7,7 @@ import { SALIDA_CON_RESTO, SALIDA_JUSTO_TREINTA, SALIDA_ORDEN_DE_MODULOS, SALIDA
 
 test('Resolución de un lado: las cifras, cuánto tardan, mes a mes, en qué se va el tiempo y la ficha de los módulos', () => {
   const { m, html } = pintar();
-  assert.deepEqual([html, m.ancho], [SALIDA_DE_UN_LADO, ['pr:0', 'es:0', 'tj:0']]);
+  assert.deepEqual([html, m.ancho], [SALIDA_DE_UN_LADO, ['month:0', 'pr:0', 'es:0', 'tj:0']]);
 });
 
 test('comparando empresas: las cifras de cada una, cuánto tardan y mes a mes, sin los módulos', () => {

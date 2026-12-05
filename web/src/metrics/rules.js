@@ -26,11 +26,7 @@ export const trendDelta = ({ now, prev }) => {
   return { d, dir: d > DELTA_FLAT ? 'up' : d < -DELTA_FLAT ? 'down' : 'flat' };
 };
 
-// Intensidad de color de una celda (0–100), según su valor frente al máximo: lineal, o suavizada para que
-// lo pequeño se vea en mapas con un valor muy dominante. Las dos dejan en 0 lo que no tiene valor.
-export const shade = (v, max) => (v ? Math.round(6 + 94 * v / max) : 0);
 export const shadeSoft = (v, max) => (v ? Math.round(8 + 92 * Math.pow(v / max, 0.6)) : 0);
-export const HOT = 50;   // desde esta intensidad, el texto va en claro
 
 // Sin iniciar y fuera de plazo: abierta, nunca pasó a En curso y ya supera el SLA de inicio de su
 // prioridad (sla en minutos; -1 sin SLA). age: minutos desde la apertura.

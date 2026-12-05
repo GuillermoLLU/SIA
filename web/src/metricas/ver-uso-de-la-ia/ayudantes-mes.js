@@ -1,6 +1,7 @@
 import { esc } from '../../ui/html.js';
 import { duracion, enPorcentaje, numero } from '../compartido/ayudantes-formato.js';
 import { claramentePeor } from '../compartido/ayudantes-reglas.js';
+import { filasPorMes } from '../compartido/ayudantes-tablas.js';
 import { MINIMO_DE_INCIDENCIAS } from '../compartido/constantes-reglas.js';
 import { barraDeIa } from './ayudantes-barra.js';
 import { conUnDecimal } from './ayudantes-formato.js';
@@ -22,7 +23,7 @@ const celdas = (x, total) => {
 };
 
 export const tablaMesAMes = (t, filas) => {
-  const total = parteDe(t.m, filas), cuerpo = t.monthBody(filas, (l) => celdas(parteDe(t.m, l), total), 'th');
+  const total = parteDe(t.m, filas), cuerpo = filasPorMes(t, filas, (l) => celdas(parteDe(t.m, l), total), 'th', false);
   return `<div class="mt-tablewrap"><table class="mt-sc mt-iamonth" data-marca="ia-mes-a-mes"><colgroup><col style="width:10%">${COLUMNAS_DEL_MES}</colgroup>
       <thead><tr class="mt-cgrp"><th rowspan="2" class="mt-sc-title">Mes a mes</th>${GRUPOS_DEL_MES.map(([g, c]) => `<th colspan="${c.length}">${g}</th>`).join('')}</tr>
       <tr>${GRUPOS_DEL_MES.flatMap(([, c]) => c).map(([l, x]) => `<th class="${l === 'Reparto' ? '' : 'mt-num'}" ${x ? `data-tip="${esc(x)}"` : ''}>${l}</th>`).join('')}</tr></thead>

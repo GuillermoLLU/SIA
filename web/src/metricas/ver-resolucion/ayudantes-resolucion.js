@@ -1,4 +1,3 @@
-import { esc } from '../../ui/html.js';
 import { duracion } from '../compartido/ayudantes-formato.js';
 import { porCabeza } from '../compartido/ayudantes-lados.js';
 import { claramentePeor } from '../compartido/ayudantes-reglas.js';
@@ -61,7 +60,5 @@ export const mediaEsperada = (m, R, { p, t }) => {
   const esperada = suyos.length ? suyos.reduce((a, x) => a + x.n * (media.get(x.k) ?? todo), 0) / R[p].length : null;
   return { own: R[p].length ? m.stats(R[p]).avg : null, expected: esperada, n: [R[p].length, R[t].length] };
 };
-
-export const cabeceraDeBloque = (titulo, nota, n) => `<th class="mt-gl" rowspan="${n}">${esc(titulo)}${nota ? `<small>${esc(nota)}</small>` : ''}</th>`;
 
 export const mediaORaya = (s) => duracion(s.resolved ? s.avg : null);

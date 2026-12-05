@@ -45,16 +45,7 @@ const valor = (d, x) => (d[1](x) == null ? '·' : d[2](d[1](x), x));
 
 const celdasDelPar = (definiciones, x) => definiciones.map((d) => `${d[0]}=${valor(d, x)}${d[5] ? `/${d[5](x)}` : ''}`).join(' ');
 
-const celdasDelPivote = (definiciones, x) => definiciones.map((d) => `${d[0]}=${valor(d, x)}`).join(' ');
-
-const cabeceras = (definiciones) => definiciones.map((d) => `${d[0]}(${d[3]}|${d[4]}${d[5] == null ? '' : `|${typeof d[5] === 'function' ? 'base' : `q${d[5]}`}`})`).join(';');
-
-const filasDelBloque = (filas, definiciones, cifras) => ([l, cumple, f]) => `${l} ${f} ${celdasDelPivote(definiciones, cifras(filas.filter(cumple)))}`;
-
-const pivote = (m) => (filas, bloques, grupos, primera, cifras = m.stats) => {
-  const definiciones = grupos.flatMap(([, d]) => d);
-  return `<pivote «${primera}» ${grupos.map(([g, d]) => `${g}:${d.length}`).join(';')} ${cabeceras(definiciones)} ${bloques.map(([cabeza, nota, l]) => `${cabeza}(${nota}): ${l.map(filasDelBloque(filas, definiciones, cifras)).join('; ')}`).join(' / ')} | Todas ${celdasDelPivote(definiciones, cifras(filas))}>`;
-};
+const cabeceras = (definiciones) => definiciones.map((d) => `${d[0]}(${d[3]}|${d[4]}${d[5] ? '|base' : ''})`).join(';');
 
 const herramientasDePrueba = (m, ui) => ({
   m, ui,
@@ -72,20 +63,14 @@ const herramientasDePrueba = (m, ui) => ({
   noK: (k) => k === 0,
   slaPct: (s) => (s.sla == null ? '—' : `${Math.round(s.sla * 100)} %`),
   heads: () => (m.perHead() ? [3, 2] : [1, 1]),
+  wide: (filas, claves) => { m.pasos.push(`amplio ${claves}`); return filas; },
   focusCls: (filtro) => `foco-${filtro}`,
   monthRows: () => [1, 2, 3].map((k) => [`mes ${k}`, (i) => m.C.me[i] === k, `month:${k}`]),
   prioRows: () => m.PRIOS.map((p) => [`P${p}`, (i) => m.C.pr[i] === p, `pr:${p}`]),
   CARD_ROWS: () => [['SGA', (i) => m.C.tj[i] === 0, 'tj:0'], ['SISU', (i) => m.C.tj[i] === 1, 'tj:1']],
-  monthBody: (filas, celdas, etiqueta, sinVacios) => [1, 2, 3, 4].filter((k) => !sinVacios || filas.some((i) => m.C.me[i] === k)).map((k) => `<tr><${etiqueta}>mes ${k}</${etiqueta}>${celdas(filas.filter((i) => m.C.me[i] === k))}</tr>`).join(''),
-  sideRows: (filas, definiciones, par, total) => [...definiciones.map(([label, cumple, f]) => ({ label, x: par(m.bySide(filas).map((l) => l.filter(cumple))), cls: `mt-clk foco-${f}`, attrs: `data-f="${f}"` })), { label: total, x: par(m.bySide(filas)), cls: 'mt-tot' }],
   escd: (i) => m.C.es[i] === 1,
   table: (etiqueta, columnas, cuerpo, grupos) => `<tabla «${etiqueta}» ${columnas.map(([l, n]) => `${l}/${n}`).join(';')} ${grupos.map(([g, n]) => `${g}:${n}`).join(';')}>${cuerpo}</tabla>`,
   pairTable: (etiqueta, definiciones, filas, base) => `<par «${etiqueta}» ${cabeceras(definiciones)} ${filas.map((f) => `[${f.label} ${f.cls} ${f.attrs ?? ''} ${f.x.map((x) => `${celdasDelPar(definiciones, x)} base=${base(x)}`).join(' | ')}]`).join('')}>`,
-  spreadHead: (x, n, comparando) => `<th ${x.label} ${x.f} ${n} ${comparando}>`,
-  spreadRow: (x, ultima, comparando) => `fila-${x.k}-${ultima}-${comparando}`,
-  spreadWho: (x, comparando) => (comparando ? ` (${NOMBRES[x.k]})` : ''),
-  spreadCell: (x, k, max, ultima, cls, atributos, ayuda) => `<td ${k} ${max.toFixed(3)} ${ultima} ${cls} ${atributos} «${ayuda(x.c[k] / (x.n || 1))}»>`,
-  qualityPivot: pivote(m),
 });
 
 const sabana = (m, { list, cols }) => cols.map((c) => (COLUMNAS_DE_LA_SABANA.includes(c) ? `${c[0]} (compartida)` : `${c[0]}${c[2] ? `/${c[2]}` : ''}: ${list.map((i) => c[1](m, i)).join(' | ')}${c[3] ? ` orden ${list.map((i) => c[3](m, i))}` : ''}`));

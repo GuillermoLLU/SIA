@@ -1,6 +1,7 @@
 import { esc } from '../../ui/html.js';
 import { duracion, enPorcentaje, numero } from '../compartido/ayudantes-formato.js';
-import { cabeceraDeBloque, mediaORaya, resuelta } from './ayudantes-resolucion.js';
+import { cabeceraDeBloque } from '../compartido/ayudantes-tablas.js';
+import { mediaORaya, resuelta } from './ayudantes-resolucion.js';
 import { ESTADOS, TARJETAS } from './constantes.js';
 
 const barra = (s, total) => `<div class="mt-hbar">${s.rt.map((v, k) => `<i class="mt-time${k}" style="width:${(v / total * 100).toFixed(1)}%" data-tip="${esc(`${ESTADOS[k][0]}: ${enPorcentaje(v / total, 1)} del tiempo`)}"></i>`).join('')}</div>`;

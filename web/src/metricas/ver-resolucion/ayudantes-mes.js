@@ -1,5 +1,6 @@
 import { esc } from '../../ui/html.js';
 import { enPorcentaje } from '../compartido/ayudantes-formato.js';
+import { filasPorMes } from '../compartido/ayudantes-tablas.js';
 import { paresResueltos, partesDelMes, peorQue, resuelta, valorDe } from './ayudantes-resolucion.js';
 import { COLUMNA_DE_RESUELTAS, COLUMNAS_DE_RESOLUCION, DATOS_DEL_MES, MES_A_MES, PRIMEROS_DEL_MES } from './constantes-columnas.js';
 
@@ -9,7 +10,7 @@ const celda = (x, total, d) => {
 };
 
 export const tablaMesAMes = (t, filas) => {
-  const partes = partesDelMes(t.m), total = partes(filas), cuerpo = t.monthBody(filas, (l) => DATOS_DEL_MES.map((d) => celda(partes(l), total, d)).join(''));
+  const partes = partesDelMes(t.m), total = partes(filas), cuerpo = filasPorMes(t, filas, (l) => DATOS_DEL_MES.map((d) => celda(partes(l), total, d)).join(''), 'td', false);
   return `<div class="mt-res-month" data-marca="resolucion-mes-a-mes">${t.table('Mes de apertura', DATOS_DEL_MES.map((d) => [d[0], d[5]]), `${cuerpo}<tr class="mt-tot"><td>Total</td>${DATOS_DEL_MES.map((d) => celda(total, total, d)).join('')}</tr>`, MES_A_MES.map(([g, d]) => [g, d.length]))}</div>`;
 };
 

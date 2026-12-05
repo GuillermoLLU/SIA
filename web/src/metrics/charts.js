@@ -10,9 +10,11 @@ import { numero as num, enPorcentaje as pct, duracion as dur } from '../metricas
 import { compareFigure } from './compare.js';
 import { mttrOf } from './resolution.js';
 import { SHIFTS } from './shifts.js';
-import { trendDelta, shadeSoft, HOT } from './rules.js';
+import { trendDelta, shadeSoft } from './rules.js';
+import { TONO_FUERTE as HOT } from '../metricas/compartido/constantes-tono.js';
 import { DIA as DAY } from '../metricas/compartido/constantes-tiempo.js';
-import { blockHead, blocksOf } from './pieces.js';
+import { blocksOf } from './pieces.js';
+import { cabeceraDeBloque as blockHead } from '../metricas/compartido/ayudantes-tablas.js';
 import { periodSeries, monthTicks, dayTicks, lineScale, dayScale, scorecardOrder, shownRows, heatCounts, matrixCounts, groupMax, LINE_MIN } from './plot.js';
 import { duracionConSigno as signedDur } from './format.js';
 import { claramentePeor as clearlyWorse } from '../metricas/compartido/ayudantes-reglas.js';

@@ -49,7 +49,6 @@ const herramientasDePrueba = (m) => ({
   focusCls: (filtro) => `foco-${filtro}`,
   monthRows: () => [['mes 1', (i) => m.MONTH[i] === 1, 'mes:1'], ['mes 4', (i) => m.MONTH[i] === 4, 'mes:4']],
   prioRows: () => [['P1', (i) => m.C.pr[i] === 1, 'pr:1'], ['P2', (i) => m.C.pr[i] === 2, 'pr:2'], ['P9', () => false, 'pr:9']],
-  monthBody: (filas, celdas) => [1, 2, 3, 4].map((k) => `<tr><td>mes ${k}</td>${celdas(filas.filter((i) => m.MONTH[i] === k))}</tr>`).join(''),
   escd: (i) => (m.C.fl[i] & 131072) !== 0,
   solved: (i) => m.C.tb[i] < 8,
   table: (etiqueta, columnas, cuerpo, grupos) => `<tabla «${etiqueta}» ${columnas.map(([l, n]) => `${l}/${n}`).join(';')} ${grupos.map(([g, n]) => `${g}:${n}`).join(';')}>${cuerpo}</tabla>`,
@@ -58,10 +57,6 @@ const herramientasDePrueba = (m) => ({
   teamNames: () => NOMBRES,
   headsNote: () => ' (por persona)',
   pairTable: (etiqueta, definiciones, filas) => `<par «${etiqueta}» ${filas.map((f) => `[${f.label} ${f.cls} ${f.attrs ?? ''} ${f.x.map((x) => celdasDe(definiciones, x)).join(' | ')}]`).join('')}>`,
-  spreadHead: (x, n, comparando) => `<th ${x.label} ${n} ${comparando}>`,
-  spreadRow: (x, ultima, comparando) => `fila-${x.k}-${ultima}-${comparando}`,
-  spreadWho: (x, comparando) => (comparando ? ` (${NOMBRES[x.k]})` : ''),
-  spreadCell: (x, k, max, ultima, cls, atributos, ayuda) => `<td ${k} ${max.toFixed(3)} ${ultima} ${cls} ${atributos} «${ayuda(x.c[k] / (x.n || 1))}»>`,
 });
 
 export const pintar = (opciones = {}, filas = TODAS) => {

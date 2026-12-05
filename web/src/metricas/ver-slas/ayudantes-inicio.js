@@ -1,12 +1,13 @@
 import { decimal, duracion, enPorcentaje, numero } from '../compartido/ayudantes-formato.js';
 import { MINIMO_PARA_MEJOR } from '../compartido/constantes-reglas.js';
+import { cabeceraComparando, cabeceraDelCorte, celdaDelReparto, claseDeLaFila, quienEs } from './ayudantes-reparto.js';
 import { bloquesDeInicio } from './ayudantes-sla.js';
 import { FUERA_DE_SLA, GRUPOS_DE_INICIO, GRUPOS_DE_INICIO_COMPARANDO, HASTA_EN_CURSO, SIN_EN_CURSO } from './constantes.js';
 
 const celdaDelTramo = (t, x, contexto, k, j) => {
   const dentro = k <= x.lim;
-  return t.spreadCell(x, k, contexto.max, contexto.ultima, `${j ? '' : 'mt-gsep'} ${dentro ? 'mt-insla' : ''}`, x.f ? `data-f2="${x.f}|ini:${k}"` : `data-f="ini:${k}"`,
-    (parte) => `${x.label}${t.spreadWho(x, contexto.comparando)} · ${t.m.DIMS.ini.label(k)}${dentro ? ' (dentro del SLA)' : ''}\n${numero(x.c[k])} de ${numero(x.n)} (${enPorcentaje(parte, 1)})`);
+  return celdaDelReparto(x, k, contexto, `${j ? '' : 'mt-gsep'} ${dentro ? 'mt-insla' : ''}`, x.f ? `data-f2="${x.f}|ini:${k}"` : `data-f="ini:${k}"`,
+    (parte) => `${x.label}${quienEs(t, x, contexto.comparando)} · ${t.m.DIMS.ini.label(k)}${dentro ? ' (dentro del SLA)' : ''}\n${numero(x.c[k])} de ${numero(x.n)} (${enPorcentaje(parte, 1)})`);
 };
 
 const celdas = (t, x, contexto) => contexto.grupos.map(([, tramos]) => tramos.map((k, j) => celdaDelTramo(t, x, contexto, k, j)).join('')).join('');
@@ -17,7 +18,7 @@ const volumen = (H, x, v) => (H[x.k] > 1 ? decimal(v / H[x.k]) : numero(v));
 
 const filaDelBloque = (t, contexto) => (x, k, par) => {
   const verde = (valor, formato, menos) => (contexto.comparando && mejorQue(x, par[1 - k], valor, formato, menos) ? 'mt-better' : '');
-  return `<tr class="${t.spreadRow(x, contexto.ultima, contexto.comparando)} ${t.focusCls(x.f)}">${t.spreadHead(x, par.length, contexto.comparando)}<td class="mt-total mt-num">${volumen(contexto.H, x, x.n)}</td>
+  return `<tr class="${claseDeLaFila(x, contexto.ultima, contexto.comparando)} ${t.focusCls(x.f)}">${contexto.comparando ? cabeceraComparando(t, x, par.length) : cabeceraDelCorte(x)}<td class="mt-total mt-num">${volumen(contexto.H, x, x.n)}</td>
         <td class="mt-total mt-num ${verde((y) => y.s.sla, (y) => t.slaPct(y.s))}"><b>${t.slaPct(x.s)}</b></td><td class="mt-total mt-num">${volumen(contexto.H, x, x.s.slaKo)}</td>
         <td class="mt-total mt-num ${verde((y) => y.s.ip, (y) => duracion(y.s.ip), true)}">${duracion(x.s.ip)}</td>${celdas(t, x, contexto)}</tr>`;
 };
