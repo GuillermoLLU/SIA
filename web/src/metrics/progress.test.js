@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { progressOf, estimate, leftLabel, progressHtml, PHASES, CLEAR_PHASES } from './progress.js';
+import { progressOf, estimate, leftLabel, progressHtml, PHASES } from './progress.js';
 
 const prepare = { phase: 'prepare', done: 0, total: 0 };
 const connect = { phase: 'connect', done: 0, total: 0 };
@@ -70,13 +70,10 @@ test('la tarjeta: el porcentaje, la barra, lo que queda y los pasos hechos, el d
 });
 
 test('sin avance aún (null), la primera pintura no falla y va en la primera fase', () => {
-  assert.doesNotThrow(() => progressOf(null, { elapsed: 0, phaseMs: 0 }, PHASES));
-  assert.equal(progressOf(null, { elapsed: 0, phaseMs: 0 }, PHASES).phase, 0);
+  assert.doesNotThrow(() => progressOf(null, { elapsed: 0, phaseMs: 0 }));
+  assert.equal(progressOf(null, { elapsed: 0, phaseMs: 0 }).phase, 0);
 });
 
-test('sin cifras aún, el detalle dice que se prepara; nunca NaN', () => {
-  const v = progressOf(null, { elapsed: 0, phaseMs: 0 }, CLEAR_PHASES);
-  assert.equal(v.detail, '', 'al borrar no hay detalle');
-  assert.doesNotMatch(progressOf({ phase: 'clear', done: 10, total: 100 }, { elapsed: 5000, phaseMs: 5000 }, CLEAR_PHASES).detail, /NaN/);
-  assert.equal(progressOf({ phase: 'compute' }, { elapsed: 0, phaseMs: 0 }, PHASES).detail, 'Preparando…');   // aún sin cifras del servidor
+test('sin cifras aún, el detalle dice que se prepara', () => {
+  assert.equal(progressOf({ phase: 'compute' }, { elapsed: 0, phaseMs: 0 }).detail, 'Preparando…');
 });

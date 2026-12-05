@@ -7,12 +7,10 @@ import { mountMetricsView } from '../metrics-view.js';
 import { mountWorkView } from '../equipo/work-view.js';
 import { pause } from './mesa-helpers.js';
 
-let cleared = false;
 const api = {
-  load: async () => (cleared ? null : data()),
+  load: async () => data(),
   ready: async () => ({}),
-  update: async () => { await pause(800); cleared = false; return { counts: { inserted: 0, updated: 0, unchanged: 5, kept: 0 } }; },
-  clear: async () => { await pause(300); cleared = true; return { cleared: true }; },
+  update: async () => { await pause(800); return { counts: { inserted: 0, updated: 0, unchanged: 5, kept: 0 } }; },
   progress: async () => null,
   cancel: async () => ({ cancelled: true }),
 };

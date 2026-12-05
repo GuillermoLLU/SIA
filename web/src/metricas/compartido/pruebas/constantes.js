@@ -1,0 +1,1 @@
+export const VENTANA_DE_PRUEBA = '<div class="mt-modal" tabindex="-1" data-marca="ventana-de-prueba"><button data-close data-marca="cerrar-la-de-prueba">×</button><button data-marca="otro-de-prueba">Otro</button></div>';

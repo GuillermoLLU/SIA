@@ -86,6 +86,7 @@ import { mountWorkView } from './metrics/equipo/work-view.js';
 import { mountMetricsView } from './metrics/metrics-view.js';
 import { abrirConstruirSql } from './metricas/construir-sql/construir-sql.js';
 import { abrirCargarCsv } from './metricas/cargar-csv/cargar-csv.js';
+import { abrirBorrarHistorico } from './metricas/borrar-historico/borrar-historico.js';
 import { createMetricsApi } from './metrics/metrics-api.js';
 
 const $ = (id) => document.getElementById(id);
@@ -224,6 +225,7 @@ const montarMetricas = (raiz) => {
   const vista = mountMetricsView(raiz, { api: createMetricsApi(api), toast, setTitle: (t) => topbar.setTitle(t), themeVars: currentLightVars,
     abrirConstruirSql: () => abrirConstruirSql({ api, avisar: toast, ahora: () => new Date() }),
     abrirCargarCsv: () => abrirCargarCsv({ raiz, api, avisar: toast, alCargar: () => vista.recargar(), ahora: () => Date.now() }),
+    abrirBorrarHistorico: () => abrirBorrarHistorico({ raiz, api, avisar: toast, alBorrar: () => vista.vaciar(), ahora: () => Date.now() }),
     team: { id: 'equipo', label: 'Equipo soporte', mount: (host) => mountWorkView(host, { api: createMetricsApi(api), toast }) } });
   return vista;
 };

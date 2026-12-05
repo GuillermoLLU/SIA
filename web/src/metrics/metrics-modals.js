@@ -9,7 +9,7 @@ const SQL_FROM_YEAR = 2020;
 // Un instante del modelo (minutos desde BASE) como día AAAA-MM-DD.
 const dayOf = (min, base) => new Date(base + min * 6e4).toISOString().slice(0, 10);
 
-export const mountMetricsModals = ({ onFirstLoad, onClear }) => {
+export const mountMetricsModals = ({ onFirstLoad }) => {
   // Una ventana: título, cuerpo, pie y lo que se engancha a sus controles (setup). Devuelve cómo cerrarla.
   const open = ({ title, body, foot, setup, wide = false }) => {
     const back = document.createElement('div');
@@ -60,28 +60,5 @@ export const mountMetricsModals = ({ onFirstLoad, onClear }) => {
   };
 
   // Borrar el histórico: un switch que hay que encender para que se pueda aceptar. Snowflake no se toca.
-  const clear = () => open({
-    title: 'Eliminar el histórico',
-    body: `<div class="mt-warn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>
-        <div><b>Esta acción no se puede deshacer</b>
-          <span>Se borran en este ordenador las incidencias guardadas, sus cambios y sus notas, y las métricas calculadas. Para recuperarlo hay que volver a cargarlo desde Snowflake o desde un CSV. Snowflake no se toca.</span></div>
-      </div>
-      <label class="mt-switch"><input type="checkbox" data-switch><i></i><span><b>Sí, quiero borrar el histórico</b><small data-switch-hint>Enciende el interruptor para activar el botón.</small></span></label>`,
-    foot: `<button class="mt-btn" data-close>Cancelar</button><button class="mt-btn mt-danger" data-go disabled>Eliminar histórico</button>`,
-    setup: (back, close) => {
-      const sw = back.querySelector('[data-switch]'), go = back.querySelector('[data-go]'), hint = back.querySelector('[data-switch-hint]');
-      sw.addEventListener('change', () => {
-        go.disabled = !sw.checked;
-        hint.textContent = sw.checked ? 'Listo: ya puedes eliminarlo.' : 'Enciende el interruptor para activar el botón.';
-      });
-      go.addEventListener('click', () => {
-        if (!sw.checked) return;
-        close();
-        onClear();
-      });
-    },
-  });
-
-  return { firstLoad, clear };
+  return { firstLoad };
 };

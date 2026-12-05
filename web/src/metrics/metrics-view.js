@@ -26,7 +26,6 @@ import { mountPeriodPanel } from './period-panel.js';
 import { attachTip } from './tip.js';
 import { toggleProject } from './resolution.js';
 import { applyTableSorts, toggleTableSort } from './table-sort.js';
-import { PHASES, CLEAR_PHASES } from './progress.js';
 import { mountMetricsModals } from './metrics-modals.js';
 import { progressCover } from './progress-cover.js';
 import { isNetWarning } from '../ui/net-warning.js';
@@ -48,7 +47,7 @@ const CHEVRON = svg('<path d="m6 9 6 6 6-6"/>');
 // team: una pestaña más, que es otra vista con sus propios datos, periodo y filtros (Equipo soporte): { id, label,
 // mount(host) → { show() } }. Se monta una vez, al abrirla; sus clics y su tarjeta se quedan en ella.
 // setTitle(texto): el título de la barra de arriba de SIA («Métricas», o «Métricas - Servicio» dentro de una vista).
-export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team = null, themeVars = () => '', abrirConstruirSql = null, abrirCargarCsv = null }) => {
+export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team = null, themeVars = () => '', abrirConstruirSql = null, abrirCargarCsv = null, abrirBorrarHistorico = null }) => {
   const teamHost = team && Object.assign(document.createElement('div'), { hidden: true });
   let teamView = null;
   for (const type of ['click', 'mousemove']) teamHost?.addEventListener(type, (e) => e.stopPropagation());
@@ -69,7 +68,6 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
   const $ = (s) => root.querySelector(s);
   const modals = mountMetricsModals({
     onFirstLoad: (range) => update(range),
-    onClear: () => clearHistory(),
   });
 
   const loadButton = () => `<button class="mt-load ${loading ? 'mt-busy' : ''}" data-update ${loading ? 'disabled' : ''}${m ? ` title="${esc(`${coverage(m)} · ${m.data.meta.file}, actualizado el ${dayOf(m.data.meta.generated)}`)}"` : ''}>${loading ? 'Actualizando…' : m ? LOAD : FIRST_LOAD}</button>`;
@@ -77,7 +75,7 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
   // encima de la vista. Sin datos (withClear: false), no hay histórico que borrar. Los informes y la lista de incidencias,
   // con los botones de la barra de filtros («Exportar PDF», exportTab; «Descargar incidencias», exportSheet).
   const moreMenu = (withClear = true) => `<div class="mt-menu"><button class="mt-btn mt-icon-btn mt-more" data-more aria-haspopup="menu" aria-expanded="false" aria-label="Más opciones" title="Más opciones"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
-    <div class="mt-pop mt-menu-pop" data-more-pop role="menu" hidden>${abrirCargarCsv ? '<button role="menuitem" data-open-csv>Cargar CSV…</button>' : ''}${abrirConstruirSql ? '<button role="menuitem" data-open-sql>Construir SQL…</button>' : ''}${withClear ? '<button role="menuitem" class="mt-danger-item" data-clear>Eliminar histórico…</button>' : ''}</div></div>`;
+    <div class="mt-pop mt-menu-pop" data-more-pop role="menu" hidden>${abrirCargarCsv ? '<button role="menuitem" data-open-csv>Cargar CSV…</button>' : ''}${abrirConstruirSql ? '<button role="menuitem" data-open-sql>Construir SQL…</button>' : ''}${withClear && abrirBorrarHistorico ? '<button role="menuitem" class="mt-danger-item" data-clear>Eliminar histórico…</button>' : ''}</div></div>`;
   const setMenu = (on) => {
     const pop = $('[data-more-pop]');
     if (!pop) return;
@@ -327,41 +325,7 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
     closePops(); onlyIndra(); openFrame();
   };
 
-  const track = async () => {
-    const c = progressCover(Date.now(), CLEAR_PHASES, () => api.cancel());
-    const stop = () => { clearInterval(poll); clearInterval(ticker); };
-    let poll = null, ticker = null;
-    try {
-      root.scrollTop = 0;
-      root.classList.add('mt-updating');
-      $('.mt-page').inert = true;
-      root.append(c.el);
-      c.tick();
-      poll = setInterval(async () => { try { c.set(await api.progress()); } catch { /* sigue con lo último */ } }, POLL_MS);
-      ticker = setInterval(c.tick, TICK_MS);
-      await api.clear();
-      stop();
-      c.finish('Histórico eliminado.');
-    } catch (e) {
-      stop();
-      c.el.remove();
-      $('.mt-page').inert = false;
-      throw e;
-    } finally {
-      root.classList.remove('mt-updating');
-    }
-  };
 
-  // Borra lo guardado en este ordenador y vuelve a la pantalla de base vacía (Snowflake no se toca).
-  const clearHistory = async () => {
-    try {
-      await track();
-      start(null);
-      toast?.('Histórico eliminado: la próxima carga empieza de cero.');
-    } catch (e) {
-      toast?.(e.message);
-    }
-  };
 
   // Falta algo para la red del cliente (la VPN, los certificados): en el sitio del avance, el mismo aviso que en el
   // inicio de sesión (ui/net-warning-view.js). «Reintentar» vuelve a probar (retry); un clic fuera de él lo cierra.
@@ -408,7 +372,7 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
     }
     closeNet();
     if (m) $('.mt-load').outerHTML = loadButton(); else renderEmpty();
-    const c = progressCover(Date.now(), PHASES, () => api.cancel());
+    const c = progressCover(Date.now(), () => api.cancel());
     root.scrollTop = 0;
     root.classList.add('mt-updating');
     $('.mt-page').inert = true;
@@ -497,7 +461,7 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
       setMenu(false);
       if (item.hasAttribute('data-export-sheet')) return tab === team?.id ? teamView?.exportSheet() : exportSheet();
       if (item.hasAttribute('data-open-csv')) return abrirCargarCsv();
-      if (item.hasAttribute('data-clear')) return modals.clear();
+      if (item.hasAttribute('data-clear')) return abrirBorrarHistorico();
       return abrirConstruirSql();
     }
     if (!e.target.closest('.mt-menu')) setMenu(false);
@@ -663,5 +627,6 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
     // De vuelta de la gestión del equipo: la vista Equipo, en su pestaña.
     showTeam: () => ready().then(() => { if (m) enterFace('equipo', team.id); }).catch(failed),
     recargar: async () => start(await api.load()),
+    vaciar: () => start(null),
   };
 };
