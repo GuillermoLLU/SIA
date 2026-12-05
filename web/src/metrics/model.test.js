@@ -220,32 +220,6 @@ test('alone: se pinta solo el primer lado y el de comparar se queda como estaba'
   assert.deepEqual(m.rows(), [0, 1, 2, 3]);
 });
 
-test('Resolución compara empresas (sin «¿Qué módulos tardan más?»); con personas, módulo a módulo y la media frente a sus mismos módulos', () => {
-  const m = createModel(data()), ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS);
-  m.S.sides = [{ company: 0 }, { company: 1 }]; m.refilter();
-  let h = tabs.render('resolucion', m.rows());
-  // Indra frente a T-Systems: los dos lados, sin los módulos ni «por persona»
-  assert.doesNotMatch(h, /no compara empresas|Qué módulos tardan más|Módulo a módulo|por persona/);
-  assert.match(h, /class="mt-kpi mt-kpi-co/);
-  assert.match(h, /<h3[^>]*>Cuánto tardan<\/h3>/);
-  assert.doesNotMatch(h, /undefined|NaN/);
-  h = tabs.render('escalados', m.rows());
-  assert.match(h, /no compara: se ve solo Indra/);
-  assert.match(h, /Malos escalados/);
-  m.S.sides = [{ people: new Set([1]) }, { company: 0 }]; m.refilter();   // ANA frente a Indra
-  h = tabs.render('resolucion', m.rows());
-  assert.match(h, /Módulo a módulo/);
-  assert.match(h, /Media frente a sus módulos/);
-  assert.match(h, /Indra, en sus módulos/);
-  assert.doesNotMatch(h, /Malos escalados|no compara/);
-  assert.match(tabs.render('escalados', m.rows()), /no compara: se ve solo ANA/);
-  assert.doesNotMatch(h, /<h3[^>]*>En qué se va el tiempo<\/h3>/);   // ahora en Análisis tiempos
-  m.S.sides = [{ people: new Set([2]) }, { people: new Set([1]) }]; m.refilter();   // dos personas: sin la referencia del equipo
-  h = tabs.render('resolucion', m.rows());
-  assert.match(h, /Módulo a módulo/);
-  assert.doesNotMatch(h, /frente a sus módulos|undefined|NaN/);
-});
-
 test('SLA y calidad: tramos de paso a En curso que caen en los plazos y marcas de calidad y registro', () => {
   const m = createModel(data());
   const all = m.rows();

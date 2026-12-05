@@ -1,0 +1,6 @@
+.mt-time0 { background: color-mix(in srgb, #7f8fa3 85%, var(--text)); } .mt-time1 { background: var(--mt-c0); } .mt-time2 { background: var(--mt-c1); }
+.mt-time3 { background: color-mix(in srgb, #8a5a14 85%, var(--text)); } .mt-time4 { background: var(--mt-c2); }
+.mt-view table.mt-restime td.mt-tbar { padding-right: 14px; }
+.mt-view table.mt-restime td.mt-tbar .mt-hbar { height: 12px; margin: 0; }
+.mt-view table.mt-restime thead th { white-space: normal; }
+.mt-view table.mt-ttr td.mt-ttr-sub, .mt-view table.mt-ttr th.mt-ttr-sub { font-weight: 650; background: var(--mt-soft); }

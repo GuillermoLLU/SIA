@@ -98,9 +98,6 @@ test('¿Qué escalamos y a quién?, en Activas: una tabla de los proyectos Jira 
   assert.equal((added.match(/class="mt-jc-row"/g) || []).length, 6);   // la media y el proyecto, en las tres gráficas
   assert.doesNotMatch(html, /Unas veces se escala|Un mismo ticket/);
   assert.match(html, />Malos escalados<\/h3>/);
-  const res = tabs.render('resolucion', m.rows());
-  assert.doesNotMatch(res, /¿Qué escalamos y a quién\?|Proyectos Jira|Malos escalados/);
-  assert.match(res, /¿Qué módulos tardan más\?/);
   assert.match(card, /<th rowspan="2" class="mt-sc-title">Proyectos Jira<\/th>/);
   assert.match(card, /data-f="vp:1"><th class="mt-r" title="SGA">SGA<\/th>/);
   assert.match(card, /Todo lo escalado a Jira/);

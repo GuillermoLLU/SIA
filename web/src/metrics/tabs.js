@@ -9,7 +9,6 @@ import { resumenTab } from './tabs/resumen.js';
 import { hoyTab } from './tabs/hoy.js';
 import { historicoTab } from './tabs/historico.js';
 import { entradaTab } from './tabs/entrada.js';
-import { resolucionTab } from './tabs/resolucion.js';
 import { escaladosTab } from './tabs/escalados.js';
 import { slaTab } from './tabs/sla.js';
 import { turnosTab } from './tabs/turnos.js';
@@ -31,7 +30,7 @@ export const headerOnly = (html) => html
 export const createTabs = (m, ch, ui, pestanas) => {
   const t = createCommon(m, ch, ui);
   const VIEWS = { resumen: resumenTab(t), hoy: hoyTab(t), historico: historicoTab(t), entrada: entradaTab(t), modulos: pestanas.modulos(t),
-    resolucion: resolucionTab(t), tiempos: pestanas.tiempos(t), cliente: pestanas.cliente(t), escalados: escaladosTab(t), sla: slaTab(t), calidad: pendingTab(t, 'calidad'),
+    resolucion: pestanas.resolucion(t), tiempos: pestanas.tiempos(t), cliente: pestanas.cliente(t), escalados: escaladosTab(t), sla: slaTab(t), calidad: pendingTab(t, 'calidad'),
     ia: pestanas.ia(t), turnos: turnosTab(t), rendimiento: rendimientoTab(t) };
   // Las que van juntas (Servicio), una debajo de otra: SLA y calidad (SLAs y Calidad)
   VIEWS.slaq = (A, opts) => VIEWS.sla(A, opts) + VIEWS.calidad(A, opts);

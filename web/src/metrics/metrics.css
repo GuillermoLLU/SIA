@@ -222,8 +222,6 @@
 .mt-scroll { max-height: 430px; overflow: auto; }
 .mt-mini { display: flex; min-width: 60px; height: 8px; overflow: hidden; background: var(--mt-track); }
 .mt-hbar { display: flex; height: 22px; margin: 4px 0 6px; overflow: hidden; }
-.mt-time0 { background: color-mix(in srgb, #7f8fa3 85%, var(--text)); } .mt-time1 { background: var(--mt-c0); } .mt-time2 { background: var(--mt-c1); }
-.mt-time3 { background: color-mix(in srgb, #8a5a14 85%, var(--text)); } .mt-time4 { background: var(--mt-c2); }
 
 /* columnas por mes */
 .mt-ts { display: flex; align-items: flex-end; gap: 8px; height: 210px; padding-top: 18px; }
@@ -495,15 +493,11 @@
 .mt-view table.mt-pend2 td.mt-better { font-weight: 650; color: var(--mt-good); background: color-mix(in srgb, var(--mt-good) 9%, transparent); }
 
 /* Resolución (propuesta) */
-.mt-view table.mt-restime td.mt-tbar { padding-right: 14px; }
-.mt-view table.mt-restime td.mt-tbar .mt-hbar { height: 12px; margin: 0; }
 .mt-view td.mt-warnc { font-weight: 650; color: color-mix(in srgb, #c98a2b 70%, var(--text)); }
-.mt-view table.mt-restime thead th { white-space: normal; }
 /* Cuánto tardan: tabla de reparto por tramos, con el total de cada bloque */
 .mt-view table.mt-ttr { table-layout: fixed; }
 .mt-view table.mt-ttr th.mt-r { text-align: left; }
 .mt-view table.mt-ttr .mt-gsep { border-left: 2px solid var(--mt-line); }
-.mt-view table.mt-ttr td.mt-ttr-sub, .mt-view table.mt-ttr th.mt-ttr-sub { font-weight: 650; background: var(--mt-soft); }
 .mt-view table.mt-ttr tr.mt-tot > * { border-top: 2px solid var(--mt-line); font-weight: 650; }
 .mt-view .mt-res-month .mt-worse, .mt-view table.mt-qpivot td.mt-worse { font-weight: 650; color: color-mix(in srgb, #c98a2b 70%, var(--text)); background: color-mix(in srgb, #c98a2b 16%, var(--mt-card)); }
 .mt-view table.mt-ttr tr.mt-tot td { background: none; }
