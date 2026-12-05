@@ -18,6 +18,8 @@ export const de = (selector) => document.querySelector(selector);
 
 export const fichas = () => [...document.querySelectorAll('[data-key]')].map((ficha) => ficha.dataset.key);
 
+export const marcadasAlArrastrar = () => [...document.querySelectorAll('[data-key]')].filter((ficha) => ficha.classList.contains('mt-chip-drag') || ficha.classList.contains('mt-chip-over')).map((ficha) => ficha.dataset.key);
+
 export const pulsar = (elemento, clics = 1) => elemento.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true, detail: clics }));
 
 export const teclear = (elemento, key) => elemento.dispatchEvent(new window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));

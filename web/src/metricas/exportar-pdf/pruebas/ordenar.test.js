@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { abrirLaVistaPrevia, arrastrar, de, fichas, pieza, teclear } from './ayudantes.js';
+import { abrirLaVistaPrevia, arrastrar, de, fichas, marcadasAlArrastrar, pieza, teclear } from './ayudantes.js';
 
 test('← y → mueven la pestaña elegida un sitio, el foco se queda en ella y el informe sigue el orden', (t) => {
   abrirLaVistaPrevia(t, ['resumen', 'backlog', 'turnos']);
@@ -42,7 +42,7 @@ test('pasar por encima de otra pestaña la marca, solo a ella, y deja soltar; al
   assert.deepEqual([de('[data-key="backlog"]').classList.contains('mt-chip-over'), de('[data-key="turnos"]').classList.contains('mt-chip-over'), encima.defaultPrevented], [false, true, true]);
   arrastrar('dragend', de('[data-key="resumen"]'));
   const despues = arrastrar('dragover', de('[data-key="backlog"]'));
-  assert.deepEqual([document.querySelectorAll('.mt-chip-drag, .mt-chip-over').length, despues.defaultPrevented], [0, false]);
+  assert.deepEqual([marcadasAlArrastrar(), despues.defaultPrevented], [[], false]);
 });
 
 test('soltar una pestaña sobre sí misma no cambia nada; sin arrastrar nada, ni pasar por encima ni soltar hacen nada', (t) => {

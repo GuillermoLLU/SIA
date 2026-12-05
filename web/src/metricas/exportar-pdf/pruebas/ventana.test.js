@@ -6,7 +6,7 @@ import { VARS } from './constantes.js';
 test('al abrir: la pestaña que se mira, sin número ni ×, el informe componiéndose y Exportar PDF apagado mientras tanto', (t) => {
   abrirLaVistaPrevia(t, ['resumen']);
   assert.deepEqual([fichas(), Boolean(de('[data-drop]')), pieza('titulo-de-la-vista-previa').textContent, pieza('exportar-el-pdf').disabled, Boolean(pieza('espera-de-la-vista-previa')), pieza('informe-de-la-vista-previa').className, pieza('informe-de-la-vista-previa').title], [['resumen'], false, 'Vista previa · Indra: resumen', true, true, 'mt-preview-sheet mt-preview-loading', 'Indra: resumen']);
-  assert.deepEqual([document.activeElement === pieza('vista-previa'), pieza('vista-previa').getAttribute('aria-modal'), pieza('espera-de-la-vista-previa').querySelector('.mt-boot-logo').getAttribute('aria-hidden')], [true, 'true', 'true']);
+  assert.deepEqual([document.activeElement === pieza('vista-previa'), pieza('vista-previa').getAttribute('aria-modal'), pieza('logo-de-la-espera').getAttribute('aria-hidden')], [true, 'true', 'true']);
 });
 
 test('el informe, en claro con el tema de la app, con su cabecera, cada pestaña y el logo de la app en una dirección completa', (t) => {
@@ -26,7 +26,7 @@ test('al cargar el marco: quita la espera, le da la altura de su informe y encie
 test('el «+» abre la lista con las demás; marcar varias y Añadir las suma en el orden de la vista, numeradas y con ×', (t) => {
   abrirLaVistaPrevia(t, ['resumen']);
   pulsar(de('[data-add-btn]'));
-  assert.deepEqual([de('.pick-list').hidden, de('[data-add-btn]').getAttribute('aria-expanded')], [false, 'true']);
+  assert.deepEqual([pieza('lista-de-pestanas').hidden, de('[data-add-btn]').getAttribute('aria-expanded')], [false, 'true']);
   pulsar(de('[data-add-opt="turnos"]'));
   pulsar(de('[data-add-opt="backlog"]'));
   assert.deepEqual([de('[data-add-apply]').disabled, de('[data-add-apply]').textContent, de('[data-add-opt="turnos"]').getAttribute('aria-selected'), de('[data-add-opt="turnos"]').classList.contains('mt-on')], [false, 'Añadir (2)', 'true', true]);
@@ -47,10 +47,10 @@ test('el «+» otra vez, o un clic fuera de la lista, la cierra', (t) => {
   abrirLaVistaPrevia(t, ['resumen']);
   pulsar(de('[data-add-btn]'));
   pulsar(de('[data-add-btn]'));
-  assert.deepEqual([de('.pick-list').hidden, de('[data-add-btn]').getAttribute('aria-expanded')], [true, 'false']);
+  assert.deepEqual([pieza('lista-de-pestanas').hidden, de('[data-add-btn]').getAttribute('aria-expanded')], [true, 'false']);
   pulsar(de('[data-add-btn]'));
   pulsar(pieza('titulo-de-la-vista-previa'));
-  assert.equal(de('.pick-list').hidden, true);
+  assert.equal(pieza('lista-de-pestanas').hidden, true);
 });
 
 test('con todas las pestañas no hay «+», y un clic en la vista previa no falla', (t) => {
@@ -114,7 +114,7 @@ test('con un doble clic en el «+», la lista se abre y se queda abierta', (t) =
   abrirLaVistaPrevia(t, ['resumen']);
   pulsar(de('[data-add-btn]'), 1);
   pulsar(de('[data-add-btn]'), 2);
-  assert.equal(de('.pick-list').hidden, false);
+  assert.equal(pieza('lista-de-pestanas').hidden, false);
 });
 
 test('con un doble clic en una pestaña de la lista, queda marcada', (t) => {
@@ -122,7 +122,7 @@ test('con un doble clic en una pestaña de la lista, queda marcada', (t) => {
   pulsar(de('[data-add-btn]'));
   pulsar(de('[data-add-opt="backlog"]'), 1);
   pulsar(de('[data-add-opt="backlog"]'), 2);
-  assert.deepEqual([de('[data-add-opt="backlog"]').getAttribute('aria-selected'), de('[data-add-apply]').textContent, de('.pick-list').hidden], ['true', 'Añadir (1)', false]);
+  assert.deepEqual([de('[data-add-opt="backlog"]').getAttribute('aria-selected'), de('[data-add-apply]').textContent, pieza('lista-de-pestanas').hidden], ['true', 'Añadir (1)', false]);
 });
 
 test('con un doble clic en Añadir o en la × de una pestaña, se hace una sola vez', (t) => {

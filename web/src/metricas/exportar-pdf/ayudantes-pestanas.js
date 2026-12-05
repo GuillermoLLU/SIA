@@ -10,7 +10,7 @@ const opcion = ([clave, nombre], anadiendo) => `<li role="option" data-add-opt="
 export const anadirTexto = (anadiendo) => `Añadir${anadiendo.size ? ` (${anadiendo.size})` : ''}`;
 
 const anadir = (resto, anadiendo) => `<div class="pick inline mt-preview-add" data-add-pick><button type="button" class="mt-btn mt-plus" data-add-btn aria-haspopup="listbox" aria-expanded="false" title="Añadir pestañas" aria-label="Añadir pestañas">+</button>
-        <ul class="pick-list" role="listbox" aria-multiselectable="true" hidden>${resto.map((o) => opcion(o, anadiendo)).join('')}<li role="presentation" class="mt-preview-add-foot"><button type="button" class="mt-btn mt-primary" data-add-apply ${anadiendo.size ? '' : 'disabled'}>${anadirTexto(anadiendo)}</button></li></ul></div>`;
+        <ul class="pick-list" data-marca="lista-de-pestanas" role="listbox" aria-multiselectable="true" hidden>${resto.map((o) => opcion(o, anadiendo)).join('')}<li role="presentation" class="mt-preview-add-foot"><button type="button" class="mt-btn mt-primary" data-add-apply ${anadiendo.size ? '' : 'disabled'}>${anadirTexto(anadiendo)}</button></li></ul></div>`;
 
 export const barraDePestanas = ({ opciones, claves, anadiendo }) => {
   const resto = opciones.filter(([clave]) => !claves.includes(clave)), varias = claves.length > 1;
