@@ -3,7 +3,6 @@ export const FILTRO_DE_REABIERTAS = 'q:0';
 export const FILTRO_DE_DEVUELTAS = 'q:1';
 export const LIMITES_DE_INICIO = [15, 45, 120, 480, 1440, 10080, Infinity];
 export const MINIMO_POR_CELDA = 5;
-export const SITUACIONES = { waiting: 'Sin empezar, en plazo', over: 'Sin empezar, fuera de plazo', late: 'Empezada tarde' };
 const PASAN_A_EN_CURSO = ['Pasan a En curso en…', [0, 1, 2, 3, 4, 5, 6]];
 export const GRUPOS_DE_INICIO = [PASAN_A_EN_CURSO, ['Sin pasar a En curso', [7, 8]]];
 export const GRUPOS_DE_INICIO_COMPARANDO = [PASAN_A_EN_CURSO, ['Sin En curso', [7, 8]]];

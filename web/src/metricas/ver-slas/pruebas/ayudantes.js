@@ -1,4 +1,3 @@
-import { COLUMNAS_DE_LA_SABANA } from '../../compartido/constantes-sabana.js';
 import { crearPestanaSlas } from '../ver-slas.js';
 import { COLUMNAS, DIAS, LADO, LIMITES_DEL_SLA, NOMBRES, PRIORIDADES, SNAP, TRAMOS, TRAMOS_EN_MINUTOS, TURNOS, UN_LADO } from './constantes.js';
 
@@ -73,9 +72,7 @@ const herramientasDePrueba = (m, ui) => ({
   pairTable: (etiqueta, definiciones, filas, base) => `<par «${etiqueta}» ${cabeceras(definiciones)} ${filas.map((f) => `[${f.label} ${f.cls} ${f.attrs ?? ''} ${f.x.map((x) => `${celdasDelPar(definiciones, x)} base=${base(x)}`).join(' | ')}]`).join('')}>`,
 });
 
-const sabana = (m, { list, cols }) => cols.map((c) => (COLUMNAS_DE_LA_SABANA.includes(c) ? `${c[0]} (compartida)` : `${c[0]}${c[2] ? `/${c[2]}` : ''}: ${list.map((i) => c[1](m, i)).join(' | ')}${c[3] ? ` orden ${list.map((i) => c[3](m, i))}` : ''}`));
-
 export const pintar = (opciones = {}, ui = {}) => {
   const m = modeloDePrueba(opciones), html = crearPestanaSlas(herramientasDePrueba(m, ui))(opciones.filas ?? m.C.pr.map((_, i) => i));
-  return { m, html, lista: ui.slaSheet?.list, sabana: ui.slaSheet ? sabana(m, ui.slaSheet) : null };
+  return { m, html };
 };

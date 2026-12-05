@@ -6,7 +6,6 @@ import { columnasPorTurno, filasPorTurno } from './ayudantes-columnas.js';
 import { conUnDecimal } from './ayudantes-formato.js';
 import { tablaDeInicio } from './ayudantes-inicio.js';
 import { tablaMesAMes } from './ayudantes-mes.js';
-import { ponerLaSabana } from './ayudantes-sabana.js';
 import { cifrasDeSla } from './ayudantes-sla.js';
 import { COLUMNAS_DE_CALIDAD } from './constantes-columnas.js';
 import { FICHA, FILTRO_DE_DEVUELTAS, FILTRO_DE_REABIERTAS } from './constantes.js';
@@ -23,7 +22,6 @@ const porEscalado = (t) => [['Sin escalar', (i) => !t.escd(i), 'es:0'], ['Escala
 
 export const vistaDeSlas = (t, filas, selector, filasDe) => {
   const { m, ch, section } = t;
-  ponerLaSabana(t, filas);
   return t.grid(t.ask('sla'), selector,
     cifras(t, filas),
     section('¿Empezamos a tiempo?'),

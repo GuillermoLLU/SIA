@@ -6,7 +6,6 @@ import { columnasDeCalidad, columnasDeSla } from './ayudantes-columnas.js';
 import { filasPorLado } from './ayudantes-filas.js';
 import { conUnDecimal } from './ayudantes-formato.js';
 import { tablaDeInicio } from './ayudantes-inicio.js';
-import { ponerLaSabana } from './ayudantes-sabana.js';
 import { cifrasDeSla, personaFrenteAlEquipo, slaEsperado } from './ayudantes-sla.js';
 import { COLUMNA_DE_INCIDENCIAS, COLUMNAS_DE_REGISTRO } from './constantes-columnas.js';
 import { FILTRO_DE_DEVUELTAS, FILTRO_DE_REABIERTAS, HASTA_EN_CURSO, TODAS_LAS_PRIORIDADES } from './constantes.js';
@@ -40,7 +39,6 @@ const cifrasDeArriba = (t, filas, empresas) => {
 export const comparar = (t, filas, selector, filasDe) => {
   const { m, ch, section } = t, porPersona = m.perHead(), empresas = !porPersona, equipo = porPersona && m.S.sides.some((x) => !x.people);
   const notaDeVerde = `En verde, quien va mejor (con al menos ${MINIMO_PARA_MEJOR} incidencias cada uno).`, notaDelEquipo = equipo ? ' Las incidencias de la empresa, por persona de su equipo.' : '';
-  ponerLaSabana(t, filas);
   return t.grid(t.ask('sla'), selector,
     cifrasDeArriba(t, filas, empresas),
     section('¿Empezamos a tiempo?'),
