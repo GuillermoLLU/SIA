@@ -9,7 +9,6 @@ export const SCOPE = { OUT: 0, SGA: 1, SISU: 2, REQUEST: 3 };
 // de quién son esas búsquedas: lo que cae en ellas (SGA, SISU o PRIO) y no tiene técnico es de Indra (TEAM): cuenta
 // en su lado en todas las pestañas, como en Equipo soporte
 export const SEARCH_OWNER = 0;
-export const MAJOR = 256;
 const PRIO = 2, NO_RESOLUTION = 32768;
 export const REOPENED = 512;
 // escalada (#48): ha estado en Pendiente con motivo Third Party Vendor Action Reqd, tenga o no ticket

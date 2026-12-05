@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createModel } from './model.js';
-import { data, SNAP } from './fixture.js';
+import { data, SNAP, PESTANAS } from './fixture.js';
 import { createCharts } from './charts.js';
 import { createTabs, TABS } from './tabs.js';
 
@@ -138,7 +138,7 @@ test('de las resueltas: SLA cumplido, resueltas por día, prioridades y marcas d
 });
 
 test('todas las pestañas se pintan en cada modo, sin huecos ni NaN', () => {
-  const m = createModel(data()), ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const m = createModel(data()), ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS);
   const sides = [[{ company: 0 }, { company: 1 }], [{ company: 0 }, null], [{ people: new Set([1]) }, { company: 1 }], [{ people: new Set([2]) }, { people: new Set([1]) }]];
   for (const pair of sides) {
     for (const q of ['', 'nada así']) {
@@ -185,7 +185,7 @@ test('comparando con personas, una empresa es todo su equipo: quien tuvo activid
 });
 
 test('Mes a mes comparando: entre empresas, en relación a lo que entra; persona frente a su empresa, con la media del equipo', () => {
-  const m = createModel(data()), ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const m = createModel(data()), ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS);
   m.S.sides = [{ company: 0 }, { company: 1 }]; m.refilter();
   let h = tabs.render('entrada', m.rows());
   assert.match(h, /mt-led2/);
@@ -201,7 +201,7 @@ test('Mes a mes comparando: entre empresas, en relación a lo que entra; persona
 });
 
 test('Entrada y Foto de hoy comparando, sin tarjetas (cada empresa las usa a su manera); sin comparar, Entrada sí las tiene', () => {
-  const m = createModel(data()), ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const m = createModel(data()), ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS);
   m.refilter();
   assert.match(tabs.render('entrada', m.rows()), />Tarjeta</);
   m.S.sides = [{ company: 0 }, { company: 1 }]; m.refilter();
@@ -212,28 +212,16 @@ test('Entrada y Foto de hoy comparando, sin tarjetas (cada empresa las usa a su 
   assert.doesNotMatch(back, />Tarjeta<|>PRIO<|undefined|NaN/);
 });
 
-test('Módulos no compara empresas: se pinta solo la primera y el lado de comparar se queda como estaba', () => {
+test('alone: se pinta solo el primer lado y el de comparar se queda como estaba', () => {
   const m = createModel(data());
   m.S.sides[1] = { company: 1 }; m.refilter();
   assert.deepEqual(m.alone((A) => A), [0, 2, 3]);
   assert.deepEqual(m.S.sides[1], { company: 1 });
   assert.deepEqual(m.rows(), [0, 1, 2, 3]);
-  const html = createTabs(m, createCharts(m, { exp: {}, sort: {} }), { exp: {}, sort: {} }).render('modulos', m.rows());
-  assert.match(html, /no compara empresas/);
-  assert.match(html, /Quién lleva cada módulo/);
-  assert.doesNotMatch(html, /Qué toca cada uno/);
-});
-
-test('Módulos con personas: qué toca cada uno, sin las fichas', () => {
-  const m = createModel(data());
-  m.S.sides = [{ people: new Set([1]) }, { people: new Set([2]) }]; m.refilter();
-  const html = createTabs(m, createCharts(m, { exp: {}, sort: {} }), { exp: {}, sort: {} }).render('modulos', m.rows());
-  assert.match(html, /Qué toca cada uno/);
-  assert.doesNotMatch(html, /Quién lleva cada módulo|no compara empresas/);
 });
 
 test('Resolución compara empresas (sin «¿Qué módulos tardan más?»); con personas, módulo a módulo y la media frente a sus mismos módulos', () => {
-  const m = createModel(data()), ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const m = createModel(data()), ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS);
   m.S.sides = [{ company: 0 }, { company: 1 }]; m.refilter();
   let h = tabs.render('resolucion', m.rows());
   // Indra frente a T-Systems: los dos lados, sin los módulos ni «por persona»
@@ -270,14 +258,14 @@ test('SLA y calidad: tramos de paso a En curso que caen en los plazos y marcas d
   }
   const s = m.stats(all);
   assert.ok(s.noIpDone === null || (s.noIpDone >= 0 && s.noIpDone <= 1));
-  const html = createTabs(m, createCharts(m, { exp: {}, sort: {} }), { exp: {}, sort: {} }).render('sla', all);
+  const html = createTabs(m, createCharts(m, { exp: {}, sort: {} }), { exp: {}, sort: {} }, PESTANAS).render('sla', all);
   assert.match(html, /Cuándo pasan a En curso/);
   assert.match(html, /Por prioridad y tarjeta/);
   assert.doesNotMatch(html, /undefined|NaN/);
 });
 
 test('SLA y calidad comparando: entre empresas, por prioridad y con el mismo trabajo, sin turnos, tarjetas ni «¿Dónde?»; con personas, sin módulos', () => {
-  const m = createModel(data()), ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const m = createModel(data()), ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS);
   m.S.sides = [{ company: 0 }, { company: 1 }]; m.refilter();
   let h = tabs.render('sla', m.rows());
   assert.match(h, /Dentro del SLA, con el mismo trabajo/);
@@ -295,7 +283,7 @@ test('IA: uso de cada incidencia por sus marcas (con fallo manda sobre revisada 
   d.cols.fl[0] = 32 | 2048 | 4096; d.cols.fl[1] = 2048 | 4096 | 8192; d.cols.fl[2] = 2048;
   const m = createModel(d);
   assert.deepEqual([0, 1, 2, 3].map(m.DIMS.ia.get), [0, 1, 2, 3]);
-  const html = createTabs(m, createCharts(m, { exp: {}, sort: {} }), { exp: {}, sort: {} }).render('ia', m.rows());
+  const html = createTabs(m, createCharts(m, { exp: {}, sort: {} }), { exp: {}, sort: {} }, PESTANAS).render('ia', m.rows());
   assert.match(html, /Módulos donde se usa/);
   assert.doesNotMatch(html, /undefined|NaN/);
 });
@@ -303,7 +291,7 @@ test('IA: uso de cada incidencia por sus marcas (con fallo manda sobre revisada 
 test('IA comparando: entre empresas, en qué trabajo (sin turnos, tarjetas, personas ni nada de módulos); con personas, módulo a módulo', () => {
   const d = data();
   d.cols.fl[0] = 2048 | 4096; d.cols.fl[1] = 2048 | 64;
-  const m = createModel(d), ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const m = createModel(d), ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS);
   m.S.sides = [{ company: 0 }, { company: 1 }]; m.refilter();
   let h = tabs.render('ia', m.rows());
   assert.match(h, /En qué trabajo/);
@@ -348,7 +336,7 @@ test('datos de más de un año: los meses siguen contando desde el primer enero 
 });
 
 test('datos de más de un año: todas las pestañas se pintan, de un mes y de todo el periodo', () => {
-  const m = createModel(twoYears()), ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const m = createModel(twoYears()), ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS);
   // todo; el último mes; diez días a caballo de dos años; un solo día
   for (const [d0, d1] of [[m.MIN_D, m.END_D], [m.minuteOf(m.LASTM), m.END_D], [m.minuteOf(11, 25), m.minuteOf(12, 5)], [m.minuteOf(12, 10), m.minuteOf(12, 11)]]) {
     m.setPeriod(d0, d1);
@@ -371,27 +359,10 @@ test('el periodo es un rango de fechas: filtra por apertura y la tendencia cuent
   assert.equal(m.inPeriod(2), true);
 });
 
-test('Módulos y focos: Actual (lo abierto ahora, sea cual sea el periodo) o Histórico (de partida), con los mismos cuadros', () => {
+test('La criticidad de la barra de arriba, con Módulos y focos en Actual: de lo abierto ahora', () => {
   const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
-  const titles = (h) => [...h.matchAll(/<h3[^>]*>([^<]*)<\/h3>|class="mt-sc-title">([^<]*)</g)].map((x) => x[1] || x[2]);
-  const vol = (h, title) => { const a = h.indexOf(`class="mt-sc-title">${title}<`); const b = h.indexOf('class="mt-sc-ref"', a); return h.slice(b, h.indexOf('</tr>', b)).match(/<b>(\d+)<\/b>/)?.[1]; };
-  const past = tabs.render('modulos', m.rows());
-  assert.match(past, /data-mod-mode="past" aria-pressed="true"/);
-  assert.doesNotMatch(past, /aria-label="Prioridad"/);   // la prioridad, en la barra de arriba (tabs/common.js, filterPicks)
-  const period = [m.S.d0, m.S.d1];
-  ui.modNow = true;
-  const now = tabs.render('modulos', m.rows());
-  assert.deepEqual([m.S.d0, m.S.d1], period);   // el periodo, como estaba
-  assert.match(now, /data-mod-mode="now" aria-pressed="true"/);
-  assert.deepEqual(titles(now), titles(past));
-  // de Indra, abierta solo la media: una en todas las tablas; en Histórico, todo lo recibido
+  const ui = { exp: {}, sort: {}, modNow: true }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS);
   const open = m.rows().filter((i) => m.OPEN[i] && m.SIDE[i] === 0).length;
-  assert.equal(Number(vol(now, 'Módulos')), open);
-  assert.equal(Number(vol(past, 'Módulos')), m.rows().filter((i) => m.SIDE[i] === 0).length);
-  assert.equal(tabs.render('modulos', []), now);   // sea cual sea el periodo
-  assert.doesNotMatch(now, /undefined|NaN/);
-  // la criticidad, en la barra de arriba (tabs/common.js, filterPicks): con lo abierto ahora
   const medias = [...tabs.picks().matchAll(/data-only="pr:(\d+)"[^>]*>[^<]*<small>(\d+)<\/small>/g)].reduce((s, x) => s + Number(x[2]), 0);
   assert.equal(medias, open);
 });
@@ -401,7 +372,7 @@ test('Lo sin técnico que cae en las búsquedas del equipo (SGA, SISU o PRIO) es
   const d = data(); d.cols.as[2] = 0;   // la abierta de Indra (de SGA o SISU), sin técnico
   const m = createModel(d);
   assert.equal(SEARCH_OWNER, 0);
-  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS);
   const ring = (h) => { const a = h.indexOf('>En qué estado está</h3>'); return h.slice(a, h.indexOf('</section>', a)); };
   const total = (h, col = 0) => Number([...ring(h).match(/<tr class="mt-dn-sum"[^>]*><th>Incidencias<\/th>(.*?)<\/tr>/)[1].matchAll(/<b>(\d+)<\/b>/g)][col][1]);
   const inScope = m.C.sc[2] === 1 || m.C.sc[2] === 2;
@@ -426,26 +397,9 @@ test('Lo sin técnico que cae en las búsquedas del equipo (SGA, SISU o PRIO) es
   assert.equal(m2.SIDE[2], 2);
 });
 
-test('Módulos y focos en Equipo: dos mapas de calor de lo resuelto, técnico × módulo y técnico × centro, que filtran', () => {
-  const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
-  const html = tabs.render('modulos', m.rows(), { face: 'equipo' });
-  assert.deepEqual([...html.matchAll(/<h3[^>]*>([^<]*)<\/h3>/g)].map((x) => x[1]), ['Resueltas por técnico y módulo', 'Resueltas por técnico y centro']);
-  assert.equal((html.match(/<table class="mt-hm /g) || []).length, 2);
-  assert.match(html, /data-f2="as:\d+\|mo:\d+"/);
-  assert.match(html, /data-f2="as:\d+\|ce:\d+"/);
-  // solo lo resuelto y con técnico: el total de cada técnico, sus resueltas del periodo
-  const done = m.rows().filter((i) => m.C.as[i] && m.DIMS.tb.get(i) < 8);
-  const totals = [...html.slice(0, html.indexOf('Resueltas por técnico y centro')).matchAll(/<td class="mt-mut mt-total">(\d+)<\/td>/g)].reduce((a, x) => a + Number(x[1]), 0);
-  assert.equal(totals, done.length);
-  // en las demás vistas, Módulos y focos de siempre
-  assert.doesNotMatch(tabs.render('modulos', m.rows(), { face: 'tecnicas' }), /Resueltas por técnico/);
-  assert.doesNotMatch(html, /undefined|NaN/);
-});
-
 test('Uso de la IA, de un solo lado: en «¿Dónde?», solo los módulos (sin temas) y sin «¿Qué se repite?» ni «¿Quién la usa?»', () => {
   const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {} }, h = createTabs(m, createCharts(m, ui), ui).render('ia', m.rows());
+  const ui = { exp: {}, sort: {} }, h = createTabs(m, createCharts(m, ui), ui, PESTANAS).render('ia', m.rows());
   assert.match(h, /class="mt-sc-title">Módulos</);
   assert.doesNotMatch(h, /class="mt-sc-title">(Temas|Resoluciones)</);
   assert.doesNotMatch(h, /¿Qué se repite\?|¿Quién la usa\?|class="mt-sc-title">Personas</);

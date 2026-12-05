@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createModel } from '../model.js';
 import { createCharts } from '../charts.js';
 import { createTabs } from '../tabs.js';
-import { data, SNAP } from '../fixture.js';
+import { data, SNAP, PESTANAS } from '../fixture.js';
 import { duracion as dur } from '../../metricas/compartido/ayudantes-formato.js';
 const REASONS = data().pendingReasons;
 
@@ -26,7 +26,7 @@ const pendingData = ({ old = false } = {}) => {
 const setup = (opts, sides = [{ company: 0 }, null]) => {
   const m = createModel(pendingData(opts)); m.S.sides = sides; m.refilter();
   const ui = { exp: {}, sort: {} };
-  return { m, ui, html: createTabs(m, createCharts(m, ui), ui).render('cliente', m.rows()) };
+  return { m, ui, html: createTabs(m, createCharts(m, ui), ui, PESTANAS).render('cliente', m.rows()) };
 };
 const kpiOf = (html, label) => html.match(new RegExp(`<div class="mt-kpi-l"[^>]*>${label}</div><div class="mt-kpi-v[^"]*">([^<]*)<`))?.[1];
 
@@ -74,7 +74,7 @@ test('Pendiente de cliente, comparando: los KPIs de cada lado', () => {
 
 test('Pendiente de cliente: las definiciones, al pasar el ratón; Sin reclamar, Rebotes y cada motivo filtran la sábana', () => {
   const m = createModel(pendingData()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS);
   const render = () => tabs.render('cliente', m.rows());
   let html = render();
   // la definición ya no va debajo de la cifra: en el tooltip del KPI
@@ -130,7 +130,7 @@ test('Pendiente de cliente: por módulo afectado y por centro, con sus cifras y 
   }
   // filtrando un módulo: esa fila marcada y las demás apagadas, que siguen a la vista
   const k = m.C.mo[0]; m.toggle('mo', k); m.refilter();
-  const ui2 = { exp: {}, sort: {} }, h2 = createTabs(m, createCharts(m, ui2), ui2).render('cliente', m.rows());
+  const ui2 = { exp: {}, sort: {} }, h2 = createTabs(m, createCharts(m, ui2), ui2, PESTANAS).render('cliente', m.rows());
   const mo2 = cardOf(h2, 'Por módulo afectado');
   assert.match(mo2, new RegExp(`<tr class="mt-clk mt-sel" data-f="mo:${k}">`));
   assert.equal(rowsOf(mo2).length, rowsOf(cardOf(html, 'Por módulo afectado')).length);

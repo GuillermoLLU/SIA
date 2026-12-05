@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createModel } from '../model.js';
 import { createCharts } from '../charts.js';
 import { createTabs, TABS } from '../tabs.js';
-import { data } from '../fixture.js';
+import { data, PESTANAS } from '../fixture.js';
 import { mttrOf } from '../resolution.js';
 import { iaStats } from '../ia.js';
 import { duracion as dur, enPorcentaje as pct } from '../../metricas/compartido/ayudantes-formato.js';
@@ -13,7 +13,7 @@ import { DIA as DAY } from '../../metricas/compartido/constantes-tiempo.js';
 const setup = (sides) => {
   const m = createModel(data()); m.S.sides = sides; m.refilter();
   const ui = { exp: {}, sort: {} };
-  return { m, tabs: createTabs(m, createCharts(m, ui), ui) };
+  return { m, tabs: createTabs(m, createCharts(m, ui), ui, PESTANAS) };
 };
 const kpiOf = (html, label) => html.match(new RegExp(`<div class="mt-kpi-l"[^>]*>${label}</div><div class="mt-kpi-v[^"]*">([^<]*)<`))?.[1];
 
@@ -40,7 +40,7 @@ test('Resumen: la corona (lo abierto ahora que se abrió hasta el final del peri
   }
   // Ctrl+clic (ui.ssCmp): una corona por sistema, SISU y SGA, con lo abierto de cada uno
   const t2 = setup([{ company: 0 }, null]); t2.ui = { exp: {}, sort: {}, ssCmp: true };
-  const tabs2 = createTabs(t2.m, createCharts(t2.m, t2.ui), t2.ui), hc = ring(tabs2.render('resumen', t2.m.rows()));
+  const tabs2 = createTabs(t2.m, createCharts(t2.m, t2.ui), t2.ui, PESTANAS), hc = ring(tabs2.render('resumen', t2.m.rows()));
   assert.match(hc, /mt-dn-sys mt-dn-sys-cmp/);
   assert.match(hc, /<div class="mt-dn mt-dn-cmp">/);
   assert.match(hc, /<figcaption>SISU<\/figcaption>[\s\S]*<figcaption>SGA<\/figcaption>/);
@@ -117,7 +117,7 @@ test('Resumen: la corona (lo abierto ahora que se abrió hasta el final del peri
 test('el backlog de Backlog, por días, semanas o meses: cada barra, lo abierto al acabar su tramo', () => {
   const { m, tabs } = setup([{ company: 0 }, null]);
   m.setPeriod(m.MIN_D, m.END_D);
-  const ui = { exp: {}, sort: {} }, t = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {} }, t = createTabs(m, createCharts(m, ui), ui, PESTANAS);
   const evo = () => { const h = t.render('backlog', m.rows()); return h.slice(h.indexOf('>Evolución del backlog</h3>')); };   // ya en Backlog
   const bars = (h) => (h.match(/<rect class="mt-hit"/g) || []).length;
   const days = Math.round((m.END_D - m.S.d0) / 1440);

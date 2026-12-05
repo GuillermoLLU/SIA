@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createModel } from '../model.js';
 import { createCharts } from '../charts.js';
 import { createTabs } from '../tabs.js';
-import { data } from '../fixture.js';
+import { data, PESTANAS } from '../fixture.js';
 import { faceTabs } from '../faces.js';
 import { tones, performance, segments, clockOf, phasesOf, periodDays, dailyMedian, weekMeans } from './rendimiento.js';
 import { workMinutes } from '../hours.js';
@@ -12,7 +12,7 @@ import { solved as solvedOf, escalated as escOf, mttrOf } from '../resolution.js
 const setup = (ui = {}) => {
   const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
   const u = { exp: {}, sort: {}, ...ui };
-  return { m, ui: u, tabs: createTabs(m, createCharts(m, u), u) };
+  return { m, ui: u, tabs: createTabs(m, createCharts(m, u), u, PESTANAS) };
 };
 const LABELS = ['Recibidas', 'Entrantes entre semana', 'Entrantes en finde', '% de resolución', 'Tatt', 'Tan', 'Tpc', 'Tesc', 'MTTR', 'IDMTTR'];
 

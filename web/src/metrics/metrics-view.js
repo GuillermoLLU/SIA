@@ -39,7 +39,7 @@ const CHEVRON = svg('<path d="m6 9 6 6 6-6"/>');
 // team: una pestaña más, que es otra vista con sus propios datos, periodo y filtros (Equipo soporte): { id, label,
 // mount(host) → { show() } }. Se monta una vez, al abrirla; sus clics y su tarjeta se quedan en ella.
 // setTitle(texto): el título de la barra de arriba de SIA («Métricas», o «Métricas - Servicio» dentro de una vista).
-export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team = null, actualizar, abrirPrimeraCarga, exportarPdf, abrirConstruirSql = null, abrirCargarCsv = null, abrirBorrarHistorico = null }) => {
+export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team = null, actualizar, abrirPrimeraCarga, exportarPdf, abrirConstruirSql = null, abrirCargarCsv = null, abrirBorrarHistorico = null, pestanas }) => {
   const teamHost = team && Object.assign(document.createElement('div'), { hidden: true });
   let teamView = null;
   for (const type of ['click', 'mousemove']) teamHost?.addEventListener(type, (e) => e.stopPropagation());
@@ -284,7 +284,7 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
     m?.resetPeriod();   // de partida, los meses en los que tenemos algo abierto (model.js)
     ui.exp = {}; ui.sort = {}; ui.colSort = {}; ui.jiraPick = null; ui.sideAdd = false; ui.vsPeriod = null; ui.cliFilter = null; tab = firstTab(face, team) || 'resumen'; closePops();
     if (!m) return renderEmpty();
-    tabs = createTabs(m, createCharts(m, ui), ui);
+    tabs = createTabs(m, createCharts(m, ui), ui, pestanas);
     if (face) openFrame(); else renderHub();
   };
   // Lo fijo de la vista elegida, su periodo y lo de dentro.

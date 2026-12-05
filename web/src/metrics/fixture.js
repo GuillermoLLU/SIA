@@ -22,3 +22,5 @@ export const data = () => ({
     su: ['100001 High ECOM ZARA C1 EWMS - Etiqueta mal', 'Otro título', 'Abierta', '100002 Low ALGO', 'Sin responsable'],
   },
 });
+
+export const PESTANAS = { modulos: () => () => '' };

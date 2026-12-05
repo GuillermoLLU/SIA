@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { createModel } from '../model.js';
 import { createCharts } from '../charts.js';
 import { createTabs } from '../tabs.js';
-import { data } from '../fixture.js';
+import { data, PESTANAS } from '../fixture.js';
 
 const render = (sides) => {
   const m = createModel(data()); m.S.sides = sides; m.refilter();
-  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS);
   return tabs.render('sla', m.rows());
 };
 
@@ -22,7 +22,7 @@ test('SLAs, en Histórico (de partida): tras las cifras de arriba, ¿Empezamos a
 
 test('SLAs: Actual y Histórico, con los mismos cuadros; Actual, de lo abierto ahora (sea cual sea el periodo), y lo que exporta', () => {
   const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS);
   const titles = (h) => [...h.matchAll(/<h3>([^<]*)<\/h3>|class="mt-sc-title">([^<]*)</g)].map((x) => x[1] || x[2]);
   const kpi = (h, l) => h.match(new RegExp(`<div class="mt-kpi-l">${l}</div><div class="mt-kpi-v">([^<]*)<`))?.[1];
   const past = tabs.render('sla', m.rows());
@@ -64,7 +64,7 @@ test('SLAs: los KPIs, con el % empezado a tiempo de cada prioridad y las devuelt
 
 test('SLAs, Mes a mes: sin los meses vacíos (en Actual, lo abierto ahora de un solo mes, una fila)', () => {
   const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {}, slaNow: true }, html = createTabs(m, createCharts(m, ui), ui).render('sla', m.rows());
+  const ui = { exp: {}, sort: {}, slaNow: true }, html = createTabs(m, createCharts(m, ui), ui, PESTANAS).render('sla', m.rows());
   const month = html.slice(html.indexOf('<h3>Mes a mes</h3>'), html.indexOf('</section>', html.indexOf('<h3>Mes a mes</h3>')));
   assert.equal((month.match(/<tr class="mt-clk [^"]*" data-f="month:/g) || []).length, 1);
   assert.match(month, /<tr class="mt-tot"><td>Total<\/td>/);
@@ -73,7 +73,7 @@ test('SLAs, Mes a mes: sin los meses vacíos (en Actual, lo abierto ahora de un 
 test('SLAs: los KPIs se pinchan para filtrar sus incidencias (y se marcan al filtrar), con un lado y comparando', () => {
   for (const sides of [[{ company: 0 }, null], [{ company: 0 }, { company: 1 }]]) {
     const m = createModel(data()); m.S.sides = sides; m.refilter();
-    const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
+    const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS);
     const top = (h) => h.slice(h.indexOf('mt-kpis'), h.indexOf('<h2 class="mt-sec">'));
     const html = top(tabs.render('sla', m.rows())), crit = m.DI.prio.indexOf('CRITICAL');
     for (const f of ['q:0', 'q:1', `pr:${crit}`]) assert.ok(html.includes(`data-kf="${f}"`), `${f} · ${JSON.stringify(sides)}`);
@@ -86,7 +86,7 @@ test('SLAs: los KPIs se pinchan para filtrar sus incidencias (y se marcan al fil
 
 test('SLAs: sin el interruptor Dentro ⇄ Fuera; los KPIs, siempre en «dentro del SLA»', () => {
   const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {} }, html = createTabs(m, createCharts(m, ui), ui).render('sla', m.rows());
+  const ui = { exp: {}, sort: {} }, html = createTabs(m, createCharts(m, ui), ui, PESTANAS).render('sla', m.rows());
   assert.doesNotMatch(html, /mt-slasw|data-sla-side/);
   assert.match(html, /<div class="mt-kpi-l">Dentro del SLA<\/div>/);
   assert.doesNotMatch(html, /<div class="mt-kpi-l">Fuera de SLA<\/div>/);
@@ -94,7 +94,7 @@ test('SLAs: sin el interruptor Dentro ⇄ Fuera; los KPIs, siempre en «dentro d
 
 test('SLA y calidad: un solo «Mes a mes» y, sin la sábana a la vista, lo que exporta (los tres puntos)', () => {
   const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui), html = tabs.render('slaq', m.rows());
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS), html = tabs.render('slaq', m.rows());
   assert.equal((html.match(/>Mes a mes<\/h3>/g) || []).length, 1);
   assert.doesNotMatch(html, /Lo que más prisa corre/);
   assert.ok(Array.isArray(ui.slaSheet.list) && ui.slaSheet.cols.length);
@@ -102,7 +102,7 @@ test('SLA y calidad: un solo «Mes a mes» y, sin la sábana a la vista, lo que 
 
 test('en la vista (live), las explicaciones de cada pestaña, en tooltips; en los informes, a la vista', () => {
   const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS);
   for (const tab of ['sla', 'resolucion', 'entrada', 'tiempos', 'cliente', 'turnos']) {
     const live = tabs.render(tab, m.rows(), { live: true });
     assert.doesNotMatch(live, /class="mt-sub"|<p class="mt-ask"><b>[^<]*<\/b><span>/, tab);
@@ -116,7 +116,7 @@ test('en la vista (live), las explicaciones de cada pestaña, en tooltips; en lo
 test('SLA y calidad (en la vista): las tablas solo filtran por su cabecera de fila, no por sus cifras', () => {
   for (const sides of [[{ company: 0 }, null], [{ company: 0 }, { company: 1 }]]) {
     const m = createModel(data()); m.S.sides = sides; m.refilter();
-    const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui), html = tabs.render('slaq', m.rows(), { live: true });
+    const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS), html = tabs.render('slaq', m.rows(), { live: true });
     assert.doesNotMatch(html, /<td(?![^>]*class="[^"]*\bmt-clk\b)[^>]*data-f2?="/);   // ninguna cifra filtra
     assert.doesNotMatch(html, /<tr[^>]*data-f2?="/);                                  // ni las filas enteras
     assert.match(html, /<(th|td) class="(mt-r mt-clk|mt-clk[^"]*)"[^>]*data-f="(month|pr):\d+"/);   // sí su nombre
@@ -126,7 +126,7 @@ test('SLA y calidad (en la vista): las tablas solo filtran por su cabecera de fi
 
 test('Cuándo pasan a En curso: con una prioridad elegida, las demás siguen (apagadas) y la elegida, destacada', () => {
   const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS);
   const rowsOf = (h) => { const a = h.indexOf('>Cuándo pasan a En curso</h3>'), c = h.slice(a, h.indexOf('</section>', a));
     return [...c.matchAll(/<tr class="([^"]*)"><th class="mt-r[^"]*"[^>]*data-f="pr:(\d+)"/g)].map((x) => [Number(x[2]), x[1].includes('mt-sel') ? 'sel' : x[1].includes('mt-off') ? 'off' : '']); };
   const before = rowsOf(tabs.render('slaq', m.rows(), { live: true }));

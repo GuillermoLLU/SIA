@@ -90,6 +90,7 @@ import { abrirBorrarHistorico } from './metricas/borrar-historico/borrar-histori
 import { prepararActualizarMetricas } from './metricas/actualizar-metricas/actualizar-metricas.js';
 import { abrirPrimeraCarga } from './metricas/primera-carga/primera-carga.js';
 import { abrirExportarPdf } from './metricas/exportar-pdf/exportar-pdf.js';
+import { crearPestanaModulos } from './metricas/ver-modulos/ver-modulos.js';
 import { createMetricsApi } from './metrics/metrics-api.js';
 
 const $ = (id) => document.getElementById(id);
@@ -232,6 +233,7 @@ const montarMetricas = (raiz) => {
     abrirConstruirSql: () => abrirConstruirSql({ api, avisar: toast, ahora: () => new Date() }),
     abrirCargarCsv: () => abrirCargarCsv({ raiz, api, avisar: toast, alCargar: () => vista.recargar() }),
     abrirBorrarHistorico: () => abrirBorrarHistorico({ raiz, api, avisar: toast, alBorrar: () => vista.vaciar() }),
+    pestanas: { modulos: crearPestanaModulos },
     team: { id: 'equipo', label: 'Equipo soporte', mount: (host) => mountWorkView(host, { api: createMetricsApi(api), toast }) } });
   return vista;
 };

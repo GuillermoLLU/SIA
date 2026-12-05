@@ -3,15 +3,14 @@ import assert from 'node:assert/strict';
 import { createModel } from '../model.js';
 import { createCharts } from '../charts.js';
 import { createTabs } from '../tabs.js';
-import { data } from '../fixture.js';
+import { data, PESTANAS } from '../fixture.js';
 import { duracion as dur } from '../../metricas/compartido/ayudantes-formato.js';
 import { mttrOf } from '../resolution.js';
 import { sheetCsv } from '../sheet.js';
-import { periodoEnPalabras as periodLabel } from '../../metricas/compartido/ayudantes-periodo.js';
 
 const render = (sides, tab = 'hoy') => {
   const m = createModel(data()); m.S.sides = sides; m.refilter();
-  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS);
   return tabs.render(tab, m.rows());
 };
 const cut = (html, from) => { const a = html.indexOf(from); return html.slice(a, html.indexOf('</section>', a)); };
@@ -19,7 +18,7 @@ const ring = (html) => cut(html, '>En qué estado está</h3>');
 
 test('filtrando por Pendiente (proveedor), la corona enlaza con Escalados, en Activas y quitando ese filtro', () => {
   const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS);
   assert.doesNotMatch(ring(tabs.render('hoy', m.rows())), /data-go="escalados"/);
   m.toggle('sit', 3); m.refilter();
   assert.match(ring(tabs.render('hoy', m.rows())), /<button class="mt-go" data-go="escalados" data-esc-now data-rm="sit:3" data-tip="[^"]*">Ver en Escalados →<\/button>/);
@@ -79,7 +78,7 @@ test('el backlog ahora, arriba del todo: la corona con en qué punto está a su 
 });
 
 test('SISU o SGA y la prioridad: en la barra de arriba, comunes a todas las pestañas; marcan lo que está filtrado', () => {
-  const tabsOf = (mm) => { const ui = { exp: {}, sort: {} }; return createTabs(mm, createCharts(mm, ui), ui); };
+  const tabsOf = (mm) => { const ui = { exp: {}, sort: {} }; return createTabs(mm, createCharts(mm, ui), ui, PESTANAS); };
   const m0 = createModel(data()); m0.S.sides = [{ company: 0 }, null]; m0.refilter();
   const bar = tabsOf(m0).picks();
   assert.ok(bar.startsWith('<div class="mt-seg mt-seg-sm" role="group" aria-label="SISU o SGA">'));
@@ -117,7 +116,7 @@ test('entrantes vs atendidas, en Entrantes (ya no en el Histórico), con su sele
     const d = data();
     d.cols.eV[0] = [5];   // la crítica de Indra, que entró el día 0, pasa a proveedor el 5: atendida del backlog
     const m = createModel(d); m.S.sides = [{ company: 0 }, null]; m.refilter();
-    const ui = { exp: {}, sort: {}, evo }, tabs = createTabs(m, createCharts(m, ui), ui), html = tabs.render('entrada', m.rows());
+    const ui = { exp: {}, sort: {}, evo }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS), html = tabs.render('entrada', m.rows());
     const a = html.indexOf('data-evo="flow"');
     return { sec: html.slice(html.lastIndexOf('<section', a), html.indexOf('</section>', a)), hist: tabs.render('historico', m.rows()), html };
   };
@@ -149,7 +148,7 @@ test('entrantes vs atendidas, en Entrantes (ya no en el Histórico), con su sele
 test('entrantes vs atendidas: centrarse en series de lo atendido desde la leyenda; las demás, apagadas pero a la vista', () => {
   const run = (flowFocus) => {
     const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-    const ui = { exp: {}, sort: {}, evo: 'flow', flowFocus }, html = createTabs(m, createCharts(m, ui), ui).render('entrada', m.rows());
+    const ui = { exp: {}, sort: {}, evo: 'flow', flowFocus }, html = createTabs(m, createCharts(m, ui), ui, PESTANAS).render('entrada', m.rows());
     const a = html.indexOf('data-evo="flow"');
     return html.slice(html.lastIndexOf('<section', a), html.indexOf('</section>', a));
   };
@@ -171,7 +170,7 @@ test('vs atendidas totales: lo del backlog sigue a lo que se mira (sin resueltas
     const d = data();
     d.cols.eV[0] = [5]; d.cols.eR[0] = [0, 6];   // la crítica de Indra: a proveedor el día 5 y otra vez resuelta el 6
     const m = createModel(d); m.S.sides = [{ company: 0 }, null]; m.refilter();
-    const ui = { exp: {}, sort: {}, evo: 'flowAll', flowFocus }, html = createTabs(m, createCharts(m, ui), ui).render('entrada', m.rows());
+    const ui = { exp: {}, sort: {}, evo: 'flowAll', flowFocus }, html = createTabs(m, createCharts(m, ui), ui, PESTANAS).render('entrada', m.rows());
     const a = html.indexOf('data-evo="flow"');
     return html.slice(html.lastIndexOf('<section', a), html.indexOf('</section>', a));
   };
@@ -193,7 +192,7 @@ test('quién tiene qué: abajo del todo', () => {
 
 test('la sábana no se ve; lo que exporta «Descargar incidencias»: lo abierto ahora con los filtros, con su enlace a Remedy', () => {
   const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {} }, html = createTabs(m, createCharts(m, ui), ui).render('hoy', m.rows());
+  const ui = { exp: {}, sort: {} }, html = createTabs(m, createCharts(m, ui), ui, PESTANAS).render('hoy', m.rows());
   assert.doesNotMatch(html, /Sábana de incidencias|data-export/);
   assert.deepEqual(ui.hoySheet.list, [2]);
   const csv = sheetCsv(m, ui.hoySheet.list, ui.hoySheet.cols);
@@ -204,7 +203,7 @@ test('la sábana no se ve; lo que exporta «Descargar incidencias»: lo abierto 
 
 test('Entrantes: el % de lo que entra que se resuelve el mismo día en que entra', () => {
   const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {} }, html = createTabs(m, createCharts(m, ui), ui).render('entrada', m.rows());
+  const ui = { exp: {}, sort: {} }, html = createTabs(m, createCharts(m, ui), ui, PESTANAS).render('entrada', m.rows());
   // Indra: entran 3 (la crítica, la media y la baja); la crítica y la baja, resueltas el día que entraron (como en la gráfica)
   assert.match(html, /<div class="mt-kpi-l">% resuelto el día que entra<\/div><div class="mt-kpi-v">67 %<\/div><div class="mt-kpi-d">de lo que entró, resuelto el mismo día<\/div>/);
   assert.ok(html.indexOf('Resolvemos al día') < html.indexOf('% resuelto el día que entra'));
@@ -215,7 +214,7 @@ test('Entrantes: el % de lo que entra que se gestiona (resuelve o escala) el mis
   const d = data();
   d.cols.eV[2] = [Math.floor(d.cols.rep[2] / 1440)];   // la media de Indra, abierta: escalada a proveedor el día que entró
   const m = createModel(d); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {} }, html = createTabs(m, createCharts(m, ui), ui).render('entrada', m.rows());
+  const ui = { exp: {}, sort: {} }, html = createTabs(m, createCharts(m, ui), ui, PESTANAS).render('entrada', m.rows());
   // de las 3 de Indra: 2 resueltas el mismo día y 1 escalada el mismo día
   assert.match(html, /<div class="mt-kpi-l">% resuelto el día que entra<\/div><div class="mt-kpi-v">67 %<\/div>/);
   assert.match(html, /<div class="mt-kpi-l">% gestionado el día que entra<\/div><div class="mt-kpi-v">100 %<\/div><div class="mt-kpi-d">de lo que entró, resuelto o escalado el mismo día<\/div>/);
@@ -224,7 +223,7 @@ test('Entrantes: el % de lo que entra que se gestiona (resuelve o escala) el mis
 
 test('Entrantes: de cada prioridad, el % empezado dentro de su SLA de inicio (no el reparto de lo recibido)', () => {
   const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {} }, html = createTabs(m, createCharts(m, ui), ui).render('entrada', m.rows());
+  const ui = { exp: {}, sort: {} }, html = createTabs(m, createCharts(m, ui), ui, PESTANAS).render('entrada', m.rows());
   const st = (p) => m.stats(m.rows().filter((i) => m.C.pr[i] === p)).sla;
   const kpi = (l) => html.match(new RegExp(`<div class="mt-kpi-l">${l}</div><div class="mt-kpi-v">([^<]*)</div><div class="mt-kpi-d">([^<]*)</div>`))?.slice(1);
   // Indra: la crítica, en curso a los 10 min (SLA de 15): en SLA; la media, abierta y sin empezar, ya fuera de plazo
@@ -255,7 +254,7 @@ test('la pestaña Backlog: la corona del Resumen y, debajo, los meses con abiert
   const { TABS } = await import('./common.js');
   assert.ok(TABS.some(([k, l]) => k === 'backlog' && l === 'Backlog'));
   const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui), html = tabs.render('backlog', m.rows());
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS), html = tabs.render('backlog', m.rows());
   // sin la pregunta de arriba; la corona, como la del Resumen, que aquí filtra al pinchar un estado (sin llevar a otra
   // pestaña: ya se está en Backlog)
   assert.doesNotMatch(html, /class="mt-ask"/);
@@ -311,7 +310,7 @@ test('la pestaña Backlog: la corona del Resumen y, debajo, los meses con abiert
 test('Foto de hoy, «Escaladas: a quién y desde cuándo»: por el proyecto Jira, no por el prefijo del ticket', () => {
   const d = data(); d.cols.vt[2] = 1; d.cols.vp[2] = 1;   // la abierta de Indra, escalada con «TEC: SGA-1»: prefijo TEC, proyecto SGA
   const m = createModel(d); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {} }, html = createTabs(m, createCharts(m, ui), ui).render('hoy', m.rows());
+  const ui = { exp: {}, sort: {} }, html = createTabs(m, createCharts(m, ui), ui, PESTANAS).render('hoy', m.rows());
   const card = html.slice(html.indexOf('>Escaladas: a quién y desde cuándo</h3>'), html.indexOf('</section>', html.indexOf('>Escaladas: a quién y desde cuándo</h3>')));
   assert.match(card, /Proyecto Jira · antigüedad →/);
   assert.match(card, /<th class="mt-r"[^>]*data-f="vp:1">SGA<\/th>/);
@@ -325,7 +324,7 @@ test('Foto de hoy, la sábana: de la más reciente a la más antigua, el título
   const { data } = await import('../fixture.js');
   const d = data(); d.cols.su = d.cols.su.map((x, i) => `TDA ${i} - Título ${i}`);
   const m = createModel(d); m.S.sides = [{ company: 0 }, { company: 1 }]; m.refilter();
-  const ui = { exp: {}, sort: {} }, html = createTabs(m, createCharts(m, ui), ui).render('hoy', m.rows());
+  const ui = { exp: {}, sort: {} }, html = createTabs(m, createCharts(m, ui), ui, PESTANAS).render('hoy', m.rows());
   const open = m.today().filter((i) => m.OPEN[i]);
   assert.deepEqual(ui.hoySheet.list, [...open].sort((a, b) => m.C.rep[b] - m.C.rep[a]));
   assert.doesNotMatch(html, /Sábana de incidencias/);
@@ -337,7 +336,7 @@ test('Foto de hoy, la sábana: de la más reciente a la más antigua, el título
 
 test('la sábana ya no se ve en ninguna pestaña; lo que exporta (los tres puntos, Exportar sábana a CSV), sí', () => {
   const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {}, escNow: true }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {}, escNow: true }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS);
   for (const [tab, key] of [['backlog', 'hoySheet'], ['escalados', 'escSheet'], ['cliente', 'cliSheet'], ['tiempos', 'timesSheet']]) {
     delete ui[key];
     const html = tabs.render(tab, m.rows());
@@ -350,7 +349,7 @@ test('Backlog: filtrando por técnico, la evolución del backlog mantiene la esc
   // abiertas de más (de Indra): la 1 y la 4, con la 3, que ya lo estaba; la 2, de T-Systems
   const d = data(); for (const i of [0, 1, 3]) { d.cols.st[i] = 2; d.cols.res[i] = -1; }
   const m = createModel(d); m.S.sides = [{ company: 0 }, null]; m.setPeriod(m.MIN_D, m.END_D); m.refilter();
-  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS);
   const axis = () => { const h = tabs.render('backlog', m.rows()), e = h.slice(h.indexOf('>Evolución del backlog</h3>'));
     return [...e.slice(0, e.indexOf('</svg>')).matchAll(/text-anchor="end" class="mt-axis">([^<]*)</g)].map((x) => x[1]); };
   const before = axis();
@@ -359,23 +358,6 @@ test('Backlog: filtrando por técnico, la evolución del backlog mantiene la esc
   assert.ok(m.today().filter((i) => m.OPEN[i]).length < 3);
   assert.deepEqual(axis(), before);
   delete m.S.f.as; m.refilter();
-});
-
-test('Módulos y focos: sin la pregunta, en secciones (Foco en módulos, en centros y en problemas) y «Abiertas ahora» / «Del periodo» (las fechas, en su tooltip)', () => {
-  const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui), html = tabs.render('modulos', m.rows());
-  assert.doesNotMatch(html, /class="mt-ask"/);
-  const secs = [...html.matchAll(/<h2 class="mt-sec"[^>]*>([^<]*)</g)].map((x) => x[1]);
-  assert.deepEqual(secs, ['Foco en módulos', 'Foco en centros', 'Foco en problemas']);
-  const at = (x) => html.indexOf(x);
-  // Prioridad × Módulo, lo primero; cada tabla, en su sección
-  assert.ok(at('>Foco en módulos<') < at('mt-hm-title">Prioridad') && at('mt-hm-title">Prioridad') < at('>Módulos</th>'));
-  assert.ok(at('>Foco en centros<') < at('>Centros</th>') && at('>Centros</th>') < at('mt-hm-title">Centro') && at('mt-hm-title">Centro') < at('>Foco en problemas<'));
-  assert.ok(at('>Foco en problemas<') < at('>Problemas</th>'));
-  // el selector dice qué mira cada vista; la del periodo, con sus fechas
-  assert.match(html, /data-mod-mode="now"[^>]*>Abiertas ahora<\/button>/);
-  assert.match(html, /data-mod-mode="past"[^>]*>Del periodo<\/button>/);
-  assert.ok(html.includes(`data-tip="Lo recibido en las fechas de arriba: ${periodLabel(m)}."`));
 });
 
 test('centrarse en algo sin que lo demás desaparezca: el modelo (widen), la corona, las barras y las tablas', () => {
@@ -389,7 +371,7 @@ test('centrarse en algo sin que lo demás desaparezca: el modelo (widen), la cor
   // widen: lo que solo deja fuera el filtro de prioridad, del mismo universo (abiertas, Indra)
   assert.deepEqual(m.widen(only, ['pr']), all);
   assert.equal(m.widen(only, ['mo']), only);   // sin filtro en esa dimensión, tal cual
-  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS);
   // Resumen: Abiertas por prioridad, todas las prioridades con sus cifras; la elegida, destacada; las demás, apagadas
   const res = tabs.render('resumen', m.rows());
   const bars = [...res.matchAll(/<div class="mt-hb-row mt-clk( mt-off)?" data-f="pr:(\d+)"[\s\S]*?<span class="mt-hb-v">(\d+)<\/span>/g)].map((x) => [Number(x[2]), !!x[1], Number(x[3])]);

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createModel } from './model.js';
 import { createCharts } from './charts.js';
 import { createTabs } from './tabs.js';
-import { data } from './fixture.js';
+import { data, PESTANAS } from './fixture.js';
 import { PRESETS, QUICK_PRESETS, presetRange, presetOf, prevRange, rangeLabel } from './period.js';
 import { presetPick } from './quick-bar.js';
 import { periodoEnPalabras as periodLabel } from '../metricas/compartido/ayudantes-periodo.js';
@@ -70,7 +70,7 @@ test('las fechas rápidas que se ofrecen (quick-bar.js): sin «Este mes» ni «M
 
 test('el Resumen no lleva las fechas rápidas ni «Comparar»: van en la barra de Métricas', () => {
   const m = twoYears(); m.S.sides = [{ company: 0 }, null]; m.setPeriod(...presetRange(m, 'month')); m.refilter();
-  const ui = { exp: {}, sort: {} }, html = createTabs(m, createCharts(m, ui), ui).render('resumen', m.rows());
+  const ui = { exp: {}, sort: {} }, html = createTabs(m, createCharts(m, ui), ui, PESTANAS).render('resumen', m.rows());
   assert.doesNotMatch(html, /data-preset|data-res-pop|data-qco|mt-res-cmp/);
   assert.doesNotMatch(html, /undefined|NaN/);
 });

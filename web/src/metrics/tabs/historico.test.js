@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { createModel } from '../model.js';
 import { createCharts } from '../charts.js';
 import { createTabs, TABS } from '../tabs.js';
-import { data } from '../fixture.js';
+import { data, PESTANAS } from '../fixture.js';
 
 const render = (sides) => {
   const m = createModel(data()); m.S.sides = sides; m.refilter();
-  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS);
   return tabs.render('historico', m.rows());
 };
 const cut = (html, from) => { const a = html.indexOf(from); return html.slice(a, html.indexOf('</section>', a)); };
@@ -42,7 +42,7 @@ test('¿Qué tenemos?: al día, las que pasaron a Resuelta, a Pendiente de prove
   d.cols.eV[0] = Array.from({ length: 35 }, (_, k) => k);                   // 35 días de 70: 0,5 al día
   d.cols.eC[0] = [...Array.from({ length: 70 }, (_, k) => k), 100, 100];    // 70 de 70 (lo de fuera del periodo no cuenta): 1,0
   const m = createModel(d); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {} }, have = cut(createTabs(m, createCharts(m, ui), ui).render('historico', m.rows()), '¿Qué tenemos?');
+  const ui = { exp: {}, sort: {} }, have = cut(createTabs(m, createCharts(m, ui), ui, PESTANAS).render('historico', m.rows()), '¿Qué tenemos?');
   assert.doesNotMatch(have, /Cerramos al día/);
   assert.match(have, /<span>Entran al día<\/span><b>[^<]*<\/b><\/div><div [^>]*><span>Resueltas al día<\/span><b>0,0<\/b>.*<span>Escaladas a proveedor al día<\/span><b>0,5<\/b>.*<span>Pendientes de cliente al día<\/span><b>1,0<\/b>/s);
 });

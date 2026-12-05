@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createModel } from './model.js';
 import { createCharts } from './charts.js';
 import { createTabs, headerOnly } from './tabs.js';
-import { data } from './fixture.js';
+import { data, PESTANAS } from './fixture.js';
 import { faceTabs, FACES } from './faces.js';
 
 test('headerOnly: las celdas pierden su filtro y su clase de clic; el de una fila entera pasa a su primera celda', () => {
@@ -24,7 +24,7 @@ test('headerOnly: una fila con filtro doble y sin clase en su celda; sin filtros
 
 test('en SLAs, solo en la pestaña (live), las tablas filtran por su cabecera de fila y no por sus cifras', () => {
   const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS);
   const live = tabs.render('sla', m.rows(), { live: true }), report = tabs.render('sla', m.rows());
   assert.doesNotMatch(live, /<td[^>]*data-f2=|<td class="mt-num[^>]*data-f=/);
   assert.match(live, /<th class="mt-r mt-clk" data-f="pr:\d+"/);
@@ -34,8 +34,8 @@ test('en SLAs, solo en la pestaña (live), las tablas filtran por su cabecera de
 
 test('todas las pestañas de todas las vistas se pintan para el informe de Exportar PDF (sin la vista en vivo), con su vista', () => {
   const m = createModel(data()); m.refilter();
-  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui);
-  for (const f of FACES) for (const [k] of faceTabs(f.id)) {
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS);
+  for (const f of FACES) for (const [k] of faceTabs(f.id).filter(([tab]) => !(tab in PESTANAS))) {
     const html = tabs.render(k, m.rows(), { face: f.id });
     assert.ok(html.length > 100 && !/undefined|NaN/.test(html.replace(/data-tip="[^"]*"/g, '')), `${f.id} · ${k}`);
   }

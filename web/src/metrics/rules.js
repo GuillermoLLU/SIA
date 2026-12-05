@@ -4,7 +4,6 @@ export const OLD_DAYS = 15;          // una pendiente con más de estos días en
 export const IDLE_DAYS = 5;          // sin ningún cambio en estos días: parada
 export const MIN_ISSUES = 30;        // con menos issues, una cifra dice poco: no se marca peor ni ordena
 export const BETTER_MIN = 10;        // comparando dos lados: con menos, no se marca quién va mejor
-export const OWNERS_SHARE = 0.8;     // «quién lleva cada módulo»: las personas que suman esta parte
 export const WORSE = 0.15;           // un 15 % o más peor que la referencia
 export const MTTR_TARGET = 69 * 60;  // el MTTR al que se aspira (minutos): la cifra, en verde por debajo y en rojo por encima (Resumen, Mes a mes)
 
