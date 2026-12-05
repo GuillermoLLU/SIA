@@ -78,13 +78,13 @@ const imprimir = (vista) => {
   vista.marco.contentWindow.print();
 };
 
-const exportar = (vista, evento) => {
-  if (evento.detail > 1) return;
+const exportar = (vista) => {
   if (sePuedeGuardar()) vista.guardar();
   else imprimir(vista);
 };
 
 const alPulsar = (vista, evento) => {
+  if (evento.detail > 1) return;
   const objetivo = evento.target;
   if (objetivo.closest('[data-add-btn]')) return mostrarLaLista(vista, pieza(vista, '[data-add-pick] .pick-list').hidden);
   const opcion = objetivo.closest('[data-add-opt]');
@@ -93,7 +93,7 @@ const alPulsar = (vista, evento) => {
   if (!objetivo.closest('[data-add-pick]')) mostrarLaLista(vista, false);
   const quitar = objetivo.closest('[data-drop]');
   if (quitar) return reordenar(vista, vista.claves.filter((clave) => clave !== quitar.dataset.drop));
-  if (objetivo.closest('[data-print]')) exportar(vista, evento);
+  if (objetivo.closest('[data-print]')) exportar(vista);
 };
 
 const alEmpezarAArrastrar = (vista, evento) => {

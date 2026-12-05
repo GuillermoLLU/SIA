@@ -6,7 +6,7 @@ import { E2E } from '../../../ui/pruebas/constantes.js';
 import { cargarEnElBridge, contarImpresiones, estiloDelInforme, fichasDe, impresiones, vistasPrevias } from './ayudantes-e2e.js';
 import { CSV_DE_PRUEBA } from './constantes-e2e.js';
 
-test('Exportar PDF: un doble clic abre una sola vista previa en tema claro; añadir, ordenar y quitar pestañas recompone el informe; Exportar PDF lo imprime una vez', E2E, async (t) => {
+test('Exportar PDF: un doble clic abre una sola vista previa en tema claro; con dobles clics en el «+» y en una pestaña de su lista, abierta y marcada; añadir, ordenar y quitar pestañas recompone el informe; Exportar PDF lo imprime una vez', E2E, async (t) => {
   const { pagina, errores } = await abrirSia(t);
   assert.equal(await cargarEnElBridge(pagina, CSV_DE_PRUEBA), 200);
   await pagina.evaluate(() => localStorage.setItem('sia-theme', 'dark'));
@@ -16,8 +16,8 @@ test('Exportar PDF: un doble clic abre una sola vista previa en tema claro; aña
   await pagina.waitForSelector(`${conMarca('exportar-el-pdf')}:not([disabled])`);
   assert.deepEqual([await vistasPrevias(pagina), await fichasDe(pagina)], [1, ['resumen']]);
   assert.match(await estiloDelInforme(pagina), /--/);
-  await pagina.click('[data-add-btn]');
-  await pagina.click('[data-add-opt="backlog"]');
+  await pagina.dblclick('[data-add-btn]');
+  await pagina.dblclick('[data-add-opt="backlog"]');
   await pagina.click('[data-add-opt="modulos"]');
   await pagina.click('[data-add-apply]');
   assert.deepEqual(await fichasDe(pagina), ['resumen', 'backlog', 'modulos']);

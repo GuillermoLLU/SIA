@@ -109,3 +109,32 @@ test('si el marco vuelve a cargar, no pasa nada más', async (t) => {
   await cargarElMarco(t);
   assert.equal(pieza('exportar-el-pdf').disabled, false);
 });
+
+test('con un doble clic en el «+», la lista se abre y se queda abierta', (t) => {
+  abrirLaVistaPrevia(t, ['resumen']);
+  pulsar(de('[data-add-btn]'), 1);
+  pulsar(de('[data-add-btn]'), 2);
+  assert.equal(de('.pick-list').hidden, false);
+});
+
+test('con un doble clic en una pestaña de la lista, queda marcada', (t) => {
+  abrirLaVistaPrevia(t, ['resumen']);
+  pulsar(de('[data-add-btn]'));
+  pulsar(de('[data-add-opt="backlog"]'), 1);
+  pulsar(de('[data-add-opt="backlog"]'), 2);
+  assert.deepEqual([de('[data-add-opt="backlog"]').getAttribute('aria-selected'), de('[data-add-apply]').textContent, de('.pick-list').hidden], ['true', 'Añadir (1)', false]);
+});
+
+test('con un doble clic en Añadir o en la × de una pestaña, se hace una sola vez', (t) => {
+  abrirLaVistaPrevia(t, ['resumen', 'backlog']);
+  pulsar(de('[data-add-btn]'));
+  pulsar(de('[data-add-opt="turnos"]'));
+  const anadir = de('[data-add-apply]');
+  pulsar(anadir, 1);
+  pulsar(anadir, 2);
+  const quitar = de('[data-drop="resumen"]');
+  pulsar(quitar, 1);
+  pulsar(quitar, 2);
+  pulsar(de('[data-drop="backlog"]'), 2);
+  assert.deepEqual(fichas(), ['backlog', 'turnos']);
+});
