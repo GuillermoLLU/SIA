@@ -721,14 +721,6 @@ i.mt-pq0 { background: var(--mt-pq0); } i.mt-pq1 { background: var(--mt-pq1); } 
 .mt-modal-foot .mt-btn { height: 32px; padding: 0 14px; }
 .mt-modal-foot .mt-primary, .mt-preview-add-foot .mt-primary { color: var(--surface); background: var(--accent); border-color: var(--accent); }
 .mt-modal-foot .mt-primary:disabled, .mt-preview-add-foot .mt-primary:disabled { opacity: .45; cursor: default; }
-.mt-modal-hint { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--mt-low); }
-.mt-modal-err { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--mt-bad); }
-
-
-.mt-modal.mt-modal-wide { width: min(860px, 100%); max-height: min(88vh, 820px); }
-.mt-modal-wide .mt-modal-body { display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
-.mt-modal-wide .mt-modal-body > * { flex: none; }
-.mt-sql-cal { position: relative; z-index: 1; }
 
 .mt-menu-pop .mt-danger-item { color: var(--mt-bad); }
 

@@ -1,8 +1,3 @@
-.mt-modal-back {
-  --mt-bad: color-mix(in srgb, #cf3b2c 74%, var(--text));
-  --mt-low: color-mix(in srgb, var(--text-low) 72%, var(--text));
-  --mt-sel: color-mix(in srgb, var(--accent) 18%, var(--mt-card));
-}
 .mt-cal-head { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--mt-line); }
 .mt-cal-head b { font-size: 13px; color: var(--text); }
 .mt-pp-title { margin: 0; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--mt-low); }
@@ -36,9 +31,6 @@
   .mt-side:last-child { padding-left: 0; }
 }
 @media (max-width: 480px) { .mt-side-body { grid-template-columns: 1fr; } }
-.mt-modal-foot .mt-primary { color: var(--surface); background: var(--accent); border-color: var(--accent); }
-.mt-modal-foot .mt-primary:disabled { opacity: .45; cursor: default; }
-.mt-modal-hint { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--mt-low); }
 .mt-modal-err { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--mt-bad); }
 .mt-modal.mt-modal-wide { width: min(860px, 100%); max-height: min(88vh, 820px); }
 .mt-modal-wide .mt-modal-body { display: flex; flex-direction: column; gap: 14px; overflow: hidden; }

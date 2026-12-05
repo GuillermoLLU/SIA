@@ -26,7 +26,6 @@ import { mountPeriodPanel } from './period-panel.js';
 import { attachTip } from './tip.js';
 import { toggleProject } from './resolution.js';
 import { applyTableSorts, toggleTableSort } from './table-sort.js';
-import { mountMetricsModals } from './metrics-modals.js';
 import { COLORS, defaultColors, freeColor, dayOf, coverage, withoutSide, togglePerson, filterKey, anyFilter, clearFilters, pickOnly, pickBoth, pickSys, teamPeopleOf, sidesOfPeople } from './view.js';
 import { sheetOf, sheetCsv, sheetFile } from './sheet.js';
 import { downloadText } from './download.js';
@@ -41,7 +40,7 @@ const CHEVRON = svg('<path d="m6 9 6 6 6-6"/>');
 // team: una pestaña más, que es otra vista con sus propios datos, periodo y filtros (Equipo soporte): { id, label,
 // mount(host) → { show() } }. Se monta una vez, al abrirla; sus clics y su tarjeta se quedan en ella.
 // setTitle(texto): el título de la barra de arriba de SIA («Métricas», o «Métricas - Servicio» dentro de una vista).
-export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team = null, themeVars = () => '', actualizar, abrirConstruirSql = null, abrirCargarCsv = null, abrirBorrarHistorico = null }) => {
+export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team = null, themeVars = () => '', actualizar, abrirPrimeraCarga, abrirConstruirSql = null, abrirCargarCsv = null, abrirBorrarHistorico = null }) => {
   const teamHost = team && Object.assign(document.createElement('div'), { hidden: true });
   let teamView = null;
   for (const type of ['click', 'mousemove']) teamHost?.addEventListener(type, (e) => e.stopPropagation());
@@ -60,9 +59,6 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
   let colors = defaultColors();   // el color de cada lado
   const ui = { exp: {}, sort: {}, colSort: {} };
   const $ = (s) => root.querySelector(s);
-  const modals = mountMetricsModals({
-    onFirstLoad: (range) => actualizar(range),
-  });
 
   const loadButton = () => `<button class="mt-load ${loading ? 'mt-busy' : ''}" data-update ${loading ? 'disabled' : ''}${m ? ` title="${esc(`${coverage(m)} · ${m.data.meta.file}, actualizado el ${dayOf(m.data.meta.generated)}`)}"` : ''}>${loading ? 'Actualizando…' : m ? LOAD : FIRST_LOAD}</button>`;
   // Los tres puntos: lo que se hace pocas veces (cargar un CSV, construir la consulta, borrar el histórico). Sin nada
@@ -367,7 +363,7 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
   root.addEventListener('click', (e) => {
     if (!firstClick(e.detail)) return;
     // con datos, actualizar; sin datos, la primera carga con el periodo que se elige
-    if (e.target.closest('[data-update]')) return m ? actualizar() : modals.firstLoad();
+    if (e.target.closest('[data-update]')) return m ? actualizar() : abrirPrimeraCarga();
     if (e.target.closest('[data-more]')) return setMenu($('[data-more-pop]')?.hidden === true);
     if (e.target.closest('[data-export-tab]')) return exportTab();
     const item = e.target.closest('[data-export-sheet],[data-open-csv],[data-open-sql],[data-clear]');

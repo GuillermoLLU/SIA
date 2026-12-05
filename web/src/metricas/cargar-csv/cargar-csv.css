@@ -1,18 +1,8 @@
 .mt-loading {
   --mt-soft: color-mix(in srgb, var(--text) 7%, var(--mt-card));
 }
-.mt-modal-back {
-  --mt-bad: color-mix(in srgb, #cf3b2c 74%, var(--text));
-  --mt-low: color-mix(in srgb, var(--text-low) 72%, var(--text));
-  --mt-sel: color-mix(in srgb, var(--accent) 18%, var(--mt-card));
-}
 .mt-load-steps li.mt-done { color: var(--text); }
 .mt-load-steps li.mt-done i { background: var(--accent); border-color: var(--accent); }
-.mt-modal-x { width: 28px; height: 28px; padding: 0; font-size: 18px; line-height: 1; color: var(--mt-low); background: transparent; border: 0; cursor: pointer; }
-.mt-modal-x:hover { color: var(--text); background: var(--mt-soft); }
-.mt-modal-foot .mt-primary { color: var(--surface); background: var(--accent); border-color: var(--accent); }
-.mt-modal-foot .mt-primary:disabled { opacity: .45; cursor: default; }
-.mt-modal-hint { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--mt-low); }
 .mt-modal-err { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--mt-bad); }
 .mt-drop { display: grid; justify-items: center; gap: 6px; padding: 30px 20px; text-align: center; font-size: 13px; color: var(--mt-low); border: 1.5px dashed var(--mt-line); cursor: pointer; transition: background .15s, border-color .15s; }
 .mt-drop svg { width: 26px; height: 26px; margin-bottom: 4px; color: var(--mt-low); }
