@@ -1,4 +1,5 @@
-export const FASES = [{ id: 'clear', label: 'Borrar lo guardado en este ordenador', usual: 5 }];
+export const FASE = 'Borrar lo guardado en este ordenador';
+export const SUELE_TARDAR_S = 5;
 export const SONDEO_MS = 400;
 export const PASO_MS = 200;
 export const ASENTADO_MS = 2000;

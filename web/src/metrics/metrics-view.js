@@ -325,8 +325,6 @@ export const mountMetricsView = (root, { api, toast, setTitle = () => {}, team =
     closePops(); onlyIndra(); openFrame();
   };
 
-
-
   // Falta algo para la red del cliente (la VPN, los certificados): en el sitio del avance, el mismo aviso que en el
   // inicio de sesión (ui/net-warning-view.js). «Reintentar» vuelve a probar (retry); un clic fuera de él lo cierra.
   // Si ya está a la vista y sigue faltando, se sacude.

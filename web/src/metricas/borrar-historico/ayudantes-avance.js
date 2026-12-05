@@ -1,5 +1,4 @@
-import { esc } from '../../ui/html.js';
-import { CALCULANDO, FASES } from './constantes.js';
+import { CALCULANDO, FASE } from './constantes.js';
 import { estimar, quedaTexto } from './ayudantes-estimacion.js';
 
 export const avanceDe = (ultimo, { elapsed, faseMs }) => {
@@ -12,8 +11,8 @@ export const tarjetaHtml = ({ percent, left }) => `
     <p class="mt-load-eyebrow">Actualizando las métricas</p>
     <div class="mt-load-figure"><b data-marca="porcentaje-del-borrado">${percent}</b><span>%</span></div>
     <div class="mt-load-bar"><i data-marca="barra-del-borrado" style="width:${percent}%"></i></div>
-    <div class="mt-load-now"><b data-marca="fase-del-borrado">${esc(FASES[0].label)}</b><span data-marca="queda-del-borrado">${esc(left)}</span></div>
+    <div class="mt-load-now"><b data-marca="fase-del-borrado">${FASE}</b><span data-marca="queda-del-borrado">${left}</span></div>
     <p class="mt-load-detail" data-marca="detalle-del-borrado"></p>
-    <ol class="mt-load-steps"><li class="mt-now"><i></i>${esc(FASES[0].label)}</li></ol>
+    <ol class="mt-load-steps"><li class="mt-now"><i></i>${FASE}</li></ol>
     <p class="mt-load-note">Mientras tanto, las métricas no se pueden usar: al acabar se abren con los datos nuevos.</p>
   </div>`;

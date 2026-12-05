@@ -1,6 +1,6 @@
 export const MUTANTES = [
-  { fichero: '../ayudantes-estimacion.js', busca: 'Math.max(usual - ms / 1000, usual * 0.15)', cambia: 'Math.max(usual - ms / 1000, usual * 0.1)', pruebas: ['./estimacion.test.js'] },
-  { fichero: '../ayudantes-estimacion.js', busca: 'Math.max(usual - ms / 1000, usual * 0.15)', cambia: 'Math.min(usual - ms / 1000, usual * 0.15)', pruebas: ['./estimacion.test.js'] },
+  { fichero: '../ayudantes-estimacion.js', busca: 'Math.max(SUELE_TARDAR_S - ms / 1000, SUELE_TARDAR_S * 0.15)', cambia: 'Math.max(SUELE_TARDAR_S - ms / 1000, SUELE_TARDAR_S * 0.1)', pruebas: ['./estimacion.test.js'] },
+  { fichero: '../ayudantes-estimacion.js', busca: 'Math.max(SUELE_TARDAR_S - ms / 1000, SUELE_TARDAR_S * 0.15)', cambia: 'Math.min(SUELE_TARDAR_S - ms / 1000, SUELE_TARDAR_S * 0.15)', pruebas: ['./estimacion.test.js'] },
   { fichero: '../ayudantes-estimacion.js', busca: 'p.done && faseMs >= ASENTADO_MS', cambia: 'p.done || faseMs >= ASENTADO_MS', pruebas: ['./estimacion.test.js'] },
   { fichero: '../ayudantes-estimacion.js', busca: 'faseMs >= ASENTADO_MS', cambia: 'faseMs > ASENTADO_MS', pruebas: ['./estimacion.test.js'] },
   { fichero: '../ayudantes-estimacion.js', busca: 'faseMs / p.done', cambia: 'faseMs * p.done', pruebas: ['./estimacion.test.js'] },

@@ -59,6 +59,5 @@ export const mountMetricsModals = ({ onFirstLoad }) => {
     });
   };
 
-  // Borrar el histórico: un switch que hay que encender para que se pueda aceptar. Snowflake no se toca.
   return { firstLoad };
 };
