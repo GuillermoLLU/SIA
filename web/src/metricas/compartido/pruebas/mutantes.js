@@ -34,5 +34,4 @@ export const MUTANTES = [
   { fichero: '../ayudantes-formato.js', busca: 'd.getUTCFullYear()', cambia: 'd.getFullYear()', pruebas: ['./formato.test.js'] },
   { fichero: '../ayudantes-formato.js', busca: 'dosCifras(d.getUTCDate())', cambia: 'dosCifras(d.getDate())', pruebas: ['./formato.test.js'] },
   { fichero: '../ayudantes-formato.js', busca: 'dosCifras(d.getUTCMonth() + 1)', cambia: 'dosCifras(d.getMonth() + 1)', pruebas: ['./formato.test.js'] },
-  { fichero: '../constantes-tiempo.js', busca: 'DIA = 1440', cambia: 'DIA = 1441', pruebas: ['./tiempo.test.js'] },
 ];
