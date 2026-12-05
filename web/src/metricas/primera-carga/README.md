@@ -12,7 +12,7 @@ La ventana «Primera carga», que abre «Cargar datos» cuando Métricas aún no
 
 - `alElegir(rango)`: cargar ese periodo; la composición lo enlaza con la actualización de [actualizar-metricas](../actualizar-metricas/).
 
-Qué día es hoy lo lee del reloj del navegador (`new Date()`); las pruebas lo falsean con los temporizadores de `node:test`.
+Qué día es hoy lo lee del reloj del navegador (`new Date()`); las pruebas lo fijan con los temporizadores de `node:test`: las de la ventana, con los de su prueba, y las del calendario, el periodo y el panel, con `mock.timers` (`modeloEn`, en `pruebas/ayudantes-calendario.js`), para que la mutación también pueda ejecutarlas.
 
 ## De qué depende
 

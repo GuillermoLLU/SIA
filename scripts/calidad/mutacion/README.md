@@ -16,7 +16,7 @@ Sin carpetas no muta nada: la mutación se lanza por feature. Dice de cada fiche
 
 `pruebas/mutantes.js` de cada feature exporta `MUTANTES`, una lista de `{ fichero, busca, cambia, pruebas }`: el módulo que se cambia, el texto que se busca, por qué se cambia y las unitarias que lo tienen que cazar, con las rutas relativas al propio fichero.
 
-Las unitarias a las que apuntan los mutantes usan `test` con un nombre y una función sin parámetros: se ejecutan sin el contexto de `node:test`.
+Las unitarias a las que apuntan los mutantes usan `test` con un nombre y una función sin parámetros: se ejecutan sin el contexto de `node:test`. Para fijar el reloj usan `mock.timers` de `node:test`, que el registro da tal cual, y lo dejan como estaba al acabar.
 
 ## De qué depende
 
