@@ -9,7 +9,9 @@
 // - Las notas de trabajo y el historial, como WORKLOG_DETAIL y AUDIT_DETAIL:
 //   «fecha - quién - texto» separadas por « | », en el orden de la consulta: las
 //   notas, de la más reciente a la más antigua; el historial, al revés.
-// - La categoría es la de producto (la del centro); sin ella, la operacional.
+// - La categoría (CATEGORIZATIONTIER*) es la de producto (la del centro); sin ella, la
+//   operacional. Además van las dos enteras y el nombre de producto, que la consulta
+//   no trae (PRODUCTTIER*, PRODUCTNAME, OPERATIONALTIER*: issue.js, categorization).
 import { GROUP } from './snapshot.js';
 
 const pad = (n, w = 2) => String(n).padStart(w, '0');
@@ -55,6 +57,13 @@ export const toRow = (incident, worklogs = [], audit = []) => {
     CATEGORIZATIONTIER1: tier(1),
     CATEGORIZATIONTIER2: tier(2),
     CATEGORIZATIONTIER3: tier(3),
+    PRODUCTTIER1: v('Product Categorization Tier 1'),
+    PRODUCTTIER2: v('Product Categorization Tier 2'),
+    PRODUCTTIER3: v('Product Categorization Tier 3'),
+    PRODUCTNAME: v('Product Name'),
+    OPERATIONALTIER1: v('Categorization Tier 1'),
+    OPERATIONALTIER2: v('Categorization Tier 2'),
+    OPERATIONALTIER3: v('Categorization Tier 3'),
     RESOLUTION: v('Resolution'),
     VENDORTICKETNUMBER: v('Vendor Ticket Number'),
     CHILDREQUEST: v('Child Request'),

@@ -106,6 +106,18 @@ export const historyLines = (i) => (i.history?.length
   ? i.history.map(({ at, from, to }) => ({ at, text: `${stateOf(from)} → ${stateOf(to)}` }))
   : (i.changes || []).map(([at, a, b]) => ({ at, text: `${a && a !== b ? `${STATUS_ES[a] || a} → ` : ''}${STATUS_ES[b] || b}` })));
 
+// La pestaña Categorización: la de producto en tres niveles y su nombre, y la operacional
+// en tres niveles, como en Remedy. Sin categorization (una foto de antes), los niveles de
+// category, que son los de producto. → [{ group, rows: [[etiqueta, valor]] }]
+export const categorizationGroups = (i) => {
+  const c = i.categorization || { product: String(i.category || '').split('›').map((x) => x.trim()), productName: '', operational: [] };
+  const level = (list, n) => list[n - 1] || '';
+  return [
+    { group: 'Categorización de producto', rows: [1, 2, 3].map((n) => [`Nivel ${n}`, level(c.product, n)]).concat([['Nombre de producto', c.productName || '']]) },
+    { group: 'Categorización operacional', rows: [1, 2, 3].map((n) => [`Nivel ${n}`, level(c.operational, n)]) },
+  ];
+};
+
 // Desde cuándo espera a un tercero: el último paso a Pendiente del historial de Remedy
 // (changes: [[fecha, de, a]]); sin él, su último cambio.
 export const pendingSince = (i) => {

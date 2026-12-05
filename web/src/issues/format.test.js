@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LISTS, when, whenIso, whenLabel, newestFirst, snapshotInfo, age, stamp, duration, since, weekBars, stillDays, stillLevel, stillInfo, pendingSince, thirdOf, escalatedLabel, stillOpen, withJira, jiraDone, statusInfo, historyLines } from './format.js';
+import { LISTS, when, whenIso, whenLabel, newestFirst, snapshotInfo, age, stamp, duration, since, weekBars, stillDays, stillLevel, stillInfo, pendingSince, thirdOf, escalatedLabel, stillOpen, withJira, jiraDone, statusInfo, historyLines, categorizationGroups } from './format.js';
 
 const NOW = new Date('2026-10-04T11:44:00');
 
@@ -140,4 +140,13 @@ test('historyLines: de la cola a una persona y luego a En curso; sin saber de qu
 test('historyLines: sin history (una foto de antes), los cambios de estado', () => {
   assert.deepEqual(historyLines({ changes: [['t1', '', 'Assigned'], ['t2', 'Assigned', 'In Progress']] }), [{ at: 't1', text: 'Asignada' }, { at: 't2', text: 'Asignada → En curso' }]);
   assert.deepEqual(historyLines({ history: [], changes: [] }), []);
+});
+
+test('categorizationGroups: producto en tres niveles y su nombre, y la operacional; sin categorization, los niveles de category', () => {
+  const full = categorizationGroups({ categorization: { product: ['AYS CENTRO', 'SGA', ''], productName: 'EWMS', operational: ['', '', 'Expediciones'] } });
+  assert.deepEqual(full, [
+    { group: 'Categorización de producto', rows: [['Nivel 1', 'AYS CENTRO'], ['Nivel 2', 'SGA'], ['Nivel 3', ''], ['Nombre de producto', 'EWMS']] },
+    { group: 'Categorización operacional', rows: [['Nivel 1', ''], ['Nivel 2', ''], ['Nivel 3', 'Expediciones']] },
+  ]);
+  assert.deepEqual(categorizationGroups({ category: 'AYS CENTRO › SGA' })[0].rows.slice(0, 2), [['Nivel 1', 'AYS CENTRO'], ['Nivel 2', 'SGA']]);
 });

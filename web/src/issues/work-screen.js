@@ -7,7 +7,7 @@
 // se puede ampliar a toda la pantalla de trabajo.
 // Las parecidas, por conectar: solo su hueco.
 import { esc, svg } from '../ui/html.js';
-import { SEVERITY_ES, when, whenIso, whenLabel, newestFirst, age, pendingSince, stillInfo, escalatedLabel, statusInfo, historyLines } from './format.js';
+import { SEVERITY_ES, when, whenIso, whenLabel, newestFirst, age, pendingSince, stillInfo, escalatedLabel, statusInfo, historyLines, categorizationGroups } from './format.js';
 import { item } from './parts.js';
 import { waitHtml } from '../ui/wait.js';
 import { ACTIONS, actionsFor, CENTRE_ACTIONS } from './actions.js';
@@ -15,6 +15,7 @@ import { notesPanelHtml, notesTab, notesCountOf, PHONE } from './notes-html.js';
 
 const WORK_TABS = [
   { key: 'detail', label: 'Detalle' },
+  { key: 'categorization', label: 'Categorización' },
   { key: 'notes', label: 'Seguimiento' },
   { key: 'related', label: 'Relacionadas' },
 ];
@@ -140,6 +141,14 @@ export const workScreen = ({ issue: i, sameCenter, timeline = [], now, mine, meI
           <div><h4 class="iss-sub">Historial</h4>
             <ol class="iss-tl">${historyLines(i).map(({ at, text }) => `<li><time>${when(at)}</time>${esc(text)}</li>`).join('') || '<li>Sin cambios de estado.</li>'}</ol>
           </div>
+        </div>
+      </div>
+
+      <div class="iss-wpanel" data-wpanel="categorization"${tab === 'categorization' ? '' : ' hidden'}>
+        <div class="iss-facts">
+          ${categorizationGroups(i).map(({ group, rows }) => `<div><h4 class="iss-sub">${group}</h4>
+            <dl class="iss-kv">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v || '—')}</dd>`).join('')}</dl>
+          </div>`).join('')}
         </div>
       </div>
 

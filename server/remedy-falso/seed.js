@@ -51,9 +51,10 @@ const FORMATS = [
       'Reported Date': iso(r.REPORTEDDATE),
       'Last Modified Date': iso(r.LASTMODIFIEDDATE),
       'Last Resolved Date': iso(r.LASTRESOLUTIONDATE),
-      'Categorization Tier 1': orNull(r.CATEGORIZATIONTIER1),
-      'Categorization Tier 2': orNull(r.CATEGORIZATIONTIER2),
-      'Categorization Tier 3': orNull(r.CATEGORIZATIONTIER3),
+      // la categorización de la consulta es la de producto (su nivel 1 es el centro)
+      'Product Categorization Tier 1': orNull(r.CATEGORIZATIONTIER1),
+      'Product Categorization Tier 2': orNull(r.CATEGORIZATIONTIER2),
+      'Product Categorization Tier 3': orNull(r.CATEGORIZATIONTIER3),
       Resolution: orNull(r.RESOLUTION),
       'Vendor Ticket Number': orNull(r.VENDORTICKETNUMBER),
       'Child Request': orNull(r.CHILDREQUEST),

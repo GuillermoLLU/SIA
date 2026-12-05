@@ -27,7 +27,7 @@ test('TC-04: desde una foto (filas del CSV) tiene las mismas incidencias con los
     'Request ID': '000000000000001', 'Incident Number': 'INC1', Description: '900101 Alta No imprime', 'Detailed Decription': 'Detalle',
     Tags: 'SISUINC;PRIO=1', Priority: 'High', Status: 'In Progress', Status_Reason: null, Assignee: 'Ana', 'Assigned Group': 'AYS SOPORTE',
     'Reported Date': local('2026-12-01T08:10:00'), 'Last Modified Date': local('2026-12-01T09:00:00'), 'Last Resolved Date': null,
-    'Categorization Tier 1': 'AYS SGA', 'Categorization Tier 2': 'Almacén', 'Categorization Tier 3': null, Resolution: null,
+    'Product Categorization Tier 1': 'AYS SGA', 'Product Categorization Tier 2': 'Almacén', 'Product Categorization Tier 3': null, Resolution: null,
     'Vendor Ticket Number': 'SISUPAC-1', 'Child Request': 'INC0',
   });
   assert.deepEqual(remedy.search(READ, WORKLOG, { q: `'Incident Number' = "INC1"`, sort: 'Submit Date.asc', fields: ['Detailed Description', 'Work Log Submitter', 'View Access'] }), [

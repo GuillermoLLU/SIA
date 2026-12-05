@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { toIssue, statusChanges, worklog, statusHistory } from './issue.js';
+import { toIssue, statusChanges, worklog, statusHistory, categorizationOf } from './issue.js';
 
 const row = (o) => ({
   INCIDENTNUMBER: 'INC1', SUMMARY: '', PRIORITY: 'HIGH', STATUS: 'ASSIGNED', STATUSREASON: '', ASSIGNEE: '',
@@ -104,4 +104,11 @@ test('statusHistory: responsable y estado en la misma escritura van primero el r
   const flat = (h) => h.map(({ from, to }) => [from.status, from.who, to.status, to.who]);
   assert.deepEqual(flat(statusHistory(same('Status: Assigned → In Progress', 'Assignee:  → Javi'), 'IN_PROGRESS', 'Javi')), expected);
   assert.deepEqual(flat(statusHistory(same('Assignee:  → Javi', 'Status: Assigned → In Progress'), 'IN_PROGRESS', 'Javi')), expected);
+});
+
+test('categorizationOf: de Remedy, producto con su nombre y la operacional; de la consulta, sus tres niveles son los de producto', () => {
+  assert.deepEqual(categorizationOf({ PRODUCTTIER1: 'AYS CENTRO', PRODUCTTIER2: 'SGA', PRODUCTTIER3: '', PRODUCTNAME: 'EWMS', OPERATIONALTIER1: '', OPERATIONALTIER2: '', OPERATIONALTIER3: 'Expediciones' }),
+    { product: ['AYS CENTRO', 'SGA', ''], productName: 'EWMS', operational: ['', '', 'Expediciones'] });
+  assert.deepEqual(toIssue(row({ CATEGORIZATIONTIER1: 'AYS CENTRO', CATEGORIZATIONTIER2: 'SGA' })).categorization,
+    { product: ['AYS CENTRO', 'SGA', ''], productName: '', operational: ['', '', ''] });
 });

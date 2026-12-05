@@ -57,6 +57,14 @@ export const worklog = (text) => entries(text)
   .sort((x, y) => x.full.localeCompare(y.full)).slice(-MAX_NOTES)
   .map(({ full, ...n }) => ({ at: minute(full), ...n }));
 
+// La categorización entera (la pestaña Categorización): producto en tres niveles y su
+// nombre, y la operacional en tres niveles. De Remedy llega todo (remedy-rows.js); la
+// consulta solo trae tres niveles, que son los de producto. Lo que no hay, ''.
+const text3 = (r, prefix) => [1, 2, 3].map((n) => String(r[`${prefix}${n}`] ?? '').trim());
+export const categorizationOf = (r) => ('PRODUCTTIER1' in r
+  ? { product: text3(r, 'PRODUCTTIER'), productName: String(r.PRODUCTNAME ?? '').trim(), operational: text3(r, 'OPERATIONALTIER') }
+  : { product: text3(r, 'CATEGORIZATIONTIER'), productName: '', operational: ['', '', ''] });
+
 export const toIssue = (r) => {
   const m = r.SUMMARY.match(SUMMARY);
   const tags = r.TAGS.split(';').map((t) => t.trim().split('=')[0]);
@@ -76,6 +84,7 @@ export const toIssue = (r) => {
     resolved: minute(r.LASTRESOLUTIONDATE),
     notes: r.NOTES,
     category: [r.CATEGORIZATIONTIER1, r.CATEGORIZATIONTIER2, r.CATEGORIZATIONTIER3].filter(Boolean).join(' › '),
+    categorization: categorizationOf(r),
     resolution: r.RESOLUTION,
     vendorTicket: r.VENDORTICKETNUMBER,
     related: r.CHILDREQUEST,

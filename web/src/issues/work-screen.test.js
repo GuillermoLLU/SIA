@@ -7,9 +7,11 @@ const issue = (o = {}) => ({ id: 'INC1', text: 'PDA <sin imagen>', priority: 'HI
   vendorTicket: '', changes: [['2026-10-01 10:00', '', 'ASSIGNED']], related: '', prio: false, sisu: false, center: '100', link: '', claimedBy: null, ...o });
 const now = new Date('2026-10-01T12:00:00');
 
-test('la pantalla: tres pestañas (Detalle, Notas y Relacionadas), Detalle por defecto, sin análisis de la IA y el texto escapado', () => {
+test('la pantalla: cuatro pestañas (Detalle, Categorización, Notas y Relacionadas), Detalle por defecto, sin análisis de la IA y el texto escapado', () => {
   const html = workScreen({ issue: issue(), sameCenter: [], now, mine: false });
-  assert.deepEqual([...html.matchAll(/data-wtab="([a-z]+)"/g)].map((m) => m[1]), ['detail', 'notes', 'related'], 'las notas de Remedy y las del equipo, en una sola: Seguimiento');
+  assert.deepEqual([...html.matchAll(/data-wtab="([a-z]+)"/g)].map((m) => m[1]), ['detail', 'categorization', 'notes', 'related'], 'las notas de Remedy y las del equipo, en una sola: Seguimiento');
+  assert.match(html, /data-wtab="categorization" aria-selected="false">Categorización</);
+  assert.match(html, /data-wpanel="categorization" hidden/);
   assert.match(html, /data-wtab="detail" aria-selected="true"/);
   assert.match(html, /data-wtab="notes" aria-selected="false">Seguimiento</);
   assert.doesNotMatch(html, /Análisis de la IA|data-wpanel="ai"|data-wpanel="remedy"|data-wpanel="trail"/);
@@ -122,4 +124,12 @@ test('datos de la issue: el primero, su estado ahora, desde cuándo y, si está 
   assert.match(grid({}), /^\s*<div class="k-status"><span>Estado<\/span><b>Asignada<\/b><small>desde el 01\/10 10:00<\/small><\/div>\s*<div class="k-sev/);
   assert.match(grid({ status: 'PENDING', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD', changes: [['2026-10-01 11:30', 'In Progress', 'Pending']] }),
     /<b>Pendiente<\/b><small>Proveedor · 01\/10 11:30<\/small>/);
+});
+
+test('Categorización: producto en tres niveles y su nombre, la operacional, lo vacío con raya y el texto escapado', () => {
+  const html = workScreen({ issue: issue({ categorization: { product: ['AYS <CENTRO>', 'SGA', ''], productName: 'EWMS', operational: ['', '', 'Expediciones'] } }), sameCenter: [], now, mine: false, tab: 'categorization' });
+  const panel = html.slice(html.indexOf('data-wpanel="categorization"'), html.indexOf('data-wpanel="notes"'));
+  assert.doesNotMatch(panel, /^data-wpanel="categorization" hidden/);
+  assert.match(panel, /Categorización de producto<\/h4>[\s\S]*<dt>Nivel 1<\/dt><dd>AYS &lt;CENTRO&gt;<\/dd><dt>Nivel 2<\/dt><dd>SGA<\/dd><dt>Nivel 3<\/dt><dd>—<\/dd><dt>Nombre de producto<\/dt><dd>EWMS<\/dd>/);
+  assert.match(panel, /Categorización operacional<\/h4>[\s\S]*<dt>Nivel 3<\/dt><dd>Expediciones<\/dd>/);
 });
