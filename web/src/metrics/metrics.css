@@ -716,7 +716,6 @@ i.mt-pq0 { background: var(--mt-pq0); } i.mt-pq1 { background: var(--mt-pq1); } 
 .mt-modal-head h3 { margin: 0; font-size: 15px; font-weight: 600; color: var(--text); }
 .mt-modal-x { width: 28px; height: 28px; padding: 0; font-size: 18px; line-height: 1; color: var(--mt-low); background: transparent; border: 0; cursor: pointer; }
 .mt-modal-x:hover { color: var(--text); background: var(--mt-soft); }
-.mt-modal-body { display: grid; gap: 14px; min-height: 0; padding: 18px; overflow: auto; }
 .mt-modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--mt-line); }
 .mt-modal-foot .mt-btn { height: 32px; padding: 0 14px; }
 .mt-modal-foot .mt-primary, .mt-preview-add-foot .mt-primary { color: var(--surface); background: var(--accent); border-color: var(--accent); }
