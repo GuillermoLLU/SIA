@@ -1,0 +1,16 @@
+export const ESPERA_CLIENTE = 4;
+export const SIN_RECLAMAR_MIN = 24 * 60;
+export const REBOTES = 2;
+export const ORDEN_DE_MOTIVOS = [1, 2, 3, 4, 5, 0];
+export const LOS_PRIMEROS = 10;
+export const SIN_DATO = '—';
+export const NADA_PENDIENTE = '<p class="mt-mut mt-small">Nada en Pendiente de cliente con estos filtros.</p>';
+export const DATOS_ANTIGUOS = '<p class="mt-note">Faltan las notas públicas y los rebotes: reinicia SIA para que el bridge los calcule.</p>';
+export const NOTA_PENDIENTES = 'Incidencias abiertas que están ahora en Pendiente del centro o del cliente.';
+export const NOTA_MTTR = 'El MTTR de estas incidencias: (TTR de las resueltas + lo que llevan las abiertas) / cuántas son. Como todas siguen abiertas, es lo que llevan abiertas de media.';
+export const NOTA_EN_PENDIENTE = 'Lo que llevan en Pendiente de cliente, sumando todas las veces que han pasado por ahí, de media.';
+export const NOTA_SIN_RECLAMAR = 'Sin nota pública nuestra en las últimas 24 horas (o sin ninguna): no le hemos vuelto a escribir al cliente. Lo público se aproxima: la nota de alguien del equipo que no empieza por una etiqueta interna ([ANALISIS], [DIAGNOSTICO]…).';
+export const NOTA_REBOTES = 'Las que han pasado a Pendiente de cliente 2 veces o más.';
+export const NOTA_IDMTTR = 'Lo que mueven el MTTR del periodo: el MTTR con ellas menos el MTTR sin ellas.';
+export const SUB_MOTIVOS = 'Por qué esperamos al cliente, según nuestra última nota pública (por sus palabras: lo que pide, si es validar una solución, comunicar el cierre o que decida el cliente). Clic en un motivo para ver solo esas en la sábana.';
+export const FILTROS = { quiet: 'sin reclamar más de 24 h', reb: 'con rebotes' };
