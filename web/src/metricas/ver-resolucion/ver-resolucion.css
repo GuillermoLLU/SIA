@@ -1,3 +1,14 @@
+.mt-view table.mt-ttr { table-layout: fixed; }
+.mt-view table.mt-ttr th.mt-r { text-align: left; }
+.mt-view table.mt-ttr .mt-gsep { border-left: 2px solid var(--mt-line); }
+.mt-view table.mt-ttr tr.mt-tot > * { border-top: 2px solid var(--mt-line); font-weight: 650; }
+.mt-view table.mt-ttr tr.mt-tot td { background: none; }
+.mt-view table.mt-ttr th.mt-ttr-who { overflow: hidden; color: var(--mt-low); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.mt-view table.mt-ttr tr.mt-gfirst > * { border-top: 1px solid var(--mt-line); }
+.mt-view table.mt-ttr tr.mt-tot2 > * { font-weight: 650; }
+.mt-view table.mt-ttr tr.mt-tot2 td { background: none; }
+.mt-view table.mt-ttr td.mt-better { color: var(--mt-good); background: color-mix(in srgb, var(--mt-good) 9%, transparent); }
+.mt-view .mt-res-month .mt-worse { font-weight: 650; color: color-mix(in srgb, #c98a2b 70%, var(--text)); background: color-mix(in srgb, #c98a2b 16%, var(--mt-card)); }
 .mt-time0 { background: color-mix(in srgb, #7f8fa3 85%, var(--text)); } .mt-time1 { background: var(--mt-c0); } .mt-time2 { background: var(--mt-c1); }
 .mt-time3 { background: color-mix(in srgb, #8a5a14 85%, var(--text)); } .mt-time4 { background: var(--mt-c2); }
 .mt-view table.mt-restime td.mt-tbar { padding-right: 14px; }

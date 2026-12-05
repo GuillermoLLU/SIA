@@ -494,19 +494,7 @@
 
 /* Resolución (propuesta) */
 .mt-view td.mt-warnc { font-weight: 650; color: color-mix(in srgb, #c98a2b 70%, var(--text)); }
-/* Cuánto tardan: tabla de reparto por tramos, con el total de cada bloque */
-.mt-view table.mt-ttr { table-layout: fixed; }
-.mt-view table.mt-ttr th.mt-r { text-align: left; }
-.mt-view table.mt-ttr .mt-gsep { border-left: 2px solid var(--mt-line); }
-.mt-view table.mt-ttr tr.mt-tot > * { border-top: 2px solid var(--mt-line); font-weight: 650; }
-.mt-view .mt-res-month .mt-worse, .mt-view table.mt-qpivot td.mt-worse { font-weight: 650; color: color-mix(in srgb, #c98a2b 70%, var(--text)); background: color-mix(in srgb, #c98a2b 16%, var(--mt-card)); }
-.mt-view table.mt-ttr tr.mt-tot td { background: none; }
-/* Cuánto tardan, comparando: una fila por lado (el nombre, recortado; entero al pasar el ratón) */
-.mt-view table.mt-ttr th.mt-ttr-who { overflow: hidden; color: var(--mt-low); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
-.mt-view table.mt-ttr tr.mt-gfirst > * { border-top: 1px solid var(--mt-line); }
-.mt-view table.mt-ttr tr.mt-tot2 > * { font-weight: 650; }
-.mt-view table.mt-ttr tr.mt-tot2 td { background: none; }
-.mt-view table.mt-ttr td.mt-better { color: var(--mt-good); background: color-mix(in srgb, var(--mt-good) 9%, transparent); }
+.mt-view table.mt-qpivot td.mt-worse { font-weight: 650; color: color-mix(in srgb, #c98a2b 70%, var(--text)); background: color-mix(in srgb, #c98a2b 16%, var(--mt-card)); }
 .mt-view table.mt-pair col.mt-first { width: 15%; }
 .mt-view table.mt-pair td.mt-r { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 

@@ -28,7 +28,7 @@ export const tablaDeInicio = (t, filas0) => {
   const { m } = t, filas = m.widen(filas0, ['pr']), comparando = m.CMP(), grupos = comparando ? GRUPOS_DE_INICIO_COMPARANDO : GRUPOS_DE_INICIO;
   const { blocks, max } = bloquesDeInicio(m, filas, comparando ? m.bySide(filas).slice(0, 2) : [filas]), H = t.heads();
   const cuerpo = blocks.map((par, b) => par.map(filaDelBloque(t, { max, H, grupos, comparando, ultima: b === blocks.length - 1 })).join('')).join('');
-  return `<div class="mt-tablewrap"><table class="mt-hm mt-ttr mt-start" data-marca="cuando-pasan-a-en-curso"><colgroup>${comparando ? '<col style="width:9%"><col style="width:10%">' : '<col style="width:12%">'}<col style="width:6%"><col style="width:7%"><col style="width:6%"><col style="width:8%">${'<col>'.repeat(9)}</colgroup><thead>
+  return `<div class="mt-tablewrap"><table class="mt-hm mt-start" data-marca="cuando-pasan-a-en-curso"><colgroup>${comparando ? '<col style="width:9%"><col style="width:10%">' : '<col style="width:12%">'}<col style="width:6%"><col style="width:7%"><col style="width:6%"><col style="width:8%">${'<col>'.repeat(9)}</colgroup><thead>
       <tr class="mt-cgrp"><th colspan="${comparando ? 2 : 1}"></th><th colspan="4">SLA de inicio</th>${grupos.map(([g, tramos]) => `<th colspan="${tramos.length}">${g}</th>`).join('')}</tr>
       <tr><th colspan="${comparando ? 2 : 1}">Prioridad y plazo</th><th class="mt-num">Incidencias</th><th class="mt-num" data-tip="Empezadas dentro del plazo, de las empezadas y de las que siguen sin empezar pasado el plazo. Las cerradas sin pasar por En curso no cuentan.">Dentro</th>
       <th class="mt-num" data-tip="${FUERA_DE_SLA}">Fuera</th><th class="mt-num" data-tip="${HASTA_EN_CURSO}">Media</th>

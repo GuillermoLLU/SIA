@@ -1,2 +1,13 @@
+.mt-view table.mt-start { table-layout: fixed; }
+.mt-view table.mt-start th.mt-r { text-align: left; }
+.mt-view table.mt-start .mt-gsep { border-left: 2px solid var(--mt-line); }
+.mt-view table.mt-start tr.mt-tot > * { border-top: 2px solid var(--mt-line); font-weight: 650; }
+.mt-view table.mt-start tr.mt-tot td { background: none; }
+.mt-view table.mt-start th.mt-ttr-who { overflow: hidden; color: var(--mt-low); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.mt-view table.mt-start tr.mt-gfirst > * { border-top: 1px solid var(--mt-line); }
+.mt-view table.mt-start tr.mt-tot2 > * { font-weight: 650; }
+.mt-view table.mt-start tr.mt-tot2 td { background: none; }
+.mt-view table.mt-start td.mt-better { color: var(--mt-good); background: color-mix(in srgb, var(--mt-good) 9%, transparent); }
+.mt-view .mt-res-month .mt-worse { font-weight: 650; color: color-mix(in srgb, #c98a2b 70%, var(--text)); background: color-mix(in srgb, #c98a2b 16%, var(--mt-card)); }
 .mt-view .mt-hm td.mt-insla { background: color-mix(in srgb, var(--mt-good) calc(var(--mt-a, 0%) * .8 + 8%), var(--mt-soft)); }
 .mt-view table.mt-start thead th { white-space: normal; }

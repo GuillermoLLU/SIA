@@ -1,6 +1,6 @@
 export const lasCifras = (html) => html.match(/<kpis>.*?<\/kpis>/s)[0];
 
-export const cuandoPasanAEnCurso = (html) => html.match(/<table class="mt-hm mt-ttr mt-start".*?<\/table>/s)[0];
+export const cuandoPasanAEnCurso = (html) => html.match(/<table class="mt-hm mt-start".*?<\/table>/s)[0];
 
 export const mesAMes = (html) => html.match(/<div class="mt-res-month".*?<\/div>/s)[0];
 
