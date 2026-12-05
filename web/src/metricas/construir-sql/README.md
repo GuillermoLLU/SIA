@@ -21,7 +21,7 @@ Solo es texto: SIA no ejecuta la consulta.
 
 - El bridge: la consulta de un periodo (`GET /api/metrics/sql?from=&to=`, [construir-sql](../../../../server/metricas/construir-sql/)), con su acceso (`ayudantes-bridge.js`: `consultaDelBridge`, con las fechas escapadas).
 - Del navegador: el portapapeles (`navigator.clipboard`).
-- Compartido de métricas ([compartido](../compartido/)): el marco de las ventanas (`abrirVentana` y `ventana.css`), la fecha corta y los meses de los formatos (`fechaCorta` y `MESES`) y los minutos de un día (`DIA`).
+- Compartido de métricas ([compartido](../compartido/)): el marco de las ventanas (`abrirVentana` y `ventana.css`), la fecha corta y los meses de los formatos (`fechaCorta` y `MESES`), los minutos de un día y los milisegundos de un minuto (`DIA` y `MS_POR_MINUTO`) y el periodo en palabras (`periodoEnPalabras`), en el resumen del periodo.
 - Compartido global, solo en las pruebas: `ui/api.js` (`createApi`), `ui/pruebas/ayudantes-dom.js` (`conDom`, `asentar` y `tecla`) y `ayudantes-marcas.js` (`conMarca`), en las unitarias, con una red falsa propia que apunta lo que se pide, con la que abre la ventana `abrirLaConsulta` (`pruebas/ayudantes.js`) y un portapapeles falso (`conPortapapeles`); y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, `abrirSia`), `conMarca` y `E2E` (`ui/pruebas/constantes.js`).
 
 El modelo del calendario, el panel del periodo y sus estilos los usa también [primera-carga](../primera-carga/), que abre en 2025: cada una lleva su copia, y si cambia el panel de una, cambia el de la otra. `web/src/metrics`, que aún no está migrada, lleva el suyo para la barra de Métricas y Equipo soporte. La copia de aquí solo tiene lo que usa esta ventana.

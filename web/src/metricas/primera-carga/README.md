@@ -17,7 +17,7 @@ Qué día es hoy lo lee del reloj del navegador (`new Date()`); las pruebas lo f
 ## De qué depende
 
 - No habla con el bridge: el periodo elegido se lo da a quien carga.
-- Compartido de métricas ([compartido](../compartido/)): el marco de las ventanas (`abrirVentana` y `ventana.css`, con la ×, el botón principal y la pista), la fecha corta y los meses de los formatos (`fechaCorta` y `MESES`) y los minutos de un día (`DIA`).
+- Compartido de métricas ([compartido](../compartido/)): el marco de las ventanas (`abrirVentana` y `ventana.css`, con la ×, el botón principal y la pista), la fecha corta y los meses de los formatos (`fechaCorta` y `MESES`), los minutos de un día y los milisegundos de un minuto (`DIA` y `MS_POR_MINUTO`) y el periodo en palabras (`periodoEnPalabras`), en el resumen del periodo.
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (`conDom` y `tecla`) y `ayudantes-marcas.js` (`conMarca`), en las unitarias, con el reloj falso de `node:test`; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, `abrirSia`), `conMarca` y `E2E` (`ui/pruebas/constantes.js`), con lo que la página pide al bridge (`pruebas/ayudantes-e2e.js`).
 
 El modelo del calendario, el panel del periodo y sus estilos los usa también [construir-sql](../construir-sql/), que abre en el año de hoy: cada una lleva su copia, y si cambia el panel de una, cambia el de la otra. `web/src/metrics`, que aún no está migrada, lleva el suyo para la barra de Métricas y Equipo soporte. La copia de aquí solo tiene lo que usa esta ventana: abre en 2025, no avisa de los cambios y da el periodo como `{ from, to }`.
