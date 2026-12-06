@@ -127,9 +127,9 @@ test('datos de la issue: el primero, su estado ahora, desde cuándo y, si está 
 });
 
 test('Categorización: producto en tres niveles y su nombre, la operacional, lo vacío con raya y el texto escapado', () => {
-  const html = workScreen({ issue: issue({ categorization: { product: ['AYS <CENTRO>', 'SGA', ''], productName: 'EWMS', operational: ['', '', 'Expediciones'] } }), sameCenter: [], now, mine: false, tab: 'categorization' });
+  const html = workScreen({ issue: issue({ categorization: { product: ['AYS <CENTRO>', 'SGA', ''], productName: 'EWMS', operational: 'BUG DEL SISTEMA' } }), sameCenter: [], now, mine: false, tab: 'categorization' });
   const panel = html.slice(html.indexOf('data-wpanel="categorization"'), html.indexOf('data-wpanel="notes"'));
   assert.doesNotMatch(panel, /^data-wpanel="categorization" hidden/);
   assert.match(panel, /Categorización de producto<\/h4>[\s\S]*<dt>Nivel 1<\/dt><dd>AYS &lt;CENTRO&gt;<\/dd><dt>Nivel 2<\/dt><dd>SGA<\/dd><dt>Nivel 3<\/dt><dd>—<\/dd><dt>Nombre de producto<\/dt><dd>EWMS<\/dd>/);
-  assert.match(panel, /Categorización operacional<\/h4>[\s\S]*<dt>Nivel 3<\/dt><dd>Expediciones<\/dd>/);
+  assert.match(panel, /Categorización operacional<\/h4>\s*<dl class="iss-kv"><dt>Categoría<\/dt><dd>BUG DEL SISTEMA<\/dd><\/dl>/);
 });

@@ -7,10 +7,10 @@ const PRODUCT = [
   ['AYS BR', 'ECOM CADENAS', 'ORDERS', '453-GESTIÓN'],
   ['AYS PL', 'ECOM ZARA', '', ''],
 ];
-const OPERATIONAL = [['', '', 'BUG DEL SISTEMA'], ['', '', 'TAREA PROGRAMADA'], ['', '', 'TECAD'], ['', '', 'RARA']];
+const OPERATIONAL = [['BUG DEL SISTEMA'], ['TAREA PROGRAMADA'], ['TECAD'], ['RARA']];
 const CATALOG = { product: PRODUCT, operational: OPERATIONAL };
 const DATA = { base: '100297 Alta ECOM CADENAS BR 287', titleMax: 66, serviceType: 'User Service Restoration', editable: true, catalog: CATALOG };
-const FULL = { title: 'Fallo <PDA>', product: ['AYS BR', 'ECOM CADENAS', 'PACKING', '453-GESTIÓN'], operational: ['', '', 'BUG DEL SISTEMA'] };
+const FULL = { title: 'Fallo <PDA>', product: ['AYS BR', 'ECOM CADENAS', 'PACKING', '453-GESTIÓN'], operational: ['BUG DEL SISTEMA'] };
 // el desplegable de un nivel: desde su campo oculto hasta el final de su lista
 const pickerOf = (html, group, k) => {
   const at = html.indexOf(`name="${fieldName(group, k)}"`);
@@ -22,8 +22,8 @@ test('levelOptions y missingLevels: en cascada, como en el bridge', () => {
   assert.deepEqual(levelOptions(PRODUCT, ['AYS BR', 'ECOM CADENAS', '', ''], 2), ['ORDERS', 'PACKING']);
   assert.deepEqual(missingLevels(PRODUCT, ['AYS BR', '', '', '']), [1, 2, 3]);
   assert.deepEqual(missingLevels(PRODUCT, ['AYS PL', 'ECOM ZARA', '', '']), []);
-  assert.deepEqual(missingLabels(CATALOG, { product: ['AYS BR', 'ECOM CADENAS', '', ''], operational: ['', '', ''] }),
-    ['Producto · Nivel 3', 'Producto · Nombre de producto', 'Operacional · Nivel 3']);
+  assert.deepEqual(missingLabels(CATALOG, { product: ['AYS BR', 'ECOM CADENAS', '', ''], operational: [''] }),
+    ['Producto · Nivel 3', 'Producto · Nombre de producto', 'Categoría operacional']);
 });
 
 test('choose: vacía lo de debajo y elige solo lo que tiene una única opción', () => {
@@ -33,12 +33,12 @@ test('choose: vacía lo de debajo y elige solo lo que tiene una única opción',
 });
 
 test('initialValues: lo que tiene la issue, con el nombre de producto como cuarto nivel', () => {
-  assert.deepEqual(initialValues({ categorization: { product: ['A', 'B', 'C'], productName: 'N', operational: ['', '', 'O'] } }, 't'), { title: 't', product: ['A', 'B', 'C', 'N'], operational: ['', '', 'O'] });
-  assert.deepEqual(initialValues({}, ''), { title: '', product: ['', '', '', ''], operational: ['', '', ''] });
+  assert.deepEqual(initialValues({ categorization: { product: ['A', 'B', 'C'], productName: 'N', operational: 'O' } }, 't'), { title: 't', product: ['A', 'B', 'C', 'N'], operational: ['O'] });
+  assert.deepEqual(initialValues({}, ''), { title: '', product: ['', '', '', ''], operational: [''] });
 });
 
 test('el nombre de cada campo dice su grupo y su nivel', () => {
-  assert.equal(fieldName('operational', 2), 'cat:operational:2');
+  assert.equal(fieldName('operational', 0), 'cat:operational:0');
   assert.deepEqual(parseField('cat:product:3'), { group: 'product', k: 3 });
   assert.equal(parseField('title'), null);
 });
@@ -47,13 +47,15 @@ test('el formulario: título tras la base, desplegables con lo elegido, sin opci
   const html = categorizationFormHtml({ data: DATA, values: FULL });
   assert.match(html, /<span>100297 Alta ECOM CADENAS BR 287 - <\/span><input name="title" type="text" maxlength="66" value="Fallo &lt;PDA&gt;"/);
   assert.match(pickerOf(html, 'product', 2), /value="PACKING">[\s\S]*data-pick-opt="PACKING" aria-selected="true"/);
-  assert.match(pickerOf(html, 'operational', 0), /<button type="button"[^>]* disabled><span data-pick-label class="pick-ph">Sin opciones en el catálogo<\/span>/);
+  assert.match(pickerOf(html, 'product', 2), /value="PACKING">/);
+  assert.match(pickerOf(categorizationFormHtml({ data: DATA, values: { ...FULL, product: ['AYS PL', 'ECOM ZARA', '', ''] } }), 'product', 2), /<button type="button"[^>]* disabled><span data-pick-label class="pick-ph">Sin opciones en el catálogo<\/span>/);
+  assert.equal((html.match(/name="cat:operational:/g) || []).length, 1, 'la operacional, un solo desplegable');
   assert.doesNotMatch(html, /Falta por cubrir/);
   assert.match(html, /<button class="lab-btn primary" type="submit">Guardar en Remedy<\/button>/);
 });
 
 test('las operacionales: por tipo, con su criterio en el tooltip; TECAD no se puede elegir; las que no se conocen, en Otras', () => {
-  const list = pickerOf(categorizationFormHtml({ data: DATA, values: FULL }), 'operational', 2);
+  const list = pickerOf(categorizationFormHtml({ data: DATA, values: FULL }), 'operational', 0);
   assert.match(list, /class="pick-group">Incidencia<\/li><li role="option" data-pick-opt="BUG DEL SISTEMA" aria-selected="true" title="Fallo de la aplicación SGA/);
   assert.match(list, /data-pick-opt="TECAD" aria-selected="false" aria-disabled="true" title="Reservada a las autodetecciones de TEC: no debe usarse\.">/);
   assert.match(list, /class="pick-group">Petición<\/li><li role="option" data-pick-opt="TAREA PROGRAMADA"/);

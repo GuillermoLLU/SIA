@@ -106,9 +106,9 @@ test('statusHistory: responsable y estado en la misma escritura van primero el r
   assert.deepEqual(flat(statusHistory(same('Assignee:  → Javi', 'Status: Assigned → In Progress'), 'IN_PROGRESS', 'Javi')), expected);
 });
 
-test('categorizationOf: de Remedy, producto con su nombre y la operacional; de la consulta, sus tres niveles son los de producto', () => {
-  assert.deepEqual(categorizationOf({ PRODUCTTIER1: 'AYS CENTRO', PRODUCTTIER2: 'SGA', PRODUCTTIER3: '', PRODUCTNAME: 'EWMS', OPERATIONALTIER1: '', OPERATIONALTIER2: '', OPERATIONALTIER3: 'Expediciones' }),
-    { product: ['AYS CENTRO', 'SGA', ''], productName: 'EWMS', operational: ['', '', 'Expediciones'] });
+test('categorizationOf: de Remedy, producto con su nombre y la operacional (una categoría); de la consulta, sus tres niveles son los de producto', () => {
+  assert.deepEqual(categorizationOf({ PRODUCTTIER1: 'AYS CENTRO', PRODUCTTIER2: 'SGA', PRODUCTTIER3: '', PRODUCTNAME: 'EWMS', OPERATIONAL: 'BUG DEL SISTEMA' }),
+    { product: ['AYS CENTRO', 'SGA', ''], productName: 'EWMS', operational: 'BUG DEL SISTEMA' });
   assert.deepEqual(toIssue(row({ CATEGORIZATIONTIER1: 'AYS CENTRO', CATEGORIZATIONTIER2: 'SGA' })).categorization,
-    { product: ['AYS CENTRO', 'SGA', ''], productName: '', operational: ['', '', ''] });
+    { product: ['AYS CENTRO', 'SGA', ''], productName: '', operational: '' });
 });

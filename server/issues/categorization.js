@@ -6,7 +6,7 @@
 //   sistema) y queda «100297 Alta ECOM CADENAS BR 287 - Fallo botón escáner PDA».
 //   La parte de antes (base) no se toca. Es opcional.
 // - La categorización de producto (niveles 1 a 3 y nombre de producto) y la
-//   operacional (niveles 1 a 3) se eligen del catálogo de Remedy, en cascada:
+//   operacional (una sola categoría) se eligen del catálogo de Remedy, en cascada:
 //   cada nivel ofrece lo que cuadra con los anteriores. Es obligatorio cubrir
 //   todo nivel que tenga opciones; uno sin opciones en el catálogo va vacío.
 // - Las categorías operacionales de petición solo valen en un ticket de petición
@@ -15,7 +15,8 @@
 import { fail } from './draft.js';
 
 export const PRODUCT_FIELDS = ['Product Categorization Tier 1', 'Product Categorization Tier 2', 'Product Categorization Tier 3', 'Product Name'];
-export const OPERATIONAL_FIELDS = ['Categorization Tier 1', 'Categorization Tier 2', 'Categorization Tier 3'];
+// la operacional es una sola categoría (las del conocimiento); Remedy la guarda en su nivel 3
+export const OPERATIONAL_FIELDS = ['Categorization Tier 3'];
 export const SUMMARY_MAX = 100;   // el resumen de Remedy, como en Helix
 const REQUEST_TYPES = new Set(['User Service Request']);
 // las categorías operacionales de petición (contexto SIA del conocimiento, «Categorías
@@ -26,11 +27,11 @@ export const isRequest = (serviceType) => REQUEST_TYPES.has(String(serviceType ?
 // El catálogo de un ticket: el operacional, solo con las categorías de su tipo (las de petición, por su nivel 3)
 export const catalogFor = (catalog, serviceType) => {
   const request = isRequest(serviceType);
-  return { ...catalog, operational: catalog.operational.filter((r) => REQUEST.has(r[2]) === request) };
+  return { ...catalog, operational: catalog.operational.filter((r) => REQUEST.has(r[0]) === request) };
 };
 const SEP = ' - ';
 const PRODUCT_LABELS = ['Producto · nivel 1', 'Producto · nivel 2', 'Producto · nivel 3', 'Nombre de producto'];
-const OPERATIONAL_LABELS = ['Operacional · nivel 1', 'Operacional · nivel 2', 'Operacional · nivel 3'];
+const OPERATIONAL_LABELS = ['Categoría operacional'];
 
 // «base - título» → { base, title }; sin « - », todo es base
 export const splitTitle = (summary) => {
@@ -65,7 +66,7 @@ export const missingLevels = (rows, chosen, labels) => {
   });
 };
 
-// Lo que llega de la web → { title, product: [4], operational: [3] }, o el error
+// Lo que llega de la web → { title, product: [4], operational: [1] }, o el error
 const texts = (list, n) => {
   if (!Array.isArray(list) || list.length !== n) throw fail('La categorización no es válida.');
   return list.map((v) => String(v ?? '').trim());

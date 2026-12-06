@@ -1,6 +1,6 @@
-// Las categorías operacionales que tiene el catálogo de Remedy (nivel 3; los
-// niveles 1 y 2 van vacíos, como en las incidencias del equipo), además de las
-// que traigan las incidencias cargadas: así el desplegable de SIA las ofrece
+// Las categorías operacionales que tiene el catálogo de Remedy (una sola
+// categoría, que Remedy guarda en su nivel 3), además de las que traigan las
+// incidencias cargadas: así el desplegable de SIA las ofrece
 // todas aunque la foto no las use. Son las del conocimiento del equipo
 // (contexto SIA, «Categorías operacionales de incidencia/petición en Remedy»).
 export const OPERATIONAL_CATEGORIES = [

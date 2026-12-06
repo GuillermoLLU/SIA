@@ -24,7 +24,8 @@ export const AUDIT = 'HPD:HelpDesk_AuditLogSystem';
 export const PRODUCT_CATALOG = 'PCT:Product Catalog';
 export const OPERATIONAL_CATALOG = 'CFG:Operational Catalog';
 export const PRODUCT_FIELDS = ['Product Categorization Tier 1', 'Product Categorization Tier 2', 'Product Categorization Tier 3', 'Product Name'];
-export const OPERATIONAL_FIELDS = ['Categorization Tier 1', 'Categorization Tier 2', 'Categorization Tier 3'];
+// la categorización operacional es una sola categoría; Remedy la guarda en su nivel 3
+export const OPERATIONAL_FIELDS = ['Categorization Tier 3'];
 
 export const STATUSES = ['New', 'Assigned', 'In Progress', 'Pending', 'Resolved', 'Closed', 'Cancelled'];
 // Los motivos con los que una incidencia queda Pendiente (los de Métricas:
@@ -68,9 +69,9 @@ export const catalogOf = (data, form, fields) => {
 
 // El catálogo operacional lleva además las categorías de Remedy que no use ninguna incidencia (catalog.js)
 export const withOperationalCategories = (data, catalog) => {
-  const known = new Set(catalog.filter((e) => blank(e['Categorization Tier 1']) && blank(e['Categorization Tier 2'])).map((e) => e['Categorization Tier 3']));
+  const known = new Set(catalog.map((e) => e['Categorization Tier 3']));
   return [...catalog, ...OPERATIONAL_CATEGORIES.filter((c) => !known.has(c)).map((c) => ({
-    'Request ID': nextId(data, OPERATIONAL_CATALOG), 'Categorization Tier 1': null, 'Categorization Tier 2': null, 'Categorization Tier 3': c, Status: 'Enabled',
+    'Request ID': nextId(data, OPERATIONAL_CATALOG), 'Categorization Tier 3': c, Status: 'Enabled',
   }))];
 };
 const pick = (values, fields) => (fields ? Object.fromEntries(fields.map((f) => [f, values[f] ?? null])) : { ...values });

@@ -19,7 +19,7 @@
 //   GET  /:id/categorization → { title, base, titleMax, serviceType, editable, catalog }  (la pestaña
 //                         Categorización: el título y los catálogos de Remedy, el operacional según
 //                         el tipo de ticket, categorization.js)
-//   PUT  /:id/categorization { title, product: [4], operational: [3] } → { ok }  (a Remedy; lo que
+//   PUT  /:id/categorization { title, product: [4], operational: [1] } → { ok }  (a Remedy; lo que
 //                         falta por cubrir o no está en el catálogo, 400)
 //   GET  /:id/resolve   → { check, draft }  (abrir Resolver: lo que hay en Remedy y lo
 //                         que falta, resolve.js, y mi borrador, drafts.js, o null)

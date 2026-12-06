@@ -30,10 +30,10 @@ test('toRow: una incidencia de Remedy es la fila de la consulta que ya entiende 
   assert.deepEqual(Object.keys(row).filter((k) => REQUIRED.includes(k)).length, REQUIRED.length);
   assert.equal(row.STATUS, 'IN_PROGRESS');
   assert.equal(row.PRIORITY, 'HIGH');
-  assert.deepEqual([row.CATEGORIZATIONTIER1, row.CATEGORIZATIONTIER3], ['AYS CENTRO', 'Expediciones'], 'la de producto y, sin ella, la operacional');
+  assert.deepEqual([row.CATEGORIZATIONTIER1, row.CATEGORIZATIONTIER3], ['AYS CENTRO', ''], 'la de producto, sin mezclar la operacional');
   assert.equal(toIssue(row).serviceType, '', 'sin tipo en Remedy');
   assert.equal(toIssue(toRow({ 'Incident Number': 'INC2', 'Service Type': 'Infrastructure Event' })).serviceType, 'Infrastructure Event');
-  assert.deepEqual(toIssue(row).categorization, { product: ['AYS CENTRO', '', ''], productName: '', operational: ['OPERACIONAL', '', 'Expediciones'] });
+  assert.deepEqual(toIssue(row).categorization, { product: ['AYS CENTRO', '', ''], productName: '', operational: 'Expediciones' }, 'la operacional, una sola: la de su nivel 3');
   const issue = toIssue(row);
   assert.deepEqual([issue.id, issue.center, issue.text, issue.status, issue.priority, issue.sisu], ['INC1', '900101', 'No imprime', 'IN_PROGRESS', 'HIGH', true]);
   assert.deepEqual(issue.changes, [['2026-12-01 09:00', 'Assigned', 'In Progress']]);

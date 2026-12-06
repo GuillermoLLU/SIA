@@ -9,9 +9,9 @@
 // - Las notas de trabajo y el historial, como WORKLOG_DETAIL y AUDIT_DETAIL:
 //   «fecha - quién - texto» separadas por « | », en el orden de la consulta: las
 //   notas, de la más reciente a la más antigua; el historial, al revés.
-// - La categoría (CATEGORIZATIONTIER*) es la de producto (la del centro); sin ella, la
-//   operacional. Además van las dos enteras y el nombre de producto, que la consulta
-//   no trae (PRODUCTTIER*, PRODUCTNAME, OPERATIONALTIER*: issue.js, categorization).
+// - La categoría (CATEGORIZATIONTIER*) es la de producto (la del centro), como en la
+//   consulta. Además van el nombre de producto y la categoría operacional (una sola,
+//   que Remedy guarda en su nivel 3), que la consulta no trae (issue.js, categorization).
 import { GROUP } from './snapshot.js';
 
 const pad = (n, w = 2) => String(n).padStart(w, '0');
@@ -40,7 +40,7 @@ export const byNumbers = (numbers) => numbers.map((n) => `'Incident Number' = "$
 // incident, worklogs y audit: los values de HPD:IncidentInterface, HPD:WorkLog y HPD:HelpDesk_AuditLogSystem
 export const toRow = (incident, worklogs = [], audit = []) => {
   const v = (f) => text(incident[f]);
-  const tier = (n) => v(`Product Categorization Tier ${n}`) || v(`Categorization Tier ${n}`);
+  const tier = (n) => v(`Product Categorization Tier ${n}`);
   return {
     INCIDENTNUMBER: v('Incident Number'),
     SUMMARY: v('Description'),
@@ -61,9 +61,7 @@ export const toRow = (incident, worklogs = [], audit = []) => {
     PRODUCTTIER2: v('Product Categorization Tier 2'),
     PRODUCTTIER3: v('Product Categorization Tier 3'),
     PRODUCTNAME: v('Product Name'),
-    OPERATIONALTIER1: v('Categorization Tier 1'),
-    OPERATIONALTIER2: v('Categorization Tier 2'),
-    OPERATIONALTIER3: v('Categorization Tier 3'),
+    OPERATIONAL: v('Categorization Tier 3'),
     SERVICETYPE: v('Service Type'),   // el tipo del ticket (incidencia o petición), que la consulta no trae
     RESOLUTION: v('Resolution'),
     VENDORTICKETNUMBER: v('Vendor Ticket Number'),

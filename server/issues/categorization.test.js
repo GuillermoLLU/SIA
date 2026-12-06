@@ -8,7 +8,7 @@ const PRODUCT = [
   ['AYS BR', 'ECOM ZARA', 'PACKING', ''],
   ['AYS PL', 'ECOM ZARA', '', ''],
 ];
-const OPERATIONAL = [['', '', 'BUG DEL SISTEMA'], ['', '', 'DATOS MAESTROS']];
+const OPERATIONAL = [['BUG DEL SISTEMA'], ['DATOS MAESTROS']];
 const CATALOG = { product: PRODUCT, operational: OPERATIONAL };
 const SUMMARY = '100297 Alta ECOM CADENAS BR 287';
 
@@ -29,8 +29,7 @@ test('levelOptions: en cascada, sin repetir, sin vacías y por orden', () => {
   assert.deepEqual(levelOptions(PRODUCT, ['AYS BR', '', '', ''], 1), ['ECOM CADENAS', 'ECOM ZARA']);
   assert.deepEqual(levelOptions(PRODUCT, ['AYS BR', 'ECOM CADENAS', '', ''], 2), ['ORDERS', 'PACKING']);
   assert.deepEqual(levelOptions(PRODUCT, ['AYS PL', 'ECOM ZARA', '', ''], 2), [], 'sin nivel 3 en el catálogo');
-  assert.deepEqual(levelOptions(OPERATIONAL, ['', '', ''], 0), []);
-  assert.deepEqual(levelOptions(OPERATIONAL, ['', '', ''], 2), ['BUG DEL SISTEMA', 'DATOS MAESTROS']);
+  assert.deepEqual(levelOptions(OPERATIONAL, [''], 0), ['BUG DEL SISTEMA', 'DATOS MAESTROS'], 'la operacional, una sola categoría');
 });
 
 test('missingLevels: falta todo nivel con opciones sin elegir o con algo que no está; uno sin opciones, vacío', () => {
@@ -43,34 +42,34 @@ test('missingLevels: falta todo nivel con opciones sin elegir o con algo que no 
 });
 
 test('cleanCategorization: textos recortados; listas del largo que toca o se rechaza', () => {
-  assert.deepEqual(cleanCategorization({ title: ' Fallo ', product: [' AYS BR ', 'a', 'b', null], operational: ['', '', 'c'] }),
-    { title: 'Fallo', product: ['AYS BR', 'a', 'b', ''], operational: ['', '', 'c'] });
-  for (const bad of [{}, { product: ['a'], operational: ['', '', ''] }, { product: ['', '', '', ''], operational: 'x' }]) {
+  assert.deepEqual(cleanCategorization({ title: ' Fallo ', product: [' AYS BR ', 'a', 'b', null], operational: [' c '] }),
+    { title: 'Fallo', product: ['AYS BR', 'a', 'b', ''], operational: ['c'] });
+  for (const bad of [{}, { product: ['a'], operational: [''] }, { product: ['', '', '', ''], operational: ['', '', ''] }, { product: ['', '', '', ''], operational: 'x' }]) {
     assert.throws(() => cleanCategorization(bad), (e) => e.status === 400);
   }
 });
 
 test('categorizationValues: todo cubierto → los valores de Remedy, con el título tras la base del resumen', () => {
-  const values = categorizationValues({ title: 'Fallo PDA', product: ['AYS BR', 'ECOM CADENAS', 'PACKING', '453-GESTIÓN'], operational: ['', '', 'DATOS MAESTROS'] }, CATALOG, `${SUMMARY} - Título viejo`);
+  const values = categorizationValues({ title: 'Fallo PDA', product: ['AYS BR', 'ECOM CADENAS', 'PACKING', '453-GESTIÓN'], operational: ['DATOS MAESTROS'] }, CATALOG, `${SUMMARY} - Título viejo`);
   assert.deepEqual(values, {
     Description: `${SUMMARY} - Fallo PDA`,
     'Product Categorization Tier 1': 'AYS BR', 'Product Categorization Tier 2': 'ECOM CADENAS', 'Product Categorization Tier 3': 'PACKING', 'Product Name': '453-GESTIÓN',
-    'Categorization Tier 1': null, 'Categorization Tier 2': null, 'Categorization Tier 3': 'DATOS MAESTROS',
+    'Categorization Tier 3': 'DATOS MAESTROS',
   });
-  assert.equal(categorizationValues({ title: '', product: ['AYS PL', 'ECOM ZARA', '', ''], operational: ['', '', 'BUG DEL SISTEMA'] }, CATALOG, `${SUMMARY} - viejo`).Description, SUMMARY, 'sin título, solo la base');
+  assert.equal(categorizationValues({ title: '', product: ['AYS PL', 'ECOM ZARA', '', ''], operational: ['BUG DEL SISTEMA'] }, CATALOG, `${SUMMARY} - viejo`).Description, SUMMARY, 'sin título, solo la base');
 });
 
 test('categorizationValues: lo que falta por cubrir o un título que no cabe se rechaza con su motivo', () => {
-  assert.throws(() => categorizationValues({ title: '', product: ['AYS BR', '', '', ''], operational: ['', '', ''] }, CATALOG, SUMMARY),
-    (e) => e.status === 400 && e.message === 'Falta por cubrir: Producto · nivel 2, Producto · nivel 3, Nombre de producto, Operacional · nivel 3.');
-  assert.throws(() => categorizationValues({ title: 'x'.repeat(titleMax(SUMMARY) + 1), product: ['AYS PL', 'ECOM ZARA', '', ''], operational: ['', '', 'TEC'] }, { ...CATALOG, operational: [['', '', 'TEC']] }, SUMMARY),
+  assert.throws(() => categorizationValues({ title: '', product: ['AYS BR', '', '', ''], operational: [''] }, CATALOG, SUMMARY),
+    (e) => e.status === 400 && e.message === 'Falta por cubrir: Producto · nivel 2, Producto · nivel 3, Nombre de producto, Categoría operacional.');
+  assert.throws(() => categorizationValues({ title: 'x'.repeat(titleMax(SUMMARY) + 1), product: ['AYS PL', 'ECOM ZARA', '', ''], operational: ['TEC'] }, { ...CATALOG, operational: [['TEC']] }, SUMMARY),
     (e) => e.status === 400 && /El título no cabe/.test(e.message));
 });
 
 test('catalogFor: un ticket de incidencia, sin las categorías de petición; uno de petición de servicio, solo esas', async () => {
   const { catalogFor, isRequest, REQUEST_CATEGORIES } = await import('./categorization.js');
-  const catalog = { product: PRODUCT, operational: [['', '', 'BUG DEL SISTEMA'], ['', '', 'USUARIOS'], ['', '', 'TAREA PROGRAMADA'], ['', '', 'TEC']] };
-  const third = (c) => c.operational.map((r) => r[2]);
+  const catalog = { product: PRODUCT, operational: [['BUG DEL SISTEMA'], ['USUARIOS'], ['TAREA PROGRAMADA'], ['TEC']] };
+  const third = (c) => c.operational.map((r) => r[0]);
   assert.deepEqual(third(catalogFor(catalog, 'User Service Restoration')), ['BUG DEL SISTEMA', 'TEC']);
   assert.deepEqual(third(catalogFor(catalog, 'Infrastructure Event')), ['BUG DEL SISTEMA', 'TEC']);
   assert.deepEqual(third(catalogFor(catalog, '')), ['BUG DEL SISTEMA', 'TEC'], 'sin tipo, de incidencia');

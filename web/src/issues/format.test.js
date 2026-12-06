@@ -143,10 +143,10 @@ test('historyLines: sin history (una foto de antes), los cambios de estado', () 
 });
 
 test('categorizationGroups: producto en tres niveles y su nombre, y la operacional; sin categorization, los niveles de category', () => {
-  const full = categorizationGroups({ categorization: { product: ['AYS CENTRO', 'SGA', ''], productName: 'EWMS', operational: ['', '', 'Expediciones'] } });
+  const full = categorizationGroups({ categorization: { product: ['AYS CENTRO', 'SGA', ''], productName: 'EWMS', operational: 'BUG DEL SISTEMA' } });
   assert.deepEqual(full, [
     { group: 'Categorización de producto', rows: [['Nivel 1', 'AYS CENTRO'], ['Nivel 2', 'SGA'], ['Nivel 3', ''], ['Nombre de producto', 'EWMS']] },
-    { group: 'Categorización operacional', rows: [['Nivel 1', ''], ['Nivel 2', ''], ['Nivel 3', 'Expediciones']] },
+    { group: 'Categorización operacional', rows: [['Categoría', 'BUG DEL SISTEMA']] },
   ]);
   assert.deepEqual(categorizationGroups({ category: 'AYS CENTRO › SGA' })[0].rows.slice(0, 2), [['Nivel 1', 'AYS CENTRO'], ['Nivel 2', 'SGA']]);
 });

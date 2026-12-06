@@ -4,7 +4,7 @@
 // «Categorías operacionales de incidencia/petición en Remedy»); si cambia allí,
 // se cambia aquí. Dominio puro.
 
-// Lo que es cada nivel: [producto 1, 2, 3, nombre] y [operacional 1, 2, 3]
+// Lo que es cada nivel: [producto 1, 2, 3, nombre] y [la operacional, una sola categoría]
 const OPERATIONAL_LEVEL = 'El diagnóstico de la causa. El de la apertura puede ser erróneo: al resolver, revísala y pon la del diagnóstico final.';
 export const LEVEL_HINTS = {
   product: [
@@ -13,7 +13,7 @@ export const LEVEL_HINTS = {
     'Sistema. Solo si se sabe a ciencia cierta; si afecta a más de un sistema, solo el producto.',
     'Producto: Gestión, Electromecánico, PLC… No se deja en blanco: un bug del sistema va como PLC o como Gestión según su origen.',
   ],
-  operational: [OPERATIONAL_LEVEL, OPERATIONAL_LEVEL, OPERATIONAL_LEVEL],
+  operational: [OPERATIONAL_LEVEL],
 };
 
 // Las categorías operacionales, por tipo, con su criterio. retired: no debe usarse.

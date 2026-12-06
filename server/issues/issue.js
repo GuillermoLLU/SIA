@@ -58,12 +58,12 @@ export const worklog = (text) => entries(text)
   .map(({ full, ...n }) => ({ at: minute(full), ...n }));
 
 // La categorización entera (la pestaña Categorización): producto en tres niveles y su
-// nombre, y la operacional en tres niveles. De Remedy llega todo (remedy-rows.js); la
-// consulta solo trae tres niveles, que son los de producto. Lo que no hay, ''.
+// nombre, y la operacional, que es una sola categoría. De Remedy llega todo (remedy-rows.js);
+// la consulta solo trae tres niveles, que son los de producto. Lo que no hay, ''.
 const text3 = (r, prefix) => [1, 2, 3].map((n) => String(r[`${prefix}${n}`] ?? '').trim());
 export const categorizationOf = (r) => ('PRODUCTTIER1' in r
-  ? { product: text3(r, 'PRODUCTTIER'), productName: String(r.PRODUCTNAME ?? '').trim(), operational: text3(r, 'OPERATIONALTIER') }
-  : { product: text3(r, 'CATEGORIZATIONTIER'), productName: '', operational: ['', '', ''] });
+  ? { product: text3(r, 'PRODUCTTIER'), productName: String(r.PRODUCTNAME ?? '').trim(), operational: String(r.OPERATIONAL ?? '').trim() }
+  : { product: text3(r, 'CATEGORIZATIONTIER'), productName: '', operational: '' });
 
 export const toIssue = (r) => {
   const m = r.SUMMARY.match(SUMMARY);

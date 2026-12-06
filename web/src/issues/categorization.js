@@ -11,7 +11,7 @@ import { LEVEL_HINTS, operationalGroups, operationalMeaning } from './categoriza
 
 export const GROUPS = [
   { key: 'product', title: 'Categorización de producto', labels: ['Nivel 1', 'Nivel 2', 'Nivel 3', 'Nombre de producto'] },
-  { key: 'operational', title: 'Categorización operacional', labels: ['Nivel 1', 'Nivel 2', 'Nivel 3'] },
+  { key: 'operational', title: 'Categorización operacional', labels: ['Categoría'] },
 ];
 
 // Las opciones del nivel k con lo elegido en los anteriores, sin repetir ni vacías, por orden
@@ -31,9 +31,9 @@ export const missingLevels = (rows, chosen) => {
     return [];
   });
 };
-// lo que falta de todo, con su nombre («Producto · Nivel 2»)
+// lo que falta de todo, con su nombre («Producto · Nivel 2», «Categoría operacional»)
 export const missingLabels = (catalog, values) => GROUPS.flatMap((g) =>
-  missingLevels(catalog[g.key], values[g.key]).map((k) => `${g.key === 'product' ? 'Producto' : 'Operacional'} · ${g.labels[k]}`));
+  missingLevels(catalog[g.key], values[g.key]).map((k) => (g.key === 'product' ? `Producto · ${g.labels[k]}` : 'Categoría operacional')));
 
 // El tipo del ticket en Remedy (Service Type), dicho en español; decide qué categorías
 // operacionales tiene (las de petición, solo una petición de servicio: lo filtra el bridge)
@@ -56,10 +56,10 @@ export const choose = (rows, chosen, k, value) => {
   return next;
 };
 
-// Lo que tiene la issue ahora → { title, product: [4], operational: [3] }
+// Lo que tiene la issue ahora → { title, product: [4], operational: [1] } (la operacional, una sola)
 export const initialValues = (issue, title) => {
   const c = issue.categorization || {};
-  return { title, product: [...(c.product || ['', '', '']), c.productName || ''], operational: [...(c.operational || ['', '', ''])] };
+  return { title, product: [...(c.product || ['', '', '']), c.productName || ''], operational: [c.operational || ''] };
 };
 
 // El nombre del campo de cada nivel: «cat:product:2» (la vista lo lee al elegir)

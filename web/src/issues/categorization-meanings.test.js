@@ -5,7 +5,7 @@ import { operationalMeaning, operationalGroups, OPERATIONAL_KINDS, LEVEL_HINTS }
 test('las categorías del conocimiento: 22 de incidencia y 7 de petición, cada una con su criterio', () => {
   assert.deepEqual(OPERATIONAL_KINDS.map((k) => [k.label, Object.keys(k.items).length]), [['Incidencia', 22], ['Petición', 7]]);
   assert.ok(OPERATIONAL_KINDS.every((k) => Object.values(k.items).every((hint) => hint.length > 10)));
-  assert.deepEqual([LEVEL_HINTS.product.length, LEVEL_HINTS.operational.length], [4, 3]);
+  assert.deepEqual([LEVEL_HINTS.product.length, LEVEL_HINTS.operational.length], [4, 1]);
 });
 
 test('operationalMeaning: sin distinguir mayúsculas, tildes ni el «de»; TECAD, retirada; una desconocida, null', () => {
