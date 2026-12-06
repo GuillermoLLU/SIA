@@ -49,3 +49,9 @@ test('una opción deshabilitada no se elige', () => {
   assert.equal(field.value, '');
   assert.equal(events.length, 0);
 });
+
+test('pickerHtml: la explicación de una opción va como tooltip, escapada', () => {
+  const html = pickerHtml({ id: 'p', name: 'n', groups: [{ options: [{ value: 'a', label: 'A', hint: 'Qué es "a"' }, { value: 'b', label: 'B' }] }] });
+  assert.match(html, /data-pick-opt="a" aria-selected="false" title="Qué es &quot;a&quot;">A<\/li>/);
+  assert.match(html, /data-pick-opt="b" aria-selected="false">B<\/li>/);
+});

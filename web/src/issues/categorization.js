@@ -5,6 +5,9 @@
 // que vuelve a comprobarlo todo al guardar: cada nivel ofrece lo que cuadra con
 // los anteriores, y es obligatorio cubrir todo nivel que tenga opciones.
 import { esc } from '../ui/html.js';
+import { pickerHtml } from '../ui/picker.js';
+import { infoTip } from './parts.js';
+import { LEVEL_HINTS, operationalGroups, operationalMeaning } from './categorization-meanings.js';
 
 export const GROUPS = [
   { key: 'product', title: 'Categorización de producto', labels: ['Nivel 1', 'Nivel 2', 'Nivel 3', 'Nombre de producto'] },
@@ -49,15 +52,28 @@ export const initialValues = (issue, title) => {
   return { title, product: [...(c.product || ['', '', '']), c.productName || ''], operational: [...(c.operational || ['', '', ''])] };
 };
 
-const select = (group, k, rows, chosen, disabled) => {
+// El nombre del campo de cada nivel: «cat:product:2» (la vista lo lee al elegir)
+export const fieldName = (group, k) => `cat:${group}:${k}`;
+export const parseField = (name) => {
+  const m = String(name).match(/^cat:(product|operational):(\d)$/);
+  return m ? { group: m[1], k: Number(m[2]) } : null;
+};
+
+// El desplegable de un nivel (ui/picker.js): las operacionales, por tipo y con su criterio en el
+// tooltip; lo que tiene y no está en el catálogo, aparte y marcado, para verlo
+const levelPicker = (group, k, rows, chosen, disabled) => {
   const options = levelOptions(rows, chosen, k);
   const value = chosen[k];
-  const stray = value && !options.includes(value) ? [value] : [];   // lo que tiene y no está en el catálogo, para verlo
+  const stray = value && !options.includes(value) ? [{ label: 'No está en el catálogo', options: [{ value, label: value }] }] : [];
+  const groups = [...stray, ...(group === 'operational' ? operationalGroups(options) : [{ options: options.map((o) => ({ value: o, label: o })) }])];
   const none = !options.length && !stray.length;
-  return `<select data-cat-group="${group}" data-cat-level="${k}"${disabled || none ? ' disabled' : ''}>
-    <option value="">${none ? 'Sin opciones en el catálogo' : 'Elige…'}</option>
-    ${[...stray, ...options].map((o) => `<option value="${esc(o)}"${o === value ? ' selected' : ''}>${esc(o)}${stray.includes(o) ? ' (no está en el catálogo)' : ''}</option>`).join('')}
-  </select>`;
+  return pickerHtml({ id: `iss-${fieldName(group, k).replace(/:/g, '-')}`, name: fieldName(group, k), value, groups,
+    placeholder: none ? 'Sin opciones en el catálogo' : 'Elige…', disabled: disabled || none });
+};
+// lo que significa la operacional elegida, debajo de su campo
+const chosenHint = (group, value) => {
+  const hint = group === 'operational' && value ? operationalMeaning(value)?.hint : '';
+  return hint ? `<small class="iss-cat-hint">${esc(hint)}</small>` : '';
 };
 
 // data: lo del bridge ({ base, titleMax, editable, catalog }); values: lo elegido; error: el último rechazo
@@ -70,7 +86,7 @@ export const categorizationFormHtml = ({ data, values, saving = false, error = '
       <small>Se añade al resumen de Remedy. Como mucho ${data.titleMax} caracteres.</small>
     </label>
     ${GROUPS.map((g) => `<fieldset class="iss-cat-group"><legend class="iss-sub">${g.title}</legend>
-      ${g.labels.map((label, k) => `<label class="iss-field"><span>${label}</span>${select(g.key, k, data.catalog[g.key], values[g.key], off)}</label>`).join('')}
+      ${g.labels.map((label, k) => `<div class="iss-field"><span>${label} ${infoTip(LEVEL_HINTS[g.key][k])}</span>${levelPicker(g.key, k, data.catalog[g.key], values[g.key], off)}${chosenHint(g.key, values[g.key][k])}</div>`).join('')}
     </fieldset>`).join('')}
     ${missing.length ? `<p class="iss-cat-missing">Falta por cubrir: ${esc(missing.join(', '))}.</p>` : ''}
     <p class="iss-act-err"${error ? '' : ' hidden'}>${esc(error)}</p>

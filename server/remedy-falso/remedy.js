@@ -16,6 +16,7 @@
 // 'none' no ve nada. Un rechazo sale como lo daría Remedy (errors.js).
 import { remedyError } from './errors.js';
 import { compile, sorter } from './qualification.js';
+import { OPERATIONAL_CATEGORIES } from './catalog.js';
 
 export const INCIDENT = 'HPD:IncidentInterface';
 export const WORKLOG = 'HPD:WorkLog';
@@ -64,12 +65,20 @@ export const catalogOf = (data, form, fields) => {
   }
   return seen.map((c) => ({ 'Request ID': nextId(data, form), ...Object.fromEntries(fields.map((f, k) => [f, c[k]])), Status: 'Enabled' }));
 };
+
+// El catálogo operacional lleva además las categorías de Remedy que no use ninguna incidencia (catalog.js)
+export const withOperationalCategories = (data, catalog) => {
+  const known = new Set(catalog.filter((e) => blank(e['Categorization Tier 1']) && blank(e['Categorization Tier 2'])).map((e) => e['Categorization Tier 3']));
+  return [...catalog, ...OPERATIONAL_CATEGORIES.filter((c) => !known.has(c)).map((c) => ({
+    'Request ID': nextId(data, OPERATIONAL_CATALOG), 'Categorization Tier 1': null, 'Categorization Tier 2': null, 'Categorization Tier 3': c, Status: 'Enabled',
+  }))];
+};
 const pick = (values, fields) => (fields ? Object.fromEntries(fields.map((f) => [f, values[f] ?? null])) : { ...values });
 
 export const createRemedy = (data, { now = () => new Date() } = {}) => {
   // sin catálogos (datos de antes, o de prueba): se montan con lo que hay
   data.productCatalog ??= catalogOf(data, PRODUCT_CATALOG, PRODUCT_FIELDS);
-  data.operationalCatalog ??= catalogOf(data, OPERATIONAL_CATALOG, OPERATIONAL_FIELDS);
+  data.operationalCatalog = withOperationalCategories(data, data.operationalCatalog ?? catalogOf(data, OPERATIONAL_CATALOG, OPERATIONAL_FIELDS));
   const rows = (form) => {
     const all = { [INCIDENT]: data.incidents, [WORKLOG]: data.worklogs, [AUDIT]: data.audit,
       [PRODUCT_CATALOG]: data.productCatalog, [OPERATIONAL_CATALOG]: data.operationalCatalog }[form];

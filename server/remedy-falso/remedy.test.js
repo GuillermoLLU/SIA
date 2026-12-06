@@ -166,7 +166,10 @@ test('los catálogos: las combinaciones que hay, sin repetir ni vacías, y se le
     { 'Product Categorization Tier 1': 'AYS BR', 'Product Categorization Tier 3': 'PACKING', 'Product Name': '453-GESTIÓN' },
     { 'Product Categorization Tier 1': 'AYS PL', 'Product Categorization Tier 3': null, 'Product Name': null },
   ]);
-  assert.deepEqual(remedy.search(READ, OPERATIONAL_CATALOG, { fields: ['Categorization Tier 3'] }).map((e) => e['Categorization Tier 3']), ['BUG DEL SISTEMA', 'DATOS MAESTROS']);
+  const operational = remedy.search(READ, OPERATIONAL_CATALOG, { fields: ['Categorization Tier 3'] }).map((e) => e['Categorization Tier 3']);
+  assert.deepEqual(operational.slice(0, 2), ['BUG DEL SISTEMA', 'DATOS MAESTROS'], 'primero las de las incidencias');
+  assert.equal(operational.length, 29, 'y todas las de Remedy, sin repetir');
+  assert.ok(operational.includes('TAREA PROGRAMADA'));
   assert.throws(() => remedy.search(NONE, PRODUCT_CATALOG), rejected('NO_READ'));
 });
 
@@ -193,5 +196,7 @@ test('los datos de antes de los catálogos los montan al abrirse', () => {
   const data = emptyData();
   data.incidents.push({ 'Request ID': nextId(data, INCIDENT), 'Incident Number': 'INC1', 'Product Categorization Tier 1': 'AYS BR', 'Categorization Tier 3': 'TEC' });
   createRemedy(data);
-  assert.deepEqual([data.productCatalog.length, data.operationalCatalog.length], [1, 1]);
+  assert.deepEqual([data.productCatalog.length, data.operationalCatalog.length], [1, 29]);
+  createRemedy(data);
+  assert.equal(data.operationalCatalog.length, 29, 'al volver a abrirse, no se repiten');
 });

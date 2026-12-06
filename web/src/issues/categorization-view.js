@@ -6,7 +6,7 @@
 // deps: root · api (categorization, saveCategorization) · toast · onSaved(id): lo guardado
 // cambia la issue en Remedy: hay que releerla entera
 import { esc } from '../ui/html.js';
-import { categorizationFormHtml, initialValues, choose } from './categorization.js';
+import { categorizationFormHtml, initialValues, choose, parseField } from './categorization.js';
 
 export const createCategorization = ({ root, api, toast, onSaved }) => {
   let issue = null, data = null, values = null, saving = false, error = '';
@@ -33,12 +33,13 @@ export const createCategorization = ({ root, api, toast, onSaved }) => {
     }
   };
 
-  root.addEventListener('change', (e) => {
-    const sel = e.target.closest('[data-cat-form] select');
-    if (!sel || !data) return;
-    const group = sel.dataset.catGroup;
+  // elegir en un desplegable (ui/picker.js lanza «input» en su campo oculto)
+  root.addEventListener('input', (e) => {
+    const field = e.target.closest?.('[data-cat-form] input[type=hidden]') && parseField(e.target.name);
+    if (!field || !data) return;
+    const { group, k } = field;
     keepTitle();
-    values = { ...values, [group]: choose(data.catalog[group], values[group], Number(sel.dataset.catLevel), sel.value) };
+    values = { ...values, [group]: choose(data.catalog[group], values[group], k, e.target.value) };
     error = '';
     paint();
   });

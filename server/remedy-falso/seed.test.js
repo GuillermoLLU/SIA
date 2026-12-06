@@ -82,5 +82,5 @@ test('desde el «Incident details» de la consola: los valores de Helix, las fec
 test('al cargar, los catálogos salen de las categorizaciones que traen', () => {
   const data = seedOf(DEMO_ROWS);
   assert.deepEqual(data.productCatalog.map((e) => e['Product Categorization Tier 3']), ['Expediciones']);
-  assert.deepEqual(data.operationalCatalog, []);
+  assert.equal(data.operationalCatalog.length, 29, 'las categorías de Remedy, aunque no las use ninguna');
 });

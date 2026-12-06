@@ -114,7 +114,8 @@ test('catalogs: los dos catálogos de Remedy como filas, leídos una vez por hor
   const { source, settings, clock } = await setup(t);
   const catalog = await source.catalogs();
   assert.deepEqual(catalog.product, [['AYS SGA', 'Almacén', 'Expediciones', '']]);
-  assert.deepEqual(catalog.operational, []);
+  assert.equal(catalog.operational.length, 29, 'las categorías operacionales de Remedy');
+  assert.deepEqual(catalog.operational.find((r) => r[2] === 'TAREA PROGRAMADA'), ['', '', 'TAREA PROGRAMADA']);
   clock.t += 30 * 60000;
   assert.equal(await source.catalogs(), catalog, 'la misma, sin volver a leer');
   settings.current = { baseUrl: '', user: '', password: '' };

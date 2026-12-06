@@ -1,16 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { levelOptions, missingLevels, missingLabels, choose, initialValues, categorizationFormHtml } from './categorization.js';
+import { levelOptions, missingLevels, missingLabels, choose, initialValues, categorizationFormHtml, fieldName, parseField } from './categorization.js';
 
 const PRODUCT = [
   ['AYS BR', 'ECOM CADENAS', 'PACKING', '453-GESTIÓN'],
   ['AYS BR', 'ECOM CADENAS', 'ORDERS', '453-GESTIÓN'],
   ['AYS PL', 'ECOM ZARA', '', ''],
 ];
-const OPERATIONAL = [['', '', 'BUG DEL SISTEMA'], ['', '', 'DATOS MAESTROS']];
+const OPERATIONAL = [['', '', 'BUG DEL SISTEMA'], ['', '', 'TAREA PROGRAMADA'], ['', '', 'TECAD'], ['', '', 'RARA']];
 const CATALOG = { product: PRODUCT, operational: OPERATIONAL };
 const DATA = { base: '100297 Alta ECOM CADENAS BR 287', titleMax: 66, editable: true, catalog: CATALOG };
 const FULL = { title: 'Fallo <PDA>', product: ['AYS BR', 'ECOM CADENAS', 'PACKING', '453-GESTIÓN'], operational: ['', '', 'BUG DEL SISTEMA'] };
+// el desplegable de un nivel: desde su campo oculto hasta el final de su lista
+const pickerOf = (html, group, k) => {
+  const at = html.indexOf(`name="${fieldName(group, k)}"`);
+  return html.slice(at, html.indexOf('</ul>', at));
+};
 
 test('levelOptions y missingLevels: en cascada, como en el bridge', () => {
   assert.deepEqual(levelOptions(PRODUCT, ['AYS BR', '', '', ''], 2), []);
@@ -32,25 +37,47 @@ test('initialValues: lo que tiene la issue, con el nombre de producto como cuart
   assert.deepEqual(initialValues({}, ''), { title: '', product: ['', '', '', ''], operational: ['', '', ''] });
 });
 
+test('el nombre de cada campo dice su grupo y su nivel', () => {
+  assert.equal(fieldName('operational', 2), 'cat:operational:2');
+  assert.deepEqual(parseField('cat:product:3'), { group: 'product', k: 3 });
+  assert.equal(parseField('title'), null);
+});
+
 test('el formulario: título tras la base, desplegables con lo elegido, sin opciones deshabilitado y todo escapado', () => {
   const html = categorizationFormHtml({ data: DATA, values: FULL });
   assert.match(html, /<span>100297 Alta ECOM CADENAS BR 287 - <\/span><input name="title" type="text" maxlength="66" value="Fallo &lt;PDA&gt;"/);
-  assert.match(html, /data-cat-group="product" data-cat-level="2">[\s\S]*?<option value="PACKING" selected>PACKING<\/option>/);
-  assert.match(html, /data-cat-group="operational" data-cat-level="0" disabled>\s*<option value="">Sin opciones en el catálogo<\/option>/);
+  assert.match(pickerOf(html, 'product', 2), /value="PACKING">[\s\S]*data-pick-opt="PACKING" aria-selected="true"/);
+  assert.match(pickerOf(html, 'operational', 0), /<button type="button"[^>]* disabled><span data-pick-label class="pick-ph">Sin opciones en el catálogo<\/span>/);
   assert.doesNotMatch(html, /Falta por cubrir/);
   assert.match(html, /<button class="lab-btn primary" type="submit">Guardar en Remedy<\/button>/);
+});
+
+test('las operacionales: por tipo, con su criterio en el tooltip; TECAD no se puede elegir; las que no se conocen, en Otras', () => {
+  const list = pickerOf(categorizationFormHtml({ data: DATA, values: FULL }), 'operational', 2);
+  assert.match(list, /class="pick-group">Incidencia<\/li><li role="option" data-pick-opt="BUG DEL SISTEMA" aria-selected="true" title="Fallo de la aplicación SGA/);
+  assert.match(list, /data-pick-opt="TECAD" aria-selected="false" aria-disabled="true" title="Reservada a las autodetecciones de TEC: no debe usarse\.">/);
+  assert.match(list, /class="pick-group">Petición<\/li><li role="option" data-pick-opt="TAREA PROGRAMADA"/);
+  assert.match(list, /class="pick-group">Otras<\/li><li role="option" data-pick-opt="RARA" aria-selected="false">RARA/);
+});
+
+test('cada nivel lleva su explicación en un icono, y la operacional elegida, lo que significa debajo', () => {
+  const html = categorizationFormHtml({ data: DATA, values: FULL });
+  assert.match(html, /<span>Nivel 1 <span class="iss-tip" tabindex="0" aria-label="Almacén \(empiezan por AYS\)\./);
+  assert.match(html, /<span>Nombre de producto <span class="iss-tip"[^>]*aria-label="Producto: Gestión, Electromecánico, PLC/);
+  assert.match(html, /<small class="iss-cat-hint">Fallo de la aplicación SGA que requiere corrección/);
 });
 
 test('el formulario: lo que falta lo dice y no deja guardar; lo que no está en el catálogo se ve marcado', () => {
   const html = categorizationFormHtml({ data: DATA, values: { ...FULL, product: ['AYS BR', 'VIEJO', '', ''] } });
   assert.match(html, /Falta por cubrir: Producto · Nivel 2, Producto · Nivel 3, Producto · Nombre de producto\./);
-  assert.match(html, /<option value="VIEJO" selected>VIEJO \(no está en el catálogo\)<\/option>/);
+  assert.match(pickerOf(html, 'product', 1), /class="pick-group">No está en el catálogo<\/li><li role="option" data-pick-opt="VIEJO" aria-selected="true">/);
   assert.match(html, /type="submit" disabled>Guardar en Remedy/);
 });
 
 test('el formulario: de otra persona, todo deshabilitado y sin guardar; guardando y con error, se dice', () => {
   const other = categorizationFormHtml({ data: { ...DATA, editable: false }, values: FULL });
   assert.match(other, /<input name="title"[^>]* disabled \/>/);
+  assert.match(pickerOf(other, 'product', 0), /<button type="button"[^>]* disabled>/);
   assert.doesNotMatch(other, /type="submit"/);
   assert.match(other, /Solo se edita en una incidencia de tu mesa/);
   const saving = categorizationFormHtml({ data: DATA, values: FULL, saving: true, error: 'Remedy: <no>' });

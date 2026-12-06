@@ -11,6 +11,8 @@ export const origin = (i) => `<span class="iss-origin${i.sisu ? ' sisu' : ''}">$
 // Me la ha traspasado alguien: la marca y, al pasar por el icono, de quién
 // viene, cuándo y por qué.
 const INFO = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';
+// Un icono de información con su explicación en el tooltip de la vista (tip.js)
+export const infoTip = (text) => `<span class="iss-tip" tabindex="0" aria-label="${esc(text)}">${INFO}<span class="iss-tip-box" role="tooltip">${esc(text)}</span></span>`;
 export const handed = (t) => (t ? `<span class="iss-handed"><span class="iss-tag-handed">Traspasada</span><span class="iss-tip" tabindex="0" aria-label="De ${esc(t.from || 'alguien')}: ${esc(t.reason || 'sin motivo')}">${INFO}<span class="iss-tip-box" role="tooltip"><b>${esc(t.from || 'Alguien')}</b> te la traspasó el ${whenIso(t.at)}${t.reason ? `<i>${esc(t.reason)}</i>` : ''}</span></span></span>` : '');
 
 // Una pendiente de terceros: los días sin moverse, bien a la vista y con su color (format.js stillLevel).
