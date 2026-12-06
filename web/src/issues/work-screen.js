@@ -153,7 +153,7 @@ export const workScreen = ({ issue: i, sameCenter, timeline = [], now, mine, meI
       </div>
 
       <div class="iss-wpanel nt-panel" data-wpanel="notes"${tab === 'notes' ? '' : ' hidden'}>
-        ${notesPanelHtml({ worklog: i.worklog, timeline, meId, now })}
+        ${notesPanelHtml({ worklog: i.worklog, timeline, meId, now, critical: i.priority === 'CRITICAL' })}
       </div>
       <div class="iss-wpanel" data-wpanel="related"${tab === 'related' ? '' : ' hidden'}>
         ${i.related ? `<h4 class="iss-sub">Enlazadas en Remedy</h4><p class="iss-linked">${i.related.split('|').map((x) => `<span>${esc(x.trim())}</span>`).join('')}</p>` : ''}

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { notesFeed, noteCount, callOf, firstSentence, hasMore, splitTag, tagLabel, canEditNote, sendsNote, NOTE_TAGS } from './notes.js';
+import { notesFeed, noteCount, callOf, firstSentence, hasMore, splitTag, tagLabel, canEditNote, sendsNote, NOTE_TAGS, noteTags } from './notes.js';
 
 const WORKLOG = [
   { at: '2026-10-12 12:25', who: 'robot.siglo', text: 'Buenas, no podemos entrar en RFID Warehouse.' },
@@ -97,4 +97,10 @@ test('notesFeed: la copia en Remedy de una nota de SIA no se repite; una igual d
     { at: at('2026-12-05T10:01:00Z'), who: 'escritura', text: '[ANTECEDENTES] Mirado el log.' },
   ];
   assert.deepEqual(notesFeed({ worklog, timeline }).map((e) => [e.src, e.tag]), [['remedy', 'ANALISIS'], ['sia', 'ANALISIS'], ['remedy', 'ANTECEDENTES']]);
+});
+
+test('noteTags: incidente mayor y servicio restablecido, solo en una crítica', () => {
+  assert.deepEqual(noteTags(false).filter((t) => ['MAJOR INCIDENT', 'SERVREST'].includes(t.code)), []);
+  assert.deepEqual(noteTags(true).filter((t) => t.critical).map((t) => t.code), ['MAJOR INCIDENT', 'SERVREST']);
+  assert.equal(noteTags(true).length, NOTE_TAGS.length);
 });

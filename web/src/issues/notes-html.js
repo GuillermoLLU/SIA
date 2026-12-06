@@ -9,7 +9,7 @@
 import { esc, svg } from '../ui/html.js';
 import { initials } from '../ui/initials.js';
 import { whenLabel } from './format.js';
-import { VISIBILITY, VISIBILITIES, NOTE_TAGS, tagLabel, firstSentence, hasMore, canEditNote, callOf, notesFeed, noteCount } from './notes.js';
+import { VISIBILITY, VISIBILITIES, noteTags, tagLabel, firstSentence, hasMore, canEditNote, callOf, notesFeed, noteCount } from './notes.js';
 
 const icon = (paths) => svg(paths, { width: 2, hidden: true });
 const ICON = {
@@ -110,11 +110,11 @@ export const notesListHtml = (feed, { open = new Set(), meId = null, now = new D
 export const visPickHtml = (v) => `${ICON[v]}<span>${VISIBILITY[v].label}</span><i class="nt-pick-chev">${CHEV}</i>`;
 // La barra de escribir: quién la verá (interna de serie), la etiqueta elegida
 // (si hay), el texto, el botón de etiquetas y Enviar; encima, sus dos menús y,
-// con Pública, el aviso de que aún no llega al centro.
-export const noteFormHtml = () => `<form class="nt-form" data-note-form data-visibility="internal" data-tag="" novalidate>
+// con Pública, el aviso de que aún no llega al centro. critical: la issue es crítica (sus etiquetas, notes.js).
+export const noteFormHtml = ({ critical = false } = {}) => `<form class="nt-form" data-note-form data-visibility="internal" data-tag="" novalidate>
     <p class="nt-public" data-public-hint hidden>${ICON.public}La verá el centro cuando SIA envíe por SIGLO; de momento se guarda en SIA como pública.</p>
     <div class="nt-menu" data-vis-menu role="menu" hidden>${VISIBILITIES.map((v) => `<button type="button" role="menuitemradio" data-set-vis="${v}" aria-checked="${v === 'internal'}">${ICON[v]}<b>${VISIBILITY[v].label}</b><small>${VISIBILITY[v].hint}</small></button>`).join('')}</div>
-    <div class="nt-menu nt-tags" data-tag-menu role="menu" hidden>${NOTE_TAGS.map((t) => `<button type="button" role="menuitemradio" data-set-tag="${t.code}" aria-checked="false"><span>${esc(t.label)}</span><code>${t.code}</code></button>`).join('')}</div>
+    <div class="nt-menu nt-tags" data-tag-menu role="menu" hidden>${noteTags(critical).map((t) => `<button type="button" role="menuitemradio" data-set-tag="${t.code}" aria-checked="false"><span>${esc(t.label)}</span><code>${t.code}</code></button>`).join('')}</div>
     <div class="nt-bar">
       <button type="button" class="nt-pick" data-vis-pick aria-haspopup="menu" aria-expanded="false" title="Quién la verá">${visPickHtml('internal')}</button>
       <span class="nt-chip" data-tag-chip hidden><span data-tag-name></span><button type="button" data-tag-clear aria-label="Quitar la etiqueta" title="Quitar la etiqueta">${CROSS}</button></span>
@@ -132,9 +132,9 @@ export const noteEditorHtml = (text) => `<form class="iss-note-edit" data-note-e
 
 // La pestaña («Seguimiento» y cuántas notas hay) y su panel, con todo plegado.
 export const notesTab = (n) => `Seguimiento${n ? `<span>${n}</span>` : ''}`;
-export const notesPanelHtml = ({ worklog, timeline = [], meId = null, now = new Date() }) => {
+export const notesPanelHtml = ({ worklog, timeline = [], meId = null, now = new Date(), critical = false }) => {
   const feed = notesFeed({ worklog, timeline });
   return `<div class="nt-scroll" data-notes-scroll><ol class="nt-list" data-notes-list>${notesListHtml(feed, { meId, now, remedyMissing: !worklog })}</ol></div>
-      ${noteFormHtml()}`;
+      ${noteFormHtml({ critical })}`;
 };
 export const notesCountOf = ({ worklog, timeline = [] }) => noteCount(notesFeed({ worklog, timeline }));

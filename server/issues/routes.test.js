@@ -529,3 +529,13 @@ test('PUT /:id/categorization: en un ticket de incidencia, una categoría de pet
   assert.deepEqual([r.status, r.body.error], [400, 'Falta por cubrir: Categoría operacional.']);
   assert.equal(writes.length, 0);
 });
+
+test('POST /:id/notes: incidente mayor o servicio restablecido en una que no es crítica se rechaza y no se guarda', async () => {
+  const crit = issue('INC8', { priority: 'CRITICAL' });
+  const { call, calls, writes } = setup([], { issues: [...ISSUES, crit] });
+  const r = await call('POST', ['INC1', 'notes'], { body: 'Restablecido.', tag: 'SERVREST' });
+  assert.deepEqual([r.status, r.body.error], [400, 'Las notas de incidente mayor y de servicio restablecido son solo de una incidencia crítica.']);
+  assert.equal(calls.filter(([fn]) => fn === 'platform_add_issue_note').length, 0);
+  assert.equal(writes.length, 0);
+  assert.equal((await call('POST', ['INC8', 'notes'], { body: 'Es mayor.', tag: 'MAJOR INCIDENT' })).status, 200);
+});

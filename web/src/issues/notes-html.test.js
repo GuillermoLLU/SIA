@@ -109,7 +109,8 @@ test('la barra de escribir: interna de serie, sin etiqueta, el aviso de pública
   assert.deepEqual([...html.matchAll(/data-set-vis="(\w+)" aria-checked="(\w+)"/g)].map((m) => `${m[1]}:${m[2]}`), ['private:false', 'internal:true', 'public:false']);
   assert.match(html, /<b>Privada<\/b><small>Solo tú<\/small>/);
   assert.match(html, /<b>Pública<\/b><small>También el centro<\/small>/);
-  assert.equal((html.match(/data-set-tag="/g) || []).length, NOTE_TAGS.length);
+  assert.equal((html.match(/data-set-tag="/g) || []).length, NOTE_TAGS.length - 2, 'sin las de una crítica');
+  assert.doesNotMatch(html, /data-set-tag="(MAJOR INCIDENT|SERVREST)"/);
   assert.match(html, /data-tag-chip hidden>/);
   assert.match(html, /<textarea name="note" rows="1" placeholder="Escribe una nota…"/);
   assert.match(html, /class="iss-send"[^>]*disabled/);
@@ -130,4 +131,13 @@ test('plegada, la de una sola frase lleva nt-short (si cabe en su línea no se d
   assert.match(noteItemHtml(sia({ text: 'Llamar mañana a Mehmet.' }), { now }), /class="iss-feed-text nt-box nt-folded nt-short" data-note-fold/);
   assert.match(noteItemHtml(sia({ text: 'Primera frase. Y otra.' }), { now }), /class="iss-feed-text nt-box nt-folded" data-note-fold/);
   assert.doesNotMatch(noteItemHtml(sia({ text: 'Llamar mañana a Mehmet.' }), { now, open: true }), /nt-short/, 'desplegada, no');
+});
+
+test('la barra de una incidencia crítica ofrece además incidente mayor y servicio restablecido', () => {
+  const html = noteFormHtml({ critical: true });
+  assert.equal((html.match(/data-set-tag="/g) || []).length, NOTE_TAGS.length);
+  assert.match(html, /data-set-tag="MAJOR INCIDENT"/);
+  assert.match(html, /data-set-tag="SERVREST"/);
+  assert.match(notesPanelHtml({ worklog: [], critical: true }), /data-set-tag="SERVREST"/);
+  assert.doesNotMatch(notesPanelHtml({ worklog: [] }), /data-set-tag="SERVREST"/);
 });

@@ -11,7 +11,7 @@ import { resolveDraft, checkResolve, OPEN } from './resolve.js';
 import { CATEGORIES } from './categories.js';
 import { escalateCheck, checkEscalate, cleanEscalate, ESCALABLE } from './escalate.js';
 import { timeline } from './timeline.js';
-import { editProblem, withTeamNotes, remedyNote } from './notes.js';
+import { editProblem, withTeamNotes, remedyNote, tagProblem } from './notes.js';
 import { forGroups, originArg } from './origin.js';
 import { teamEscalations } from './escalations.js';
 import { searchIssues } from './search.js';
@@ -147,6 +147,8 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
     // sin error: reintentarla la duplicaría en SIA. La de situación inicial empieza el trabajo: una
     // Asignada pasa a En curso en Remedy (take.js; started: la issue ha cambiado, la web la relee).
     async addNote({ user, accessToken: jwt }, id, note) {
+      const problem = tagProblem(note.tag, source.load().issues.find((i) => i.id === id));
+      if (problem) throw fail(problem);
       const noteId = await platform.rpc(jwt, 'platform_add_issue_note', { p_issue: id, p_body: note.body, p_visibility: note.visibility, p_tag: note.tag });
       const values = remedyNote(note);
       if (!values) return { id: noteId, remedy: false };

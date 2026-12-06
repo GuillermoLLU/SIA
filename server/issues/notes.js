@@ -14,6 +14,10 @@ const VISIBILITIES = ['private', 'internal', 'public'];
 // la nota («[ANALISIS] …»). Opcionales. Están todas las que piden Resolver y
 // Escalar (resolve.js), para poder completarlas desde SIA.
 const NOTE_TAGS = ['SITUACION INICIAL', 'MAJOR INCIDENT', 'RECURRENCIA', 'ANTECEDENTES', 'ANALISIS', 'DIAGNOSTICO', 'ACT', 'INF', 'ESCALADO', 'CALLOK', 'CALLKO', 'SERVREST', 'RESOLUCION'];
+// las de una incidencia crítica (si es mayor incidente y el servicio restablecido): en otra no valen
+export const CRITICAL_TAGS = new Set(['MAJOR INCIDENT', 'SERVREST']);
+export const tagProblem = (tag, issue) => (CRITICAL_TAGS.has(tag) && issue && issue.priority !== 'CRITICAL'
+  ? 'Las notas de incidente mayor y de servicio restablecido son solo de una incidencia crítica.' : null);
 
 // Lo que llega para añadir una nota → { body, visibility, tag } o { error }.
 export const noteInput = ({ body, visibility = 'internal', tag = null } = {}) => {

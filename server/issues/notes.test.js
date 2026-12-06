@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { editProblem, canEdit, EDIT_WINDOW_MS, noteInput, withTeamNotes, remedyNote } from './notes.js';
+import { editProblem, canEdit, EDIT_WINDOW_MS, noteInput, withTeamNotes, remedyNote, tagProblem } from './notes.js';
 
 const note = (o = {}) => ({ id: 1, author_id: 'u-ana', created_at: '2026-10-29T10:00:00+00:00', ...o });
 const at = (iso) => new Date(iso);
@@ -54,4 +54,14 @@ test('remedyNote: la nota de trabajo de Remedy, con su etiqueta delante y su vis
   assert.deepEqual(remedyNote({ body: 'Mirado', visibility: 'internal', tag: 'ANALISIS' }), { 'Detailed Description': '[ANALISIS] Mirado', 'View Access': 'Internal' });
   assert.deepEqual(remedyNote({ body: 'Hola', visibility: 'public', tag: null }), { 'Detailed Description': 'Hola', 'View Access': 'Public' });
   assert.equal(remedyNote({ body: 'x', visibility: 'private', tag: 'ANALISIS' }), null);
+});
+
+test('tagProblem: incidente mayor y servicio restablecido, solo en una crítica; las demás etiquetas, en cualquiera', () => {
+  for (const tag of ['MAJOR INCIDENT', 'SERVREST']) {
+    assert.equal(tagProblem(tag, { priority: 'CRITICAL' }), null);
+    assert.match(tagProblem(tag, { priority: 'HIGH' }), /solo de una incidencia crítica/);
+  }
+  assert.equal(tagProblem('ANALISIS', { priority: 'LOW' }), null);
+  assert.equal(tagProblem(null, { priority: 'LOW' }), null);
+  assert.equal(tagProblem('SERVREST', undefined), null, 'una que no está en la foto: no se sabe, no se frena');
 });
