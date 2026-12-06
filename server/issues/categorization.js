@@ -9,11 +9,25 @@
 //   operacional (niveles 1 a 3) se eligen del catálogo de Remedy, en cascada:
 //   cada nivel ofrece lo que cuadra con los anteriores. Es obligatorio cubrir
 //   todo nivel que tenga opciones; uno sin opciones en el catálogo va vacío.
+// - Las categorías operacionales de petición solo valen en un ticket de petición
+//   de servicio (User Service Request), que el equipo no lleva; uno de incidencia
+//   (cualquier otro tipo, o sin tipo) solo tiene las de incidencia.
 import { fail } from './draft.js';
 
 export const PRODUCT_FIELDS = ['Product Categorization Tier 1', 'Product Categorization Tier 2', 'Product Categorization Tier 3', 'Product Name'];
 export const OPERATIONAL_FIELDS = ['Categorization Tier 1', 'Categorization Tier 2', 'Categorization Tier 3'];
 export const SUMMARY_MAX = 100;   // el resumen de Remedy, como en Helix
+const REQUEST_TYPES = new Set(['User Service Request']);
+// las categorías operacionales de petición (contexto SIA del conocimiento, «Categorías
+// operacionales de petición en Remedy»; la web tiene las mismas, categorization-meanings.js)
+export const REQUEST_CATEGORIES = ['TAREA PROGRAMADA', 'USUARIOS', 'POS.ALMACENAMIENTO', 'MAESTROS', 'CANCEL Y CIERRES', 'SOPORTE FUNCIONAL', 'OTRAS SOLICITUDES'];
+const REQUEST = new Set(REQUEST_CATEGORIES);
+export const isRequest = (serviceType) => REQUEST_TYPES.has(String(serviceType ?? '').trim());
+// El catálogo de un ticket: el operacional, solo con las categorías de su tipo (las de petición, por su nivel 3)
+export const catalogFor = (catalog, serviceType) => {
+  const request = isRequest(serviceType);
+  return { ...catalog, operational: catalog.operational.filter((r) => REQUEST.has(r[2]) === request) };
+};
 const SEP = ' - ';
 const PRODUCT_LABELS = ['Producto · nivel 1', 'Producto · nivel 2', 'Producto · nivel 3', 'Nombre de producto'];
 const OPERATIONAL_LABELS = ['Operacional · nivel 1', 'Operacional · nivel 2', 'Operacional · nivel 3'];

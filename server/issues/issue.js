@@ -86,6 +86,7 @@ export const toIssue = (r) => {
     notes: r.NOTES,
     category: [r.CATEGORIZATIONTIER1, r.CATEGORIZATIONTIER2, r.CATEGORIZATIONTIER3].filter(Boolean).join(' › '),
     categorization: categorizationOf(r),
+    serviceType: String(r.SERVICETYPE ?? '').trim(),   // de Remedy («User Service Restoration»…); la consulta no lo trae
     resolution: r.RESOLUTION,
     vendorTicket: r.VENDORTICKETNUMBER,
     related: r.CHILDREQUEST,

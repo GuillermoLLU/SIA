@@ -66,3 +66,16 @@ test('categorizationValues: lo que falta por cubrir o un título que no cabe se 
   assert.throws(() => categorizationValues({ title: 'x'.repeat(titleMax(SUMMARY) + 1), product: ['AYS PL', 'ECOM ZARA', '', ''], operational: ['', '', 'TEC'] }, { ...CATALOG, operational: [['', '', 'TEC']] }, SUMMARY),
     (e) => e.status === 400 && /El título no cabe/.test(e.message));
 });
+
+test('catalogFor: un ticket de incidencia, sin las categorías de petición; uno de petición de servicio, solo esas', async () => {
+  const { catalogFor, isRequest, REQUEST_CATEGORIES } = await import('./categorization.js');
+  const catalog = { product: PRODUCT, operational: [['', '', 'BUG DEL SISTEMA'], ['', '', 'USUARIOS'], ['', '', 'TAREA PROGRAMADA'], ['', '', 'TEC']] };
+  const third = (c) => c.operational.map((r) => r[2]);
+  assert.deepEqual(third(catalogFor(catalog, 'User Service Restoration')), ['BUG DEL SISTEMA', 'TEC']);
+  assert.deepEqual(third(catalogFor(catalog, 'Infrastructure Event')), ['BUG DEL SISTEMA', 'TEC']);
+  assert.deepEqual(third(catalogFor(catalog, '')), ['BUG DEL SISTEMA', 'TEC'], 'sin tipo, de incidencia');
+  assert.deepEqual(third(catalogFor(catalog, 'User Service Request')), ['USUARIOS', 'TAREA PROGRAMADA']);
+  assert.equal(catalogFor(catalog, '').product, PRODUCT, 'la de producto, igual');
+  assert.deepEqual([isRequest('User Service Request'), isRequest(' User Service Request '), isRequest('User Service Restoration')], [true, true, false]);
+  assert.equal(REQUEST_CATEGORIES.length, 7);
+});

@@ -64,6 +64,7 @@ export const toRow = (incident, worklogs = [], audit = []) => {
     OPERATIONALTIER1: v('Categorization Tier 1'),
     OPERATIONALTIER2: v('Categorization Tier 2'),
     OPERATIONALTIER3: v('Categorization Tier 3'),
+    SERVICETYPE: v('Service Type'),   // el tipo del ticket (incidencia o petición), que la consulta no trae
     RESOLUTION: v('Resolution'),
     VENDORTICKETNUMBER: v('Vendor Ticket Number'),
     CHILDREQUEST: v('Child Request'),

@@ -35,6 +35,16 @@ export const missingLevels = (rows, chosen) => {
 export const missingLabels = (catalog, values) => GROUPS.flatMap((g) =>
   missingLevels(catalog[g.key], values[g.key]).map((k) => `${g.key === 'product' ? 'Producto' : 'Operacional'} · ${g.labels[k]}`));
 
+// El tipo del ticket en Remedy (Service Type), dicho en español; decide qué categorías
+// operacionales tiene (las de petición, solo una petición de servicio: lo filtra el bridge)
+const SERVICE_TYPES = {
+  'User Service Restoration': 'Incidencia · restauración del servicio de usuario',
+  'User Service Request': 'Petición de servicio de usuario',
+  'Infrastructure Restoration': 'Incidencia · restauración de infraestructura',
+  'Infrastructure Event': 'Evento de infraestructura',
+};
+export const serviceTypeLabel = (type) => SERVICE_TYPES[type] || type || 'Sin tipo en Remedy';
+
 // Elegir value en el nivel k: los de debajo se vacían y, el que solo tiene una opción, se elige solo
 export const choose = (rows, chosen, k, value) => {
   const next = chosen.map((v, i) => (i < k ? v : i === k ? value : ''));
@@ -60,11 +70,12 @@ export const parseField = (name) => {
 };
 
 // El desplegable de un nivel (ui/picker.js): las operacionales, por tipo y con su criterio en el
-// tooltip; lo que tiene y no está en el catálogo, aparte y marcado, para verlo
+// tooltip; lo que tiene y no está entre las opciones (no está en el catálogo o no es de su tipo
+// de ticket), aparte y marcado, para verlo
 const levelPicker = (group, k, rows, chosen, disabled) => {
   const options = levelOptions(rows, chosen, k);
   const value = chosen[k];
-  const stray = value && !options.includes(value) ? [{ label: 'No está en el catálogo', options: [{ value, label: value }] }] : [];
+  const stray = value && !options.includes(value) ? [{ label: 'No disponible para este ticket', options: [{ value, label: value }] }] : [];
   const groups = [...stray, ...(group === 'operational' ? operationalGroups(options) : [{ options: options.map((o) => ({ value: o, label: o })) }])];
   const none = !options.length && !stray.length;
   return pickerHtml({ id: `iss-${fieldName(group, k).replace(/:/g, '-')}`, name: fieldName(group, k), value, groups,
@@ -81,6 +92,7 @@ export const categorizationFormHtml = ({ data, values, saving = false, error = '
   const off = !data.editable || saving;
   const missing = missingLabels(data.catalog, values);
   return `<form class="iss-cat" data-cat-form novalidate>
+    <p class="iss-cat-type"><span class="iss-low">Tipo de ticket</span> ${esc(serviceTypeLabel(data.serviceType))}</p>
     <label class="iss-field"><span>Título</span>
       <div class="iss-cat-title"><span>${esc(data.base)} - </span><input name="title" type="text" maxlength="${data.titleMax}" value="${esc(values.title)}" placeholder="Lo que pasa, en pocas palabras" autocomplete="off"${off ? ' disabled' : ''} /></div>
       <small>Se añade al resumen de Remedy. Como mucho ${data.titleMax} caracteres.</small>

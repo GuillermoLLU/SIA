@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { levelOptions, missingLevels, missingLabels, choose, initialValues, categorizationFormHtml, fieldName, parseField } from './categorization.js';
+import { levelOptions, missingLevels, missingLabels, choose, initialValues, categorizationFormHtml, fieldName, parseField, serviceTypeLabel } from './categorization.js';
 
 const PRODUCT = [
   ['AYS BR', 'ECOM CADENAS', 'PACKING', '453-GESTIÓN'],
@@ -9,7 +9,7 @@ const PRODUCT = [
 ];
 const OPERATIONAL = [['', '', 'BUG DEL SISTEMA'], ['', '', 'TAREA PROGRAMADA'], ['', '', 'TECAD'], ['', '', 'RARA']];
 const CATALOG = { product: PRODUCT, operational: OPERATIONAL };
-const DATA = { base: '100297 Alta ECOM CADENAS BR 287', titleMax: 66, editable: true, catalog: CATALOG };
+const DATA = { base: '100297 Alta ECOM CADENAS BR 287', titleMax: 66, serviceType: 'User Service Restoration', editable: true, catalog: CATALOG };
 const FULL = { title: 'Fallo <PDA>', product: ['AYS BR', 'ECOM CADENAS', 'PACKING', '453-GESTIÓN'], operational: ['', '', 'BUG DEL SISTEMA'] };
 // el desplegable de un nivel: desde su campo oculto hasta el final de su lista
 const pickerOf = (html, group, k) => {
@@ -70,7 +70,7 @@ test('cada nivel lleva su explicación en un icono, y la operacional elegida, lo
 test('el formulario: lo que falta lo dice y no deja guardar; lo que no está en el catálogo se ve marcado', () => {
   const html = categorizationFormHtml({ data: DATA, values: { ...FULL, product: ['AYS BR', 'VIEJO', '', ''] } });
   assert.match(html, /Falta por cubrir: Producto · Nivel 2, Producto · Nivel 3, Producto · Nombre de producto\./);
-  assert.match(pickerOf(html, 'product', 1), /class="pick-group">No está en el catálogo<\/li><li role="option" data-pick-opt="VIEJO" aria-selected="true">/);
+  assert.match(pickerOf(html, 'product', 1), /class="pick-group">No disponible para este ticket<\/li><li role="option" data-pick-opt="VIEJO" aria-selected="true">/);
   assert.match(html, /type="submit" disabled>Guardar en Remedy/);
 });
 
@@ -83,4 +83,11 @@ test('el formulario: de otra persona, todo deshabilitado y sin guardar; guardand
   const saving = categorizationFormHtml({ data: DATA, values: FULL, saving: true, error: 'Remedy: <no>' });
   assert.match(saving, /type="submit" disabled>Guardando…/);
   assert.match(saving, /<p class="iss-act-err">Remedy: &lt;no&gt;<\/p>/);
+});
+
+test('el tipo del ticket, en español, arriba de la pestaña', () => {
+  assert.match(categorizationFormHtml({ data: DATA, values: FULL }), /<p class="iss-cat-type"><span class="iss-low">Tipo de ticket<\/span> Incidencia · restauración del servicio de usuario<\/p>/);
+  assert.equal(serviceTypeLabel('User Service Request'), 'Petición de servicio de usuario');
+  assert.equal(serviceTypeLabel('Otro tipo'), 'Otro tipo');
+  assert.equal(serviceTypeLabel(''), 'Sin tipo en Remedy');
 });

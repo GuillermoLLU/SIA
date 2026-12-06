@@ -16,8 +16,9 @@
 //                                409 con el tope de en curso)
 //   POST /:id/release   → { ok }  (devolverla a la cola)
 //   POST /:id/take      → { ok }  (quedarse con una que tiene otra persona o nadie en SIA)
-//   GET  /:id/categorization → { title, base, titleMax, editable, catalog }  (la pestaña
-//                         Categorización: el título y los catálogos de Remedy, categorization.js)
+//   GET  /:id/categorization → { title, base, titleMax, serviceType, editable, catalog }  (la pestaña
+//                         Categorización: el título y los catálogos de Remedy, el operacional según
+//                         el tipo de ticket, categorization.js)
 //   PUT  /:id/categorization { title, product: [4], operational: [3] } → { ok }  (a Remedy; lo que
 //                         falta por cubrir o no está en el catálogo, 400)
 //   GET  /:id/resolve   → { check, draft }  (abrir Resolver: lo que hay en Remedy y lo

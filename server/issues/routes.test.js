@@ -9,7 +9,8 @@ const issue = (id, o = {}) => ({ id, center: '100', text: id, priority: 'HIGH', 
   reported: '2026-10-01 10:00', modified: '', resolved: '', notes: 'detalle', changes: [], ...o });
 const ISSUES = [issue('INC1'), issue('INC2', { prio: true }), issue('INC3', { assignee: 'ANA LOPEZ GARCIA', status: 'PENDING' })];
 const WHO = { user: { id: 'u-ana', name: 'Ana López' }, accessToken: 'jwt' };
-const CATALOGS = { product: [['AYS BR', 'ECOM CADENAS', 'PACKING', '453-GESTIÓN'], ['AYS PL', 'ECOM ZARA', '', '']], operational: [['', '', 'BUG DEL SISTEMA']] };
+const CATALOGS = { product: [['AYS BR', 'ECOM CADENAS', 'PACKING', '453-GESTIÓN'], ['AYS PL', 'ECOM ZARA', '', '']], operational: [['', '', 'BUG DEL SISTEMA'], ['', '', 'USUARIOS']] };
+const INCIDENT_CATALOGS = { ...CATALOGS, operational: [['', '', 'BUG DEL SISTEMA']] };   // lo que ve un ticket de incidencia
 
 const setup = (claims = [], { issues = ISSUES, broken, transfers = [], rules = [], who = WHO, jira, jiraUrl, remedyFails, teamNotes, catalogs = CATALOGS } = {}) => {
   const calls = [];
@@ -499,10 +500,10 @@ test('POST /:id/notes: la situación inicial de una sin responsable en Remedy la
 });
 
 test('GET /:id/categorization: el título tras la base del resumen, los catálogos y si es editable (de mi mesa)', async () => {
-  const issues = [...ISSUES, issue('INC9', { assignee: 'Ana López', summary: '100297 Alta ECOM CADENAS BR 287 - Fallo PDA' })];
+  const issues = [...ISSUES, issue('INC9', { assignee: 'Ana López', summary: '100297 Alta ECOM CADENAS BR 287 - Fallo PDA', serviceType: 'User Service Restoration' })];
   const { call } = setup([], { issues });
   const { body } = await call('GET', ['INC9', 'categorization']);
-  assert.deepEqual(body, { title: 'Fallo PDA', base: '100297 Alta ECOM CADENAS BR 287', titleMax: 66, editable: true, catalog: CATALOGS });
+  assert.deepEqual(body, { title: 'Fallo PDA', base: '100297 Alta ECOM CADENAS BR 287', titleMax: 66, serviceType: 'User Service Restoration', editable: true, catalog: INCIDENT_CATALOGS });
   assert.equal((await call('GET', ['INC1', 'categorization'])).body.editable, false, 'de nadie: se ve, no se edita');
   assert.equal((await setup([], { issues, catalogs: null }).call('GET', ['INC9', 'categorization'])).status, 409, 'sin Remedy');
 });
@@ -519,4 +520,12 @@ test('PUT /:id/categorization: todo cubierto va a Remedy; lo que falta, de otra 
   assert.equal((await call('PUT', ['INC1', 'categorization'], body)).status, 403);
   assert.equal((await setup([], { issues, catalogs: null }).call('PUT', ['INC9', 'categorization'], body)).status, 409);
   assert.equal(writes.length, 1);
+});
+
+test('PUT /:id/categorization: en un ticket de incidencia, una categoría de petición no vale', async () => {
+  const issues = [...ISSUES, issue('INC9', { assignee: 'Ana López', summary: '100297 Alta ECOM CADENAS BR 287', serviceType: 'User Service Restoration' })];
+  const { call, writes } = setup([], { issues });
+  const r = await call('PUT', ['INC9', 'categorization'], { title: '', product: ['AYS PL', 'ECOM ZARA', '', ''], operational: ['', '', 'USUARIOS'] });
+  assert.deepEqual([r.status, r.body.error], [400, 'Falta por cubrir: Operacional · nivel 3.']);
+  assert.equal(writes.length, 0);
 });
