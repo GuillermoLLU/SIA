@@ -8,18 +8,22 @@ const EVERY_MS = 30 * 60000;
 
 export const createJiraWatch = ({ source, jira, now = () => new Date(), log = () => {} }) => {
   let states = new Map(), checkedAt = null, running = null;
-  // dos a la vez (el cron y Refrescar) esperan a la misma consulta
-  const check = () => (running ??= (async () => {
+  const run = async () => {
     try {
       const keys = pendingKeys(source.load().issues);
       states = keys.length ? await jira.states(keys) : new Map();
       checkedAt = now().toISOString();
     } catch (e) {
       log(`[sia] no se pudo mirar Jira: ${e.message}`);
-    } finally {
-      running = null;
     }
-  })());
+  };
+  // dos a la vez (el cron y Refrescar) esperan a la misma consulta. Se suelta con .finally, que va siempre
+  // después de guardarla: si se soltara dentro (una consulta sin claves acaba sin esperar nada, como la del
+  // arranque, antes de leer Remedy), se quedaría guardada la ya acabada y no se volvería a mirar Jira nunca.
+  const check = () => {
+    running ??= run().finally(() => { running = null; });
+    return running;
+  };
   const start = () => {
     check();
     setInterval(check, EVERY_MS).unref();

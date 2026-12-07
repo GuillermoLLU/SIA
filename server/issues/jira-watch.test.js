@@ -34,3 +34,16 @@ test('el vigía: si Jira falla, se queda con lo último y lo anota', async () =>
   assert.equal(watch.states().get('SISUPAC-1').state, 'open');
   assert.deepEqual(logs, ['[sia] no se pudo mirar Jira: sin red']);
 });
+
+test('el vigía: si la primera consulta no tiene claves (al arrancar, antes de leer Remedy), las siguientes sí miran Jira', async () => {
+  let issues = [];
+  const asked = [];
+  const jira = { states: async (keys) => { asked.push(keys); return new Map([['SISUPAC-1', { state: 'resolved' }]]); } };
+  const watch = createJiraWatch({ source: { load: () => ({ issues }) }, jira, now });
+  await watch.check();
+  assert.deepEqual([asked, watch.states().size], [[], 0]);
+  issues = [{ id: 'INC1', status: 'PENDING', vendorTicket: 'SISUPAC-1' }];
+  await watch.check();
+  assert.deepEqual(asked, [['SISUPAC-1']], 'Refrescar vuelve a mirar');
+  assert.equal(watch.states().get('SISUPAC-1').state, 'resolved');
+});
