@@ -10,7 +10,8 @@ const issue = (id, o = {}) => ({ id, center: '100', text: id, priority: 'HIGH', 
 const ISSUES = [issue('INC1'), issue('INC2', { prio: true }), issue('INC3', { assignee: 'ANA LOPEZ GARCIA', status: 'PENDING' })];
 const WHO = { user: { id: 'u-ana', name: 'Ana López' }, accessToken: 'jwt' };
 const CATALOGS = { product: [['AYS BR', 'ECOM CADENAS', 'PACKING', '453-GESTIÓN'], ['AYS PL', 'ECOM ZARA', '', '']], operational: [['BUG DEL SISTEMA'], ['USUARIOS']] };
-const INCIDENT_CATALOGS = { ...CATALOGS, operational: [['BUG DEL SISTEMA']] };   // lo que ve un ticket de incidencia
+// lo que ve un ticket de incidencia: sin las de petición y, en producto, cada uno también con el nombre simulado GESTION
+const INCIDENT_CATALOGS = { product: [...CATALOGS.product, ['AYS BR', 'ECOM CADENAS', 'PACKING', 'GESTION'], ['AYS PL', 'ECOM ZARA', '', 'GESTION']], operational: [['BUG DEL SISTEMA']] };
 
 const setup = (claims = [], { issues = ISSUES, broken, transfers = [], rules = [], who = WHO, jira, jiraUrl, remedyFails, teamNotes, catalogs = CATALOGS, linkable = true, done = [], jiraApi, jiraComments } = {}) => {
   const calls = [];
@@ -258,7 +259,7 @@ test('POST /csv: carga el cuerpo con el nombre del fichero; sin nombre .csv, 400
 const note = (tag) => ({ at: '2026-10-28 10:00', who: 'ANA', text: `[${tag}] hecho` });
 const NOTES = ['SITUACION INICIAL', 'RECURRENCIA', 'ANTECEDENTES', 'ANALISIS', 'DIAGNOSTICO'].map(note);
 // la de Ana, con las notas del método y la categorización completa (con título): se puede resolver
-const CATEGORIZED = { summary: '100497 Alta - Lentitud en packing', categorization: { product: ['AYS PL', 'ECOM ZARA', ''], productName: '', operational: 'BUG DEL SISTEMA' } };
+const CATEGORIZED = { summary: '100497 Alta - Lentitud en packing', categorization: { product: ['AYS PL', 'ECOM ZARA', ''], productName: 'GESTION', operational: 'BUG DEL SISTEMA' } };
 const ANA = { assignee: 'ANA LOPEZ GARCIA', category: 'ECOM', worklog: NOTES, ...CATEGORIZED };
 const RES = [...ISSUES, issue('INC4', { ...ANA, status: 'IN_PROGRESS' }), issue('INC5', { ...ANA, status: 'RESOLVED' }), issue('INC6', { ...ANA, worklog: NOTES.slice(0, -1) })];
 const SEND = { category: 'bug', note: 'Se relanza', what: 'Se paró', how: 'Se relanzó', prevent: 'Corrección pedida', lang: 'es' };
@@ -535,7 +536,7 @@ test('PUT /:id/categorization: todo cubierto va a Remedy; lo que falta, de otra 
 test('PUT /:id/categorization: en un ticket de incidencia, una categoría de petición no vale', async () => {
   const issues = [...ISSUES, issue('INC9', { assignee: 'Ana López', summary: '100297 Alta ECOM CADENAS BR 287', serviceType: 'User Service Restoration' })];
   const { call, writes } = setup([], { issues });
-  const r = await call('PUT', ['INC9', 'categorization'], { title: '', product: ['AYS PL', 'ECOM ZARA', '', ''], operational: ['USUARIOS'] });
+  const r = await call('PUT', ['INC9', 'categorization'], { title: '', product: ['AYS PL', 'ECOM ZARA', '', 'GESTION'], operational: ['USUARIOS'] });
   assert.deepEqual([r.status, r.body.error], [400, 'Falta por cubrir: Categoría operacional.']);
   assert.equal(writes.length, 0);
 });

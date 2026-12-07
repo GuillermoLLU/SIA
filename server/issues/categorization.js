@@ -24,10 +24,20 @@ const REQUEST_TYPES = new Set(['User Service Request']);
 export const REQUEST_CATEGORIES = ['TAREA PROGRAMADA', 'USUARIOS', 'POS.ALMACENAMIENTO', 'MAESTROS', 'CANCEL Y CIERRES', 'SOPORTE FUNCIONAL', 'OTRAS SOLICITUDES'];
 const REQUEST = new Set(REQUEST_CATEGORIES);
 export const isRequest = (serviceType) => REQUEST_TYPES.has(String(serviceType ?? '').trim());
-// El catálogo de un ticket: el operacional, solo con las categorías de su tipo (las de petición, por su nivel 3)
+// El nombre de producto, de momento simulado: GESTION, con cualquier producto (hasta leerlo de Remedy; el Remedy falso
+// lo acepta igual, server/entorno-falso/remedy/remedy.js). Lo usa también la categorización de bug al escalar a un N3.
+export const MOCK_PRODUCT_NAME = 'GESTION';
+// cada producto (sus tres niveles, sin repetir) con el nombre simulado, además de los que traiga el catálogo
+const withMockName = (rows) => {
+  const products = new Map(rows.filter((r) => r[0]).map((r) => [r.slice(0, 3).join('\u0000'), r.slice(0, 3)]));
+  const known = new Set(rows.map((r) => r.join('\u0000')));
+  return [...rows, ...[...products.values()].map((p) => [...p, MOCK_PRODUCT_NAME]).filter((r) => !known.has(r.join('\u0000')))];
+};
+// El catálogo de un ticket: el de producto, con el nombre simulado; el operacional, solo con las categorías de su tipo
+// (las de petición, por su nivel 3)
 export const catalogFor = (catalog, serviceType) => {
   const request = isRequest(serviceType);
-  return { ...catalog, operational: catalog.operational.filter((r) => REQUEST.has(r[0]) === request) };
+  return { product: withMockName(catalog.product), operational: catalog.operational.filter((r) => REQUEST.has(r[0]) === request) };
 };
 const SEP = ' - ';
 const PRODUCT_LABELS = ['Producto · nivel 1', 'Producto · nivel 2', 'Producto · nivel 3', 'Nombre de producto'];

@@ -74,7 +74,11 @@ test('catalogFor: un ticket de incidencia, sin las categorías de petición; uno
   assert.deepEqual(third(catalogFor(catalog, 'Infrastructure Event')), ['BUG DEL SISTEMA', 'TEC']);
   assert.deepEqual(third(catalogFor(catalog, '')), ['BUG DEL SISTEMA', 'TEC'], 'sin tipo, de incidencia');
   assert.deepEqual(third(catalogFor(catalog, 'User Service Request')), ['USUARIOS', 'TAREA PROGRAMADA']);
-  assert.equal(catalogFor(catalog, '').product, PRODUCT, 'la de producto, igual');
+  // la de producto, con el nombre simulado GESTION para cada producto (sus tres niveles)
+  const product = catalogFor(catalog, '').product;
+  assert.deepEqual(product.slice(0, PRODUCT.length), PRODUCT, 'lo que traía, igual');
+  assert.ok(product.slice(PRODUCT.length).every((r) => r[3] === 'GESTION'), 'y, detrás, con GESTION');
+  assert.equal(new Set(product.slice(PRODUCT.length).map((r) => r.slice(0, 3).join('|'))).size, product.length - PRODUCT.length, 'una por producto');
   assert.deepEqual([isRequest('User Service Request'), isRequest(' User Service Request '), isRequest('User Service Restoration')], [true, true, false]);
   assert.equal(REQUEST_CATEGORIES.length, 7);
 });
