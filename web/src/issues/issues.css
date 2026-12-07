@@ -1096,3 +1096,7 @@ body.top-nav:not(.brand-nav) .iss-work-page { padding-top: calc(var(--topbar-h) 
 .rc-node.done { border-style: dashed; }
 .rc-node.done .rc-node-role { color: var(--iss-ok); }
 .rc-days { min-width: 200px; }
+/* el paso de «Buscar relaciones» y los antecedentes que ya tiene su grupo */
+.rc-step { font-size: 12px; color: var(--text-low); }
+.rc .rv-cap > .rc-group { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 10px 12px; font-size: 13px; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+.rc-group p { flex: 1; min-width: 260px; margin: 0; }
