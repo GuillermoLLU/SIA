@@ -158,10 +158,18 @@ export const readAction = (key, values) => {
 export const jiraIntro = (j) => {
   if (!j?.jira) return `<p class="iss-act-note">${esc(j?.jiraError || 'No se ha podido leer su Jira.')}</p>`;
   const d = j.jira;
-  const c = j.closing;   // el comentario de cierre del equipo (no los de soporte)
+  const c = j.closing || d.comments?.[0] || null;   // el comentario de cierre: el último del Jira
+  const at = (s) => (s ? `${esc(s.slice(8, 10))}/${esc(s.slice(5, 7))} ${esc(s.slice(11, 16))}` : '');
+  const fact = (label, value) => (value ? `<div><dt>${label}</dt><dd>${esc(value)}</dd></div>` : '');
   return `<div class="iss-jira-intro">
-      <p><b class="iss-mono">${esc(d.key)}</b> · ${esc(d.status)}${d.resolved ? ` · resuelto el ${esc(d.resolved.slice(8, 10))}/${esc(d.resolved.slice(5, 7))} ${esc(d.resolved.slice(11, 16))}` : ''}${j.url ? ` · <a href="${esc(j.url)}" target="_blank" rel="noopener">Abrir en Jira ↗</a>` : ''}</p>
+      <p><b class="iss-mono">${esc(d.key)}</b> · ${esc(d.status)}${d.resolved ? ` · resuelto el ${at(d.resolved)}` : ''}${j.url ? ` · <a href="${esc(j.url)}" target="_blank" rel="noopener">Abrir en Jira ↗</a>` : ''}</p>
       <p class="iss-jira-sum">${esc(d.summary)}</p>
-      ${c ? `<p class="iss-jira-c"><small>Comentario de cierre · ${esc(c.by)}</small>${esc(c.text)}</p>` : '<p class="iss-jira-c"><small>El equipo no dejó comentario de cierre</small></p>'}
+      ${c ? `<p class="iss-jira-c"><small>Comentario de cierre · ${esc(c.by)}${c.at ? ` · ${at(c.at)}` : ''}</small>${esc(c.text)}</p>` : '<p class="iss-jira-c"><small>El Jira no tiene comentarios</small></p>'}
+      <details class="iss-jira-more"><summary>Ver el detalle del Jira</summary>
+        <dl class="iss-jira-facts">${fact('Prioridad', d.priority)}${fact('Tipo', d.type)}${fact('Equipo', d.team || d.project)}${fact('Asignado', d.assignee || 'Nadie')}${fact('Abierto', at(d.created))}</dl>
+        <p class="iss-jira-c"><small>Descripción</small>${esc(d.description || 'Sin descripción.')}</p>
+        ${(d.comments || []).map((x) => `<p class="iss-jira-c"><small>${esc(x.by)}${x.at ? ` · ${at(x.at)}` : ''}</small>${esc(x.text)}</p>`).join('')}
+        ${d.total > (d.comments || []).length ? `<p class="iss-jira-c"><small>Los ${(d.comments || []).length} últimos de ${d.total} comentarios</small></p>` : ''}
+      </details>
     </div>`;
 };

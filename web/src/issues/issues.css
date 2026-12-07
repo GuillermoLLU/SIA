@@ -1140,3 +1140,11 @@ body.top-nav:not(.brand-nav) .iss-work-page { padding-top: calc(var(--topbar-h) 
 .iss-jira-c { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); }
 .iss-jira-c small { display: block; color: var(--text-low); }
 .iss-big-still.ok { color: #fff; background: #178329; }
+/* el detalle del Jira, desplegable en las ventanas de diagnosticar y reabrir */
+.iss-jira-more { display: flex; flex-direction: column; gap: 6px; }
+.iss-jira-more summary { cursor: pointer; color: var(--accent); font-size: 12.5px; }
+.iss-jira-more[open] { max-height: 40vh; overflow-y: auto; }
+.iss-jira-facts { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 6px 0; font-size: 12px; }
+.iss-jira-facts div { display: flex; gap: 4px; }
+.iss-jira-facts dt { color: var(--text-low); }
+.iss-jira-facts dd { margin: 0; }

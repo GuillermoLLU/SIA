@@ -25,6 +25,10 @@ test('diagnosticar y reabrir: sus ventanas, con lo que dice su Jira y, al diagno
   const reopen = actionForm('reopen', 'INC1', { intro: jiraIntro(j) });
   assert.ok(reopen.includes('<h3>Reabrir escalado</h3>') && reopen.includes('class="lab-btn primary" disabled>Reabrir</button>'), 'el motivo, obligatorio');
   assert.ok(jiraIntro({ jiraError: 'No se llega a Jira' }).includes('No se llega a Jira'));
+  // el comentario de cierre (el último del Jira) y, desplegable, el detalle
+  const intro = jiraIntro({ ...j, jira: { ...j.jira, description: 'Falla <ERA>', comments: [{ by: 'Equipo', at: '2026-12-07 18:17:34', text: 'Resuelto por el aire' }, { by: 'Soporte', at: '2026-12-07 18:16:19', text: 'Reclamación' }], total: 9 } });
+  assert.ok(intro.includes('<small>Comentario de cierre · Equipo · 07/12 18:17</small>Resuelto por el aire'));
+  assert.ok(intro.includes('<summary>Ver el detalle del Jira</summary>') && intro.includes('Falla &lt;ERA&gt;') && intro.includes('Los 2 últimos de 9 comentarios'));
 });
 
 test('actionsFor: pendiente de un tercero, reclamarle; dividir, traspasar y devolver, solo si es mía en SIA', () => {
