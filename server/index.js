@@ -352,7 +352,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['POST :id release', rutaDevolverALaCola(platform)],
     ['POST :id take', rutaPasarAMiMesa(conRemedy)],
     ['POST :id transfer', rutaTraspasarIssue(conLaFoto)],
-    ['POST :id notes', rutaAnotarIssue(platform)],
+    ['POST :id notes', rutaAnotarIssue(conRemedy)],
     ['PUT :id notes :n', rutaEditarNota(platform)],
     ['GET :id resolve', rutaAbrirResolver(conBorradores)],
     ['POST :id resolve', rutaResolverIssue(conBorradores)],

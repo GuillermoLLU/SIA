@@ -1,14 +1,11 @@
 import { failed, json, readBody } from '../../shared/http.js';
 import { ID_DE_ISSUE, NO_EXISTE } from '../compartido/constantes.js';
-import { notaNueva, problemaDeLaNota } from './ayudantes.js';
+import { anotarIssue } from './ayudantes-anotar.js';
 
-export const rutaAnotarIssue = (platform) => async (req, res, [id], { accessToken }) => {
+export const rutaAnotarIssue = (piezas) => async (req, res, [id], quien) => {
   if (!ID_DE_ISSUE.test(id)) return json(res, 404, { error: NO_EXISTE });
   try {
-    const cuerpo = (await readBody(req)) ?? {};
-    const problema = problemaDeLaNota(cuerpo);
-    if (problema) return json(res, 400, { error: problema });
-    return json(res, 200, { id: await platform.rpc(accessToken, 'platform_add_issue_note', { p_issue: id, ...notaNueva(cuerpo) }) });
+    return json(res, 200, await anotarIssue(piezas, quien, id, (await readBody(req)) ?? {}));
   } catch (error) {
     return failed(json, res, error);
   }
