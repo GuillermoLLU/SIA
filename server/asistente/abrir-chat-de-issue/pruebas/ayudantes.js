@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { carpetaTemporal } from '../../compartido/pruebas/ayudantes-carpetas.js';
 import { abiertosFalsos } from '../../compartido/pruebas/ayudantes-socket.js';
 import { crearAbrirChatDeIssue } from '../abrir-chat-de-issue.js';
 import { FOTO_FIJA } from './constantes.js';
@@ -10,15 +9,10 @@ export const ponerFoto = (casa) => {
   fs.copyFileSync(FOTO_FIJA, path.join(casa, 'workspace', 'issues', 'foto.json'));
 };
 
-export const fotoEn = (t, contenido) => {
-  const foto = path.join(carpetaTemporal(t), 'foto.json');
-  fs.writeFileSync(foto, contenido);
-  return foto;
-};
-
 export const conIssue = ({ permitido = true, chats = [] } = {}) => {
   const pasos = [];
   const quienes = [];
+  const buscadas = [];
   const { abiertos, listas } = abiertosFalsos(...chats);
   const abrir = crearAbrirChatDeIssue({
     abiertos,
@@ -27,7 +21,10 @@ export const conIssue = ({ permitido = true, chats = [] } = {}) => {
       quienes.push(req);
       return permitido;
     },
-    foto: FOTO_FIJA,
+    buscar: (id) => {
+      buscadas.push(id);
+      return JSON.parse(fs.readFileSync(FOTO_FIJA, 'utf8')).issues.find((issue) => issue.id === id) ?? null;
+    },
     lanzar: (conexion, datos) => {
       pasos.push(['lanzar', datos]);
       quienes.push(conexion);
@@ -35,5 +32,5 @@ export const conIssue = ({ permitido = true, chats = [] } = {}) => {
     },
     ponerseAlDia: ({ id }) => pasos.push(['al día', id]),
   });
-  return { pasos, quienes, listas, abrir };
+  return { pasos, quienes, buscadas, listas, abrir };
 };

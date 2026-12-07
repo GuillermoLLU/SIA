@@ -298,7 +298,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
   });
   const empezarChat = crearEmpezarChat({
     abrirChat: crearAbrirChat({ permiso: permisoDeChat, lanzar: lanzarChat }),
-    abrirChatDeIssue: crearAbrirChatDeIssue({ permiso: permisoDeChat, foto: ficheroDeLaFoto, abiertos, lanzar: lanzarChat, ponerseAlDia }),
+    abrirChatDeIssue: crearAbrirChatDeIssue({ permiso: permisoDeChat, buscar: foto.buscar, abiertos, lanzar: lanzarChat, ponerseAlDia }),
   });
   const seguirLosChats = crearSeguirLosChats({ abiertos, seguir: seguirConSesion });
   const atenderConexion = crearAtenderConexion({

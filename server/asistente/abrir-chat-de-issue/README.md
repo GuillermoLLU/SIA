@@ -6,12 +6,12 @@ El primer mensaje (`ayudantes-issue.js`) lleva el título, el centro, la critici
 
 ## Cómo se invoca
 
-`crearAbrirChatDeIssue({ permiso, foto, abiertos, lanzar, ponerseAlDia })` → `async (conexion, { issue, knowledge, projects })`, desde `server/index.js`, con [permiso-de-chat](../permiso-de-chat/), el fichero de la foto de las issues, los chats abiertos, [lanzar-chat](../lanzar-chat/) y [ponerse-al-dia](../ponerse-al-dia/), que se la da a [empezar-chat](../empezar-chat/).
+`crearAbrirChatDeIssue({ permiso, buscar, abiertos, lanzar, ponerseAlDia })` → `async (conexion, { issue, knowledge, projects })`, desde `server/index.js`, con [permiso-de-chat](../permiso-de-chat/), la búsqueda de una issue en la foto de las issues, los chats abiertos, [lanzar-chat](../lanzar-chat/) y [ponerse-al-dia](../ponerse-al-dia/), que se la da a [empezar-chat](../empezar-chat/).
 
 ## De qué depende
 
-- Dato ajeno: la foto de las issues (`foto.json`, del dominio [incidencias](../../incidencias/)), que lee ella del fichero cada vez que se abre un chat (`ayudantes-foto.js`); si no está o no se puede leer, la issue no está.
+- Dato ajeno: la foto de las issues, del dominio [incidencias](../../incidencias/) (de Remedy o, sin él, del CSV), en la que busca la issue por su id (`buscar`, el `buscar` de `compartido/foto.js` de incidencias, que le da la composición) cada vez que se abre un chat; con un id que no es de una issue no la busca, y si no está en la foto, la issue no está.
 - Compartido de asistente: `compartido/mandar.js` (`mandar`) y `compartido/enganchar.js` (`enganchar`); y, solo en las pruebas, `compartido/pruebas/ayudantes-socket.js` (`conexionFalsa`, `abiertosFalsos` y `abiertoFalso`) y `compartido/pruebas/ayudantes-e2e-chat.js` (`abrirSocket`).
 - Compartido global, solo en las pruebas: `shared/pruebas/constantes.js` (`E2E`).
 
-En sus pruebas, `pruebas/foto.json` es la foto fija con la que se abre el chat, y el e2e la pone en el workspace del bridge.
+En sus pruebas, `pruebas/foto.json` es la foto fija en la que busca la issue, y el e2e la pone en el workspace del bridge, del que la lee la foto de incidencias.
