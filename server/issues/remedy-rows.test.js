@@ -15,6 +15,7 @@ test('localTime: de ISO a la hora local de la consulta; sin fecha, vacío', () =
 test('las consultas: las del grupo abiertas o resueltas desde una fecha, y varias incidencias de una vez', () => {
   assert.equal(incidentsQuery('2026-11-01T00:00:00.000Z'), `'Assigned Group' = "AYS SOPORTE" AND ('Status' < "Resolved" OR 'Last Resolved Date' >= "2026-11-01T00:00:00.000Z")`);
   assert.equal(byNumbers(['INC1', 'IN"C2']), `'Incident Number' = "INC1" OR 'Incident Number' = "IN""C2"`);
+  assert.equal(byNumbers(['INC1'], 'Request ID01'), `'Request ID01' = "INC1"`);
 });
 
 test('toRow: una incidencia de Remedy es la fila de la consulta que ya entiende SIA', () => {
@@ -46,4 +47,11 @@ test('toRow: una incidencia de Remedy es la fila de la consulta que ya entiende 
 test('toRow: sin notas ni historial, vacíos; sin datos, textos vacíos', () => {
   const row = toRow({ 'Incident Number': 'INC1', Status: 'Pending' });
   assert.deepEqual([row.WORKLOG_DETAIL, row.AUDIT_DETAIL, row.SUMMARY, row.REPORTEDDATE, row.STATUS], ['', '', '', '', 'PENDING']);
+});
+
+test('toRow: la recurrencia de Remedy, su padre y sus hijas, llega a la issue; sin ella, vacía', () => {
+  const issue = toIssue(toRow({ 'Incident Number': 'INC2', Status: 'Assigned' }, [], [], { parent: 'INC1', children: ['INC3', 'INC4'] }));
+  assert.deepEqual([issue.parent, issue.children], ['INC1', ['INC3', 'INC4']]);
+  const alone = toIssue(toRow({ 'Incident Number': 'INC2', Status: 'Assigned' }));
+  assert.deepEqual([alone.parent, alone.children], ['', []]);
 });

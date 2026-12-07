@@ -34,11 +34,12 @@ const detail = (list, newest) => list
 export const incidentsQuery = (since, group = GROUP) =>
   `'Assigned Group' = "${group}" AND ('Status' < "Resolved" OR 'Last Resolved Date' >= "${since}")`;
 
-// Las notas o el historial de varias incidencias, de una vez
-export const byNumbers = (numbers) => numbers.map((n) => `'Incident Number' = "${n.replace(/"/g, '""')}"`).join(' OR ');
+// Las notas, el historial o las relaciones de varias incidencias, de una vez (field: el campo con su número)
+export const byNumbers = (numbers, field = 'Incident Number') => numbers.map((n) => `'${field}' = "${n.replace(/"/g, '""')}"`).join(' OR ');
 
-// incident, worklogs y audit: los values de HPD:IncidentInterface, HPD:WorkLog y HPD:HelpDesk_AuditLogSystem
-export const toRow = (incident, worklogs = [], audit = []) => {
+// incident, worklogs y audit: los values de HPD:IncidentInterface, HPD:WorkLog y HPD:HelpDesk_AuditLogSystem;
+// family: su recurrencia en Remedy, { parent: INC… | '', children: [INC…] } (PARENT y CHILDREN)
+export const toRow = (incident, worklogs = [], audit = [], family = { parent: '', children: [] }) => {
   const v = (f) => text(incident[f]);
   const tier = (n) => v(`Product Categorization Tier ${n}`);
   return {
@@ -62,7 +63,9 @@ export const toRow = (incident, worklogs = [], audit = []) => {
     PRODUCTTIER3: v('Product Categorization Tier 3'),
     PRODUCTNAME: v('Product Name'),
     OPERATIONAL: v('Categorization Tier 3'),
-    SERVICETYPE: v('Service Type'),   // el tipo del ticket (incidencia o petición), que la consulta no trae
+    SERVICETYPE: v('Service Type'),
+    PARENT: family.parent || '',
+    CHILDREN: family.children.join('|'),   // el tipo del ticket (incidencia o petición), que la consulta no trae
     RESOLUTION: v('Resolution'),
     VENDORTICKETNUMBER: v('Vendor Ticket Number'),
     CHILDREQUEST: v('Child Request'),

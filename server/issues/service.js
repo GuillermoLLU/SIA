@@ -16,6 +16,7 @@ import { forGroups, originArg } from './origin.js';
 import { teamEscalations } from './escalations.js';
 import { searchIssues } from './search.js';
 import { takeValues, startSteps, START_TAG } from './take.js';
+import { recurrenceOf, linkProblem, linkedNote, rootOf } from './recurrence.js';
 import { splitTitle, titleMax, cleanCategorization, categorizationValues, catalogFor } from './categorization.js';
 
 const WEEKS = 12;
@@ -74,6 +75,30 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
     const issue = await mine(who, id, 'escalar');
     if (!ESCALABLE.has(issue.status)) throw fail('Esta issue ya espera a un tercero o está cerrada.', 409);
     return issue;
+  };
+
+  // Una nota (privada, interna o pública, con su etiqueta o sin ella: notes.js) → { id, remedy, started?, warning? }.
+  // La interna o pública va también a Remedy (remedy: si ha llegado); si no la acepta, se queda en SIA y se avisa (warning),
+  // sin error: reintentarla la duplicaría en SIA. La de situación inicial empieza el trabajo: una
+  // Asignada pasa a En curso en Remedy (take.js; started: la issue ha cambiado, la web la relee).
+  const addNote = async ({ user, accessToken: jwt }, id, note) => {
+    const problem = tagProblem(note.tag, source.load().issues.find((i) => i.id === id));
+    if (problem) throw fail(problem);
+    const noteId = await platform.rpc(jwt, 'platform_add_issue_note', { p_issue: id, p_body: note.body, p_visibility: note.visibility, p_tag: note.tag });
+    const values = remedyNote(note);
+    if (!values) return { id: noteId, remedy: false };
+    const issue = source.load().issues.find((i) => i.id === id);
+    let remedy;
+    try { remedy = await source.note(id, values); } catch (e) {
+      return { id: noteId, remedy: false, warning: `Nota guardada en SIA, pero no en Remedy: ${e.message}` };
+    }
+    const steps = remedy && note.tag === START_TAG && issue ? startSteps(issue, user.name) : [];
+    try {
+      for (const values of steps) await source.write(id, values);
+    } catch (e) {
+      return { id: noteId, remedy, started: false, warning: `Nota guardada, pero Remedy no ha pasado ${id} a En curso: ${e.message}` };
+    }
+    return { id: noteId, remedy, ...(steps.length ? { started: true } : {}) };
   };
 
   return {
@@ -142,29 +167,7 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
     // con el origen de la issue: la base solo la deja pasar a quien tiene ese conocimiento
     transfer: ({ accessToken: jwt }, id, { to, comment }) =>
       platform.rpc(jwt, 'platform_transfer_issue', { p_issue: id, p_to: to, p_comment: comment, ...originArg(source.load().issues, id) }),
-    // una nota (privada, interna o pública, con su etiqueta o sin ella: notes.js) → { id, remedy, warning? }.
-    // → { id, remedy, started?, warning? }. La interna o pública va también a Remedy (remedy: si ha llegado); si no la acepta, se queda en SIA y se avisa (warning),
-    // sin error: reintentarla la duplicaría en SIA. La de situación inicial empieza el trabajo: una
-    // Asignada pasa a En curso en Remedy (take.js; started: la issue ha cambiado, la web la relee).
-    async addNote({ user, accessToken: jwt }, id, note) {
-      const problem = tagProblem(note.tag, source.load().issues.find((i) => i.id === id));
-      if (problem) throw fail(problem);
-      const noteId = await platform.rpc(jwt, 'platform_add_issue_note', { p_issue: id, p_body: note.body, p_visibility: note.visibility, p_tag: note.tag });
-      const values = remedyNote(note);
-      if (!values) return { id: noteId, remedy: false };
-      const issue = source.load().issues.find((i) => i.id === id);
-      let remedy;
-      try { remedy = await source.note(id, values); } catch (e) {
-        return { id: noteId, remedy: false, warning: `Nota guardada en SIA, pero no en Remedy: ${e.message}` };
-      }
-      const steps = remedy && note.tag === START_TAG && issue ? startSteps(issue, user.name) : [];
-      try {
-        for (const values of steps) await source.write(id, values);
-      } catch (e) {
-        return { id: noteId, remedy, started: false, warning: `Nota guardada, pero Remedy no ha pasado ${id} a En curso: ${e.message}` };
-      }
-      return { id: noteId, remedy, ...(steps.length ? { started: true } : {}) };
-    },
+    addNote,
     // editar una nota propia, dentro de su plazo (notes.js) → { ok } | { error }
     async editNote({ user, accessToken: jwt }, id, noteId, body) {
       const notes = await platform.rpc(jwt, 'platform_issue_notes', { p_issue: id });
@@ -175,15 +178,16 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
     },
     // su histórico en SIA: movimientos y notas, por orden (timeline.js)
     timeline: ({ accessToken: jwt }, id) => timelineOf(jwt, id),
-    // → { issue (con claimedBy), sameCenter, timeline } | null si ya no está en la foto
-    async get({ accessToken: jwt }, id) {
+    // → { issue (con claimedBy), recurrence, timeline } | null si ya no está en la foto. recurrence: la pestaña
+    // Recurrencia (recurrence.js) y si se enlaza desde aquí (editable: de mi mesa)
+    async get({ user, accessToken: jwt }, id) {
       const { issues, claims } = await snapshot(jwt);
       const issue = issues.find((i) => i.id === id);
       if (!issue) return null;
       const holder = claims.find((c) => c.issue_id === id);
       return {
         issue: { ...issue, claimedBy: holder ? { id: holder.user_id, name: holder.user_name, at: holder.claimed_at } : null },
-        sameCenter: issue.center ? issues.filter((i) => i.center === issue.center && i.id !== id).map(brief) : [],
+        recurrence: { ...recurrenceOf(issue, issues), editable: deskOf(issues, user, claims).some((i) => i.id === id) },
         timeline: await timelineOf(jwt, id),
       };
     },
@@ -232,6 +236,18 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       const f = quiet((d) => d.getImage(who.user.id, id, n), null);
       if (!f) throw fail('No existe.', 404);
       return { name: f.name, type: f.type, data: Buffer.from(f.data).toString('base64') };
+    },
+    // Enlazar como recurrencia de to: en Remedy, hija de la padre de to (la primera) y la nota [RECURRENCIA]
+    // → { ok, parent, warning? }
+    async linkRecurrence(who, id, { to } = {}) {
+      const issue = await mine(who, id, 'enlazar');
+      const target = source.load().issues.find((i) => i.id === to);
+      const problem = linkProblem(issue, target);
+      if (problem) throw fail(problem, 409);
+      const parent = rootOf(target);
+      if (!(await source.relate(id, parent))) throw fail('La recurrencia se enlaza en Remedy: configúralo en ⚙️ Configuración → Conexiones → Remedy.', 409);
+      const note = await addNote(who, id, { body: linkedNote(target), visibility: 'internal', tag: 'RECURRENCIA' });
+      return { ok: true, parent, ...(note.warning ? { warning: note.warning } : {}) };
     },
     // La pestaña Categorización → { title, titleMax, base, serviceType, editable, catalog }: el título y los
     // catálogos de Remedy para los desplegables, el operacional solo con las de su tipo de ticket

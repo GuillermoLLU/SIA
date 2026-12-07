@@ -9,15 +9,16 @@
 import { esc, svg } from '../ui/html.js';
 import { SEVERITY_ES, when, whenIso, whenLabel, newestFirst, age, pendingSince, stillInfo, escalatedLabel, statusInfo, historyLines, categorizationGroups } from './format.js';
 import { item } from './parts.js';
+import { recurrenceHtml } from './recurrence.js';
 import { waitHtml } from '../ui/wait.js';
 import { ACTIONS, actionsFor, CENTRE_ACTIONS } from './actions.js';
 import { notesPanelHtml, notesTab, notesCountOf, PHONE } from './notes-html.js';
 
 const WORK_TABS = [
   { key: 'detail', label: 'Detalle' },
-  { key: 'categorization', label: 'Categorización' },
   { key: 'notes', label: 'Seguimiento' },
-  { key: 'related', label: 'Relacionadas' },
+  { key: 'categorization', label: 'Categorización' },
+  { key: 'recurrence', label: 'Recurrencia' },
 ];
 
 // Las notas de trabajo de Remedy (worklog de la foto) en tarjetas: quién,
@@ -110,7 +111,7 @@ const pendingActs = (i, now, mine) => `<aside class="iss-card iss-pending-acts" 
       ${actionsFor(i, mine).map((key) => BIG_ACTION[key](i, now)).join('')}
     </aside>`;
 
-export const workScreen = ({ issue: i, sameCenter, timeline = [], now, mine, meId = null, tab = 'detail' }) => `<div class="iss-page iss-work-page">
+export const workScreen = ({ issue: i, recurrence, timeline = [], now, mine, meId = null, tab = 'detail' }) => `<div class="iss-page iss-work-page">
   <header class="iss-work-h">
     <button class="lab-btn primary" data-back>Volver al panel</button>
     <h2 title="${esc(i.text)}">${esc(i.text)}</h2>
@@ -120,7 +121,7 @@ export const workScreen = ({ issue: i, sameCenter, timeline = [], now, mine, meI
   <div class="iss-work">
     <section class="iss-card iss-work-main">
       <div class="iss-wtabs" role="tablist">
-        ${WORK_TABS.map((t) => `<button role="tab" data-wtab="${t.key}" aria-selected="${t.key === tab}">${t.key === 'notes' ? notesTab(notesCountOf({ worklog: i.worklog, timeline })) : t.label}${t.key === 'related' && sameCenter.length ? `<span>${sameCenter.length}</span>` : ''}</button>`).join('')}
+        ${WORK_TABS.map((t) => `<button role="tab" data-wtab="${t.key}" aria-selected="${t.key === tab}">${t.key === 'notes' ? notesTab(notesCountOf({ worklog: i.worklog, timeline })) : t.label}${t.key === 'recurrence' && recurrence.candidates.length ? `<span>${recurrence.candidates.length}</span>` : ''}</button>`).join('')}
       </div>
 
       <div class="iss-wpanel" data-wpanel="detail"${tab === 'detail' ? '' : ' hidden'}>
@@ -155,12 +156,8 @@ export const workScreen = ({ issue: i, sameCenter, timeline = [], now, mine, meI
       <div class="iss-wpanel nt-panel" data-wpanel="notes"${tab === 'notes' ? '' : ' hidden'}>
         ${notesPanelHtml({ worklog: i.worklog, timeline, meId, now, critical: i.priority === 'CRITICAL' })}
       </div>
-      <div class="iss-wpanel" data-wpanel="related"${tab === 'related' ? '' : ' hidden'}>
-        ${i.related ? `<h4 class="iss-sub">Enlazadas en Remedy</h4><p class="iss-linked">${i.related.split('|').map((x) => `<span>${esc(x.trim())}</span>`).join('')}</p>` : ''}
-        <h4 class="iss-sub">Del mismo centro <span class="iss-low">· ${sameCenter.length}</span></h4>
-        ${sameCenter.length ? `<div class="iss-items">${sameCenter.map((x) => item(x, 'doing', now)).join('')}</div>` : '<p class="iss-empty">Ninguna otra abierta de este centro.</p>'}
-        <h4 class="iss-sub">Parecidas <span class="iss-badge">Por conectar</span></h4>
-        <p class="iss-pending">Incidencias de otros centros con el mismo problema y cómo se resolvieron.</p>
+      <div class="iss-wpanel" data-wpanel="recurrence"${tab === 'recurrence' ? '' : ' hidden'}>
+        ${recurrenceHtml({ recurrence, related: i.related, now })}
       </div>
 
     </section>

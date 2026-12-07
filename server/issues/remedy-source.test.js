@@ -121,3 +121,16 @@ test('catalogs: los dos catálogos de Remedy como filas, leídos una vez por hor
   settings.current = { baseUrl: '', user: '', password: '' };
   assert.equal(await source.catalogs(), null);
 });
+
+test('relate: enlaza en Remedy la hija con su padre y la siguiente lectura trae la familia; sin Remedy, no', async (t) => {
+  const { source, settings } = await setup(t);
+  await source.fresh();
+  assert.equal(await source.relate('INC000000900002', 'INC000000900001'), true);
+  await source.fresh();
+  const find = (id) => source.load().issues.find((i) => i.id === id);
+  assert.equal(find('INC000000900002').parent, 'INC000000900001');
+  assert.deepEqual(find('INC000000900001').children, ['INC000000900002']);
+  assert.ok(find('INC000000900002').changes, 'y su historial sigue');
+  settings.current = { baseUrl: '', user: '', password: '' };
+  assert.equal(await source.relate('INC000000900003', 'INC000000900001'), false);
+});

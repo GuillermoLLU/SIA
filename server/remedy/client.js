@@ -15,7 +15,9 @@
 export const FORMS = {
   INCIDENT: 'HPD:IncidentInterface', WORKLOG: 'HPD:WorkLog', AUDIT: 'HPD:HelpDesk_AuditLogSystem',
   PRODUCT_CATALOG: 'PCT:Product Catalog', OPERATIONAL_CATALOG: 'CFG:Operational Catalog',
+  ASSOCIATION: 'HPD:Associations',   // las relaciones: la recurrencia, hija (Request ID01) de su padre (Request ID02)
 };
+const DUPLICATE_OF = 'Duplicate of';
 
 const fail = (message, status = 503) => Object.assign(new Error(message), { status });
 
@@ -106,6 +108,10 @@ export const createRemedyClient = ({ config, fetch = globalThis.fetch }) => {
     // Añadir una nota de trabajo a una incidencia (INC…) → values: { 'Detailed Description', 'View Access' }
     async addWorklog(number, values) {
       await request('POST', `entry/${encodeURIComponent(FORMS.WORKLOG)}`, { ...values, 'Incident Number': number });
+    },
+    // La recurrencia: relacionar la incidencia child como hija de parent (sus números, INC…)
+    async relate(child, parent) {
+      await request('POST', `entry/${encodeURIComponent(FORMS.ASSOCIATION)}`, { 'Request ID01': child, 'Request ID02': parent, 'Association Type01': DUPLICATE_OF });
     },
     // Cambiar campos de una incidencia por su número (INC…): Remedy la escribe por su Request ID
     async updateIncident(number, values) {

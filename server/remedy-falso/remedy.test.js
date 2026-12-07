@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createRemedy, emptyData, nextId, INCIDENT, WORKLOG, AUDIT, PRODUCT_CATALOG, OPERATIONAL_CATALOG, SUMMARY_MAX } from './remedy.js';
+import { createRemedy, emptyData, nextId, INCIDENT, WORKLOG, AUDIT, PRODUCT_CATALOG, OPERATIONAL_CATALOG, ASSOCIATION, SUMMARY_MAX } from './remedy.js';
 
 const WRITE = { login: 'escritura', access: 'write' };
 const READ = { login: 'lectura', access: 'read' };
@@ -199,4 +199,35 @@ test('los datos de antes de los catálogos los montan al abrirse', () => {
   assert.deepEqual([data.productCatalog.length, data.operationalCatalog.length], [1, 29]);
   createRemedy(data);
   assert.equal(data.operationalCatalog.length, 29, 'al volver a abrirse, no se repiten');
+});
+
+// Recurrencia: INC1 (padre), INC2 y una tercera
+const three = () => {
+  const data = emptyData();
+  for (const n of ['INC1', 'INC2', 'INC3']) data.incidents.push({ 'Request ID': nextId(data, INCIDENT), 'Incident Number': n, Status: 'Assigned' });
+  return { data, remedy: createRemedy(data, { now: NOW }) };
+};
+const link = (child, parent) => ({ 'Request ID01': child, 'Request ID02': parent, 'Association Type01': 'Duplicate of' });
+
+test('relacionar: la hija apunta a su padre, se lee como un formulario y queda en el historial de la hija', () => {
+  const { remedy, data } = three();
+  const id = remedy.create(WRITE, ASSOCIATION, link('INC2', 'INC1'));
+  assert.match(id, /^ASC\d{12}$/);
+  assert.deepEqual(remedy.search(READ, ASSOCIATION, { q: `'Request ID02' = "INC1"`, fields: ['Request ID01', 'Association Type01', 'Submitter'] }),
+    [{ 'Request ID01': 'INC2', 'Association Type01': 'Duplicate of', Submitter: 'escritura' }]);
+  assert.deepEqual(data.audit.map((a) => [a['Incident Number'], a.Log, a.User]), [['INC2', 'Duplicate of:  → INC1', 'escritura']]);
+});
+
+test('relacionar: una hija tiene una sola padre, no se relaciona consigo misma y la padre no es hija de otra', () => {
+  const { remedy } = three();
+  remedy.create(WRITE, ASSOCIATION, link('INC2', 'INC1'));
+  assert.throws(() => remedy.create(WRITE, ASSOCIATION, link('INC2', 'INC3')), rejected('BAD_VALUE', 'Request ID01'), 'ya tiene padre');
+  assert.throws(() => remedy.create(WRITE, ASSOCIATION, link('INC3', 'INC2')), rejected('BAD_VALUE', 'Request ID02'), 'su padre es hija');
+  assert.throws(() => remedy.create(WRITE, ASSOCIATION, link('INC1', 'INC3')), rejected('BAD_VALUE', 'Request ID01'), 'ya es padre de otras');
+  assert.throws(() => remedy.create(WRITE, ASSOCIATION, link('INC3', 'INC3')), rejected('BAD_VALUE', 'Request ID01'));
+  assert.throws(() => remedy.create(WRITE, ASSOCIATION, link('INC3', 'INC9')), rejected('BAD_VALUE', 'Request ID02'));
+  assert.throws(() => remedy.create(WRITE, ASSOCIATION, { 'Request ID01': 'INC3' }), rejected('REQUIRED', 'Request ID02'));
+  assert.throws(() => remedy.create(WRITE, ASSOCIATION, { ...link('INC3', 'INC1'), 'Association Type01': 'Related to' }), rejected('BAD_VALUE', 'Association Type01'));
+  assert.throws(() => remedy.create(READ, ASSOCIATION, link('INC3', 'INC1')), rejected('NO_WRITE'));
+  assert.equal(remedy.search(READ, ASSOCIATION).length, 1);
 });

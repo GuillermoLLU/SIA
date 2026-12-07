@@ -255,8 +255,6 @@
 .iss-linked { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; font-family: var(--font-mono); font-size: 12.5px; }
 .iss-linked span { padding: 2px 8px; border: 1px solid var(--border); }
 .iss-sub { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-size: 12px; font-weight: 600; color: var(--text); }
-.iss-badge { padding: 2px 8px; font-size: 11px; color: var(--text-low); border: 1px dashed var(--border); }
-.iss-pending { margin: 0; padding: 12px 14px; font-size: 12.5px; color: var(--text-low); background: color-mix(in srgb, var(--bg) 60%, var(--surface)); border: 1px dashed var(--border); }
 .iss-notes { padding: 14px 16px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; background: color-mix(in srgb, var(--bg) 50%, var(--surface)); border: 1px solid var(--border); }
 /* las notas de trabajo de Remedy: tarjetas plegables; abierta solo la más reciente */
 .iss-wl { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
@@ -1048,3 +1046,15 @@ body.top-nav:not(.brand-nav) .iss-work-page { padding-top: calc(var(--topbar-h) 
 .iss-cat-hint { font-size: 11.5px; line-height: 1.45; color: var(--text-low); }
 .iss-cat .iss-field > span { display: inline-flex; align-items: center; gap: 6px; }
 .iss-cat-type { margin: 0; font-size: 13px; }
+
+/* Recurrencia: cada candidata con su familia y su botón debajo */
+.iss-recur-state { margin: 0 0 12px; font-size: 13px; }
+.iss-recur-list { display: flex; flex-direction: column; gap: 8px; }
+.iss-recur-row { display: flex; flex-direction: column; gap: 6px; }
+.iss-recur-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-left: 4px; }
+.iss-recur-acts:empty { display: none; }
+.iss-recur-tag { font-size: 11.5px; padding: 2px 8px; color: var(--text-low); border: 1px solid var(--border); }
+.iss-recur-tag.padre { color: var(--accent); border-color: var(--accent); }
+.iss-recur-why { margin: 0; font-size: 12px; color: var(--text-low); }
+.iss-recur-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+.iss-recur-foot small { font-size: 12px; color: var(--text-low); }

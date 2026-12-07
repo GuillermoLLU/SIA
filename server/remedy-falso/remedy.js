@@ -11,6 +11,10 @@
 // - Catálogos de categorización, de producto y operacional: solo lectura; la
 //   categorización de una incidencia tiene que ser una de sus combinaciones. Los
 //   nombres de sus formularios están por confirmar con la API real.
+// - Relaciones (HPD:Associations): la recurrencia, una incidencia hija de su
+//   padre («Duplicate of»). Se leen y se añaden; una hija tiene una sola padre,
+//   y la padre no es a su vez hija de otra (la padre es la primera que nació).
+//   Su formulario y sus campos, por confirmar con la API real.
 //
 // Permisos por persona (access): 'write' lee y escribe, 'read' solo lee y
 // 'none' no ve nada. Un rechazo sale como lo daría Remedy (errors.js).
@@ -23,6 +27,9 @@ export const WORKLOG = 'HPD:WorkLog';
 export const AUDIT = 'HPD:HelpDesk_AuditLogSystem';
 export const PRODUCT_CATALOG = 'PCT:Product Catalog';
 export const OPERATIONAL_CATALOG = 'CFG:Operational Catalog';
+export const ASSOCIATION = 'HPD:Associations';
+export const DUPLICATE_OF = 'Duplicate of';   // la hija (Request ID01) es recurrencia de su padre (Request ID02)
+const ASSOCIATION_FIELDS = new Set(['Request ID01', 'Request ID02', 'Association Type01']);
 export const PRODUCT_FIELDS = ['Product Categorization Tier 1', 'Product Categorization Tier 2', 'Product Categorization Tier 3', 'Product Name'];
 // la categorización operacional es una sola categoría; Remedy la guarda en su nivel 3
 export const OPERATIONAL_FIELDS = ['Categorization Tier 3'];
@@ -43,8 +50,8 @@ const NOTE_FIELDS = new Set(['Incident Number', 'Description', 'Detailed Descrip
 const VENDOR_MAX = 50;   // lo que admite el campo en Remedy
 export const SUMMARY_MAX = 100;   // el resumen (Description), como en Helix
 
-const ID = { [INCIDENT]: 'Request ID', [WORKLOG]: 'Work Log ID', [AUDIT]: 'Request ID', [PRODUCT_CATALOG]: 'Request ID', [OPERATIONAL_CATALOG]: 'Request ID' };
-const PREFIX = { [INCIDENT]: '', [WORKLOG]: 'WLG', [AUDIT]: 'AUD', [PRODUCT_CATALOG]: 'PCT', [OPERATIONAL_CATALOG]: 'OPC' };
+const ID = { [INCIDENT]: 'Request ID', [WORKLOG]: 'Work Log ID', [AUDIT]: 'Request ID', [PRODUCT_CATALOG]: 'Request ID', [OPERATIONAL_CATALOG]: 'Request ID', [ASSOCIATION]: 'Association ID' };
+const PREFIX = { [INCIDENT]: '', [WORKLOG]: 'WLG', [AUDIT]: 'AUD', [PRODUCT_CATALOG]: 'PCT', [OPERATIONAL_CATALOG]: 'OPC', [ASSOCIATION]: 'ASC' };
 
 // sin catálogos: los monta la carga (seed.js) o, si faltan, createRemedy con lo que haya
 export const emptyData = () => ({ seq: 0, incidents: [], worklogs: [], audit: [] });
@@ -80,9 +87,10 @@ export const createRemedy = (data, { now = () => new Date() } = {}) => {
   // sin catálogos (datos de antes, o de prueba): se montan con lo que hay
   data.productCatalog ??= catalogOf(data, PRODUCT_CATALOG, PRODUCT_FIELDS);
   data.operationalCatalog = withOperationalCategories(data, data.operationalCatalog ?? catalogOf(data, OPERATIONAL_CATALOG, OPERATIONAL_FIELDS));
+  data.associations ??= [];   // los datos de antes de las relaciones
   const rows = (form) => {
     const all = { [INCIDENT]: data.incidents, [WORKLOG]: data.worklogs, [AUDIT]: data.audit,
-      [PRODUCT_CATALOG]: data.productCatalog, [OPERATIONAL_CATALOG]: data.operationalCatalog }[form];
+      [PRODUCT_CATALOG]: data.productCatalog, [OPERATIONAL_CATALOG]: data.operationalCatalog, [ASSOCIATION]: data.associations }[form];
     if (!all) throw remedyError('NO_FORM', form);
     return all;
   };
@@ -127,6 +135,32 @@ export const createRemedy = (data, { now = () => new Date() } = {}) => {
     return after;
   };
 
+  // La recurrencia: child (Request ID01) es hija de parent (Request ID02). La hija no tiene
+  // ya padre ni hijas, y la padre no es hija de otra; queda en el historial de la hija.
+  const incident = (number) => data.incidents.find((i) => i['Incident Number'] === number);
+  const parentOf = (number) => data.associations.find((a) => a['Request ID01'] === number && a['Association Type01'] === DUPLICATE_OF);
+  const relate = (user, all, values) => {
+    const denied = Object.keys(values).find((f) => !ASSOCIATION_FIELDS.has(f));
+    if (denied) throw remedyError('NO_WRITE', denied);
+    const { 'Request ID01': child, 'Request ID02': parent, 'Association Type01': type = DUPLICATE_OF } = values;
+    if (type !== DUPLICATE_OF) throw remedyError('BAD_VALUE', 'Association Type01');
+    for (const [f, v] of [['Request ID01', child], ['Request ID02', parent]]) {
+      if (blank(v)) throw remedyError('REQUIRED', f);
+      if (!incident(v)) throw remedyError('BAD_VALUE', f);
+    }
+    if (child === parent || parentOf(child) || data.associations.some((a) => a['Request ID02'] === child)) throw remedyError('BAD_VALUE', 'Request ID01');
+    if (parentOf(parent)) throw remedyError('BAD_VALUE', 'Request ID02');
+    const id = nextId(data, ASSOCIATION);
+    const at = now().toISOString();
+    all.push({ 'Association ID': id, 'Request ID01': child, 'Request ID02': parent, 'Association Type01': type, Submitter: user.login, 'Create Date': at });
+    const row = incident(child);
+    data.audit.push({
+      'Request ID': nextId(data, AUDIT), 'Original Request ID': row['Request ID'], 'Incident Number': child,
+      'Fields Changed': type, Log: `${type}:  → ${parent}`, User: user.login, 'Create Date': at,
+    });
+    return id;
+  };
+
   return {
     // → [values] de las que cumplen q, ordenadas y paginadas; fields: solo esos campos
     search(user, form, { q, fields, sort, offset = 0, limit } = {}) {
@@ -158,9 +192,10 @@ export const createRemedy = (data, { now = () => new Date() } = {}) => {
       if (changed.includes('Status') && row.Status === 'Resolved') row['Last Resolved Date'] = at;
     },
 
-    // Añadir una nota de trabajo a una incidencia → su id
+    // Añadir una nota de trabajo o una relación a una incidencia → su id
     create(user, form, values) {
       const all = writable(user, form);
+      if (form === ASSOCIATION) return relate(user, all, values);
       if (form !== WORKLOG) throw remedyError('NO_WRITE', form);
       const denied = Object.keys(values).find((f) => !NOTE_FIELDS.has(f));
       if (denied) throw remedyError('NO_WRITE', denied);

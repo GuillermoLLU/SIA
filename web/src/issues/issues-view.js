@@ -13,6 +13,7 @@ import { pickClick, openPicker, closePickers } from '../ui/picker.js';
 import { workScreen, releaseDialogHtml } from './work-screen.js';
 import { createNotes } from './notes-view.js';
 import { createCategorization } from './categorization-view.js';
+import { createRecurrence } from './recurrence-view.js';
 import { actionForm, readAction, isComplete, chaseNote, chaseTarget, contactNote } from './actions.js';
 import { createResolver } from './resolve-view.js';
 import { mountChipDrag } from './chip-drag.js';
@@ -48,6 +49,8 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
   const notes = createNotes({ root, api, toast, me, onIssueChange: (id) => openIssue(id) });
   // la pestaña Categorización (categorization-view.js): título y categorización, a Remedy; al guardar, se relee
   const categorization = createCategorization({ root, api, toast, onSaved: (id) => openIssue(id) });
+  // la pestaña Recurrencia (recurrence-view.js): enlazarla en Remedy o dejar dicho que no hay; después, se relee
+  createRecurrence({ root, api, toast, current: () => issue, onSaved: (id) => openIssue(id) });
   // «Llamada de un centro» en el panel: buscar la incidencia y dejar nota de la llamada (incoming-view.js)
   const incoming = createIncoming({ root, api, toast });
   // el tooltip de «Traspasada» se saca al body: al repintar, fuera, o se quedaría flotando
@@ -136,7 +139,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
     setTimeout(() => el.classList.remove(cls), ms);
   };
 
-  const renderIssue = ({ issue: i, sameCenter, timeline }) => {
+  const renderIssue = ({ issue: i, recurrence, timeline }) => {
     onDesk = false;
     const mine = i.claimedBy && data?.desk.some((d) => d.id === i.id && d.claimed);
     if (opened !== i.id) workTab = 'detail';
@@ -147,7 +150,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
     hideTip();
     now = new Date(); // el histórico y las edades, a la hora de abrirla
     notes.attach(i, timeline);
-    root.innerHTML = workScreen({ issue: i, sameCenter, timeline, now, mine, meId: me?.id, tab: workTab });
+    root.innerHTML = workScreen({ issue: i, recurrence, timeline, now, mine, meId: me?.id, tab: workTab });
     animateEnter(root.querySelector('.iss-work-page'), 'iss-opening', ISSUE_ENTER_MS);
     if (workTab === 'notes') notes.shown();
     if (workTab === 'categorization') categorization.load(i);

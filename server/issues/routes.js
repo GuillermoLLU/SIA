@@ -6,7 +6,7 @@
 //                          history: lo medido en SIA, 12 semanas)
 //                         (escalations: { checkedAt, items }, los escalados del equipo con su Jira)
 //   POST /escalations/check → { checkedAt }  (mirar los Jira ahora, sin esperar a la media hora)
-//   GET  /:id           → { issue, sameCenter, timeline }
+//   GET  /:id           → { issue, recurrence, timeline }  (recurrence: la pestaña Recurrencia, recurrence.js)
 //                         (timeline: su histórico en SIA, movimientos y notas por orden)
 //   GET  /:id/timeline  → { timeline }
 //   GET  /teammates     → { teammates: [{ id, name, groups }] }  (el equipo de Issues, sin mí; groups: sus proyectos)
@@ -16,6 +16,8 @@
 //                                409 con el tope de en curso)
 //   POST /:id/release   → { ok }  (devolverla a la cola)
 //   POST /:id/take      → { ok }  (quedarse con una que tiene otra persona o nadie en SIA)
+//   POST /:id/recurrence { to } → { ok, parent, warning? }  (enlazarla como recurrencia de to: en Remedy,
+//                         hija de la padre de to, y la nota [RECURRENCIA]; si no se puede, 409)
 //   GET  /:id/categorization → { title, base, titleMax, serviceType, editable, catalog }  (la pestaña
 //                         Categorización: el título y los catálogos de Remedy, el operacional según
 //                         el tipo de ticket, categorization.js)
@@ -64,6 +66,7 @@ export const issuesRoutes = (issues, { json, readBody }) => async (req, res, [id
     if (!ISSUE_ID.test(id || '')) return json(res, 404, { error: 'No existe.' });
     if (action === 'release' && req.method === 'POST') { await issues.release(who, id); return json(res, 200, { ok: true }); }
     if (action === 'take' && req.method === 'POST') { await issues.take(who, id); return json(res, 200, { ok: true }); }
+    if (action === 'recurrence' && !part && req.method === 'POST') return json(res, 200, await issues.linkRecurrence(who, id, await readBody(req)));
     if (action === 'categorization' && !part) {
       if (req.method === 'GET') return json(res, 200, await issues.categorization(who, id));
       if (req.method === 'PUT') return json(res, 200, await issues.saveCategorization(who, id, await readBody(req)));

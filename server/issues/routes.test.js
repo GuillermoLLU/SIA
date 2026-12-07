@@ -12,7 +12,7 @@ const WHO = { user: { id: 'u-ana', name: 'Ana López' }, accessToken: 'jwt' };
 const CATALOGS = { product: [['AYS BR', 'ECOM CADENAS', 'PACKING', '453-GESTIÓN'], ['AYS PL', 'ECOM ZARA', '', '']], operational: [['BUG DEL SISTEMA'], ['USUARIOS']] };
 const INCIDENT_CATALOGS = { ...CATALOGS, operational: [['BUG DEL SISTEMA']] };   // lo que ve un ticket de incidencia
 
-const setup = (claims = [], { issues = ISSUES, broken, transfers = [], rules = [], who = WHO, jira, jiraUrl, remedyFails, teamNotes, catalogs = CATALOGS } = {}) => {
+const setup = (claims = [], { issues = ISSUES, broken, transfers = [], rules = [], who = WHO, jira, jiraUrl, remedyFails, teamNotes, catalogs = CATALOGS, linkable = true } = {}) => {
   const calls = [];
   const platform = {
     rpc: async (jwt, fn, args) => {
@@ -37,7 +37,9 @@ const setup = (claims = [], { issues = ISSUES, broken, transfers = [], rules = [
   const loads = { n: 0 };
   const imports = [];
   const writes = [];
+  const links = [];
   const source = {
+    relate: async (child, parent) => { if (remedyFails) throw Object.assign(new Error(remedyFails), { status: 400 }); links.push([child, parent]); return linkable; },
     fresh: async () => {},
     catalogs: async () => catalogs,
     write: async (id, values) => {
@@ -70,7 +72,7 @@ const setup = (claims = [], { issues = ISSUES, broken, transfers = [], rules = [
     const res = {}, req = { method, body, setEncoding() {}, resume() {}, [Symbol.asyncIterator]: async function* () { yield body; } };
     await route(req, res, path, who, new URLSearchParams(query)); return res;
   };
-  return { call, calls, loads, imports, store, writes };
+  return { call, calls, loads, imports, store, writes, links };
 };
 
 test('GET /: libres, la siguiente y mi mesa (responsable en Remedy o cogida en SIA)', async () => {
@@ -120,11 +122,11 @@ test('la cola va en el orden de la regla de la persona (su rol o personalizada);
   assert.deepEqual((await basic.call('POST', ['next'], { rule: 'r-sev' })).body, { id: 'INC2' });   // pedir otra regla no cambia la suya
 });
 
-test('GET /:id: el detalle completo, quién la tiene, las del mismo centro y su histórico en SIA', async () => {
+test('GET /:id: el detalle completo, quién la tiene, su recurrencia y su histórico en SIA', async () => {
   const { body } = await setup([{ issue_id: 'INC1', user_id: 'u-ana', user_name: 'Ana López', claimed_at: '2026-10-06T08:00:00Z' }]).call('GET', ['INC1']);
   assert.equal(body.issue.notes, 'detalle');
   assert.deepEqual(body.issue.claimedBy, { id: 'u-ana', name: 'Ana López', at: '2026-10-06T08:00:00Z' });
-  assert.deepEqual(body.sameCenter.map((i) => i.id), ['INC2', 'INC3']);
+  assert.deepEqual(body.recurrence.candidates.map((i) => i.id), ['INC2', 'INC3'], 'la recurrencia: las abiertas del mismo centro');
   assert.deepEqual(body.timeline.map((t) => [t.type, t.by, t.text]), [['note', 'Ana López', 'vieja'], ['note', 'Ana López', 'ojo'], ['note', 'Luis', 'ajena'], ['claimed', 'Ana López', undefined]]);
   assert.equal(body.timeline[1].byId, 'u-ana');
 });
@@ -538,4 +540,36 @@ test('POST /:id/notes: incidente mayor o servicio restablecido en una que no es 
   assert.equal(calls.filter(([fn]) => fn === 'platform_add_issue_note').length, 0);
   assert.equal(writes.length, 0);
   assert.equal((await call('POST', ['INC8', 'notes'], { body: 'Es mayor.', tag: 'MAJOR INCIDENT' })).status, 200);
+});
+
+// Recurrencia: INC10 es mía (del centro 100) y nació después de INC1, de nadie; INC11, hija de INC1
+const REC = [...ISSUES, issue('INC10', { assignee: 'Ana López', reported: '2026-10-05 10:00' }), issue('INC11', { reported: '2026-10-02 10:00', parent: 'INC1' })];
+
+test('GET /:id: la pestaña Recurrencia, con las candidatas del mismo centro y si se enlaza desde aquí', async () => {
+  const { body } = await setup([], { issues: REC }).call('GET', ['INC10']);
+  assert.equal(body.sameCenter, undefined, 'Relacionadas ya no está');
+  assert.deepEqual([body.recurrence.by, body.recurrence.value, body.recurrence.editable], ['center', '100', true]);
+  assert.deepEqual(body.recurrence.candidates.map((c) => [c.id, c.root]), [['INC1', 'INC1'], ['INC2', 'INC2'], ['INC3', 'INC3'], ['INC11', 'INC1']]);
+  assert.equal((await setup([], { issues: REC }).call('GET', ['INC1'])).body.recurrence.editable, false, 'de nadie');
+});
+
+test('POST /:id/recurrence: hija de la padre de la elegida en Remedy, con su nota [RECURRENCIA]', async () => {
+  const { call, links, calls, writes } = setup([], { issues: REC });
+  assert.deepEqual((await call('POST', ['INC10', 'recurrence'], { to: 'INC11' })).body, { ok: true, parent: 'INC1' });
+  assert.deepEqual(links, [['INC10', 'INC1']]);
+  assert.deepEqual(calls.find(([fn]) => fn === 'platform_add_issue_note')[1], { p_issue: 'INC10', p_body: 'Recurrencia de INC1, la padre de INC11.', p_visibility: 'internal', p_tag: 'RECURRENCIA' });
+  assert.deepEqual(writes.at(-1), ['nota', 'INC10', { 'Detailed Description': '[RECURRENCIA] Recurrencia de INC1, la padre de INC11.', 'View Access': 'Internal' }]);
+});
+
+test('POST /:id/recurrence: con una más nueva, de otra persona, sin Remedy o si Remedy no lo acepta, no', async () => {
+  const s = setup([], { issues: [...REC, issue('INC12', { reported: '2026-10-09 10:00' })] });
+  const newer = await s.call('POST', ['INC10', 'recurrence'], { to: 'INC12' });
+  assert.deepEqual([newer.status, /más nueva/.test(newer.body.error)], [409, true]);
+  assert.equal((await s.call('POST', ['INC1', 'recurrence'], { to: 'INC2' })).status, 403);
+  assert.equal(s.links.length, 0);
+  const off = await setup([], { issues: REC, linkable: false }).call('POST', ['INC10', 'recurrence'], { to: 'INC1' });
+  assert.deepEqual([off.status, /se enlaza en Remedy/.test(off.body.error)], [409, true]);
+  const refused = setup([], { issues: REC, remedyFails: 'Remedy: no' });
+  assert.equal((await refused.call('POST', ['INC10', 'recurrence'], { to: 'INC1' })).status, 400);
+  assert.equal(refused.calls.filter(([fn]) => fn === 'platform_add_issue_note').length, 0, 'sin enlace, sin nota');
 });

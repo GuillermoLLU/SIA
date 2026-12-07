@@ -9,7 +9,8 @@
 // que solo buscan una issue). Si Remedy falla y ya había una foto de esa
 // conexión, se sigue con ella; si no, el error llega a la persona.
 //
-// write() cambia una incidencia en Remedy y note() le añade una nota de trabajo;
+// write() cambia una incidencia en Remedy, note() le añade una nota de trabajo y relate() la
+// enlaza como hija de su padre (la recurrencia);
 // las dos dan la foto por caducada, para que lo cambiado se vea ya; sin Remedy configurado no escribe nada (con el CSV,
 // lo que se hace en SIA se queda en SIA).
 import { FORMS } from '../remedy/client.js';
@@ -28,22 +29,27 @@ export const createRemedySource = ({ csv, remedy, now = () => new Date(), maxAge
   let last = null;      // { key, at, data }
   let running = null;   // la lectura en curso: dos peticiones a la vez esperan a la misma
 
-  const byIncident = async (form, numbers) => {
+  const byIncident = async (form, numbers, field = 'Incident Number') => {
     const found = new Map(numbers.map((n) => [n, []]));
     for (let i = 0; i < numbers.length; i += CHUNK) {
-      for (const v of await remedy.search(form, byNumbers(numbers.slice(i, i + CHUNK)))) found.get(v['Incident Number'])?.push(v);
+      for (const v of await remedy.search(form, byNumbers(numbers.slice(i, i + CHUNK), field))) found.get(v[field])?.push(v);
     }
     return found;
+  };
+  // la recurrencia de cada una: de quién es hija (Request ID01 → 02) y sus hijas (02 → 01)
+  const families = async (numbers) => {
+    const [asChild, asParent] = await Promise.all([byIncident(FORMS.ASSOCIATION, numbers, 'Request ID01'), byIncident(FORMS.ASSOCIATION, numbers, 'Request ID02')]);
+    return new Map(numbers.map((n) => [n, { parent: asChild.get(n)[0]?.['Request ID02'] || '', children: asParent.get(n).map((a) => a['Request ID01']) }]));
   };
 
   const read = async () => {
     const at = now();
     const incidents = await remedy.search(FORMS.INCIDENT, incidentsQuery(new Date(at.getTime() - MONTH_MS).toISOString()));
     const numbers = incidents.map((i) => i['Incident Number']);
-    const [worklogs, audit] = await Promise.all([byIncident(FORMS.WORKLOG, numbers), byIncident(FORMS.AUDIT, numbers)]);
+    const [worklogs, audit, family] = await Promise.all([byIncident(FORMS.WORKLOG, numbers), byIncident(FORMS.AUDIT, numbers), families(numbers)]);
     if (!incidents.length) return { taken: at.toISOString(), issues: [] };
     const snapshot = createSnapshot({ now });
-    for (const i of incidents) snapshot.add(toRow(i, worklogs.get(i['Incident Number']), audit.get(i['Incident Number'])));
+    for (const i of incidents) { const n = i['Incident Number']; snapshot.add(toRow(i, worklogs.get(n), audit.get(n), family.get(n))); }
     // la hora de la foto es la de la lectura: Remedy está al día
     return { taken: at.toISOString(), issues: snapshot.build().issues };
   };
@@ -87,6 +93,7 @@ export const createRemedySource = ({ csv, remedy, now = () => new Date(), maxAge
     // → true si se ha escrito en Remedy, false si no hay Remedy configurado
     write: (id, values) => writing(() => remedy.updateIncident(id, values)),
     note: (id, values) => writing(() => remedy.addWorklog(id, values)),
+    relate: (child, parent) => writing(() => remedy.relate(child, parent)),
     load() {
       const key = remedy.connection();
       if (!key) return csv.load();

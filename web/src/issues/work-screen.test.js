@@ -6,10 +6,14 @@ const issue = (o = {}) => ({ id: 'INC1', text: 'PDA <sin imagen>', priority: 'HI
   resolution: '', category: 'SGA', group: 'AYS SOPORTE', assignee: '', reported: '2026-10-01 10:00', modified: '2026-10-01 11:00',
   vendorTicket: '', changes: [['2026-10-01 10:00', '', 'ASSIGNED']], related: '', prio: false, sisu: false, center: '100', link: '', claimedBy: null, ...o });
 const now = new Date('2026-10-01T12:00:00');
+// la recurrencia que manda el bridge (server/issues/recurrence.js), sin candidatas
+const NO_RECURRENCE = { by: 'center', value: '100', parent: null, children: [], candidates: [], note: 'Sin recurrencia: no hay otras.', editable: false };
 
-test('la pantalla: cuatro pestañas (Detalle, Categorización, Notas y Relacionadas), Detalle por defecto, sin análisis de la IA y el texto escapado', () => {
-  const html = workScreen({ issue: issue(), sameCenter: [], now, mine: false });
-  assert.deepEqual([...html.matchAll(/data-wtab="([a-z]+)"/g)].map((m) => m[1]), ['detail', 'categorization', 'notes', 'related'], 'las notas de Remedy y las del equipo, en una sola: Seguimiento');
+test('la pantalla: cuatro pestañas (Detalle, Seguimiento, Categorización y Recurrencia), Detalle por defecto, sin análisis de la IA y el texto escapado', () => {
+  const html = workScreen({ issue: issue(), recurrence: NO_RECURRENCE, now, mine: false });
+  assert.deepEqual([...html.matchAll(/data-wtab="([a-z]+)"/g)].map((m) => m[1]), ['detail', 'notes', 'categorization', 'recurrence'], 'las notas de Remedy y las del equipo, en una sola: Seguimiento');
+  assert.match(html, /data-wtab="recurrence" aria-selected="false">Recurrencia<\//);
+  assert.match(html, /data-wpanel="recurrence" hidden/);
   assert.match(html, /data-wtab="categorization" aria-selected="false">Categorización</);
   assert.match(html, /data-wpanel="categorization" hidden/);
   assert.match(html, /data-wtab="detail" aria-selected="true"/);
@@ -21,8 +25,7 @@ test('la pantalla: cuatro pestañas (Detalle, Categorización, Notas y Relaciona
   assert.match(html, /<div class="iss-chat-body"><\/div>/);
   assert.doesNotMatch(html, /data-act="note"/);
   assert.match(html, /data-note-form/);
-  assert.match(html, /Por conectar/);
-  assert.equal((html.match(/iss-pending/g) || []).length, 1);
+  assert.doesNotMatch(html, /Parecidas|Por conectar|data-wpanel="related"/, 'Relacionadas ya no está: la sustituye Recurrencia');
   assert.match(html, /PDA &lt;sin imagen&gt;/);
   assert.match(html, /no &lt;arranca&gt;/);
   assert.doesNotMatch(html, /data-release/);
@@ -31,7 +34,7 @@ test('la pantalla: cuatro pestañas (Detalle, Categorización, Notas y Relaciona
 test('Notas: las de Remedy y las de SIA juntas, con su número en la pestaña; abierta, la conversación', () => {
   const wl = [{ at: '2026-10-01 09:30', who: 'robot.siglo', text: 'No entra. Gracias.' }];
   const timeline = [{ at: '2026-10-01T08:00:00+00:00', type: 'claimed', by: 'Ana', to: 'Ana' }, { at: '2026-10-01T10:00:00+00:00', type: 'note', id: 4, by: 'Ana', byId: 'u1', text: 'Revisado.', visibility: 'internal', tag: null }];
-  const html = workScreen({ issue: issue({ worklog: wl }), sameCenter: [], timeline, now, mine: false, tab: 'notes' });
+  const html = workScreen({ issue: issue({ worklog: wl }), recurrence: NO_RECURRENCE, timeline, now, mine: false, tab: 'notes' });
   assert.match(html, /data-wtab="notes" aria-selected="true">Seguimiento<span>2<\/span>/, 'cuenta las notas, no los movimientos');
   assert.match(html, /data-wpanel="notes">/);
   assert.match(html, /data-note-key="r0"/);
@@ -40,7 +43,7 @@ test('Notas: las de Remedy y las de SIA juntas, con su número en la pestaña; a
 });
 
 test('mía y cogida en SIA: se puede devolver y se ve quién la tiene', () => {
-  const html = workScreen({ issue: issue({ claimedBy: { id: 'u', name: 'Ana', at: '2026-10-01T10:30:00Z' } }), sameCenter: [], now, mine: true, tab: 'detail' });
+  const html = workScreen({ issue: issue({ claimedBy: { id: 'u', name: 'Ana', at: '2026-10-01T10:30:00Z' } }), recurrence: NO_RECURRENCE, now, mine: true, tab: 'detail' });
   assert.match(html, /data-release/);
   assert.match(html, /en SIA, Ana/);
   assert.match(html, /data-wtab="detail" aria-selected="true"/);
@@ -79,7 +82,7 @@ test('la primera línea de una nota, recortada a 90; el arranque de la resoluci�
 });
 
 test('la cabecera de la issue: volver al panel, el título en una línea con su title, y las acciones', () => {
-  const html = workScreen({ issue: issue({ text: 'Cola <llena>', priority: 'CRITICAL' }), sameCenter: [], now, mine: true });
+  const html = workScreen({ issue: issue({ text: 'Cola <llena>', priority: 'CRITICAL' }), recurrence: NO_RECURRENCE, now, mine: true });
   assert.match(html, /<header class="iss-work-h">\s*<button class="lab-btn primary" data-back>Volver al panel<\/button>\s*<h2 title="Cola &lt;llena&gt;">Cola &lt;llena&gt;<\/h2>/);
   assert.match(html, /<div class="iss-actions"><button class="lab-btn primary" data-act="resolve">Resolver<\/button><button class="lab-btn" data-act="escalate">Escalar<\/button><div class="iss-more">/, 'a la vista, Resolver y Escalar');
   assert.match(html, /data-more aria-expanded="false" aria-controls="iss-more-menu">Otras acciones<svg/);
@@ -89,23 +92,23 @@ test('la cabecera de la issue: volver al panel, el título en una línea con su 
   assert.doesNotMatch(menu, /<small>/, 'solo el nombre de cada una, sin más texto');
   assert.match(menu, /data-release>/);
   assert.doesNotMatch(html, /Mi mesa|iss-state/);
-  const notMine = workScreen({ issue: issue({ priority: 'CRITICAL' }), sameCenter: [], now, mine: false });
+  const notMine = workScreen({ issue: issue({ priority: 'CRITICAL' }), recurrence: NO_RECURRENCE, now, mine: false });
   assert.doesNotMatch(notMine, /data-act="split"|data-act="transfer"|data-release/, 'sin cogerla en SIA no se divide, ni se traspasa ni se devuelve');
   assert.match(notMine, /data-act="call">[\s\S]*data-act="contact">[\s\S]*<\/button><hr><button type="button" data-act="warroom">[\s\S]*<\/button><\/div><\/div>/, 'sin la línea de soltarla');
-  const high = workScreen({ issue: issue({ priority: 'HIGH' }), sameCenter: [], now, mine: true });
+  const high = workScreen({ issue: issue({ priority: 'HIGH' }), recurrence: NO_RECURRENCE, now, mine: true });
   assert.doesNotMatch(high, /data-act="warroom"/, 'una alta, sin WAR-ROOM');
   assert.match(high, /<b>Contactar con el centro<\/b><\/button><hr><button type="button" data-act="split">[\s\S]*<\/button><hr><button type="button" data-act="transfer">/, 'y sin su grupo: del centro a dividirla y soltarla');
 });
 
 test('una issue pendiente de un tercero: en lugar del chat, reclamarle y traspasar, grandes', () => {
-  const html = workScreen({ issue: issue({ status: 'PENDING' }), sameCenter: [], now, mine: true });
+  const html = workScreen({ issue: issue({ status: 'PENDING' }), recurrence: NO_RECURRENCE, now, mine: true });
   assert.match(html, /iss-pending-acts[\s\S]*data-act="chase">[\s\S]*Reclamar respuesta<\/span><em class="iss-big-still \w+">\d+ días? sin moverse<\/em>[\s\S]*data-act="transfer">[\s\S]*Traspasar/);
   assert.doesNotMatch(html, /data-act="resolve"|data-act="escalate"|data-release|iss-chat-body/);
   assert.match(html, /iss-escalated[\s\S]*<div class="iss-more">[\s\S]*data-act="call">[\s\S]*data-act="contact">[\s\S]*<\/div><\/div><\/div>/, 'pendiente: a quién se escaló y, al lado, hablar con el centro en «Otras acciones»');
   assert.equal((html.match(/data-act="transfer"/g) || []).length, 1, 'Traspasar, solo el grande');
   assert.doesNotMatch(html, /data-act="warroom"/, 'pendiente de un tercero, sin WAR-ROOM');
   assert.match(html, /<div class="iss-actions"><span class="iss-escalated"[\s\S]*Escalada[\s\S]*desde el/, 'en la cabecera, que ya está escalada y desde cuándo');
-  const notMine = workScreen({ issue: issue({ status: 'PENDING' }), sameCenter: [], now, mine: false });
+  const notMine = workScreen({ issue: issue({ status: 'PENDING' }), recurrence: NO_RECURRENCE, now, mine: false });
   assert.match(notMine, /data-act="chase"/);
   assert.doesNotMatch(notMine, /data-act="transfer"/, 'sin cogerla en SIA, solo reclamar');
 });
@@ -113,23 +116,54 @@ test('una issue pendiente de un tercero: en lugar del chat, reclamarle y traspas
 test('la cabecera de una pendiente: a quién está escalada, desde que pasó a Pendiente, y los días en su color', () => {
   const pending = issue({ status: 'PENDING', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD', modified: '2026-09-20 09:00',
     changes: [['2026-09-01 10:00', '', 'ASSIGNED'], ['2026-09-15 08:30', 'ASSIGNED', 'PENDING']] });
-  const html = workScreen({ issue: pending, sameCenter: [], now, mine: true });
+  const html = workScreen({ issue: pending, recurrence: NO_RECURRENCE, now, mine: true });
   assert.match(html, /<b>Escalada a Proveedor<\/b><span>desde el 15\/09 08:30<\/span>/);
   assert.match(html, /<em class="iss-big-still late">11 días sin moverse<\/em>/, 'siete días o más: hay que mirarla');
-  assert.match(workScreen({ issue: { ...pending, reason: 'ESCALATED_ACCORDING_TO_PROCEDURE' }, sameCenter: [], now, mine: true }), /<b>Escalada<\/b>/);
+  assert.match(workScreen({ issue: { ...pending, reason: 'ESCALATED_ACCORDING_TO_PROCEDURE' }, recurrence: NO_RECURRENCE, now, mine: true }), /<b>Escalada<\/b>/);
 });
 
 test('datos de la issue: el primero, su estado ahora, desde cuándo y, si está pendiente, a quién espera', () => {
-  const grid = (i) => workScreen({ issue: issue(i), sameCenter: [], now, mine: false }).split('iss-keys-grid">')[1];
+  const grid = (i) => workScreen({ issue: issue(i), recurrence: NO_RECURRENCE, now, mine: false }).split('iss-keys-grid">')[1];
   assert.match(grid({}), /^\s*<div class="k-status"><span>Estado<\/span><b>Asignada<\/b><small>desde el 01\/10 10:00<\/small><\/div>\s*<div class="k-sev/);
   assert.match(grid({ status: 'PENDING', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD', changes: [['2026-10-01 11:30', 'In Progress', 'Pending']] }),
     /<b>Pendiente<\/b><small>Proveedor · 01\/10 11:30<\/small>/);
 });
 
 test('Categorización: producto en tres niveles y su nombre, la operacional, lo vacío con raya y el texto escapado', () => {
-  const html = workScreen({ issue: issue({ categorization: { product: ['AYS <CENTRO>', 'SGA', ''], productName: 'EWMS', operational: 'BUG DEL SISTEMA' } }), sameCenter: [], now, mine: false, tab: 'categorization' });
+  const html = workScreen({ issue: issue({ categorization: { product: ['AYS <CENTRO>', 'SGA', ''], productName: 'EWMS', operational: 'BUG DEL SISTEMA' } }), recurrence: NO_RECURRENCE, now, mine: false, tab: 'categorization' });
   const panel = html.slice(html.indexOf('data-wpanel="categorization"'), html.indexOf('data-wpanel="notes"'));
   assert.doesNotMatch(panel, /^data-wpanel="categorization" hidden/);
   assert.match(panel, /Categorización de producto<\/h4>[\s\S]*<dt>Nivel 1<\/dt><dd>AYS &lt;CENTRO&gt;<\/dd><dt>Nivel 2<\/dt><dd>SGA<\/dd><dt>Nivel 3<\/dt><dd>—<\/dd><dt>Nombre de producto<\/dt><dd>EWMS<\/dd>/);
   assert.match(panel, /Categorización operacional<\/h4>\s*<dl class="iss-kv"><dt>Categoría<\/dt><dd>BUG DEL SISTEMA<\/dd><\/dl>/);
 });
+
+const has = (html, text) => assert.ok(html.includes(text), `falta: ${text}`);
+
+test('Recurrencia: la regla, las candidatas con su familia y, si se puede, sus botones; la cuenta, en la pestaña', () => {
+  const cand = (id, o = {}) => ({ id, center: '100', text: id, priority: 'HIGH', status: 'ASSIGNED', reported: '2026-10-01 09:00', parent: null, children: [], root: id, blocked: null, ...o });
+  const recurrence = { ...NO_RECURRENCE, editable: true, candidates: [cand('INC2'), cand('INC3', { parent: 'INC2', root: 'INC2' }), cand('INC4', { blocked: 'INC4 es más nueva: <la padre> es la primera.' })] };
+  const html = workScreen({ issue: issue(), recurrence, now, mine: true, tab: 'recurrence' });
+  has(html, 'data-wtab="recurrence" aria-selected="true">Recurrencia<span>3</span>');
+  has(html, 'Abiertas del centro <b class="iss-code">100</b> (SGA) <span class="iss-low">· 3</span>');
+  assert.match(html, /data-recur-link="INC2"[^>]*>Es recurrencia<\/button>/);
+  assert.match(html, /<span class="iss-recur-tag">Hija de INC2<\/span><button[^>]*data-recur-link="INC3"[^>]*>Es recurrencia · de INC2<\/button>/);
+  assert.doesNotMatch(html, /data-recur-link="INC4"/);
+  has(html, '<p class="iss-recur-why">INC4 es más nueva: &lt;la padre&gt; es la primera.</p>');
+  has(html, 'data-recur-none title="Sin recurrencia: no hay otras.">Sin recurrencia</button>');
+  has(html, '<p class="iss-recur-state">Sin relacionar.</p>');
+});
+
+test('Recurrencia: ya enlazada, o de otra persona, sin botones; en SISU, por módulo; sin candidatas, se dice', () => {
+  const family = { id: 'INC1', center: '100', text: 'x', priority: 'HIGH', status: 'ASSIGNED', reported: '', parent: null, children: ['INC5'], root: 'INC1', blocked: null };
+  const child = workScreen({ issue: issue(), recurrence: { ...NO_RECURRENCE, editable: true, parent: 'INC1', candidates: [family] }, now, mine: true });
+  has(child, 'Es recurrencia de <b>INC1</b>.');
+  has(child, '<span class="iss-recur-tag padre">Padre de 1</span>');
+  assert.doesNotMatch(child, /data-recur-link|data-recur-none/);
+  has(workScreen({ issue: issue(), recurrence: { ...NO_RECURRENCE, editable: true, children: ['INC7', 'INC8'] }, now, mine: true }), 'Es la padre de <b>INC7</b>, <b>INC8</b>.');
+  const other = workScreen({ issue: issue(), recurrence: NO_RECURRENCE, now, mine: false });
+  has(other, 'Ninguna otra abierta del mismo problema.');
+  has(other, 'Solo se enlaza en una incidencia de tu mesa.');
+  assert.doesNotMatch(other, /data-recur-none/);
+  has(workScreen({ issue: issue(), recurrence: { ...NO_RECURRENCE, by: 'module', value: 'PACKING' }, now, mine: false }), 'Abiertas del módulo <b>PACKING</b> (SISU)');
+});
+

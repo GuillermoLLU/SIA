@@ -90,6 +90,9 @@ export const toIssue = (r) => {
     resolution: r.RESOLUTION,
     vendorTicket: r.VENDORTICKETNUMBER,
     related: r.CHILDREQUEST,
+    // su recurrencia en Remedy (remedy-rows.js; la consulta no la trae): de quién es hija y sus hijas
+    parent: String(r.PARENT ?? '').trim(),
+    children: String(r.CHILDREN ?? '').split('|').map((x) => x.trim()).filter(Boolean),
     link: r.LINKREMEDY,
     changes: statusChanges(r.AUDIT_DETAIL),
     history: statusHistory(r.AUDIT_DETAIL, r.STATUS, r.ASSIGNEE),
