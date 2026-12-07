@@ -27,6 +27,8 @@ export const createIssuesApi = (api) => {
     // la pestaña Recurrencia: buscar con unos filtros ({ center, module }, '' = todos; null: los del método)
     // y relacionarla en Remedy con las elegidas (to: sus ids)
     recurrence: (issueId, filters) => api(`/issues/${id(issueId)}/recurrence${filters ? `?${new URLSearchParams(filters)}` : ''}`),
+    // «Sin recurrencia»: la nota la escribe el bridge (a mano no se puede)
+    recurrenceNone: (issueId) => api(`/issues/${id(issueId)}/recurrence/none`, { method: 'POST', body: {} }),
     // (el plan, con sus relaciones en Remedy, para confirmarlo; y lo confirmado, con la padre elegida en un grupo nuevo)
     recurrencePlan: (issueId, to, parent = '') => api(`/issues/${id(issueId)}/recurrence/plan`, { method: 'POST', body: { to, parent } }),
     relateRecurrence: (issueId, to, parent = '') => api(`/issues/${id(issueId)}/recurrence`, { method: 'POST', body: { to, parent } }),

@@ -17,11 +17,11 @@ export const VISIBILITY = {
 export const VISIBILITIES = ['private', 'internal', 'public'];
 
 // Las etiquetas que se pueden poner desde la barra de Seguimiento (el bridge
-// valida estas y las de llamada, server/issues/notes.js), con su nombre.
+// valida estas y las de llamada, server/issues/notes.js), con su nombre. La de
+// recurrencia no: la deja la pestaña Recurrencia.
 export const NOTE_TAGS = [
   { code: 'SITUACION INICIAL', label: 'Situación inicial' },
   { code: 'MAJOR INCIDENT', label: 'Incidente mayor', critical: true },
-  { code: 'RECURRENCIA', label: 'Recurrencia' },
   { code: 'ANTECEDENTES', label: 'Antecedentes' },
   { code: 'ANALISIS', label: 'Análisis' },
   { code: 'DIAGNOSTICO', label: 'Diagnóstico' },
@@ -34,9 +34,10 @@ export const NOTE_TAGS = [
 // Las de la barra de una issue: incidente mayor y servicio restablecido, solo en una crítica
 // (el bridge también lo comprueba)
 export const noteTags = (critical) => NOTE_TAGS.filter((t) => critical || !t.critical);
-// las que no se ofrecen en la barra, pero se leen: las de llamada (se registran
-// con el botón «Llamada» de la issue, call.js) y otras de Remedy
-const READ_ONLY = { CALLOK: 'Llamada atendida', CALLKO: 'Llamada sin respuesta', RESOLUTION: 'Resolución', REAP: 'Reapertura', TOOLS: 'Herramientas' };
+// las que no se ofrecen en la barra, pero se leen: la de recurrencia (la deja la pestaña
+// Recurrencia), las de llamada (se registran con el botón «Llamada» de la issue, call.js) y
+// otras de Remedy
+const READ_ONLY = { RECURRENCIA: 'Recurrencia', CALLOK: 'Llamada atendida', CALLKO: 'Llamada sin respuesta', RESOLUTION: 'Resolución', REAP: 'Reapertura', TOOLS: 'Herramientas' };
 
 // La etiqueta como se guarda: en mayúsculas y sin tildes («Análisis» → «ANALISIS»).
 const code = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();

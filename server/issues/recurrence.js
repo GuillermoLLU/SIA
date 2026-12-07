@@ -125,9 +125,25 @@ export const noRecurrenceNote = (issue, names = new Map()) => {
   return `Sin recurrencia: no hay otras incidencias abiertas del mismo problema ${where}.`;
 };
 
-// La pestaña Recurrencia → { filters, method, options, centerName, parent, children, candidates, note }:
+// El grupo de la issue en Remedy, para dibujarlo: su padre y las hijas de esa padre (las que dice la
+// padre y las de la foto que la tienen de padre), cada una en breve con el nombre de su centro y su módulo.
+// Una que no está en la foto va solo con su número (missing). Sin grupo, null.
+export const groupOf = (issue, issues, names = centerNames(issues)) => {
+  const root = issue.parent || (issue.children?.length ? issue.id : '');
+  if (!root) return null;
+  const byId = new Map(issues.map((i) => [i.id, i]));
+  const node = (id) => {
+    const i = id === issue.id ? issue : byId.get(id);
+    return i ? { ...brief(i), centerName: names.get(i.center) || '', module: moduleOf(i) } : { id, missing: true };
+  };
+  const rootIssue = root === issue.id ? issue : byId.get(root);
+  const children = [...new Set([...(rootIssue?.children || []), ...issues.filter((i) => i.parent === root).map((i) => i.id), ...(issue.parent === root ? [issue.id] : [])])];
+  return { parent: node(root), children: children.map(node) };
+};
+
+// La pestaña Recurrencia → { filters, method, options, centerName, parent, children, group, candidates, note }:
 // filters, lo buscado (o los del método); method, los del método; options, por qué se puede filtrar;
-// centerName, el nombre de su centro; candidates, en breve, con el nombre de su centro, su módulo y su
+// centerName, el nombre de su centro; group, su grupo para el grafo (groupOf); candidates, en breve, con el nombre de su centro, su módulo y su
 // familia (inFamily: ya es de la misma que esta); note, la de sin recurrencia (por los del método)
 export const recurrenceOf = (issue, issues, filters = methodFilters(issue)) => {
   const names = centerNames(issues);
@@ -138,6 +154,7 @@ export const recurrenceOf = (issue, issues, filters = methodFilters(issue)) => {
     centerName: names.get(issue.center) || '',
     parent: issue.parent || null,
     children: issue.children || [],
+    group: groupOf(issue, issues, names),
     candidates: candidatesOf(issue, issues, filters).map((c) => ({
       ...brief(c), centerName: names.get(c.center) || '', module: moduleOf(c),
       parent: c.parent || null, children: c.children || [], root: rootOf(c), inFamily: rootOf(c) === rootOf(issue),

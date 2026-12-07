@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { recurrenceHtml, recurrenceModalHtml, recurrenceDetailHtml, recurrenceConfirmHtml, openMates, filtersText, SEARCH_FIELDS } from './recurrence.js';
+import { recurrenceHtml, recurrenceModalHtml, recurrenceDetailHtml, recurrenceConfirmHtml, groupGraphHtml, openMates, filtersText, SEARCH_FIELDS } from './recurrence.js';
 
 const cand = (id, o = {}) => ({ id, center: '100', centerName: 'BR-SAO PAULO', module: 'EPAC', text: `Texto <${id}>`, priority: 'HIGH', status: 'ASSIGNED',
   reported: '2026-10-01 09:00', parent: null, children: [], root: id, inFamily: false, ...o });
@@ -25,7 +25,7 @@ test('la pestaña: lo que hay en Remedy, cuántas sin relacionar con los filtros
   has(html, '<p class="iss-recur-state">Sin relacionar.</p>');
   has(html, 'Abiertas del centro BR-SAO PAULO · SGA, los filtros del método: <b>2</b> sin relacionar con esta.');
   has(html, 'data-recur-open>Buscar recurrencia</button>');
-  has(html, 'data-recur-none title="Sin recurrencia: no hay otras.">Sin recurrencia</button>');
+  has(html, 'data-recur-none>Sin recurrencia</button><small>Deja la nota [RECURRENCIA]: «Sin recurrencia: no hay otras.»</small>');
   assert.equal(openMates(R), 2, 'sin las de su familia');
 });
 
@@ -149,4 +149,21 @@ test('la ventana con un plan: lo tapa todo, como el detalle; sin plan, «Relacio
   has(html, '<form class="iss-act-form rv iss-esc rc detailing" data-recur-form novalidate>');
   has(html, '<section class="iss-esc-detail rc-confirm" data-recur-confirm-box>');
   assert.match(recurrenceModalHtml({ issue: ISSUE, search: R, picked: new Set(['INC2']), busy: true }), /disabled>Mirando sus relaciones…</);
+});
+
+test('el grafo del grupo: la padre arriba, las hijas debajo, la de ahora resaltada y la que no está en la foto, solo su número', () => {
+  const node = (id, o = {}) => ({ id, center: '100', centerName: 'BR-SAO PAULO', module: 'EPAC', text: `Texto <${id}>`, priority: 'HIGH', status: 'IN_PROGRESS', ...o });
+  const group = { parent: node('INC1', { priority: 'CRITICAL' }), children: [node('INC2'), { id: 'INC8', missing: true }] };
+  const html = groupGraphHtml(group, 'INC2');
+  has(html, '<div class="rc-tree" role="group" aria-label="Grupo de recurrencia de INC1">');
+  has(html, '<div class="rc-tree-root"><button type="button" class="rc-node" data-id="INC1"');
+  has(html, '<span class="rc-node-role">Padre</span>');
+  has(html, '<b class="k-sev CRITICAL">Crítica</b>');
+  has(html, '<li><button type="button" class="rc-node me" data-id="INC2"');
+  has(html, '<span class="rc-node-role">Hija · esta</span>');
+  has(html, '<small>BR-SAO PAULO · EPAC · En curso</small>');
+  has(html, '<span class="rc-node-text">Texto &lt;INC2&gt;</span>');
+  has(html, '<li><span class="rc-node missing"><span class="rc-node-role">Hija</span><b class="iss-mono">INC8</b><small>Fuera de la foto</small></span></li>');
+  has(recurrenceHtml({ recurrence: { ...R, parent: 'INC1', group }, me: 'INC2' }), 'class="rc-tree"');
+  assert.doesNotMatch(recurrenceHtml({ recurrence: { ...R, group: null } }), /rc-tree/, 'sin grupo, sin grafo');
 });

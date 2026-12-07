@@ -44,8 +44,8 @@ test('withTeamNotes: las de SIA con etiqueta y no privadas, como notas de trabaj
   assert.equal(withTeamNotes(issue, []), issue, 'sin notas de SIA, la misma');
 });
 
-test('se pueden etiquetar desde SIA todas las notas que piden Resolver y Escalar', () => {
-  for (const tag of ['SITUACION INICIAL', 'MAJOR INCIDENT', 'RECURRENCIA', 'ANTECEDENTES', 'ANALISIS', 'DIAGNOSTICO', 'SERVREST', 'RESOLUCION']) {
+test('se pueden etiquetar desde SIA todas las notas que piden Resolver y Escalar, salvo la de recurrencia', () => {
+  for (const tag of ['SITUACION INICIAL', 'MAJOR INCIDENT', 'ANTECEDENTES', 'ANALISIS', 'DIAGNOSTICO', 'SERVREST', 'RESOLUCION']) {
     assert.equal(noteInput({ body: 'x', tag }).tag, tag);
   }
 });
@@ -64,4 +64,11 @@ test('tagProblem: incidente mayor y servicio restablecido, solo en una crítica;
   assert.equal(tagProblem('ANALISIS', { priority: 'LOW' }), null);
   assert.equal(tagProblem(null, { priority: 'LOW' }), null);
   assert.equal(tagProblem('SERVREST', undefined), null, 'una que no está en la foto: no se sabe, no se frena');
+});
+
+test('la nota de recurrencia no se escribe a mano: ni con su etiqueta ni con «[RECURRENCIA]» delante', () => {
+  for (const note of [{ body: 'Sin otras', tag: 'RECURRENCIA' }, { body: '[RECURRENCIA] Sin otras' }, { body: '  [ recurrencia ] x' }]) {
+    assert.match(noteInput(note).error, /la deja la pestaña Recurrencia/, JSON.stringify(note));
+  }
+  assert.equal(noteInput({ body: 'Mirada la recurrencia en Remedy' }).error, undefined, 'hablar de ella, sí');
 });

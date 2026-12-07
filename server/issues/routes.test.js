@@ -613,3 +613,20 @@ test('GET /:id/recurrence: por defecto, los filtros del método; con centro y m�
   assert.equal((await call('GET', ['INC10', 'recurrence'], undefined, 'center=&module=')).body.candidates.length, 5, 'todos');
   assert.equal((await call('GET', ['INC99', 'recurrence'])).status, 404);
 });
+
+test('POST /:id/notes: la nota de recurrencia no se escribe a mano', async () => {
+  const { call, calls } = setup();
+  const r = await call('POST', ['INC1', 'notes'], { body: 'No hay otras', tag: 'RECURRENCIA' });
+  assert.deepEqual([r.status, /la deja la pestaña Recurrencia/.test(r.body.error)], [400, true]);
+  assert.equal(calls.filter(([fn]) => fn === 'platform_add_issue_note').length, 0);
+});
+
+test('POST /:id/recurrence/none: la nota de sin recurrencia la escribe el bridge; ya relacionada o de otra persona, no', async () => {
+  const { call, calls } = setup([], { issues: REC });
+  assert.equal((await call('POST', ['INC10', 'recurrence', 'none'])).status, 200);
+  assert.deepEqual(calls.find(([fn]) => fn === 'platform_add_issue_note')[1],
+    { p_issue: 'INC10', p_body: 'Sin recurrencia: no hay otras incidencias abiertas del mismo problema en el centro 100.', p_visibility: 'internal', p_tag: 'RECURRENCIA' });
+  const linked = setup([], { issues: [...REC, issue('INC14', { assignee: 'Ana López', parent: 'INC1' })] });
+  assert.equal((await linked.call('POST', ['INC14', 'recurrence', 'none'])).status, 409);
+  assert.equal((await call('POST', ['INC1', 'recurrence', 'none'])).status, 403);
+});

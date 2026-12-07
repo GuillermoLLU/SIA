@@ -1069,3 +1069,25 @@ body.top-nav:not(.brand-nav) .iss-work-page { padding-top: calc(var(--topbar-h) 
 .rc-parent .rc-role { color: var(--accent); border-color: var(--accent); }
 .rc-in { opacity: .6; }
 .rc-confirm-foot { display: flex; justify-content: flex-end; margin-top: auto; }
+/* el grupo de recurrencia como un árbol: la padre arriba, las hijas debajo, unidas con líneas */
+.rc-tree { display: flex; flex-direction: column; align-items: center; margin: 4px 0 20px; }
+.rc-tree-root { position: relative; padding-bottom: 20px; }
+.rc-tree-root::after { content: ""; position: absolute; left: 50%; bottom: 0; height: 20px; border-left: 1px solid var(--border); }
+.rc-tree-kids { display: flex; flex-wrap: wrap; justify-content: center; margin: 0; padding: 0; list-style: none; }
+.rc-tree-kids > li { position: relative; padding: 20px 6px 0; }
+.rc-tree-kids > li::before { content: ""; position: absolute; top: 0; left: 50%; height: 20px; border-left: 1px solid var(--border); }
+.rc-tree-kids > li::after { content: ""; position: absolute; top: 0; left: 0; right: 0; border-top: 1px solid var(--border); }
+.rc-tree-kids > li:first-child::after { left: 50%; }
+.rc-tree-kids > li:last-child::after { right: 50%; }
+.rc-tree-kids > li:only-child::after { display: none; }
+.rc-node { display: flex; flex-direction: column; gap: 3px; width: 210px; padding: 8px 10px; font: inherit; font-size: 12px; line-height: 1.35; text-align: left; color: var(--text); background: var(--surface); border: 1px solid var(--border); cursor: pointer; }
+.rc-node:hover { border-color: var(--accent); }
+.rc-node.me { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.rc-node.missing { cursor: default; color: var(--text-low); border-style: dashed; }
+.rc-node-role { font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--text-low); }
+.rc-node.me .rc-node-role { color: var(--accent); }
+.rc-node-line { display: flex; justify-content: space-between; gap: 8px; }
+.rc-node small { color: var(--text-low); }
+.rc-node-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rc-node .k-sev.CRITICAL { color: var(--iss-crit); }
+.rc-node .k-sev.HIGH { color: var(--iss-high); }

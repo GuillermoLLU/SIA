@@ -1,8 +1,9 @@
 // La pestaña Recurrencia y su ventana de buscar (el HTML, sin E/S; el cableado,
 // recurrence-view.js; la regla, el bridge: server/issues/recurrence.js).
-// - La pestaña enseña la recurrencia que tiene en Remedy (de quién es hija y sus
-//   hijas), cuántas abiertas hay con los filtros del método y los botones de
-//   buscar y de «Sin recurrencia».
+// - La pestaña enseña la recurrencia que tiene en Remedy, con su grupo dibujado
+//   como un árbol (la padre arriba, sus hijas debajo), cuántas abiertas hay con los
+//   filtros del método y los botones de buscar y de «Sin recurrencia». La nota
+//   [RECURRENCIA] solo la dejan esos dos caminos: a mano no se escribe.
 // - La ventana, con el formato de la de Escalar, filtra las abiertas del mismo
 //   origen por centro (con su nombre) y por módulo («Todos»: sin filtro); por
 //   defecto, los del método: en SGA, su centro; en SISU, su módulo; y por palabras
@@ -31,17 +32,34 @@ export const filtersText = (f, options) => [f.center ? `del centro ${centerLabel
 
 // recurrence: lo del bridge ({ filters, method, options, centerName, parent, children, candidates, note, editable });
 // related: lo enlazado que trae la foto del CSV, si lo trae; sisu: el origen de la issue
-export const recurrenceHtml = ({ recurrence: r, related = '', sisu = false }) => {
+// Un nodo del grafo: la incidencia (se abre al pulsarla) con su papel; la de ahora, resaltada; la que no
+// está en la foto, solo su número
+const nodeHtml = (n, role, me) => (n.missing
+  ? `<span class="rc-node missing"><span class="rc-node-role">${role}</span><b class="iss-mono">${esc(n.id)}</b><small>Fuera de la foto</small></span>`
+  : `<button type="button" class="rc-node${n.id === me ? ' me' : ''}" data-id="${esc(n.id)}" title="${esc(n.text)}">
+      <span class="rc-node-role">${role}${n.id === me ? ' · esta' : ''}</span>
+      <span class="rc-node-line"><b class="iss-mono">${esc(n.id)}</b><b class="k-sev ${esc(n.priority)}">${esc(SEVERITY_ES[n.priority] || n.priority)}</b></span>
+      <small>${esc(n.centerName || n.center || '—')}${n.module ? ` · ${esc(n.module)}` : ''} · ${esc(STATUS_ES[n.status] || n.status)}</small>
+      <span class="rc-node-text">${esc(n.text)}</span>
+    </button>`);
+// El grupo como un árbol: la padre arriba y sus hijas debajo, unidas con líneas
+export const groupGraphHtml = (group, me) => `<div class="rc-tree" role="group" aria-label="Grupo de recurrencia de ${esc(group.parent.id)}">
+      <div class="rc-tree-root">${nodeHtml(group.parent, 'Padre', me)}</div>
+      <ul class="rc-tree-kids">${group.children.map((c) => `<li>${nodeHtml(c, 'Hija', me)}</li>`).join('')}</ul>
+    </div>`;
+
+export const recurrenceHtml = ({ recurrence: r, related = '', sisu = false, me = '' }) => {
   const linked = !!r.parent || r.children.length > 0;
   return `<h4 class="iss-sub">En Remedy</h4>
     <p class="iss-recur-state">${r.parent ? `Es recurrencia de <b>${esc(r.parent)}</b>.`
       : r.children.length ? `Es la padre de ${r.children.map((c) => `<b>${esc(c)}</b>`).join(', ')}.` : 'Sin relacionar.'}</p>
+    ${r.group ? groupGraphHtml(r.group, me) : ''}
     ${related ? `<p class="iss-linked">${related.split('|').map((x) => `<span>${esc(x.trim())}</span>`).join('')}</p>` : ''}
     <h4 class="iss-sub">Buscar recurrencia</h4>
     <p class="iss-recur-state">Abiertas ${esc(filtersText(r.method, r.options))} · ${sisu ? 'SISU' : 'SGA'}, los filtros del método: <b>${openMates(r)}</b> sin relacionar con esta.</p>
     ${r.editable ? `<div class="iss-recur-foot">
       <button type="button" class="lab-btn primary" data-recur-open>Buscar recurrencia</button>
-      ${linked ? '' : `<button type="button" class="lab-btn" data-recur-none title="${esc(r.note)}">Sin recurrencia</button><small>Deja la nota [RECURRENCIA]: «${esc(r.note)}»</small>`}
+      ${linked ? '' : `<button type="button" class="lab-btn" data-recur-none>Sin recurrencia</button><small>Deja la nota [RECURRENCIA]: «${esc(r.note)}»</small>`}
     </div>` : '<p class="iss-low">Solo se relaciona en una incidencia de tu mesa.</p>'}`;
 };
 

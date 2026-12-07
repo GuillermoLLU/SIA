@@ -157,7 +157,7 @@ export const workScreen = ({ issue: i, recurrence, timeline = [], now, mine, meI
         ${notesPanelHtml({ worklog: i.worklog, timeline, meId, now, critical: i.priority === 'CRITICAL' })}
       </div>
       <div class="iss-wpanel" data-wpanel="recurrence"${tab === 'recurrence' ? '' : ' hidden'}>
-        ${recurrenceHtml({ recurrence, related: i.related, sisu: i.sisu })}
+        ${recurrenceHtml({ recurrence, related: i.related, sisu: i.sisu, me: i.id })}
       </div>
 
     </section>

@@ -12,8 +12,12 @@ export const EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;
 const VISIBILITIES = ['private', 'internal', 'public'];
 // Las etiquetas del método del equipo, las mismas que pone en Remedy delante de
 // la nota («[ANALISIS] …»). Opcionales. Están todas las que piden Resolver y
-// Escalar (resolve.js), para poder completarlas desde SIA.
-const NOTE_TAGS = ['SITUACION INICIAL', 'MAJOR INCIDENT', 'RECURRENCIA', 'ANTECEDENTES', 'ANALISIS', 'DIAGNOSTICO', 'ACT', 'INF', 'ESCALADO', 'CALLOK', 'CALLKO', 'SERVREST', 'RESOLUCION'];
+// Escalar (resolve.js), para poder completarlas desde SIA, salvo la de recurrencia.
+const NOTE_TAGS = ['SITUACION INICIAL', 'MAJOR INCIDENT', 'ANTECEDENTES', 'ANALISIS', 'DIAGNOSTICO', 'ACT', 'INF', 'ESCALADO', 'CALLOK', 'CALLKO', 'SERVREST', 'RESOLUCION'];
+// La nota [RECURRENCIA] es obligatoria, pero no se escribe a mano: la deja la pestaña Recurrencia al
+// relacionar las incidencias o al decir que no hay (recurrence.js). Ni con la etiqueta ni escrita delante.
+const BY_RECURRENCE = /^\s*\[\s*RECURRENCIA\s*\]/i;
+export const RECURRENCE_ONLY = 'La nota de recurrencia la deja la pestaña Recurrencia: relaciona las incidencias o marca «Sin recurrencia».';
 // las de una incidencia crítica (si es mayor incidente y el servicio restablecido): en otra no valen
 export const CRITICAL_TAGS = new Set(['MAJOR INCIDENT', 'SERVREST']);
 export const tagProblem = (tag, issue) => (CRITICAL_TAGS.has(tag) && issue && issue.priority !== 'CRITICAL'
@@ -23,6 +27,7 @@ export const tagProblem = (tag, issue) => (CRITICAL_TAGS.has(tag) && issue && is
 export const noteInput = ({ body, visibility = 'internal', tag = null } = {}) => {
   if (typeof body !== 'string' || !body.trim()) return { error: 'Escribe la nota.' };
   if (!VISIBILITIES.includes(visibility)) return { error: 'Una nota es privada, interna o pública.' };
+  if (tag === 'RECURRENCIA' || BY_RECURRENCE.test(body)) return { error: RECURRENCE_ONLY };
   if (tag && !NOTE_TAGS.includes(tag)) return { error: 'Esa etiqueta no existe.' };
   return { body: body.trim(), visibility, tag: tag || null };
 };

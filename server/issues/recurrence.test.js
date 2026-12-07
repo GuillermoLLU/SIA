@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { moduleOf, methodFilters, searchFilters, matchesWords, centerNames, searchOptions, candidatesOf, rootOf, groupPlan, defaultParent, noRecurrenceNote, recurrenceOf } from './recurrence.js';
+import { moduleOf, methodFilters, searchFilters, matchesWords, centerNames, searchOptions, candidatesOf, rootOf, groupOf, groupPlan, defaultParent, noRecurrenceNote, recurrenceOf } from './recurrence.js';
 
 const issue = (id, o = {}) => ({ id, center: '100297', text: id, priority: 'HIGH', status: 'ASSIGNED', sisu: false, reported: '2026-12-02 10:00',
   categorization: { product: ['AYS BR', 'ECOM', 'PACKING'], productName: '', operational: '' }, parent: '', children: [], ...o });
@@ -135,4 +135,19 @@ test('palabras clave: todas, en el número, el resumen o lo que dice el centro, 
   const withWords = (q) => candidatesOf(ME, [...ISSUES, issue('INC9', { reported: '2026-12-01 08:00', notes: 'La impresora no responde' })], { center: '100297', module: '', q }).map((c) => c.id);
   assert.deepEqual(withWords('impresora'), ['INC9']);
   assert.deepEqual(withWords(''), ['INC9', 'INC1', 'INC2', 'INC6']);
+});
+
+test('groupOf: el grupo para el grafo, desde la padre o desde una hija; sin grupo, null', () => {
+  const parent = issue('INC1', { children: ['INC2', 'INC8'] });
+  const child = issue('INC2', { parent: 'INC1' });
+  const sibling = issue('INC3', { parent: 'INC1' });   // la foto la sabe hija, aunque la padre no la diga
+  const all = [parent, child, sibling, ME];
+  const fromChild = groupOf(child, all);
+  assert.deepEqual([fromChild.parent.id, fromChild.children.map((c) => c.id)], ['INC1', ['INC2', 'INC8', 'INC3']]);
+  assert.deepEqual(fromChild.children[1], { id: 'INC8', missing: true }, 'una que no está en la foto, solo su número');
+  assert.deepEqual([fromChild.parent.centerName, fromChild.parent.module], ['BR', 'PACKING']);
+  assert.deepEqual(groupOf(parent, all).children.map((c) => c.id), ['INC2', 'INC8', 'INC3']);
+  assert.equal(groupOf(ME, all), null);
+  const orphan = groupOf(issue('INC7', { parent: 'INC0' }), all);
+  assert.deepEqual([orphan.parent, orphan.children.map((c) => c.id)], [{ id: 'INC0', missing: true }, ['INC7']], 'la padre fuera de la foto');
 });

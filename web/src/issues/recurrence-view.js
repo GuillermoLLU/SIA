@@ -10,7 +10,7 @@
 // La ventana se cierra con Cancelar, pulsando fuera (la vista de Issues) o con Escape (con el detalle
 // abierto, Escape vuelve al listado).
 //
-// deps: root · api (recurrence, recurrencePlan, relateRecurrence, addNote, get) · toast · current(): la issue abierta · onSaved(id)
+// deps: root · api (recurrence, recurrencePlan, relateRecurrence, recurrenceNone, get) · toast · current(): la issue abierta · onSaved(id)
 import { onEscape } from '../ui/dialog.js';
 import { openPicker, closePickers } from '../ui/picker.js';
 import { recurrenceModalHtml, recurrenceDetailHtml, SEARCH_FIELDS } from './recurrence.js';
@@ -138,7 +138,7 @@ export const createRecurrence = ({ root, api, toast, current, onSaved }) => {
     const issue = current();
     btn.disabled = true;
     try {
-      const r = await api.addNote(issue.id, btn.title, { visibility: 'internal', tag: 'RECURRENCIA' });
+      const r = await api.recurrenceNone(issue.id);
       await onSaved?.(issue.id);
       toast?.(r.warning || 'Nota de recurrencia añadida: sin recurrencia.');
     } catch (err) {

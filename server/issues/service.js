@@ -16,7 +16,7 @@ import { forGroups, originArg } from './origin.js';
 import { teamEscalations } from './escalations.js';
 import { searchIssues } from './search.js';
 import { takeValues, startSteps, START_TAG } from './take.js';
-import { recurrenceOf, searchFilters, groupPlan, centerNames } from './recurrence.js';
+import { recurrenceOf, searchFilters, groupPlan, centerNames, noRecurrenceNote } from './recurrence.js';
 import { splitTitle, titleMax, cleanCategorization, categorizationValues, catalogFor } from './categorization.js';
 
 const WEEKS = 12;
@@ -266,6 +266,13 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       const issue = issues.find((i) => i.id === id);
       if (!issue) throw fail('Esa incidencia ya no está en la foto.', 404);
       return { ...recurrenceOf(issue, issues, searchFilters(issue, query)), editable: deskOf(issues, user, claims).some((i) => i.id === id) };
+    },
+    // «Sin recurrencia»: la nota [RECURRENCIA] que dice que no hay otras abiertas del mismo problema (por los
+    // filtros del método). Solo en una sin relacionar → lo de addNote
+    async noRecurrence(who, id) {
+      const issue = await mine(who, id, 'anotar la recurrencia de');
+      if (issue.parent || issue.children?.length) throw fail('Ya está relacionada: su recurrencia es la de su grupo.', 409);
+      return addNote(who, id, { body: noRecurrenceNote(issue, centerNames(source.load().issues)), visibility: 'internal', tag: 'RECURRENCIA' });
     },
     // El plan de relacionar esta issue con las elegidas (to: sus ids), con las relaciones que tienen ahora en
     // Remedy (recurrence.js: groupPlan), para que el técnico lo confirme. No escribe nada.

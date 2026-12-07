@@ -18,6 +18,8 @@
 //   POST /:id/take      → { ok }  (quedarse con una que tiene otra persona o nadie en SIA)
 //   GET  /:id/recurrence?center=&module=&q= → la recurrencia con esos filtros ('' = todos; sin centro ni
 //                         módulo, los del método) y esas palabras clave (recurrence.js)
+//   POST /:id/recurrence/none → { id, remedy, warning? }  (la nota [RECURRENCIA] de que no hay recurrencia;
+//                         solo en una sin relacionar, si no 409. A mano no se escribe: notes.js)
 //   POST /:id/recurrence/plan { to: [ids] } → el plan de relacionarla con las elegidas, con sus relaciones en
 //                         Remedy ahora (grupo nuevo o unirse; la padre), para confirmarlo; no escribe nada
 //   POST /:id/recurrence { to: [ids], parent? } → { ok, kind, parent, links, warning? }  (lo confirmado: en
@@ -71,6 +73,7 @@ export const issuesRoutes = (issues, { json, readBody }) => async (req, res, [id
     if (action === 'release' && req.method === 'POST') { await issues.release(who, id); return json(res, 200, { ok: true }); }
     if (action === 'take' && req.method === 'POST') { await issues.take(who, id); return json(res, 200, { ok: true }); }
     if (action === 'recurrence' && !part && req.method === 'GET') return json(res, 200, await issues.recurrence(who, id, { center: query.get('center'), module: query.get('module'), q: query.get('q') }));
+    if (action === 'recurrence' && part === 'none' && req.method === 'POST') return json(res, 200, await issues.noRecurrence(who, id));
     if (action === 'recurrence' && part === 'plan' && req.method === 'POST') return json(res, 200, await issues.recurrencePlan(who, id, await readBody(req)));
     if (action === 'recurrence' && !part && req.method === 'POST') return json(res, 200, await issues.relateRecurrence(who, id, await readBody(req)));
     if (action === 'categorization' && !part) {
