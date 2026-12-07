@@ -25,9 +25,9 @@ export const createIssuesApi = (api) => {
     dropDraftFile: (issueId, n) => api(`/issues/${id(issueId)}/draft/file/${n}`, { method: 'DELETE' }),
     // Escalar: abrirlo ({ check, draft }), confirmarlo y su borrador; el bridge comprueba las notas
     // la pestaña Recurrencia: buscar por un criterio (by: center | module) y un valor, y enlazarla en
-    // Remedy como recurrencia de otra (to)
+    // Remedy con las elegidas (to: sus ids)
     recurrence: (issueId, { by, value }) => api(`/issues/${id(issueId)}/recurrence?${new URLSearchParams({ by, value })}`),
-    linkRecurrence: (issueId, to) => api(`/issues/${id(issueId)}/recurrence`, { method: 'POST', body: { to } }),
+    relateRecurrence: (issueId, to) => api(`/issues/${id(issueId)}/recurrence`, { method: 'POST', body: { to } }),
     // la pestaña Categorización: título y catálogos de Remedy, y guardarlos en Remedy
     categorization: (issueId) => api(`/issues/${id(issueId)}/categorization`),
     saveCategorization: (issueId, values) => api(`/issues/${id(issueId)}/categorization`, { method: 'PUT', body: values }),

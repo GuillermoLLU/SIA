@@ -9,7 +9,7 @@
 import { esc, svg } from '../ui/html.js';
 import { SEVERITY_ES, when, whenIso, whenLabel, newestFirst, age, pendingSince, stillInfo, escalatedLabel, statusInfo, historyLines, categorizationGroups } from './format.js';
 import { item } from './parts.js';
-import { recurrenceHtml } from './recurrence.js';
+import { recurrenceHtml, openMates } from './recurrence.js';
 import { waitHtml } from '../ui/wait.js';
 import { ACTIONS, actionsFor, CENTRE_ACTIONS } from './actions.js';
 import { notesPanelHtml, notesTab, notesCountOf, PHONE } from './notes-html.js';
@@ -121,7 +121,7 @@ export const workScreen = ({ issue: i, recurrence, timeline = [], now, mine, meI
   <div class="iss-work">
     <section class="iss-card iss-work-main">
       <div class="iss-wtabs" role="tablist">
-        ${WORK_TABS.map((t) => `<button role="tab" data-wtab="${t.key}" aria-selected="${t.key === tab}">${t.key === 'notes' ? notesTab(notesCountOf({ worklog: i.worklog, timeline })) : t.label}${t.key === 'recurrence' && recurrence.candidates.length ? `<span>${recurrence.candidates.length}</span>` : ''}</button>`).join('')}
+        ${WORK_TABS.map((t) => `<button role="tab" data-wtab="${t.key}" aria-selected="${t.key === tab}">${t.key === 'notes' ? notesTab(notesCountOf({ worklog: i.worklog, timeline })) : t.label}${t.key === 'recurrence' && openMates(recurrence) ? `<span>${openMates(recurrence)}</span>` : ''}</button>`).join('')}
       </div>
 
       <div class="iss-wpanel" data-wpanel="detail"${tab === 'detail' ? '' : ' hidden'}>
@@ -157,7 +157,7 @@ export const workScreen = ({ issue: i, recurrence, timeline = [], now, mine, meI
         ${notesPanelHtml({ worklog: i.worklog, timeline, meId, now, critical: i.priority === 'CRITICAL' })}
       </div>
       <div class="iss-wpanel" data-wpanel="recurrence"${tab === 'recurrence' ? '' : ' hidden'}>
-        ${recurrenceHtml({ recurrence, related: i.related, sisu: i.sisu, now })}
+        ${recurrenceHtml({ recurrence, related: i.related, sisu: i.sisu })}
       </div>
 
     </section>

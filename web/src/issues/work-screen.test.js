@@ -139,31 +139,12 @@ test('Categorización: producto en tres niveles y su nombre, la operacional, lo 
 
 const has = (html, text) => assert.ok(html.includes(text), `falta: ${text}`);
 
-test('Recurrencia: la regla, las candidatas con su familia y, si se puede, sus botones; la cuenta, en la pestaña', () => {
-  const cand = (id, o = {}) => ({ id, center: '100', text: id, priority: 'HIGH', status: 'ASSIGNED', reported: '2026-10-01 09:00', parent: null, children: [], root: id, blocked: null, ...o });
-  const recurrence = { ...NO_RECURRENCE, editable: true, candidates: [cand('INC2'), cand('INC3', { parent: 'INC2', root: 'INC2' }), cand('INC4', { blocked: 'INC4 es más nueva: <la padre> es la primera.' })] };
+test('Recurrencia: la cuenta de la pestaña son las abiertas sin relacionar con esta, y su panel, lo de recurrence.js', () => {
+  const cand = (id, o = {}) => ({ id, center: '100', text: id, priority: 'HIGH', status: 'ASSIGNED', reported: '', parent: null, children: [], root: id, inFamily: false, ...o });
+  const recurrence = { ...NO_RECURRENCE, editable: true, candidates: [cand('INC2'), cand('INC3', { inFamily: true })] };
   const html = workScreen({ issue: issue(), recurrence, now, mine: true, tab: 'recurrence' });
-  has(html, 'data-wtab="recurrence" aria-selected="true">Recurrencia<span>3</span>');
-  has(html, 'Abiertas del centro <b class="iss-code">100</b> · SGA <span class="iss-low">· 3</span>');
-  assert.match(html, /data-recur-link="INC2"[^>]*>Es recurrencia<\/button>/);
-  assert.match(html, /<span class="iss-recur-tag">Hija de INC2<\/span><button[^>]*data-recur-link="INC3"[^>]*>Es recurrencia · de INC2<\/button>/);
-  assert.doesNotMatch(html, /data-recur-link="INC4"/);
-  has(html, '<p class="iss-recur-why">INC4 es más nueva: &lt;la padre&gt; es la primera.</p>');
-  has(html, 'data-recur-none title="Sin recurrencia: no hay otras.">Sin recurrencia</button>');
-  has(html, '<p class="iss-recur-state">Sin relacionar.</p>');
+  has(html, 'data-wtab="recurrence" aria-selected="true">Recurrencia<span>1</span>');
+  const panel = html.slice(html.indexOf('data-wpanel="recurrence"'));
+  has(panel, 'data-recur-open>Buscar recurrencia</button>');
+  assert.doesNotMatch(workScreen({ issue: issue(), recurrence: NO_RECURRENCE, now, mine: false }), /data-wtab="recurrence"[^>]*>Recurrencia<span>/, 'sin ninguna, sin número');
 });
-
-test('Recurrencia: ya enlazada, o de otra persona, sin botones; en SISU, por módulo; sin candidatas, se dice', () => {
-  const family = { id: 'INC1', center: '100', text: 'x', priority: 'HIGH', status: 'ASSIGNED', reported: '', parent: null, children: ['INC5'], root: 'INC1', blocked: null };
-  const child = workScreen({ issue: issue(), recurrence: { ...NO_RECURRENCE, editable: true, parent: 'INC1', candidates: [family] }, now, mine: true });
-  has(child, 'Es recurrencia de <b>INC1</b>.');
-  has(child, '<span class="iss-recur-tag padre">Padre de 1</span>');
-  assert.doesNotMatch(child, /data-recur-link|data-recur-none/);
-  has(workScreen({ issue: issue(), recurrence: { ...NO_RECURRENCE, editable: true, children: ['INC7', 'INC8'] }, now, mine: true }), 'Es la padre de <b>INC7</b>, <b>INC8</b>.');
-  const other = workScreen({ issue: issue(), recurrence: NO_RECURRENCE, now, mine: false });
-  has(other, 'Ninguna otra abierta del mismo problema.');
-  has(other, 'Solo se enlaza en una incidencia de tu mesa.');
-  assert.doesNotMatch(other, /data-recur-none/);
-  has(workScreen({ issue: issue(), recurrence: { ...NO_RECURRENCE, by: 'module', value: 'PACKING' }, now, mine: false }), 'Abiertas del módulo <b>PACKING</b> · SGA');
-});
-

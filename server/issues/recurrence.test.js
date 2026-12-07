@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { moduleOf, recurrenceRule, searchRule, searchOptions, candidatesOf, rootOf, linkProblem, linkedNote, noRecurrenceNote, recurrenceOf } from './recurrence.js';
+import { moduleOf, recurrenceRule, searchRule, searchOptions, candidatesOf, rootOf, relationPlan, noRecurrenceNote, recurrenceOf } from './recurrence.js';
 
 const issue = (id, o = {}) => ({ id, center: '100297', text: id, priority: 'HIGH', status: 'ASSIGNED', sisu: false, reported: '2026-12-02 10:00',
   categorization: { product: ['AYS BR', 'ECOM', 'PACKING'], productName: '', operational: '' }, parent: '', children: [], ...o });
@@ -31,30 +31,38 @@ test('candidatas: abiertas, del mismo origen y del mismo centro o módulo, de la
   assert.deepEqual(candidatesOf(issue('X', { center: '' }), ISSUES), [], 'sin centro no se busca');
 });
 
-test('la padre es la primera: con una hija, su padre; con una más nueva sin padre, no se puede', () => {
+test('relationPlan: una familia con la que nació primero de padre; las demás, sus hijas', () => {
   const [inc1, inc2, inc6] = candidatesOf(ME, ISSUES);
-  assert.equal(rootOf(inc1), 'INC1');
   assert.equal(rootOf(inc2), 'INC1');
-  assert.equal(linkProblem(ME, inc1), null);
-  assert.equal(linkProblem(ME, inc2), null);
-  assert.match(linkProblem(ME, inc6), /INC6 es más nueva/);
-  assert.equal(linkedNote(inc1), 'Recurrencia de INC1.');
-  assert.equal(linkedNote(inc2), 'Recurrencia de INC1, la padre de INC2.');
+  assert.deepEqual(relationPlan(ME, [inc1], ISSUES), { parent: 'INC1', links: [['INC5', 'INC1']], note: 'Relacionada en Remedy con INC1. La padre es INC1.' });
+  assert.deepEqual(relationPlan(ME, [inc2], ISSUES).links, [['INC5', 'INC1']], 'con una hija, se va a su padre');
+  assert.deepEqual(relationPlan(ME, [inc6], ISSUES), { parent: 'INC5', links: [['INC6', 'INC5']], note: 'Relacionada en Remedy con INC6. La padre es esta, la primera que nació.' }, 'una más nueva pasa a ser hija de esta');
+  assert.deepEqual(relationPlan(ME, [inc1, inc6], ISSUES).links, [['INC5', 'INC1'], ['INC6', 'INC1']], 'varias de una vez');
+  assert.deepEqual(relationPlan(ME, [inc1, inc2], ISSUES).links, [['INC5', 'INC1']], 'la misma familia, una sola vez');
 });
 
-test('no se enlaza consigo misma, si ya tiene padre, si es padre de otras ni con su propia familia', () => {
-  const target = ISSUES[1];
-  assert.match(linkProblem(ME, undefined), /ya no está en la foto/);
-  assert.match(linkProblem(ME, ME), /de sí misma/);
-  assert.match(linkProblem({ ...ME, parent: 'INC9' }, target), /Ya es recurrencia de INC9/);
-  assert.match(linkProblem({ ...ME, children: ['INC8'] }, target), /Es la padre de INC8/);
-  assert.match(linkProblem(ME, { ...target, parent: 'INC5' }), /ya es recurrencia de esta/);
+test('relationPlan: ya de la misma familia, o una padre con hijas que tendría que ser hija, no se relaciona nada', () => {
+  const [inc1] = candidatesOf(ME, ISSUES);
+  assert.match(relationPlan({ ...ME, parent: 'INC1' }, [inc1], ISSUES).problem, /Ya están relacionadas: son todas de la familia de INC1/);
+  // INC6, más nueva que esta y con hijas: tendría que pasar a hija de esta
+  const inc6 = issue('INC6', { reported: '2026-12-04 09:00', children: ['INC9'] });
+  const withInc6 = [...ISSUES.filter((i) => i.id !== 'INC6'), inc6];
+  assert.deepEqual(relationPlan(ME, [inc6], withInc6), { problem: 'INC6 es la padre de INC9 y INC5 nació antes: Remedy no deja que una padre sea hija de otra.' });
+  // esta, con hijas, e INC1, más antigua: esta tendría que pasar a hija de INC1
+  const me = { ...ME, children: ['INC8'] };
+  assert.match(relationPlan(me, [inc1], [me, ...ISSUES.slice(1)]).problem, /^INC5 es la padre de INC8 y INC1 nació antes/);
+});
+
+test('relationPlan: una padre que no está en la foto cuenta como la más antigua', () => {
+  const orphanChild = issue('INC10', { reported: '2026-11-01 09:00', parent: 'INC0' });
+  assert.deepEqual(relationPlan(ME, [orphanChild], [...ISSUES, orphanChild]), { parent: 'INC0', links: [['INC5', 'INC0']], note: 'Relacionada en Remedy con INC10. La padre es INC0.' });
 });
 
 test('la pestaña: la regla, la familia en Remedy, las candidatas con la suya y la nota de sin recurrencia', () => {
   const r = recurrenceOf({ ...ME, children: [] }, ISSUES);
   assert.deepEqual([r.by, r.value, r.parent, r.children], ['center', '100297', null, []]);
-  assert.deepEqual(r.candidates.map((c) => [c.id, c.root, c.blocked === null]), [['INC1', 'INC1', true], ['INC2', 'INC1', true], ['INC6', 'INC6', false]]);
+  assert.deepEqual(r.candidates.map((c) => [c.id, c.root, c.inFamily]), [['INC1', 'INC1', false], ['INC2', 'INC1', false], ['INC6', 'INC6', false]]);
+  assert.deepEqual(recurrenceOf({ ...ME, parent: 'INC1' }, ISSUES).candidates.map((c) => c.inFamily), [true, true, false], 'de su misma familia');
   assert.equal(r.candidates[0].text, 'INC1');
   assert.equal(r.candidates[0].notes, undefined, 'en breve');
   assert.equal(r.note, 'Sin recurrencia: no hay otras incidencias abiertas del mismo problema en el centro 100297.');

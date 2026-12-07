@@ -5,11 +5,11 @@
 //   origen: por defecto, como dice el método, en SGA las del mismo centro y en SISU
 //   las del mismo módulo. El técnico puede buscar por el otro criterio o por otro
 //   centro o módulo; las decide él: SIA las enseña.
-// - La padre es siempre la primera que nació: si la elegida ya es hija de otra,
-//   la nueva se enlaza a esa misma padre, no a la elegida. Por eso una más nueva
-//   que esta, sin padre, no puede ser su padre (sería al revés).
-// - Enlazar es relacionar en Remedy la issue como hija de la padre y dejar la
-//   nota [RECURRENCIA]; sin recurrencia, la nota lo dice.
+// - Relacionar junta en una sola familia la issue y las elegidas, cada una con
+//   la suya (si ya es hija de otra, cuenta su padre). La padre es siempre la
+//   primera que nació; las demás pasan a ser sus hijas. Remedy no deja que una
+//   padre con hijas sea hija de otra: si haría falta, no se relaciona nada.
+// - Relacionar deja en la issue la nota [RECURRENCIA]; sin recurrencia, la nota lo dice.
 import { brief } from './desk.js';
 
 const OPEN = new Set(['ASSIGNED', 'IN_PROGRESS', 'PENDING']);
@@ -47,22 +47,25 @@ export const candidatesOf = (issue, issues, rule = recurrenceRule(issue)) => {
 // La padre de una familia: la de la elegida, o ella misma
 export const rootOf = (target) => target.parent || target.id;
 
-// Por qué no se puede enlazar issue con target, o null
-export const linkProblem = (issue, target) => {
-  if (!target) return 'Esa incidencia ya no está en la foto.';
-  if (target.id === issue.id) return 'Una incidencia no es recurrencia de sí misma.';
-  if (issue.parent) return `Ya es recurrencia de ${issue.parent}.`;
-  if (issue.children?.length) return `Es la padre de ${issue.children.join(', ')}: no puede ser hija de otra.`;
-  if (rootOf(target) === issue.id) return `${target.id} ya es recurrencia de esta.`;
-  if (!target.parent && String(target.reported) > String(issue.reported)) return `${target.id} es más nueva: la padre es siempre la primera que nació.`;
-  return null;
+// Relacionar issue con targets (de la foto) → { parent, links: [[hija, padre]], note } o { problem }.
+// Las familias que se juntan son las de cada una (su padre, si es hija); la padre de todas, la
+// que nació primero (una padre que no está en la foto cuenta como la más antigua). Cada otra
+// padre pasa a hija suya, salvo que tenga hijas: eso Remedy no lo deja.
+export const relationPlan = (issue, targets, issues) => {
+  const byId = new Map(issues.map((i) => [i.id, i]));
+  const roots = [...new Set([issue, ...targets].map(rootOf))].map((id) => byId.get(id) || { id, reported: '', children: [] });
+  if (roots.length < 2) return { problem: `Ya están relacionadas: son todas de la familia de ${roots[0].id}.` };
+  const [parent, ...others] = [...roots].sort((a, b) => String(a.reported).localeCompare(String(b.reported)));
+  const stuck = others.filter((r) => r.children?.length);
+  if (stuck.length) {
+    return { problem: stuck.map((r) => `${r.id} es la padre de ${r.children.join(', ')} y ${parent.id} nació antes: Remedy no deja que una padre sea hija de otra.`).join(' ') };
+  }
+  const links = others.map((r) => [r.id, parent.id]);
+  const named = targets.map((t) => t.id).join(', ');
+  return { parent: parent.id, links, note: `Relacionada en Remedy con ${named}. La padre es ${parent.id === issue.id ? 'esta, la primera que nació' : parent.id}.` };
 };
 
-// La nota [RECURRENCIA] al enlazar, y la de sin recurrencia
-export const linkedNote = (target) => {
-  const root = rootOf(target);
-  return `Recurrencia de ${root}${root !== target.id ? `, la padre de ${target.id}` : ''}.`;
-};
+// La nota de sin recurrencia (por el criterio del método)
 export const noRecurrenceNote = (issue) => {
   const { by, value } = recurrenceRule(issue);
   return `Sin recurrencia: no hay otras incidencias abiertas del mismo problema ${by === 'module' ? `en el módulo ${value} (SISU)` : `en el centro ${value}`}.`;
@@ -70,8 +73,8 @@ export const noRecurrenceNote = (issue) => {
 
 // La pestaña Recurrencia → { by, value, method, options, parent, children, candidates, note }: by y value,
 // lo buscado (rule, o el criterio del método); method, el criterio del método; options, por qué se puede
-// buscar; candidates, en breve, con su familia y si se puede enlazar con ella (o por qué no); note, la
-// de sin recurrencia (por el criterio del método)
+// buscar; candidates, en breve, con su familia (inFamily: ya es de la misma que esta); note, la de sin
+// recurrencia (por el criterio del método)
 export const recurrenceOf = (issue, issues, rule = recurrenceRule(issue)) => ({
   ...rule,
   method: recurrenceRule(issue),
@@ -79,7 +82,7 @@ export const recurrenceOf = (issue, issues, rule = recurrenceRule(issue)) => ({
   parent: issue.parent || null,
   children: issue.children || [],
   candidates: candidatesOf(issue, issues, rule).map((c) => ({
-    ...brief(c), parent: c.parent || null, children: c.children || [], root: rootOf(c), blocked: linkProblem(issue, c),
+    ...brief(c), parent: c.parent || null, children: c.children || [], root: rootOf(c), inFamily: rootOf(c) === rootOf(issue),
   })),
   note: noRecurrenceNote(issue),
 });

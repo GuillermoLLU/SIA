@@ -1047,17 +1047,28 @@ body.top-nav:not(.brand-nav) .iss-work-page { padding-top: calc(var(--topbar-h) 
 .iss-cat .iss-field > span { display: inline-flex; align-items: center; gap: 6px; }
 .iss-cat-type { margin: 0; font-size: 13px; }
 
-/* Recurrencia: cada candidata con su familia y su botón debajo */
+/* Recurrencia: la pestaña y su ventana de buscar y relacionar */
 .iss-recur-state { margin: 0 0 12px; font-size: 13px; }
-.iss-recur-list { display: flex; flex-direction: column; gap: 8px; }
-.iss-recur-row { display: flex; flex-direction: column; gap: 6px; }
-.iss-recur-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-left: 4px; }
-.iss-recur-acts:empty { display: none; }
 .iss-recur-tag { font-size: 11.5px; padding: 2px 8px; color: var(--text-low); border: 1px solid var(--border); }
 .iss-recur-tag.padre { color: var(--accent); border-color: var(--accent); }
-.iss-recur-why { margin: 0; font-size: 12px; color: var(--text-low); }
 .iss-recur-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
 .iss-recur-foot small { font-size: 12px; color: var(--text-low); }
 .iss-recur-search { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-bottom: 16px; }
 .iss-recur-search > .iss-field { min-width: 180px; }
 .iss-recur-default { font-size: 12px; color: var(--text-low); padding-bottom: 9px; }
+.iss-act-form.rc { width: min(760px, 100%); max-height: calc(100vh - 32px); }
+.rc .iss-recur-search { margin-bottom: 0; }
+.rc-list { display: flex; flex-direction: column; gap: 6px; min-height: 120px; max-height: 46vh; overflow-y: auto; }
+.rc-row { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border: 1px solid var(--border); cursor: pointer; }
+.rc-row:hover { border-color: var(--accent); }
+.rc-row.off { opacity: .55; cursor: default; }
+.rc-row.off:hover { border-color: var(--border); }
+.rc-row input { margin-top: 3px; }
+.rc-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.rc-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12.5px; }
+.rc-text { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rc > footer { align-items: center; }
+.rc-count { margin-right: auto; font-size: 12.5px; color: var(--text-low); }
+.rc-hint { font-size: 12px; color: var(--text-low); }
+.rc-line .k-sev.CRITICAL { color: var(--iss-crit); }
+.rc-line .k-sev.HIGH { color: var(--iss-high); }

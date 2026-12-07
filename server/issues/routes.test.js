@@ -553,25 +553,37 @@ test('GET /:id: la pestaña Recurrencia, con las candidatas del mismo centro y s
   assert.equal((await setup([], { issues: REC }).call('GET', ['INC1'])).body.recurrence.editable, false, 'de nadie');
 });
 
-test('POST /:id/recurrence: hija de la padre de la elegida en Remedy, con su nota [RECURRENCIA]', async () => {
-  const { call, links, calls, writes } = setup([], { issues: REC });
-  assert.deepEqual((await call('POST', ['INC10', 'recurrence'], { to: 'INC11' })).body, { ok: true, parent: 'INC1' });
-  assert.deepEqual(links, [['INC10', 'INC1']]);
-  assert.deepEqual(calls.find(([fn]) => fn === 'platform_add_issue_note')[1], { p_issue: 'INC10', p_body: 'Recurrencia de INC1, la padre de INC11.', p_visibility: 'internal', p_tag: 'RECURRENCIA' });
-  assert.deepEqual(writes.at(-1), ['nota', 'INC10', { 'Detailed Description': '[RECURRENCIA] Recurrencia de INC1, la padre de INC11.', 'View Access': 'Internal' }]);
+test('POST /:id/recurrence: varias de una vez, en una familia con la primera que nació de padre, y su nota', async () => {
+  const issues = [...REC, issue('INC12', { center: '100', reported: '2026-10-09 10:00' })];
+  const { call, links, calls, writes } = setup([], { issues });
+  const r = await call('POST', ['INC10', 'recurrence'], { to: ['INC11', 'INC12'] });
+  assert.deepEqual(r.body, { ok: true, parent: 'INC1', links: [['INC10', 'INC1'], ['INC12', 'INC1']] });
+  assert.deepEqual(links, [['INC10', 'INC1'], ['INC12', 'INC1']]);
+  const note = 'Relacionada en Remedy con INC11, INC12. La padre es INC1.';
+  assert.deepEqual(calls.find(([fn]) => fn === 'platform_add_issue_note')[1], { p_issue: 'INC10', p_body: note, p_visibility: 'internal', p_tag: 'RECURRENCIA' });
+  assert.deepEqual(writes.at(-1), ['nota', 'INC10', { 'Detailed Description': `[RECURRENCIA] ${note}`, 'View Access': 'Internal' }]);
 });
 
-test('POST /:id/recurrence: con una más nueva, de otra persona, sin Remedy o si Remedy no lo acepta, no', async () => {
-  const s = setup([], { issues: [...REC, issue('INC12', { reported: '2026-10-09 10:00' })] });
-  const newer = await s.call('POST', ['INC10', 'recurrence'], { to: 'INC12' });
-  assert.deepEqual([newer.status, /más nueva/.test(newer.body.error)], [409, true]);
-  assert.equal((await s.call('POST', ['INC1', 'recurrence'], { to: 'INC2' })).status, 403);
+test('POST /:id/recurrence: una más nueva pasa a ser hija de esta', async () => {
+  const { call, links } = setup([], { issues: [...REC, issue('INC12', { reported: '2026-10-09 10:00' })] });
+  assert.deepEqual((await call('POST', ['INC10', 'recurrence'], { to: ['INC12'] })).body.parent, 'INC10');
+  assert.deepEqual(links, [['INC12', 'INC10']]);
+});
+
+test('POST /:id/recurrence: sin elegir, de otra persona, fuera de la foto, sin Remedy o si Remedy no lo acepta, no', async () => {
+  const s = setup([], { issues: REC });
+  for (const to of [undefined, [], 'INC1', [1]]) assert.equal((await s.call('POST', ['INC10', 'recurrence'], { to })).status, 400, String(to));
+  assert.equal((await s.call('POST', ['INC10', 'recurrence'], { to: ['INC10'] })).status, 400, 'consigo misma');
+  assert.equal((await s.call('POST', ['INC1', 'recurrence'], { to: ['INC2'] })).status, 403);
+  const gone = await s.call('POST', ['INC10', 'recurrence'], { to: ['INC1', 'INC99'] });
+  assert.deepEqual([gone.status, gone.body.error], [409, 'Ya no están en la foto: INC99.']);
   assert.equal(s.links.length, 0);
-  const off = await setup([], { issues: REC, linkable: false }).call('POST', ['INC10', 'recurrence'], { to: 'INC1' });
-  assert.deepEqual([off.status, /se enlaza en Remedy/.test(off.body.error)], [409, true]);
+  const off = await setup([], { issues: REC, linkable: false }).call('POST', ['INC10', 'recurrence'], { to: ['INC1'] });
+  assert.deepEqual([off.status, /se relaciona en Remedy/.test(off.body.error)], [409, true]);
   const refused = setup([], { issues: REC, remedyFails: 'Remedy: no' });
-  assert.equal((await refused.call('POST', ['INC10', 'recurrence'], { to: 'INC1' })).status, 400);
-  assert.equal(refused.calls.filter(([fn]) => fn === 'platform_add_issue_note').length, 0, 'sin enlace, sin nota');
+  const r = await refused.call('POST', ['INC10', 'recurrence'], { to: ['INC1'] });
+  assert.deepEqual([r.status, r.body.error], [400, 'No se pudo relacionar INC10 con INC1: Remedy: no']);
+  assert.equal(refused.calls.filter(([fn]) => fn === 'platform_add_issue_note').length, 0, 'sin relación, sin nota');
 });
 
 test('GET /:id/recurrence: por defecto, el criterio del método; con by y value, el pedido', async () => {

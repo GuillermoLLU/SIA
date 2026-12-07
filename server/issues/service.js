@@ -16,10 +16,11 @@ import { forGroups, originArg } from './origin.js';
 import { teamEscalations } from './escalations.js';
 import { searchIssues } from './search.js';
 import { takeValues, startSteps, START_TAG } from './take.js';
-import { recurrenceOf, searchRule, linkProblem, linkedNote, rootOf } from './recurrence.js';
+import { recurrenceOf, searchRule, relationPlan } from './recurrence.js';
 import { splitTitle, titleMax, cleanCategorization, categorizationValues, catalogFor } from './categorization.js';
 
 const WEEKS = 12;
+const MAX_RELATE = 20;   // incidencias que se relacionan de una vez
 
 // jira: el vigía de Jira (jira-watch.js), con lo último que sabe de los escalados;
 // jiraUrl(): la base de Jira de la persona, para enlazar cada ticket.
@@ -245,17 +246,32 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       if (!issue) throw fail('Esa incidencia ya no está en la foto.', 404);
       return { ...recurrenceOf(issue, issues, searchRule(issue, query)), editable: deskOf(issues, user, claims).some((i) => i.id === id) };
     },
-    // Enlazar como recurrencia de to: en Remedy, hija de la padre de to (la primera) y la nota [RECURRENCIA]
-    // → { ok, parent, warning? }
-    async linkRecurrence(who, id, { to } = {}) {
-      const issue = await mine(who, id, 'enlazar');
-      const target = source.load().issues.find((i) => i.id === to);
-      const problem = linkProblem(issue, target);
-      if (problem) throw fail(problem, 409);
-      const parent = rootOf(target);
-      if (!(await source.relate(id, parent))) throw fail('La recurrencia se enlaza en Remedy: configúralo en ⚙️ Configuración → Conexiones → Remedy.', 409);
-      const note = await addNote(who, id, { body: linkedNote(target), visibility: 'internal', tag: 'RECURRENCIA' });
-      return { ok: true, parent, ...(note.warning ? { warning: note.warning } : {}) };
+    // Relacionar en Remedy esta issue con las elegidas (to: sus ids): una sola familia, con la que nació
+    // primero de padre (recurrence.js: relationPlan), y la nota [RECURRENCIA] → { ok, parent, links, warning? }.
+    // Si Remedy rechaza una a medias, se dice cuáles quedaron relacionadas.
+    async relateRecurrence(who, id, { to } = {}) {
+      if (!Array.isArray(to) || !to.length || to.length > MAX_RELATE || to.some((x) => typeof x !== 'string')) {
+        throw fail(`Elige entre 1 y ${MAX_RELATE} incidencias para relacionar.`);
+      }
+      const issue = await mine(who, id, 'relacionar');
+      const { issues } = source.load();
+      const targets = [...new Set(to)].filter((x) => x !== id).map((x) => issues.find((i) => i.id === x) || x);
+      const gone = targets.filter((t) => typeof t === 'string');
+      if (gone.length) throw fail(`Ya no están en la foto: ${gone.join(', ')}.`, 409);
+      if (!targets.length) throw fail('Una incidencia no se relaciona consigo misma.');
+      const plan = relationPlan(issue, targets, issues);
+      if (plan.problem) throw fail(plan.problem, 409);
+      const done = [];
+      for (const [child, parent] of plan.links) {
+        let ok;
+        try { ok = await source.relate(child, parent); } catch (e) {
+          throw fail(`${done.length ? `Relacionadas: ${done.join(', ')}. ` : ''}No se pudo relacionar ${child} con ${parent}: ${e.message}`, e.status || 503);
+        }
+        if (!ok) throw fail('La recurrencia se relaciona en Remedy: configúralo en ⚙️ Configuración → Conexiones → Remedy.', 409);
+        done.push(child);
+      }
+      const note = await addNote(who, id, { body: plan.note, visibility: 'internal', tag: 'RECURRENCIA' });
+      return { ok: true, parent: plan.parent, links: plan.links, ...(note.warning ? { warning: note.warning } : {}) };
     },
     // La pestaña Categorización → { title, titleMax, base, serviceType, editable, catalog }: el título y los
     // catálogos de Remedy para los desplegables, el operacional solo con las de su tipo de ticket

@@ -18,8 +18,9 @@
 //   POST /:id/take      → { ok }  (quedarse con una que tiene otra persona o nadie en SIA)
 //   GET  /:id/recurrence?by=center|module&value= → la recurrencia buscada por ese criterio (sin ellos,
 //                         el del método: recurrence.js)
-//   POST /:id/recurrence { to } → { ok, parent, warning? }  (enlazarla como recurrencia de to: en Remedy,
-//                         hija de la padre de to, y la nota [RECURRENCIA]; si no se puede, 409)
+//   POST /:id/recurrence { to: [ids] } → { ok, parent, links, warning? }  (relacionarla en Remedy con
+//                         las elegidas: una familia, con la que nació primero de padre, y la nota
+//                         [RECURRENCIA]; si no se puede, 409)
 //   GET  /:id/categorization → { title, base, titleMax, serviceType, editable, catalog }  (la pestaña
 //                         Categorización: el título y los catálogos de Remedy, el operacional según
 //                         el tipo de ticket, categorization.js)
@@ -69,7 +70,7 @@ export const issuesRoutes = (issues, { json, readBody }) => async (req, res, [id
     if (action === 'release' && req.method === 'POST') { await issues.release(who, id); return json(res, 200, { ok: true }); }
     if (action === 'take' && req.method === 'POST') { await issues.take(who, id); return json(res, 200, { ok: true }); }
     if (action === 'recurrence' && !part && req.method === 'GET') return json(res, 200, await issues.recurrence(who, id, { by: query.get('by'), value: query.get('value') }));
-    if (action === 'recurrence' && !part && req.method === 'POST') return json(res, 200, await issues.linkRecurrence(who, id, await readBody(req)));
+    if (action === 'recurrence' && !part && req.method === 'POST') return json(res, 200, await issues.relateRecurrence(who, id, await readBody(req)));
     if (action === 'categorization' && !part) {
       if (req.method === 'GET') return json(res, 200, await issues.categorization(who, id));
       if (req.method === 'PUT') return json(res, 200, await issues.saveCategorization(who, id, await readBody(req)));
