@@ -6,15 +6,13 @@
 //
 // keysOf(textos) → claves sin repetir · cleanIssue(x) → el ticket sin lo que no hace falta (enlaces
 // e imágenes del Jira real, correos) · copyJira({ keys, baseUrl, token, fetch }) → { data, missing }
-const KEY = /\b([A-Z][A-Z0-9]{2,12})-(\d{1,7})\b/g;
-// las palabras que parecen clave y no lo son (los números de Remedy no casan: no llevan guion)
-const NOT_JIRA = /^(UTF|ISO|COVID|SHA|MD)-/;
+import { jiraKeys } from '../../shared/jira.js';
 
 export const FIELDS = ['summary', 'description', 'status', 'priority', 'issuetype', 'project', 'created', 'updated', 'resolutiondate', 'resolution',
   'reporter', 'creator', 'assignee', 'labels', 'components', 'comment', 'issuelinks', 'duedate', 'customfield_18260'];
 const ALONE = 8;
 
-export const keysOf = (texts) => [...new Set(texts.flatMap((t) => [...String(t || '').matchAll(KEY)].map((m) => m[0])).filter((k) => !NOT_JIRA.test(k)))];
+export const keysOf = (texts) => [...new Set(texts.flatMap(jiraKeys))];
 
 // fuera: los enlaces al Jira real (self, avatarUrls, iconUrl) y los datos de las personas que no se usan
 const DROP = new Set(['self', 'avatarUrls', 'iconUrl', 'emailAddress', 'timeZone', 'accountId']);

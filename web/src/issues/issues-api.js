@@ -41,6 +41,9 @@ export const createIssuesApi = (api) => {
     // (el plan, con sus relaciones en Remedy, para confirmarlo; y lo confirmado, con la padre elegida en un grupo nuevo)
     recurrencePlan: (issueId, to, parent = '') => api(`/issues/${id(issueId)}/recurrence/plan`, { method: 'POST', body: { to, parent } }),
     relateRecurrence: (issueId, to, parent = '') => api(`/issues/${id(issueId)}/recurrence`, { method: 'POST', body: { to, parent } }),
+    // el escalado de su grupo (Relaciones): el detalle del Jira y vincularla a él
+    escalation: (issueId, key) => api(`/issues/${id(issueId)}/escalation/${encodeURIComponent(key)}`),
+    linkEscalation: (issueId, key) => api(`/issues/${id(issueId)}/escalation`, { method: 'POST', body: { key } }),
     // la pestaña Categorización: título y catálogos de Remedy, y guardarlos en Remedy
     categorization: (issueId) => api(`/issues/${id(issueId)}/categorization`),
     saveCategorization: (issueId, values) => api(`/issues/${id(issueId)}/categorization`, { method: 'PUT', body: values }),

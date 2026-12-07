@@ -1,0 +1,54 @@
+// Vincular al escalado de su grupo (dominio, sin E/S). Si una incidencia de su grupo de recurrencia (la
+// padre y sus hijas, en Remedy) ya está escalada (su número de proveedor lleva una clave de Jira), no se
+// vuelve a escalar: se vincula a ese Jira (conocimiento: «si ya existe un Jira, se vincula y no se vuelve
+// a escalar»). Vincular, como unir en Escalar, pide antes las notas del método hasta el análisis.
+// En Remedy: la clave en el número de proveedor (la primera, que es la que mira el vigía de escalados),
+// Pendiente de proveedor externo y la nota [ACTUALIZAR ESCALADO].
+import { jiraKeys } from '../shared/jira.js';
+
+export const LINK_TAG = 'ACTUALIZAR ESCALADO';
+export const VENDOR_REASON = 'Third Party Vendor Action Reqd';
+const VENDOR_MAX = 50;   // lo que admite el número de proveedor en Remedy
+// se vincula lo que se está trabajando o ya espera (a un tercero o al centro); no lo resuelto
+export const LINKABLE = new Set(['ASSIGNED', 'IN_PROGRESS', 'PENDING']);
+
+// ¿Ya lleva esa clave en su número de proveedor?
+export const carries = (issue, key) => jiraKeys(issue?.vendorTicket).includes(key);
+
+// issue y members (las del grupo que se conocen, con su número de proveedor; ella misma no cuenta)
+// → [{ key, from: [{ id, status }], linked }], por orden de aparición
+export const groupEscalations = (issue, members) => {
+  const byKey = new Map();
+  for (const m of members) {
+    if (!m || m.id === issue.id) continue;
+    for (const key of jiraKeys(m.vendorTicket)) {
+      if (!byKey.has(key)) byKey.set(key, { key, from: [], linked: carries(issue, key) });
+      byKey.get(key).from.push({ id: m.id, status: m.status });
+    }
+  }
+  return [...byKey.values()];
+};
+
+// El número de proveedor con la clave delante; si con lo que tenía no cabe, solo la clave
+export const vendorWith = (current, key) => {
+  const old = String(current || '').trim();
+  if (!old) return key;
+  const both = `${key}; ${old}`;
+  return both.length <= VENDOR_MAX ? both : key;
+};
+
+// Los valores para Remedy
+export const linkValues = (issue, key) => ({ 'Vendor Ticket Number': vendorWith(issue.vendorTicket, key), Status: 'Pending', Status_Reason: VENDOR_REASON });
+
+// La nota: a qué Jira y por qué incidencias del grupo
+export const linkNote = (esc, previous = '') => {
+  const ids = esc.from.map((f) => f.id);
+  // lo que tenía y no cabe junto a la clave queda en la nota
+  const old = String(previous || '').trim();
+  const kept = old && vendorWith(old, esc.key) === esc.key ? ` Número de proveedor anterior: ${old}.` : '';
+  return `Vinculada al escalado ${esc.key}, el de su grupo de recurrencia (${ids.length === 1 ? 'lo lleva' : 'lo llevan'} ${ids.join(', ')}): no se vuelve a escalar.${kept}`;
+};
+
+// El comentario para el Jira: que hay una incidencia más esperando
+export const jiraComment = (issue, centerName = '') =>
+  `Se vincula ${issue.id}${centerName ? ` (${centerName})` : issue.center ? ` (centro ${issue.center})` : ''}: mismo problema, del mismo grupo de recurrencia en Remedy. ${issue.text || ''}`.trim();

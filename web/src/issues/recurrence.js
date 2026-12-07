@@ -23,6 +23,7 @@ import { pickerHtml } from '../ui/picker.js';
 import { SEVERITY_ES, STATUS_ES, when } from './format.js';
 import { BACK_ARROW } from '../ui/wizard.js';
 import { issueRef } from './resolve-form.js';
+import { escalationsHtml } from './escalation-link.js';
 
 // los nombres de los campos de la ventana, que la vista lee al elegir
 export const SEARCH_FIELDS = { center: 'recur:center', module: 'recur:module', q: 'recur:q', days: 'recur:days', pick: 'recur:pick', parent: 'recur:parent' };
@@ -86,6 +87,7 @@ export const recurrenceHtml = ({ recurrence: r, related = '', sisu = false, me =
       : r.children.length ? `Es la padre de ${r.children.map((c) => `<b>${esc(c)}</b>`).join(', ')}.` : 'Sin relacionar en Remedy.'}</p>
     ${r.group ? groupGraphHtml(r.group, me) : ''}
     ${related ? `<p class="iss-linked">${related.split('|').map((x) => `<span>${esc(x.trim())}</span>`).join('')}</p>` : ''}
+    ${escalationsHtml(r)}
     <p class="iss-recur-state">${r.steps.recurrence ? 'Anotada.' : 'Sin anotar.'} Abiertas ${esc(filtersText(r.method, r.options))} · ${sisu ? 'SISU' : 'SGA'}, los filtros del método: <b>${openMates(r)}</b> sin relacionar con esta.</p>
     <h4 class="iss-sub">Antecedentes</h4>
     ${backgroundHtml(r)}

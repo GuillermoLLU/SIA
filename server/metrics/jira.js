@@ -11,6 +11,9 @@ const ALONE = 8;
 // es el equipo (dataset.js)
 export const TEAM = 'customfield_18260';
 const FIELDS = `created,resolutiondate,status,${TEAM}`;
+// el detalle de un ticket (detail): lo que se enseña en SIA, con sus últimos comentarios
+const DETAIL_FIELDS = `summary,status,priority,issuetype,project,assignee,reporter,created,updated,resolutiondate,description,comment,${TEAM}`;
+const LAST_COMMENTS = 5;
 
 // Por qué equipos pasó un ticket, según su historial, [de, a] en cada paso: un cambio de proyecto (se mueve y cambia de
 // clave) o de su campo de equipo («Equipo Asignado», «Equipos Logística»…) de uno a otro; que se le ponga equipo por
@@ -98,5 +101,39 @@ export const createJira = ({ config, fetch = globalThis.fetch }) => {
     return { found, missing: keys.filter((k) => !got.has(k)) };
   };
 
-  return { ready, tickets };
+  // El detalle de un ticket, para enseñarlo en SIA (Relaciones: el escalado de su grupo) → { key, summary, status,
+  // done, priority, type, project, team, assignee, reporter, created, updated, resolved, description, comments:
+  // [{ by, at, text }] (los últimos LAST_COMMENTS, el más reciente primero), total } o null si no existe
+  const detail = async (key) => {
+    if (!ready()) throw fail('Configura Jira en ⚙️ Credenciales → Jira (o enciende el Sandbox) para ver el escalado.', 409);
+    let res;
+    try { res = await get(`issue/${encodeURIComponent(key)}?fields=${DETAIL_FIELDS}`); } catch (e) { throw explain(e); }
+    if ([400, 404].includes(res.status)) return null;
+    if (!res.ok) throw explain(Object.assign(new Error(`HTTP ${res.status}`), { status: res.status }));
+    const { key: real, fields: f = {} } = await res.json();
+    const comments = f.comment?.comments || [];
+    return {
+      key: real, summary: f.summary || '', status: f.status?.name || '', done: f.status?.statusCategory?.key === 'done',
+      priority: f.priority?.name || '', type: f.issuetype?.name || '', project: f.project?.name || f.project?.key || '',
+      team: f[TEAM]?.displayName || f[TEAM]?.name || f[TEAM]?.value || '', assignee: f.assignee?.displayName || '', reporter: f.reporter?.displayName || '',
+      created: madrid(f.created), updated: madrid(f.updated), resolved: madrid(f.resolutiondate), description: f.description || '',
+      comments: comments.slice(-LAST_COMMENTS).reverse().map((c) => ({ by: c.author?.displayName || c.author?.name || '', at: madrid(c.created), text: c.body || '' })),
+      total: comments.length,
+    };
+  };
+  // Comentar en un ticket → { id }
+  const comment = async (key, body) => {
+    if (!ready()) throw fail('Configura Jira en ⚙️ Credenciales → Jira (o enciende el Sandbox).', 409);
+    const { baseUrl, token } = config();
+    let res;
+    try {
+      res = await fetch(`${baseUrl.replace(/\/+$/, '')}/rest/api/2/issue/${encodeURIComponent(key)}/comment`, {
+        method: 'POST', headers: { Authorization: `Bearer ${token}`, Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ body }),
+      });
+    } catch (e) { throw explain(e); }
+    if (!res.ok) throw explain(Object.assign(new Error(`HTTP ${res.status}`), { status: res.status }));
+    return { id: (await res.json()).id };
+  };
+
+  return { ready, tickets, detail, comment };
 };

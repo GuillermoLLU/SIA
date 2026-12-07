@@ -14,6 +14,7 @@ import { workScreen, releaseDialogHtml } from './work-screen.js';
 import { createNotes } from './notes-view.js';
 import { createCategorization } from './categorization-view.js';
 import { createRecurrence } from './recurrence-view.js';
+import { createEscalationLink } from './escalation-link-view.js';
 import { actionForm, readAction, isComplete, chaseNote, chaseTarget, contactNote } from './actions.js';
 import { createResolver } from './resolve-view.js';
 import { mountChipDrag } from './chip-drag.js';
@@ -51,6 +52,8 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
   const categorization = createCategorization({ root, api, toast, onSaved: (id) => openIssue(id) });
   // la pestaña Recurrencia (recurrence-view.js): enlazarla en Remedy o dejar dicho que no hay; después, se relee
   createRecurrence({ root, api, toast, current: () => issue, onSaved: (id) => openIssue(id) });
+  // en Relaciones, el escalado de su grupo (escalation-link-view.js): ver el Jira y vincularla a él; después, se relee
+  createEscalationLink({ root, api, toast, current: () => issue, onSaved: (id) => openIssue(id) });
   // «Llamada de un centro» en el panel: buscar la incidencia y dejar nota de la llamada (incoming-view.js)
   const incoming = createIncoming({ root, api, toast });
   // el tooltip de «Traspasada» se saca al body: al repintar, fuera, o se quedaría flotando

@@ -146,7 +146,9 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const jiraStates = createJiraStates({ jira, fallback: createJiraMock({ file: path.join(workspace.issuesDir, 'jira-prueba.json'), fs }) });
   const jiraWatch = createJiraWatch({ source: issuesSource, jira: jiraStates, log: console.warn });
   jiraWatch.start();
-  const issues = createIssuesService({ source: issuesSource, platform, drafts, jira: jiraWatch, jiraUrl: () => jiraOf(config.read()).baseUrl });
+  const issues = createIssuesService({ source: issuesSource, platform, drafts, jira: jiraWatch, jiraUrl: () => jiraOf(config.read()).baseUrl,
+    // comentar en Jira al vincular un escalado: de momento solo con el Sandbox (el Jira falso)
+    jiraApi: jira, jiraComments: () => !!config.read().sandbox?.on });
   const backlog = createBacklogService({ source: issuesSource, platform });
   const wsAuth = createWsAuth({ auth, isLoopback });   // quién entra por el socket de los chats
   // la cuenta de Copilot (Configuración → Proveedores IA): la suya, sin ninguna clave de GitHub en el entorno;

@@ -12,7 +12,7 @@ const WHO = { user: { id: 'u-ana', name: 'Ana López' }, accessToken: 'jwt' };
 const CATALOGS = { product: [['AYS BR', 'ECOM CADENAS', 'PACKING', '453-GESTIÓN'], ['AYS PL', 'ECOM ZARA', '', '']], operational: [['BUG DEL SISTEMA'], ['USUARIOS']] };
 const INCIDENT_CATALOGS = { ...CATALOGS, operational: [['BUG DEL SISTEMA']] };   // lo que ve un ticket de incidencia
 
-const setup = (claims = [], { issues = ISSUES, broken, transfers = [], rules = [], who = WHO, jira, jiraUrl, remedyFails, teamNotes, catalogs = CATALOGS, linkable = true, done = [] } = {}) => {
+const setup = (claims = [], { issues = ISSUES, broken, transfers = [], rules = [], who = WHO, jira, jiraUrl, remedyFails, teamNotes, catalogs = CATALOGS, linkable = true, done = [], jiraApi, jiraComments } = {}) => {
   const calls = [];
   const platform = {
     rpc: async (jwt, fn, args) => {
@@ -73,7 +73,7 @@ const setup = (claims = [], { issues = ISSUES, broken, transfers = [], rules = [
     setEscalate: (u, i, f) => { store.set(`esc:${u}/${i}`, f); return 'at'; },
     dropEscalate: (u, i) => { store.delete(`esc:${u}/${i}`); },
   };
-  const route = issuesRoutes(createIssuesService({ source, platform, drafts: broken === undefined ? drafts : broken, jira, jiraUrl, now: () => new Date('2026-10-04T12:00:00Z') }), { json: (res, status, body) => Object.assign(res, { status, body }), readBody: async (req) => req.body || {} });
+  const route = issuesRoutes(createIssuesService({ source, platform, drafts: broken === undefined ? drafts : broken, jira, jiraUrl, jiraApi, jiraComments, now: () => new Date('2026-10-04T12:00:00Z') }), { json: (res, status, body) => Object.assign(res, { status, body }), readBody: async (req) => req.body || {} });
   const call = async (method, path, body, query = '') => {
     const res = {}, req = { method, body, setEncoding() {}, resume() {}, [Symbol.asyncIterator]: async function* () { yield body; } };
     await route(req, res, path, who, new URLSearchParams(query)); return res;
@@ -716,4 +716,66 @@ test('GET /:id/background: con los antecedentes que ya tiene su grupo, para regi
   const issues = [...REC.filter((i) => i.id !== 'INC1'), issue('INC1', { children: ['INC11', 'INC15'] }), solved];
   const { body } = await setup([], { issues, done: DONE_POOL }).call('GET', ['INC11', 'background']);
   assert.deepEqual([body.group.parent, body.group.found.map((c) => [c.id, c.status])], ['INC1', [['INC15', 'RESOLVED']]]);
+});
+
+// el escalado de su grupo: INC30 (mía, con las notas) es hija de INC31, que está escalada a dos Jira; INC32 también lleva uno
+const GROUP = [...ISSUES,
+  issue('INC30', { ...ANA, status: 'IN_PROGRESS', parent: 'INC31', vendorTicket: 'llamado al centro' }),
+  issue('INC31', { status: 'PENDING', vendorTicket: 'ITD: SISUPAC-9211; SISUARCH-1130', children: ['INC30', 'INC32', 'INC33'] }),
+  issue('INC32', { parent: 'INC31', vendorTicket: 'SISUPAC-9211' }),
+  issue('INC33', { ...ANA, worklog: NOTES.slice(0, 3), parent: 'INC31' })];
+const fakeJira = (got = []) => ({
+  ready: () => true,
+  detail: async (key) => (key === 'SISUARCH-1130' ? null : { key, summary: 'Lentitud en packing', status: 'En Cartera', comments: [] }),
+  comment: async (key, body) => { got.push([key, body]); return { id: '1' }; },
+});
+
+test('GET /:id: en Relaciones, los Jira de las incidencias de su grupo, de cuáles son y si ya lleva alguno', async () => {
+  const { body } = await setup([], { issues: GROUP }).call('GET', ['INC30']);
+  assert.deepEqual(body.recurrence.escalations, [
+    { key: 'SISUPAC-9211', from: [{ id: 'INC31', status: 'PENDING' }, { id: 'INC32', status: 'ASSIGNED' }], linked: false },
+    { key: 'SISUARCH-1130', from: [{ id: 'INC31', status: 'PENDING' }], linked: false },
+  ]);
+  assert.deepEqual((await setup([], { issues: GROUP }).call('GET', ['INC32'])).body.recurrence.escalations.map((e) => [e.key, e.linked]), [['SISUPAC-9211', true], ['SISUARCH-1130', false]], 'el suyo, ya vinculado');
+  assert.deepEqual((await setup([], { issues: REC }).call('GET', ['INC10'])).body.recurrence.escalations, [], 'sin grupo, ninguno');
+});
+
+test('GET /:id/escalation/:clave: el detalle del Jira, de cuáles es y si se puede vincular (o qué notas faltan)', async () => {
+  const r = await setup([], { issues: GROUP, jiraApi: fakeJira(), jiraUrl: () => 'https://jira/' }).call('GET', ['INC30', 'escalation', 'SISUPAC-9211']);
+  assert.deepEqual([r.status, r.body.jira.summary, r.body.escalation.from.length, r.body.editable, r.body.missing, r.body.url, r.body.comments], [200, 'Lentitud en packing', 2, true, [], 'https://jira/browse/SISUPAC-9211', false]);
+  const gone = await setup([], { issues: GROUP, jiraApi: fakeJira() }).call('GET', ['INC30', 'escalation', 'SISUARCH-1130']);
+  assert.deepEqual([gone.body.jira, gone.body.jiraError], [null, 'SISUARCH-1130 no existe en Jira (o no se puede ver).']);
+  const noJira = await setup([], { issues: GROUP }).call('GET', ['INC33', 'escalation', 'SISUPAC-9211']);
+  assert.deepEqual([noJira.body.jira, noJira.body.missing], [null, ['Análisis']]);
+  assert.equal((await setup([], { issues: GROUP }).call('GET', ['INC30', 'escalation', 'OTRO-1'])).status, 404, 'de fuera del grupo, no');
+  assert.equal((await setup([], { issues: GROUP }).call('GET', ['INC31', 'escalation', 'SISUPAC-9211'])).body.editable, false, 'de nadie');
+});
+
+test('POST /:id/escalation: vincularla escribe en Remedy (clave delante, Pendiente de proveedor) y la nota [ACTUALIZAR ESCALADO]; en Jira, solo si toca', async () => {
+  const comments = [];
+  const s = setup([], { issues: GROUP, jiraApi: fakeJira(comments) });
+  const r = await s.call('POST', ['INC30', 'escalation'], { key: 'SISUPAC-9211' });
+  assert.deepEqual(r.body, { ok: true, key: 'SISUPAC-9211', vendor: 'SISUPAC-9211; llamado al centro', jira: 'skipped' });
+  assert.deepEqual(s.writes[0], ['INC30', { 'Vendor Ticket Number': 'SISUPAC-9211; llamado al centro', Status: 'Pending', Status_Reason: 'Third Party Vendor Action Reqd' }]);
+  const note = s.calls.find(([fn]) => fn === 'platform_add_issue_note')[1];
+  assert.deepEqual([note.p_tag, note.p_body], ['ACTUALIZAR ESCALADO', 'Vinculada al escalado SISUPAC-9211, el de su grupo de recurrencia (lo llevan INC31, INC32): no se vuelve a escalar.']);
+  assert.deepEqual(comments, [], 'sin el Sandbox, nada en Jira');
+  const sandbox = setup([], { issues: GROUP, jiraApi: fakeJira(comments), jiraComments: () => true });
+  assert.equal((await sandbox.call('POST', ['INC30', 'escalation'], { key: 'SISUPAC-9211' })).body.jira, 'commented');
+  assert.match(comments[0][1], /^Se vincula INC30 [(]ECOM[)]: mismo problema/);
+});
+
+test('POST /:id/escalation: sin las notas, de otra persona, fuera del grupo, ya vinculada o si Jira no lo tiene, no', async () => {
+  const s = setup([], { issues: GROUP, jiraApi: fakeJira() });
+  const notes = await s.call('POST', ['INC33', 'escalation'], { key: 'SISUPAC-9211' });
+  assert.deepEqual([notes.status, notes.body.error], [409, 'Para vincularla a un escalado faltan en Remedy: Análisis.']);
+  assert.equal((await s.call('POST', ['INC31', 'escalation'], { key: 'SISUPAC-9211' })).status, 403);
+  assert.equal((await s.call('POST', ['INC30', 'escalation'], { key: 'OTRO-1' })).status, 409);
+  assert.equal((await s.call('POST', ['INC30', 'escalation'], {})).status, 409);
+  const missing = await s.call('POST', ['INC30', 'escalation'], { key: 'SISUARCH-1130' });
+  assert.deepEqual([missing.status, missing.body.error], [409, 'SISUARCH-1130 no existe en Jira (o no se puede ver): no se vincula.']);
+  assert.equal(s.writes.length, 0);
+  const mine = [...GROUP.filter((i) => i.id !== 'INC30'), issue('INC30', { ...ANA, status: 'IN_PROGRESS', parent: 'INC31', vendorTicket: 'SISUPAC-9211' })];
+  const again = await setup([], { issues: mine }).call('POST', ['INC30', 'escalation'], { key: 'SISUPAC-9211' });
+  assert.deepEqual([again.status, again.body.error], [409, 'Ya está vinculada a SISUPAC-9211.']);
 });

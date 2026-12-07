@@ -19,17 +19,21 @@ import { takeValues, startSteps, START_TAG } from './take.js';
 import { recurrenceOf, searchFilters, groupPlan, centerNames, noRecurrenceNote, cardOf } from './recurrence.js';
 import { DONE, PERIODS, periodOf, backgroundOf, groupBackground, groupBackgroundNote, relatedBackgroundNote, noBackgroundNote } from './background.js';
 import { splitTitle, titleMax, cleanCategorization, categorizationValues, catalogFor } from './categorization.js';
+import { groupEscalations, linkValues, linkNote, jiraComment, LINK_TAG, LINKABLE } from './escalation-link.js';
 
 const WEEKS = 12;
 const MAX_RELATE = 20;   // incidencias que se relacionan de una vez
 
 // jira: el vigía de Jira (jira-watch.js), con lo último que sabe de los escalados;
-// jiraUrl(): la base de Jira de la persona, para enlazar cada ticket.
+// jiraUrl(): la base de Jira de la persona, para enlazar cada ticket. jiraApi: Jira (metrics/jira.js), para
+// el detalle del escalado de su grupo y comentarlo al vincular, si jiraComments() (de momento, solo con el Sandbox).
 // now: el reloj (inyectable en pruebas). «Ahora» es ahora: la foto de Remedy
 // solo dice de cuándo son los datos (taken); lo medido en SIA se mide a día de hoy.
 const NO_JIRA = { states: () => new Map(), checkedAt: () => null, check: async () => {} };
 
-export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, jiraUrl = () => '', now = () => new Date() }) => {
+const NO_JIRA_API = { ready: () => false, detail: async () => null, comment: async () => null };
+
+export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, jiraUrl = () => '', jiraApi = NO_JIRA_API, jiraComments = () => false, now = () => new Date() }) => {
   // la foto, lo cogido en SIA y las reglas de priorización
   const snapshot = async (jwt) => {
     await source.fresh();
@@ -176,22 +180,33 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
   // La pestaña Relaciones → lo de la recurrencia (recurrence.js), con su grupo completo (las que la foto no
   // tiene, de Remedy: así se sabe cuáles están resueltas), editable (de mi mesa), los pasos hechos y los
   // antecedentes que ya tiene su grupo (background.js)
-  const relationsTab = async ({ user, accessToken: jwt }, issue, issues, claims) => {
-    const rec = recurrenceOf(issue, issues);
-    const notes = await platform.rpc(jwt, 'platform_issue_notes', { p_issue: issue.id });
-    let { group } = rec;
-    const missing = group ? [group.parent, ...group.children].filter((n) => n.missing).map((n) => n.id) : [];
+  // Su grupo de recurrencia, con las que no están en la foto pedidas a Remedy → { group (para el grafo),
+  // members: las del grupo que se conocen, enteras (con su número de proveedor) }
+  const groupMembers = async (issue, issues, group = recurrenceOf(issue, issues).group) => {
+    if (!group) return { group, members: [] };
+    const ids = [group.parent, ...group.children].map((n) => n.id);
+    const missing = [group.parent, ...group.children].filter((n) => n.missing).map((n) => n.id);
+    let found = new Map();
     if (missing.length) {
-      let found = new Map();
       try { found = await source.incidents(missing); } catch { /* sin Remedy ahora: van solo con su número */ }
       const names = centerNames([...issues, ...found.values()]);
       const fill = (n) => (found.has(n.id) ? cardOf(issue, names)(found.get(n.id)) : n);
       group = { parent: fill(group.parent), children: group.children.map(fill) };
     }
+    const byId = new Map(issues.map((i) => [i.id, i]));
+    return { group, members: ids.map((m) => (m === issue.id ? issue : byId.get(m) || found.get(m))).filter(Boolean) };
+  };
+
+  const relationsTab = async ({ user, accessToken: jwt }, issue, issues, claims) => {
+    const rec = recurrenceOf(issue, issues);
+    const notes = await platform.rpc(jwt, 'platform_issue_notes', { p_issue: issue.id });
+    const { group, members } = await groupMembers(issue, issues, rec.group);
     const steps = stepsOf(withTeamNotes(issue, notes));
     return {
       ...rec,
       group,
+      // los Jira de las de su grupo: para vincularla a ese escalado (escalation-link.js)
+      escalations: groupEscalations(issue, members),
       editable: deskOf(issues, user, claims).some((i) => i.id === issue.id),
       steps: { recurrence: steps.recurrence, background: steps.background },
       background: { found: groupBackground(group, issue.id), note: steps.backgroundNote, periods: PERIODS },
@@ -287,6 +302,55 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
         recurrence: await relationsTab({ user, accessToken: jwt }, issue, issues, claims),
         timeline: await timelineOf(jwt, id),
       };
+    },
+    // El escalado de su grupo: el detalle del Jira (del de Credenciales o el del Sandbox), de qué incidencias
+    // del grupo es y si se puede vincular → { escalation: { key, from, linked }, jira: detalle | null (no existe),
+    // jiraError?, editable, missing: [notas del método que faltan para vincular], comments: si se comentará en Jira }
+    async escalation({ user, accessToken: jwt }, id, key) {
+      const { issues, claims } = await snapshot(jwt);
+      const issue = issues.find((i) => i.id === id);
+      if (!issue) throw fail('Esa incidencia ya no está en la foto.', 404);
+      const { members } = await groupMembers(issue, issues);
+      const escalation = groupEscalations(issue, members).find((e) => e.key === key);
+      if (!escalation) throw fail(`${key} no es el escalado de ninguna incidencia de su grupo.`, 404);
+      let jira = null, jiraError = '';
+      try { jira = await jiraApi.detail(key); if (!jira) jiraError = `${key} no existe en Jira (o no se puede ver).`; } catch (e) { jiraError = e.message; }
+      const notes = await platform.rpc(jwt, 'platform_issue_notes', { p_issue: id });
+      return {
+        escalation, jira, ...(jiraError ? { jiraError } : {}),
+        url: jiraUrl() ? `${jiraUrl().replace(/\/+$/, '')}/browse/${key}` : '',
+        editable: deskOf(issues, user, claims).some((i) => i.id === id) && LINKABLE.has(issue.status),
+        missing: escalateCheck(withTeamNotes(issue, notes)).missing,
+        comments: jiraComments() && jiraApi.ready(),
+      };
+    },
+    // Vincularla al escalado de su grupo (key): en Remedy, la clave en el número de proveedor, Pendiente de
+    // proveedor y la nota [ACTUALIZAR ESCALADO]; en Jira, un comentario (solo si jiraComments()) →
+    // { ok, key, vendor, jira: 'commented' | 'skipped', warning? }
+    async linkEscalation(who, id, { key } = {}) {
+      const issue = await mine(who, id, 'vincular');
+      if (!LINKABLE.has(issue.status)) throw fail('Solo se vincula una incidencia abierta que no esté resuelta.', 409);
+      const { missing } = escalateCheck(issue);
+      if (missing.length) throw fail(`Para vincularla a un escalado faltan en Remedy: ${missing.join(', ')}.`, 409);
+      const { issues } = source.load();
+      const { members } = await groupMembers(issue, issues);
+      const escalation = groupEscalations(issue, members).find((e) => e.key === key);
+      if (!escalation) throw fail(`${key || 'Ese Jira'} no es el escalado de ninguna incidencia de su grupo.`, 409);
+      if (escalation.linked) throw fail(`Ya está vinculada a ${key}.`, 409);
+      if (jiraApi.ready()) {
+        let found;
+        try { found = await jiraApi.detail(key); } catch { found = true; /* Jira no responde: se vincula igual */ }
+        if (!found) throw fail(`${key} no existe en Jira (o no se puede ver): no se vincula.`, 409);
+      }
+      const values = linkValues(issue, key);
+      if (!(await source.write(id, values))) throw fail('Vincular escribe en Remedy: configúralo en ⚙️ Configuración → Conexiones (o enciende el Sandbox).', 409);
+      const note = await addNote(who, id, { body: linkNote(escalation, issue.vendorTicket), visibility: 'internal', tag: LINK_TAG });
+      const warnings = note.warning ? [note.warning] : [];
+      let jira = 'skipped';
+      if (jiraComments() && jiraApi.ready()) {
+        try { await jiraApi.comment(key, jiraComment(issue, centerNames(issues).get(issue.center))); jira = 'commented'; } catch (e) { warnings.push(`Vinculada en Remedy, pero no se pudo comentar en ${key}: ${e.message}`); }
+      }
+      return { ok: true, key, vendor: values['Vendor Ticket Number'], jira, ...(warnings.length ? { warning: warnings.join(' ') } : {}) };
     },
     // Una incidencia por su número, para ver su detalle desde una búsqueda: de la foto o, si no está (una
     // resuelta hace tiempo), de Remedy ahora → { issue } | null
