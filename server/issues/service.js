@@ -20,7 +20,7 @@ import { takeValues, startSteps, START_TAG } from './take.js';
 import { recurrenceOf, searchFilters, groupPlan, centerNames, noRecurrenceNote, cardOf } from './recurrence.js';
 import { DONE, PERIODS, periodOf, backgroundOf, groupBackground, groupBackgroundNote, relatedBackgroundNote, noBackgroundNote } from './background.js';
 import { splitTitle, titleMax, cleanCategorization, categorizationValues, catalogFor } from './categorization.js';
-import { groupEscalations, linkValues, linkNote, jiraComment, ticketOf, LINK_TAG, LINKABLE } from './escalation-link.js';
+import { groupEscalations, linkValues, linkNote, jiraComment, ticketOf, isFinal, finalText, DONE_REMEDY, LINK_TAG, LINKABLE } from './escalation-link.js';
 
 const WEEKS = 12;
 const MAX_RELATE = 20;   // incidencias que se relacionan de una vez
@@ -204,10 +204,16 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
   // (escalation-link.js) → { ok, key, vendor, jira: 'commented' | 'skipped', warning? }
   const linkTo = async (who, issue, ticket, { note, comment }) => {
     const { key } = ticket;
-    if (ticket.jira && jiraApi.ready()) {
-      let found;
-      try { found = await jiraApi.detail(key); } catch { found = true; /* Jira no responde: se vincula igual */ }
+    // que siga vivo: en Jira (sin poder mirarlo, no se vincula) o, una INC, en Remedy
+    if (ticket.jira) {
+      if (!jiraApi.ready()) throw fail('Para vincular hay que comprobar en Jira que el escalado sigue vivo: configura Jira en ⚙️ Credenciales → Jira o enciende el Sandbox.', 409);
+      const found = await jiraApi.detail(key);
       if (!found) throw fail(`${key} no existe en Jira (o no se puede ver): no se vincula.`, 409);
+      if (isFinal(found)) throw fail(finalText(key, found.status), 409);
+    } else {
+      const other = (await source.incidents([key])).get(key);
+      if (!other) throw fail(`${key} no existe en Remedy: no se vincula.`, 409);
+      if (DONE_REMEDY.has(other.status)) throw fail(finalText(key, DONE_REMEDY.get(other.status)), 409);
     }
     const values = linkValues(issue, key);
     if (!(await source.write(issue.id, values))) throw fail('Vincular escribe en Remedy: configúralo en ⚙️ Configuración → Conexiones (o enciende el Sandbox).', 409);
@@ -220,6 +226,16 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
     return { ok: true, key, vendor: values['Vendor Ticket Number'], jira, ...(warnings.length ? { warning: warnings.join(' ') } : {}) };
   };
 
+  // El estado en Jira de cada escalado: jira { key, status, final } | { missing: true } (no existe) | null (sin
+  // Jira o sin respuesta: no se sabe si está vivo)
+  const withJiraState = (escalations) => Promise.all(escalations.map(async (e) => {
+    if (!jiraApi.ready()) return { ...e, jira: null };
+    try {
+      const j = await jiraApi.detail(e.key);
+      return { ...e, jira: j ? { key: j.key, status: j.status, final: isFinal(j) } : { missing: true } };
+    } catch { return { ...e, jira: null }; }
+  }));
+
   const relationsTab = async ({ user, accessToken: jwt }, issue, issues, claims) => {
     const rec = recurrenceOf(issue, issues);
     const notes = await platform.rpc(jwt, 'platform_issue_notes', { p_issue: issue.id });
@@ -228,8 +244,8 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
     return {
       ...rec,
       group,
-      // los Jira de las de su grupo: para vincularla a ese escalado (escalation-link.js)
-      escalations: groupEscalations(issue, members),
+      // los Jira de las de su grupo, con su estado en Jira: para vincularla a uno vivo (escalation-link.js)
+      escalations: await withJiraState(groupEscalations(issue, members)),
       editable: deskOf(issues, user, claims).some((i) => i.id === issue.id),
       steps: { recurrence: steps.recurrence, background: steps.background },
       background: { found: groupBackground(group, issue.id), note: steps.backgroundNote, periods: PERIODS },
@@ -340,7 +356,7 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       try { jira = await jiraApi.detail(key); if (!jira) jiraError = `${key} no existe en Jira (o no se puede ver).`; } catch (e) { jiraError = e.message; }
       const notes = await platform.rpc(jwt, 'platform_issue_notes', { p_issue: id });
       return {
-        escalation, jira, ...(jiraError ? { jiraError } : {}),
+        escalation, jira, final: isFinal(jira), ...(jiraError ? { jiraError } : {}),
         url: jiraUrl() ? `${jiraUrl().replace(/\/+$/, '')}/browse/${key}` : '',
         editable: deskOf(issues, user, claims).some((i) => i.id === id) && LINKABLE.has(issue.status),
         missing: escalateCheck(withTeamNotes(issue, notes)).missing,

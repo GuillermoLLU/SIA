@@ -45,3 +45,11 @@ test('el detalle de un ticket y comentarlo, por la API de Jira (contra el Jira f
   assert.equal((await jira.detail('SISUARCH-5')).comments[0].text, 'Se vincula INC1');
   await assert.rejects(createClient({ config: () => ({ baseUrl: '', token: '' }) }).detail('A-1'), /enciende el Sandbox/);
 });
+
+test('un escalado en estado final: terminado en Jira, con fecha de resolución, o descartado o cancelado', async () => {
+  const { isFinal } = await import('./escalation-link.js');
+  assert.deepEqual([
+    isFinal({ status: 'En Cartera', done: false, resolved: '' }), isFinal({ status: 'Accepted', done: true, resolved: '2026-12-07 09:31:00' }),
+    isFinal({ status: 'Discarded', done: false, resolved: '' }), isFinal({ status: 'Cancelado', done: false, resolved: '' }), isFinal(null),
+  ], [false, true, true, true, false]);
+});

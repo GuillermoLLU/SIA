@@ -1115,3 +1115,7 @@ body.top-nav:not(.brand-nav) .iss-work-page { padding-top: calc(var(--topbar-h) 
 .el-title { margin: 0; font-size: 15px; font-weight: 600; color: var(--text); }
 .el-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .el-text small { display: block; margin-bottom: 2px; }
+.el-state { padding: 1px 7px; font-size: 11px; font-weight: 600; color: var(--text); border: 1px solid var(--border); background: var(--bg); }
+.el-state.final { color: var(--text-low); text-decoration: line-through; text-decoration-thickness: 1px; }
+.el-state.unknown { color: var(--text-low); font-weight: 400; font-style: italic; }
+.el-item.final { opacity: .75; }

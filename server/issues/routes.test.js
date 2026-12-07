@@ -729,13 +729,39 @@ const fakeJira = (got = []) => ({
   detail: async (key) => (key === 'SISUARCH-1130' ? null : { key, summary: 'Lentitud en packing', status: 'En Cartera', comments: [] }),
   comment: async (key, body) => { got.push([key, body]); return { id: '1' }; },
 });
+// el mismo, con SISUPAC-9211 ya cerrado (y otro descartado sin fecha)
+const closedJira = () => ({ ...fakeJira(), detail: async (key) => (key === 'SISUPAC-9211' ? { key, status: 'Cerrada', done: true, resolved: '2026-12-01 10:00:00', comments: [] }
+  : key === 'SISUPAC-9809' ? { key, status: 'Discarded', done: false, resolved: '', comments: [] } : null) });
+
+test('vincular solo a un escalado vivo: en estado final (cerrado, descartado), que no se puede mirar en Jira o una INC acabada, no', async () => {
+  const s = setup([], { issues: GROUP, jiraApi: closedJira() });
+  const closed = await s.call('POST', ['INC30', 'escalation'], { key: 'SISUPAC-9211' });
+  assert.deepEqual([closed.status, closed.body.error], [409, 'SISUPAC-9211 está en un estado final (Cerrada): solo se vincula a un escalado vivo. Si el problema sigue, escala de nuevo.']);
+  const detail = await s.call('GET', ['INC30', 'escalation', 'SISUPAC-9211']);
+  assert.equal(detail.body.final, true);
+  const noJira = await setup([], { issues: GROUP }).call('POST', ['INC30', 'escalation'], { key: 'SISUPAC-9211' });
+  assert.deepEqual([noJira.status, /comprobar en Jira que el escalado sigue vivo/.test(noJira.body.error)], [409, true]);
+  const LINK = { mode: 'link', linked: 'other', comment: 'x', step: '6' };
+  const esc = setup([], { issues: [...ESC_ISSUES, issue('INC000027778368', { status: 'CLOSED' })], jiraApi: closedJira() });
+  assert.match((await esc.call('POST', ['INC7', 'escalate'], { ...LINK, linkedOther: 'SISUPAC-9809' })).body.error, /SISUPAC-9809 está en un estado final \(Discarded\)/);
+  assert.match((await esc.call('POST', ['INC7', 'escalate'], { ...LINK, linkedOther: 'INC000027778368' })).body.error, /INC000027778368 está en un estado final \(Cerrada\)/);
+  assert.match((await esc.call('POST', ['INC7', 'escalate'], { ...LINK, linkedOther: 'INC000099999999' })).body.error, /no existe en Remedy/);
+  assert.equal(s.writes.length + esc.writes.length, 0);
+});
 
 test('GET /:id: en Relaciones, los Jira de las incidencias de su grupo, de cuáles son y si ya lleva alguno', async () => {
   const { body } = await setup([], { issues: GROUP }).call('GET', ['INC30']);
   assert.deepEqual(body.recurrence.escalations, [
-    { key: 'SISUPAC-9211', from: [{ id: 'INC31', status: 'PENDING' }, { id: 'INC32', status: 'ASSIGNED' }], linked: false },
-    { key: 'SISUARCH-1130', from: [{ id: 'INC31', status: 'PENDING' }], linked: false },
+    { key: 'SISUPAC-9211', from: [{ id: 'INC31', status: 'PENDING' }, { id: 'INC32', status: 'ASSIGNED' }], linked: false, jira: null },
+    { key: 'SISUARCH-1130', from: [{ id: 'INC31', status: 'PENDING' }], linked: false, jira: null },
+  ], 'sin Jira: no se sabe si están vivos');
+  // con Jira, su estado: vivo, en estado final o que no existe
+  const live = await setup([], { issues: GROUP, jiraApi: closedJira() }).call('GET', ['INC30']);
+  assert.deepEqual(live.body.recurrence.escalations.map((e) => [e.key, e.jira]), [
+    ['SISUPAC-9211', { key: 'SISUPAC-9211', status: 'Cerrada', final: true }], ['SISUARCH-1130', { missing: true }],
   ]);
+  const open = await setup([], { issues: GROUP, jiraApi: fakeJira() }).call('GET', ['INC30']);
+  assert.deepEqual(open.body.recurrence.escalations[0].jira, { key: 'SISUPAC-9211', status: 'En Cartera', final: false });
   assert.deepEqual((await setup([], { issues: GROUP }).call('GET', ['INC32'])).body.recurrence.escalations.map((e) => [e.key, e.linked]), [['SISUPAC-9211', true], ['SISUARCH-1130', false]], 'el suyo, ya vinculado');
   assert.deepEqual((await setup([], { issues: REC }).call('GET', ['INC10'])).body.recurrence.escalations, [], 'sin grupo, ninguno');
 });
@@ -792,7 +818,7 @@ test('Escalar → Unir: se vincula al ticket elegido (Remedy, la nota [ACTUALIZA
   assert.deepEqual(comments, [['SISUPAC-9211', 'Otra más en el centro 100']]);
   assert.equal((await s.call('GET', ['INC7', 'escalate'])).body.draft, null, 'sin borrador');
   // resuelta (por la causa raíz): solo el número de proveedor; a una incidencia de Remedy, sin Jira
-  const done = setup([], { issues: ESC_ISSUES, jiraApi: fakeJira(comments), jiraComments: () => true });
+  const done = setup([], { issues: [...ESC_ISSUES, issue('INC000027778368', { status: 'PENDING' })], jiraApi: fakeJira(comments), jiraComments: () => true });
   const r2 = await done.call('POST', ['INC9', 'escalate'], { ...LINK, linkedOther: 'INC000027778368' });
   assert.deepEqual([r2.body.jira, done.writes[0]], ['skipped', ['INC9', { 'Vendor Ticket Number': 'INC000027778368' }]]);
   assert.equal(comments.length, 1);

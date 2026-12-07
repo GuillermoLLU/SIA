@@ -5,6 +5,15 @@
 // En Remedy: la clave en el número de proveedor (la primera, que es la que mira el vigía de escalados),
 // Pendiente de proveedor externo y la nota [ACTUALIZAR ESCALADO].
 import { jiraKeys } from '../shared/jira.js';
+import { isDiscarded } from '../metrics/escalation.js';
+
+// Solo se vincula a un escalado vivo: uno en estado final (de la categoría terminada de Jira, con fecha de
+// resolución, o descartado o cancelado) no recibe más incidencias; si el problema sigue, se escala de nuevo.
+// j: el detalle del Jira (metrics/jira.js detail)
+export const isFinal = (j) => !!j && (j.done || !!j.resolved || isDiscarded(j.status));
+export const finalText = (key, status) => `${key} está en un estado final (${status || 'cerrado'}): solo se vincula a un escalado vivo. Si el problema sigue, escala de nuevo.`;
+// una incidencia de Remedy (unir a una INC) ya acabada
+export const DONE_REMEDY = new Map([['RESOLVED', 'Resuelta'], ['CLOSED', 'Cerrada'], ['CANCELLED', 'Cancelada']]);
 
 export const LINK_TAG = 'ACTUALIZAR ESCALADO';
 export const VENDOR_REASON = 'Third Party Vendor Action Reqd';
