@@ -265,7 +265,8 @@ export const startBridge = async ({ env = process.env } = {}) => {
   };
 
   const ficheroDeLaFoto = path.join(fotos, 'foto.json');
-  const foto = crearFoto(ficheroDeLaFoto);
+  // la foto, de Remedy (el de la persona); sin él, del CSV
+  const foto = crearFoto(ficheroDeLaFoto, { remedy, registrar: console.warn });
   const vigiaDeJira = vigilarLosJira({ foto, fichero: path.join(fotos, 'jira-prueba.json') });
   const conLaFoto = { foto, platform };
   const conBorradores = { foto, platform, borradores: abrirBorradores(path.join(fotos, 'borradores.sqlite')) };
@@ -336,7 +337,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const rutaDeEquipo = (req, partes) => rutasRoles.get(`${req.method} ${partes[0]}${partes[1] === undefined ? '' : '/:id'}`) ?? rutasPersonas.get(`${req.method}${partes[0] === undefined ? '' : ' :id'}`) ?? noEncontrado;
   const rutasIssues = new Map([
     ['GET', rutaVerMesa({ foto, platform, visto: vigiaDeJira.visto, leerConfig: config.read })],
-    ['POST csv', rutaCargarFoto(ficheroDeLaFoto)],
+    ['POST csv', rutaCargarFoto(ficheroDeLaFoto, remedy)],
     ['POST escalations check', rutaMirarLosJira(vigiaDeJira.mirar)],
     ['GET teammates', rutaListarCompaneros(platform)],
     ['GET search', rutaBuscarIssue(conLaFoto)],

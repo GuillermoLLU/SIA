@@ -87,18 +87,21 @@ test('un CSV sin filas no tiene incidencias del grupo', async () => {
   await assert.rejects(fotoDelCsv(enTrozos(COLUMNAS.join(',')), AHORA), { status: 400, message: 'Ese CSV no tiene incidencias del grupo AYS SOPORTE.' });
 });
 
-for (const [nombre, enMarcha, problema] of [
+for (const [nombre, enMarcha, problema, conRemedy = false] of [
   ['issues.csv', false, null],
   ['ISSUES.CSV', false, null],
   ['a'.repeat(196) + '.csv', false, null],
   ['a'.repeat(197) + '.csv', false, { estado: 400, error: 'Elige un fichero .csv.' }],
   ['issues.csv', true, { estado: 409, error: 'Ya se está cargando un CSV: espera a que termine.' }],
+  ['issues.csv', false, { estado: 409, error: 'Las issues salen de Remedy (⚙️ Configuración → Conexiones): para usar un CSV, deja Remedy sin configurar.' }, true],
+  ['issues.csv', true, { estado: 409, error: 'Las issues salen de Remedy (⚙️ Configuración → Conexiones): para usar un CSV, deja Remedy sin configurar.' }, true],
+  ['issues.txt', false, { estado: 400, error: 'Elige un fichero .csv.' }, true],
   ['issues.txt', false, { estado: 400, error: 'Elige un fichero .csv.' }],
   ['issues.txt', true, { estado: 400, error: 'Elige un fichero .csv.' }],
   ['../issues.csv', false, { estado: 400, error: 'Elige un fichero .csv.' }],
   ['', false, { estado: 400, error: 'Elige un fichero .csv.' }],
 ]) {
-  test(`cargar «${nombre.slice(0, 20)}» (${nombre.length})${enMarcha ? ' con otra en marcha' : ''}: ${problema?.estado ?? 'vale'}`, () => assert.deepEqual(problemaDeLaCarga(nombre, enMarcha), problema));
+  test(`cargar «${nombre.slice(0, 20)}» (${nombre.length})${enMarcha ? ' con otra en marcha' : ''}${conRemedy ? ' con Remedy' : ''}: ${problema?.estado ?? 'vale'}`, () => assert.deepEqual(problemaDeLaCarga(nombre, enMarcha, conRemedy), problema));
 }
 
 test('del CSV se guarda lo resuelto del último mes y, de ello, lo de la semana de la foto', async () => {

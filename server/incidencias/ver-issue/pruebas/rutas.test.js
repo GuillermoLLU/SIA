@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pedir } from '../../../shared/pruebas/ayudantes.js';
-import { fotoCon, issue, plataformaFalsa, servirComo } from '../../compartido/pruebas/ayudantes.js';
+import { fotoCon, fotoQueSePoneAlDia, issue, plataformaFalsa, servirComo } from '../../compartido/pruebas/ayudantes.js';
 import { LUIS } from '../../compartido/pruebas/constantes.js';
 import { rutaVerIssue } from '../rutas.js';
 import { MOVIMIENTOS, NOTAS } from './constantes.js';
@@ -26,4 +26,16 @@ for (const [caso, ruta, respuesta] of [['una que no es una issue', '/abc', { sta
 test('si la base no responde, lo dice', async (t) => {
   const url = await servirComo(t, rutaVerIssue({ foto: fotoCon(t, [issue('INC1')]), platform: plataformaFalsa({ platform_issue_claims: () => Promise.reject(Object.assign(new Error('Sin conexión.'), { status: 503 })), platform_issue_events: [], platform_issue_notes: [] }) }));
   assert.deepEqual(await pedir(`${url}/INC1`, 'GET'), { status: 503, body: { error: 'Sin conexión.' } });
+});
+
+test('busca la issue en la foto puesta al día', async (t) => {
+  const url = await servirComo(t, rutaVerIssue({ foto: fotoQueSePoneAlDia(t, [issue('INC1')]), platform: plataformaFalsa({ platform_issue_claims: [], platform_issue_events: [], platform_issue_notes: [] }) }));
+  const { status, body } = await pedir(`${url}/INC1`, 'GET');
+  assert.deepEqual([status, body.issue.id], [200, 'INC1']);
+});
+
+test('si la foto no se puede poner al día, lo dice y no busca en la base', async (t) => {
+  const platform = plataformaFalsa();
+  const url = await servirComo(t, rutaVerIssue({ foto: fotoQueSePoneAlDia(t, [issue('INC1')], Object.assign(new Error('No se llega a Remedy.'), { status: 503 })), platform }));
+  assert.deepEqual([await pedir(`${url}/INC1`, 'GET'), platform.llamadas], [{ status: 503, body: { error: 'No se llega a Remedy.' } }, []]);
 });

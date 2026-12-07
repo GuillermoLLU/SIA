@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pedir } from '../../../shared/pruebas/ayudantes.js';
-import { fotoCon, issue, plataformaFalsa, servirComo } from '../../compartido/pruebas/ayudantes.js';
+import { fotoCon, fotoQueSePoneAlDia, issue, plataformaFalsa, servirComo } from '../../compartido/pruebas/ayudantes.js';
 import { ANA, QUIEN, TOMADA } from '../../compartido/pruebas/constantes.js';
 import { rutaVerMesa } from '../rutas.js';
 import { plataformaDeLaMesa } from './ayudantes.js';
@@ -44,4 +44,15 @@ test('si la base no responde, lo dice', async (t) => {
   const platform = plataformaFalsa({ ...plataformaDeLaMesa(), platform_issue_claims: () => Promise.reject(Object.assign(new Error('La instancia no responde.'), { status: 502 })) });
   const url = await servirComo(t, rutaVerMesa({ foto: fotoCon(t, []), platform, visto: { estados: new Map(), mirado: null }, leerConfig: () => ({}) }));
   assert.deepEqual(await pedir(url, 'GET'), { status: 503, body: { error: 'La instancia no responde.' } });
+});
+
+test('la mesa sale de la foto puesta al día', async (t) => {
+  const url = await servirComo(t, rutaVerMesa({ foto: fotoQueSePoneAlDia(t, [issue('INC1')]), platform: plataformaFalsa(plataformaDeLaMesa()), visto: { estados: new Map(), mirado: null }, leerConfig: () => ({}) }));
+  assert.deepEqual([(await pedir(url, 'GET')).body.next.id], ['INC1']);
+});
+
+test('si la foto no se puede poner al día, lo dice', async (t) => {
+  const foto = fotoQueSePoneAlDia(t, [], Object.assign(new Error('No se llega a Remedy.'), { status: 503 }));
+  const url = await servirComo(t, rutaVerMesa({ foto, platform: plataformaFalsa(plataformaDeLaMesa()), visto: { estados: new Map(), mirado: null }, leerConfig: () => ({}) }));
+  assert.deepEqual(await pedir(url, 'GET'), { status: 503, body: { error: 'No se llega a Remedy.' } });
 });
