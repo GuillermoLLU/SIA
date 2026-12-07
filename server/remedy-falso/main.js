@@ -3,6 +3,7 @@
 //   npm run remedy-falso -- --csv consulta.csv   empezar de nuevo con las de una foto
 //   npm run remedy-falso -- --demo               empezar de nuevo con las de prueba
 //   npm run remedy-falso -- --cambios            qué ha cambiado desde que se cargó (sin arrancarlo)
+//   npm run remedy-falso -- --antecedentes       añadir antecedentes de ejemplo (resueltas y cerradas) a lo guardado
 // Otras opciones: --port (8008), --dir (~/.sia/remedy-falso), --group (AYS SOPORTE).
 import http from 'node:http';
 import os from 'node:os';
@@ -15,6 +16,7 @@ import { createRemedy } from './remedy.js';
 import { createSessions } from './sessions.js';
 import { createHandler } from './http.js';
 import { diffData, report } from './changes.js';
+import { addBackgroundSamples } from './background-samples.js';
 
 const { values: opts } = parseArgs({
   options: {
@@ -24,6 +26,7 @@ const { values: opts } = parseArgs({
     demo: { type: 'boolean', default: false },
     group: { type: 'string' },
     cambios: { type: 'boolean', default: false },
+    antecedentes: { type: 'boolean', default: false },
   },
 });
 
@@ -42,6 +45,19 @@ const fromCsv = async () => {
 const saved = !opts.csv && !opts.demo && files.readData();
 const data = saved || (opts.csv ? await fromCsv() : seedOf(DEMO_ROWS));
 if (!saved) files.writeOriginal(data);
+// los antecedentes de ejemplo: también en el original, para que --cambios no los cuente como cambios de SIA
+if (opts.antecedentes) {
+  const before = { incidents: data.incidents.length, worklogs: data.worklogs.length, associations: data.associations?.length ?? 0 };
+  const added = addBackgroundSamples(data);
+  const original = files.readOriginal();
+  if (added.length && original) {
+    for (const key of ['incidents', 'worklogs', 'associations']) original[key] = [...(original[key] || []), ...structuredClone(data[key].slice(before[key]))];
+    original.backgroundSamples = true;
+    files.writeOriginal(original);
+  }
+  console.log(added.length ? `[remedy-falso] ${added.length} antecedentes de ejemplo: ${added.map((a) => `${a.number} (de ${a.source})`).join(', ')}`
+    : '[remedy-falso] los antecedentes de ejemplo ya estaban (o no hay abiertas de las que sacarlos)');
+}
 files.writeData(data);
 
 const users = files.readUsers();
