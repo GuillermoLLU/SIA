@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { jiraConfig, remedyConfig, ghMask, addGithubKey, removeGithubKey, toggleGithubKey } from './credentials.js';
+import { jiraConfig, remedyConfig, sandboxText, ghMask, addGithubKey, removeGithubKey, toggleGithubKey } from './credentials.js';
 
 test('jiraConfig: sin barra final ni espacios', () => {
   assert.deepEqual(jiraConfig(' https://jira.x.com/jira// ', ' t '), { baseUrl: 'https://jira.x.com/jira', token: 't' });
@@ -37,4 +37,11 @@ test('removeGithubKey y toggleGithubKey', () => {
 
 test('remedyConfig: URL sin barra final ni espacios, usuario sin espacios y la contraseña tal cual', () => {
   assert.deepEqual(remedyConfig(' http://127.0.0.1:8008/ ', ' ana ', ' c '), { baseUrl: 'http://127.0.0.1:8008', user: 'ana', password: ' c ' });
+});
+
+test('sandboxText: encendido, adónde va cada cosa; apagado, las credenciales', () => {
+  const s = { on: true, remedy: { baseUrl: 'http://127.0.0.1:8008', user: 'escritura' }, jira: { baseUrl: 'http://127.0.0.1:8009' } };
+  assert.equal(sandboxText(s), 'Encendido: Remedy en http://127.0.0.1:8008 (usuario escritura) y Jira en http://127.0.0.1:8009. Arranca el entorno con npm run entorno-falso.');
+  assert.equal(sandboxText({ ...s, on: false }), 'Apagado: SIA usa el Remedy y el Jira de tus credenciales.');
+  assert.equal(sandboxText(undefined), 'Apagado: SIA usa el Remedy y el Jira de tus credenciales.');
 });

@@ -25,7 +25,7 @@ import { trustSystemCerts, readSystemCerts } from './shared/certs.js';
 import { onVpn } from './shared/vpn.js';
 import { createRouter } from './router.js';
 import { createConfigStore } from './config/store.js';
-import { userEnv, cleanEnv, cleanSnowflake, cleanJira, cleanRemedy } from './config/config.js';
+import { userEnv, cleanEnv, cleanSnowflake, remedyOf, jiraOf } from './config/config.js';
 import { createRemedyClient } from './remedy/client.js';
 import { configRoutes } from './config/routes.js';
 import { createLock } from './lock/service.js';
@@ -137,15 +137,16 @@ export const startBridge = async ({ env = process.env } = {}) => {
   try { drafts = createResolveDrafts({ DatabaseSync, file: path.join(workspace.issuesDir, 'borradores.sqlite'), fs }); }
   catch (e) { console.warn(`[sia] no se pudo abrir la BBDD de borradores de Resolver: ${e.message}`); }
   // la foto, una sola para Issues y Backlog: de Remedy si está configurado y, si no, del CSV
-  const remedy = createRemedyClient({ config: () => cleanRemedy(config.read().remedy) });
+  // Remedy y Jira: los de la persona o, con el sandbox encendido, los del entorno de pruebas (config.js)
+  const remedy = createRemedyClient({ config: () => remedyOf(config.read()) });
   const issuesSource = createRemedySource({ csv: createIssuesSource(workspace.issuesDir), remedy, log: console.warn });
-  // Jira (⚙️ Credenciales → Jira: el real o el falso, npm run entorno-falso), para Métricas y para los escalados
-  const jira = createJira({ config: () => cleanJira(config.read().jira) });
+  // Jira, para Métricas y para los escalados
+  const jira = createJira({ config: () => jiraOf(config.read()) });
   // los Jira de los escalados del equipo, cada media hora; sin Jira configurado, los de prueba del fichero
   const jiraStates = createJiraStates({ jira, fallback: createJiraMock({ file: path.join(workspace.issuesDir, 'jira-prueba.json'), fs }) });
   const jiraWatch = createJiraWatch({ source: issuesSource, jira: jiraStates, log: console.warn });
   jiraWatch.start();
-  const issues = createIssuesService({ source: issuesSource, platform, drafts, jira: jiraWatch, jiraUrl: () => config.read().jira?.baseUrl || '' });
+  const issues = createIssuesService({ source: issuesSource, platform, drafts, jira: jiraWatch, jiraUrl: () => jiraOf(config.read()).baseUrl });
   const backlog = createBacklogService({ source: issuesSource, platform });
   const wsAuth = createWsAuth({ auth, isLoopback });   // quién entra por el socket de los chats
   // la cuenta de Copilot (Configuración → Proveedores IA): la suya, sin ninguna clave de GitHub en el entorno;
@@ -169,7 +170,8 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const routes = {
     auth: authRoutes(auth, { ...http_, onSession: assigned.login, onLogout: assigned.clear, platform, preflight }),
     lock: lockRoutes(lock, http_),
-    config: configRoutes(config, { ...http_, version, remedy }),
+    // al encender o apagar el sandbox, los escalados se miran ya en el otro Jira (la foto de Remedy cambia sola: cambia la conexión)
+    config: configRoutes(config, { ...http_, version, remedy, onSandbox: () => jiraWatch.check() }),
     providers: providersRoutes(copilotAuth, http_),
     users: usersRoutes(users, { ...http_, syncKeys, assignKnowledge: (jwt, userId, ids) => knowledge.setProjects(jwt, userId, ids), refreshProfile: (token) => auth.refreshProfile(token) }),
     knowledge: knowledgeRoutes(knowledge, { ...http_, syncKeys, onChange: (who) => assigned.reload(who.token) }),

@@ -2,15 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { configRoutes } from './routes.js';
 
-const setup = (cfg = {}, remedy = {}) => {
+const setup = (cfg = {}, remedy = {}, onSandbox) => {
   const store = { read: () => cfg, patch: (c) => { cfg = { ...cfg, ...c }; } };
-  const route = configRoutes(store, { json: (res, status, body) => Object.assign(res, { status, body }), readBody: async (req) => req.body, version: '1.2.3', remedy });
+  const route = configRoutes(store, { json: (res, status, body) => Object.assign(res, { status, body }), readBody: async (req) => req.body, version: '1.2.3', remedy, onSandbox });
   return { call: async (method, body, rest) => { const res = {}; await route({ method, body }, res, rest); return res; }, cfg: () => cfg };
 };
 
 test('GET: Jira, Remedy, GitHub, Snowflake y la versión; nunca sesiones ni candado', async () => {
   const { call } = setup({ jira: { baseUrl: 'u' }, github: { keys: [] }, snowflake: { user: 'ana' }, sessions: [1], lock: {} });
-  assert.deepEqual((await call('GET')).body, { jira: { baseUrl: 'u' }, remedy: { baseUrl: '', user: '', password: '' }, github: { keys: [] },
+  assert.deepEqual((await call('GET')).body, { jira: { baseUrl: 'u' }, remedy: { baseUrl: '', user: '', password: '' },
+    sandbox: { on: false, remedy: { baseUrl: 'http://127.0.0.1:8008', user: 'escritura' }, jira: { baseUrl: 'http://127.0.0.1:8009' } }, github: { keys: [] },
     snowflake: { user: 'ana', role: 'R_SGA_USERS', warehouse: 'COMMON_USERS_WH' }, version: '1.2.3' });
 });
 
@@ -45,4 +46,16 @@ test('POST /remedy/check: prueba la conexión con Remedy y devuelve su respuesta
   assert.deepEqual(await denied.call('POST', {}, ['remedy', 'check']), { status: 403, body: { error: 'Remedy dice que no tienes permiso' } });
   assert.equal((await ok.call('GET', {}, ['remedy', 'check'])).status, 404);
   assert.equal((await ok.call('GET', {}, ['otra'])).status, 404);
+});
+
+test('PUT del sandbox: se enciende y se apaga sin tocar las credenciales; solo al cambiar, onSandbox', async () => {
+  const seen = [];
+  const s = setup({ remedy: { baseUrl: 'https://remedy', user: 'ana', password: 'x' }, jira: { baseUrl: 'https://jira', token: 't' } }, {}, (on) => seen.push(on));
+  await s.call('PUT', { sandbox: { on: true, remedy: { baseUrl: 'http://otro' } } });
+  assert.deepEqual(s.cfg().sandbox, { on: true }, 'solo encendido o apagado: las URLs son las del entorno de pruebas');
+  assert.deepEqual([s.cfg().remedy.baseUrl, s.cfg().jira.token], ['https://remedy', 't']);
+  assert.equal((await s.call('GET')).body.sandbox.on, true);
+  await s.call('PUT', { sandbox: { on: true } });
+  await s.call('PUT', { sandbox: { on: 'sí' } });
+  assert.deepEqual([seen, s.cfg().sandbox], [[true, false], { on: false }], 'solo true lo enciende');
 });

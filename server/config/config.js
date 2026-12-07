@@ -29,6 +29,18 @@ export const cleanRemedy = (r) => ({
   password: String(r?.password || ''),
 });
 
+// El sandbox: el entorno de pruebas (npm run entorno-falso, server/entorno-falso), con su Remedy falso
+// y su Jira falso. Encendido, SIA habla con ellos en lugar de con los de las credenciales de la
+// persona, que se quedan guardadas tal cual para cuando se apague.
+export const SANDBOX = {
+  remedy: { baseUrl: 'http://127.0.0.1:8008', user: 'escritura', password: 'escritura' },
+  jira: { baseUrl: 'http://127.0.0.1:8009', token: 'escritura' },
+};
+export const cleanSandbox = (s) => ({ on: s?.on === true });
+// Las conexiones que se usan: las del sandbox si está encendido; si no, las de la persona
+export const remedyOf = (cfg) => (cfg?.sandbox?.on ? { ...SANDBOX.remedy } : cleanRemedy(cfg?.remedy));
+export const jiraOf = (cfg) => (cfg?.sandbox?.on ? { ...SANDBOX.jira } : cleanJira(cfg?.jira));
+
 // Snowflake (Métricas): quién consulta. Sin secretos: se entra por SSO. El rol y el
 // warehouse, los de soporte si no se dice otro.
 export const SNOWFLAKE = { role: 'R_SGA_USERS', warehouse: 'COMMON_USERS_WH' };
@@ -42,10 +54,10 @@ export const activeGithubToken = (cfg) => {
 };
 
 // Las credenciales personales que recibe un chat por entorno: así los CLIs las
-// usan sin que el secreto entre en la conversación.
+// usan sin que el secreto entre en la conversación. Con el sandbox, el Jira falso.
 export const userEnv = (cfg) => {
   const env = {};
-  const { jira } = cfg;
+  const jira = jiraOf(cfg);
   if (jira?.baseUrl) env.JIRA_BASE_URL = jira.baseUrl;
   if (jira?.token) env.JIRA_API_TOKEN = jira.token;
   const gh = activeGithubToken(cfg);

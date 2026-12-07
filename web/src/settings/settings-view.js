@@ -1,9 +1,9 @@
 // Configuración (el modal): sus secciones, la versión y las conexiones
-// (Jira, Remedy, GitHub y el usuario de Snowflake de las Métricas). Lo demás (el PIN, los enlaces) se
+// (el sandbox, Jira, Remedy, GitHub y el usuario de Snowflake de las Métricas). Lo demás (el PIN, los enlaces) se
 // cuelga de onOpen para releer su estado al abrirse, y de onPane al entrar en una sección.
 import { esc } from '../ui/html.js';
 import { setStatus, prefersReducedMotion } from '../ui/dom.js';
-import { jiraConfig, remedyConfig, ghMask, addGithubKey, removeGithubKey, toggleGithubKey } from './credentials.js';
+import { jiraConfig, remedyConfig, sandboxText, ghMask, addGithubKey, removeGithubKey, toggleGithubKey } from './credentials.js';
 import { headOf } from './head.js';
 
 export const mountSettings = ({ api }) => {
@@ -52,6 +52,40 @@ export const mountSettings = ({ api }) => {
   };
   for (const b of boxes) b.addEventListener('click', () => showPane(b.dataset.pane));
   back.addEventListener('click', () => (side ? showSide(false) : fullBack ? fullBack() : showPane(null)));
+
+  // El sandbox: encenderlo o apagarlo se guarda ya; el distintivo de la barra, siempre a la vista
+  const sandboxOn = $('sandbox-on'), sandboxStatus = $('sandbox-status'), sandboxBadge = $('sandbox-badge');
+  let sandbox = null;
+  const paintSandbox = (s) => {
+    sandbox = s;
+    sandboxOn.checked = !!s?.on;
+    $('sandbox-detail').textContent = sandboxText(s);
+    $('sandbox-state').textContent = s?.on ? 'Encendido' : '';
+    $('sandbox-state').className = `conn-badge${s?.on ? ' ok' : ''}`;
+    $('sandbox-card').classList.toggle('on', !!s?.on);
+    $('sandbox-check').hidden = !s?.on;
+    sandboxBadge.hidden = !s?.on;
+  };
+  sandboxOn.addEventListener('change', async () => {
+    const on = sandboxOn.checked;
+    try {
+      await api('/config', { method: 'PUT', body: { sandbox: { on } } });
+      paintSandbox({ ...sandbox, on });
+      setStatus(sandboxStatus, on ? 'sandbox encendido ✓ — Issues y escalados leen ya del entorno de pruebas' : 'sandbox apagado ✓ — de vuelta a tus credenciales', 'ok');
+    } catch (err) {
+      sandboxOn.checked = !on;
+      setStatus(sandboxStatus, `no se pudo guardar: ${err.message}`, 'bad');
+    }
+  });
+  $('sandbox-check').addEventListener('click', async () => {
+    setStatus(sandboxStatus, 'probando…');
+    try {
+      const r = await api('/config/remedy/check', { method: 'POST' });
+      setStatus(sandboxStatus, `conectado ✓ — ${r.user} lee incidencias en ${r.url}`, 'ok');
+    } catch (err) { setStatus(sandboxStatus, `${err.message} — ¿está arrancado npm run entorno-falso?`, 'bad'); }
+  });
+  // al arrancar, para el distintivo
+  api('/config').then((cfg) => paintSandbox(cfg.sandbox)).catch(() => {});
 
   // Jira
   const jiraUrl = $('jira-url-input'), jiraToken = $('jira-token-input'), jiraStatus = $('jira-status');
@@ -125,6 +159,7 @@ export const mountSettings = ({ api }) => {
 
   // pane: abrir ya en una sección (Skills, al volver del editor)
   const open = async (pane = null) => {
+    setStatus(sandboxStatus, '');
     setStatus(jiraStatus, '');
     setStatus(remedyStatus, '');
     setStatus(sfStatus, '');
@@ -136,6 +171,7 @@ export const mountSettings = ({ api }) => {
     try {
       const cfg = await api('/config');
       if (cfg.version) version.textContent = `SIA v${cfg.version}`;
+      paintSandbox(cfg.sandbox);
       jiraUrl.value = cfg.jira?.baseUrl || '';
       jiraToken.value = cfg.jira?.token || '';
       remedyUrl.value = cfg.remedy?.baseUrl || '';

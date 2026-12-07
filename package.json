@@ -13,6 +13,7 @@
     "test:rls": "scripts/rls-tests/run.sh",
     "test:platform": "scripts/platform-tests/run.sh",
     "entorno-falso": "node server/entorno-falso/main.js",
+    "sandbox": "node server/entorno-falso/main.js",
     "remedy-falso": "node server/entorno-falso/main.js",
     "app": "electron .",
     "build:web": "cd web && npm run build",

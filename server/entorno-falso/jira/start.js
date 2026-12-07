@@ -9,7 +9,7 @@ import { copyJira, keysOf } from './copy.js';
 
 export const copyFromReal = async ({ dir, incidents, jira }) => {
   if (!jira?.baseUrl || !jira?.token) throw new Error('Para copiar Jira, configura el Jira real en SIA (⚙️ Credenciales → Jira) o en ~/.sia/config.json.');
-  if (/127\.0\.0\.1|localhost/.test(jira.baseUrl)) throw new Error(`SIA apunta ya al Jira falso (${jira.baseUrl}): para copiar, pon un momento la URL del real.`);
+  if (/127\.0\.0\.1|localhost/.test(jira.baseUrl)) throw new Error(`Las credenciales de Jira apuntan al Jira falso (${jira.baseUrl}): para copiar, pon las del real (el Jira falso se usa con el Sandbox de SIA).`);
   const keys = keysOf(incidents.map((i) => i['Vendor Ticket Number']));
   console.log(`[jira-falso] copiando ${keys.length} tickets de ${jira.baseUrl}…`);
   const { data, missing } = await copyJira({ keys, baseUrl: jira.baseUrl, token: jira.token, onProgress: (n, all) => process.stdout.write(`\r[jira-falso] ${n}/${all}`) });

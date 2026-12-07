@@ -7,8 +7,13 @@ const APPLIES = 'aplica a los chats que abras a partir de ahora';
 // La URL base sin barra final, como la espera la skill de Jira.
 export const jiraConfig = (baseUrl, token) => ({ baseUrl: baseUrl.trim().replace(/\/+$/, ''), token: token.trim() });
 
-// Remedy: la URL de su API (la del real o la del Remedy falso) sin barra final; la contraseña, tal cual.
+// Remedy: la URL de su API sin barra final (para el Remedy falso, mejor el sandbox); la contraseña, tal cual.
 export const remedyConfig = (baseUrl, user, password) => ({ baseUrl: baseUrl.trim().replace(/\/+$/, ''), user: user.trim(), password });
+
+// El sandbox, en palabras: adónde va cada cosa con él encendido o apagado
+export const sandboxText = (s) => (s?.on
+  ? `Encendido: Remedy en ${s.remedy.baseUrl} (usuario ${s.remedy.user}) y Jira en ${s.jira.baseUrl}. Arranca el entorno con npm run entorno-falso.`
+  : 'Apagado: SIA usa el Remedy y el Jira de tus credenciales.');
 
 // El token nunca se muestra entero: basta con reconocerlo de un vistazo.
 export const ghMask = (t) => (t.length > 12 ? `${t.slice(0, 7)}…${t.slice(-4)}` : '••••');

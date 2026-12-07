@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanGithub, cleanJira, cleanRemedy, cleanSnowflake, SNOWFLAKE, activeGithubToken, userEnv, cleanEnv, migrate } from './config.js';
+import { cleanGithub, cleanJira, cleanRemedy, cleanSnowflake, SNOWFLAKE, activeGithubToken, userEnv, cleanEnv, migrate, remedyOf, jiraOf, SANDBOX } from './config.js';
 
 test('cleanGithub: entradas con token, nombres por defecto, tope 20 y la activa tiene que existir', () => {
   const g = cleanGithub({ keys: [{ token: ' t1 ' }, { id: 'w', name: ' Trabajo ', token: 't2' }, { token: '' }, null], activeId: 'w' });
@@ -42,4 +42,16 @@ test('migrate: usuarios locales y github antiguo; sin nada que migrar, null', ()
 test('cleanRemedy: URL sin barra final, usuario acotado y sin espacios, y sin nada, todo vacío', () => {
   assert.deepEqual(cleanRemedy({ baseUrl: ' https://remedy.x.com/ ', user: ' ana ', password: 'p w' }), { baseUrl: 'https://remedy.x.com', user: 'ana', password: 'p w' });
   assert.deepEqual(cleanRemedy(undefined), { baseUrl: '', user: '', password: '' });
+});
+
+test('el sandbox: encendido, Remedy y Jira del entorno de pruebas (también para los chats); apagado, los de la persona', () => {
+  const cfg = { remedy: { baseUrl: 'https://remedy/', user: 'ana', password: 'x' }, jira: { baseUrl: 'https://jira', token: 't' } };
+  assert.deepEqual([remedyOf(cfg), jiraOf(cfg)], [{ baseUrl: 'https://remedy', user: 'ana', password: 'x' }, { baseUrl: 'https://jira', token: 't' }]);
+  const on = { ...cfg, sandbox: { on: true } };
+  assert.deepEqual([remedyOf(on), jiraOf(on)], [SANDBOX.remedy, SANDBOX.jira]);
+  assert.deepEqual([remedyOf(on).baseUrl, jiraOf(on).baseUrl], ['http://127.0.0.1:8008', 'http://127.0.0.1:8009']);
+  assert.deepEqual(userEnv(on), { JIRA_BASE_URL: 'http://127.0.0.1:8009', JIRA_API_TOKEN: 'escritura' });
+  remedyOf(on).user = 'otro';
+  assert.equal(SANDBOX.remedy.user, 'escritura', 'una copia: no se cambia el sandbox por error');
+  assert.deepEqual(remedyOf({}), { baseUrl: '', user: '', password: '' });
 });

@@ -57,7 +57,7 @@ try {
   }
   await startRemedy({ ...remedyOpts, port: opts.port });
   await startJira({ dir: dirs.jira, port: opts['jira-port'] });
-  console.log(`[entorno-falso] en SIA: Remedy http://127.0.0.1:${opts.port} (usuario escritura) · Jira http://127.0.0.1:${opts['jira-port']} (token escritura)`);
+  console.log('[entorno-falso] en SIA: ⚙️ Configuración → Conexiones → Sandbox, «Usar el sandbox» (con los puertos de serie, 8008 y 8009)');
 } catch (e) {
   console.error(`[entorno-falso] ${e.code === 'EADDRINUSE' ? `el puerto ${e.port} ya está en uso: ¿ya está levantado?` : e.message}`);
   process.exit(1);
