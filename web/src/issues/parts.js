@@ -16,14 +16,14 @@ export const infoTip = (text) => `<span class="iss-tip" tabindex="0" aria-label=
 export const handed = (t) => (t ? `<span class="iss-handed"><span class="iss-tag-handed">Traspasada</span><span class="iss-tip" tabindex="0" aria-label="De ${esc(t.from || 'alguien')}: ${esc(t.reason || 'sin motivo')}">${INFO}<span class="iss-tip-box" role="tooltip"><b>${esc(t.from || 'Alguien')}</b> te la traspasó el ${whenIso(t.at)}${t.reason ? `<i>${esc(t.reason)}</i>` : ''}</span></span></span>` : '');
 
 // Una pendiente de terceros: los días sin moverse, bien a la vista y con su color (format.js stillLevel).
-// (Las que tienen el Jira resuelto se cierran solas y ya no salen: format.js stillOpen.)
+// (Las que tienen el Jira resuelto salen las primeras, marcadas para cerrarlas: format.js resolvedFirst.)
 const still = (i, now) => {
   const s = stillInfo(i, now);
   return `<span class="iss-still ${s.level}" title="Sin moverse desde el ${when(i.modified)}"><b>${s.label}</b> sin moverse</span>`;
 };
 
 // El Jira al que espera, con su estado; en su lugar iría el motivo de Remedy, que dice menos.
-const jira = (j) => `<span class="iss-jira ${esc(j.state)}" title="Jira ${esc(JIRA_ES[j.state] || j.state)}">${esc(j.key)}<i>${esc(JIRA_ES[j.state] || j.state)}</i></span>`;
+const jira = (j) => `<span class="iss-jira ${esc(j.state)}" title="Jira ${esc(JIRA_ES[j.state] || j.state)}${j.status ? ` (${esc(j.status)})` : ''}${j.state === 'resolved' ? ': ya puedes resolver la incidencia' : ''}">${esc(j.key)}<i>${esc(JIRA_ES[j.state] || j.state)}</i></span>`;
 const waitingFor = (i) => (i.jira ? jira(i.jira) : i.reason ? `<span class="iss-reason">${esc(REASON_ES[i.reason] || i.reason)}</span>` : '');
 // De quién es, en el seguimiento del equipo
 const owner = (i) => `<span class="iss-owner${i.mine ? ' mine' : ''}">${i.mine ? 'Tuya' : esc(i.owner || 'Sin dueño')}</span>`;

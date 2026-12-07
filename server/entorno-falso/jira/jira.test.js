@@ -163,3 +163,17 @@ test('la página del ticket: simular al equipo (cambiar el estado, que en uno te
   const bad = await post('/browse/PROJA-7/transition', { to: 't-Resuelta' });
   assert.equal(bad.status, 400, 'al mismo estado, no');
 });
+
+test('un estado sin categoría (solo en los historiales) se deduce por su nombre: pasar a «Resolved» lo resuelve, y lo que ya pasó se repara', () => {
+  const d = data();
+  // «Resolved» solo sale en el historial de PROJB-3; PROJA-9 ya está en él sin categoría ni fecha
+  d.issues[2].changelog.histories.push({ id: 'h9', author: { name: 'x' }, created: '2026-11-05T09:00:00.000+0100', items: [{ field: 'status', from: '1', fromString: 'Abierta', to: '9', toString: 'Resolved' }] });
+  d.issues[1].fields.status = { id: '9', name: 'Resolved' };
+  d.issues[1].fields.resolution = null;
+  d.issues[1].fields.resolutiondate = null;
+  d.issues[1].changelog.histories.push({ id: 'h8', author: { name: 'x' }, created: '2026-11-06T10:00:00.000+0100', items: [{ field: 'status', from: '3', fromString: 'En curso', to: '9', toString: 'Resolved' }] });
+  const jira = createJira(d, { now: () => NOW });
+  assert.deepEqual([d.issues[1].fields.status.statusCategory, d.issues[1].fields.resolutiondate], [{ key: 'done' }, '2026-11-06T10:00:00.000+0100'], 'reparado al arrancar');
+  jira.transition(W, 'PROJA-7', 't-Resolved');
+  assert.deepEqual([d.issues[0].fields.resolution?.name, d.issues[0].fields.resolutiondate], ['Done', jiraDate(NOW)]);
+});

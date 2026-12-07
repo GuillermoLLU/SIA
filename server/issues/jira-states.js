@@ -9,9 +9,11 @@ import { isDiscarded } from '../metrics/escalation.js';
 
 // «2026-11-17 08:00:00» → «2026-11-17 08:00»
 const minute = (s) => String(s || '').slice(0, 16);
+// un estado que por su nombre ya está terminado, aunque Jira no traiga la fecha de resolución
+const FINAL_NAME = /^(resolved|resuelt[oa]|cerrad[oa]|closed|done|hecho|accepted|aceptad[oa]|finalizad[oa])$/i;
 export const stateOf = (t) => {
   if (isDiscarded(t.status)) return { state: 'discarded', ...(t.resolved ? { at: minute(t.resolved) } : {}), status: t.status };
-  if (t.resolved) return { state: 'resolved', at: minute(t.resolved), status: t.status };
+  if (t.resolved || FINAL_NAME.test(String(t.status || '').trim())) return { state: 'resolved', ...(t.resolved ? { at: minute(t.resolved) } : {}), status: t.status };
   return { state: 'open', status: t.status };
 };
 

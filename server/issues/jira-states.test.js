@@ -11,6 +11,9 @@ test('el estado de un ticket: resuelto con fecha; descartado o cancelado, descar
   assert.deepEqual(stateOf({ status: 'Discarded', resolved: '2026-11-17 08:00:31' }), { state: 'discarded', at: '2026-11-17 08:00', status: 'Discarded' });
   assert.deepEqual(stateOf({ status: 'Cancelado', resolved: '' }), { state: 'discarded', status: 'Cancelado' });
   assert.deepEqual(stateOf({ status: 'En Curso', resolved: '' }), { state: 'open', status: 'En Curso' });
+  // terminado por su nombre, aunque Jira no traiga la fecha
+  assert.deepEqual(stateOf({ status: 'Resolved', resolved: '' }), { state: 'resolved', status: 'Resolved' });
+  assert.deepEqual(stateOf({ status: 'Ready to Verify', resolved: '' }).state, 'open');
 });
 
 test('sin Jira configurado, el de prueba; con él, sus tickets (lo que no existe, abierto)', async () => {

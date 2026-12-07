@@ -22,6 +22,10 @@ const ms = (s) => new Date(String(s || '').replace(/([+-]\d\d)(\d\d)$/, '$1:$2')
 
 const EDITABLE = ['summary', 'description', 'labels'];
 const DONE = 'done';
+// La categoría de un estado por su nombre, cuando no la trae: terminado, en curso o por hacer
+const FINAL = /resol|resuel|cerrad|closed|done|hecho|accept|aceptad|discard|descart|cancel|finaliz|rechaz|reject/i;
+const WORKING = /curso|progress|review|revisi|verif|test|prueba|desarroll/i;
+export const categoryOf = (name) => (FINAL.test(name || '') ? DONE : WORKING.test(name || '') ? 'indeterminate' : 'new');
 
 // fields=a,b (o *all, *navigable; -x quita x) → qué campos de un ticket salen
 const pick = (fields, wanted) => {
@@ -58,7 +62,9 @@ export const createJira = (data, { now = () => new Date() } = {}) => {
         if (it.field === 'status') for (const [id, name] of [[it.from, it.fromString], [it.to, it.toString]]) if (name && !seen.has(name)) seen.set(name, { id: id ?? null, name });
       }
     }
-    data.statuses = [...seen.values()].sort((a, b) => a.name.localeCompare(b.name));
+    // un estado que solo sale en los historiales llega sin categoría: se deduce por su nombre (si no, al pasar a
+    // «Resolved» no se resolvería)
+    data.statuses = [...seen.values()].map((s) => (s.statusCategory ? s : { ...s, statusCategory: { key: categoryOf(s.name) } })).sort((a, b) => a.name.localeCompare(b.name));
     return data.statuses;
   };
   const history = (issue, user, items) => {
@@ -95,6 +101,18 @@ export const createJira = (data, { now = () => new Date() } = {}) => {
   };
 
   statuses();   // el catálogo, con sus categorías, antes de cualquier cambio
+  // los que pasaron a un estado sin categoría antes de deducirla (p. ej. a «Resolved»): con la suya y, si es terminado,
+  // con su resolución y la fecha en que pasaron a él
+  for (const i of data.issues) {
+    const st = i.fields.status;
+    if (!st?.name || st.statusCategory) continue;
+    i.fields.status = data.statuses.find((s) => s.name === st.name) || { ...st, statusCategory: { key: categoryOf(st.name) } };
+    if (i.fields.status.statusCategory.key === DONE && !i.fields.resolutiondate) {
+      const moved = [...(i.changelog?.histories || [])].reverse().find((h) => h.items?.some((it) => it.field === 'status' && it.toString === st.name));
+      i.fields.resolution ??= { name: 'Done' };
+      i.fields.resolutiondate = moved?.created || i.fields.updated || jiraDate(now());
+    }
+  }
 
   return {
     get(user, key, opts) {

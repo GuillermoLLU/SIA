@@ -5,7 +5,7 @@
 // (work-screen.js). La mesa se refresca sola.
 import './issues.css';
 import { esc } from '../ui/html.js';
-import { LISTS, snapshotInfo, duration, weekBars, whenLabel, stillOpen, withJira } from './format.js';
+import { LISTS, snapshotInfo, duration, weekBars, whenLabel, resolvedFirst, withJira } from './format.js';
 import { item, teamItem, mineWaitingItem, REFRESH_ICON } from './parts.js';
 import { onEscape } from '../ui/dialog.js';
 import { pressStartedIn } from '../ui/dom.js';
@@ -90,9 +90,9 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
     const lists = LISTS.map((l) => ({ ...l, items: data.desk.filter(l.test).sort(l.sort) }));
     const count = (key) => lists.find((l) => l.key === key).items.length;
     // Seguimiento: lo mío (con su Jira, si lo tiene) o los escalados de todo el equipo; las que tienen
-    // el Jira resuelto se cierran solas y no salen
-    const team = stillOpen(data.escalations.items);
-    const mineWaiting = stillOpen(withJira(lists.find((l) => l.key === 'waiting').items, data.escalations.items));
+    // el Jira resuelto, las primeras, para cerrarlas
+    const team = resolvedFirst(data.escalations.items);
+    const mineWaiting = resolvedFirst(withJira(lists.find((l) => l.key === 'waiting').items, data.escalations.items));
     const waiting = follow === 'team' ? team : mineWaiting;
     const shown = (l) => (l.key !== 'waiting' ? l.items.slice(0, 12).map((i) => item(i, l.key, now))
       : follow === 'team' ? team.map((e) => teamItem(e, now))

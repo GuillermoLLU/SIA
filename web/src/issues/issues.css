@@ -168,6 +168,9 @@
 .iss-jira { display: inline-flex; gap: 6px; padding: 0 6px; border: 1px solid var(--border); font-size: 11px; font-variant-numeric: tabular-nums; }
 .iss-jira i { font-style: normal; color: var(--text-low); }
 .iss-jira.discarded i { text-decoration: line-through; }
+/* el Jira resuelto: hay que resolver la incidencia */
+.iss-jira.resolved { color: #178329; border-color: color-mix(in srgb, #178329 50%, transparent); background: color-mix(in srgb, #178329 8%, transparent); font-weight: 600; }
+.iss-jira.resolved i { color: inherit; }
 .iss-owner { font-size: 11px; font-weight: 600; color: var(--text); }
 .iss-owner.mine { color: var(--accent); }
 /* los días sin moverse de una pendiente: a la derecha del todo y centrado en la altura de la fila (las dos líneas), con la cifra grande;

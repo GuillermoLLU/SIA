@@ -43,8 +43,8 @@ export const LISTS = [
 // (escalations.js del bridge). Las que tienen el Jira resuelto piden cerrarse: arriba.
 export const JIRA_ES = { open: 'Abierto', resolved: 'Resuelto', discarded: 'Descartado' };
 export const jiraDone = (i) => i.jira?.state === 'resolved';
-// las que tienen el Jira resuelto se cierran solas: en Seguimiento ya no salen
-export const stillOpen = (list) => list.filter((i) => !jiraDone(i));
+// las que tienen el Jira resuelto no se cierran solas: en Seguimiento salen las primeras, para cerrarlas (resolverlas)
+export const resolvedFirst = (list) => [...list.filter(jiraDone), ...list.filter((i) => !jiraDone(i))];
 // mis pendientes con el Jira que les toca, si lo tienen
 export const withJira = (items, escalations) => {
   const jira = new Map(escalations.map((e) => [e.id, e.jira]));
