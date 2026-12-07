@@ -8,7 +8,6 @@ import { deskOf, brief, canTake, MAX_DOING } from './desk.js';
 import { today, history, dayKey } from './stats.js';
 import { cleanFields, cleanFile, MAX_IMAGES, MAX_TEXT, fail } from './draft.js';
 import { resolveDraft, checkResolve, OPEN, lastByKey } from './resolve.js';
-import { CATEGORIES } from './categories.js';
 import { escalateCheck, checkEscalate, cleanEscalate, ESCALABLE, NEW_TAG, newEscalationNote, jiraBackgroundLine, withJiraBackground, n3Categorization } from './escalate.js';
 import { timeline } from './timeline.js';
 import { editProblem, withTeamNotes, remedyNote, tagProblem } from './notes.js';
@@ -529,7 +528,7 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
     // (check.categorization: lo que falta de su categorización, que también es obligatoria para resolver)
     async startResolve(who, id) {
       const issue = await resolvable(who, id);
-      return { check: { ...resolveDraft(issue), categorization: await categorizationGaps(issue) }, draft: quiet((d) => d.get(who.user.id, id), null), categories: CATEGORIES };
+      return { check: { ...resolveDraft(issue), categorization: await categorizationGaps(issue) }, draft: quiet((d) => d.get(who.user.id, id), null) };
     },
     // Confirmar: se comprueba todo otra vez y, si cumple, el borrador deja de
     // hacer falta (si no se puede borrar, se queda: no impide resolver). Aún no

@@ -2,18 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveForm, resolveBlocked, resumeStep, stepMissing, imagesDock, sectionImages, noteMeter, summaryHtml, phasesHtml, closePhasesHtml, reportHtml, localShort } from './resolve-form.js';
 import { STEPS } from './resolve-step-list.js';
-import { briefField, acceptsImages, emptyTarget, leavesReport, reportActive } from './resolve-steps.js';
+import { briefField, acceptsImages, leavesReport, reportActive } from './resolve-steps.js';
 import { imageTag } from './tag-editor.js';
 // lo que manda el bridge al abrir Resolver
 import { resolveDraft } from '../../../server/issues/resolve.js';
-import { CATEGORIES as CATS } from '../../../server/issues/categories.js';
 
 const n = (at, text) => ({ at, who: 'ANA', text });
 // las cuatro notas del procedimiento: con ellas se puede escribir la de cierre
 const ALL = ['SITUACION INICIAL', 'ANTECEDENTES', 'ANALISIS', 'DIAGNOSTICO'].map((t) => n('2026-10-28 11:05', `[${t}] Cola llena`));
 
 test('dos bloques separados, con su ayuda, y lo de Remedy ya puesto y escapado, sin texto de relleno', () => {
-  const html = resolveForm('INC1', resolveDraft({ priority: 'HIGH', category: 'x', worklog: [n('2026-10-28 11:05', '[DIAGNOSTICO] Cola <llena>')] }), CATS);
+  const html = resolveForm('INC1', resolveDraft({ priority: 'HIGH', category: 'x', worklog: [n('2026-10-28 11:05', '[DIAGNOSTICO] Cola <llena>')] }));
   assert.match(html, /<b>Nota interna de resolución<\/b><\/div>/);   // sin marca: no estaba en Remedy
   assert.doesNotMatch(html, /Solo la ve el equipo|detalle técnico/);
   assert.match(html, /<section class="rv-step" data-rstep="2" hidden>\s*<div class="rv-cap"><b>¿Qué ha ocurrido\?<\/b><\/div>/);
@@ -29,18 +28,18 @@ test('dos bloques separados, con su ayuda, y lo de Remedy ya puesto y escapado, 
 });
 
 test('si la nota de resolución ya está en Remedy, se avisa y se parte de ella, pero se puede editar', () => {
-  const html = resolveForm('INC1', resolveDraft({ priority: 'HIGH', category: 'x', worklog: [n('2026-10-28 11:40', '[RESOLUCION] Se libera')] }), CATS);
+  const html = resolveForm('INC1', resolveDraft({ priority: 'HIGH', category: 'x', worklog: [n('2026-10-28 11:40', '[RESOLUCION] Se libera')] }));
   assert.match(html, /<b>Nota interna de resolución<\/b><button type="button" class="rv-done" data-restore-note data-original="Se libera" disabled><span data-done><svg[\s\S]*?<\/svg>Se completó el 28\/10 11:40 por ANA<\/span><span data-restore><svg[\s\S]*?<\/svg>Restaurar la nota de ANA<\/span><\/button><\/div>/);   // la marca, en la fila del título
   assert.match(html, /data-ed="note"[^>]*>Se libera<\/div><input type="hidden" name="note" value="Se libera" \/>/);
   assert.doesNotMatch(html, /blockquote|Ya la escribiste/);
   // con borrador, manda lo que el técnico dejó escrito
-  const edited = resolveForm('INC1', resolveDraft({ priority: 'HIGH', category: 'x', worklog: [n('2026-10-28 11:40', '[RESOLUCION] Se libera')] }), CATS, { at: new Date().toISOString(), note: 'Se libera y [imagen1]' });
+  const edited = resolveForm('INC1', resolveDraft({ priority: 'HIGH', category: 'x', worklog: [n('2026-10-28 11:40', '[RESOLUCION] Se libera')] }), { at: new Date().toISOString(), note: 'Se libera y [imagen1]' });
   assert.match(edited, /name="note" value="Se libera y \[imagen1\]" \/>/);
   assert.match(edited, /class="rv-done changed" data-restore-note data-original="Se libera"><span/);   // cambiada: la marca pasa a ser «Restaurar»
 });
 
 test('cinco pasos: la nota interna, las tres preguntas con sus imágenes y el informe con la categoría de cierre; solo el primero a la vista', () => {
-  const html = resolveForm('INC1', resolveDraft({ priority: 'HIGH', category: 'x', vendorTicket: 'INC9', worklog: ALL }), CATS);
+  const html = resolveForm('INC1', resolveDraft({ priority: 'HIGH', category: 'x', vendorTicket: 'INC9', worklog: ALL }));
   assert.match(html, /<ol class="rv-steps"><li data-step-mark="1" aria-current="step"><i>1<\/i><span>Nota interna<\/span><\/li><li class="rv-steps-group"><ol><li data-step-mark="2"><i>2<\/i><span>Causa<\/span><\/li><li data-step-mark="3"><i>3<\/i><span>Solución<\/span><\/li><li data-step-mark="4"><i>4<\/i><span>Prevención<\/span><\/li><\/ol><b>Mensaje al centro<\/b><\/li><li class="rv-steps-link"><\/li><li data-step-mark="5" class="last"><i>5<\/i><span>Informe<\/span><\/li><\/ol>/);
   assert.match(html, /data-rstep="1">[\s\S]*Nota interna de resolución[\s\S]*<aside class="rv-dock" data-images>[\s\S]*data-rstep="2" hidden>[\s\S]*<aside class="rv-dock" data-images data-for="what">[\s\S]*data-rstep="3" hidden>[\s\S]*data-for="how"[\s\S]*data-rstep="4" hidden>[\s\S]*data-for="prevent"[\s\S]*data-rstep="5" hidden>[\s\S]*<h4 class="rv-gen-title">Preparar el informe<\/h4>[\s\S]*data-review hidden><\/div>/);
   assert.match(html, /<ul class="rv-warn" data-warn hidden><li>Tiene el ticket de proveedor INC9: avisa de que se ha resuelto\.<\/li><\/ul>/);   // con el informe
@@ -48,40 +47,32 @@ test('cinco pasos: la nota interna, las tres preguntas con sus imágenes y el in
   assert.match(html, /data-step-back hidden>Atrás<[\s\S]*data-step-next>Causa<[\s\S]*data-generate hidden><svg[\s\S]*?<\/svg>Generar informe<[\s\S]*data-confirm-send hidden>Resolver incidencia</);   // generar, en el pie, como el paso siguiente
 });
 
-test('la categoría de cierre va en «Preparar el informe», bajo el idioma: el desplegable con búsqueda, con la del borrador elegida', () => {
-  const r = resolveDraft({ priority: 'HIGH', category: 'ECOM › PACKING', worklog: ALL });
-  const html = resolveForm('INC1', r, CATS);
-  assert.match(html, /<fieldset class="iss-lang">[\s\S]*?<\/fieldset><\/div>\s*<div class="rv-gen-row"><span>Categoría de cierre<\/span>\s*<div class="pick rv-catbox" data-pick data-cats>[\s\S]*?<\/ul>\s*<\/div><\/div>\s*<div class="rv-gen-row rv-gen-grow"><span>Otros archivos<\/span>/);
-  assert.match(html, /<input type="hidden" name="category" value="" \/>/);
-  assert.doesNotMatch(html, /aria-selected="true"|rv-cat-now|data-rstep="6"/);
-  const saved = resolveForm('INC1', r, CATS, { at: new Date().toISOString(), category: 'operativa' });
-  assert.match(saved, /name="category" value="operativa" \/>[\s\S]*value="Error operativa" \/>[\s\S]*data-pick-opt="operativa" aria-selected="true"/);
-  assert.match(resolveForm('INC1', r, []), /role="listbox" hidden><li class="rv-catbox-none"/);
+test('«Preparar el informe» no pide categoría de cierre: la categorización es la de la incidencia', () => {
+  const html = resolveForm('INC1', resolveDraft({ priority: 'HIGH', category: 'ECOM › PACKING', worklog: ALL }));
+  assert.match(html, /<fieldset class="iss-lang">[\s\S]*?<\/fieldset><\/div>\s*<div class="rv-gen-row rv-gen-grow"><span>Otros archivos<\/span>/);
+  assert.doesNotMatch(html, /Categoría de cierre|name="category"|rv-catbox/);
 });
 
-test('no se sale de un paso sin lo obligatorio: cada pregunta en su paso; el informe no se genera sin la categoría', () => {
+test('no se sale de un paso sin lo obligatorio: cada pregunta en su paso; el informe no pide nada', () => {
   assert.equal(stepMissing(1, { note: '  ' }), 'Nota interna de resolución');
   assert.equal(stepMissing(1, { note: 'Relanzada' }), null);
   assert.equal(stepMissing(2, { what: '', how: 'b', prevent: 'c' }), '¿Qué ha ocurrido?');
   assert.equal(stepMissing(3, { what: 'Se paró', how: '', prevent: 'x' }), '¿Cómo se ha resuelto?');
   assert.equal(stepMissing(4, { what: 'a', how: 'b', prevent: ' ' }), '¿Qué se hará para que no se repita?');
   assert.equal(stepMissing(4, { what: 'a', how: 'b', prevent: 'c' }), null);
-  assert.equal(stepMissing(5, {}), 'Categoría de cierre');
-  assert.equal(stepMissing(5, { category: '  ' }), 'Categoría de cierre');
-  assert.equal(stepMissing(5, { category: 'bug' }), null);
+  assert.equal(stepMissing(5, {}), null, 'el informe no pide nada: sin categoría de cierre');
 });
 
-test('cada paso dice lo suyo: los de texto miden la calidad y admiten imágenes, con su aviso de vacío y de brevedad; el informe pide la categoría', () => {
-  assert.deepEqual(STEPS.map((s) => [s.n, Boolean(s.text), s.empty]), [[1, true, 'Completa la descripción para seguir'], [2, true, 'Responde a la pregunta para seguir'], [3, true, 'Responde a la pregunta para seguir'], [4, true, 'Responde a la pregunta para seguir'], [5, false, 'Elige la categoría de cierre']]);
+test('cada paso dice lo suyo: los de texto miden la calidad y admiten imágenes, con su aviso de vacío y de brevedad; el informe no pide nada', () => {
+  assert.deepEqual(STEPS.map((s) => [s.n, Boolean(s.text), s.empty]), [[1, true, 'Completa la descripción para seguir'], [2, true, 'Responde a la pregunta para seguir'], [3, true, 'Responde a la pregunta para seguir'], [4, true, 'Responde a la pregunta para seguir'], [5, false, undefined]]);
   assert.deepEqual(STEPS.filter((s) => s.text).map((s) => [s.brief, s.noun]), [['La nota es muy breve', 'La descripción'], ['La respuesta es muy breve', 'La respuesta'], ['La respuesta es muy breve', 'La respuesta'], ['La respuesta es muy breve', 'La respuesta']]);
   assert.equal(briefField(1, { note: 'Corta' }), 'note');
   assert.equal(briefField(1, { note: 'x'.repeat(200) }), null);
   assert.equal(briefField(1, {}), 'note');
   assert.equal(briefField(2, { what: 'Se paró' }), 'what');
   assert.equal(briefField(4, { prevent: 'p'.repeat(200) }), null);
-  assert.equal(briefField(5, { category: 'bug' }), null);
+  assert.equal(briefField(5, {}), null);
   assert.deepEqual(STEPS.map((s) => acceptsImages(s.n)), [true, true, true, true, false]);
-  assert.deepEqual(STEPS.map((s) => emptyTarget(s.n)), ['editor', 'editor', 'editor', 'editor', 'cats']);
   assert.deepEqual(STEPS.map((s) => reportActive(s.n)), [false, false, false, false, true]);
   assert.deepEqual([[5, 4], [5, 1], [5, 5], [4, 5], [4, 3], [1, 2]].map(([p, n]) => leavesReport(p, n)), [true, true, false, false, false, false]);
 });
@@ -99,25 +90,25 @@ test('un borrador se retoma en el paso en el que se quedó, si los de antes sigu
   assert.equal(resumeStep(r, { ...full, note: '', step: 2 }), 1);
   const done = resolveDraft({ priority: 'HIGH', category: 'x', worklog: [...ALL, n('2026-10-28 11:30', '[RESOLUCION] Ya está')] });
   assert.equal(resumeStep(done, { ...full, note: '', step: 2 }), 2);  // la nota ya está en Remedy
-  assert.match(resolveForm('INC1', r, CATS, { ...full, step: 2 }), /<input type="hidden" name="step" value="1" \/>/);
+  assert.match(resolveForm('INC1', r, { ...full, step: 2 }), /<input type="hidden" name="step" value="1" \/>/);
 });
 
 
 test('título, identificador visible, guardado automático y lo que se dejó escrito, sin aviso de que viene de antes', () => {
   const r = resolveDraft({ priority: 'HIGH', category: 'x', worklog: ALL });
-  assert.match(resolveForm('INC1', r, CATS), /<header class="rv-head"><h3>Resolver incidencia<\/h3><span class="rv-id">INC1<\/span><\/header>/);
+  assert.match(resolveForm('INC1', r), /<header class="rv-head"><h3>Resolver incidencia<\/h3><span class="rv-id">INC1<\/span><\/header>/);
   // con enlace, el identificador lleva al ticket
-  assert.match(resolveForm('INC1', r, CATS, null, 'https://remedy/x?id=1&y=2'), /<a class="rv-id" href="https:\/\/remedy\/x\?id=1&amp;y=2" target="_blank" rel="noopener" title="Abrir el ticket">INC1<\/a>/);
-  assert.doesNotMatch(resolveForm('INC1', r, CATS), /Guardar para después/);
-  assert.match(resolveForm('INC1', r, CATS), /data-autosave>El borrador se guarda solo mientras escribes/);
-  assert.match(resolveForm('INC1', r, CATS), /¿Qué ha ocurrido\?<\/b>[\s\S]*¿Cómo se ha resuelto\?<\/b>[\s\S]*¿Qué se hará para que no se repita\?<\/b>/);
+  assert.match(resolveForm('INC1', r, null, 'https://remedy/x?id=1&y=2'), /<a class="rv-id" href="https:\/\/remedy\/x\?id=1&amp;y=2" target="_blank" rel="noopener" title="Abrir el ticket">INC1<\/a>/);
+  assert.doesNotMatch(resolveForm('INC1', r), /Guardar para después/);
+  assert.match(resolveForm('INC1', r), /data-autosave>El borrador se guarda solo mientras escribes/);
+  assert.match(resolveForm('INC1', r), /¿Qué ha ocurrido\?<\/b>[\s\S]*¿Cómo se ha resuelto\?<\/b>[\s\S]*¿Qué se hará para que no se repita\?<\/b>/);
   const at = new Date(2026, 9, 28, 15, 20).toISOString();
-  const html = resolveForm('INC1', r, CATS, { at, note: 'Mi nota', what: 'Lo mío', how: '', prevent: 'P', images: [{ n: 2, name: 'cola.png', type: 'image/png', size: 2048 }] });
+  const html = resolveForm('INC1', r, { at, note: 'Mi nota', what: 'Lo mío', how: '', prevent: 'P', images: [{ n: 2, name: 'cola.png', type: 'image/png', size: 2048 }] });
   assert.doesNotMatch(html, /Seguimos con|Descartar/);
   assert.match(html, /data-autosave>Borrador guardado 28\/10 15:20</);
   // la imagen del borrador, aún sin miniatura, en los dos pasos donde se escribe
   assert.equal((html.match(/<figure class="rv-img" draggable="true" data-img="2" title="cola\.png · 2 KB\. Arrástrala al texto para colocarla"><span class="rv-img-wait"><\/span><figcaption>\[imagen2\]<\/figcaption><button type="button" class="rv-img-x" data-img-drop="2" aria-label="Quitar \[imagen2\]">×<\/button><\/figure>/g) || []).length, 1);
-  const inWhat = resolveForm('INC1', r, CATS, { at, what: 'Ver [imagen2]', images: [{ n: 2, name: 'cola.png', type: 'image/png', size: 2048 }] });
+  const inWhat = resolveForm('INC1', r, { at, what: 'Ver [imagen2]', images: [{ n: 2, name: 'cola.png', type: 'image/png', size: 2048 }] });
   assert.match(inWhat, /<aside class="rv-dock" data-images data-for="what">\s*<p class="rv-dock-hint">[^<]*<\/p>\s*<figure class="rv-img" draggable="true" data-img="2"/);
   assert.doesNotMatch(inWhat, /data-for="how">\s*<p class="rv-dock-hint">[^<]*<\/p>\s*<figure/);
   assert.match(html, /<span>Otra imagen<\/span>/);
@@ -125,11 +116,11 @@ test('título, identificador visible, guardado automático y lo que se dejó esc
   assert.match(html, /data-ed="note"[^>]*>Mi nota<\/div><input type="hidden" name="note" value="Mi nota" \/>/);
   assert.match(html, /data-ed="prevent"[^>]*>P<\/div><input type="hidden" name="prevent" value="P" \/>/);
   // una imagen en el texto guardado: ficha en el editor, [imagenN] en el campo oculto
-  const tagged = resolveForm('INC1', r, CATS, { at, note: 'Ver [imagen2] aquí', images: [{ n: 2, name: 'cola.png', type: 'image/png', size: 2048 }] });
+  const tagged = resolveForm('INC1', r, { at, note: 'Ver [imagen2] aquí', images: [{ n: 2, name: 'cola.png', type: 'image/png', size: 2048 }] });
   assert.match(tagged, /data-ed="note"[^>]*>Ver <span class="rv-chip" contenteditable="false" draggable="true" data-n="2">\[imagen2\]<\/span> aquí<\/div><input type="hidden" name="note" value="Ver \[imagen2\] aquí" \/>/);
   assert.match(html, /value="es" checked \/><span>Español<\/span>/);   // un borrador sin idioma, en español
-  assert.match(resolveForm('INC1', r, CATS, { at, lang: 'en' }), /value="en" checked \/><span>English<\/span>/);
-  assert.match(resolveForm('INC1', r, CATS), /value="es" checked \/><span>Español<\/span><\/label><label><input type="radio" name="lang" value="en" \/><span>English<\/span>/);
+  assert.match(resolveForm('INC1', r, { at, lang: 'en' }), /value="en" checked \/><span>English<\/span>/);
+  assert.match(resolveForm('INC1', r), /value="es" checked \/><span>Español<\/span><\/label><label><input type="radio" name="lang" value="en" \/><span>English<\/span>/);
 });
 
 test('sin las notas del procedimiento en Remedy no se abre el asistente: los puntos, con lo que falta, y el chat', () => {
@@ -145,7 +136,7 @@ test('sin las notas del procedimiento en Remedy no se abre el asistente: los pun
   assert.ok(!noCat.missing.includes('Categoría'));
   assert.doesNotMatch(resolveBlocked('INC1', noCat), /Categoría/);
   // con todo cubierto, la vista de resolver, sin avisos ni campos apagados (Resolver sí, hasta redactar)
-  const ok = resolveForm('INC1', resolveDraft({ priority: 'HIGH', category: 'x', worklog: ALL }), CATS);
+  const ok = resolveForm('INC1', resolveDraft({ priority: 'HIGH', category: 'x', worklog: ALL }));
   assert.doesNotMatch(ok, /role="alert"|disabled(?!="false")/);
 });
 
@@ -167,7 +158,7 @@ test('la barra de la nota: se llena con lo escrito (quality.js), del color de su
   assert.match(noteMeter('x'.repeat(125), 'what'), /data-meter="what" data-level="good"[^>]*><div class="rv-meter-bar"><i style="width:50%">/);
   assert.equal(noteMeter('x'.repeat(200)), '<div class="rv-meter" data-meter="note" data-level="good" aria-hidden="true"><div class="rv-meter-bar"><i style="width:50%"></i></div><span>Bien</span></div>');
   // en el paso 1, bajo el campo, con lo que haya guardado
-  const html = resolveForm('INC1', resolveDraft({ priority: 'HIGH', category: 'x', worklog: ALL }), CATS, { at: new Date().toISOString(), note: 'x'.repeat(200) });
+  const html = resolveForm('INC1', resolveDraft({ priority: 'HIGH', category: 'x', worklog: ALL }), { at: new Date().toISOString(), note: 'x'.repeat(200) });
   assert.match(html, /data-ed="note"[\s\S]*<input type="hidden" name="note"[^>]*><div class="rv-meter" data-meter="note" data-level="good" aria-hidden="true"><div class="rv-meter-bar"><i style="width:50%"><\/i><\/div><span>Bien<\/span><\/div>/);
   assert.match(html, /<section class="rv-step" data-rstep="1">\s*<div class="rv-cap"><b>Nota interna de resolución<\/b><\/div>\s*<div class="rv-text">/);   // el título, sobre las dos columnas
 });

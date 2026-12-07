@@ -65,11 +65,10 @@ test('confirmar: sin las notas no se resuelve, aunque se salten los pasos', () =
   assert.deepEqual(checkResolve(issue({ worklog: ALL, category: '' }), OK), OK);
 });
 
-test('confirmar: un campo vacío o solo con espacios, no; la categoría de cierre, la primera', () => {
+test('confirmar: un campo vacío o solo con espacios, no; la categoría de cierre ya no se pide', () => {
   rejects(() => checkResolve(issue({ worklog: ALL }), { ...OK, prevent: '   ' }), 400, /Falta: ¿Qué se hará para que no se repita\?/);
   rejects(() => checkResolve(issue({ worklog: ALL }), { ...OK, note: '' }), 400, /Nota interna/);
-  rejects(() => checkResolve(issue({ worklog: ALL }), { ...OK, category: '' }), 400, /^Falta: Categoría de cierre$/);
-  rejects(() => checkResolve(issue({ worklog: ALL }), { ...OK, category: '', note: '' }), 400, /Categoría de cierre/);
+  assert.equal(checkResolve(issue({ worklog: ALL }), { ...OK, category: '' }).note, OK.note, 'sin categoría, vale');
 });
 
 test('confirmar: la nota de resolución ya en Remedy es el punto de partida; si se cambia, vale la nueva', () => {

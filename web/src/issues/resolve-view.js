@@ -5,8 +5,7 @@ import { readAction } from './actions.js';
 import { resolveForm, resolveBlocked, resolveIsBlocked, resumeStep, stepMissing, MAX_FILE, MAX_IMAGES, imagesDock, sectionImages, noteMeter, phasesHtml, closePhasesHtml, reportHtml, summaryHtml, localShort } from './resolve-form.js';
 import { STEPS, LAST } from './resolve-step-list.js';
 import { briefField, acceptsImages, leavesReport } from './resolve-steps.js';
-import { focusIn, flashMissing, onReport, clearCategory, paintCategorySearch, settleCategoryBox, resetCategoryList } from './resolve-focus.js';
-import { typing } from './resolve-category.js';
+import { focusIn, flashMissing, onReport } from './resolve-focus.js';
 import { syncEditor, setEditorText, toText, insertChip, removeChips } from './tag-editor.js';
 import { hasFiles } from './chip-drag.js';
 
@@ -24,7 +23,6 @@ const base64 = (file) => new Promise((ok, ko) => {
 // onResolved(): la issue está resuelta y la ventana ya se ha ido (la mesa se pone al día).
 export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
   let opened = null;        // la issue del formulario abierto
-  let categories = [];
   let images = [];          // las del borrador ({ n, name, type, size, url })
   let extras = [];          // otros archivos del informe (de momento solo se listan)
   let offEscape = null;
@@ -354,9 +352,6 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
     autosave = setTimeout(() => { autosave = null; saveNow(f); }, AUTOSAVE_MS);
   }, true);
   root.addEventListener('focusin', (e) => { if (e.target.matches?.('[data-act-form="resolve"] .rv-ed')) lastArea = e.target; });
-  root.addEventListener('input', (e) => { const f = inResolve(e); if (f && e.target.matches('[data-cat-search]')) { clearCategory(f); paintCategorySearch(f, typing(categories, e.target.value)); } }, true);
-  root.addEventListener('input', (e) => { const f = inResolve(e); if (f && e.target.name === 'category') { settleCategoryBox(f, categories); resetCategoryList(f); } }, true);
-  root.addEventListener('focusout', (e) => { const f = inResolve(e); if (f && e.target.matches?.('[data-cat-search]')) settleCategoryBox(f, categories); });
   root.addEventListener('change', (e) => {
     const f = inResolve(e);
     if (!f || !e.target.files?.length) return;
@@ -408,11 +403,10 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
       await saving;   // lo que se guardaba al cerrar, antes de leer el borrador
       const start = await api.startResolve(issueId);
       opened = issueId;
-      categories = start.categories;
       images = (start.draft?.images || []).map((im) => ({ ...im, url: null }));
       extras = [];
       const blocked = resolveIsBlocked(start.check);
-      root.insertAdjacentHTML('beforeend', `<div class="iss-modal">${blocked ? resolveBlocked(issueId, start.check) : resolveForm(issueId, start.check, categories, start.draft, link)}</div>`);
+      root.insertAdjacentHTML('beforeend', `<div class="iss-modal">${blocked ? resolveBlocked(issueId, start.check) : resolveForm(issueId, start.check, start.draft, link)}</div>`);
       offEscape = onEscape(onClose);
       if (blocked) { root.querySelector('[data-resolve-chat]').focus(); return; }
       const f = form();

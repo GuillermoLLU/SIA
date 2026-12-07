@@ -5,7 +5,3 @@ export const emptyEditor = (f, n) => {
   return ed ? [ed, ed.closest('.iss-field')] : null;
 };
 
-export const emptyCats = (f) => {
-  const cats = f.querySelector('[data-cats]');
-  return [cats, cats];
-};

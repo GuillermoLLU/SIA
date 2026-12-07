@@ -18,7 +18,6 @@ export const ACTIONS = {
     // la nota interna y los tres puntos del mensaje al centro; el formulario
     // es propio (resolve-form.js), aquí solo lo que hace falta para enviarlo
     fields: [
-      { name: 'category', label: 'Categoría de cierre', kind: 'choice', required: true },
       { name: 'note', label: 'Nota interna de resolución', kind: 'text', required: true },
       { name: 'what', label: '¿Qué ha ocurrido?', kind: 'text', required: true },
       { name: 'how', label: '¿Cómo se ha resuelto?', kind: 'text', required: true },

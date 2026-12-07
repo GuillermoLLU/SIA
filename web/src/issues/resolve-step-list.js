@@ -4,6 +4,6 @@ export const STEPS = [
   { n: 2, title: 'Causa', fields: ['what'], ...QUESTION },
   { n: 3, title: 'Solución', fields: ['how'], ...QUESTION },
   { n: 4, title: 'Prevención', fields: ['prevent'], ...QUESTION },
-  { n: 5, title: 'Informe', fields: ['category'], empty: 'Elige la categoría de cierre' },
+  { n: 5, title: 'Informe', fields: [] },
 ];
 export const LAST = STEPS.length;

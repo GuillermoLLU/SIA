@@ -16,7 +16,8 @@ const SCHEMA = `
 // imágenes. Una BBDD de antes la crea al abrirse (IF NOT EXISTS).
 // v2: el idioma de la nota externa; v3: el paso en el que se quedó; v4: las imágenes,
 // varias y numeradas, en su tabla (el adjunto único de antes pasa a ser la 1)
-const COLS = [...FIELDS, 'category', 'lang', 'step'];
+// (la columna category de antes ya no se usa: la categoría de cierre se quitó, la categorización es la de la incidencia)
+const COLS = [...FIELDS, 'lang', 'step'];
 
 // DatabaseSync: la clase de node:sqlite (se inyecta, como en metrics/repository.js).
 export const createResolveDrafts = ({ DatabaseSync, file, fs, now = () => new Date() }) => {
@@ -58,8 +59,8 @@ export const createResolveDrafts = ({ DatabaseSync, file, fs, now = () => new Da
     get(user, issue) {
       const r = getRow.get(user, issue);
       if (!r) return null;
-      const { category, lang, step, ...rest } = r;
-      return { ...rest, category: category || '', lang: lang || 'es', step: step || 1, images: listImages.all(user, issue).map((im) => ({ ...im })) };
+      const { lang, step, ...rest } = r;
+      return { ...rest, lang: lang || 'es', step: step || 1, images: listImages.all(user, issue).map((im) => ({ ...im })) };
     },
     // fields: cleanFields(…) → at
     setText(user, issue, fields) {

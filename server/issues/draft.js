@@ -3,7 +3,6 @@
 // lo que llega de la web: no se fía del navegador (se puede tocar en devtools),
 // así que lo que no cuadra se rechaza en vez de arreglarlo. Se guarda en la BBDD
 // local (drafts.js).
-import { CATEGORIES } from './categories.js';
 
 export const FIELDS = ['note', 'what', 'how', 'prevent'];
 export const MAX_TEXT = 20_000;               // el mismo maxlength que tiene la web
@@ -28,13 +27,11 @@ export const cleanFields = (body) => {
     if (v.length > MAX_TEXT) throw fail(`Un texto pasa de ${MAX_TEXT.toLocaleString('es-ES')} caracteres.`);
     out[f] = v;
   }
-  const category = body.category === undefined ? '' : body.category;
-  if (category !== '' && !CATEGORIES.some((c) => c.id === category)) throw fail('Esa categoría no está en la lista.');
   const lang = body.lang ?? 'es';
   if (!LANGS.includes(lang)) throw fail('Ese idioma no está.');
   const step = Number(body.step ?? 1);   // llega como texto del formulario
   if (!STEPS.includes(step)) throw fail('El borrador no es válido.');
-  return { ...out, category, lang, step };
+  return { ...out, lang, step };
 };
 
 // { name, type, data (base64) } → { name, type, data: Buffer }; una imagen, de hasta MAX_FILE

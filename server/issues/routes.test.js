@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { createIssuesService } from './service.js';
 import { issuesRoutes } from './routes.js';
 import { MAX_IMAGES } from './draft.js';
-import { CATEGORIES } from './categories.js';
 
 const issue = (id, o = {}) => ({ id, center: '100', text: id, priority: 'HIGH', status: 'ASSIGNED', assignee: '', prio: false,
   reported: '2026-10-01 10:00', modified: '', resolved: '', notes: 'detalle', changes: [], ...o });
@@ -262,14 +261,14 @@ const NOTES = ['SITUACION INICIAL', 'RECURRENCIA', 'ANTECEDENTES', 'ANALISIS', '
 const CATEGORIZED = { summary: '100497 Alta - Lentitud en packing', categorization: { product: ['AYS PL', 'ECOM ZARA', ''], productName: 'GESTION', operational: 'BUG DEL SISTEMA' } };
 const ANA = { assignee: 'ANA LOPEZ GARCIA', category: 'ECOM', worklog: NOTES, ...CATEGORIZED };
 const RES = [...ISSUES, issue('INC4', { ...ANA, status: 'IN_PROGRESS' }), issue('INC5', { ...ANA, status: 'RESOLVED' }), issue('INC6', { ...ANA, worklog: NOTES.slice(0, -1) })];
-const SEND = { category: 'bug', note: 'Se relanza', what: 'Se paró', how: 'Se relanzó', prevent: 'Corrección pedida', lang: 'es' };
+const SEND = { note: 'Se relanza', what: 'Se paró', how: 'Se relanzó', prevent: 'Corrección pedida', lang: 'es' };
 const b64 = Buffer.from('hola').toString('base64');
 
 test('borrador de Resolver: guardar, adjuntar y quitar el adjunto, siempre el mío; se borra al confirmar', async () => {
   const { call } = setup([], { issues: RES });
   assert.deepEqual((await call('GET', ['INC4', 'resolve'])).body.draft, null);
   assert.deepEqual((await call('PUT', ['INC4', 'draft'], { note: 'n', what: 'w', lang: 'en', extra: 'x' })).body, { at: 'at' });
-  assert.deepEqual((await call('GET', ['INC4', 'resolve'])).body.draft, { note: 'n', what: 'w', how: '', prevent: '', category: '', lang: 'en', step: 1 });
+  assert.deepEqual((await call('GET', ['INC4', 'resolve'])).body.draft, { note: 'n', what: 'w', how: '', prevent: '', lang: 'en', step: 1 });
   const up = await call('PUT', ['INC4', 'draft', 'file'], { name: 'cola.png', type: 'image/png', data: b64 });
   assert.deepEqual(up.body, { at: 'at', image: { n: 1, name: 'cola.png', type: 'image/png', size: 4 } });
   assert.equal((await call('PUT', ['INC4', 'draft', 'file'], { name: 'x.png' })).status, 400);
@@ -307,22 +306,13 @@ test('borrador de Resolver: el paso llega del formulario como texto y vuelve al 
   assert.equal((await call('PUT', ['INC4', 'draft'], { note: 'n', step: '9' })).status, 400);
 });
 
-test('abrir Resolver: lo que hay en Remedy y lo que falta lo calcula el bridge, que manda también las categorías de cierre', async () => {
+test('abrir Resolver: lo que hay en Remedy y lo que falta lo calcula el bridge (sin categoría de cierre: la categorización es la de la incidencia)', async () => {
   const { call } = setup([], { issues: RES });
   const { check, categories } = (await call('GET', ['INC4', 'resolve'])).body;
   assert.deepEqual(check.missing, []);
   assert.equal(check.draft.what.value, 'hecho');
-  assert.deepEqual(categories, CATEGORIES);
+  assert.equal(categories, undefined);
   assert.deepEqual((await call('GET', ['INC6', 'resolve'])).body.check.missing, ['Diagnóstico']);
-});
-
-test('borrador de Resolver: la categoría elegida se guarda y vuelve; una que no está en la lista, 400', async () => {
-  const { call } = setup([], { issues: RES });
-  await call('PUT', ['INC4', 'draft'], { ...SEND, category: 'usuarios', step: '2' });
-  assert.equal((await call('GET', ['INC4', 'resolve'])).body.draft.category, 'usuarios');
-  const bad = await call('PUT', ['INC4', 'draft'], { ...SEND, category: 'otra' });
-  assert.deepEqual([bad.status, bad.body.error], [400, 'Esa categoría no está en la lista.']);
-  assert.equal((await call('GET', ['INC4', 'resolve'])).body.draft.category, 'usuarios');
 });
 
 test('Resolver y su borrador, solo en una incidencia de la foto, mía y abierta: lo forzado no entra', async () => {
@@ -348,10 +338,6 @@ test('confirmar Resolver: lo comprueba todo otra vez y, si cumple, borra el borr
   assert.deepEqual([empty.status, empty.body.error], [400, 'Falta: ¿Cómo se ha resuelto?']);
   assert.equal((await call('POST', ['INC4', 'resolve'], { ...SEND, what: ['x'] })).status, 400);
   assert.equal((await call('POST', ['INC4', 'resolve'], { ...SEND, lang: 'xx' })).status, 400);
-  const noCat = await call('POST', ['INC4', 'resolve'], { ...SEND, category: '' });
-  assert.deepEqual([noCat.status, noCat.body.error], [400, 'Falta: Categoría de cierre']);
-  const badCat = await call('POST', ['INC4', 'resolve'], { ...SEND, category: 'otra' });
-  assert.deepEqual([badCat.status, badCat.body.error], [400, 'Esa categoría no está en la lista.']);
   assert.equal((await call('POST', ['INC4', 'resolve'], 'texto')).status, 400);
   assert.notEqual((await call('GET', ['INC4', 'resolve'])).body.draft, null);   // nada de eso borra el borrador
   assert.deepEqual((await call('POST', ['INC4', 'resolve'], SEND)).body, { ok: true, sent: false, note: true });

@@ -78,7 +78,7 @@ export const resolveDraft = (issue) => {
 // Se resuelve lo que aún está abierto en Remedy.
 export const OPEN = new Set(['ASSIGNED', 'IN_PROGRESS', 'PENDING']);
 // Los campos del envío, con la etiqueta que ve el técnico (la de actions.js).
-const REQUIRED = [['category', 'Categoría de cierre'], ['note', 'Nota interna de resolución'], ['what', '¿Qué ha ocurrido?'], ['how', '¿Cómo se ha resuelto?'], ['prevent', '¿Qué se hará para que no se repita?']];
+const REQUIRED = [['note', 'Nota interna de resolución'], ['what', '¿Qué ha ocurrido?'], ['how', '¿Cómo se ha resuelto?'], ['prevent', '¿Qué se hará para que no se repita?']];
 
 // issue + fields (cleanFields) → lo que se envía. Si la nota de resolución ya
 // está en Remedy, vale esa y no la que llegue. Lanza 409 si no se puede resolver
