@@ -26,7 +26,7 @@ import { onVpn } from './shared/vpn.js';
 import { createRouter } from './router.js';
 import { rutaPorForma } from './ayudantes-composicion.js';
 import { createConfigStore } from './shared/personal-store.js';
-import { userEnv, cleanEnv, cleanSnowflake, cleanJira, remedyOf } from './shared/personal-config.js';
+import { userEnv, cleanEnv, cleanSnowflake, cleanJira, remedyOf, jiraOf } from './shared/personal-config.js';
 import { createRemedyClient } from './remedy/client.js';
 import { rutaVerConfiguracion } from './configuracion/ver-configuracion/rutas.js';
 import { rutaGuardarConfiguracion } from './configuracion/guardar-configuracion/rutas.js';
@@ -267,7 +267,9 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const ficheroDeLaFoto = path.join(fotos, 'foto.json');
   // la foto, de Remedy (el de la persona); sin él, del CSV
   const foto = crearFoto(ficheroDeLaFoto, { remedy, registrar: console.warn });
-  const vigiaDeJira = vigilarLosJira({ foto, fichero: path.join(fotos, 'jira-prueba.json') });
+  // los Jira de los escalados: el de la persona; sin él, los de prueba del fichero
+  const jiraDeLosEscalados = () => jiraOf(config.read());
+  const vigiaDeJira = vigilarLosJira({ foto, fichero: path.join(fotos, 'jira-prueba.json'), jira: crearJira({ configuracion: jiraDeLosEscalados, fetch }), configuracion: jiraDeLosEscalados, registrar: console.warn });
   const conLaFoto = { foto, platform };
   const conBorradores = { foto, platform, borradores: abrirBorradores(path.join(fotos, 'borradores.sqlite')) };
   // la cuenta de Copilot (Configuración → Proveedores IA): la suya, sin ninguna clave de GitHub en el entorno;

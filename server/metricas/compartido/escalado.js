@@ -1,12 +1,12 @@
-import { toCode } from './texto.js';
-import { PREVIOUS, DISCARDED, NONE } from './constantes-escalado.js';
+import { descartado } from '../../shared/jira.js';
+import { PREVIOUS, NONE } from './constantes-escalado.js';
 
 export const escalationOf = (i, tickets, now) => {
   const known = tickets.filter((t) => t.created >= 0);
   const closed = !i.open && i.resolved >= 0, end = closed ? i.resolved : now;
   const mine = known.filter((t) => t.created >= i.reported && t.created <= end);
   const previous = known.some((t) => t.created < i.reported);
-  const valid = mine.filter((t) => !DISCARDED.has(toCode(t.status)));
+  const valid = mine.filter((t) => !descartado(t.status));
   const out = { ...NONE, thesc: mine.length ? Math.min(...mine.map((t) => t.created)) - i.reported : previous ? PREVIOUS : -1,
     misrouted: valid.length < mine.length || mine.some((t) => t.moves > 0), discarded: valid.length < mine.length, moved: mine.some((t) => t.moves > 0), routes: mine.filter((t) => t.hops?.length).map((t) => [t.hops[0][0], t.hops[t.hops.length - 1][1]]) };
   if (!i.escalated) return out;

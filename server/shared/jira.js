@@ -7,6 +7,11 @@ export const jiraKey = (text) => {
   return m ? { project: m[1], key: `${m[1]}-${m[2]}` } : null;
 };
 
+// Un estado de Jira descartado o cancelado («Descartado», «Cancelled»…), con o sin tildes: no es una resolución. Lo usan
+// Métricas (el escalado) y el vigía de los escalados de Issues.
+const DESCARTADOS = new Set(['DISCARDED', 'DESCARTADO', 'DESCARTADA', 'CANCELADO', 'CANCELADA', 'CANCELLED', 'CANCELED']);
+export const descartado = (estado) => DESCARTADOS.has(String(estado ?? '').normalize('NFD').replace(/\p{Mn}/gu, '').trim().toUpperCase().replace(/[^A-Z0-9]+/g, '_'));
+
 // Todas las claves de Jira de un texto, sin repetir («ITD: SISUPAC-9211; SISUARCH-1130»), sin las
 // palabras que lo parecen y no lo son (UTF-8…)
 const NOT_JIRA = /^(UTF|ISO|COVID|SHA|MD)-/;
