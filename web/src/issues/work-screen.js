@@ -12,7 +12,7 @@ import { item } from './parts.js';
 import { recurrenceHtml, openMates } from './recurrence.js';
 import { waitHtml } from '../ui/wait.js';
 import { operationalMeaning } from './categorization-meanings.js';
-import { ACTIONS, actionsFor, CENTRE_ACTIONS } from './actions.js';
+import { ACTIONS, actionsFor, jiraResolved, CENTRE_ACTIONS } from './actions.js';
 import { notesPanelHtml, notesTab, notesCountOf, PHONE } from './notes-html.js';
 
 const WORK_TABS = [
@@ -109,10 +109,16 @@ const BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const HANDOFF = svg(HANDOFF_PATHS, { width: 1.6, hidden: true });
 // En la cabecera: que ya está escalada, a quién y desde cuándo; junto a ella, si es de mi mesa, Resolver (cuando el
 // tercero ya la ha solucionado)
-const escalatedTag = (i) => `<span class="iss-escalated" title="Pendiente de un tercero: escalar o devolverla no tiene sentido hasta que responda; si ya está solucionada, se puede resolver">${BELL}<b>${esc(escalatedLabel(i))}</b><span>desde el ${when(pendingSince(i))}</span></span>`;
+const jiraDoneTag = (i) => `<span class="iss-jira-done" title="El Jira ${esc(i.jira.key)} está resuelto${i.jira.status ? ` (${esc(i.jira.status)})` : ''}: establece el diagnóstico y resuelve la incidencia, o reábrelo si la solución no convence">${esc(i.jira.key)} resuelto${i.jira.at ? ` el ${when(i.jira.at)}` : ''}</span>`;
+const escalatedTag = (i) => `${jiraResolved(i) ? jiraDoneTag(i) : ''}<span class="iss-escalated" title="Pendiente de un tercero: escalar o devolverla no tiene sentido hasta que responda; si ya está solucionada, se puede resolver">${BELL}<b>${esc(escalatedLabel(i))}</b><span>desde el ${when(pendingSince(i))}</span></span>`;
 // Sus acciones (actionsFor), grandes. En «Reclamar», a modo de aviso, los días que lleva parada
 // (con el color de la mesa, stillLevel).
+const SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8.5 11h5M11 8.5v5"/></svg>';
+const REOPEN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>';
 const BIG_ACTION = {
+  // con el Jira resuelto: el diagnóstico, a partir de lo que dice el Jira, o reabrirlo si la solución no convence
+  diagnose: (i) => `<button class="iss-big-act primary" data-act="diagnose">${SEARCH_ICON}<span>Establecer diagnóstico</span><em class="iss-big-still ok">${esc(i.jira.key)} resuelto</em></button>`,
+  reopen: () => `<button class="iss-big-act" data-act="reopen">${REOPEN_ICON}<span>Reabrir escalado</span></button>`,
   chase: (i, now) => { const s = stillInfo(i, now); return `<button class="iss-big-act primary" data-act="chase">${BELL}<span>Reclamar respuesta</span><em class="iss-big-still ${s.level}">${s.label} sin moverse</em></button>`; },
   transfer: () => `<button class="iss-big-act" data-act="transfer">${HANDOFF}<span>Traspasar</span></button>`,
   // la de otra persona, en el sitio de Traspasar: reasignarla (también a mí, a mi mesa)

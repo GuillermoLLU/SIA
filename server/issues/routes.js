@@ -48,6 +48,9 @@
 //   DELETE /:id/draft/file/:n → { at }
 //   GET  /:id/escalation/:clave → el escalado de su grupo: el detalle del Jira y si se puede vincular (service.js)
 //   POST /:id/escalation { key } → vincularla a ese escalado (con su análisis hecho): Remedy (y Jira con el Sandbox) → { ok, key, vendor, jira, warning? }
+//   GET  /:id/jira → su escalado (el Jira de su número de proveedor) con su detalle y el diagnóstico propuesto
+//   POST /:id/diagnosis { text } → la nota [DIAGNOSTICO]
+//   POST /:id/escalation/reopen { reason } → reabrir su escalado resuelto (Remedy y, con el Sandbox, Jira)
 //   POST /:id/chase { note, message } → reclamar respuesta: la nota y, con el Sandbox, el comentario en su Jira (service.js)
 //   GET  /:id/escalate  → { check, draft }  (abrir Escalar: las notas que pide y las que
 //                         faltan, escalate.js, y mi borrador, o null)
@@ -109,6 +112,9 @@ export const issuesRoutes = (issues, { json, readBody }) => async (req, res, [id
     if (action === 'draft' && !part) {
       if (req.method === 'PUT') return json(res, 200, await issues.saveDraft(who, id, await readBody(req)));
     }
+    if (action === 'jira' && !part && req.method === 'GET') return json(res, 200, await issues.issueJira(who, id));
+    if (action === 'diagnosis' && !part && req.method === 'POST') return json(res, 200, await issues.diagnose(who, id, await readBody(req)));
+    if (action === 'escalation' && part === 'reopen' && req.method === 'POST') return json(res, 200, await issues.reopenEscalation(who, id, await readBody(req)));
     if (action === 'chase' && !part && req.method === 'POST') return json(res, 200, await issues.chase(who, id, await readBody(req)));
     if (action === 'escalation' && part && req.method === 'GET') return json(res, 200, await issues.escalation(who, id, decodeURIComponent(part)));
     if (action === 'escalation' && !part && req.method === 'POST') return json(res, 200, await issues.linkEscalation(who, id, await readBody(req)));

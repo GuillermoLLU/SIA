@@ -20,7 +20,7 @@ import { takeValues, startSteps, START_TAG } from './take.js';
 import { recurrenceOf, searchFilters, groupPlan, centerNames, noRecurrenceNote, cardOf } from './recurrence.js';
 import { DONE, PERIODS, periodOf, backgroundOf, groupBackground, groupBackgroundNote, relatedBackgroundNote, noBackgroundNote } from './background.js';
 import { splitTitle, titleMax, cleanCategorization, categorizationValues, catalogFor } from './categorization.js';
-import { groupEscalations, linkValues, linkNote, jiraComment, ticketOf, isFinal, finalText, DONE_REMEDY, LINK_TAG, LINK_NOTES, LINKABLE, VENDOR_REASON, centerNotice } from './escalation-link.js';
+import { groupEscalations, linkValues, linkNote, jiraComment, ticketOf, isFinal, finalText, DONE_REMEDY, LINK_TAG, LINK_NOTES, LINKABLE, VENDOR_REASON, centerNotice, reopenTransition, diagnosisFromJira } from './escalation-link.js';
 
 const WEEKS = 12;
 const MAX_RELATE = 20;   // incidencias que se relacionan de una vez
@@ -32,7 +32,7 @@ const MAX_RELATE = 20;   // incidencias que se relacionan de una vez
 // solo dice de cuándo son los datos (taken); lo medido en SIA se mide a día de hoy.
 const NO_JIRA = { states: () => new Map(), checkedAt: () => null, check: async () => {} };
 
-const NO_JIRA_API = { ready: () => false, detail: async () => null, comment: async () => null };
+const NO_JIRA_API = { ready: () => false, detail: async () => null, comment: async () => null, transitions: async () => [], transition: async () => null };
 
 export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, jiraUrl = () => '', jiraApi = NO_JIRA_API, jiraComments = () => false, now = () => new Date() }) => {
   // la foto, lo cogido en SIA y las reglas de priorización
@@ -342,8 +342,12 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       const issue = issues.find((i) => i.id === id);
       if (!issue) return null;
       const holder = claims.find((c) => c.issue_id === id);
+      // su escalado (el primer Jira de su número de proveedor), con lo último que sabe el vigía: si está resuelto, en
+      // la pantalla se ofrece establecer el diagnóstico o reabrirlo
+      const key = issue.status === 'PENDING' ? jiraKey(issue.vendorTicket)?.key : null;
       return {
-        issue: { ...issue, claimedBy: holder ? { id: holder.user_id, name: holder.user_name, at: holder.claimed_at } : null },
+        issue: { ...issue, claimedBy: holder ? { id: holder.user_id, name: holder.user_name, at: holder.claimed_at } : null,
+          ...(key ? { jira: { key, state: 'open', ...jira.states().get(key) } } : {}) },
         recurrence: await relationsTab({ user, accessToken: jwt }, issue, issues, claims),
         timeline: await timelineOf(jwt, id),
       };
@@ -407,6 +411,56 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
         try { await jiraApi.comment(key, `Reclamación de soporte por ${issue.id}:\n\n${message.trim()}`); jira = 'commented'; } catch (e) { warnings.push(`Reclamación anotada, pero no se pudo comentar en ${key}: ${e.message}`); }
       }
       return { id: saved.id, remedy: saved.remedy, jira, ...(key ? { key } : {}), ...(warnings.length ? { warning: warnings.join(' ') } : {}) };
+    },
+    // Su escalado (el primer Jira de su número de proveedor), con su detalle de ahora → { key, jira: detalle | null,
+    // jiraError?, url, diagnosis: el diagnóstico que se propone a partir de él }
+    async issueJira({ accessToken: jwt }, id) {
+      const { issues } = await snapshot(jwt);
+      const issue = issues.find((i) => i.id === id);
+      if (!issue) throw fail('Esa incidencia ya no está en la foto.', 404);
+      const key = jiraKey(issue.vendorTicket)?.key;
+      if (!key) throw fail('Esta incidencia no lleva un Jira en su número de proveedor.', 404);
+      let detail = null, jiraError = '';
+      try { detail = await jiraApi.detail(key); if (!detail) jiraError = `${key} no existe en Jira (o no se puede ver).`; } catch (e) { jiraError = e.message; }
+      return { key, jira: detail, ...(jiraError ? { jiraError } : {}), url: jiraUrl() ? `${jiraUrl().replace(/\/+$/, '')}/browse/${key}` : '', diagnosis: diagnosisFromJira(detail) };
+    },
+    // Establecer el diagnóstico (cuando el escalado ya ha respondido): la nota [DIAGNOSTICO] en Seguimiento y en
+    // Remedy → { ok, warning? }
+    async diagnose(who, id, { text } = {}) {
+      if (typeof text !== 'string' || !text.trim() || text.length > MAX_TEXT) throw fail('Escribe el diagnóstico.');
+      const issue = await mine(who, id, 'diagnosticar');
+      if (!OPEN.has(issue.status)) throw fail('Esta incidencia ya está resuelta o cerrada.', 409);
+      const saved = await addNote(who, id, { body: text.trim(), visibility: 'internal', tag: 'DIAGNOSTICO' });
+      return { ok: true, ...(saved.warning ? { warning: saved.warning } : {}) };
+    },
+    // Reabrir el escalado si la solución no convence: solo uno resuelto. En Remedy, la nota [ACTUALIZAR ESCALADO] con
+    // el motivo; en Jira, con jiraComments() (de momento, el Sandbox), lo devuelve a un estado abierto
+    // (reopenTransition) y lo comenta. Después, el vigía lo vuelve a mirar → { ok, key, jira: 'reopened' | 'skipped',
+    // status?, warning? }
+    async reopenEscalation(who, id, { reason } = {}) {
+      if (typeof reason !== 'string' || !reason.trim() || reason.length > MAX_TEXT) throw fail('Escribe por qué no convence la solución.');
+      const issue = await mine(who, id, 'reabrir el escalado de');
+      const key = jiraKey(issue.vendorTicket)?.key;
+      if (!key) throw fail('Esta incidencia no lleva un Jira en su número de proveedor.', 409);
+      if (issue.status !== 'PENDING') throw fail('Solo se reabre el escalado de una incidencia pendiente.', 409);
+      if (!jiraApi.ready()) throw fail('Para reabrirlo hay que mirarlo en Jira: configura Jira en ⚙️ Credenciales → Jira o enciende el Sandbox.', 409);
+      const detail = await jiraApi.detail(key);
+      if (!detail) throw fail(`${key} no existe en Jira (o no se puede ver).`, 409);
+      if (!isFinal(detail)) throw fail(`${key} no está resuelto (${detail.status}): no hay nada que reabrir.`, 409);
+      const warnings = [];
+      let done = 'skipped', status = '';
+      if (jiraComments()) {
+        const t = reopenTransition(await jiraApi.transitions(key));
+        if (!t) throw fail(`${key} no tiene ninguna transición para volver a abrirlo.`, 409);
+        await jiraApi.transition(key, t.id);
+        status = t.to.name;
+        done = 'reopened';
+        try { await jiraApi.comment(key, `Reabierto por soporte (${issue.id}): la solución no resuelve la incidencia.\n\n${reason.trim()}`); } catch (e) { warnings.push(`Reabierto, pero no se pudo comentar en ${key}: ${e.message}`); }
+      }
+      const saved = await addNote(who, id, { body: `Reabierto el escalado ${key}${status ? ` (pasa a ${status})` : ''}: ${reason.trim()}`, visibility: 'internal', tag: LINK_TAG });
+      if (saved.warning) warnings.push(saved.warning);
+      await jira.check();
+      return { ok: true, key, jira: done, ...(status ? { status } : {}), ...(warnings.length ? { warning: warnings.join(' ') } : {}) };
     },
     // Una incidencia por su número, para ver su detalle desde una búsqueda: de la foto o, si no está (una
     // resuelta hace tiempo), de Remedy ahora → { issue } | null

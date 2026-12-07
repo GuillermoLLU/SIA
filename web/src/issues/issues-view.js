@@ -15,7 +15,7 @@ import { createNotes } from './notes-view.js';
 import { createCategorization } from './categorization-view.js';
 import { createRecurrence } from './recurrence-view.js';
 import { createEscalationLink } from './escalation-link-view.js';
-import { actionForm, readAction, isComplete, chaseNote, chaseTarget, contactNote } from './actions.js';
+import { actionForm, readAction, isComplete, chaseNote, chaseTarget, contactNote, jiraIntro } from './actions.js';
 import { createResolver } from './resolve-view.js';
 import { mountChipDrag } from './chip-drag.js';
 import { knowsOrigin, originOf } from './origin.js';
@@ -356,8 +356,12 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
     const empty = key === 'transfer' ? `Nadie más tiene el conocimiento de ${originOf(issue)}` : '';
     // la llamada: su ventana (call.js), con el teléfono de la última llamada o el de contacto del centro
     const suggested = key === 'call' ? suggestedPhone(notes.entries(), issue?.notes) : null;
+    // diagnosticar o reabrir el escalado: con lo que dice ahora su Jira (y el diagnóstico propuesto a partir de él)
+    let jiraNow = null;
+    if (key === 'diagnose' || key === 'reopen') jiraNow = await api.issueJira(opened).catch((e) => ({ jiraError: e.message }));
     const modal = key === 'call' ? callForm(opened, suggested)
       : key === 'transfer' ? transferForm(opened, { people, empty, teams: TEAMS })
+      : jiraNow ? actionForm(key, opened, { values: key === 'diagnose' ? { text: jiraNow.diagnosis || '' } : {}, intro: jiraIntro(jiraNow) })
       : actionForm(key, opened);
     root.insertAdjacentHTML('beforeend', `<div class="iss-modal">${modal}</div>`);
     const first = key === 'call' ? (suggested.phone ? '#iss-f-comment' : '#iss-f-phone') : '.iss-act-form textarea, .iss-act-form input:not([type=hidden]), .iss-act-form select';
@@ -453,6 +457,20 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
         closeAction();
         await notes.refresh();
         return toast?.('Mensaje al centro en Seguimiento. Cuando conectemos SIGLO, le llegará y la issue pasará a Pendiente (cliente).');
+      }
+      if (key === 'diagnose') {
+        const r = await api.diagnose(opened, values.text);
+        closeAction();
+        await notes.refresh();
+        return toast?.(r.warning || 'Diagnóstico anotado ([DIAGNOSTICO]). Ya puedes resolver la incidencia.');
+      }
+      if (key === 'reopen') {
+        const id = opened;
+        const r = await api.reopenEscalation(id, values.reason);
+        closeAction();
+        await openIssue(id);
+        return toast?.(r.warning || (r.jira === 'reopened' ? `${r.key} reabierto (pasa a ${r.status}) y comentado; en Remedy, la nota [ACTUALIZAR ESCALADO].`
+          : `Nota [ACTUALIZAR ESCALADO] anotada. En Jira hay que reabrir ${r.key} a mano: desde SIA solo con el Sandbox.`));
       }
       // lo que queda: reclamar respuesta, que se anota en Seguimiento y, con el Sandbox, se comenta en su Jira
       const r = await api.chase(opened, chaseNote(issue, values.message), values.message);

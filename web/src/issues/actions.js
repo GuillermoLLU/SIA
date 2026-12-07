@@ -58,6 +58,22 @@ export const ACTIONS = {
   transfer: {
     label: 'Traspasar',
   },
+  // con el escalado ya resuelto: el diagnóstico (la causa), propuesto a partir de lo que dice el Jira, para retocarlo
+  diagnose: {
+    label: 'Establecer diagnóstico', title: 'Establecer diagnóstico', ok: 'Guardar diagnóstico',
+    notice: 'Queda como nota [DIAGNOSTICO] en Seguimiento y en Remedy.',
+    fields: [
+      { name: 'text', label: 'Diagnóstico: la causa del problema', kind: 'text', required: true, rows: 7 },
+    ],
+  },
+  // con el escalado resuelto, si la solución no convence: reabrirlo, con el motivo
+  reopen: {
+    label: 'Reabrir escalado', title: 'Reabrir escalado', ok: 'Reabrir',
+    notice: 'En Remedy queda la nota [ACTUALIZAR ESCALADO] con el motivo; con el Sandbox, además, el Jira vuelve a un estado abierto y se le comenta.',
+    fields: [
+      { name: 'reason', label: 'Por qué no convence la solución', kind: 'text', required: true, rows: 6 },
+    ],
+  },
   // insistir a quien la tiene parada (proveedor, cliente, el equipo al que se escaló), con un mensaje de serie que se puede retocar
   chase: {
     label: 'Reclamar respuesta', title: 'Reclamar respuesta', ok: 'Reclamar',
@@ -77,14 +93,17 @@ const field = (f) => {
   return `<label class="iss-field" for="${id}">${label}${input}${hint}</label>`;
 };
 
-export const actionForm = (key, issueId) => {
+// values: lo que traen escrito sus campos (p. ej., el diagnóstico propuesto); intro: lo que hay que saber antes (HTML)
+export const actionForm = (key, issueId, { values = {}, intro = '' } = {}) => {
   const a = ACTIONS[key];
+  const fields = a.fields.map((f) => (values[f.name] ? { ...f, value: values[f.name] } : f));
   return `<form class="iss-act-form" data-act-form="${key}" novalidate>
     <header><h3>${a.title}</h3><span>${esc(issueId)}</span></header>
-    ${a.fields.map(field).join('')}
+    ${intro}
+    ${fields.map(field).join('')}
     ${a.notice ? `<p class="iss-act-note">${a.notice}</p>` : ''}
     <p class="iss-act-err" hidden></p>
-    <footer><button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="submit" class="lab-btn primary"${a.fields.some((f) => f.required && !f.value) ? ' disabled' : ''}>${a.ok}</button></footer>
+    <footer><button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="submit" class="lab-btn primary"${fields.some((f) => f.required && !f.value) ? ' disabled' : ''}>${a.ok}</button></footer>
   </form>`;
 };
 
@@ -98,8 +117,13 @@ export const CENTRE_ACTIONS = ['call', 'contact'];
 // Traspasarla o devolverla a la cola, solo si es de uno (cogida en SIA): la base no mueve una issue
 // que no tienes. Traspasar no mira el tope de en curso. Una escalada que no es mía se reasigna
 // (también a mí, p. ej., la de un compañero de vacaciones).
+// Con el Jira de su escalado ya resuelto (issue.jira, del vigía) no hay nada que reclamar: establecer el diagnóstico
+// o, si la solución no convence, reabrirlo (si es mía).
+export const jiraResolved = (issue) => issue.status === 'PENDING' && issue.jira?.state === 'resolved';
 export const actionsFor = (issue, mine) => [
-  ...(issue.status === 'PENDING' ? ['chase', ...(mine ? [] : ['reassign'])] : ['resolve', 'escalate', ...CENTRE_ACTIONS]),
+  ...(issue.status !== 'PENDING' ? ['resolve', 'escalate', ...CENTRE_ACTIONS]
+    : jiraResolved(issue) ? (mine ? ['diagnose', 'reopen'] : ['reassign'])
+    : ['chase', ...(mine ? [] : ['reassign'])]),
   ...(issue.status !== 'PENDING' && issue.priority === 'CRITICAL' ? ['warroom'] : []),
   ...(mine && issue.status !== 'PENDING' ? ['split'] : []),
   ...(mine ? ['transfer'] : []),
@@ -127,4 +151,17 @@ export const readAction = (key, values) => {
     out[f.name] = v;
   }
   return { values: out };
+};
+
+// En las ventanas de diagnosticar y reabrir, lo que dice ahora su Jira: estado, cuándo se resolvió y sus últimos
+// comentarios (j: GET /issues/:id/jira)
+export const jiraIntro = (j) => {
+  if (!j?.jira) return `<p class="iss-act-note">${esc(j?.jiraError || 'No se ha podido leer su Jira.')}</p>`;
+  const d = j.jira;
+  const last = (d.comments || []).slice(0, 2);
+  return `<div class="iss-jira-intro">
+      <p><b class="iss-mono">${esc(d.key)}</b> · ${esc(d.status)}${d.resolved ? ` · resuelto el ${esc(d.resolved.slice(8, 10))}/${esc(d.resolved.slice(5, 7))} ${esc(d.resolved.slice(11, 16))}` : ''}${j.url ? ` · <a href="${esc(j.url)}" target="_blank" rel="noopener">Abrir en Jira ↗</a>` : ''}</p>
+      <p class="iss-jira-sum">${esc(d.summary)}</p>
+      ${last.map((c) => `<p class="iss-jira-c"><small>${esc(c.by)}</small>${esc(c.text)}</p>`).join('') || '<p class="iss-jira-c"><small>Sin comentarios</small></p>'}
+    </div>`;
 };

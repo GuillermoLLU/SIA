@@ -135,5 +135,23 @@ export const createJira = ({ config, fetch = globalThis.fetch }) => {
     return { id: (await res.json()).id };
   };
 
-  return { ready, tickets, detail, comment };
+  // Las transiciones de un ticket → [{ id, name, to: { name, category } }], y aplicar una
+  const send = async (method, path, body) => {
+    if (!ready()) throw fail('Configura Jira en ⚙️ Credenciales → Jira (o enciende el Sandbox).', 409);
+    const { baseUrl, token } = config();
+    let res;
+    try {
+      res = await fetch(`${baseUrl.replace(/\/+$/, '')}/rest/api/2/${path}`, {
+        method, headers: { Authorization: `Bearer ${token}`, Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}),
+      });
+    } catch (e) { throw explain(e); }
+    if (!res.ok) throw explain(Object.assign(new Error(`HTTP ${res.status}`), { status: res.status }));
+    const text = await res.text();
+    return text ? JSON.parse(text) : null;
+  };
+  const transitions = async (key) => ((await send('GET', `issue/${encodeURIComponent(key)}/transitions`))?.transitions || [])
+    .map((t) => ({ id: String(t.id), name: t.name || '', to: { name: t.to?.name || '', category: t.to?.statusCategory?.key || '' } }));
+  const transition = (key, id) => send('POST', `issue/${encodeURIComponent(key)}/transitions`, { transition: { id } });
+
+  return { ready, tickets, detail, comment, transitions, transition };
 };

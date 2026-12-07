@@ -163,3 +163,16 @@ test('Recurrencia: la cuenta de la pestaña son las abiertas sin relacionar con 
   has(panel, 'data-rel-open data-step="recurrence">Buscar relaciones</button>');
   assert.doesNotMatch(workScreen({ issue: issue(), recurrence: NO_RECURRENCE, now, mine: false }), /data-wtab="recurrence"[^>]*>Relaciones<span>/, 'sin ninguna, sin número');
 });
+
+test('una escalada con el Jira resuelto: la cabecera lo dice y, en lugar de reclamar, diagnosticar o reabrir el escalado', () => {
+  const done = issue({ status: 'PENDING', jira: { key: 'ERA-4178', state: 'resolved', at: '2026-12-07 18:17', status: 'Resolved' } });
+  const html = workScreen({ issue: done, recurrence: NO_RECURRENCE, now, mine: true });
+  assert.ok(html.includes('<span class="iss-jira-done" title="El Jira ERA-4178 está resuelto (Resolved)'));
+  assert.ok(html.includes('>ERA-4178 resuelto el 07/12 18:17</span>'));
+  assert.ok(html.includes('data-act="diagnose">') && html.includes('<span>Establecer diagnóstico</span><em class="iss-big-still ok">ERA-4178 resuelto</em>'));
+  assert.ok(html.includes('data-act="reopen">') && html.includes('<span>Reabrir escalado</span>'));
+  assert.ok(!html.includes('data-act="chase"'), 'nada que reclamar');
+  assert.ok(html.includes('data-act="resolve">Resolver</button>'), 'y Resolver, en la cabecera');
+  const open = workScreen({ issue: { ...done, jira: { key: 'ERA-4178', state: 'open' } }, recurrence: NO_RECURRENCE, now, mine: true });
+  assert.ok(!open.includes('iss-jira-done') && open.includes('data-act="chase"'));
+});

@@ -936,3 +936,54 @@ test('una escalada (Pendiente) de mi mesa se puede resolver: abre Resolver y dej
   assert.deepEqual((await s.call('POST', ['INC50', 'resolve'], SEND)).body, { ok: true, sent: false, note: true });
   assert.equal(s.calls.find(([fn]) => fn === 'platform_add_issue_note')[1].p_tag, 'RESOLUCION');
 });
+
+// un Jira resuelto, con sus transiciones, para diagnosticar y reabrir
+const doneJira = (log = []) => ({
+  ready: () => true,
+  detail: async (key) => ({ key, summary: 'Error en ERA', status: 'Resolved', done: true, resolved: '2026-12-07 18:17:39', comments: [{ by: 'Luis', at: '2026-12-07 18:17:00', text: 'Era el filtro de la consulta' }] }),
+  comment: async (key, body) => { log.push(['comment', key, body]); return { id: '1' }; },
+  transitions: async () => [{ id: 't-Resolved', name: 'Resolved', to: { name: 'Resolved', category: 'done' } }, { id: 't-Backlog', name: 'Backlog', to: { name: 'Backlog', category: 'new' } }, { id: 't-En Curso', name: 'En Curso', to: { name: 'En Curso', category: 'indeterminate' } }],
+  transition: async (key, id) => { log.push(['transition', key, id]); return null; },
+});
+const ESCALATED = [...ISSUES, issue('INC60', { ...ANA, status: 'PENDING', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD', vendorTicket: 'ERA-4178' })];
+
+test('la ficha de una escalada lleva el estado de su Jira (del vigía); su Jira, con el diagnóstico propuesto', async () => {
+  const jira = { states: () => new Map([['ERA-4178', { state: 'resolved', at: '2026-12-07 18:17', status: 'Resolved' }]]), checkedAt: () => null, check: async () => {} };
+  const s = setup([], { issues: ESCALATED, jira, jiraApi: doneJira(), jiraUrl: () => 'https://jira' });
+  assert.deepEqual((await s.call('GET', ['INC60'])).body.issue.jira, { key: 'ERA-4178', state: 'resolved', at: '2026-12-07 18:17', status: 'Resolved' });
+  assert.equal((await s.call('GET', ['INC1'])).body.issue.jira, undefined, 'sin escalar, nada');
+  const j = (await s.call('GET', ['INC60', 'jira'])).body;
+  assert.deepEqual([j.key, j.jira.status, j.url, j.diagnosis], ['ERA-4178', 'Resolved', 'https://jira/browse/ERA-4178', 'Según el escalado ERA-4178 (Resolved), Luis: Era el filtro de la consulta']);
+  assert.equal((await s.call('GET', ['INC1', 'jira'])).status, 404);
+});
+
+test('establecer el diagnóstico: la nota [DIAGNOSTICO]; vacío o de otra persona, no', async () => {
+  const s = setup([], { issues: ESCALATED });
+  assert.deepEqual((await s.call('POST', ['INC60', 'diagnosis'], { text: ' Era el filtro ' })).body, { ok: true });
+  assert.deepEqual(s.calls.find(([fn]) => fn === 'platform_add_issue_note')[1], { p_issue: 'INC60', p_body: 'Era el filtro', p_visibility: 'internal', p_tag: 'DIAGNOSTICO' });
+  assert.equal((await s.call('POST', ['INC60', 'diagnosis'], { text: ' ' })).status, 400);
+  assert.equal((await s.call('POST', ['INC1', 'diagnosis'], { text: 'x' })).status, 403);
+});
+
+test('reabrir el escalado: con el Sandbox, el Jira vuelve a un estado abierto y se comenta; en Remedy, [ACTUALIZAR ESCALADO]; sin él, solo la nota', async () => {
+  const log = [];
+  let checked = 0;
+  const jira = { states: () => new Map(), checkedAt: () => null, check: async () => { checked++; } };
+  const s = setup([], { issues: ESCALATED, jira, jiraApi: doneJira(log), jiraComments: () => true });
+  const r = await s.call('POST', ['INC60', 'escalation', 'reopen'], { reason: 'Sigue fallando en el puesto 3' });
+  assert.deepEqual(r.body, { ok: true, key: 'ERA-4178', jira: 'reopened', status: 'Backlog' });
+  assert.deepEqual(log.map((l) => l.slice(0, 3)).map((l) => (l[0] === 'comment' ? [l[0], l[1]] : l)), [['transition', 'ERA-4178', 't-Backlog'], ['comment', 'ERA-4178']]);
+  assert.equal(log[1][2], 'Reabierto por soporte (INC60): la solución no resuelve la incidencia.' + String.fromCharCode(10, 10) + 'Sigue fallando en el puesto 3');
+  const note = s.calls.find(([fn]) => fn === 'platform_add_issue_note')[1];
+  assert.deepEqual([note.p_tag, note.p_body], ['ACTUALIZAR ESCALADO', 'Reabierto el escalado ERA-4178 (pasa a Backlog): Sigue fallando en el puesto 3']);
+  assert.equal(checked, 1, 'el vigía lo vuelve a mirar');
+  // sin el Sandbox: la nota, y en Jira nada
+  const off = setup([], { issues: ESCALATED, jira, jiraApi: doneJira(log) });
+  assert.equal((await off.call('POST', ['INC60', 'escalation', 'reopen'], { reason: 'x' })).body.jira, 'skipped');
+  assert.equal(log.length, 2);
+  // sin motivo, sin Jira resuelto o sin Jira, no
+  assert.equal((await s.call('POST', ['INC60', 'escalation', 'reopen'], { reason: '' })).status, 400);
+  const open = setup([], { issues: ESCALATED, jira, jiraApi: { ...doneJira(), detail: async (key) => ({ key, status: 'Backlog', done: false, resolved: '', comments: [] }) }, jiraComments: () => true });
+  assert.match((await open.call('POST', ['INC60', 'escalation', 'reopen'], { reason: 'x' })).body.error, /no está resuelto/);
+  assert.equal((await setup([], { issues: ESCALATED, jira }).call('POST', ['INC60', 'escalation', 'reopen'], { reason: 'x' })).status, 409, 'sin Jira, no se puede mirar');
+});

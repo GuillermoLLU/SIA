@@ -1,9 +1,30 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ACTIONS, actionForm, readAction, isComplete, actionsFor, chaseNote, chaseTarget, contactNote, CENTRE_ACTIONS } from './actions.js';
+import { ACTIONS, actionForm, readAction, isComplete, actionsFor, chaseNote, chaseTarget, contactNote, jiraIntro, CENTRE_ACTIONS } from './actions.js';
 
 test('las acciones (las notas van en Seguimiento; la llamada, también como nota)', () => {
-  assert.deepEqual(Object.keys(ACTIONS), ['resolve', 'escalate', 'call', 'contact', 'reassign', 'warroom', 'split', 'transfer', 'chase']);
+  assert.deepEqual(Object.keys(ACTIONS), ['resolve', 'escalate', 'call', 'contact', 'reassign', 'warroom', 'split', 'transfer', 'diagnose', 'reopen', 'chase']);
+});
+
+test('actionsFor: con el Jira de su escalado resuelto, establecer el diagnóstico o reabrirlo (si es mía), en lugar de reclamar', () => {
+  const done = { status: 'PENDING', jira: { key: 'ERA-4178', state: 'resolved' } };
+  assert.deepEqual(actionsFor(done, true), ['diagnose', 'reopen', 'transfer']);
+  assert.deepEqual(actionsFor(done, false), ['reassign'], 'de otra persona: reasignarla');
+  assert.deepEqual(actionsFor({ ...done, jira: { key: 'ERA-4178', state: 'open' } }, true), ['chase', 'transfer'], 'aún abierto: reclamar');
+  assert.deepEqual(actionsFor({ ...done, jira: { key: 'ERA-4178', state: 'discarded' } }, true), ['chase', 'transfer']);
+});
+
+test('diagnosticar y reabrir: sus ventanas, con lo que dice su Jira y, al diagnosticar, el diagnóstico propuesto', () => {
+  const j = { key: 'ERA-4178', url: 'https://jira/browse/ERA-4178', diagnosis: 'Según el escalado ERA-4178 (Resolved), Luis: era el <filtro>', jira: { key: 'ERA-4178', status: 'Resolved', resolved: '2026-12-07 18:17:39', summary: 'Error en <ERA>', comments: [{ by: 'Luis', text: 'era el <filtro>' }] } };
+  const html = actionForm('diagnose', 'INC1', { values: { text: j.diagnosis }, intro: jiraIntro(j) });
+  assert.ok(html.includes('<h3>Establecer diagnóstico</h3>'));
+  assert.ok(html.includes('<b class="iss-mono">ERA-4178</b> · Resolved · resuelto el 07/12 18:17'));
+  assert.ok(html.includes('Error en &lt;ERA&gt;'));
+  assert.ok(html.includes('>Según el escalado ERA-4178 (Resolved), Luis: era el &lt;filtro&gt;</textarea>'), 'propuesto, para retocarlo');
+  assert.ok(html.includes('<button type="submit" class="lab-btn primary">Guardar diagnóstico</button>'));
+  const reopen = actionForm('reopen', 'INC1', { intro: jiraIntro(j) });
+  assert.ok(reopen.includes('<h3>Reabrir escalado</h3>') && reopen.includes('class="lab-btn primary" disabled>Reabrir</button>'), 'el motivo, obligatorio');
+  assert.ok(jiraIntro({ jiraError: 'No se llega a Jira' }).includes('No se llega a Jira'));
 });
 
 test('actionsFor: pendiente de un tercero, reclamarle; dividir, traspasar y devolver, solo si es mía en SIA', () => {

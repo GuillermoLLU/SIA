@@ -1127,3 +1127,12 @@ body.top-nav:not(.brand-nav) .iss-work-page { padding-top: calc(var(--topbar-h) 
 .el-rb .rb-foot { display: flex; justify-content: flex-end; gap: 8px; }
 /* Datos de la issue: la categorización y el ticket de proveedor, que pueden ser largos: en una línea, entero al pasar el ratón */
 .iss-keys-grid .k-category b, .iss-keys-grid .k-vendor b, .iss-keys-grid .k-category small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* el Jira de su escalado, resuelto: en la cabecera y, en las ventanas de diagnosticar y reabrir, lo que dice */
+.iss-jira-done { display: inline-flex; align-items: center; padding: 2px 8px; font-size: 12px; font-weight: 600; color: #178329; border: 1px solid color-mix(in srgb, #178329 50%, transparent); background: color-mix(in srgb, #178329 8%, transparent); white-space: nowrap; }
+.iss-jira-intro { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; font-size: 13px; border: 1px solid var(--border); background: color-mix(in srgb, var(--bg) 50%, var(--surface)); }
+.iss-jira-intro p { margin: 0; }
+.iss-jira-intro a { color: var(--accent); }
+.iss-jira-sum { font-weight: 600; }
+.iss-jira-c { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); }
+.iss-jira-c small { display: block; color: var(--text-low); }
+.iss-big-still.ok { color: #fff; background: #178329; }

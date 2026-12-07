@@ -42,6 +42,24 @@ export const groupEscalations = (issue, members) => {
   return [...byKey.values()];
 };
 
+// Reabrir un escalado resuelto: la transición a un estado abierto. Primero la que se llama «Reabrir»/«Reopen»;
+// si no, la que va a uno por hacer (con preferencia por los de siempre: abierto, backlog, en cartera…); si no, a
+// uno en curso. transitions: [{ id, name, to: { name, category } }] (metrics/jira.js)
+const REOPEN = /reab|reopen/i;
+const OPEN_NAME = /abiert|open|backlog|cartera|to do|pendiente/i;
+export const reopenTransition = (transitions) => transitions.find((t) => REOPEN.test(t.name))
+  || transitions.find((t) => t.to.category === 'new' && OPEN_NAME.test(t.to.name))
+  || transitions.find((t) => t.to.category === 'new')
+  || transitions.find((t) => t.to.category === 'indeterminate') || null;
+
+// El diagnóstico que se propone a partir del Jira resuelto (detail: metrics/jira.js), para que el técnico lo retoque:
+// lo último que dijo el equipo
+export const diagnosisFromJira = (detail) => {
+  if (!detail) return '';
+  const last = detail.comments?.[0];
+  return `Según el escalado ${detail.key} (${detail.status || 'resuelto'})${last ? `, ${last.by}: ${last.text}` : '.'}`;
+};
+
 // El número de proveedor con la clave delante; si con lo que tenía no cabe, solo la clave
 export const vendorWith = (current, key) => {
   const old = String(current || '').trim();
