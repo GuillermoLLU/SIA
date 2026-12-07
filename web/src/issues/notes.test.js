@@ -36,6 +36,9 @@ test('plegada: la primera frase y, si sigue, «…» en lugar de su punto', () =
   assert.equal(firstSentence('Una sola frase.'), 'Una sola frase.');
   assert.equal(firstSentence('Primera línea sin punto\nsegunda línea'), 'Primera línea sin punto…');
   assert.equal(firstSentence('Perfil caducado desde el 10/10. Resto bien.'), 'Perfil caducado desde el 10/10…');
+  // una carta al centro: lo que dice, no el saludo
+  assert.equal(firstSentence('Hola,\n\nHemos trasladado la incidencia INC1 al equipo responsable. Queda pendiente.\n\nGracias y un saludo,\n\nEquipo de soporte'), 'Hemos trasladado la incidencia INC1 al equipo responsable…');
+  assert.equal(firstSentence('Hello,\n\nWe have linked it.'), 'We have linked it.');
   assert.equal(firstSentence('  +48 735 924 334  '), '+48 735 924 334');
   assert.equal(firstSentence('¿Podéis revisarlo? Gracias'), '¿Podéis revisarlo…');
 });

@@ -54,9 +54,12 @@ export const splitTag = (text) => {
 
 // La nota plegada: su primera frase (hasta el primer punto, o la primera línea)
 // y, si sigue, con «…» en lugar de su punto final.
+// Una carta al centro («Hola,» en su línea, como las que redacta SIA) se resume por lo que dice, no por el saludo.
+const GREETING = /^[^.!?\n]{1,20},$/;
 export const firstSentence = (text) => {
   const t = String(text || '').trim();
-  const line = t.split('\n')[0];
+  const lines = t.split('\n').map((l) => l.trim()).filter(Boolean);
+  const line = lines.length > 1 && GREETING.test(lines[0]) ? lines[1] : lines[0] ?? '';
   const head = (line.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? line).trim();
   const more = t.slice(t.indexOf(head) + head.length).trim().length > 0;
   return more ? `${head.replace(/[\s.!?:;,]+$/, '')}…` : head;

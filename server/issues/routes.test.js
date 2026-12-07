@@ -865,7 +865,13 @@ test('resolver deja la nota [RESOLUCION] con la nota de cierre; escalar desde ce
   await e.call('POST', ['INC7', 'escalate'], { ...ESC, target: 'SISUPAC · N3', jiraPriority: 'CRITICAL' });
   const esc = e.calls.filter(([fn]) => fn === 'platform_add_issue_note').map(([, a]) => [a.p_tag, a.p_body]);
   assert.deepEqual(esc, [['NUEVO ESCALADO', 'Escalada a SISUPAC · N3 (prioridad del Jira: CRITICAL). Timeouts'],
-    [null, 'Hemos trasladado la incidencia INC7 al equipo responsable (SISUPAC · N3) para que la revise. Queda pendiente de su respuesta: os avisaremos en cuanto haya novedades.']]);
+    [null, `Hello,
+
+We have passed incident INC7 on to the responsible team (SISUPAC · N3) for review. It is now pending their response: we will let you know as soon as there is any news.
+
+Thank you and best regards,
+
+Support team`]]);
   assert.equal(e.calls.filter(([fn, a]) => fn === 'platform_add_issue_note' && a.p_visibility === 'public').length, 1, 'el aviso, público');
   assert.deepEqual(e.writes.filter((w) => w[0] === 'INC7'), [['INC7', { Status: 'Pending', Status_Reason: 'Third Party Vendor Action Reqd' }]]);
   // resuelta, por la causa raíz: la nota, sin cambiar su estado; sin el nombre del destino, el que llega
@@ -880,7 +886,23 @@ test('actualizar un escalado (vincular o unir) avisa al centro con una nota púb
   await s.call('POST', ['INC30', 'escalation'], { key: 'SISUPAC-9211' });
   const notes = s.calls.filter(([fn]) => fn === 'platform_add_issue_note').map(([, a]) => [a.p_tag, a.p_visibility, a.p_body]);
   assert.deepEqual(notes.map(([tag, vis]) => [tag, vis]), [['ACTUALIZAR ESCALADO', 'internal'], [null, 'public']]);
-  assert.equal(notes[1][2], 'La incidencia INC30 es el mismo problema que ya está revisando el equipo responsable (referencia SISUPAC-9211). La hemos unido a ese seguimiento y queda pendiente de su respuesta: os avisaremos en cuanto haya novedades.');
+  assert.equal(notes[1][2], `Hello,
+
+Incident INC30 is the same problem that the responsible team is already looking into (reference SISUPAC-9211). We have linked it to that follow-up and it is now pending their response: we will let you know as soon as there is any news.
+
+Thank you and best regards,
+
+Support team`, 'su apertura («detalle») no es español: en inglés');
+  // con la apertura en español, la carta en español
+  const es = setup([], { issues: GROUP.map((i) => (i.id === 'INC30' ? { ...i, notes: 'Buenos días, no imprime las etiquetas en el puesto 3' } : i)), jiraApi: fakeJira() });
+  await es.call('POST', ['INC30', 'escalation'], { key: 'SISUPAC-9211' });
+  assert.equal(es.calls.filter(([fn, a]) => fn === 'platform_add_issue_note' && a.p_visibility === 'public')[0][1].p_body, `Hola,
+
+La incidencia INC30 es el mismo problema que ya está revisando el equipo responsable (referencia SISUPAC-9211). La hemos unido a ese seguimiento y queda pendiente de su respuesta: os avisaremos en cuanto haya novedades.
+
+Gracias y un saludo,
+
+Equipo de soporte`);
   assert.deepEqual(s.writes.filter((w) => w[0] === 'nota').map((w) => w[2]['View Access']), ['Internal', 'Public'], 'en Remedy, la pública como pública');
   // unir por la causa raíz (Resuelta): sin aviso
   const root = setup([], { issues: [...ESC_ISSUES, issue('INC000027778368', { status: 'PENDING' })], jiraApi: fakeJira() });
