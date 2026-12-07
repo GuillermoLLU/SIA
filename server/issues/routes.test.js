@@ -653,6 +653,7 @@ test('GET /:id: la pestaña Relaciones dice qué pasos del método están hechos
 test('GET /:id/background: las resueltas y cerradas del periodo con los filtros del método; sin Remedy, 409', async () => {
   const { body } = await setup([], { issues: REC, done: DONE_POOL }).call('GET', ['INC10', 'background'], undefined, 'days=30');
   assert.deepEqual([body.days, body.filters, body.candidates.map((c) => c.id), body.editable], [30, { center: '100', module: '', q: '' }, ['INC20'], true]);
+  assert.deepEqual(body.group, { parent: null, found: [] }, 'sin grupo, nada que registrar');
   const all = (await setup([], { issues: REC, done: DONE_POOL }).call('GET', ['INC10', 'background'], undefined, 'center=&module=')).body;
   assert.deepEqual([all.days, all.candidates.map((c) => c.id)], [90, ['INC21', 'INC20']]);
   assert.equal((await setup([], { issues: REC, linkable: false }).call('GET', ['INC10', 'background'])).status, 409);
@@ -706,4 +707,11 @@ test('GET /:id/detail: de la foto o, si no está, de Remedy ahora; si no existe,
   assert.equal((await s.call('GET', ['INC1', 'detail'])).body.issue.id, 'INC1');
   assert.equal((await s.call('GET', ['INC20', 'detail'])).body.issue.status, 'RESOLVED', 'una resuelta que la foto no tiene');
   assert.equal((await s.call('GET', ['INC99', 'detail'])).status, 404);
+});
+
+test('GET /:id/background: con los antecedentes que ya tiene su grupo, para registrarlos desde la ventana', async () => {
+  const solved = issue('INC15', { status: 'RESOLVED', resolved: '2026-10-03 10:00', parent: 'INC1' });
+  const issues = [...REC.filter((i) => i.id !== 'INC1'), issue('INC1', { children: ['INC11', 'INC15'] }), solved];
+  const { body } = await setup([], { issues, done: DONE_POOL }).call('GET', ['INC11', 'background']);
+  assert.deepEqual([body.group.parent, body.group.found.map((c) => [c.id, c.status])], ['INC1', [['INC15', 'RESOLVED']]]);
 });

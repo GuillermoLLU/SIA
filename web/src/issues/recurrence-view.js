@@ -1,15 +1,15 @@
 // El cableado de la pestaña Relaciones y su ventana (el HTML, recurrence.js), para los dos pasos del
 // método: la recurrencia y, después, los antecedentes (mode: 'recurrence' | 'background').
-// - «Buscar recurrencia» / «Buscar antecedentes» abren la ventana con los filtros del método (en
-//   antecedentes, los últimos 3 meses); sus filtros piden al bridge las que los cumplen y la repintan
+// - «Buscar relaciones» abre la ventana en el paso que toca (data-step: la recurrencia o, si ya está
+//   hecha, los antecedentes), con los filtros del método (en antecedentes, los últimos 3 meses); sus filtros piden al bridge las que los cumplen y la repintan
 //   sin perder las elegidas; las palabras clave buscan mientras se escribe (con una pausa); «Ver
 //   detalle» abre la incidencia dentro de la ventana, como en Escalar, sin marcarla.
 // - «Relacionar» pide al bridge el plan, con las relaciones de Remedy de ahora, y lo enseña para
 //   confirmarlo (en un grupo nuevo, se puede elegir otra padre: el plan se vuelve a pedir); «Confirmar
 //   y relacionar» lo escribe en Remedy (el bridge deja la nota del paso).
-// - Hecha la recurrencia (relacionando o con «Sin recurrencia»), vienen los antecedentes: si su grupo
-//   no los tiene, se abre su búsqueda; si los tiene, se dice que se registren.
-// - «Sin recurrencia», «Sin antecedentes» y «Registrar antecedentes» dejan su nota. Después, se relee la issue.
+// - Hecha la recurrencia (relacionando o con «Sin recurrencia»), se abre sola la de antecedentes (con los
+//   que ya tenga su grupo, para registrarlos), salvo que ya estén anotados.
+// - «Sin recurrencia», «Sin antecedentes» y «Registrar los del grupo» dejan su nota. Después, se relee la issue.
 // La ventana se cierra con Cancelar, pulsando fuera (la vista de Issues) o con Escape (con el detalle o
 // el plan abiertos, Escape vuelve al listado).
 //
@@ -136,11 +136,8 @@ export const createRecurrence = ({ root, api, toast, current, onSaved }) => {
   };
   const backToList = () => { if (state && !state.busy) { state = { ...state, plan: null, error: '' }; paint(); } };
 
-  // Hecha la recurrencia, los antecedentes: si su grupo no los tiene, se abre su búsqueda
-  const afterRecurrence = async (next) => {
-    if (next === 'search') await open('background');
-    else if (next === 'register') toast?.('Su grupo ya tiene antecedentes: regístralos en Relaciones.');
-  };
+  // Hecha la recurrencia, los antecedentes (si no están anotados): su ventana, con los de su grupo si los tiene
+  const afterRecurrence = async (next) => { if (next) await open('background'); };
 
   const relate = async () => {
     if (!state?.plan || state.busy) return;
@@ -211,10 +208,8 @@ export const createRecurrence = ({ root, api, toast, current, onSaved }) => {
   root.addEventListener('click', (e) => {
     if (!current()) return;
     const t = e.target;
-    const openRecurrence = t.closest?.('[data-recur-open]');
-    if (openRecurrence) { open('recurrence', openRecurrence); return; }
-    const openBackground = t.closest?.('[data-bg-open]');
-    if (openBackground) { open('background', openBackground); return; }
+    const openRelations = t.closest?.('[data-rel-open]');
+    if (openRelations) { open(openRelations.dataset.step === 'background' ? 'background' : 'recurrence', openRelations); return; }
     if (t.closest?.('[data-recur-reset]')) { typed = null; refilter(state?.mode === 'background' ? { days: state.search.days } : null); return; }
     const detail = t.closest?.('[data-recur-detail]');   // dentro de la tarjeta: verlo no la marca
     if (detail) { e.preventDefault(); openDetail(detail); return; }
@@ -227,8 +222,8 @@ export const createRecurrence = ({ root, api, toast, current, onSaved }) => {
       return;
     }
     const noBackground = t.closest?.('[data-bg-none]');
-    // desde la ventana, el periodo buscado; desde la pestaña, los últimos 3 meses
-    if (noBackground) { const days = state?.mode === 'background' ? state.search.days : 90; noteOnly(noBackground, (id) => api.backgroundNone(id, days), 'Nota de antecedentes añadida: sin antecedentes.'); return; }
+    // con el periodo buscado
+    if (noBackground) { const days = state?.search.days ?? 90; noteOnly(noBackground, (id) => api.backgroundNone(id, days), 'Nota de antecedentes añadida: sin antecedentes.'); return; }
     const register = t.closest?.('[data-bg-register]');
     if (register) noteOnly(register, (id) => api.backgroundRegister(id), 'Antecedentes del grupo anotados.');
   });

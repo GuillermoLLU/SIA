@@ -359,7 +359,8 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       return { ...note, next: await nextAfterRecurrence(who, id) };
     },
     // Los antecedentes: buscar entre las resueltas y cerradas de Remedy del periodo (days: 7, 30 o 90), con los
-    // mismos filtros que la recurrencia → { filters, method, days, periods, options, candidates, editable }
+    // mismos filtros que la recurrencia → { filters, method, days, periods, options, candidates, editable, group }.
+    // group: los antecedentes que ya tiene su grupo en Remedy ahora ({ parent, found }), para registrarlos
     async background(who, id, { center, module, q, days } = {}) {
       const { issues, claims } = await snapshot(who.accessToken);
       const issue = issues.find((i) => i.id === id);
@@ -368,7 +369,12 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       const pool = await source.resolved(period);
       if (!pool) throw fail(NO_REMEDY, 409);
       const names = centerNames([...issues, ...pool]);
-      return { ...backgroundOf(issue, pool, searchFilters(issue, { center, module, q }), period, names), editable: deskOf(issues, who.user, claims).some((i) => i.id === id) };
+      const { root, found } = await groupDone(id);
+      return {
+        ...backgroundOf(issue, pool, searchFilters(issue, { center, module, q }), period, names),
+        editable: deskOf(issues, who.user, claims).some((i) => i.id === id),
+        group: { parent: root || null, found: found.map(cardOf(issue, names)) },
+      };
     },
     // el plan y relacionar los antecedentes elegidos, como en la recurrencia (en el grupo), con su nota [ANTECEDENTES]
     backgroundPlan: (who, id, body) => planOf(who, id, body, 'background'),

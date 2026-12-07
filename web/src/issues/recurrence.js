@@ -8,6 +8,9 @@
 //   registran; si no, se buscan igual que la recurrencia, entre las resueltas y
 //   cerradas de un periodo (hasta 3 meses), o se dice que no los hay. Dejan la
 //   nota [ANTECEDENTES].
+// La pestaña solo informa; todo se hace con «Buscar relaciones», que abre la ventana
+// en el paso que toca: primero la recurrencia y, hecha, los antecedentes (o
+// directamente los antecedentes, si la recurrencia ya está hecha).
 // La ventana es la misma para los dos (mode: 'recurrence' | 'background'), con el
 // formato de la de Escalar: filtros de centro (con su nombre), módulo y palabras
 // clave (por defecto, los del método: en SGA, su centro; en SISU, su módulo), y en
@@ -26,9 +29,9 @@ export const SEARCH_FIELDS = { center: 'recur:center', module: 'recur:module', q
 
 // Lo que cambia de un modo a otro: los textos de la ventana y su nota
 const MODES = {
-  recurrence: { title: 'Buscar recurrencia', list: 'Incidencias abiertas que pueden ser del mismo problema', none: 'Ninguna otra abierta',
+  recurrence: { step: 1, name: 'Recurrencia', title: 'Buscar recurrencia', list: 'Incidencias abiertas que pueden ser del mismo problema', none: 'Ninguna otra abierta',
     confirm: 'Confirmar la recurrencia', tag: 'RECURRENCIA', when: (c) => `abierta el ${when(c.reported)}` },
-  background: { title: 'Buscar antecedentes', list: 'Incidencias resueltas o cerradas que pueden ser del mismo problema', none: 'Ninguna resuelta ni cerrada',
+  background: { step: 2, name: 'Antecedentes', title: 'Buscar antecedentes', list: 'Incidencias resueltas o cerradas que pueden ser del mismo problema', none: 'Ninguna resuelta ni cerrada',
     confirm: 'Confirmar los antecedentes', tag: 'ANTECEDENTES', when: (c) => `${c.status === 'CLOSED' ? 'cerrada' : 'resuelta'} el ${when(c.resolved)}` },
 };
 const PERIOD_LABEL = { 7: 'La última semana', 30: 'El último mes', 90: 'Los últimos 3 meses' };
@@ -59,40 +62,37 @@ export const groupGraphHtml = (group, me) => `<div class="rc-tree" role="group" 
       <ul class="rc-tree-kids">${group.children.map((c) => `<li>${nodeHtml(c, 'Hija', me)}</li>`).join('')}</ul>
     </div>`;
 
-// Los antecedentes en la pestaña: después de la recurrencia; anotados, la nota; los de su grupo, para
-// registrarlos; si no, buscarlos o decir que no los hay (en los últimos 3 meses)
+// Los antecedentes en la pestaña, solo información: después de la recurrencia; anotados, la nota; los de su
+// grupo, que se registrarán; si no, que se buscarán
 const backgroundHtml = (r) => {
   const { steps, background: b } = r;
-  if (!steps.recurrence) return '<p class="iss-low">Primero, la recurrencia: relaciónala o marca «Sin recurrencia».</p>';
+  if (!steps.recurrence) return '<p class="iss-low">Después de la recurrencia.</p>';
   if (steps.background) return `<p class="iss-recur-state">Anotados${b.note ? `: «${esc(b.note)}»` : '.'}</p>`;
-  const found = b.found.length
-    ? `<p class="iss-recur-state">Su grupo tiene ${b.found.length} resuelta${b.found.length === 1 ? '' : 's'} o cerrada${b.found.length === 1 ? '' : 's'}: son sus antecedentes.</p>
+  return b.found.length
+    ? `<p class="iss-recur-state">Su grupo tiene ${b.found.length} resuelta${b.found.length === 1 ? '' : 's'} o cerrada${b.found.length === 1 ? '' : 's'}: son sus antecedentes, sin anotar aún.</p>
       <ul class="rc-found">${b.found.map((n) => `<li><b class="iss-mono">${esc(n.id)}</b> · ${esc(STATUS_ES[n.status] || n.status)}${n.resolved ? ` el ${when(n.resolved)}` : ''} · ${esc(n.text)}</li>`).join('')}</ul>`
-    : '<p class="iss-recur-state">Su grupo no tiene resueltas ni cerradas: búscalos entre las de los últimos 3 meses.</p>';
-  if (!r.editable) return `${found}<p class="iss-low">Solo se anotan en una incidencia de tu mesa.</p>`;
-  return `${found}<div class="iss-recur-foot">
-      ${b.found.length ? '<button type="button" class="lab-btn primary" data-bg-register>Registrar antecedentes</button><button type="button" class="lab-btn" data-bg-open>Buscar otros</button>'
-      : '<button type="button" class="lab-btn primary" data-bg-open>Buscar antecedentes</button><button type="button" class="lab-btn" data-bg-none>Sin antecedentes</button><small>Deja la nota [ANTECEDENTES] de que no los hay en los últimos 3 meses</small>'}
-    </div>`;
+    : '<p class="iss-recur-state">Sin anotar: su grupo no tiene resueltas ni cerradas.</p>';
 };
+// El paso con el que se abre «Buscar relaciones»: la recurrencia, si no está hecha o si ya lo están las
+// dos (para volver a buscar); si no, los antecedentes
+export const nextStep = (steps) => (steps.recurrence && !steps.background ? 'background' : 'recurrence');
 
 // recurrence: lo del bridge ({ filters, method, options, centerName, parent, children, group, candidates, note,
 // editable, steps, background }); related: lo enlazado que trae la foto del CSV, si lo trae; sisu: el origen
 // de la issue; me: la issue
 export const recurrenceHtml = ({ recurrence: r, related = '', sisu = false, me = '' }) => {
-  const linked = !!r.parent || r.children.length > 0;
   return `<h4 class="iss-sub">Recurrencia</h4>
     <p class="iss-recur-state">${r.parent ? `Es recurrencia de <b>${esc(r.parent)}</b>.`
       : r.children.length ? `Es la padre de ${r.children.map((c) => `<b>${esc(c)}</b>`).join(', ')}.` : 'Sin relacionar en Remedy.'}</p>
     ${r.group ? groupGraphHtml(r.group, me) : ''}
     ${related ? `<p class="iss-linked">${related.split('|').map((x) => `<span>${esc(x.trim())}</span>`).join('')}</p>` : ''}
-    <p class="iss-recur-state">Abiertas ${esc(filtersText(r.method, r.options))} · ${sisu ? 'SISU' : 'SGA'}, los filtros del método: <b>${openMates(r)}</b> sin relacionar con esta.</p>
-    ${r.editable ? `<div class="iss-recur-foot">
-      <button type="button" class="lab-btn${r.steps.recurrence ? '' : ' primary'}" data-recur-open>Buscar recurrencia</button>
-      ${linked ? '' : `<button type="button" class="lab-btn" data-recur-none>Sin recurrencia</button><small>Deja la nota [RECURRENCIA]: «${esc(r.note)}»</small>`}
-    </div>` : '<p class="iss-low">Solo se relaciona en una incidencia de tu mesa.</p>'}
+    <p class="iss-recur-state">${r.steps.recurrence ? 'Anotada.' : 'Sin anotar.'} Abiertas ${esc(filtersText(r.method, r.options))} · ${sisu ? 'SISU' : 'SGA'}, los filtros del método: <b>${openMates(r)}</b> sin relacionar con esta.</p>
     <h4 class="iss-sub">Antecedentes</h4>
-    ${backgroundHtml(r)}`;
+    ${backgroundHtml(r)}
+    ${r.editable ? `<div class="iss-recur-foot">
+      <button type="button" class="lab-btn primary" data-rel-open data-step="${nextStep(r.steps)}">Buscar relaciones</button>
+      <small>${r.steps.recurrence && !r.steps.background ? 'Los antecedentes, que faltan.' : r.steps.recurrence ? 'Las dos anotadas: vuelve a buscar si hace falta.' : 'Primero la recurrencia y, después, los antecedentes.'}</small>
+    </div>` : '<p class="iss-low">Solo se relaciona en una incidencia de tu mesa.</p>'}`;
 };
 
 // Los filtros de la ventana («Todos»: sin filtro), las palabras clave, en antecedentes el periodo, y volver a
@@ -122,16 +122,22 @@ const cardHtml = (c, checked, mode) => {
     </label>`;
 };
 
+// En antecedentes, los que ya tiene su grupo: se registran tal cual
+const groupFoundHtml = (group) => (group?.found.length ? `<div class="rc-group">
+      <p>Su grupo (el de <b class="iss-mono">${esc(group.parent)}</b>) ya tiene ${group.found.length === 1 ? 'un antecedente' : `${group.found.length} antecedentes`}: ${group.found.map((c) => `<b class="iss-mono">${esc(c.id)}</b> (${MODES.background.when(c)})`).join(', ')}.</p>
+      <button type="button" class="lab-btn primary" data-bg-register>Registrar los del grupo</button>
+    </div>` : '');
+
 // La ventana: mode (recurrence | background), issue (su id, su origen), search (lo del bridge para estos
 // filtros), picked (las elegidas, también las que estos filtros no enseñan), busy (relacionando o preparando
 // el plan), error (el último rechazo), link (Remedy) y plan (el que hay que confirmar: tapa la lista, como el detalle)
 export const recurrenceModalHtml = ({ mode = 'recurrence', issue, search: r, picked = new Set(), busy = false, error = '', link = null, plan = null }) => {
   const m = MODES[mode];
   return `<form class="iss-act-form rv iss-esc rc${plan ? ' detailing' : ''}" data-recur-form data-mode="${mode}" novalidate>
-    <header class="rv-head"><h3>${m.title}</h3>${issueRef(issue.id, link)}</header>
+    <header class="rv-head"><h3>${m.title}</h3><span class="rc-step">Paso ${m.step} de 2 · ${m.name}</span>${issueRef(issue.id, link)}</header>
     <div class="rv-body">
       <section class="rv-step rv-step-one">
-        <div class="rv-cap"><b>${m.list}</b><small class="iss-esc-from">${r.candidates.length} · ${esc(filtersText(r.filters, r.options))}${mode === 'background' ? ` · ${esc((PERIOD_LABEL[r.days] || '').toLowerCase())}` : ''} · ${issue.sisu ? 'SISU' : 'SGA'}</small>${filtersHtml(r, mode)}</div>
+        <div class="rv-cap">${mode === 'background' ? groupFoundHtml(r.group) : ''}<b>${m.list}</b><small class="iss-esc-from">${r.candidates.length} · ${esc(filtersText(r.filters, r.options))}${mode === 'background' ? ` · ${esc((PERIOD_LABEL[r.days] || '').toLowerCase())}` : ''} · ${issue.sisu ? 'SISU' : 'SGA'}</small>${filtersHtml(r, mode)}</div>
         <div class="rv-text rc-list">
           ${r.candidates.length ? r.candidates.map((c) => cardHtml(c, picked.has(c.id), mode)).join('')
             : `<p class="iss-esc-none">${m.none} ${sameFilters(r.filters, r.method) ? 'del mismo problema' : 'con estos filtros'}</p>`}
@@ -141,7 +147,8 @@ export const recurrenceModalHtml = ({ mode = 'recurrence', issue, search: r, pic
     <p class="iss-act-err"${error ? '' : ' hidden'}>${esc(error)}</p>
     <footer>
       <small class="iss-autosave">${picked.size ? `${picked.size} elegida${picked.size === 1 ? '' : 's'}: ${esc([...picked].join(', '))}` : 'Marca las que son del mismo problema'}</small>
-      ${mode === 'background' ? `<button type="button" class="lab-btn" data-bg-none title="Deja la nota [ANTECEDENTES] de que no los hay en este periodo">Sin antecedentes</button>` : ''}
+      ${mode === 'background' ? '<button type="button" class="lab-btn" data-bg-none title="Deja la nota [ANTECEDENTES] de que no los hay en este periodo">Sin antecedentes</button>'
+        : r.parent || r.children?.length ? '' : `<button type="button" class="lab-btn" data-recur-none title="${esc(r.note)}">Sin recurrencia</button>`}
       <button type="button" class="lab-btn" data-act-cancel>Cancelar</button>
       <button type="submit" class="lab-btn primary rv-next"${busy || !picked.size ? ' disabled' : ''}>${busy && !plan ? 'Mirando sus relaciones…' : 'Relacionar'}</button>
     </footer>

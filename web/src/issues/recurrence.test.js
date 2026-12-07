@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { recurrenceHtml, recurrenceModalHtml, recurrenceDetailHtml, recurrenceConfirmHtml, groupGraphHtml, openMates, filtersText, SEARCH_FIELDS } from './recurrence.js';
+import { recurrenceHtml, nextStep, recurrenceModalHtml, recurrenceDetailHtml, recurrenceConfirmHtml, groupGraphHtml, openMates, filtersText, SEARCH_FIELDS } from './recurrence.js';
 
 const cand = (id, o = {}) => ({ id, center: '100', centerName: 'BR-SAO PAULO', module: 'EPAC', text: `Texto <${id}>`, priority: 'HIGH', status: 'ASSIGNED',
   reported: '2026-10-01 09:00', parent: null, children: [], root: id, inFamily: false, ...o });
@@ -21,29 +21,46 @@ test('filtersText: el centro por su nombre y el módulo; sin filtros, todos los 
   assert.equal(filtersText({ center: '999', module: '' }, OPTIONS), 'del centro 999', 'sin nombre, el código');
 });
 
-test('la pestaña: lo que hay en Remedy, cuántas sin relacionar con los filtros del método (el centro, por su nombre) y los botones', () => {
+test('la pestaña: solo informa, con un único «Buscar relaciones» que empieza por la recurrencia', () => {
   const html = recurrenceHtml({ recurrence: R });
   has(html, '<p class="iss-recur-state">Sin relacionar en Remedy.</p>');
-  has(html, 'Abiertas del centro BR-SAO PAULO · SGA, los filtros del método: <b>2</b> sin relacionar con esta.');
-  has(html, 'data-recur-open>Buscar recurrencia</button>');
-  has(html, 'data-recur-none>Sin recurrencia</button><small>Deja la nota [RECURRENCIA]: «Sin recurrencia: no hay otras.»</small>');
+  has(html, 'Sin anotar. Abiertas del centro BR-SAO PAULO · SGA, los filtros del método: <b>2</b> sin relacionar con esta.');
+  has(html, '<h4 class="iss-sub">Antecedentes</h4>\n    <p class="iss-low">Después de la recurrencia.</p>');
+  has(html, 'data-rel-open data-step="recurrence">Buscar relaciones</button>\n      <small>Primero la recurrencia y, después, los antecedentes.</small>');
+  assert.doesNotMatch(html, /data-recur-open|data-recur-none|data-bg-open|data-bg-none|data-bg-register/, 'ni un botón más');
   assert.equal(openMates(R), 2, 'sin las de su familia');
 });
 
-test('la pestaña: ya relacionada, sin «Sin recurrencia»; de otra persona, sin botones', () => {
-  const child = recurrenceHtml({ recurrence: { ...R, parent: 'INC9' } });
-  has(child, 'Es recurrencia de <b>INC9</b>.');
-  assert.doesNotMatch(child, /data-recur-none/);
+test('la pestaña: con la recurrencia hecha, «Buscar relaciones» va a los antecedentes; con las dos, vuelve a empezar', () => {
+  const rec = recurrenceHtml({ recurrence: { ...R, parent: 'INC9', steps: { recurrence: true, background: false } } });
+  has(rec, 'Es recurrencia de <b>INC9</b>.');
+  has(rec, '<p class="iss-recur-state">Anotada.');
+  has(rec, 'Sin anotar: su grupo no tiene resueltas ni cerradas.');
+  has(rec, 'data-rel-open data-step="background">Buscar relaciones</button>\n      <small>Los antecedentes, que faltan.</small>');
+  const both = recurrenceHtml({ recurrence: { ...R, steps: { recurrence: true, background: true }, background: { found: [], note: 'Sin antecedentes: <ninguno>', periods: [7, 30, 90] } } });
+  has(both, '<p class="iss-recur-state">Anotados: «Sin antecedentes: &lt;ninguno&gt;»</p>');
+  has(both, 'data-rel-open data-step="recurrence">Buscar relaciones</button>\n      <small>Las dos anotadas: vuelve a buscar si hace falta.</small>');
+  assert.deepEqual([nextStep({ recurrence: false, background: false }), nextStep({ recurrence: true, background: false }), nextStep({ recurrence: true, background: true })], ['recurrence', 'background', 'recurrence']);
+});
+
+test('la pestaña: los antecedentes de su grupo, sin anotar aún; de otra persona, sin botón', () => {
+  const found = [{ id: 'INC8', status: 'RESOLVED', resolved: '2026-10-03 10:00', text: 'Lo mismo <ya>' }];
+  const html = recurrenceHtml({ recurrence: { ...R, steps: { recurrence: true, background: false }, background: { found, note: null, periods: [7, 30, 90] } } });
+  has(html, 'Su grupo tiene 1 resuelta o cerrada: son sus antecedentes, sin anotar aún.');
+  has(html, '<li><b class="iss-mono">INC8</b> · Resuelta el ');
+  has(html, 'Lo mismo &lt;ya&gt;</li>');
   has(recurrenceHtml({ recurrence: { ...R, children: ['INC7', 'INC8'] } }), 'Es la padre de <b>INC7</b>, <b>INC8</b>.');
   const other = recurrenceHtml({ recurrence: { ...R, editable: false } });
-  assert.doesNotMatch(other, /data-recur-open|data-recur-none/);
+  assert.doesNotMatch(other, /data-rel-open/);
   has(other, 'Solo se relaciona en una incidencia de tu mesa.');
 });
 
 test('la ventana: el formato de la de Escalar, con su título y el número de la incidencia', () => {
   const html = recurrenceModalHtml({ issue: ISSUE, search: R });
   has(html, '<form class="iss-act-form rv iss-esc rc" data-recur-form data-mode="recurrence" novalidate>');
-  has(html, '<header class="rv-head"><h3>Buscar recurrencia</h3><span class="rv-id">INC1</span></header>');
+  has(html, '<header class="rv-head"><h3>Buscar recurrencia</h3><span class="rc-step">Paso 1 de 2 · Recurrencia</span><span class="rv-id">INC1</span></header>');
+  has(html, 'data-recur-none title="Sin recurrencia: no hay otras.">Sin recurrencia</button>');
+  assert.doesNotMatch(recurrenceModalHtml({ issue: ISSUE, search: { ...R, parent: 'INC9' } }), /data-recur-none/, 'ya relacionada, sin «Sin recurrencia»');
   has(html, '<div class="rv-cap"><b>Incidencias abiertas que pueden ser del mismo problema</b><small class="iss-esc-from">3 · del centro BR-SAO PAULO · SGA</small>');
   has(html, 'data-act-cancel>Cancelar</button>');
   assert.match(html, /type="submit" class="lab-btn primary rv-next" disabled>Relacionar</);
@@ -171,36 +188,15 @@ test('el grafo del grupo: la padre arriba, las hijas debajo, la de ahora resalta
 
 const TAB = (o = {}) => ({ ...R, ...o });
 
-test('Relaciones: los antecedentes, después de la recurrencia', () => {
-  const html = recurrenceHtml({ recurrence: R });
-  has(html, '<h4 class="iss-sub">Recurrencia</h4>');
-  has(html, '<h4 class="iss-sub">Antecedentes</h4>\n    <p class="iss-low">Primero, la recurrencia: relaciónala o marca «Sin recurrencia».</p>');
-  assert.doesNotMatch(html, /data-bg-open|data-bg-none|data-bg-register/);
-});
-
-test('Relaciones: hecha la recurrencia, buscar antecedentes o decir que no los hay; con los de su grupo, registrarlos', () => {
-  const search = recurrenceHtml({ recurrence: TAB({ steps: { recurrence: true, background: false } }) });
-  has(search, 'Su grupo no tiene resueltas ni cerradas: búscalos entre las de los últimos 3 meses.');
-  has(search, 'data-bg-open>Buscar antecedentes</button><button type="button" class="lab-btn" data-bg-none>Sin antecedentes</button>');
-  const found = [{ id: 'INC8', status: 'RESOLVED', resolved: '2026-10-03 10:00', text: 'Lo mismo <ya>' }];
-  const group = recurrenceHtml({ recurrence: TAB({ steps: { recurrence: true, background: false }, background: { found, note: null, periods: [7, 30, 90] } }) });
-  has(group, 'Su grupo tiene 1 resuelta o cerrada: son sus antecedentes.');
-  has(group, '<li><b class="iss-mono">INC8</b> · Resuelta el ');
-  has(group, 'Lo mismo &lt;ya&gt;</li>');
-  has(group, 'data-bg-register>Registrar antecedentes</button><button type="button" class="lab-btn" data-bg-open>Buscar otros</button>');
-  const noted = recurrenceHtml({ recurrence: TAB({ steps: { recurrence: true, background: true }, background: { found: [], note: 'Sin antecedentes: <ninguno>', periods: [7, 30, 90] } }) });
-  has(noted, '<p class="iss-recur-state">Anotados: «Sin antecedentes: &lt;ninguno&gt;»</p>');
-  assert.doesNotMatch(noted, /data-bg-/);
-  const other = recurrenceHtml({ recurrence: TAB({ editable: false, steps: { recurrence: true, background: false } }) });
-  has(other, 'Solo se anotan en una incidencia de tu mesa.');
-  assert.doesNotMatch(other, /data-bg-/);
-});
-
 test('la ventana de antecedentes: su título, el periodo, cuándo se resolvió cada una y «Sin antecedentes»', () => {
   const bg = { ...R, days: 30, periods: [7, 30, 90], candidates: [cand('INC20', { status: 'CLOSED', resolved: '2026-09-20 10:00' })] };
   const html = recurrenceModalHtml({ mode: 'background', issue: ISSUE, search: bg });
   has(html, 'data-recur-form data-mode="background" novalidate>');
-  has(html, '<h3>Buscar antecedentes</h3>');
+  has(html, '<h3>Buscar antecedentes</h3><span class="rc-step">Paso 2 de 2 · Antecedentes</span>');
+  assert.doesNotMatch(html, /rc-group|data-bg-register/, 'sin antecedentes en su grupo, nada que registrar');
+  const withGroup = recurrenceModalHtml({ mode: 'background', issue: ISSUE, search: { ...bg, group: { parent: 'INC1', found: [cand('INC8', { status: 'RESOLVED', resolved: '2026-10-03 10:00' })] } } });
+  has(withGroup, 'Su grupo (el de <b class="iss-mono">INC1</b>) ya tiene un antecedente: <b class="iss-mono">INC8</b> (resuelta el ');
+  has(withGroup, 'data-bg-register>Registrar los del grupo</button>');
   has(html, '<b>Incidencias resueltas o cerradas que pueden ser del mismo problema</b><small class="iss-esc-from">1 · del centro BR-SAO PAULO · el último mes · SGA</small>');
   assert.match(pickerOf(html, SEARCH_FIELDS.days), /value="30">[\s\S]*data-pick-opt="7"[^>]*>La última semana[\s\S]*data-pick-opt="30" aria-selected="true">El último mes[\s\S]*data-pick-opt="90"[^>]*>Los últimos 3 meses/);
   has(html, '<small>Texto &lt;INC20&gt; · cerrada el ');

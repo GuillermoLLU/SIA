@@ -146,6 +146,6 @@ test('Recurrencia: la cuenta de la pestaña son las abiertas sin relacionar con 
   const html = workScreen({ issue: issue(), recurrence, now, mine: true, tab: 'recurrence' });
   has(html, 'data-wtab="recurrence" aria-selected="true">Relaciones<span>1</span>');
   const panel = html.slice(html.indexOf('data-wpanel="recurrence"'));
-  has(panel, 'data-recur-open>Buscar recurrencia</button>');
+  has(panel, 'data-rel-open data-step="recurrence">Buscar relaciones</button>');
   assert.doesNotMatch(workScreen({ issue: issue(), recurrence: NO_RECURRENCE, now, mine: false }), /data-wtab="recurrence"[^>]*>Relaciones<span>/, 'sin ninguna, sin número');
 });
