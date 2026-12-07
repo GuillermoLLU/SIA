@@ -1,7 +1,6 @@
 import { entries } from '../../shared/remedy-entries.js';
-import { CAMBIO_DE_ESTADO, MAX_AUTOMATICA, MAX_DEL_METODO, MAX_NOTAS, RESUMEN } from './constantes.js';
-
-export const alMinuto = (fecha) => fecha.slice(0, 16);
+import { alMinuto, categorizacionDe, hijasDe, historialDeEstado, textoDe } from './ayudantes-issue.js';
+import { CAMBIO_DE_ESTADO, MAX_AUTOMATICA, MAX_DEL_METODO, MAX_NOTAS, RESUMEN } from './constantes-issue.js';
 
 export const cambiosDeEstado = (auditoria) => auditoria.split(' | ')
   .map((entrada) => entrada.match(CAMBIO_DE_ESTADO))
@@ -16,6 +15,8 @@ export const notasDeTrabajo = (texto) => entries(texto)
   .slice(-MAX_NOTAS)
   .map(({ completa, ...nota }) => ({ at: alMinuto(completa), ...nota }));
 
+// Una fila de la consulta: la del CSV o la que sale de Remedy, que trae además la categorización entera, el tipo de
+// servicio y su recurrencia (padre e hijas); sin esas columnas, vacías
 export const issueDe = (fila) => {
   const resumen = fila.SUMMARY.match(RESUMEN);
   const etiquetas = fila.TAGS.split(';').map((etiqueta) => etiqueta.trim().split('=')[0]);
@@ -35,11 +36,16 @@ export const issueDe = (fila) => {
     resolved: alMinuto(fila.LASTRESOLUTIONDATE),
     notes: fila.NOTES,
     category: [fila.CATEGORIZATIONTIER1, fila.CATEGORIZATIONTIER2, fila.CATEGORIZATIONTIER3].filter(Boolean).join(' › '),
+    categorization: categorizacionDe(fila),
+    serviceType: textoDe(fila.SERVICETYPE),
     resolution: fila.RESOLUTION,
     vendorTicket: fila.VENDORTICKETNUMBER,
     related: fila.CHILDREQUEST,
+    parent: textoDe(fila.PARENT),
+    children: hijasDe(fila.CHILDREN),
     link: fila.LINKREMEDY,
     changes: cambiosDeEstado(fila.AUDIT_DETAIL),
+    history: historialDeEstado(fila.AUDIT_DETAIL, fila.STATUS),
     worklog: notasDeTrabajo(fila.WORKLOG_DETAIL),
   };
 };

@@ -2,7 +2,7 @@
 
 `POST /api/issues/csv?name=<fichero>`, con el CSV de la consulta de Remedy tal cual en el cuerpo: lo lee por trozos y guarda la foto de las issues en `<workspace>/issues/foto.json` de este ordenador; el CSV no se copia ni sale de aquí. Hasta leer de Remedy, la foto sale de ese CSV, que carga a mano el equipo desde la vista Issues.
 
-De cada fila (`ayudantes-issue.js`) saca la issue: el código del centro y el título del resumen (sin la criticidad escrita a mano), si viene de SISU o está priorizada por negocio (las etiquetas `SISUINC` y `PRIO`), las fechas al minuto, la categoría por niveles, los cambios de estado de la auditoría y las notas de trabajo, por orden y las 120 últimas, con las del método (`[ETIQUETA] …`) hasta 20.000 caracteres y las automáticas hasta 1000.
+De cada fila saca la issue con `issueDe`, del compartido (`compartido/issue.js`): ver qué lleva en el [README de incidencias](../README.md#compartido).
 
 Cuentan las del grupo AYS SOPORTE abiertas (Asignada, En curso, Pendiente) y las resueltas o cerradas en la semana anterior a la foto; las resueltas de hace más de un mes ni se guardan en memoria. La hora de la foto es la del dato más reciente del fichero. La foto se escribe en un fichero aparte y se cambia de golpe, así que quien la lee no ve una a medias.
 
@@ -25,6 +25,7 @@ Si el CSV no vale, lo sigue leyendo hasta el final sin procesarlo, para que quie
 ## De qué depende
 
 - El disco: la carpeta de la foto.
-- Compartido global: `shared/http.js` (`json` y `failed`), `shared/csv.js` (`csvReader` e `isCsvName`), `shared/remedy-entries.js` (`entries`, que trocea las notas de trabajo, como en Métricas) y `shared/con-estado.js` (`conEstado`).
-- Compartido de incidencias, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`carpetaTemporal`, `servirComo`) y el arnés de sus e2e (`compartido/pruebas/ayudantes-e2e.js`: `abrirConIncidencias`, que arranca el bridge con la foto y la instancia falsa de las issues, `plataforma-falsa.js`).
+- Compartido de incidencias: la issue de una fila (`compartido/issue.js`, `issueDe`) y, de `compartido/constantes.js`, el grupo, los estados abiertos y hechos y los días de las resueltas.
+- Compartido global: `shared/http.js` (`json` y `failed`), `shared/csv.js` (`csvReader` e `isCsvName`) y `shared/con-estado.js` (`conEstado`).
+- Compartido de incidencias, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`carpetaTemporal`, `servirComo`, `fila`) y el arnés de sus e2e (`compartido/pruebas/ayudantes-e2e.js`: `abrirConIncidencias`, que arranca el bridge con la foto y la instancia falsa de las issues, `plataforma-falsa.js`).
 - Compartido global, solo en las pruebas: `shared/pruebas/constantes.js` (`E2E`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`: `abrirBridge`), por el de incidencias.

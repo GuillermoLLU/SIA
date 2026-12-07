@@ -1,7 +1,5 @@
 import { COLUMNAS } from '../constantes.js';
-import { FILA } from './constantes.js';
-
-export const fila = (cambios = {}) => ({ ...FILA, ...cambios });
+import { fila } from '../../compartido/pruebas/ayudantes.js';
 
 export const csvDe = (...filas) => [COLUMNAS.join(','), ...filas.map((campos) => COLUMNAS.map((columna) => JSON.stringify(fila(campos)[columna])).join(','))].join('\n');
 

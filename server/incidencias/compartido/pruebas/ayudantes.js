@@ -4,7 +4,7 @@ import path from 'node:path';
 import { servir } from '../../../shared/pruebas/ayudantes.js';
 import { abrirBorradores } from '../borradores.js';
 import { crearFoto } from '../foto.js';
-import { BASE_DE_LA_ISSUE, FOTO_FIJA, QUIEN, TOMADA } from './constantes.js';
+import { BASE_DE_LA_ISSUE, FILA, FOTO_FIJA, QUIEN, TOMADA } from './constantes.js';
 
 export const carpetaTemporal = (t) => {
   const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'sia-incidencias-'));
@@ -13,6 +13,8 @@ export const carpetaTemporal = (t) => {
 };
 
 export const issue = (id, cambios = {}) => ({ id, ...BASE_DE_LA_ISSUE, ...cambios });
+
+export const fila = (cambios = {}) => ({ ...FILA, ...cambios });
 
 export const fotoCon = (t, issues, taken = TOMADA) => {
   const fichero = path.join(carpetaTemporal(t), 'foto.json');

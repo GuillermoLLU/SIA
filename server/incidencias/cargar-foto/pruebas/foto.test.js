@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { fila } from '../../compartido/pruebas/ayudantes.js';
 import { comprobarColumnas, crearFotoDelCsv, cuenta, diaAntes, fotoDelCsv, intentar, masReciente } from '../ayudantes-foto.js';
 import { problemaDeLaCarga } from '../ayudantes.js';
 import { COLUMNAS } from '../constantes.js';
-import { apuntando, csvDe, enTrozos, fila } from './ayudantes.js';
+import { apuntando, csvDe, enTrozos } from './ayudantes.js';
 import { AHORA } from './constantes.js';
 
 test('cuentan las abiertas del grupo y las resueltas o cerradas en la semana anterior a la foto', () => {
