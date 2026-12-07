@@ -194,12 +194,13 @@ export const recurrenceConfirmHtml = ({ mode = 'recurrence', issue, plan, busy =
 // de su centro y su módulo)
 const fact = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
 const LAST_NOTES = 3;
-export const recurrenceDetailHtml = (i, card = {}) => {
+// back: el atributo de su botón de volver (el escalado del grupo usa el suyo, escalation-link.js), y su texto
+export const recurrenceDetailHtml = (i, card = {}, { back = 'data-recur-detail-back', backText = 'Volver al listado' } = {}) => {
   const family = i.parent ? `Es recurrencia de <b class="iss-mono">${esc(i.parent)}</b>.`
     : i.children?.length ? `Es la padre de ${i.children.map((c) => `<b class="iss-mono">${esc(c)}</b>`).join(', ')}.` : 'Sin relacionar en Remedy.';
   const notes = (i.worklog || []).slice(-LAST_NOTES).reverse();
   return `<header class="iss-esc-detail-h">
-      <button type="button" class="lab-btn iss-esc-detail-back" data-recur-detail-back>${BACK_ARROW}Volver al listado</button>
+      <button type="button" class="lab-btn iss-esc-detail-back" ${back}>${BACK_ARROW}${backText}</button>
       <h3>${esc(i.text || i.id)}</h3>
       <b class="iss-mono">${esc(i.id)}</b>
     </header>

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { escalationsHtml, escalationModalHtml, linkState, alive } from './escalation-link.js';
+import { escalationsHtml, escalationModalHtml, linkState, alive, ANALYSIS_FIELD } from './escalation-link.js';
 
 const has = (html, part) => assert.ok(html.includes(part), `falta: ${part}\n---\n${html}`);
 const LIVE = { key: 'SISUPAC-9211', status: 'En Cartera', final: false };
@@ -10,12 +10,13 @@ const ESC = [
 ];
 const CLOSED = { key: 'SISUPAC-9809', from: [{ id: 'INC33', status: 'PENDING' }], linked: false, jira: { key: 'SISUPAC-9809', status: 'Discarded', final: true } };
 const JIRA = { key: 'SISUPAC-9211', summary: 'Lentitud <packing>', status: 'En Cartera', priority: 'High', type: 'Incidencia', team: 'equipo-sisu', assignee: '', created: '2026-11-01 10:00:00', resolved: '', description: 'Va lento', comments: [{ by: 'Luis', at: '2026-11-03 09:00:00', text: 'Mirando' }], total: 1 };
-const D = { escalation: ESC[0], jira: JIRA, final: false, url: 'https://jira/browse/SISUPAC-9211', editable: true, missing: [], comments: false };
+const MINE = { note: { text: 'Cola bloqueada', at: '2026-11-04 10:00:00', who: 'ANA' }, related: [] };
+const D = { escalation: ESC[0], jira: JIRA, final: false, url: 'https://jira/browse/SISUPAC-9211', editable: true, missing: [], comments: false, analysis: MINE };
 
 test('la pestaña: solo los Jira vivos de su grupo, con su estado y las que lo llevan; vincular si es de mi mesa y no lo está ya', () => {
   const html = escalationsHtml({ escalations: [...ESC, CLOSED], editable: true });
   has(html, '<h4 class="iss-sub">Escalado del grupo</h4>');
-  has(html, 'Lo llevan <b class="iss-mono">INC31</b> (pendiente), <b class="iss-mono">INC32</b> (asignada)');
+  has(html, 'data-el-inc="INC31" data-el-key="SISUPAC-9211" title="Ver el detalle de INC31 en Remedy"><b class="iss-mono">INC31</b></button> (pendiente)');
   has(html, '<span class="el-state">En Cartera</span>');
   assert.doesNotMatch(html, /SISUPAC-9809|Discarded/, 'el descartado no sale');
   assert.equal((html.match(/data-el-link/g) || []).length, 1, 'el vinculado, sin «Vincular»');
@@ -47,7 +48,7 @@ test('la ventana: el detalle del Jira y lo que pasará al vincular', () => {
 test('vincular: ya vinculada, de otra persona, sin las notas, sin el Jira, sin poder mirarlo o en estado final, no', () => {
   assert.deepEqual(linkState({ ...D, escalation: ESC[1] }), { can: false, text: 'Ya está vinculada a SISUARCH-1130.' });
   assert.equal(linkState({ ...D, editable: false }).can, false);
-  assert.deepEqual(linkState({ ...D, missing: ['Análisis'] }), { can: false, text: 'Para vincularla faltan en Remedy: Análisis.' });
+  assert.deepEqual(linkState({ ...D, missing: ['Situación inicial'] }), { can: false, text: 'Para vincularla faltan en Remedy: Situación inicial.' });
   assert.equal(linkState({ ...D, jira: null }).can, false, 'no existe en Jira');
   assert.deepEqual(linkState({ ...D, jira: null, jiraError: 'No se llega a Jira' }), { can: false, text: 'No se puede comprobar en Jira que siga vivo: No se llega a Jira' });
   const closed = { ...D, jira: { ...JIRA, status: 'Cerrada', resolved: '2026-12-01 10:00:00' }, final: true };
@@ -57,4 +58,34 @@ test('vincular: ya vinculada, de otra persona, sin las notas, sin el Jira, sin p
   has(html, 'solo se vincula a un escalado vivo');
   assert.match(linkState({ ...D, comments: true }).text, /y se comentará en el Jira\.$/);
   assert.doesNotMatch(escalationModalHtml({ issue: { id: 'INC30' }, key: 'SISUARCH-1130', d: { ...D, escalation: ESC[1] } }), /type="submit"/, 'ya vinculada: sin el botón');
+});
+
+test('su análisis antes de vincular: el que ya tiene; si falta, se escribe aquí, basándose si quiere en el de la relacionada', () => {
+  has(escalationModalHtml({ issue: { id: 'INC30' }, key: 'SISUPAC-9211', d: D }), '<h4>Su análisis</h4>');
+  const related = { note: null, related: [{ id: 'INC31', note: { text: 'Bloqueo <cola>', at: '2026-11-02 09:00', who: 'LUIS' } }, { id: 'INC32', note: null }] };
+  const d = { ...D, missing: ['Análisis'], analysis: related };
+  const html = escalationModalHtml({ issue: { id: 'INC30' }, key: 'SISUPAC-9211', d });
+  has(html, '<h4>Su análisis, antes de vincularla</h4>');
+  has(html, 'Análisis de <b class="iss-mono">INC31</b> · LUIS');
+  has(html, 'Bloqueo &lt;cola&gt;</p>');
+  has(html, 'data-el-base="INC31">Usar como base</button>');
+  assert.doesNotMatch(html, /data-el-base="INC32"/, 'sin análisis, nada en que basarse');
+  has(html, `name="${ANALYSIS_FIELD}"`);
+  has(html, '<button type="submit" class="lab-btn primary rv-next" disabled>');
+  assert.deepEqual(linkState(d, ' '), { can: false, text: 'Antes de vincularla, escribe su análisis (puedes basarte en el de la relacionada).' });
+  assert.ok(linkState(d, 'Lo mismo que INC31').text.startsWith('Se anotará su análisis ([ANALISIS]) y pasará a Pendiente'));
+  has(escalationModalHtml({ issue: { id: 'INC30' }, key: 'SISUPAC-9211', d, analysis: 'escrito <ya>' }), 'escrito &lt;ya&gt;</textarea>');
+  // si faltan otras notas, ni el campo: primero esas
+  const others = { ...d, missing: ['Situación inicial', 'Análisis'] };
+  assert.deepEqual(linkState(others, 'x'), { can: false, text: 'Para vincularla faltan en Remedy: Situación inicial.' });
+  assert.doesNotMatch(escalationModalHtml({ issue: { id: 'INC30' }, key: 'SISUPAC-9211', d: others }), /Su análisis, antes/);
+});
+
+test('el detalle de Remedy de una de las que lo llevan, dentro de la ventana, con «Volver al escalado»', () => {
+  const html = escalationModalHtml({ issue: { id: 'INC30' }, key: 'SISUPAC-9211', d: D, view: { id: 'INC31', issue: { id: 'INC31', text: 'Lento en packing', status: 'PENDING', worklog: [] } } });
+  has(html, 'class="iss-act-form rv iss-esc el detailing"');
+  has(html, 'data-el-back>');
+  has(html, 'Volver al escalado</button>');
+  has(html, '<h3>Lento en packing</h3>');
+  assert.match(escalationModalHtml({ issue: { id: 'INC30' }, key: 'SISUPAC-9211', d: D }), /data-el-detail hidden>/);
 });

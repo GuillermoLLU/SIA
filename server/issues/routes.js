@@ -47,7 +47,7 @@
 //   GET  /:id/draft/file/:n → { name, type, data (base64) }
 //   DELETE /:id/draft/file/:n → { at }
 //   GET  /:id/escalation/:clave → el escalado de su grupo: el detalle del Jira y si se puede vincular (service.js)
-//   POST /:id/escalation { key } → vincularla a ese escalado: Remedy (y Jira con el Sandbox) → { ok, key, vendor, jira, warning? }
+//   POST /:id/escalation { key, analysis? } → vincularla a ese escalado (analysis: su análisis, si falta): Remedy (y Jira con el Sandbox) → { ok, key, vendor, jira, warning? }
 //   GET  /:id/escalate  → { check, draft }  (abrir Escalar: las notas que pide y las que
 //                         faltan, escalate.js, y mi borrador, o null)
 //   POST /:id/escalate  { mode, dest, …, step } → { ok, sent: false } (escalar) | { ok, sent: true, key, vendor, jira, warning? } (unir: escribe en Remedy)
