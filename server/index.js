@@ -59,6 +59,7 @@ import { createIssuesService } from './issues/service.js';
 import { issuesRoutes } from './issues/routes.js';
 import { createJiraWatch } from './issues/jira-watch.js';
 import { createJiraMock } from './issues/jira-mock.js';
+import { createJiraStates } from './issues/jira-states.js';
 import { createBacklogService } from './backlog/service.js';
 import { createWsAuth } from './chats/ws-auth.js';
 import { backlogRoutes } from './backlog/routes.js';
@@ -138,8 +139,11 @@ export const startBridge = async ({ env = process.env } = {}) => {
   // la foto, una sola para Issues y Backlog: de Remedy si está configurado y, si no, del CSV
   const remedy = createRemedyClient({ config: () => cleanRemedy(config.read().remedy) });
   const issuesSource = createRemedySource({ csv: createIssuesSource(workspace.issuesDir), remedy, log: console.warn });
-  // los Jira de los escalados del equipo, cada media hora (de momento, un Jira de prueba)
-  const jiraWatch = createJiraWatch({ source: issuesSource, jira: createJiraMock({ file: path.join(workspace.issuesDir, 'jira-prueba.json'), fs }), log: console.warn });
+  // Jira (⚙️ Credenciales → Jira: el real o el falso, npm run entorno-falso), para Métricas y para los escalados
+  const jira = createJira({ config: () => cleanJira(config.read().jira) });
+  // los Jira de los escalados del equipo, cada media hora; sin Jira configurado, los de prueba del fichero
+  const jiraStates = createJiraStates({ jira, fallback: createJiraMock({ file: path.join(workspace.issuesDir, 'jira-prueba.json'), fs }) });
+  const jiraWatch = createJiraWatch({ source: issuesSource, jira: jiraStates, log: console.warn });
   jiraWatch.start();
   const issues = createIssuesService({ source: issuesSource, platform, drafts, jira: jiraWatch, jiraUrl: () => config.read().jira?.baseUrl || '' });
   const backlog = createBacklogService({ source: issuesSource, platform });
@@ -175,7 +179,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
       repo: createRepository({ DatabaseSync, file: path.join(workspace.metricsDir, 'incidencias.sqlite'), fs }),
       source: createSnowflake({ loadSdk, config: () => cleanSnowflake(config.read().snowflake), certsHelpUrl: certsCfg.helpUrl, refreshCerts,
         onVpn: async () => !vpnCfg.probeHost || onVpn(lookup, vpnCfg.probeHost) }),
-      jira: createJira({ config: () => cleanJira(config.read().jira) }),
+      jira,
       fs,
       log: console.log,
     }), { json, readBody }),

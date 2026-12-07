@@ -27,7 +27,8 @@ import { toCode } from './text.js';
 export const PREVIOUS = -2;
 // Los que no son la solución: descartados y, aunque la #48 solo dice Discarded, también los cancelados (en Jira hay
 // 87 «Cancelado» con fecha de resolución que, si no, contarían como la solución final).
-const DISCARDED = new Set(['DISCARDED', 'DESCARTADO', 'DESCARTADA', 'CANCELADO', 'CANCELADA', 'CANCELLED', 'CANCELED']);
+export const DISCARDED = new Set(['DISCARDED', 'DESCARTADO', 'DESCARTADA', 'CANCELADO', 'CANCELADA', 'CANCELLED', 'CANCELED']);
+export const isDiscarded = (status) => DISCARDED.has(toCode(status));
 const NONE = { thesc: -1, tesc: -1, tcr: -1, tescr: -1, bad: false, jiraOpen: false, early: false, misrouted: false, discarded: false, moved: false, routes: [] };
 
 // i: { reported, resolved, open, escalated } de la issue; now: el minuto de la foto.

@@ -1,7 +1,7 @@
 // El vigía de Jira (#136): cada media hora, y al pulsar Refrescar, mira de golpe
 // los Jira de las issues pendientes del equipo y se queda con su estado.
-// jira.states(keys) → Map clave → { state, at }. Hasta mirar Jira con el token
-// de cada persona, es de prueba (jira-mock.js).
+// jira.states(keys) → Map clave → { state, at }: del Jira configurado (jira-states.js) o, sin
+// él, de prueba (jira-mock.js).
 import { pendingKeys } from './escalations.js';
 
 const EVERY_MS = 30 * 60000;
