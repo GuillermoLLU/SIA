@@ -12,30 +12,22 @@ const CLOSED = { key: 'SISUPAC-9809', from: [{ id: 'INC33', status: 'PENDING' }]
 const JIRA = { key: 'SISUPAC-9211', summary: 'Lentitud <packing>', status: 'En Cartera', priority: 'High', type: 'Incidencia', team: 'equipo-sisu', assignee: '', created: '2026-11-01 10:00:00', resolved: '', description: 'Va lento', comments: [{ by: 'Luis', at: '2026-11-03 09:00:00', text: 'Mirando' }], total: 1 };
 const D = { escalation: ESC[0], jira: JIRA, final: false, url: 'https://jira/browse/SISUPAC-9211', editable: true, missing: [], comments: false };
 
-test('la pestaña: cada Jira de su grupo, con su estado en Jira y las que lo llevan; vincular solo a uno vivo, de mi mesa y no vinculado', () => {
+test('la pestaña: solo los Jira vivos de su grupo, con su estado y las que lo llevan; vincular si es de mi mesa y no lo está ya', () => {
   const html = escalationsHtml({ escalations: [...ESC, CLOSED], editable: true });
   has(html, '<h4 class="iss-sub">Escalado del grupo</h4>');
-  has(html, 'vincúlala a un Jira vivo en lugar de escalar otra vez.');
   has(html, 'Lo llevan <b class="iss-mono">INC31</b> (pendiente), <b class="iss-mono">INC32</b> (asignada)');
   has(html, '<span class="el-state">En Cartera</span>');
-  has(html, '<span class="el-state final">Discarded · estado final</span>');
-  assert.equal((html.match(/data-el-link/g) || []).length, 1, 'ni el vinculado ni el descartado');
-  assert.equal((html.match(/>Ver Jira</g) || []).length, 3, 'verlos, todos');
+  assert.doesNotMatch(html, /SISUPAC-9809|Discarded/, 'el descartado no sale');
+  assert.equal((html.match(/data-el-link/g) || []).length, 1, 'el vinculado, sin «Vincular»');
+  assert.equal((html.match(/>Ver Jira</g) || []).length, 2);
   has(html, '<span class="el-badge">Vinculada</span>');
   assert.doesNotMatch(escalationsHtml({ escalations: ESC, editable: false }), /data-el-link/);
   assert.equal(escalationsHtml({ escalations: [] }), '');
   assert.equal(escalationsHtml({}), '');
 });
 
-test('la pestaña: todos en estado final o sin poder mirarlos en Jira, ninguno para vincular, y se dice por qué', () => {
-  const done = escalationsHtml({ escalations: [CLOSED, { ...CLOSED, key: 'X-1', jira: { missing: true } }], editable: true });
-  has(done, 'Los escalados de su grupo ya no están vivos (en estado final o no existen): no se vincula a ellos; si el problema sigue, escala de nuevo.');
-  has(done, '<span class="el-state final">No existe en Jira</span>');
-  assert.doesNotMatch(done, /data-el-link/);
-  const unknown = escalationsHtml({ escalations: [{ ...ESC[0], jira: null }], editable: true });
-  has(unknown, 'no se ha podido comprobar en Jira si siguen vivos');
-  has(unknown, 'Sin comprobar en Jira</span>');
-  assert.doesNotMatch(unknown, /data-el-link/);
+test('la pestaña: si ninguno es vinculable (en estado final, que no existe o sin poder mirarlo en Jira), no sale nada', () => {
+  assert.equal(escalationsHtml({ escalations: [CLOSED, { ...CLOSED, key: 'X-1', jira: { missing: true } }, { ...ESC[0], jira: null }], editable: true }), '');
   assert.deepEqual([alive(ESC[0]), alive(CLOSED), alive({ jira: null }), alive({ jira: { missing: true } })], [true, false, false, false]);
 });
 

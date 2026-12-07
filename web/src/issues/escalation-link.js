@@ -12,26 +12,20 @@ const fromText = (from) => from.map((f) => `<b class="iss-mono">${esc(f.id)}</b>
 // Solo se vincula a un escalado vivo (lo comprueba el bridge en Jira): e.jira { status, final } | { missing } |
 // null (sin Jira o sin respuesta: no se sabe)
 export const alive = (e) => !!e.jira && !e.jira.missing && !e.jira.final;
-const jiraState = (e) => (!e.jira ? '<span class="el-state unknown" title="Configura Jira en ⚙️ Credenciales → Jira o enciende el Sandbox">Sin comprobar en Jira</span>'
-  : e.jira.missing ? '<span class="el-state final">No existe en Jira</span>'
-  : `<span class="el-state${e.jira.final ? ' final' : ''}">${esc(e.jira.status)}${e.jira.final ? ' · estado final' : ''}</span>`);
 
-// En la pestaña: r.escalations [{ key, from, linked, jira }] y si es de mi mesa (r.editable)
+// En la pestaña: r.escalations [{ key, from, linked, jira }] y si es de mi mesa (r.editable). Solo los vivos: uno en
+// estado final, que no existe o que no se ha podido mirar en Jira no se enseña (no se puede vincular a él)
 export const escalationsHtml = (r) => {
-  const list = r.escalations || [];
+  const list = (r.escalations || []).filter(alive);
   if (!list.length) return '';
-  const live = list.filter(alive);
-  const intro = live.length ? `${list.length === 1 ? 'Una incidencia de su grupo ya está escalada' : 'Hay incidencias de su grupo ya escaladas'}: si es el mismo problema, vincúlala a un Jira vivo en lugar de escalar otra vez.`
-    : list.every((e) => e.jira) ? 'Los escalados de su grupo ya no están vivos (en estado final o no existen): no se vincula a ellos; si el problema sigue, escala de nuevo.'
-    : 'Su grupo tiene escalados, pero no se ha podido comprobar en Jira si siguen vivos: solo se vincula a uno vivo.';
   return `<h4 class="iss-sub">Escalado del grupo</h4>
-    <p class="iss-recur-state">${intro}</p>
-    <ul class="el-list">${list.map((e) => `<li class="el-item${e.linked ? ' linked' : ''}${e.jira?.final || e.jira?.missing ? ' final' : ''}">
-      <span class="el-key"><b class="iss-mono">${esc(e.key)}</b>${jiraState(e)}${e.linked ? '<span class="el-badge">Vinculada</span>' : ''}</span>
+    <p class="iss-recur-state">${list.length === 1 ? 'Una incidencia de su grupo ya está escalada' : 'Hay incidencias de su grupo ya escaladas'}: si es el mismo problema, vincúlala a ese Jira en lugar de escalar otra vez.</p>
+    <ul class="el-list">${list.map((e) => `<li class="el-item${e.linked ? ' linked' : ''}">
+      <span class="el-key"><b class="iss-mono">${esc(e.key)}</b><span class="el-state">${esc(e.jira.status)}</span>${e.linked ? '<span class="el-badge">Vinculada</span>' : ''}</span>
       <small>Lo ${e.from.length === 1 ? 'lleva' : 'llevan'} ${fromText(e.from)}</small>
       <span class="el-actions">
         <button type="button" class="lab-btn" data-el-open="${esc(e.key)}">Ver Jira</button>
-        ${r.editable && !e.linked && alive(e) ? `<button type="button" class="lab-btn primary" data-el-open="${esc(e.key)}" data-el-link>Vincular al escalado</button>` : ''}
+        ${r.editable && !e.linked ? `<button type="button" class="lab-btn primary" data-el-open="${esc(e.key)}" data-el-link>Vincular al escalado</button>` : ''}
       </span>
     </li>`).join('')}</ul>`;
 };
