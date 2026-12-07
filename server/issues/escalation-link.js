@@ -56,8 +56,14 @@ export const reopenTransition = (transitions) => transitions.find((t) => REOPEN.
 // lo último que dijo el equipo
 // El comentario de cierre: el último comentario del Jira. detail.comments: el más reciente primero → { by, at, text } | null
 export const closingComment = (detail) => detail?.comments?.[0] || null;
-// El diagnóstico que se propone: el comentario de cierre, tal cual, para retocarlo
-export const diagnosisFromJira = (detail) => closingComment(detail)?.text || '';
+// El diagnóstico de un escalado: «Diagnóstico del escalado de <Jira>: …». withDiagnosisPrefix lo pone si no está
+const prefixOf = (key) => `Diagnóstico del escalado de ${key}: `;
+export const withDiagnosisPrefix = (key, text) => {
+  const t = String(text || '').trim();
+  return t.toLowerCase().startsWith(prefixOf(key).trim().toLowerCase()) ? t : `${prefixOf(key)}${t}`;
+};
+// El que se propone: con el comentario de cierre del Jira (key: la clave de su número de proveedor), para retocarlo
+export const diagnosisFromJira = (detail, key = detail?.key) => (detail ? `${prefixOf(key)}${closingComment(detail)?.text || ''}` : '');
 
 // El número de proveedor con la clave delante; si con lo que tenía no cabe, solo la clave
 export const vendorWith = (current, key) => {

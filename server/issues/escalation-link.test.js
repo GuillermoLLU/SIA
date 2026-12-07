@@ -61,7 +61,7 @@ test('el comentario de cierre: el último comentario del Jira', async () => {
     { by: 'Escritura', at: '2026-12-07 18:10:00', text: 'Reclamación de soporte por INC1: ¿novedades?' },
   ] };
   assert.equal(closingComment(detail).text, 'Corregido el filtro de la consulta');
-  assert.equal(diagnosisFromJira(detail), 'Corregido el filtro de la consulta');
+  assert.equal(diagnosisFromJira(detail, 'ERA-4178'), 'Diagnóstico del escalado de ERA-4178: Corregido el filtro de la consulta');
   assert.equal(closingComment({ comments: [] }), null);
   assert.equal(diagnosisFromJira(null), '');
 });

@@ -25,22 +25,35 @@ export const statusChanges = (audit) => String(audit || '').split(' | ')
 // cambio de responsable, no se sabe de quién era en cada momento: who va null.
 // Un cambio de responsable y uno de estado del mismo instante (una sola escritura
 // en Remedy) van primero el responsable: en Remedy, En curso es de alguien.
-// → [{ at, from: { status, who }, to: { status, who } }]; who '' es la cola (nadie).
-const MOVE = /^(Status|Assignee):\s?(.*?)\s→\s?(.*)$/;
+// El motivo (Status_Reason, p. ej. el de Pendiente) va con el estado: no es un paso aparte, sino el del cambio de
+// estado del mismo instante (reason; '' sin motivo).
+// → [{ at, from: { status, who, reason }, to: { status, who, reason } }]; who '' es la cola (nadie).
+const MOVE = /^(Status_Reason|Status|Assignee):\s?(.*?)\s→\s?(.*)$/;
+const ORDER = { Assignee: 0, Status: 1, Status_Reason: 2 };   // del mismo instante: el responsable, el estado y su motivo
 export const statusHistory = (audit, status, assignee) => {
   const moves = entries(audit)
     .map((e) => ({ full: e.at.trim(), m: e.text.trim().match(MOVE) }))
     .filter((e) => e.m)
-    .sort((a, b) => a.full.localeCompare(b.full) || (a.m[1] === 'Assignee' ? -1 : 0) + (b.m[1] === 'Assignee' ? 1 : 0))
-    .map(({ full, m: [, field, from, to] }) => ({ at: minute(full), field, from: from.trim(), to: to.trim() }));
+    .sort((a, b) => a.full.localeCompare(b.full) || ORDER[a.m[1]] - ORDER[b.m[1]])
+    .map(({ full, m: [, field, from, to] }) => ({ full, at: minute(full), field, from: from.trim(), to: to.trim() }));
   const known = moves.some((m) => m.field === 'Assignee');
   const first = (field, now) => moves.find((m) => m.field === field)?.from ?? now;
-  let cur = { status: first('Status', status), who: known ? first('Assignee', assignee) : null };
-  return moves.map(({ at, field, to }) => {
+  let cur = { status: first('Status', status), who: known ? first('Assignee', assignee) : null, reason: first('Status_Reason', '') };
+  const out = [];
+  let lastFull = null;
+  for (const { full, at, field, to } of moves) {
+    if (field === 'Status_Reason') {
+      cur = { ...cur, reason: to };
+      // el motivo del cambio de estado del mismo instante
+      if (out.length && lastFull === full) out[out.length - 1] = { ...out[out.length - 1], to: cur };
+      continue;
+    }
     const from = cur;
-    cur = field === 'Status' ? { ...cur, status: to } : { ...cur, who: to };
-    return { at, from, to: cur };
-  });
+    cur = field === 'Status' ? { ...cur, status: to, ...(from.status !== to ? { reason: '' } : {}) } : { ...cur, who: to };
+    out.push({ at, from, to: cur });
+    lastFull = full;
+  }
+  return out;
 };
 
 // WORKLOG_DETAIL: las notas de trabajo, troceadas con entries (shared/remedy-entries.js).

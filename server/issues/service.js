@@ -20,7 +20,7 @@ import { takeValues, startSteps, START_TAG } from './take.js';
 import { recurrenceOf, searchFilters, groupPlan, centerNames, noRecurrenceNote, cardOf } from './recurrence.js';
 import { DONE, PERIODS, periodOf, backgroundOf, groupBackground, groupBackgroundNote, relatedBackgroundNote, noBackgroundNote } from './background.js';
 import { splitTitle, titleMax, cleanCategorization, categorizationValues, catalogFor } from './categorization.js';
-import { groupEscalations, linkValues, linkNote, jiraComment, ticketOf, isFinal, finalText, DONE_REMEDY, LINK_TAG, LINK_NOTES, LINKABLE, VENDOR_REASON, centerNotice, reopenTransition, diagnosisFromJira, closingComment } from './escalation-link.js';
+import { groupEscalations, linkValues, linkNote, jiraComment, ticketOf, isFinal, finalText, DONE_REMEDY, LINK_TAG, LINK_NOTES, LINKABLE, VENDOR_REASON, centerNotice, reopenTransition, diagnosisFromJira, closingComment, withDiagnosisPrefix } from './escalation-link.js';
 
 const WEEKS = 12;
 const MAX_RELATE = 20;   // incidencias que se relacionan de una vez
@@ -422,7 +422,7 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       if (!key) throw fail('Esta incidencia no lleva un Jira en su número de proveedor.', 404);
       let detail = null, jiraError = '';
       try { detail = await jiraApi.detail(key); if (!detail) jiraError = `${key} no existe en Jira (o no se puede ver).`; } catch (e) { jiraError = e.message; }
-      return { key, jira: detail, ...(jiraError ? { jiraError } : {}), url: jiraUrl() ? `${jiraUrl().replace(/\/+$/, '')}/browse/${key}` : '', diagnosis: diagnosisFromJira(detail), closing: closingComment(detail) };
+      return { key, jira: detail, ...(jiraError ? { jiraError } : {}), url: jiraUrl() ? `${jiraUrl().replace(/\/+$/, '')}/browse/${key}` : '', diagnosis: diagnosisFromJira(detail, key), closing: closingComment(detail) };
     },
     // Establecer el diagnóstico (cuando el escalado ya ha respondido): la nota [DIAGNOSTICO] en Seguimiento y en
     // Remedy → { ok, warning? }
@@ -430,8 +430,16 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       if (typeof text !== 'string' || !text.trim() || text.length > MAX_TEXT) throw fail('Escribe el diagnóstico.');
       const issue = await mine(who, id, 'diagnosticar');
       if (!OPEN.has(issue.status)) throw fail('Esta incidencia ya está resuelta o cerrada.', 409);
-      const saved = await addNote(who, id, { body: text.trim(), visibility: 'internal', tag: 'DIAGNOSTICO' });
-      return { ok: true, ...(saved.warning ? { warning: saved.warning } : {}) };
+      // el de un escalado: «Diagnóstico del escalado de <Jira>: …» (si se ha borrado el principio, se pone)
+      const key = jiraKey(issue.vendorTicket)?.key;
+      const saved = await addNote(who, id, { body: key ? withDiagnosisPrefix(key, text) : text.trim(), visibility: 'internal', tag: 'DIAGNOSTICO' });
+      const warnings = saved.warning ? [saved.warning] : [];
+      // con el diagnóstico, vuelve a trabajarse: de Pendiente a En curso, a nombre de quien la tiene
+      let started = false;
+      if (issue.status === 'PENDING') {
+        try { started = await source.write(id, { Status: 'In Progress', ...(issue.assignee ? {} : { Assignee: who.user.name }) }); } catch (e) { warnings.push(`Diagnóstico anotado, pero no pasó a En curso en Remedy: ${e.message}`); }
+      }
+      return { ok: true, started, ...(warnings.length ? { warning: warnings.join(' ') } : {}) };
     },
     // Reabrir el escalado si la solución no convence: solo uno resuelto. En Remedy, la nota [ACTUALIZAR ESCALADO] con
     // el motivo; en Jira, con jiraComments() (de momento, el Sandbox), lo devuelve a un estado abierto

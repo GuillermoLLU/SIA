@@ -78,10 +78,25 @@ test('statusHistory: de la cola a una persona y después a En curso, con quién 
     '2026-12-05 10:00:00.000 - escritura - Assignee:  → Ana López',
   ].join(' | ');
   assert.deepEqual(statusHistory(audit, 'IN_PROGRESS', 'Ana López'), [
-    { at: '2026-12-05 10:00', from: { status: 'Assigned', who: '' }, to: { status: 'Assigned', who: 'Ana López' } },
-    { at: '2026-12-05 10:30', from: { status: 'Assigned', who: 'Ana López' }, to: { status: 'In Progress', who: 'Ana López' } },
+    { at: '2026-12-05 10:00', from: { status: 'Assigned', who: '', reason: '' }, to: { status: 'Assigned', who: 'Ana López', reason: '' } },
+    { at: '2026-12-05 10:30', from: { status: 'Assigned', who: 'Ana López', reason: '' }, to: { status: 'In Progress', who: 'Ana López', reason: '' } },
   ]);
   assert.deepEqual(toIssue(row({ AUDIT_DETAIL: audit })).history.length, 2);
+});
+
+test('statusHistory: el motivo de Pendiente va con su cambio de estado (no es un paso aparte); al salir de Pendiente, sin motivo', () => {
+  const audit = [
+    '2026-12-07 18:00:00.000 - escritura - Status: In Progress → Pending',
+    '2026-12-07 18:00:00.000 - escritura - Status_Reason:  → Third Party Vendor Action Reqd',
+    '2026-12-07 17:00:00.000 - escritura - Assignee:  → Javi',
+    '2026-12-08 09:00:00.000 - escritura - Status: Pending → In Progress',
+    '2026-12-08 09:00:00.000 - escritura - Status_Reason: Third Party Vendor Action Reqd → ',
+  ].join(' | ');
+  assert.deepEqual(statusHistory(audit, 'IN_PROGRESS', 'Javi').map(({ from, to }) => [from.status, from.who, from.reason, to.status, to.who, to.reason]), [
+    ['In Progress', '', '', 'In Progress', 'Javi', ''],
+    ['In Progress', 'Javi', '', 'Pending', 'Javi', 'Third Party Vendor Action Reqd'],
+    ['Pending', 'Javi', 'Third Party Vendor Action Reqd', 'In Progress', 'Javi', ''],
+  ]);
 });
 
 test('statusHistory: sin cambios de responsable en el historial, no se sabe de quién era (who null)', () => {

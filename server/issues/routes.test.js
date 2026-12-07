@@ -953,17 +953,26 @@ test('la ficha de una escalada lleva el estado de su Jira (del vigía); su Jira,
   assert.deepEqual((await s.call('GET', ['INC60'])).body.issue.jira, { key: 'ERA-4178', state: 'resolved', at: '2026-12-07 18:17', status: 'Resolved' });
   assert.equal((await s.call('GET', ['INC1'])).body.issue.jira, undefined, 'sin escalar, nada');
   const j = (await s.call('GET', ['INC60', 'jira'])).body;
-  assert.deepEqual([j.key, j.jira.status, j.url, j.diagnosis], ['ERA-4178', 'Resolved', 'https://jira/browse/ERA-4178', 'Era el filtro de la consulta']);
+  assert.deepEqual([j.key, j.jira.status, j.url, j.diagnosis], ['ERA-4178', 'Resolved', 'https://jira/browse/ERA-4178', 'Diagnóstico del escalado de ERA-4178: Era el filtro de la consulta']);
   assert.deepEqual(j.closing, { by: 'Luis', at: '2026-12-07 18:17:00', text: 'Era el filtro de la consulta' });
   assert.equal((await s.call('GET', ['INC1', 'jira'])).status, 404);
 });
 
 test('establecer el diagnóstico: la nota [DIAGNOSTICO]; vacío o de otra persona, no', async () => {
   const s = setup([], { issues: ESCALATED });
-  assert.deepEqual((await s.call('POST', ['INC60', 'diagnosis'], { text: ' Era el filtro ' })).body, { ok: true });
-  assert.deepEqual(s.calls.find(([fn]) => fn === 'platform_add_issue_note')[1], { p_issue: 'INC60', p_body: 'Era el filtro', p_visibility: 'internal', p_tag: 'DIAGNOSTICO' });
+  assert.deepEqual((await s.call('POST', ['INC60', 'diagnosis'], { text: ' Era el filtro ' })).body, { ok: true, started: true });
+  assert.deepEqual(s.calls.find(([fn]) => fn === 'platform_add_issue_note')[1], { p_issue: 'INC60', p_body: 'Diagnóstico del escalado de ERA-4178: Era el filtro', p_visibility: 'internal', p_tag: 'DIAGNOSTICO' });
   assert.equal((await s.call('POST', ['INC60', 'diagnosis'], { text: ' ' })).status, 400);
   assert.equal((await s.call('POST', ['INC1', 'diagnosis'], { text: 'x' })).status, 403);
+  // vuelve a En curso en Remedy (ya tiene responsable: no se toca); con el principio ya escrito, no se repite
+  assert.deepEqual(s.writes.filter((w) => w[0] === 'INC60'), [['INC60', { Status: 'In Progress' }]]);
+  const again = setup([], { issues: ESCALATED });
+  await again.call('POST', ['INC60', 'diagnosis'], { text: 'Diagnóstico del escalado de ERA-4178: el filtro' });
+  assert.equal(again.calls.find(([fn]) => fn === 'platform_add_issue_note')[1].p_body, 'Diagnóstico del escalado de ERA-4178: el filtro');
+  // sin responsable en Remedy, pasa a nombre de quien la tiene en SIA
+  const nobody = setup([{ issue_id: 'INC61', user_id: 'u-ana', user_name: 'Ana López' }], { issues: [...ISSUES, issue('INC61', { status: 'PENDING', assignee: '', vendorTicket: 'ERA-4178' })] });
+  await nobody.call('POST', ['INC61', 'diagnosis'], { text: 'x' });
+  assert.deepEqual(nobody.writes.filter((w) => w[0] === 'INC61'), [['INC61', { Status: 'In Progress', Assignee: 'Ana López' }]]);
 });
 
 test('reabrir el escalado: con el Sandbox, el Jira vuelve a un estado abierto y se comenta; en Remedy, [ACTUALIZAR ESCALADO]; sin él, solo la nota', async () => {

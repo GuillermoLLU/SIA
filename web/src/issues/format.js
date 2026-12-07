@@ -101,9 +101,19 @@ export const statusInfo = (i) => ({
 // («Asignada (cola) → Asignada (Ana López)», «Asignada (Ana López) → En curso (Ana López)»).
 // Sin responsable es la cola; si Remedy no dice de quién era (who null), solo el estado.
 // Sin history (una foto de antes), los cambios de estado de siempre. → [{ at, text }]
-const stateOf = ({ status, who }) => `${STATUS_ES[status] || status}${who === null || who === undefined ? '' : ` (${who || 'cola'})`}`;
+// En Pendiente, entre paréntesis a quién espera (su motivo en Remedy: «proveedor externo», «cliente»), no la persona
+const PENDING_FOR = [[/vendor|supplier|third|escalat|ssgg|purchase|infrastructure/i, 'proveedor externo'], [/client|customer|local site|request information/i, 'cliente']];
+export const pendingFor = (reason) => (reason ? PENDING_FOR.find(([re]) => re.test(reason))?.[1] || String(reason).toLowerCase() : '');
+const stateOf = ({ status, who, reason }) => {
+  if (/^pending$/i.test(status) && pendingFor(reason)) return `${STATUS_ES[status] || status} (${pendingFor(reason)})`;
+  return `${STATUS_ES[status] || status}${who === null || who === undefined ? '' : ` (${who || 'cola'})`}`;
+};
+// (si el historial no trae el motivo del último paso a Pendiente y sigue Pendiente, el suyo de ahora: i.reason)
 export const historyLines = (i) => (i.history?.length
-  ? i.history.map(({ at, from, to }) => ({ at, text: `${stateOf(from)} → ${stateOf(to)}` }))
+  ? i.history.map(({ at, from, to }, n, all) => {
+    const now = n === all.length - 1 && /^pending$/i.test(to.status) && !to.reason && /^pending$/i.test(i.status || '') ? { ...to, reason: i.reason || '' } : to;
+    return { at, text: `${stateOf(from)} → ${stateOf(now)}` };
+  })
   : (i.changes || []).map(([at, a, b]) => ({ at, text: `${a && a !== b ? `${STATUS_ES[a] || a} → ` : ''}${STATUS_ES[b] || b}` })));
 
 // La pestaña Categorización: la de producto en tres niveles y su nombre, y la operacional,

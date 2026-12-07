@@ -150,3 +150,25 @@ test('categorizationGroups: producto en tres niveles y su nombre, y la operacion
   ]);
   assert.deepEqual(categorizationGroups({ category: 'AYS CENTRO › SGA' })[0].rows.slice(0, 2), [['Nivel 1', 'AYS CENTRO'], ['Nivel 2', 'SGA']]);
 });
+
+test('historyLines: el paso a Pendiente dice a quién espera (proveedor externo o cliente), no la persona', () => {
+  const history = [
+    { at: '2026-12-07 18:00', from: { status: 'In Progress', who: 'Javi', reason: '' }, to: { status: 'Pending', who: 'Javi', reason: 'Third Party Vendor Action Reqd' } },
+    { at: '2026-12-08 09:00', from: { status: 'Pending', who: 'Javi', reason: 'Third Party Vendor Action Reqd' }, to: { status: 'In Progress', who: 'Javi', reason: '' } },
+    { at: '2026-12-09 10:00', from: { status: 'In Progress', who: 'Javi', reason: '' }, to: { status: 'Pending', who: 'Javi', reason: 'Client Action Required' } },
+    { at: '2026-12-09 11:00', from: { status: 'In Progress', who: 'Javi' }, to: { status: 'Pending', who: 'Javi' } },
+  ];
+  assert.deepEqual(historyLines({ history }).map((l) => l.text), [
+    'En curso (Javi) → Pendiente (proveedor externo)',
+    'Pendiente (proveedor externo) → En curso (Javi)',
+    'En curso (Javi) → Pendiente (cliente)',
+    'En curso (Javi) → Pendiente (Javi)',
+  ]);
+});
+
+test('historyLines: sin el motivo en el historial, el último paso a Pendiente usa el suyo de ahora', () => {
+  const history = [{ at: '2026-11-20 10:00', from: { status: 'In Progress', who: 'Javi' }, to: { status: 'Pending', who: 'Javi' } }];
+  assert.deepEqual(historyLines({ status: 'PENDING', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD', history }).map((l) => l.text), ['En curso (Javi) → Pendiente (proveedor externo)']);
+  assert.deepEqual(historyLines({ status: 'PENDING', reason: 'CLIENT_ACTION_REQUIRED', history }).map((l) => l.text), ['En curso (Javi) → Pendiente (cliente)']);
+  assert.deepEqual(historyLines({ status: 'IN_PROGRESS', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD', history }).map((l) => l.text), ['En curso (Javi) → Pendiente (Javi)'], 'ya no sigue Pendiente: no se sabe');
+});

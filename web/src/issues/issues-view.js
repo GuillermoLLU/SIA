@@ -463,10 +463,11 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
         return toast?.('Mensaje al centro en Seguimiento. Cuando conectemos SIGLO, le llegará y la issue pasará a Pendiente (cliente).');
       }
       if (key === 'diagnose') {
-        const r = await api.diagnose(opened, values.text);
+        const id = opened;
+        const r = await api.diagnose(id, values.text);
         closeAction();
-        await notes.refresh();
-        return toast?.(r.warning || 'Diagnóstico anotado ([DIAGNOSTICO]). Ya puedes resolver la incidencia.');
+        await openIssue(id);   // vuelve a En curso: se relee entera
+        return toast?.(r.warning || `Diagnóstico anotado ([DIAGNOSTICO])${r.started ? ' y de nuevo En curso' : ''}. Ya puedes resolver la incidencia.`);
       }
       if (key === 'reopen') {
         const id = opened;
