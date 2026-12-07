@@ -45,7 +45,7 @@ test('withTeamNotes: las de SIA con etiqueta y no privadas, como notas de trabaj
 });
 
 test('se pueden etiquetar desde SIA todas las notas que piden Resolver y Escalar, salvo las de recurrencia y antecedentes', () => {
-  for (const tag of ['SITUACION INICIAL', 'MAJOR INCIDENT', 'ANALISIS', 'DIAGNOSTICO', 'SERVREST', 'RESOLUCION']) {
+  for (const tag of ['SITUACION INICIAL', 'MAJOR INCIDENT', 'ANALISIS', 'DIAGNOSTICO', 'SERVREST']) {
     assert.equal(noteInput({ body: 'x', tag }).tag, tag);
   }
 });
@@ -75,4 +75,15 @@ test('las notas de recurrencia y antecedentes no se escriben a mano: ni con su e
   }
   assert.equal(noteInput({ body: 'Mirados los antecedentes' }).error, undefined, 'hablar de ellos, sí');
   assert.equal(noteInput({ body: 'Mirada la recurrencia en Remedy' }).error, undefined, 'hablar de ella, sí');
+});
+
+test('las notas de escalado y de resolución tampoco se escriben a mano: las deja SIA al vincular, al escalar o al resolver', () => {
+  for (const note of [{ body: 'x', tag: 'ESCALADO' }, { body: 'x', tag: 'ACTUALIZAR ESCALADO' }, { body: 'x', tag: 'NUEVO ESCALADO' }, { body: '[Actualizar  escalado] x' }, { body: ' [nuevo escalado] y' }, { body: '[ESCALADO] z' }]) {
+    assert.equal(noteInput(note).error, 'La nota de escalado la deja SIA al vincularla a un escalado (Actualizar escalado) o al crearlo en Escalar (Nuevo escalado).', JSON.stringify(note));
+  }
+  for (const note of [{ body: 'x', tag: 'RESOLUCION' }, { body: '[RESOLUCIÓN] Se libera' }, { body: '[resolucion] x' }]) {
+    assert.equal(noteInput(note).error, 'La nota de resolución la deja Resolver, al resolverla.', JSON.stringify(note));
+  }
+  assert.equal(noteInput({ body: 'Pendiente de la resolución del escalado' }).error, undefined, 'hablar de ellas, sí');
+  assert.equal(noteInput({ body: 'x', tag: 'INF' }).tag, 'INF');
 });

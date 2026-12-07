@@ -325,7 +325,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
     const fresh = await api.desk().catch(() => null);
     closeAction();
     crossfade(() => { if (fresh) { data = fresh; now = new Date(); } renderDesk(); root.scrollTop = 0; });
-    toast?.('Informe enviado e incidencia resuelta. De momento no sale hacia Remedy (falta conectar SIGLO).');
+    toast?.('Nota de resolución ([RESOLUCION]) anotada en Remedy. El resto del cierre aún no sale hacia Remedy (falta conectar SIGLO).');
   } });
 
   // Escalar vive en su módulo (escalate-view.js), con el catálogo y los tickets abiertos de prueba
@@ -338,7 +338,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
     crossfade(() => { if (fresh) { data = fresh; now = new Date(); } renderDesk(); root.scrollTop = 0; });
     toast?.(mode === 'link'
       ? result?.warning || `Unida a ${target}${rootCause ? '' : ': Pendiente de proveedor'} en Remedy${result?.jira === 'commented' ? ', y comentado en el Jira' : ''}.`
-      : `Escalada a ${target}${rootCause ? ' por la causa raíz' : ''}. De momento no sale hacia Remedy (falta conectar SIGLO).`);
+      : result?.warning || `Escalada a ${target}${rootCause ? ' por la causa raíz' : ''}: nota [NUEVO ESCALADO]${rootCause ? '' : ' y Pendiente (proveedor)'} en Remedy. El Jira aún no se crea (falta conectar SIGLO).`);
   } });
 
   const openAction = async (key) => {

@@ -32,6 +32,7 @@ export const createEscalator = (root, { api, dialogs, toast, dests, tickets, onE
   const saveNow = (f) => {
     const label = f.querySelector('[data-autosave]');
     const id = opened, fields = values(f);
+    if (!link) fields.target = targetOf(fields, dests);   // el destino con su nombre, para la nota [NUEVO ESCALADO]
     return enqueue(() => api.saveEscalateDraft(id, fields)
       .then(({ at }) => { label.textContent = `Borrador guardado ${localShort(at)}`; })
       .catch((e) => { label.textContent = `No se ha podido guardar el borrador: ${e.message}`; }));

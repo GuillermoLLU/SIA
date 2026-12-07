@@ -18,7 +18,7 @@ export const VISIBILITIES = ['private', 'internal', 'public'];
 
 // Las etiquetas que se pueden poner desde la barra de Seguimiento (el bridge
 // valida estas y las de llamada, server/issues/notes.js), con su nombre. La de
-// recurrencia y la de antecedentes no: las deja la pestaña Relaciones.
+// recurrencia, antecedentes, escalado y resolución no: las deja SIA.
 export const NOTE_TAGS = [
   { code: 'SITUACION INICIAL', label: 'Situación inicial' },
   { code: 'MAJOR INCIDENT', label: 'Incidente mayor', critical: true },
@@ -26,17 +26,15 @@ export const NOTE_TAGS = [
   { code: 'DIAGNOSTICO', label: 'Diagnóstico' },
   { code: 'ACT', label: 'Actualización' },
   { code: 'INF', label: 'Información' },
-  { code: 'ESCALADO', label: 'Escalado' },
   { code: 'SERVREST', label: 'Servicio restablecido', critical: true },
-  { code: 'RESOLUCION', label: 'Resolución' },
 ];
 // Las de la barra de una issue: incidente mayor y servicio restablecido, solo en una crítica
 // (el bridge también lo comprueba)
 export const noteTags = (critical) => NOTE_TAGS.filter((t) => critical || !t.critical);
-// las que no se ofrecen en la barra, pero se leen: las de recurrencia y antecedentes (las deja la
-// pestaña Relaciones), las de llamada (se registran con el botón «Llamada» de la issue, call.js) y
+// las que no se ofrecen en la barra, pero se leen: las que deja SIA (recurrencia y antecedentes, la pestaña
+// Relaciones; escalado, al vincular o al crear el escalado; resolución, Resolver), las de llamada (se registran con el botón «Llamada» de la issue, call.js) y
 // otras de Remedy
-const READ_ONLY = { RECURRENCIA: 'Recurrencia', ANTECEDENTES: 'Antecedentes', CALLOK: 'Llamada atendida', CALLKO: 'Llamada sin respuesta', RESOLUTION: 'Resolución', REAP: 'Reapertura', TOOLS: 'Herramientas' };
+const READ_ONLY = { RECURRENCIA: 'Recurrencia', ANTECEDENTES: 'Antecedentes', ESCALADO: 'Escalado', 'ACTUALIZAR ESCALADO': 'Actualizar escalado', 'NUEVO ESCALADO': 'Nuevo escalado', RESOLUCION: 'Resolución', CALLOK: 'Llamada atendida', CALLKO: 'Llamada sin respuesta', RESOLUTION: 'Resolución', REAP: 'Reapertura', TOOLS: 'Herramientas' };
 
 // La etiqueta como se guarda: en mayúsculas y sin tildes («Análisis» → «ANALISIS»).
 const code = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();

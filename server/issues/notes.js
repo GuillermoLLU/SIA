@@ -12,16 +12,27 @@ export const EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;
 const VISIBILITIES = ['private', 'internal', 'public'];
 // Las etiquetas del método del equipo, las mismas que pone en Remedy delante de
 // la nota («[ANALISIS] …»). Opcionales. Están todas las que piden Resolver y
-// Escalar (resolve.js), para poder completarlas desde SIA, salvo las de recurrencia y antecedentes.
-const NOTE_TAGS = ['SITUACION INICIAL', 'MAJOR INCIDENT', 'ANALISIS', 'DIAGNOSTICO', 'ACT', 'INF', 'ESCALADO', 'CALLOK', 'CALLKO', 'SERVREST', 'RESOLUCION'];
-// Las notas [RECURRENCIA] y [ANTECEDENTES] son obligatorias, pero no se escriben a mano: las deja la
-// pestaña Relaciones («Buscar relaciones») al relacionar las incidencias, al registrar los antecedentes
-// del grupo o al decir que no los hay (recurrence.js, background.js). Ni con la etiqueta ni escrita delante.
-const BY_TAB = { RECURRENCIA: 'recurrencia', ANTECEDENTES: 'antecedentes' };
-const TAB_PREFIX = /^\s*\[\s*(RECURRENCIA|ANTECEDENTES)\s*\]/i;
-export const tabOnly = (what) => `La nota de ${what} la deja la pestaña Relaciones: usa «Buscar relaciones».`;
+// Escalar (resolve.js), para poder completarlas desde SIA, salvo las que deja SIA (BY_SIA).
+const NOTE_TAGS = ['SITUACION INICIAL', 'MAJOR INCIDENT', 'ANALISIS', 'DIAGNOSTICO', 'ACT', 'INF', 'CALLOK', 'CALLKO', 'SERVREST'];
+// Las notas que no se escriben a mano, ni con la etiqueta ni escrita delante: las deja SIA al hacer lo suyo.
+// - [RECURRENCIA] y [ANTECEDENTES]: la pestaña Relaciones («Buscar relaciones»: recurrence.js, background.js);
+// - [ACTUALIZAR ESCALADO]: al vincularla a un escalado (Relaciones, o unir en Escalar: escalation-link.js), y
+//   [NUEVO ESCALADO], al crear uno desde cero en Escalar; [ESCALADO], la de antes, tampoco;
+// - [RESOLUCION]: al resolver, con Resolver (resolve.js).
+const RELATIONS = 'la pestaña Relaciones: usa «Buscar relaciones»';
+const ESCALATE = 'SIA al vincularla a un escalado (Actualizar escalado) o al crearlo en Escalar (Nuevo escalado)';
+const BY_SIA = {
+  RECURRENCIA: ['recurrencia', RELATIONS], ANTECEDENTES: ['antecedentes', RELATIONS],
+  ESCALADO: ['escalado', ESCALATE], 'ACTUALIZAR ESCALADO': ['escalado', ESCALATE], 'NUEVO ESCALADO': ['escalado', ESCALATE],
+  RESOLUCION: ['resolución', 'Resolver, al resolverla'],
+};
+const SIA_PREFIX = /^\s*\[\s*(RECURRENCIA|ANTECEDENTES|ESCALADO|ACTUALIZAR\s+ESCALADO|NUEVO\s+ESCALADO|RESOLUCI.?N)\s*\]/i;
+export const siaOnly = ([what, by]) => `La nota de ${what} la deja ${by}.`;
+export const tabOnly = (what) => siaOnly([what, RELATIONS]);
 export const RECURRENCE_ONLY = tabOnly('recurrencia');
 export const BACKGROUND_ONLY = tabOnly('antecedentes');
+// la etiqueta escrita delante, como la guarda SIA (sin tildes y con un espacio)
+const prefixTag = (body) => body.match(SIA_PREFIX)?.[1].toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
 // las de una incidencia crítica (si es mayor incidente y el servicio restablecido): en otra no valen
 export const CRITICAL_TAGS = new Set(['MAJOR INCIDENT', 'SERVREST']);
 export const tagProblem = (tag, issue) => (CRITICAL_TAGS.has(tag) && issue && issue.priority !== 'CRITICAL'
@@ -31,8 +42,8 @@ export const tagProblem = (tag, issue) => (CRITICAL_TAGS.has(tag) && issue && is
 export const noteInput = ({ body, visibility = 'internal', tag = null } = {}) => {
   if (typeof body !== 'string' || !body.trim()) return { error: 'Escribe la nota.' };
   if (!VISIBILITIES.includes(visibility)) return { error: 'Una nota es privada, interna o pública.' };
-  const byTab = BY_TAB[tag] || BY_TAB[body.match(TAB_PREFIX)?.[1].toUpperCase()];
-  if (byTab) return { error: tabOnly(byTab) };
+  const bySia = BY_SIA[tag] || BY_SIA[prefixTag(body)];
+  if (bySia) return { error: siaOnly(bySia) };
   if (tag && !NOTE_TAGS.includes(tag)) return { error: 'Esa etiqueta no existe.' };
   return { body: body.trim(), visibility, tag: tag || null };
 };

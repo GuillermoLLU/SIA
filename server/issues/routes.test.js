@@ -167,8 +167,8 @@ test('notas: añadir devuelve el id; vacía, 400; el histórico, aparte', async 
   const { call, calls } = setup();
   assert.deepEqual((await call('POST', ['INC1', 'notes'], { body: ' El centro confirma. ' })).body, { id: 9, remedy: true });
   assert.deepEqual(calls.at(-1), ['platform_add_issue_note', { p_issue: 'INC1', p_body: 'El centro confirma.', p_visibility: 'internal', p_tag: null }]);
-  await call('POST', ['INC1', 'notes'], { body: 'Os escribimos.', visibility: 'public', tag: 'ESCALADO' });
-  assert.deepEqual(calls.at(-1), ['platform_add_issue_note', { p_issue: 'INC1', p_body: 'Os escribimos.', p_visibility: 'public', p_tag: 'ESCALADO' }]);
+  await call('POST', ['INC1', 'notes'], { body: 'Os escribimos.', visibility: 'public', tag: 'INF' });
+  assert.deepEqual(calls.at(-1), ['platform_add_issue_note', { p_issue: 'INC1', p_body: 'Os escribimos.', p_visibility: 'public', p_tag: 'INF' }]);
   const n = calls.length;
   assert.equal((await call('POST', ['INC1', 'notes'], { body: '   ' })).status, 400);
   assert.equal((await call('POST', ['INC1', 'notes'], {})).status, 400);
@@ -351,7 +351,7 @@ test('confirmar Resolver: lo comprueba todo otra vez y, si cumple, borra el borr
   assert.deepEqual([badCat.status, badCat.body.error], [400, 'Esa categoría no está en la lista.']);
   assert.equal((await call('POST', ['INC4', 'resolve'], 'texto')).status, 400);
   assert.notEqual((await call('GET', ['INC4', 'resolve'])).body.draft, null);   // nada de eso borra el borrador
-  assert.deepEqual((await call('POST', ['INC4', 'resolve'], SEND)).body, { ok: true, sent: false });
+  assert.deepEqual((await call('POST', ['INC4', 'resolve'], SEND)).body, { ok: true, sent: false, note: true });
   assert.equal((await call('GET', ['INC4', 'resolve'])).body.draft, null);
 });
 
@@ -369,13 +369,13 @@ test('abrir Escalar: las notas que pide y las que faltan; el borrador va y vuelv
   assert.equal((await call('GET', ['INC8', 'escalate'])).body.check.analysis.text, 'hecho');
   assert.equal((await call('POST', ['INC10', 'escalate'], ESC)).status, 409);
   assert.deepEqual((await call('PUT', ['INC7', 'escalate', 'draft'], ESC)).body, { at: 'at' });
-  assert.deepEqual((await call('GET', ['INC7', 'escalate'])).body.draft, { mode: 'escalate', dest: 'sisupac', destOther: '', linked: '', linkedOther: '', reason: 'Timeouts', jiraPriority: '', sent: '', mins: '', comment: '', step: 4 });
+  assert.deepEqual((await call('GET', ['INC7', 'escalate'])).body.draft, { mode: 'escalate', dest: 'sisupac', destOther: '', linked: '', linkedOther: '', reason: 'Timeouts', jiraPriority: '', sent: '', mins: '', comment: '', target: '', step: 4 });
   assert.equal((await call('GET', ['INC7', 'resolve'])).body.draft, null);   // el de Resolver es otro
   assert.equal((await call('PUT', ['INC7', 'escalate', 'draft'], { step: '9' })).status, 400);
   assert.equal((await call('POST', ['INC7', 'escalate'], { ...ESC, reason: ' ' })).status, 400);
-  assert.deepEqual((await call('POST', ['INC7', 'escalate'], ESC)).body, { ok: true, sent: false });
+  assert.deepEqual((await call('POST', ['INC7', 'escalate'], ESC)).body, { ok: true, sent: false, note: true });
   assert.equal((await call('GET', ['INC7', 'escalate'])).body.draft, null);
-  assert.deepEqual((await call('POST', ['INC9', 'escalate'], ESC)).body, { ok: true, sent: false });   // Resuelta: por la causa raíz
+  assert.deepEqual((await call('POST', ['INC9', 'escalate'], ESC)).body, { ok: true, sent: false, note: true });   // Resuelta: por la causa raíz
 });
 
 test('Escalar y su borrador, solo en una issue mía que no espere ya a un tercero', async () => {
@@ -398,7 +398,7 @@ test('sin la BBDD de borradores, Resolver sigue: se abre sin borrador, se confir
     const put = await call('PUT', ['INC4', 'draft'], SEND);
     assert.equal(put.status, 503);
     assert.match(put.body.error, /BBDD local de borradores/);
-    assert.deepEqual((await call('POST', ['INC4', 'resolve'], SEND)).body, { ok: true, sent: false });
+    assert.deepEqual((await call('POST', ['INC4', 'resolve'], SEND)).body, { ok: true, sent: false, note: true });
   }
 });
 
@@ -854,4 +854,21 @@ test('para vincular, la nota obligatoria es su análisis: con él, aunque falten
   assert.equal((await s.call('POST', ['INC33', 'escalation'], { key: 'SISUPAC-9211' })).body.ok, true);
   const none = await setup([], { issues: GROUP, jiraApi: fakeJira() }).call('GET', ['INC33', 'escalation', 'SISUPAC-9211']);
   assert.deepEqual(none.body.required, [{ key: 'analysis', label: 'Análisis', note: null }]);
+});
+
+test('resolver deja la nota [RESOLUCION] con la nota de cierre; escalar desde cero, [NUEVO ESCALADO] y Pendiente de proveedor', async () => {
+  const r = setup([], { issues: RES });
+  await r.call('POST', ['INC4', 'resolve'], SEND);
+  const res = r.calls.filter(([fn]) => fn === 'platform_add_issue_note').map(([, a]) => [a.p_tag, a.p_body, a.p_visibility]);
+  assert.deepEqual(res, [['RESOLUCION', 'Se relanza', 'internal']]);
+  const e = setup([], { issues: ESC_ISSUES });
+  await e.call('POST', ['INC7', 'escalate'], { ...ESC, target: 'SISUPAC · N3', jiraPriority: 'CRITICAL' });
+  const esc = e.calls.filter(([fn]) => fn === 'platform_add_issue_note').map(([, a]) => [a.p_tag, a.p_body]);
+  assert.deepEqual(esc, [['NUEVO ESCALADO', 'Escalada a SISUPAC · N3 (prioridad del Jira: CRITICAL). Timeouts']]);
+  assert.deepEqual(e.writes.filter((w) => w[0] === 'INC7'), [['INC7', { Status: 'Pending', Status_Reason: 'Third Party Vendor Action Reqd' }]]);
+  // resuelta, por la causa raíz: la nota, sin cambiar su estado; sin el nombre del destino, el que llega
+  const root = setup([], { issues: ESC_ISSUES });
+  await root.call('POST', ['INC9', 'escalate'], ESC);
+  assert.equal(root.calls.find(([fn]) => fn === 'platform_add_issue_note')[1].p_body, 'Escalada a sisupac. Timeouts');
+  assert.deepEqual(root.writes.filter((w) => w[0] === 'INC9'), []);
 });

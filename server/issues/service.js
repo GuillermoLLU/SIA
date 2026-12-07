@@ -9,7 +9,7 @@ import { today, history, dayKey } from './stats.js';
 import { cleanFields, cleanFile, MAX_IMAGES, fail } from './draft.js';
 import { resolveDraft, checkResolve, OPEN, lastByKey } from './resolve.js';
 import { CATEGORIES } from './categories.js';
-import { escalateCheck, checkEscalate, cleanEscalate, ESCALABLE } from './escalate.js';
+import { escalateCheck, checkEscalate, cleanEscalate, ESCALABLE, NEW_TAG, newEscalationNote } from './escalate.js';
 import { timeline } from './timeline.js';
 import { editProblem, withTeamNotes, remedyNote, tagProblem } from './notes.js';
 import { forGroups, originArg } from './origin.js';
@@ -20,7 +20,7 @@ import { takeValues, startSteps, START_TAG } from './take.js';
 import { recurrenceOf, searchFilters, groupPlan, centerNames, noRecurrenceNote, cardOf } from './recurrence.js';
 import { DONE, PERIODS, periodOf, backgroundOf, groupBackground, groupBackgroundNote, relatedBackgroundNote, noBackgroundNote } from './background.js';
 import { splitTitle, titleMax, cleanCategorization, categorizationValues, catalogFor } from './categorization.js';
-import { groupEscalations, linkValues, linkNote, jiraComment, ticketOf, isFinal, finalText, DONE_REMEDY, LINK_TAG, LINK_NOTES, LINKABLE } from './escalation-link.js';
+import { groupEscalations, linkValues, linkNote, jiraComment, ticketOf, isFinal, finalText, DONE_REMEDY, LINK_TAG, LINK_NOTES, LINKABLE, VENDOR_REASON } from './escalation-link.js';
 
 const WEEKS = 12;
 const MAX_RELATE = 20;   // incidencias que se relacionan de una vez
@@ -408,10 +408,13 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
     // Confirmar: se comprueba todo otra vez y, si cumple, el borrador deja de
     // hacer falta (si no se puede borrar, se queda: no impide resolver). Aún no
     // sale nada hacia Remedy (falta SIGLO) → { ok, sent: false }
+    // Al resolver queda la nota [RESOLUCION] (solo la deja Resolver: notes.js) con la nota de cierre; el resto del
+    // cierre (el estado y la nota al centro) aún no sale hacia Remedy (falta SIGLO) → { ok, sent: false, note, warning? }
     async resolve(who, id, body) {
-      checkResolve(await resolvable(who, id), cleanFields(body));
+      const fields = checkResolve(await resolvable(who, id), cleanFields(body));
+      const saved = await addNote(who, id, { body: fields.note.trim(), visibility: 'internal', tag: 'RESOLUCION' });
       quiet((d) => d.drop(who.user.id, id));
-      return { ok: true, sent: false };
+      return { ok: true, sent: false, note: true, ...(saved.warning ? { warning: saved.warning } : {}) };
     },
     // el borrador de Resolver de quien lo escribe (drafts.js), en la BBDD local
     async saveDraft(who, id, body) {
@@ -531,10 +534,20 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
     // - Unir: se vincula al ticket elegido como en Relaciones (linkTo): en Remedy, el número de proveedor,
     //   Pendiente de proveedor y la nota [ACTUALIZAR ESCALADO] con el comentario; con el Sandbox, el comentario
     //   también en el Jira → { ok, sent: true, key, vendor, jira, warning? }
-    // - Escalar: aún no sale nada hacia Remedy (falta SIGLO) → { ok, sent: false }
+    // - Escalar: el Jira aún no se crea (falta SIGLO), pero en Remedy queda la nota [NUEVO ESCALADO] y pasa a
+    //   Pendiente de proveedor (una Resuelta, por la causa raíz, sigue Resuelta) → { ok, sent: false, note, warning? }
     async escalate(who, id, body) {
       const fields = checkEscalate(await escalable(who, id), cleanEscalate(body));
       let done = { ok: true, sent: false };
+      if (fields.mode !== 'link') {
+        const issue = await escalable(who, id);
+        const saved = await addNote(who, id, { body: newEscalationNote(fields), visibility: 'internal', tag: NEW_TAG });
+        const warnings = saved.warning ? [saved.warning] : [];
+        if (issue.status !== 'RESOLVED') {
+          try { await source.write(id, { Status: 'Pending', Status_Reason: VENDOR_REASON }); } catch (e) { warnings.push(`Nota anotada, pero no pasó a Pendiente en Remedy: ${e.message}`); }
+        }
+        done = { ...done, note: true, ...(warnings.length ? { warning: warnings.join(' ') } : {}) };
+      }
       if (fields.mode === 'link') {
         const issue = await escalable(who, id);
         const ticket = ticketOf(fields.linked === 'other' ? fields.linkedOther : fields.linked);

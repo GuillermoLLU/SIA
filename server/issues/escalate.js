@@ -27,7 +27,8 @@ export const ESCALABLE = new Set(['ASSIGNED', 'IN_PROGRESS', 'RESOLVED']);
 // Lo que escribe el técnico (escalate-form.js), todo texto, y el paso en el que va.
 // mins: lo mínimo del destino que ha confirmado, separado por comas; comment: lo que se comenta en
 // el ticket al unirla (nutrir).
-const FIELDS = ['dest', 'destOther', 'linked', 'linkedOther', 'reason', 'jiraPriority', 'sent', 'mins', 'comment'];
+// target: el nombre del destino, como lo enseña la web (el catálogo está en la web), para la nota [NUEVO ESCALADO].
+const FIELDS = ['dest', 'destOther', 'linked', 'linkedOther', 'reason', 'jiraPriority', 'sent', 'mins', 'comment', 'target'];
 const MODES = ['escalate', 'link'];
 const STEPS = [1, 2, 3, 4, 5, 6];   // el 6: nutrir, al unir
 
@@ -61,4 +62,12 @@ export const checkEscalate = (issue, f) => {
   if (!s('dest') || (f.dest === 'other' && !s('destOther'))) throw fail('Falta: a qué equipo se escala.');
   if (!s('reason')) throw fail('Falta: qué pasa.');
   return f;
+};
+
+// Al crear un escalado desde cero: la nota [NUEVO ESCALADO], que solo deja SIA (notes.js), con a quién, la prioridad
+// del Jira y el motivo. f: lo confirmado (checkEscalate)
+export const NEW_TAG = 'NUEVO ESCALADO';
+export const newEscalationNote = (f) => {
+  const to = f.target.trim() || (f.dest === 'other' ? f.destOther.trim() : f.dest.trim());
+  return `Escalada a ${to}${f.jiraPriority.trim() ? ` (prioridad del Jira: ${f.jiraPriority.trim()})` : ''}. ${f.reason.trim()}`;
 };
