@@ -44,7 +44,13 @@ export const borradoresEn = (t) => {
   return db;
 };
 
-export const desenlace = (promesa) => promesa.then(({ id }) => id, ({ status, message }) => [status, message]);
+// unas notas de trabajo («[ETIQUETA] texto») como notas internas del equipo, como las da platform_issue_notes
+export const comoNotasDeSia = (worklog) => worklog.map(({ at, who, text }) => {
+  const [, tag, body] = text.match(/^\[(.+?)\] (.*)$/);
+  return { tag, body, visibility: 'internal', author_name: who, created_at: new Date(at.replace(' ', 'T')).toISOString(), edited_at: null };
+});
+
+export const desenlace =(promesa) => promesa.then(({ id }) => id, ({ status, message }) => [status, message]);
 
 export const fotoFija = () => crearFoto(FOTO_FIJA);
 
