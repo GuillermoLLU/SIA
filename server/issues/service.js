@@ -20,7 +20,7 @@ import { takeValues, startSteps, START_TAG } from './take.js';
 import { recurrenceOf, searchFilters, groupPlan, centerNames, noRecurrenceNote, cardOf } from './recurrence.js';
 import { DONE, PERIODS, periodOf, backgroundOf, groupBackground, groupBackgroundNote, relatedBackgroundNote, noBackgroundNote } from './background.js';
 import { splitTitle, titleMax, cleanCategorization, categorizationValues, catalogFor } from './categorization.js';
-import { groupEscalations, linkValues, linkNote, jiraComment, ticketOf, isFinal, finalText, DONE_REMEDY, LINK_TAG, LINKABLE } from './escalation-link.js';
+import { groupEscalations, linkValues, linkNote, jiraComment, ticketOf, isFinal, finalText, DONE_REMEDY, LINK_TAG, LINK_NOTES, LINKABLE } from './escalation-link.js';
 
 const WEEKS = 12;
 const MAX_RELATE = 20;   // incidencias que se relacionan de una vez
@@ -359,6 +359,7 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       try { jira = await jiraApi.detail(key); if (!jira) jiraError = `${key} no existe en Jira (o no se puede ver).`; } catch (e) { jiraError = e.message; }
       const notes = await platform.rpc(jwt, 'platform_issue_notes', { p_issue: id });
       const check = escalateCheck(withTeamNotes(issue, notes));
+      const required = check.notes.filter((n) => LINK_NOTES.has(n.key));
       const byId = new Map(members.map((m) => [m.id, m]));
       return {
         escalation, jira, final: isFinal(jira), ...(jiraError ? { jiraError } : {}),
@@ -370,11 +371,13 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
         },
         url: jiraUrl() ? `${jiraUrl().replace(/\/+$/, '')}/browse/${key}` : '',
         editable: deskOf(issues, user, claims).some((i) => i.id === id) && LINKABLE.has(issue.status),
-        missing: check.missing,
+        // las notas obligatorias para vincular, con la que tenga (para el aviso, como el de Escalar) y las que faltan
+        required: required.map((n) => ({ key: n.key, label: n.label, note: n.note ? { at: n.note.at, who: n.note.who } : null })),
+        missing: required.filter((n) => !n.note).map((n) => n.label),
         comments: jiraComments() && jiraApi.ready(),
       };
     },
-    // Vincularla al escalado de su grupo (key): en Remedy, la clave en el número de proveedor, Pendiente de
+    // Vincularla al escalado de su grupo (key), con las notas obligatorias para vincular (LINK_NOTES: su análisis): en Remedy, la clave en el número de proveedor, Pendiente de
     // proveedor y la nota [ACTUALIZAR ESCALADO]; en Jira, un comentario (solo si jiraComments()) →
     // { ok, key, vendor, jira: 'commented' | 'skipped', warning? }. Antes, su análisis: si falta, analysis (lo que ha
     // escrito el técnico, quizá basándose en el de la incidencia relacionada) se deja como nota [ANALISIS], solo
@@ -385,7 +388,7 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       if (typeof analysis !== 'string' || analysis.length > MAX_TEXT) throw fail('El análisis no es válido.');
       const check = escalateCheck(issue);
       const writeAnalysis = !check.analysis && !!analysis.trim();
-      const missing = check.notes.filter((n) => !n.note && !(n.key === 'analysis' && writeAnalysis)).map((n) => n.label);
+      const missing = check.notes.filter((n) => LINK_NOTES.has(n.key) && !n.note && !(n.key === 'analysis' && writeAnalysis)).map((n) => n.label);
       if (missing.length) throw fail(`Para vincularla a un escalado faltan en Remedy: ${missing.join(', ')}.`, 409);
       const { issues } = source.load();
       const { members } = await groupMembers(issue, issues);

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { escalationsHtml, escalationModalHtml, linkState, alive, ANALYSIS_FIELD } from './escalation-link.js';
+import { escalationsHtml, escalationModalHtml, blockedHtml, linkState, needsAnalysis, alive, ANALYSIS_FIELD } from './escalation-link.js';
 
 const has = (html, part) => assert.ok(html.includes(part), `falta: ${part}\n---\n${html}`);
 const LIVE = { key: 'SISUPAC-9211', status: 'En Cartera', final: false };
@@ -48,7 +48,6 @@ test('la ventana: el detalle del Jira y lo que pasará al vincular', () => {
 test('vincular: ya vinculada, de otra persona, sin las notas, sin el Jira, sin poder mirarlo o en estado final, no', () => {
   assert.deepEqual(linkState({ ...D, escalation: ESC[1] }), { can: false, text: 'Ya está vinculada a SISUARCH-1130.' });
   assert.equal(linkState({ ...D, editable: false }).can, false);
-  assert.deepEqual(linkState({ ...D, missing: ['Situación inicial'] }), { can: false, text: 'Para vincularla faltan en Remedy: Situación inicial.' });
   assert.equal(linkState({ ...D, jira: null }).can, false, 'no existe en Jira');
   assert.deepEqual(linkState({ ...D, jira: null, jiraError: 'No se llega a Jira' }), { can: false, text: 'No se puede comprobar en Jira que siga vivo: No se llega a Jira' });
   const closed = { ...D, jira: { ...JIRA, status: 'Cerrada', resolved: '2026-12-01 10:00:00' }, final: true };
@@ -60,25 +59,32 @@ test('vincular: ya vinculada, de otra persona, sin las notas, sin el Jira, sin p
   assert.doesNotMatch(escalationModalHtml({ issue: { id: 'INC30' }, key: 'SISUARCH-1130', d: { ...D, escalation: ESC[1] } }), /type="submit"/, 'ya vinculada: sin el botón');
 });
 
-test('su análisis antes de vincular: el que ya tiene; si falta, se escribe aquí, basándose si quiere en el de la relacionada', () => {
-  has(escalationModalHtml({ issue: { id: 'INC30' }, key: 'SISUPAC-9211', d: D }), '<h4>Su análisis</h4>');
+test('sin su análisis, «Vincular al escalado» sigue disponible y abre el aviso de notas obligatorias, como el de Escalar', () => {
   const related = { note: null, related: [{ id: 'INC31', note: { text: 'Bloqueo <cola>', at: '2026-11-02 09:00', who: 'LUIS' } }, { id: 'INC32', note: null }] };
-  const d = { ...D, missing: ['Análisis'], analysis: related };
-  const html = escalationModalHtml({ issue: { id: 'INC30' }, key: 'SISUPAC-9211', d });
-  has(html, '<h4>Su análisis, antes de vincularla</h4>');
+  const d = { ...D, required: [{ key: 'analysis', label: 'Análisis', note: null }], missing: ['Análisis'], analysis: related };
+  const modal = escalationModalHtml({ issue: { id: 'INC30' }, key: 'SISUPAC-9211', d });
+  has(modal, '<button type="submit" class="lab-btn primary rv-next">Vincular al escalado</button>');
+  has(modal, 'Falta la nota obligatoria para vincular: Análisis. Al vincular, te la pide.');
+  assert.deepEqual([linkState(d).can, needsAnalysis(d), needsAnalysis(D)], [true, true, false]);
+  const html = escalationModalHtml({ issue: { id: 'INC30' }, key: 'SISUPAC-9211', d, blocked: true });
+  has(html, '<div class="rb el-rb" role="alertdialog" aria-labelledby="rb-title" data-el-blocked>');
+  has(html, '<h3 id="rb-title">Aún no se puede vincular</h3>');
+  has(html, '<li class="no">');
+  has(html, '<span>Análisis</span><small>Falta</small>');
   has(html, 'Análisis de <b class="iss-mono">INC31</b> · LUIS');
   has(html, 'Bloqueo &lt;cola&gt;</p>');
   has(html, 'data-el-base="INC31">Usar como base</button>');
   assert.doesNotMatch(html, /data-el-base="INC32"/, 'sin análisis, nada en que basarse');
   has(html, `name="${ANALYSIS_FIELD}"`);
-  has(html, '<button type="submit" class="lab-btn primary rv-next" disabled>');
-  assert.deepEqual(linkState(d, ' '), { can: false, text: 'Antes de vincularla, escribe su análisis (puedes basarte en el de la relacionada).' });
-  assert.ok(linkState(d, 'Lo mismo que INC31').text.startsWith('Se anotará su análisis ([ANALISIS]) y pasará a Pendiente'));
-  has(escalationModalHtml({ issue: { id: 'INC30' }, key: 'SISUPAC-9211', d, analysis: 'escrito <ya>' }), 'escrito &lt;ya&gt;</textarea>');
-  // si faltan otras notas, ni el campo: primero esas
-  const others = { ...d, missing: ['Situación inicial', 'Análisis'] };
-  assert.deepEqual(linkState(others, 'x'), { can: false, text: 'Para vincularla faltan en Remedy: Situación inicial.' });
-  assert.doesNotMatch(escalationModalHtml({ issue: { id: 'INC30' }, key: 'SISUPAC-9211', d: others }), /Su análisis, antes/);
+  has(html, 'data-el-write disabled>Anotar y vincular</button>');
+  has(html, 'data-el-unblock>Volver al escalado</button>');
+  const written = escalationModalHtml({ issue: { id: 'INC30' }, key: 'SISUPAC-9211', d, blocked: true, analysis: 'escrito <ya>' });
+  has(written, 'escrito &lt;ya&gt;</textarea>');
+  has(written, 'data-el-write>Anotar y vincular</button>');
+  // con su análisis, se enseña y se vincula directamente
+  const done = { ...D, required: [{ key: 'analysis', label: 'Análisis', note: { at: '2026-11-04 10:00:00', who: 'ANA' } }] };
+  has(escalationModalHtml({ issue: { id: 'INC30' }, key: 'SISUPAC-9211', d: done }), '<h4>Su análisis</h4>');
+  has(blockedHtml({ issue: { id: 'INC30' }, key: 'SISUPAC-9211', d: done }), '<li class="ok">');
 });
 
 test('el detalle de Remedy de una de las que lo llevan, dentro de la ventana, con «Volver al escalado»', () => {

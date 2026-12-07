@@ -1123,3 +1123,8 @@ body.top-nav:not(.brand-nav) .iss-work-page { padding-top: calc(var(--topbar-h) 
 .el-base p { flex: 1; margin: 0; }
 .el-field textarea { width: 100%; box-sizing: border-box; min-height: 110px; padding: 10px 12px; font: inherit; font-size: 13px; color: var(--text); background: var(--surface); border: 1px solid var(--border); resize: vertical; }
 .el-field textarea:focus { outline: 2px solid var(--focus); outline-offset: -1px; }
+/* el aviso de notas obligatorias para vincular (el de Escalar), con el análisis para escribir */
+.el-rb { width: min(640px, 100%); max-height: calc(100vh - 48px); overflow-y: auto; gap: 20px; }
+.el-write { display: flex; flex-direction: column; gap: 10px; }
+.el-write .iss-low { margin: 0; }
+.el-rb .rb-foot { display: flex; justify-content: flex-end; gap: 8px; }

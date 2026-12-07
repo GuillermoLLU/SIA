@@ -861,3 +861,13 @@ test('vincular pide antes su análisis: si falta, se escribe al vincular (basán
   assert.equal((await closed.call('POST', ['INC33', 'escalation'], { key: 'SISUPAC-9211', analysis: 'x' })).status, 409);
   assert.equal(closed.calls.filter(([fn]) => fn === 'platform_add_issue_note').length, 0);
 });
+
+test('para vincular, la nota obligatoria es su análisis: con él, aunque falten otras del método, se vincula', async () => {
+  const onlyAnalysis = GROUP.map((i) => (i.id === 'INC33' ? { ...i, worklog: [note('ANALISIS')] } : i));
+  const view = await setup([], { issues: onlyAnalysis, jiraApi: fakeJira() }).call('GET', ['INC33', 'escalation', 'SISUPAC-9211']);
+  assert.deepEqual([view.body.required, view.body.missing], [[{ key: 'analysis', label: 'Análisis', note: { at: '2026-10-28 10:00', who: 'ANA' } }], []]);
+  const s = setup([], { issues: onlyAnalysis, jiraApi: fakeJira() });
+  assert.equal((await s.call('POST', ['INC33', 'escalation'], { key: 'SISUPAC-9211' })).body.ok, true);
+  const none = await setup([], { issues: GROUP, jiraApi: fakeJira() }).call('GET', ['INC33', 'escalation', 'SISUPAC-9211']);
+  assert.deepEqual(none.body.required, [{ key: 'analysis', label: 'Análisis', note: null }]);
+});
