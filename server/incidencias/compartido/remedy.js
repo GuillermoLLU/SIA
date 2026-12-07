@@ -23,3 +23,18 @@ export const fotoDeRemedy = async (remedy, ahora) => {
   const issues = incidencias.map((incidencia, n) => issueDe(filaDe(incidencia, notas.get(numeros[n]), auditoria.get(numeros[n]), familia.get(numeros[n]))));
   return { taken: ahora.toISOString(), issues: issues.filter(cuentaEnLaFoto) };
 };
+
+// Escribir en Remedy: cambiar los campos de una incidencia o añadirle una nota de trabajo; después, la foto caduca,
+// para que lo escrito se vea ya. Sin conexión no se escribe nada y da false: con el CSV, lo hecho en SIA se queda en SIA.
+export const escrituraEnRemedy = (remedy, foto) => {
+  const escribir = async (hacer) => {
+    if (!remedy.connection()) return false;
+    await hacer();
+    foto.caducar();
+    return true;
+  };
+  return {
+    cambiar: (id, valores) => escribir(() => remedy.updateIncident(id, valores)),
+    anotar: (id, valores) => escribir(() => remedy.addWorklog(id, valores)),
+  };
+};

@@ -41,12 +41,16 @@ const lectorDeRemedy = ({ remedy, registrar }) => {
     enSegundoPlano();
     return FOTO_VACIA;
   };
+  // tras escribir en Remedy, la foto que hay ya no está al día: la próxima vez que se pida al día, se vuelve a leer
+  const caducar = () => {
+    if (leida) leida = { ...leida, at: -Infinity };
+  };
   enSegundoPlano();
   setInterval(enSegundoPlano, CADA_MS).unref();
-  return { leer, alDia };
+  return { leer, alDia, caducar };
 };
 
-const SIN_REMEDY = { leer: () => null, alDia: async () => {} };
+const SIN_REMEDY = { leer: () => null, alDia: async () => {}, caducar: () => {} };
 
 // La foto de las issues: con Remedy configurado (conRemedy: { remedy, registrar }, el cliente de remedy/client.js), la
 // última leída de Remedy; sin él, la del CSV del fichero, que se vuelve a leer solo si ha cambiado.
@@ -54,5 +58,5 @@ export const crearFoto = (fichero, conRemedy) => {
   const delFichero = lectorDelFichero(fichero);
   const deRemedy = conRemedy ? lectorDeRemedy(conRemedy) : SIN_REMEDY;
   const leer = () => deRemedy.leer() ?? delFichero();
-  return { leer, buscar: (id) => leer().issues.find((issue) => issue.id === id) ?? null, alDia: deRemedy.alDia };
+  return { leer, buscar: (id) => leer().issues.find((issue) => issue.id === id) ?? null, alDia: deRemedy.alDia, caducar: deRemedy.caducar };
 };

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { comoEnLaConsulta, consultaDeLaFoto, cuentaEnLaFoto, desdeLaSemana, detalle, familiaDe, filaDe, horaLocal, porNumero, porNumeros, trozos, vigente } from '../ayudantes-remedy.js';
-import { fotoDeRemedy } from '../remedy.js';
+import { escrituraEnRemedy, fotoDeRemedy } from '../remedy.js';
 import { remedyFalso } from './ayudantes.js';
 import { INCIDENCIA_DE_REMEDY } from './constantes.js';
 
@@ -96,4 +96,29 @@ test('las notas, el historial y las relaciones se piden de 40 en 40 incidencias'
 test('sin incidencias, una foto vacía de ahora sin más consultas', async () => {
   const remedy = remedyFalso({});
   assert.deepEqual([await fotoDeRemedy(remedy, new Date('2026-12-05T10:30:00')), remedy.consultas.length], [{ taken: iso('2026-12-05T10:30:00'), issues: [] }, 1]);
+});
+
+const escritura = (clave, fallos) => {
+  const remedy = remedyFalso({}, { clave }, fallos);
+  const foto = { caducadas: 0, caducar: () => { foto.caducadas += 1; } };
+  return { remedy, foto, enRemedy: escrituraEnRemedy(remedy, foto) };
+};
+
+test('escribir: cambia una incidencia o le añade una nota de trabajo y la foto caduca, para que se vea ya', async () => {
+  const { remedy, foto, enRemedy } = escritura('http://remedy · ana');
+  assert.deepEqual([await enRemedy.cambiar('INC1', { Assignee: 'Ana López' }), await enRemedy.anotar('INC2', { 'Detailed Description': 'Hola' })], [true, true]);
+  assert.deepEqual([remedy.escritas, foto.caducadas], [[['updateIncident', 'INC1', { Assignee: 'Ana López' }], ['addWorklog', 'INC2', { 'Detailed Description': 'Hola' }]], 2]);
+});
+
+test('sin conexión con Remedy no se escribe nada y la foto sigue', async () => {
+  const { remedy, foto, enRemedy } = escritura(null);
+  assert.deepEqual([await enRemedy.cambiar('INC1', {}), await enRemedy.anotar('INC1', {}), remedy.escritas, foto.caducadas], [false, false, [], 0]);
+});
+
+test('si Remedy no lo acepta, el error llega a quien escribe y la foto sigue', async () => {
+  const fallo = new Error('Remedy dice que no.');
+  const { foto, enRemedy } = escritura('http://remedy · ana', { updateIncident: fallo, addWorklog: fallo });
+  await assert.rejects(enRemedy.cambiar('INC1', {}), fallo);
+  await assert.rejects(enRemedy.anotar('INC1', {}), fallo);
+  assert.equal(foto.caducadas, 0);
 });

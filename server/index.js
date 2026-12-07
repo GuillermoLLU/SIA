@@ -96,6 +96,7 @@ import { rutaVerAdjunto } from './asistente/ver-adjunto/rutas.js';
 import { rutaComprobarVersion } from './actualizaciones/comprobar-version/rutas.js';
 import { DatabaseSync } from 'node:sqlite';
 import { crearFoto } from './incidencias/compartido/foto.js';
+import { escrituraEnRemedy } from './incidencias/compartido/remedy.js';
 import { abrirBorradores } from './incidencias/compartido/borradores.js';
 import { rutaCargarFoto } from './incidencias/cargar-foto/rutas.js';
 import { rutaVerMesa } from './incidencias/ver-mesa/rutas.js';
@@ -271,6 +272,8 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const jiraDeLosEscalados = () => jiraOf(config.read());
   const vigiaDeJira = vigilarLosJira({ foto, fichero: path.join(fotos, 'jira-prueba.json'), jira: crearJira({ configuracion: jiraDeLosEscalados, fetch }), configuracion: jiraDeLosEscalados, registrar: console.warn });
   const conLaFoto = { foto, platform };
+  // lo que escribe en Remedy: coger una issue y sus notas
+  const conRemedy = { foto, platform, enRemedy: escrituraEnRemedy(remedy, foto) };
   const conBorradores = { foto, platform, borradores: abrirBorradores(path.join(fotos, 'borradores.sqlite')) };
   // la cuenta de Copilot (Configuración → Proveedores IA): la suya, sin ninguna clave de GitHub en el entorno;
   // al iniciarla, los chats que la esperaban siguen
@@ -343,11 +346,11 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['POST escalations check', rutaMirarLosJira(vigiaDeJira.mirar)],
     ['GET teammates', rutaListarCompaneros(platform)],
     ['GET search', rutaBuscarIssue(conLaFoto)],
-    ['POST next', rutaCogerSiguiente(conLaFoto)],
+    ['POST next', rutaCogerSiguiente(conRemedy)],
     ['GET :id', rutaVerIssue(conLaFoto)],
     ['GET :id timeline', rutaVerSeguimiento(platform)],
     ['POST :id release', rutaDevolverALaCola(platform)],
-    ['POST :id take', rutaPasarAMiMesa(conLaFoto)],
+    ['POST :id take', rutaPasarAMiMesa(conRemedy)],
     ['POST :id transfer', rutaTraspasarIssue(conLaFoto)],
     ['POST :id notes', rutaAnotarIssue(platform)],
     ['PUT :id notes :n', rutaEditarNota(platform)],

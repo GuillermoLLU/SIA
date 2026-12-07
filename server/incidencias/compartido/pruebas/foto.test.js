@@ -142,3 +142,19 @@ test('sin Remedy, ponerla al día no cambia nada: es la del CSV', async (t) => {
   await foto.alDia();
   assert.deepEqual(ids(foto), ['INC1']);
 });
+
+test('caducar: la foto de Remedy se vuelve a leer al pedirla al día, aunque no hayan pasado 5 minutos', async (t) => {
+  const { remedy, foto } = conRemedy(t, deRemedy('INC1'));
+  foto.caducar();
+  await foto.alDia();
+  foto.caducar();
+  assert.deepEqual([ids(foto), leidas(remedy)], [['INC1'], 1]);
+  await foto.alDia();
+  assert.deepEqual([ids(foto), leidas(remedy)], [['INC1'], 2]);
+});
+
+test('caducar sin Remedy no cambia nada: es la del CSV', (t) => {
+  const foto = fotoCon(t, [issue('INC1')]);
+  foto.caducar();
+  assert.deepEqual(ids(foto), ['INC1']);
+});

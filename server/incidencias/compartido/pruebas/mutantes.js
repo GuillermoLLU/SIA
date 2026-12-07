@@ -431,4 +431,13 @@ export const MUTANTES = [
   { fichero: '../ayudantes-remedy.js', busca: 'leida?.clave === clave && ', cambia: 'leida?.clave === clave || ', pruebas: ['./remedy.test.js'] },
   { fichero: '../ayudantes-remedy.js', busca: 'leida?.clave', cambia: 'leida.clave', pruebas: ['./remedy.test.js'] },
   { fichero: '../ayudantes-remedy.js', busca: 'leida.at < CADA_MS', cambia: 'leida.at <= CADA_MS', pruebas: ['./remedy.test.js'] },
+  { fichero: '../remedy.js', busca: 'if (!remedy.connection()) return false;', cambia: '', pruebas: ['./remedy.test.js'] },
+  { fichero: '../remedy.js', busca: 'return false;', cambia: 'return true;', pruebas: ['./remedy.test.js'] },
+  { fichero: '../remedy.js', busca: '    foto.caducar();', cambia: '', pruebas: ['./remedy.test.js'] },
+  { fichero: '../remedy.js', busca: 'remedy.updateIncident(id, valores)', cambia: 'remedy.addWorklog(id, valores)', pruebas: ['./remedy.test.js'] },
+  { fichero: '../remedy.js', busca: 'remedy.addWorklog(id, valores)', cambia: 'remedy.updateIncident(id, valores)', pruebas: ['./remedy.test.js'] },
+  { fichero: '../ayudantes-coger.js', busca: '? null : ', cambia: '? undefined : ', pruebas: ['./coger.test.js'] },
+  { fichero: '../ayudantes-coger.js', busca: 'mismoNombre(issue.assignee, nombre) ?', cambia: 'false ?', pruebas: ['./coger.test.js'] },
+  { fichero: '../ayudantes-coger.js', busca: 'mismoNombre(issue.assignee, nombre) ?', cambia: 'true ?', pruebas: ['./coger.test.js'] },
+  { fichero: '../ayudantes-coger.js', busca: '{ Assignee: nombre }', cambia: '{ Assignee: issue.assignee }', pruebas: ['./coger.test.js'] },
 ];

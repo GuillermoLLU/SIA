@@ -4,6 +4,7 @@ import path from 'node:path';
 import { servir } from '../../../shared/pruebas/ayudantes.js';
 import { abrirBorradores } from '../borradores.js';
 import { crearFoto } from '../foto.js';
+import { escrituraEnRemedy } from '../remedy.js';
 import { BASE_DE_LA_ISSUE, FILA, FOTO_FIJA, QUIEN, TOMADA } from './constantes.js';
 
 export const carpetaTemporal = (t) => {
@@ -47,15 +48,27 @@ export const desenlace = (promesa) => promesa.then(({ id }) => id, ({ status, me
 
 export const fotoFija = () => crearFoto(FOTO_FIJA);
 
-// el cliente de Remedy (remedy/client.js) con su conexión y lo que responde cada formulario; apunta lo que se le pide
-export const remedyFalso = (formularios, conexion = { clave: 'http://remedy · ana' }) => {
+// el cliente de Remedy (remedy/client.js) con su conexión y lo que responde cada formulario; apunta lo que se le pide y
+// lo que se le escribe, y cada escritura falla con su error de fallos (updateIncident, addWorklog), si lo tiene
+export const remedyFalso = (formularios, conexion = { clave: 'http://remedy · ana' }, fallos = {}) => {
   const consultas = [];
+  const escritas = [];
   const search = async (formulario, consulta) => {
     consultas.push([formulario, consulta]);
     const respuesta = formularios[formulario] ?? [];
     return typeof respuesta === 'function' ? respuesta() : respuesta;
   };
-  return { consultas, connection: () => conexion.clave, search };
+  const escribir = (como) => async (id, valores) => {
+    if (fallos[como]) throw fallos[como];
+    escritas.push([como, id, valores]);
+  };
+  return { consultas, escritas, connection: () => conexion.clave, search, updateIncident: escribir('updateIncident'), addWorklog: escribir('addWorklog') };
+};
+
+// la escritura en Remedy de una foto, con el Remedy falso (sin conexión si la clave es null)
+export const enRemedyFalso = (foto, clave = 'http://remedy · ana', fallos = {}) => {
+  const remedy = remedyFalso({}, { clave }, fallos);
+  return { remedy, enRemedy: escrituraEnRemedy(remedy, foto) };
 };
 
 // una foto que se pone al día al pedírselo: hasta entonces, sin nada; si falla, con ese fallo
