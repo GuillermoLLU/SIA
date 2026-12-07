@@ -41,6 +41,8 @@ export const createIssuesApi = (api) => {
     // (el plan, con sus relaciones en Remedy, para confirmarlo; y lo confirmado, con la padre elegida en un grupo nuevo)
     recurrencePlan: (issueId, to, parent = '') => api(`/issues/${id(issueId)}/recurrence/plan`, { method: 'POST', body: { to, parent } }),
     relateRecurrence: (issueId, to, parent = '') => api(`/issues/${id(issueId)}/recurrence`, { method: 'POST', body: { to, parent } }),
+    // reclamar respuesta: la nota de la reclamación y lo reclamado (con el Sandbox, también como comentario en su Jira)
+    chase: (issueId, note, message) => api(`/issues/${id(issueId)}/chase`, { method: 'POST', body: { note, message } }),
     // el escalado de su grupo (Relaciones): el detalle del Jira y vincularla a él
     escalation: (issueId, key) => api(`/issues/${id(issueId)}/escalation/${encodeURIComponent(key)}`),
     linkEscalation: (issueId, key) => api(`/issues/${id(issueId)}/escalation`, { method: 'POST', body: { key } }),

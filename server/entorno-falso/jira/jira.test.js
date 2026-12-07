@@ -136,3 +136,30 @@ test('por red, como la API REST v2: token Bearer, buscar, leer, comentar, transi
   assert.match(html, /Desde SIA/);
   assert.equal((await fetch(`${base}/browse/NOPE-1`)).status, 404);
 });
+
+test('la página del ticket: simular al equipo (cambiar el estado, que en uno terminado lo resuelve, y comentar)', async (t) => {
+  let saved = 0;
+  const d = data();
+  const server = http.createServer(createHandler({ jira: createJira(d), tokens: { escritura: W }, save: () => { saved++; } }));
+  await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+  t.after(() => server.close());
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const post = (path, form) => fetch(base + path, { method: 'POST', body: new URLSearchParams(form), redirect: 'manual' });
+  const html = await (await fetch(base + '/browse/PROJA-7')).text();
+  assert.ok(html.includes('action="/browse/PROJA-7/transition"'));
+  assert.ok(html.includes('Resuelta (terminado: se resuelve)'));
+  const moved = await post('/browse/PROJA-7/transition', { to: 't-Resuelta' });
+  assert.equal(moved.status, 303);
+  assert.ok(moved.headers.get('location').startsWith('/browse/PROJA-7?hecho='));
+  assert.deepEqual([d.issues[0].fields.status.name, d.issues[0].fields.resolution?.name, d.issues[0].changelog.histories.at(-1).author.name], ['Resuelta', 'Done', 'desarrollo']);
+  assert.equal((await post('/browse/PROJA-7/comment', { body: 'Desplegado el parche' })).status, 303);
+  assert.equal(d.issues[0].fields.comment.comments.at(-1).author.displayName, 'Equipo de desarrollo (Jira falso)');
+  assert.equal(saved, 2);
+  // lo que comenta SIA (con su token) se marca
+  await fetch(base + '/rest/api/2/issue/PROJA-7/comment', { method: 'POST', headers: { Authorization: 'Bearer escritura', 'Content-Type': 'application/json' }, body: JSON.stringify({ body: 'Reclamación de soporte por INC1: ¿algo?' }) });
+  const after = await (await fetch(base + '/browse/PROJA-7')).text();
+  assert.ok(after.indexOf('Reclamación de soporte') < after.indexOf('Desplegado el parche'), 'el más reciente primero');
+  assert.match(after, /desde SIA/);
+  const bad = await post('/browse/PROJA-7/transition', { to: 't-Resuelta' });
+  assert.equal(bad.status, 400, 'al mismo estado, no');
+});

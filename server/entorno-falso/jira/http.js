@@ -8,7 +8,9 @@
 //   POST /rest/api/2/search                   { jql, fields: [], expand: [], startAt, maxResults, validateQuery }
 //   GET|POST /rest/api/2/issue/{clave}/comment            { body } → 201
 //   GET|POST /rest/api/2/issue/{clave}/transitions        { transition: { id } } → 204
-//   GET  /browse/{clave}  la página del ticket (para los enlaces de SIA); GET /  la lista
+//   GET  /browse/{clave}  la página del ticket (para los enlaces de SIA), donde, para probar, se simula al equipo:
+//   POST /browse/{clave}/transition (to) cambiar el estado · POST /browse/{clave}/comment (body) comentar
+//   GET  /  la lista
 // Los rechazos, como en Jira: su estado y { errorMessages, errors }.
 // tokens: { token: { name, displayName, access: write | read | none } }. save(): tras cada escritura.
 import { jiraError } from './jira.js';
@@ -30,24 +32,52 @@ const readJson = (req) => new Promise((resolve, reject) => {
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const list = (v) => (Array.isArray(v) ? v.join(',') : v);
 
-// La página de un ticket: lo justo para leerlo desde el enlace de SIA
+// El formulario de la página (application/x-www-form-urlencoded)
+const readForm = (req) => new Promise((resolve, reject) => {
+  let b = '';
+  req.setEncoding('utf8');
+  req.on('data', (c) => { b += c; if (b.length > BODY_MAX) reject(jiraError(413, 'Request body too large')); });
+  req.on('end', () => resolve(new URLSearchParams(b)));
+  req.on('error', reject);
+});
+const when = (s) => esc(String(s || '').slice(0, 16).replace('T', ' '));
+
+// Quien cambia el ticket desde la página: el equipo al que se escaló, para simular su respuesta
+export const DEV = { name: 'desarrollo', displayName: 'Equipo de desarrollo (Jira falso)', access: 'write' };
+
+// La página de un ticket: para leerlo desde el enlace de SIA y, para probar, simular lo que haría el equipo al que se
+// escaló: cambiarle el estado (a uno terminado, como Cerrada, se resuelve) y comentar. Los comentarios, el más
+// reciente primero (los de SIA, como las reclamaciones, se ven arriba).
 const page = (title, body) => `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(title)}</title>
 <style>body{font:14px/1.5 system-ui,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;color:#172b4d}h1{font-size:20px}
 .meta{color:#5e6c84}.st{display:inline-block;padding:0 6px;border-radius:3px;background:#dfe1e6;font-weight:600;font-size:12px}
-pre{white-space:pre-wrap;font:inherit;background:#f4f5f7;padding:10px;border-radius:3px}.c{border-top:1px solid #dfe1e6;padding:8px 0}
-.fake{background:#fffae6;padding:6px 10px;border-radius:3px}a{color:#0052cc}</style></head><body>
+.st.done{background:#e3fcef;color:#006644}pre{white-space:pre-wrap;font:inherit;background:#f4f5f7;padding:10px;border-radius:3px}
+.c{border-top:1px solid #dfe1e6;padding:8px 0}.c.sia{background:#deebff33}
+.fake{background:#fffae6;padding:6px 10px;border-radius:3px}a{color:#0052cc}
+.sim{display:flex;flex-wrap:wrap;gap:16px;padding:12px;margin:16px 0;border:1px dashed #c1c7d0;border-radius:3px;background:#fafbfc}
+.sim form{display:flex;gap:8px;align-items:flex-start;flex:1;min-width:260px}.sim textarea{flex:1;min-height:60px;font:inherit}
+.sim select,.sim button{font:inherit;padding:4px 8px}.ok{background:#e3fcef;padding:6px 10px;border-radius:3px}</style></head><body>
 <p class="fake">Jira falso (entorno de pruebas de SIA)</p>${body}</body></html>`;
-const issuePage = (i) => {
+// sia: los nombres de quien entra con token (SIA): sus comentarios se marcan «desde SIA»
+const issuePage = (i, transitions, { done = '', sia = new Set() } = {}) => {
   const f = i.fields;
-  const comments = f.comment?.comments || [];
+  const comments = [...(f.comment?.comments || [])].reverse();
+  const final = f.status?.statusCategory?.key === 'done';
   return page(`${i.key} ${f.summary || ''}`, `<p><a href="/">Todos</a></p>
+${done ? `<p class="ok">${esc(done)}</p>` : ''}
 <h1>${esc(i.key)} · ${esc(f.summary)}</h1>
-<p class="meta"><span class="st">${esc(f.status?.name)}</span> · ${esc(f.issuetype?.name)} · ${esc(f.priority?.name || 'sin prioridad')} · ${esc(f.project?.name)}
- · creado ${esc(String(f.created || '').slice(0, 16).replace('T', ' '))}${f.resolutiondate ? ` · resuelto ${esc(f.resolutiondate.slice(0, 16).replace('T', ' '))}` : ''}
+<p class="meta"><span class="st${final ? ' done' : ''}">${esc(f.status?.name)}</span> · ${esc(f.issuetype?.name)} · ${esc(f.priority?.name || 'sin prioridad')} · ${esc(f.project?.name)}
+ · creado ${when(f.created)}${f.resolutiondate ? ` · resuelto ${when(f.resolutiondate)}` : ''}
  · asignado: ${esc(f.assignee?.displayName || 'nadie')}</p>
+<div class="sim">
+  <form method="post" action="/browse/${esc(i.key)}/transition"><label>Simular: pasar a
+    <select name="to">${transitions.map((t) => `<option value="${esc(t.id)}">${esc(t.name)}${t.to.statusCategory?.key === 'done' ? ' (terminado: se resuelve)' : ''}</option>`).join('')}</select></label>
+    <button>Cambiar estado</button></form>
+  <form method="post" action="/browse/${esc(i.key)}/comment"><textarea name="body" placeholder="Simular un comentario del equipo…" required></textarea><button>Comentar</button></form>
+</div>
 <pre>${esc(f.description || 'Sin descripción.')}</pre>
-<h2>Comentarios (${comments.length})</h2>
-${comments.map((c) => `<div class="c"><b>${esc(c.author?.displayName)}</b> <span class="meta">${esc(String(c.created || '').slice(0, 16).replace('T', ' '))}</span><pre>${esc(c.body)}</pre></div>`).join('')}`);
+<h2>Comentarios (${comments.length}), el más reciente primero</h2>
+${comments.map((c) => `<div class="c${sia.has(c.author?.name) ? ' sia' : ''}"><b>${esc(c.author?.displayName)}</b>${sia.has(c.author?.name) ? ' <span class="st">desde SIA</span>' : ''} <span class="meta">${when(c.created)}</span><pre>${esc(c.body)}</pre></div>`).join('')}`);
 };
 
 export const createHandler = ({ jira, tokens, save }) => {
@@ -67,10 +97,34 @@ export const createHandler = ({ jira, tokens, save }) => {
       const all = jira.search({ access: 'read' }, { maxResults: 1000, fields: 'summary,status,project' }).issues;
       return send(res, 200, page('Jira falso', `<h1>${all.length} tickets</h1><ul>${all.map((i) => `<li><a href="/browse/${esc(i.key)}">${esc(i.key)}</a> <span class="st">${esc(i.fields.status?.name)}</span> ${esc(i.fields.summary)}</li>`).join('')}</ul>`), 'text/html');
     }
-    const browse = path.match(/^\/browse\/([^/]+)$/);
-    if (req.method === 'GET' && browse) {
-      try { return send(res, 200, issuePage(jira.get({ access: 'read' }, decodeURIComponent(browse[1]), {})), 'text/html'); } catch (e) {
-        return send(res, e.status || 500, page('No existe', `<p>${esc(decodeURIComponent(browse[1]))}: no existe en el Jira falso.</p><p><a href="/">Todos</a></p>`), 'text/html');
+    const browse = path.match(/^\/browse\/([^/]+)(?:\/(transition|comment))?$/);
+    if (browse) {
+      const key = decodeURIComponent(browse[1]);
+      try {
+        // simular al equipo: cambiar el estado o comentar, y de vuelta a la página con lo hecho
+        if (req.method === 'POST' && browse[2]) {
+          const form = await readForm(req);
+          let done;
+          if (browse[2] === 'transition') {
+            const to = form.get('to') || '';
+            jira.transition(DEV, key, to);
+            done = `Estado cambiado a «${to.replace(/^t-/, '')}». En SIA se verá al mirar Jira (cada 30 min o con Refrescar en los escalados).`;
+          } else {
+            jira.addComment(DEV, key, form.get('body') || '');
+            done = 'Comentario añadido.';
+          }
+          save();
+          res.writeHead(303, { Location: `/browse/${encodeURIComponent(key)}?hecho=${encodeURIComponent(done)}` }).end();
+          return;
+        }
+        if (req.method === 'GET' && !browse[2]) {
+          const issue = jira.get({ access: 'read' }, key, {});
+          return send(res, 200, issuePage(issue, jira.transitions({ access: 'read' }, issue.key).transitions, { done: p.get('hecho') || '', sia: new Set(Object.values(tokens).map((t) => t.name)) }), 'text/html');
+        }
+      } catch (e) {
+        if (e.status === 404) return send(res, 404, page('No existe', `<p>${esc(key)}: no existe en el Jira falso.</p><p><a href="/">Todos</a></p>`), 'text/html');
+        const why = e.body ? [...e.body.errorMessages, ...Object.values(e.body.errors || {})].join(' ') : e.message;
+        return send(res, e.status || 500, page('No se pudo', `<p>No se pudo: ${esc(why)}</p><p><a href="/browse/${esc(key)}">Volver a ${esc(key)}</a></p>`), 'text/html');
       }
     }
     if (req.method === 'GET' && path === '/rest/api/2/serverInfo') return send(res, 200, { baseUrl: `http://${req.headers.host}`, version: '9.12.0', deploymentType: 'Server', serverTitle: 'Jira falso' });

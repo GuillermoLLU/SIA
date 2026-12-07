@@ -54,9 +54,9 @@ test('el mensaje al centro, como nota pública', () => {
   assert.deepEqual(contactNote('¿Desde qué inducción falla?'), { body: '¿Desde qué inducción falla?', visibility: 'public' });
 });
 
-test('reclamar: su ventana, con el aviso de que aún no llega a Remedy', () => {
+test('reclamar: su ventana, con el aviso de dónde queda (Seguimiento, Remedy y, con el Sandbox, su Jira)', () => {
   const html = actionForm('chase', 'INC<1>');
   assert.match(html, /<h3>Reclamar respuesta<\/h3><span>INC&lt;1&gt;<\/span>/);
   assert.match(html, /<textarea id="iss-f-message" name="message" rows="5"><\/textarea>/);
-  assert.match(html, /Aún no se envía a Remedy/);
+  assert.match(html, /Queda como nota en Seguimiento y en Remedy; con el Sandbox, también como comentario en su Jira/);
 });

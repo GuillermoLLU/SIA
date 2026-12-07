@@ -910,3 +910,21 @@ Equipo de soporte`);
   assert.equal(r.body.notified, false);
   assert.equal(root.calls.filter(([fn, a]) => fn === 'platform_add_issue_note' && a.p_visibility === 'public').length, 0);
 });
+
+test('POST /:id/chase: reclamar respuesta deja la nota interna y, con el Sandbox, el comentario en su Jira', async () => {
+  const comments = [];
+  const issues = [...ISSUES, issue('INC40', { status: 'PENDING', vendorTicket: 'ITD: SISUPAC-9211; SISUARCH-1130' })];
+  const s = setup([], { issues, jiraApi: fakeJira(comments), jiraComments: () => true });
+  const r = await s.call('POST', ['INC40', 'chase'], { note: 'Reclamado a Proveedor: ¿hay novedades?', message: '¿hay novedades?' });
+  assert.deepEqual(r.body, { id: 9, remedy: true, jira: 'commented', key: 'SISUPAC-9211' });
+  assert.deepEqual(s.calls.find(([fn]) => fn === 'platform_add_issue_note')[1], { p_issue: 'INC40', p_body: 'Reclamado a Proveedor: ¿hay novedades?', p_visibility: 'internal', p_tag: null });
+  assert.deepEqual(comments, [['SISUPAC-9211', 'Reclamación de soporte por INC40: ¿hay novedades?']], 'en el primer Jira del número de proveedor');
+  // sin el Sandbox, o sin Jira en el número de proveedor: solo la nota
+  const off = setup([], { issues, jiraApi: fakeJira(comments) });
+  assert.equal((await off.call('POST', ['INC40', 'chase'], { note: 'n', message: 'm' })).body.jira, 'skipped');
+  assert.equal((await setup([], { issues: ISSUES, jiraApi: fakeJira(comments), jiraComments: () => true }).call('POST', ['INC3', 'chase'], { note: 'n', message: 'm' })).body.jira, 'skipped');
+  assert.equal(comments.length, 1);
+  // vacía o en una que no está pendiente, no
+  assert.equal((await s.call('POST', ['INC40', 'chase'], { note: 'n', message: ' ' })).status, 400);
+  assert.equal((await s.call('POST', ['INC1', 'chase'], { note: 'n', message: 'm' })).status, 409);
+});

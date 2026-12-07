@@ -6,14 +6,14 @@ import { queue } from './queue.js';
 import { loadRules, ruleById } from './rules.js';
 import { deskOf, brief, canTake, MAX_DOING } from './desk.js';
 import { today, history, dayKey } from './stats.js';
-import { cleanFields, cleanFile, MAX_IMAGES, fail } from './draft.js';
+import { cleanFields, cleanFile, MAX_IMAGES, MAX_TEXT, fail } from './draft.js';
 import { resolveDraft, checkResolve, OPEN, lastByKey } from './resolve.js';
 import { CATEGORIES } from './categories.js';
 import { escalateCheck, checkEscalate, cleanEscalate, ESCALABLE, NEW_TAG, newEscalationNote } from './escalate.js';
 import { timeline } from './timeline.js';
 import { editProblem, withTeamNotes, remedyNote, tagProblem } from './notes.js';
 import { forGroups, originArg } from './origin.js';
-import { jiraKeys } from '../shared/jira.js';
+import { jiraKeys, jiraKey } from '../shared/jira.js';
 import { teamEscalations } from './escalations.js';
 import { searchIssues } from './search.js';
 import { takeValues, startSteps, START_TAG } from './take.js';
@@ -389,6 +389,24 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       if (!escalation) throw fail(`${key || 'Ese Jira'} no es el escalado de ninguna incidencia de su grupo.`, 409);
       if (escalation.linked) throw fail(`Ya está vinculada a ${key}.`, 409);
       return linkTo(who, issue, { key, jira: true }, { note: linkNote(escalation, issue.vendorTicket), comment: jiraComment(issue, centerNames(issues).get(issue.center)) });
+    },
+    // «Reclamar respuesta» a quien la tiene parada: la nota interna de la reclamación (note, con a quién y qué: la
+    // redacta la web) en Seguimiento y en Remedy y, si su número de proveedor lleva un Jira, la reclamación (message)
+    // como comentario en ese Jira, si jiraComments() (de momento, con el Sandbox) → { id, remedy, jira: 'commented' |
+    // 'skipped', key?, warning? }
+    async chase(who, id, { note, message } = {}) {
+      for (const v of [note, message]) if (typeof v !== 'string' || !v.trim() || v.length > MAX_TEXT) throw fail('Escribe qué le reclamas.');
+      const issue = source.load().issues.find((i) => i.id === id);
+      if (!issue) throw fail('Esa incidencia ya no está en la foto.', 404);
+      if (issue.status !== 'PENDING') throw fail('Solo se reclama respuesta en una incidencia pendiente.', 409);
+      const saved = await addNote(who, id, { body: note.trim(), visibility: 'internal', tag: null });
+      const warnings = saved.warning ? [saved.warning] : [];
+      const key = jiraKey(issue.vendorTicket)?.key;
+      let jira = 'skipped';
+      if (key && jiraComments() && jiraApi.ready()) {
+        try { await jiraApi.comment(key, `Reclamación de soporte por ${issue.id}: ${message.trim()}`); jira = 'commented'; } catch (e) { warnings.push(`Reclamación anotada, pero no se pudo comentar en ${key}: ${e.message}`); }
+      }
+      return { id: saved.id, remedy: saved.remedy, jira, ...(key ? { key } : {}), ...(warnings.length ? { warning: warnings.join(' ') } : {}) };
     },
     // Una incidencia por su número, para ver su detalle desde una búsqueda: de la foto o, si no está (una
     // resuelta hace tiempo), de Remedy ahora → { issue } | null

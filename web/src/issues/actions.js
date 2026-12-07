@@ -58,7 +58,7 @@ export const ACTIONS = {
   // insistir a quien la tiene parada (proveedor, cliente, el equipo al que se escaló)
   chase: {
     label: 'Reclamar respuesta', title: 'Reclamar respuesta', ok: 'Reclamar',
-    notice: 'Aún no se envía a Remedy: irá por SIGLO cuando lo conectemos.',
+    notice: 'Queda como nota en Seguimiento y en Remedy; con el Sandbox, también como comentario en su Jira.',
     fields: [
       { name: 'message', label: 'Qué le reclamas', kind: 'text', required: true },
     ],

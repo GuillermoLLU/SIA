@@ -112,7 +112,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
           ${lists.map((l) => `<section class="iss-card iss-col" data-list="${l.key}">
             <div class="iss-card-h"><h3${l.hint ? ` title="${l.hint}"` : ''}>${l.label}</h3>${l.key === 'waiting' ? followTabs() : ''}<span>${l.key === 'waiting' ? waiting.length : l.items.length}</span>${l.key === 'waiting' ? `<button type="button" class="iss-refresh" data-refresh title="Volver a leer la mesa y mirar los Jira">${REFRESH_ICON}Refrescar</button>` : ''}</div>
             <div class="iss-items">${shown(l).join('') || `<p class="iss-empty">${l.key === 'waiting' && follow === 'team' ? 'Nadie del equipo espera a un Jira.' : l.empty}</p>`}</div>
-            ${l.key === 'waiting' && follow === 'team' ? `<p class="iss-foot">Jira de prueba · ${data.escalations.checkedAt ? `mirado ${whenLabel(data.escalations.checkedAt, now)}` : 'aún sin mirar'} · se mira cada 30 min y al refrescar</p>` : ''}
+            ${l.key === 'waiting' && follow === 'team' ? `<p class="iss-foot">Jira · ${data.escalations.checkedAt ? `mirado ${whenLabel(data.escalations.checkedAt, now)}` : 'aún sin mirar'} · se mira cada 30 min y al refrescar</p>` : ''}
           </section>`).join('')}
         </div>
         </div>
@@ -454,11 +454,12 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
         await notes.refresh();
         return toast?.('Mensaje al centro en Seguimiento. Cuando conectemos SIGLO, le llegará y la issue pasará a Pendiente (cliente).');
       }
-      // lo que queda: reclamar respuesta, que se anota en Seguimiento
-      await api.addNote(opened, chaseNote(issue, values.message));
+      // lo que queda: reclamar respuesta, que se anota en Seguimiento y, con el Sandbox, se comenta en su Jira
+      const r = await api.chase(opened, chaseNote(issue, values.message), values.message);
       closeAction();
       await notes.refresh();
-      toast?.(`Reclamación ${chaseTarget(issue)} anotada en Seguimiento. Aún no le llega: irá por SIGLO cuando lo conectemos.`);
+      toast?.(r.warning || (r.jira === 'commented' ? `Reclamación ${chaseTarget(issue)} anotada y comentada en ${r.key}.`
+        : `Reclamación ${chaseTarget(issue)} anotada en Seguimiento. Aún no le llega: irá por SIGLO cuando lo conectemos.`));
     } catch (e2) { fail(e2.message); }
   });
   // Traspasar: a un compañero, la base la mueve y se vuelve a la mesa; a otro equipo, queda como
