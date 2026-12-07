@@ -928,3 +928,11 @@ test('POST /:id/chase: reclamar respuesta deja la nota interna y, con el Sandbox
   assert.equal((await s.call('POST', ['INC40', 'chase'], { note: 'n', message: ' ' })).status, 400);
   assert.equal((await s.call('POST', ['INC1', 'chase'], { note: 'n', message: 'm' })).status, 409);
 });
+
+test('una escalada (Pendiente) de mi mesa se puede resolver: abre Resolver y deja la nota [RESOLUCION]', async () => {
+  const issues = [...RES, issue('INC50', { ...ANA, status: 'PENDING', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD', vendorTicket: 'SISUPAC-9211' })];
+  const s = setup([], { issues });
+  assert.equal((await s.call('GET', ['INC50', 'resolve'])).status, 200);
+  assert.deepEqual((await s.call('POST', ['INC50', 'resolve'], SEND)).body, { ok: true, sent: false, note: true });
+  assert.equal(s.calls.find(([fn]) => fn === 'platform_add_issue_note')[1].p_tag, 'RESOLUCION');
+});

@@ -107,8 +107,9 @@ const headerActions = (i, mine) => {
 // grandes (y fuera de la cabecera, para no repetirlas)
 const BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
 const HANDOFF = svg(HANDOFF_PATHS, { width: 1.6, hidden: true });
-// En la cabecera, donde irían Resolver y compañía: que ya está escalada, a quién y desde cuándo
-const escalatedTag = (i) => `<span class="iss-escalated" title="Pendiente de un tercero: resolver, escalar o devolverla no tiene sentido hasta que responda">${BELL}<b>${esc(escalatedLabel(i))}</b><span>desde el ${when(pendingSince(i))}</span></span>`;
+// En la cabecera: que ya está escalada, a quién y desde cuándo; junto a ella, si es de mi mesa, Resolver (cuando el
+// tercero ya la ha solucionado)
+const escalatedTag = (i) => `<span class="iss-escalated" title="Pendiente de un tercero: escalar o devolverla no tiene sentido hasta que responda; si ya está solucionada, se puede resolver">${BELL}<b>${esc(escalatedLabel(i))}</b><span>desde el ${when(pendingSince(i))}</span></span>`;
 // Sus acciones (actionsFor), grandes. En «Reclamar», a modo de aviso, los días que lleva parada
 // (con el color de la mesa, stillLevel).
 const BIG_ACTION = {
@@ -125,7 +126,7 @@ export const workScreen = ({ issue: i, recurrence, timeline = [], now, mine, meI
   <header class="iss-work-h">
     <button class="lab-btn primary" data-back>Volver al panel</button>
     <h2 title="${esc(i.text)}">${esc(i.text)}</h2>
-    <div class="iss-actions">${i.status === 'PENDING' ? `${escalatedTag(i)}${moreMenu(CENTRE_ACTIONS)}` : headerActions(i, mine)}</div>
+    <div class="iss-actions">${i.status === 'PENDING' ? `${escalatedTag(i)}${mine ? ACTION_BUTTON.resolve : ''}${moreMenu(CENTRE_ACTIONS)}` : headerActions(i, mine)}</div>
   </header>
 
   <div class="iss-work">

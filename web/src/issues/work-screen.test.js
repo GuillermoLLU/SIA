@@ -100,10 +100,12 @@ test('la cabecera de la issue: volver al panel, el título en una línea con su 
   assert.match(high, /<b>Contactar con el centro<\/b><\/button><hr><button type="button" data-act="split">[\s\S]*<\/button><hr><button type="button" data-act="transfer">/, 'y sin su grupo: del centro a dividirla y soltarla');
 });
 
-test('una issue pendiente de un tercero: en lugar del chat, reclamarle y traspasar, grandes', () => {
+test('una issue pendiente de un tercero: en lugar del chat, reclamarle y traspasar, grandes; si es mía, también resolverla', () => {
   const html = workScreen({ issue: issue({ status: 'PENDING' }), recurrence: NO_RECURRENCE, now, mine: true });
   assert.match(html, /iss-pending-acts[\s\S]*data-act="chase">[\s\S]*Reclamar respuesta<\/span><em class="iss-big-still \w+">\d+ días? sin moverse<\/em>[\s\S]*data-act="transfer">[\s\S]*Traspasar/);
-  assert.doesNotMatch(html, /data-act="resolve"|data-act="escalate"|data-release|iss-chat-body/);
+  assert.match(html, /<div class="iss-actions"><span class="iss-escalated"[\s\S]*?<\/span><\/span><button class="lab-btn primary" data-act="resolve">Resolver<\/button><div class="iss-more">/, 'escalada y mía: Resolver, tras a quién se escaló');
+  assert.equal((html.match(/data-act="resolve"/g) || []).length, 1);
+  assert.doesNotMatch(html, /data-act="escalate"|data-release|iss-chat-body/);
   assert.match(html, /iss-escalated[\s\S]*<div class="iss-more">[\s\S]*data-act="call">[\s\S]*data-act="contact">[\s\S]*<\/div><\/div><\/div>/, 'pendiente: a quién se escaló y, al lado, hablar con el centro en «Otras acciones»');
   assert.equal((html.match(/data-act="transfer"/g) || []).length, 1, 'Traspasar, solo el grande');
   assert.doesNotMatch(html, /data-act="warroom"/, 'pendiente de un tercero, sin WAR-ROOM');
@@ -111,6 +113,7 @@ test('una issue pendiente de un tercero: en lugar del chat, reclamarle y traspas
   const notMine = workScreen({ issue: issue({ status: 'PENDING' }), recurrence: NO_RECURRENCE, now, mine: false });
   assert.match(notMine, /data-act="chase"/);
   assert.doesNotMatch(notMine, /data-act="transfer"/, 'sin cogerla en SIA, solo reclamar');
+  assert.doesNotMatch(notMine, /data-act="resolve"/, 'de otra persona, no se resuelve');
 });
 
 test('la cabecera de una pendiente: a quién está escalada, desde que pasó a Pendiente, y los días en su color', () => {
