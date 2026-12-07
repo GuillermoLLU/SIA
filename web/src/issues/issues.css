@@ -1091,3 +1091,8 @@ body.top-nav:not(.brand-nav) .iss-work-page { padding-top: calc(var(--topbar-h) 
 .rc-node-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rc-node .k-sev.CRITICAL { color: var(--iss-crit); }
 .rc-node .k-sev.HIGH { color: var(--iss-high); }
+/* Relaciones: los antecedentes de su grupo y, en el grafo, las resueltas o cerradas */
+.rc-found { margin: 0 0 12px; padding-left: 18px; font-size: 13px; line-height: 1.6; }
+.rc-node.done { border-style: dashed; }
+.rc-node.done .rc-node-role { color: var(--iss-ok); }
+.rc-days { min-width: 200px; }

@@ -15,7 +15,8 @@
 // lo que se hace en SIA se queda en SIA).
 import { FORMS } from '../remedy/client.js';
 import { createSnapshot } from './snapshot.js';
-import { toRow, incidentsQuery, byNumbers } from './remedy-rows.js';
+import { toRow, incidentsQuery, doneQuery, byNumbers } from './remedy-rows.js';
+import { toIssue } from './issue.js';
 import { catalogRows, PRODUCT_FIELDS, OPERATIONAL_FIELDS } from './categorization.js';
 
 const MAX_AGE_MS = 5 * 60000;
@@ -87,9 +88,32 @@ export const createRemedySource = ({ csv, remedy, now = () => new Date(), maxAge
     return true;
   };
 
+  // Las resueltas y cerradas de los últimos days días, de Remedy (la foto solo guarda las de la última semana),
+  // como issues con su familia: los antecedentes que se pueden buscar. Valen 5 minutos por conexión y periodo.
+  let done = null;   // { key, days, at, data }
+  const resolved = async (days) => {
+    const key = remedy.connection();
+    if (!key) return null;
+    if (done?.key !== key || done.days !== days || now() - done.at >= maxAgeMs) {
+      const since = new Date(now().getTime() - days * 86400000).toISOString();
+      const found = await remedy.search(FORMS.INCIDENT, doneQuery(since));
+      const family = await families(found.map((i) => i['Incident Number']));
+      done = { key, days, at: now(), data: found.map((i) => toIssue(toRow(i, [], [], family.get(i['Incident Number'])))) };
+    }
+    return done.data;
+  };
+  // Unas incidencias por su número, de Remedy ahora (las de un grupo que la foto no tiene) → Map id → issue
+  const incidents = async (numbers) => {
+    if (!remedy.connection() || !numbers.length) return new Map();
+    const found = await byIncident(FORMS.INCIDENT, numbers);
+    return new Map([...found].filter(([, list]) => list.length).map(([n, [i]]) => [n, toIssue(toRow(i))]));
+  };
+
   return {
     fresh,
     catalogs: readCatalogs,
+    resolved,
+    incidents,
     // → true si se ha escrito en Remedy, false si no hay Remedy configurado
     write: (id, values) => writing(() => remedy.updateIncident(id, values)),
     note: (id, values) => writing(() => remedy.addWorklog(id, values)),

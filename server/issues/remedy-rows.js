@@ -34,6 +34,10 @@ const detail = (list, newest) => list
 export const incidentsQuery = (since, group = GROUP) =>
   `'Assigned Group' = "${group}" AND ('Status' < "Resolved" OR 'Last Resolved Date' >= "${since}")`;
 
+// Las del grupo resueltas o cerradas desde `since` (ISO): los antecedentes que se pueden buscar
+export const doneQuery = (since, group = GROUP) =>
+  `'Assigned Group' = "${group}" AND ('Status' = "Resolved" OR 'Status' = "Closed") AND 'Last Resolved Date' >= "${since}"`;
+
 // Las notas, el historial o las relaciones de varias incidencias, de una vez (field: el campo con su número)
 export const byNumbers = (numbers, field = 'Incident Number') => numbers.map((n) => `'${field}' = "${n.replace(/"/g, '""')}"`).join(' OR ');
 

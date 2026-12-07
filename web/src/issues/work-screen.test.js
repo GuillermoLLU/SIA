@@ -7,12 +7,13 @@ const issue = (o = {}) => ({ id: 'INC1', text: 'PDA <sin imagen>', priority: 'HI
   vendorTicket: '', changes: [['2026-10-01 10:00', '', 'ASSIGNED']], related: '', prio: false, sisu: false, center: '100', link: '', claimedBy: null, ...o });
 const now = new Date('2026-10-01T12:00:00');
 // la recurrencia que manda el bridge (server/issues/recurrence.js), sin candidatas
-const NO_RECURRENCE = { filters: { center: '100', module: '' }, method: { center: '100', module: '' }, options: { center: [{ code: '100', name: 'BR' }], module: ['PACKING'] }, centerName: 'BR', parent: null, children: [], candidates: [], note: 'Sin recurrencia: no hay otras.', editable: false };
+const NO_RECURRENCE = { filters: { center: '100', module: '' }, method: { center: '100', module: '' }, options: { center: [{ code: '100', name: 'BR' }], module: ['PACKING'] }, centerName: 'BR', parent: null, children: [], candidates: [], note: 'Sin recurrencia: no hay otras.', editable: false,
+  steps: { recurrence: false, background: false }, background: { found: [], note: null, periods: [7, 30, 90] } };
 
-test('la pantalla: cuatro pestañas (Detalle, Seguimiento, Categorización y Recurrencia), Detalle por defecto, sin análisis de la IA y el texto escapado', () => {
+test('la pantalla: cuatro pestañas (Detalle, Seguimiento, Categorización y Relaciones), Detalle por defecto, sin análisis de la IA y el texto escapado', () => {
   const html = workScreen({ issue: issue(), recurrence: NO_RECURRENCE, now, mine: false });
   assert.deepEqual([...html.matchAll(/data-wtab="([a-z]+)"/g)].map((m) => m[1]), ['detail', 'notes', 'categorization', 'recurrence'], 'las notas de Remedy y las del equipo, en una sola: Seguimiento');
-  assert.match(html, /data-wtab="recurrence" aria-selected="false">Recurrencia<\//);
+  assert.match(html, /data-wtab="recurrence" aria-selected="false">Relaciones<\//);
   assert.match(html, /data-wpanel="recurrence" hidden/);
   assert.match(html, /data-wtab="categorization" aria-selected="false">Categorización</);
   assert.match(html, /data-wpanel="categorization" hidden/);
@@ -143,8 +144,8 @@ test('Recurrencia: la cuenta de la pestaña son las abiertas sin relacionar con 
   const cand = (id, o = {}) => ({ id, center: '100', text: id, priority: 'HIGH', status: 'ASSIGNED', reported: '', parent: null, children: [], root: id, inFamily: false, ...o });
   const recurrence = { ...NO_RECURRENCE, editable: true, candidates: [cand('INC2'), cand('INC3', { inFamily: true })] };
   const html = workScreen({ issue: issue(), recurrence, now, mine: true, tab: 'recurrence' });
-  has(html, 'data-wtab="recurrence" aria-selected="true">Recurrencia<span>1</span>');
+  has(html, 'data-wtab="recurrence" aria-selected="true">Relaciones<span>1</span>');
   const panel = html.slice(html.indexOf('data-wpanel="recurrence"'));
   has(panel, 'data-recur-open>Buscar recurrencia</button>');
-  assert.doesNotMatch(workScreen({ issue: issue(), recurrence: NO_RECURRENCE, now, mine: false }), /data-wtab="recurrence"[^>]*>Recurrencia<span>/, 'sin ninguna, sin número');
+  assert.doesNotMatch(workScreen({ issue: issue(), recurrence: NO_RECURRENCE, now, mine: false }), /data-wtab="recurrence"[^>]*>Relaciones<span>/, 'sin ninguna, sin número');
 });

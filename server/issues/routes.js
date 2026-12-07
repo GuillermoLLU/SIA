@@ -18,6 +18,14 @@
 //   POST /:id/take      → { ok }  (quedarse con una que tiene otra persona o nadie en SIA)
 //   GET  /:id/recurrence?center=&module=&q= → la recurrencia con esos filtros ('' = todos; sin centro ni
 //                         módulo, los del método) y esas palabras clave (recurrence.js)
+//   GET  /:id/detail    → { issue }  (para ver su detalle desde una búsqueda: de la foto o de Remedy; si no, 404)
+//   GET  /:id/background?center=&module=&q=&days= → los antecedentes que se pueden buscar: las resueltas y
+//                         cerradas del periodo (days: 7, 30 o 90), con los filtros de la recurrencia (background.js)
+//   POST /:id/background/plan { to, parent?, days } → el plan de relacionar los antecedentes, para confirmarlo
+//   POST /:id/background { to, parent?, days } → lo confirmado, en Remedy, y la nota [ANTECEDENTES]
+//   POST /:id/background/register → la nota [ANTECEDENTES] con los que ya tiene su grupo
+//   POST /:id/background/none { days } → la nota [ANTECEDENTES] de que no los hay en el periodo
+//                         (todos, después de la recurrencia: si no, 409)
 //   POST /:id/recurrence/none → { id, remedy, warning? }  (la nota [RECURRENCIA] de que no hay recurrencia;
 //                         solo en una sin relacionar, si no 409. A mano no se escribe: notes.js)
 //   POST /:id/recurrence/plan { to: [ids] } → el plan de relacionarla con las elegidas, con sus relaciones en
@@ -73,6 +81,17 @@ export const issuesRoutes = (issues, { json, readBody }) => async (req, res, [id
     if (action === 'release' && req.method === 'POST') { await issues.release(who, id); return json(res, 200, { ok: true }); }
     if (action === 'take' && req.method === 'POST') { await issues.take(who, id); return json(res, 200, { ok: true }); }
     if (action === 'recurrence' && !part && req.method === 'GET') return json(res, 200, await issues.recurrence(who, id, { center: query.get('center'), module: query.get('module'), q: query.get('q') }));
+    if (action === 'detail' && !part && req.method === 'GET') {
+      const got = await issues.detail(who, id);
+      return got ? json(res, 200, got) : json(res, 404, { error: 'No existe.' });
+    }
+    if (action === 'background' && !part && req.method === 'GET') {
+      return json(res, 200, await issues.background(who, id, { center: query.get('center'), module: query.get('module'), q: query.get('q'), days: query.get('days') }));
+    }
+    if (action === 'background' && part === 'plan' && req.method === 'POST') return json(res, 200, await issues.backgroundPlan(who, id, await readBody(req)));
+    if (action === 'background' && !part && req.method === 'POST') return json(res, 200, await issues.relateBackground(who, id, await readBody(req)));
+    if (action === 'background' && part === 'register' && req.method === 'POST') return json(res, 200, await issues.registerBackground(who, id));
+    if (action === 'background' && part === 'none' && req.method === 'POST') return json(res, 200, await issues.noBackground(who, id, await readBody(req)));
     if (action === 'recurrence' && part === 'none' && req.method === 'POST') return json(res, 200, await issues.noRecurrence(who, id));
     if (action === 'recurrence' && part === 'plan' && req.method === 'POST') return json(res, 200, await issues.recurrencePlan(who, id, await readBody(req)));
     if (action === 'recurrence' && !part && req.method === 'POST') return json(res, 200, await issues.relateRecurrence(who, id, await readBody(req)));

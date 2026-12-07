@@ -27,6 +27,15 @@ export const createIssuesApi = (api) => {
     // la pestaña Recurrencia: buscar con unos filtros ({ center, module }, '' = todos; null: los del método)
     // y relacionarla en Remedy con las elegidas (to: sus ids)
     recurrence: (issueId, filters) => api(`/issues/${id(issueId)}/recurrence${filters ? `?${new URLSearchParams(filters)}` : ''}`),
+    // una incidencia para ver su detalle desde una búsqueda (de la foto o de Remedy)
+    detail: (issueId) => api(`/issues/${id(issueId)}/detail`),
+    // los antecedentes: buscar entre las resueltas y cerradas del periodo (filters: { center, module, q, days }; null:
+    // los del método y 3 meses), el plan y relacionar, y las notas de sin antecedentes y de los de su grupo
+    background: (issueId, filters) => api(`/issues/${id(issueId)}/background${filters ? `?${new URLSearchParams(filters)}` : ''}`),
+    backgroundPlan: (issueId, to, parent = '', days = 90) => api(`/issues/${id(issueId)}/background/plan`, { method: 'POST', body: { to, parent, days } }),
+    relateBackground: (issueId, to, parent = '', days = 90) => api(`/issues/${id(issueId)}/background`, { method: 'POST', body: { to, parent, days } }),
+    backgroundNone: (issueId, days = 90) => api(`/issues/${id(issueId)}/background/none`, { method: 'POST', body: { days } }),
+    backgroundRegister: (issueId) => api(`/issues/${id(issueId)}/background/register`, { method: 'POST', body: {} }),
     // «Sin recurrencia»: la nota la escribe el bridge (a mano no se puede)
     recurrenceNone: (issueId) => api(`/issues/${id(issueId)}/recurrence/none`, { method: 'POST', body: {} }),
     // (el plan, con sus relaciones en Remedy, para confirmarlo; y lo confirmado, con la padre elegida en un grupo nuevo)

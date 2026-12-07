@@ -18,7 +18,7 @@
 // - Relacionar deja en la issue la nota [RECURRENCIA]; sin recurrencia, la nota lo dice.
 import { brief } from './desk.js';
 
-const OPEN = new Set(['ASSIGNED', 'IN_PROGRESS', 'PENDING']);
+export const OPEN = new Set(['ASSIGNED', 'IN_PROGRESS', 'PENDING']);
 
 // El módulo de una issue: el nivel 3 de su categorización de producto (el sistema)
 export const moduleOf = (i) => i.categorization?.product?.[2] || String(i.category || '').split('›')[2]?.trim() || '';
@@ -54,12 +54,13 @@ export const matchesWords = (x, q) => {
   const text = plain([x.id, x.summary, x.text, x.notes].join(' '));
   return words.every((w) => text.includes(w));
 };
-const sameOrigin = (issue) => (x) => x.id !== issue.id && OPEN.has(x.status) && !!x.sisu === !!issue.sisu;
+// las del mismo origen en esos estados (las abiertas, para la recurrencia; las resueltas y cerradas, para los antecedentes)
+const sameOrigin = (issue, states = OPEN) => (x) => x.id !== issue.id && states.has(x.status) && !!x.sisu === !!issue.sisu;
 
-// Los centros (con su nombre) y los módulos por los que se puede filtrar: los de las abiertas del
-// mismo origen y los de la propia issue, sin repetir y por orden (los centros, por nombre)
-export const searchOptions = (issue, issues, names = centerNames(issues)) => {
-  const mates = [issue, ...issues.filter(sameOrigin(issue))];
+// Los centros (con su nombre) y los módulos por los que se puede filtrar: los de las del mismo origen en
+// esos estados y los de la propia issue, sin repetir y por orden (los centros, por nombre)
+export const searchOptions = (issue, issues, names = centerNames(issues), states = OPEN) => {
+  const mates = [issue, ...issues.filter(sameOrigin(issue, states))];
   const centers = [...new Set(mates.map((x) => x.center).filter(Boolean))].map((code) => ({ code, name: names.get(code) || code }));
   return {
     center: centers.sort((a, b) => a.name.localeCompare(b.name)),
@@ -67,10 +68,10 @@ export const searchOptions = (issue, issues, names = centerNames(issues)) => {
   };
 };
 
-// Las abiertas del mismo origen que cumplen los filtros (por defecto, los del método) y tienen las
-// palabras clave, de la más antigua a la más nueva. Sin ningún filtro, todas las del mismo origen.
-export const candidatesOf = (issue, issues, filters = methodFilters(issue)) => issues
-  .filter((x) => sameOrigin(issue)(x) && (!filters.center || x.center === filters.center) && (!filters.module || moduleOf(x) === filters.module)
+// Las del mismo origen en esos estados (por defecto, las abiertas) que cumplen los filtros (por defecto,
+// los del método) y tienen las palabras clave, de la más antigua a la más nueva. Sin ningún filtro, todas.
+export const candidatesOf = (issue, issues, filters = methodFilters(issue), states = OPEN) => issues
+  .filter((x) => sameOrigin(issue, states)(x) && (!filters.center || x.center === filters.center) && (!filters.module || moduleOf(x) === filters.module)
     && (!filters.q || matchesWords(x, filters.q)))
   .sort((a, b) => String(a.reported).localeCompare(String(b.reported)));
 
@@ -118,12 +119,13 @@ export const groupPlan = (issue, targets, relations, { chosen = '' } = {}) => {
   };
 };
 
-// La nota de sin recurrencia (por los filtros del método; el centro, con su nombre)
-export const noRecurrenceNote = (issue, names = new Map()) => {
+// Dónde se ha buscado, por los filtros del método: «en el centro BR-SAO PAULO (100297)», «en el módulo EPAC (SISU)»
+export const whereText = (issue, names = new Map()) => {
   const { center, module } = methodFilters(issue);
-  const where = issue.sisu ? `en el módulo ${module} (SISU)` : `en el centro ${names.get(center) || center}${names.get(center) ? ` (${center})` : ''}`;
-  return `Sin recurrencia: no hay otras incidencias abiertas del mismo problema ${where}.`;
+  return issue.sisu ? `en el módulo ${module} (SISU)` : `en el centro ${names.get(center) || center}${names.get(center) ? ` (${center})` : ''}`;
 };
+// La nota de sin recurrencia (por los filtros del método; el centro, con su nombre)
+export const noRecurrenceNote = (issue, names = new Map()) => `Sin recurrencia: no hay otras incidencias abiertas del mismo problema ${whereText(issue, names)}.`;
 
 // El grupo de la issue en Remedy, para dibujarlo: su padre y las hijas de esa padre (las que dice la
 // padre y las de la foto que la tienen de padre), cada una en breve con el nombre de su centro y su módulo.
@@ -141,6 +143,13 @@ export const groupOf = (issue, issues, names = centerNames(issues)) => {
   return { parent: node(root), children: children.map(node) };
 };
 
+// Una incidencia de una búsqueda (de recurrencia o de antecedentes), en breve, con el nombre de su centro,
+// su módulo y su familia (inFamily: ya es de la misma que issue)
+export const cardOf = (issue, names) => (c) => ({
+  ...brief(c), centerName: names.get(c.center) || '', module: moduleOf(c),
+  parent: c.parent || null, children: c.children || [], root: rootOf(c), inFamily: rootOf(c) === rootOf(issue),
+});
+
 // La pestaña Recurrencia → { filters, method, options, centerName, parent, children, group, candidates, note }:
 // filters, lo buscado (o los del método); method, los del método; options, por qué se puede filtrar;
 // centerName, el nombre de su centro; group, su grupo para el grafo (groupOf); candidates, en breve, con el nombre de su centro, su módulo y su
@@ -155,10 +164,7 @@ export const recurrenceOf = (issue, issues, filters = methodFilters(issue)) => {
     parent: issue.parent || null,
     children: issue.children || [],
     group: groupOf(issue, issues, names),
-    candidates: candidatesOf(issue, issues, filters).map((c) => ({
-      ...brief(c), centerName: names.get(c.center) || '', module: moduleOf(c),
-      parent: c.parent || null, children: c.children || [], root: rootOf(c), inFamily: rootOf(c) === rootOf(issue),
-    })),
+    candidates: candidatesOf(issue, issues, filters).map(cardOf(issue, names)),
     note: noRecurrenceNote(issue, names),
   };
 };

@@ -7,7 +7,7 @@ import { loadRules, ruleById } from './rules.js';
 import { deskOf, brief, canTake, MAX_DOING } from './desk.js';
 import { today, history, dayKey } from './stats.js';
 import { cleanFields, cleanFile, MAX_IMAGES, fail } from './draft.js';
-import { resolveDraft, checkResolve, OPEN } from './resolve.js';
+import { resolveDraft, checkResolve, OPEN, lastByKey } from './resolve.js';
 import { CATEGORIES } from './categories.js';
 import { escalateCheck, checkEscalate, cleanEscalate, ESCALABLE } from './escalate.js';
 import { timeline } from './timeline.js';
@@ -16,7 +16,8 @@ import { forGroups, originArg } from './origin.js';
 import { teamEscalations } from './escalations.js';
 import { searchIssues } from './search.js';
 import { takeValues, startSteps, START_TAG } from './take.js';
-import { recurrenceOf, searchFilters, groupPlan, centerNames, noRecurrenceNote } from './recurrence.js';
+import { recurrenceOf, searchFilters, groupPlan, centerNames, noRecurrenceNote, cardOf } from './recurrence.js';
+import { DONE, PERIODS, periodOf, backgroundOf, groupBackground, groupBackgroundNote, relatedBackgroundNote, noBackgroundNote } from './background.js';
 import { splitTitle, titleMax, cleanCategorization, categorizationValues, catalogFor } from './categorization.js';
 
 const WEEKS = 12;
@@ -104,23 +105,97 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
 
   // El plan de relacionar (recurrencePlan y relateRecurrence): las elegidas de la foto y sus relaciones en
   // Remedy ahora mismo; chosen, la padre que elige el técnico en un grupo nuevo
-  const planOf = async (who, id, { to, parent: chosen = '' } = {}) => {
+  // mode: 'recurrence' (las elegidas, abiertas de la foto) o 'background' (resueltas o cerradas del periodo,
+  // de Remedy; antes, la recurrencia tiene que estar hecha). La nota, la de cada paso.
+  const NO_REMEDY = 'Las relaciones van en Remedy: configúralo en ⚙️ Configuración → Conexiones → Remedy.';
+  const planOf = async (who, id, { to, parent: chosen = '', days } = {}, mode = 'recurrence') => {
     if (!Array.isArray(to) || !to.length || to.length > MAX_RELATE || to.some((x) => typeof x !== 'string')) {
       throw fail(`Elige entre 1 y ${MAX_RELATE} incidencias para relacionar.`);
     }
     const issue = await mine(who, id, 'relacionar');
+    const background = mode === 'background';
+    if (background) mustHaveRecurrence(issue);
     const { issues } = source.load();
-    const targets = [...new Set(to)].filter((x) => x !== id).map((x) => issues.find((i) => i.id === x) || x);
+    const pool = background ? await source.resolved(periodOf(days)) : issues;
+    if (!pool) throw fail(NO_REMEDY, 409);
+    const targets = [...new Set(to)].filter((x) => x !== id).map((x) => pool.find((i) => i.id === x) || x);
     const gone = targets.filter((t) => typeof t === 'string');
-    if (gone.length) throw fail(`Ya no están en la foto: ${gone.join(', ')}.`, 409);
+    if (gone.length) throw fail(`${background ? 'Ya no están entre las resueltas del periodo' : 'Ya no están en la foto'}: ${gone.join(', ')}.`, 409);
     if (!targets.length) throw fail('Una incidencia no se relaciona consigo misma.');
     const relations = await source.relations([id, ...targets.map((t) => t.id)]);
-    if (!relations) throw fail('La recurrencia se relaciona en Remedy: configúralo en ⚙️ Configuración → Conexiones → Remedy.', 409);
+    if (!relations) throw fail(NO_REMEDY, 409);
     const plan = groupPlan(issue, targets, relations, { chosen: typeof chosen === 'string' ? chosen : '' });
     if (plan.problem) throw fail(plan.problem, 409);
-    const names = centerNames(issues);
+    const names = centerNames([...issues, ...pool]);
     const members = [issue, ...targets].map((m) => ({ ...brief(m), centerName: names.get(m.center) || '', ...relations.get(m.id) }));
-    return { ...plan, members };
+    return { ...plan, ...(background ? { note: relatedBackgroundNote(targets, plan) } : {}), members };
+  };
+  // Escribir en Remedy lo confirmado y dejar la nota de su paso (tag) → { ok, kind, parent, links, next?, warning? }
+  const relateWith = async (who, id, body, mode) => {
+    const plan = await planOf(who, id, body, mode);
+    const done = [];
+    for (const [child, parent] of plan.links) {
+      let ok;
+      try { ok = await source.relate(child, parent); } catch (e) {
+        throw fail(`${done.length ? `Relacionadas: ${done.join(', ')}. ` : ''}No se pudo relacionar ${child} con ${parent}: ${e.message}`, e.status || 503);
+      }
+      if (!ok) throw fail(NO_REMEDY, 409);
+      done.push(child);
+    }
+    const note = await addNote(who, id, { body: plan.note, visibility: 'internal', tag: mode === 'background' ? 'ANTECEDENTES' : 'RECURRENCIA' });
+    return { ok: true, kind: plan.kind, parent: plan.parent, links: plan.links, ...(note.warning ? { warning: note.warning } : {}) };
+  };
+
+  // Los pasos del método en la pestaña Relaciones: la recurrencia está hecha si está relacionada o tiene su
+  // nota; los antecedentes, si tienen la suya (issue.worklog: las de Remedy y las de SIA, notes.js)
+  const stepsOf = (issue) => {
+    const last = lastByKey(issue.worklog);
+    return { recurrence: !!(issue.parent || issue.children?.length || last.recurrence), background: !!last.background, backgroundNote: last.background?.text || null };
+  };
+  const mustHaveRecurrence = (issue) => {
+    if (!stepsOf(issue).recurrence) throw fail('Primero, la recurrencia: relaciónala o marca «Sin recurrencia».', 409);
+  };
+  // Los antecedentes que ya tiene su grupo en Remedy ahora: las de su grupo resueltas o cerradas → { root, found }
+  const groupDone = async (id) => {
+    const rel = await source.relations([id]);
+    if (!rel) return { root: '', found: [] };
+    const mineRel = rel.get(id);
+    const root = mineRel.parent || (mineRel.children.length ? id : '');
+    if (!root) return { root: '', found: [] };
+    const children = root === id ? mineRel.children : (await source.relations([root])).get(root).children;
+    const found = await source.incidents([root, ...children].filter((x) => x !== id));
+    return { root, found: [...found.values()].filter((i) => DONE.has(i.status)) };
+  };
+  // Lo que toca después de la recurrencia: nada si ya hay antecedentes; registrar los del grupo, o buscarlos
+  const nextAfterRecurrence = async (who, id) => {
+    const issue = await mine(who, id, 'mirar');
+    if (stepsOf(issue).background) return null;
+    return (await groupDone(id)).found.length ? 'register' : 'search';
+  };
+
+  // La pestaña Relaciones → lo de la recurrencia (recurrence.js), con su grupo completo (las que la foto no
+  // tiene, de Remedy: así se sabe cuáles están resueltas), editable (de mi mesa), los pasos hechos y los
+  // antecedentes que ya tiene su grupo (background.js)
+  const relationsTab = async ({ user, accessToken: jwt }, issue, issues, claims) => {
+    const rec = recurrenceOf(issue, issues);
+    const notes = await platform.rpc(jwt, 'platform_issue_notes', { p_issue: issue.id });
+    let { group } = rec;
+    const missing = group ? [group.parent, ...group.children].filter((n) => n.missing).map((n) => n.id) : [];
+    if (missing.length) {
+      let found = new Map();
+      try { found = await source.incidents(missing); } catch { /* sin Remedy ahora: van solo con su número */ }
+      const names = centerNames([...issues, ...found.values()]);
+      const fill = (n) => (found.has(n.id) ? cardOf(issue, names)(found.get(n.id)) : n);
+      group = { parent: fill(group.parent), children: group.children.map(fill) };
+    }
+    const steps = stepsOf(withTeamNotes(issue, notes));
+    return {
+      ...rec,
+      group,
+      editable: deskOf(issues, user, claims).some((i) => i.id === issue.id),
+      steps: { recurrence: steps.recurrence, background: steps.background },
+      background: { found: groupBackground(group, issue.id), note: steps.backgroundNote, periods: PERIODS },
+    };
   };
 
   return {
@@ -209,9 +284,16 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       const holder = claims.find((c) => c.issue_id === id);
       return {
         issue: { ...issue, claimedBy: holder ? { id: holder.user_id, name: holder.user_name, at: holder.claimed_at } : null },
-        recurrence: { ...recurrenceOf(issue, issues), editable: deskOf(issues, user, claims).some((i) => i.id === id) },
+        recurrence: await relationsTab({ user, accessToken: jwt }, issue, issues, claims),
         timeline: await timelineOf(jwt, id),
       };
+    },
+    // Una incidencia por su número, para ver su detalle desde una búsqueda: de la foto o, si no está (una
+    // resuelta hace tiempo), de Remedy ahora → { issue } | null
+    async detail({ accessToken: jwt }, id) {
+      const { issues } = await snapshot(jwt);
+      const issue = issues.find((i) => i.id === id) || (await source.incidents([id])).get(id);
+      return issue ? { issue } : null;
     },
     // buscar issues por su número, sea de quien sea (atender la llamada de un centro, search.js)
     async search({ accessToken: jwt }, q) {
@@ -269,31 +351,51 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
     },
     // «Sin recurrencia»: la nota [RECURRENCIA] que dice que no hay otras abiertas del mismo problema (por los
     // filtros del método). Solo en una sin relacionar → lo de addNote
+    // (→ lo de addNote y next: lo que toca después, los antecedentes)
     async noRecurrence(who, id) {
       const issue = await mine(who, id, 'anotar la recurrencia de');
       if (issue.parent || issue.children?.length) throw fail('Ya está relacionada: su recurrencia es la de su grupo.', 409);
-      return addNote(who, id, { body: noRecurrenceNote(issue, centerNames(source.load().issues)), visibility: 'internal', tag: 'RECURRENCIA' });
+      const note = await addNote(who, id, { body: noRecurrenceNote(issue, centerNames(source.load().issues)), visibility: 'internal', tag: 'RECURRENCIA' });
+      return { ...note, next: await nextAfterRecurrence(who, id) };
+    },
+    // Los antecedentes: buscar entre las resueltas y cerradas de Remedy del periodo (days: 7, 30 o 90), con los
+    // mismos filtros que la recurrencia → { filters, method, days, periods, options, candidates, editable }
+    async background(who, id, { center, module, q, days } = {}) {
+      const { issues, claims } = await snapshot(who.accessToken);
+      const issue = issues.find((i) => i.id === id);
+      if (!issue) throw fail('Esa incidencia ya no está en la foto.', 404);
+      const period = periodOf(days);
+      const pool = await source.resolved(period);
+      if (!pool) throw fail(NO_REMEDY, 409);
+      const names = centerNames([...issues, ...pool]);
+      return { ...backgroundOf(issue, pool, searchFilters(issue, { center, module, q }), period, names), editable: deskOf(issues, who.user, claims).some((i) => i.id === id) };
+    },
+    // el plan y relacionar los antecedentes elegidos, como en la recurrencia (en el grupo), con su nota [ANTECEDENTES]
+    backgroundPlan: (who, id, body) => planOf(who, id, body, 'background'),
+    relateBackground: (who, id, body = {}) => relateWith(who, id, body, 'background'),
+    // Registrar los antecedentes que ya tiene su grupo: la nota [ANTECEDENTES] con ellos
+    async registerBackground(who, id) {
+      mustHaveRecurrence(await mine(who, id, 'anotar los antecedentes de'));
+      const { root, found } = await groupDone(id);
+      if (!found.length) throw fail('Su grupo no tiene incidencias resueltas ni cerradas: búscalos.', 409);
+      return addNote(who, id, { body: groupBackgroundNote(root, found), visibility: 'internal', tag: 'ANTECEDENTES' });
+    },
+    // Sin antecedentes en el periodo buscado: la nota que lo dice
+    async noBackground(who, id, { days } = {}) {
+      const issue = await mine(who, id, 'anotar los antecedentes de');
+      mustHaveRecurrence(issue);
+      return addNote(who, id, { body: noBackgroundNote(issue, periodOf(days), centerNames(source.load().issues)), visibility: 'internal', tag: 'ANTECEDENTES' });
     },
     // El plan de relacionar esta issue con las elegidas (to: sus ids), con las relaciones que tienen ahora en
     // Remedy (recurrence.js: groupPlan), para que el técnico lo confirme. No escribe nada.
     // → { kind, parent, defaultParent, links, note, members: [en breve, con el nombre de su centro] }
-    recurrencePlan: (who, id, body) => planOf(who, id, body),
+    recurrencePlan: (who, id, body) => planOf(who, id, body, 'recurrence'),
     // Relacionar en Remedy lo confirmado (to y, en un grupo nuevo, la padre elegida: parent), con las relaciones
     // vueltas a mirar, y la nota [RECURRENCIA] → { ok, kind, parent, links, warning? }. Si Remedy rechaza una a
     // medias, se dice cuáles quedaron relacionadas.
     async relateRecurrence(who, id, body = {}) {
-      const plan = await planOf(who, id, body);
-      const done = [];
-      for (const [child, parent] of plan.links) {
-        let ok;
-        try { ok = await source.relate(child, parent); } catch (e) {
-          throw fail(`${done.length ? `Relacionadas: ${done.join(', ')}. ` : ''}No se pudo relacionar ${child} con ${parent}: ${e.message}`, e.status || 503);
-        }
-        if (!ok) throw fail('La recurrencia se relaciona en Remedy: configúralo en ⚙️ Configuración → Conexiones → Remedy.', 409);
-        done.push(child);
-      }
-      const note = await addNote(who, id, { body: plan.note, visibility: 'internal', tag: 'RECURRENCIA' });
-      return { ok: true, kind: plan.kind, parent: plan.parent, links: plan.links, ...(note.warning ? { warning: note.warning } : {}) };
+      const done = await relateWith(who, id, body, 'recurrence');
+      return { ...done, next: await nextAfterRecurrence(who, id) };
     },
     // La pestaña Categorización → { title, titleMax, base, serviceType, editable, catalog }: el título y los
     // catálogos de Remedy para los desplegables, el operacional solo con las de su tipo de ticket

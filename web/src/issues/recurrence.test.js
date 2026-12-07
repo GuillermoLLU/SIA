@@ -7,7 +7,8 @@ const cand = (id, o = {}) => ({ id, center: '100', centerName: 'BR-SAO PAULO', m
 const OPTIONS = { center: [{ code: '100', name: 'BR-SAO PAULO' }, { code: '200', name: 'PL-STRYKOW' }], module: ['EPAC', 'ORDERS'] };
 const METHOD = { center: '100', module: '' };
 const R = { filters: METHOD, method: METHOD, options: OPTIONS, centerName: 'BR-SAO PAULO', parent: null, children: [],
-  candidates: [cand('INC2'), cand('INC3', { parent: 'INC2', root: 'INC2' }), cand('INC4', { inFamily: true })], note: 'Sin recurrencia: no hay otras.', editable: true };
+  candidates: [cand('INC2'), cand('INC3', { parent: 'INC2', root: 'INC2' }), cand('INC4', { inFamily: true })], note: 'Sin recurrencia: no hay otras.', editable: true,
+  steps: { recurrence: false, background: false }, background: { found: [], note: null, periods: [7, 30, 90] } };
 const ISSUE = { id: 'INC1', sisu: false };
 const has = (html, text) => assert.ok(html.includes(text), `falta: ${text}`);
 // el selector de un campo: desde su campo oculto hasta el final de su lista
@@ -22,7 +23,7 @@ test('filtersText: el centro por su nombre y el módulo; sin filtros, todos los 
 
 test('la pestaña: lo que hay en Remedy, cuántas sin relacionar con los filtros del método (el centro, por su nombre) y los botones', () => {
   const html = recurrenceHtml({ recurrence: R });
-  has(html, '<p class="iss-recur-state">Sin relacionar.</p>');
+  has(html, '<p class="iss-recur-state">Sin relacionar en Remedy.</p>');
   has(html, 'Abiertas del centro BR-SAO PAULO · SGA, los filtros del método: <b>2</b> sin relacionar con esta.');
   has(html, 'data-recur-open>Buscar recurrencia</button>');
   has(html, 'data-recur-none>Sin recurrencia</button><small>Deja la nota [RECURRENCIA]: «Sin recurrencia: no hay otras.»</small>');
@@ -41,7 +42,7 @@ test('la pestaña: ya relacionada, sin «Sin recurrencia»; de otra persona, sin
 
 test('la ventana: el formato de la de Escalar, con su título y el número de la incidencia', () => {
   const html = recurrenceModalHtml({ issue: ISSUE, search: R });
-  has(html, '<form class="iss-act-form rv iss-esc rc" data-recur-form novalidate>');
+  has(html, '<form class="iss-act-form rv iss-esc rc" data-recur-form data-mode="recurrence" novalidate>');
   has(html, '<header class="rv-head"><h3>Buscar recurrencia</h3><span class="rv-id">INC1</span></header>');
   has(html, '<div class="rv-cap"><b>Incidencias abiertas que pueden ser del mismo problema</b><small class="iss-esc-from">3 · del centro BR-SAO PAULO · SGA</small>');
   has(html, 'data-act-cancel>Cancelar</button>');
@@ -70,7 +71,7 @@ test('la ventana: las tarjetas, con el centro por su nombre, el módulo, la crit
   has(html, '<label class="iss-esc-card rc-card off">');
   has(html, 'value="INC4" disabled />');
   has(html, 'Alta · Ya relacionada con esta');
-  has(html, '2 elegidas: INC2, INC77 · la padre será la que nació primero');
+  has(html, '2 elegidas: INC2, INC77</small>');
   assert.match(html, /type="submit" class="lab-btn primary rv-next">Relacionar</);
   const busy = recurrenceModalHtml({ issue: ISSUE, search: R, picked: new Set(['INC2']), busy: true, error: 'Remedy: <no>' });
   assert.match(busy, /disabled>Mirando sus relaciones…</);
@@ -146,7 +147,7 @@ test('confirmar unirse a un grupo: su padre, las que se unen y las que ya son de
 test('la ventana con un plan: lo tapa todo, como el detalle; sin plan, «Relacionar» primero mira las relaciones', () => {
   const plan = { kind: 'join', parent: 'INC9', defaultParent: 'INC9', links: [['INC1', 'INC9']], note: 'x', members: [member('INC1')] };
   const html = recurrenceModalHtml({ issue: ISSUE, search: R, picked: new Set(['INC2']), plan });
-  has(html, '<form class="iss-act-form rv iss-esc rc detailing" data-recur-form novalidate>');
+  has(html, '<form class="iss-act-form rv iss-esc rc detailing" data-recur-form data-mode="recurrence" novalidate>');
   has(html, '<section class="iss-esc-detail rc-confirm" data-recur-confirm-box>');
   assert.match(recurrenceModalHtml({ issue: ISSUE, search: R, picked: new Set(['INC2']), busy: true }), /disabled>Mirando sus relaciones…</);
 });
@@ -166,4 +167,48 @@ test('el grafo del grupo: la padre arriba, las hijas debajo, la de ahora resalta
   has(html, '<li><span class="rc-node missing"><span class="rc-node-role">Hija</span><b class="iss-mono">INC8</b><small>Fuera de la foto</small></span></li>');
   has(recurrenceHtml({ recurrence: { ...R, parent: 'INC1', group }, me: 'INC2' }), 'class="rc-tree"');
   assert.doesNotMatch(recurrenceHtml({ recurrence: { ...R, group: null } }), /rc-tree/, 'sin grupo, sin grafo');
+});
+
+const TAB = (o = {}) => ({ ...R, ...o });
+
+test('Relaciones: los antecedentes, después de la recurrencia', () => {
+  const html = recurrenceHtml({ recurrence: R });
+  has(html, '<h4 class="iss-sub">Recurrencia</h4>');
+  has(html, '<h4 class="iss-sub">Antecedentes</h4>\n    <p class="iss-low">Primero, la recurrencia: relaciónala o marca «Sin recurrencia».</p>');
+  assert.doesNotMatch(html, /data-bg-open|data-bg-none|data-bg-register/);
+});
+
+test('Relaciones: hecha la recurrencia, buscar antecedentes o decir que no los hay; con los de su grupo, registrarlos', () => {
+  const search = recurrenceHtml({ recurrence: TAB({ steps: { recurrence: true, background: false } }) });
+  has(search, 'Su grupo no tiene resueltas ni cerradas: búscalos entre las de los últimos 3 meses.');
+  has(search, 'data-bg-open>Buscar antecedentes</button><button type="button" class="lab-btn" data-bg-none>Sin antecedentes</button>');
+  const found = [{ id: 'INC8', status: 'RESOLVED', resolved: '2026-10-03 10:00', text: 'Lo mismo <ya>' }];
+  const group = recurrenceHtml({ recurrence: TAB({ steps: { recurrence: true, background: false }, background: { found, note: null, periods: [7, 30, 90] } }) });
+  has(group, 'Su grupo tiene 1 resuelta o cerrada: son sus antecedentes.');
+  has(group, '<li><b class="iss-mono">INC8</b> · Resuelta el ');
+  has(group, 'Lo mismo &lt;ya&gt;</li>');
+  has(group, 'data-bg-register>Registrar antecedentes</button><button type="button" class="lab-btn" data-bg-open>Buscar otros</button>');
+  const noted = recurrenceHtml({ recurrence: TAB({ steps: { recurrence: true, background: true }, background: { found: [], note: 'Sin antecedentes: <ninguno>', periods: [7, 30, 90] } }) });
+  has(noted, '<p class="iss-recur-state">Anotados: «Sin antecedentes: &lt;ninguno&gt;»</p>');
+  assert.doesNotMatch(noted, /data-bg-/);
+  const other = recurrenceHtml({ recurrence: TAB({ editable: false, steps: { recurrence: true, background: false } }) });
+  has(other, 'Solo se anotan en una incidencia de tu mesa.');
+  assert.doesNotMatch(other, /data-bg-/);
+});
+
+test('la ventana de antecedentes: su título, el periodo, cuándo se resolvió cada una y «Sin antecedentes»', () => {
+  const bg = { ...R, days: 30, periods: [7, 30, 90], candidates: [cand('INC20', { status: 'CLOSED', resolved: '2026-09-20 10:00' })] };
+  const html = recurrenceModalHtml({ mode: 'background', issue: ISSUE, search: bg });
+  has(html, 'data-recur-form data-mode="background" novalidate>');
+  has(html, '<h3>Buscar antecedentes</h3>');
+  has(html, '<b>Incidencias resueltas o cerradas que pueden ser del mismo problema</b><small class="iss-esc-from">1 · del centro BR-SAO PAULO · el último mes · SGA</small>');
+  assert.match(pickerOf(html, SEARCH_FIELDS.days), /value="30">[\s\S]*data-pick-opt="7"[^>]*>La última semana[\s\S]*data-pick-opt="30" aria-selected="true">El último mes[\s\S]*data-pick-opt="90"[^>]*>Los últimos 3 meses/);
+  has(html, '<small>Texto &lt;INC20&gt; · cerrada el ');
+  has(html, 'data-bg-none title="Deja la nota [ANTECEDENTES] de que no los hay en este periodo">Sin antecedentes</button>');
+  assert.doesNotMatch(recurrenceModalHtml({ issue: ISSUE, search: R }), /recur:days|data-bg-none/, 'en la de recurrencia, sin periodo');
+  const plan = { kind: 'new', parent: 'INC20', defaultParent: 'INC20', links: [['INC1', 'INC20']], note: 'Antecedentes: INC20.', members: [cand('INC1'), cand('INC20', { status: 'CLOSED', resolved: '2026-09-20 10:00' })] };
+  const confirm = recurrenceConfirmHtml({ mode: 'background', issue: ISSUE, plan });
+  has(confirm, '<h3>Confirmar los antecedentes</h3>');
+  has(confirm, '<small>Nota [ANTECEDENTES] en INC1</small>Antecedentes: INC20.');
+  has(confirm, 'Texto &lt;INC20&gt; · cerrada el ');
 });

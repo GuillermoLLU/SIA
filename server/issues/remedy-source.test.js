@@ -149,3 +149,22 @@ test('relations: las relaciones de Remedy ahora, sin la caché de la foto; sin R
   settings.current = { baseUrl: '', user: '', password: '' };
   assert.equal(await source.relations(['INC000000900001']), null);
 });
+
+test('resolved: las resueltas y cerradas del periodo, de Remedy y como issues; por periodo y 5 minutos; sin Remedy, null', async (t) => {
+  const { source, settings, clock } = await setup(t);
+  const week = await source.resolved(7);
+  assert.deepEqual(week.map((i) => [i.id, i.status]), [['INC000000900005', 'RESOLVED']], 'la foto no hace falta: de Remedy');
+  assert.equal(await source.resolved(7), week, 'la misma, sin volver a leer');
+  clock.t += 5 * 60000;
+  assert.notEqual(await source.resolved(7), week, 'pasados 5 minutos, se vuelve a leer');
+  settings.current = { baseUrl: '', user: '', password: '' };
+  assert.equal(await source.resolved(7), null);
+});
+
+test('incidents: unas incidencias por su número, de Remedy ahora; las que no existen no vienen', async (t) => {
+  const { source } = await setup(t);
+  const found = await source.incidents(['INC000000900005', 'INC9']);
+  assert.deepEqual([...found.keys()], ['INC000000900005']);
+  assert.equal(found.get('INC000000900005').status, 'RESOLVED');
+  assert.deepEqual([...(await source.incidents([]))], []);
+});

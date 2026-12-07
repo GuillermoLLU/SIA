@@ -18,7 +18,7 @@ const WORK_TABS = [
   { key: 'detail', label: 'Detalle' },
   { key: 'notes', label: 'Seguimiento' },
   { key: 'categorization', label: 'Categorización' },
-  { key: 'recurrence', label: 'Recurrencia' },
+  { key: 'recurrence', label: 'Relaciones' },
 ];
 
 // Las notas de trabajo de Remedy (worklog de la foto) en tarjetas: quién,
