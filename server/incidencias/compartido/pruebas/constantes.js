@@ -20,3 +20,9 @@ export const BBDD_V4 = `CREATE TABLE resolve_drafts (user_id TEXT NOT NULL, issu
 export const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 export const FOTO_FIJA = fileURLToPath(new URL('./foto.json', import.meta.url));
 export const FILA = { INCIDENTNUMBER: 'INC1', SUMMARY: '', PRIORITY: 'HIGH', STATUS: 'ASSIGNED', STATUSREASON: '', ASSIGNEE: '', ASSIGNEDGROUP: 'AYS SOPORTE', TAGS: '', REPORTEDDATE: '2026-10-20 09:00:12.000', LASTMODIFIEDDATE: '2026-10-21 13:10:00.000', LASTRESOLUTIONDATE: '', NOTES: '', CATEGORIZATIONTIER1: '', CATEGORIZATIONTIER2: '', CATEGORIZATIONTIER3: '', RESOLUTION: '', VENDORTICKETNUMBER: '', CHILDREQUEST: '', LINKREMEDY: '', AUDIT_DETAIL: '', WORKLOG_DETAIL: '' };
+export const INCIDENCIA_DE_REMEDY = {
+  'Incident Number': 'INC1', Description: '900101 Alta No imprime', 'Detailed Decription': 'Detalle', Tags: 'SISUINC', Priority: 'High', Status: 'In Progress', Status_Reason: null, Assignee: 'Ana',
+  'Assigned Group': 'AYS SOPORTE', 'Reported Date': new Date('2026-12-01T08:10:00').toISOString(), 'Last Modified Date': new Date('2026-12-01T09:00:00').toISOString(), 'Last Resolved Date': null,
+  'Product Categorization Tier 1': 'AYS CENTRO', 'Product Categorization Tier 2': 'SGA', 'Product Categorization Tier 3': 'Expediciones', 'Product Name': 'EWMS',
+  'Categorization Tier 1': 'OPERACIONAL', 'Categorization Tier 3': 'BUG DEL SISTEMA', 'Service Type': 'User Service Restoration', Resolution: 'Hecho', 'Vendor Ticket Number': 'SISUPAC-1', 'Child Request': 'INC8',
+};
