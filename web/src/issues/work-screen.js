@@ -124,7 +124,8 @@ const BIG_ACTION = {
   // la de otra persona, en el sitio de Traspasar: reasignarla (también a mí, a mi mesa)
   reassign: () => `<button class="iss-big-act" data-act="reassign">${HANDOFF}<span>${ACTIONS.reassign.label}</span></button>`,
 };
-const pendingActs = (i, now, mine) => `<aside class="iss-card iss-pending-acts" aria-label="Qué hacer con ella">
+// Con el Jira resuelto (y mía), diagnosticar y reabrir van juntos en la fila de «Reclamar», con su mismo alto
+const pendingActs = (i, now, mine) => `<aside class="iss-card iss-pending-acts${jiraResolved(i) && mine ? ' jira-done' : ''}" aria-label="Qué hacer con ella">
       ${actionsFor(i, mine).map((key) => BIG_ACTION[key](i, now)).join('')}
     </aside>`;
 

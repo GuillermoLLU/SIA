@@ -172,6 +172,7 @@ test('una escalada con el Jira resuelto: la cabecera lo dice y, en lugar de recl
   assert.ok(html.includes('data-act="diagnose">') && html.includes('<span>Establecer diagnóstico</span><em class="iss-big-still ok">ERA-4178 resuelto</em>'));
   assert.ok(html.includes('data-act="reopen">') && html.includes('<span>Reabrir escalado</span>'));
   assert.ok(!html.includes('data-act="chase"'), 'nada que reclamar');
+  assert.ok(html.includes('class="iss-card iss-pending-acts jira-done"'), 'diagnosticar y reabrir, juntos en la fila de Reclamar');
   assert.ok(html.includes('data-act="resolve">Resolver</button>'), 'y Resolver, en la cabecera');
   const open = workScreen({ issue: { ...done, jira: { key: 'ERA-4178', state: 'open' } }, recurrence: NO_RECURRENCE, now, mine: true });
   assert.ok(!open.includes('iss-jira-done') && open.includes('data-act="chase"'));
