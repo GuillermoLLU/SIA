@@ -181,6 +181,10 @@ test('cambiar la categorización: una combinación del catálogo, sí; una que n
   assert.throws(() => remedy.update(WRITE, INCIDENT, id, { 'Product Categorization Tier 1': 'AYS PL' }), rejected('BAD_VALUE', 'Product Categorization'));
   assert.throws(() => remedy.update(WRITE, INCIDENT, id, { 'Categorization Tier 3': 'INVENTADA' }), rejected('BAD_VALUE', 'Operational Categorization'));
   assert.equal(remedy.get(READ, INCIDENT, id)['Product Categorization Tier 1'], 'AYS BR');
+  // simulación: el nombre de producto GESTION (el de SIA al escalar a N3) vale con cualquier producto del catálogo
+  remedy.update(WRITE, INCIDENT, id, { 'Product Name': 'GESTION', 'Categorization Tier 3': 'DATOS MAESTROS' });
+  assert.equal(remedy.get(READ, INCIDENT, id)['Product Name'], 'GESTION');
+  assert.throws(() => remedy.update(WRITE, INCIDENT, id, { 'Product Categorization Tier 3': 'INVENTADO', 'Product Name': 'GESTION' }), rejected('BAD_VALUE', 'Product Categorization'), 'el producto, del catálogo');
 });
 
 test('cambiar el resumen: no vacío y como mucho el largo de Helix', () => {

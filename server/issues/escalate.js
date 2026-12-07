@@ -28,8 +28,9 @@ export const ESCALABLE = new Set(['ASSIGNED', 'IN_PROGRESS', 'RESOLVED']);
 // mins: lo mínimo del destino que ha confirmado, separado por comas; comment: lo que se comenta en
 // el ticket al unirla (nutrir).
 // target: el nombre del destino, como lo enseña la web (el catálogo está en la web), para la nota [NUEVO ESCALADO];
-// jiraFound: las claves de los escalados parecidos que encontró la búsqueda en Jira al abrir Escalar (separadas por comas).
-const FIELDS = ['dest', 'destOther', 'linked', 'linkedOther', 'reason', 'jiraPriority', 'sent', 'mins', 'comment', 'target', 'jiraFound'];
+// jiraFound: las claves de los escalados parecidos que encontró la búsqueda en Jira al abrir Escalar (separadas por comas);
+// level: el nivel del destino (N2, N3…), del catálogo de la web.
+const FIELDS = ['dest', 'destOther', 'linked', 'linkedOther', 'reason', 'jiraPriority', 'sent', 'mins', 'comment', 'target', 'jiraFound', 'level'];
 const MODES = ['escalate', 'link'];
 const STEPS = [1, 2, 3, 4, 5, 6];   // el 6: nutrir, al unir
 
@@ -87,3 +88,9 @@ export const withJiraBackground = (text, line) => {
   const kept = String(text || '').split('\n').filter((l) => !l.startsWith(JIRA_LINE)).join('\n').trim();
   return kept ? `${kept}\n${line}` : line;
 };
+
+// Escalada a un N3 (desarrollo), es un bug: se categoriza sola como BUG DEL SISTEMA, con el nombre de producto que, de
+// momento, se simula (GESTION) hasta leerlo de Remedy. No en una petición de servicio, que no lleva las categorías de
+// incidencia. → los valores para Remedy, o null si no toca
+export const N3_CATEGORIZATION = { 'Categorization Tier 3': 'BUG DEL SISTEMA', 'Product Name': 'GESTION' };
+export const n3Categorization = (f, request) => (f.mode !== 'link' && f.level.trim() === 'N3' && !request ? { ...N3_CATEGORIZATION } : null);

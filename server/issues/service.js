@@ -9,7 +9,7 @@ import { today, history, dayKey } from './stats.js';
 import { cleanFields, cleanFile, MAX_IMAGES, MAX_TEXT, fail } from './draft.js';
 import { resolveDraft, checkResolve, OPEN, lastByKey } from './resolve.js';
 import { CATEGORIES } from './categories.js';
-import { escalateCheck, checkEscalate, cleanEscalate, ESCALABLE, NEW_TAG, newEscalationNote, jiraBackgroundLine, withJiraBackground } from './escalate.js';
+import { escalateCheck, checkEscalate, cleanEscalate, ESCALABLE, NEW_TAG, newEscalationNote, jiraBackgroundLine, withJiraBackground, n3Categorization } from './escalate.js';
 import { timeline } from './timeline.js';
 import { editProblem, withTeamNotes, remedyNote, tagProblem } from './notes.js';
 import { forGroups, originArg } from './origin.js';
@@ -19,7 +19,7 @@ import { searchIssues } from './search.js';
 import { takeValues, startSteps, START_TAG } from './take.js';
 import { recurrenceOf, searchFilters, groupPlan, centerNames, noRecurrenceNote, cardOf } from './recurrence.js';
 import { DONE, PERIODS, periodOf, backgroundOf, groupBackground, groupBackgroundNote, relatedBackgroundNote, noBackgroundNote } from './background.js';
-import { splitTitle, titleMax, cleanCategorization, categorizationValues, catalogFor, categorizationMissing } from './categorization.js';
+import { splitTitle, titleMax, cleanCategorization, categorizationValues, catalogFor, categorizationMissing, isRequest } from './categorization.js';
 import { groupEscalations, linkValues, linkNote, jiraComment, ticketOf, isFinal, finalText, DONE_REMEDY, LINK_TAG, LINK_NOTES, LINKABLE, VENDOR_REASON, centerNotice, reopenTransition, diagnosisFromJira, closingComment, withDiagnosisPrefix } from './escalation-link.js';
 
 const WEEKS = 12;
@@ -667,7 +667,13 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
         }
         const background = await completeBackground(who, issue, fields.jiraFound);
         if (background.warning) warnings.push(background.warning);
-        done = { ...done, note: true, notified: !!notice, background: background.how, ...(warnings.length ? { warning: warnings.join(' ') } : {}) };
+        // a un N3: categorizada como bug del sistema (escalate.js)
+        const bug = n3Categorization(fields, isRequest(issue.serviceType));
+        let categorized = false;
+        if (bug) {
+          try { categorized = await source.write(id, bug); } catch (e) { warnings.push(`Escalada, pero no se pudo categorizar como bug del sistema en Remedy: ${e.message}`); }
+        }
+        done = { ...done, note: true, notified: !!notice, background: background.how, ...(categorized ? { categorized: true } : {}), ...(warnings.length ? { warning: warnings.join(' ') } : {}) };
       }
       if (fields.mode === 'link') {
         const issue = await escalable(who, id);

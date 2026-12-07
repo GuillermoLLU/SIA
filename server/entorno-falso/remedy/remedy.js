@@ -60,6 +60,8 @@ export const emptyData = () => ({ seq: 0, incidents: [], worklogs: [], audit: []
 export const nextId = (data, form) => `${PREFIX[form]}${String(++data.seq).padStart(15 - PREFIX[form].length, '0')}`;
 
 const blank = (v) => v === undefined || v === null || String(v).trim() === '';
+// el nombre de producto simulado que pone SIA al escalar a un N3 (server/issues/escalate.js N3_CATEGORIZATION)
+export const MOCK_PRODUCT_NAME = 'GESTION';
 const combo = (row, fields) => fields.map((f) => (blank(row[f]) ? null : String(row[f]).trim()));
 const sameCombo = (a, b) => a.every((v, i) => v === b[i]);
 
@@ -128,9 +130,12 @@ export const createRemedy = (data, { now = () => new Date() } = {}) => {
       if (blank(after.Description)) throw remedyError('REQUIRED', 'Description');
       if (String(after.Description).length > SUMMARY_MAX) throw remedyError('BAD_VALUE', 'Description');
     }
-    // la categorización que se cambia tiene que estar en su catálogo
+    // la categorización que se cambia tiene que estar en su catálogo. Simulación: el nombre de producto GESTION (el que
+    // pone SIA al escalar a N3 hasta leerlo de Remedy) vale con cualquier producto del catálogo
+    const mockName = after['Product Name'] === MOCK_PRODUCT_NAME;
     for (const [fields, catalog, name] of [[PRODUCT_FIELDS, data.productCatalog, 'Product Categorization'], [OPERATIONAL_FIELDS, data.operationalCatalog, 'Operational Categorization']]) {
-      if (fields.some((f) => f in values) && !catalog.some((e) => sameCombo(combo(e, fields), combo(after, fields)))) throw remedyError('BAD_VALUE', name);
+      const checked = mockName && fields === PRODUCT_FIELDS ? fields.slice(0, -1) : fields;
+      if (fields.some((f) => f in values) && !catalog.some((e) => sameCombo(combo(e, checked), combo(after, checked)))) throw remedyError('BAD_VALUE', name);
     }
     return after;
   };

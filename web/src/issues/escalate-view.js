@@ -8,7 +8,7 @@ import { esc } from '../ui/html.js';
 import { BACK_ARROW, NEXT_ARROW, slideStep, lockSteps, flashEmpty, fadeOut as fade, runPhases } from '../ui/wizard.js';
 import { escalateForm, requirementsHtml, linkedText, filesHtml, ticketHtml, doneHtml, closePhases, draftPhases, searchingHtml, ticketDetailHtml } from './escalate-form.js';
 import { resolveBlocked, noteMeter, localShort } from './resolve-form.js';
-import { stepMissing, stepWarning, resumeStep, resultTicket, targetOf, titleOf, nextOf, prevOf, findEscalations, LAST, FEED, FLOWS } from './escalate.js';
+import { stepMissing, stepWarning, resumeStep, resultTicket, targetOf, destOf, titleOf, nextOf, prevOf, findEscalations, LAST, FEED, FLOWS } from './escalate.js';
 import { syncEditor, setEditorText, toText, insertChip, removeChips } from './tag-editor.js';
 import { hasFiles } from './chip-drag.js';
 
@@ -32,8 +32,6 @@ export const createEscalator = (root, { api, dialogs, toast, dests, tickets, onE
   const saveNow = (f) => {
     const label = f.querySelector('[data-autosave]');
     const id = opened, fields = values(f);
-    // el destino con su nombre, para la nota [NUEVO ESCALADO], y los parecidos que encontró en Jira, para la de antecedentes
-    if (!link) Object.assign(fields, { target: targetOf(fields, dests), jiraFound: found.map((o) => o.ticket).join(',') });
     return enqueue(() => api.saveEscalateDraft(id, fields)
       .then(({ at }) => { label.textContent = `Borrador guardado ${localShort(at)}`; })
       .catch((e) => { label.textContent = `No se ha podido guardar el borrador: ${e.message}`; }));
@@ -211,6 +209,9 @@ export const createEscalator = (root, { api, dialogs, toast, dests, tickets, onE
     send.disabled = true;
     if (link && !complete(f, FEED)) { send.disabled = false; return; }
     const id = opened, fields = values(f);
+    // el destino con su nombre, para la nota [NUEVO ESCALADO]; los parecidos que encontró en Jira, para la de
+    // antecedentes; y su nivel: a un N3, el bridge la categoriza como bug del sistema
+    if (!link) Object.assign(fields, { target: targetOf(fields, dests), jiraFound: found.map((o) => o.ticket).join(','), level: destOf(fields, dests)?.level || '' });
     if (autosave) { clearTimeout(autosave); autosave = null; saveNow(f); }
     let result = null;
     const work = (async () => { await saving; result = await api.escalate(id, fields); })();

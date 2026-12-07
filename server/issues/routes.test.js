@@ -371,7 +371,7 @@ test('abrir Escalar: las notas que pide y las que faltan; el borrador va y vuelv
   assert.equal((await call('GET', ['INC8', 'escalate'])).body.check.analysis.text, 'hecho');
   assert.equal((await call('POST', ['INC10', 'escalate'], ESC)).status, 409);
   assert.deepEqual((await call('PUT', ['INC7', 'escalate', 'draft'], ESC)).body, { at: 'at' });
-  assert.deepEqual((await call('GET', ['INC7', 'escalate'])).body.draft, { mode: 'escalate', dest: 'sisupac', destOther: '', linked: '', linkedOther: '', reason: 'Timeouts', jiraPriority: '', sent: '', mins: '', comment: '', target: '', jiraFound: '', step: 4 });
+  assert.deepEqual((await call('GET', ['INC7', 'escalate'])).body.draft, { mode: 'escalate', dest: 'sisupac', destOther: '', linked: '', linkedOther: '', reason: 'Timeouts', jiraPriority: '', sent: '', mins: '', comment: '', target: '', jiraFound: '', level: '', step: 4 });
   assert.equal((await call('GET', ['INC7', 'resolve'])).body.draft, null);   // el de Resolver es otro
   assert.equal((await call('PUT', ['INC7', 'escalate', 'draft'], { step: '9' })).status, 400);
   assert.equal((await call('POST', ['INC7', 'escalate'], { ...ESC, reason: ' ' })).status, 400);
@@ -1028,4 +1028,18 @@ test('crear un escalado nuevo completa la nota [ANTECEDENTES] con lo buscado en 
   const added = other.calls.filter(([fn, a]) => fn === 'platform_add_issue_note' && a.p_tag === 'ANTECEDENTES');
   assert.equal(added.length, 1);
   assert.ok(added[0][1].p_body.endsWith('Antecedentes en Jira (al escalar): ningún escalado del mismo problema.'));
+});
+
+test('escalar desde cero a un N3: se categoriza sola como bug del sistema (con el nombre de producto simulado); a otro nivel, al unir o en una petición, no', async () => {
+  const s = setup([], { issues: ESC_ISSUES });
+  const r = await s.call('POST', ['INC7', 'escalate'], { ...ESC, level: 'N3' });
+  assert.equal(r.body.categorized, true);
+  assert.deepEqual(s.writes.filter((w) => w[0] === 'INC7').map((w) => w[1]), [
+    { Status: 'Pending', Status_Reason: 'Third Party Vendor Action Reqd' },
+    { 'Categorization Tier 3': 'BUG DEL SISTEMA', 'Product Name': 'GESTION' },
+  ]);
+  const n2 = setup([], { issues: ESC_ISSUES });
+  assert.equal((await n2.call('POST', ['INC7', 'escalate'], { ...ESC, level: 'N2' })).body.categorized, undefined);
+  const request = setup([], { issues: ESC_ISSUES.map((i) => (i.id === 'INC7' ? { ...i, serviceType: 'User Service Request' } : i)) });
+  assert.equal((await request.call('POST', ['INC7', 'escalate'], { ...ESC, level: 'N3' })).body.categorized, undefined, 'una petición, no');
 });
