@@ -118,3 +118,13 @@ test('el ticket que queda al acabar: el elegido al unir; al escalar, de ejemplo 
   assert.equal(resultTicket({ mode: 'escalate', dest: 'operaciones' }, DESTINATIONS), null);   // por correo: sin ticket
   assert.equal(resultTicket({ mode: 'escalate', dest: 'other', destOther: 'X' }, DESTINATIONS), null);
 });
+
+test('el nivel de lo confirmado: el del destino o, al unir, el del equipo del escalado por el proyecto de su clave', async () => {
+  const { levelOf, levelOfTicket } = await import('./escalate.js');
+  const dests = [{ id: 'sisupac', level: 'N3', project: 'SISUPAC' }, { id: 'returns', level: 'N2', project: 'ITSMECOM' }];
+  assert.equal(levelOf({ mode: 'escalate', dest: 'sisupac' }, dests), 'N3');
+  assert.equal(levelOf({ mode: 'link', linked: 'other', linkedOther: 'ITD: sisupac-9211' }, dests), 'N3');
+  assert.equal(levelOf({ mode: 'link', linked: 'ITSMECOM-5804475' }, dests), 'N2');
+  assert.equal(levelOfTicket('SISUPACX-1', dests), '', 'el proyecto entero, no un prefijo');
+  assert.equal(levelOfTicket('INC000027778368', dests), '');
+});

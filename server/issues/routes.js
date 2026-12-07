@@ -47,7 +47,7 @@
 //   GET  /:id/draft/file/:n → { name, type, data (base64) }
 //   DELETE /:id/draft/file/:n → { at }
 //   GET  /:id/escalation/:clave → el escalado de su grupo: el detalle del Jira y si se puede vincular (service.js)
-//   POST /:id/escalation { key } → vincularla a ese escalado (con su análisis hecho): Remedy (y Jira con el Sandbox) → { ok, key, vendor, jira, warning? }
+//   POST /:id/escalation { key, level? } → vincularla a ese escalado (con su análisis hecho); level: el de su equipo (N3: bug del sistema): Remedy (y Jira con el Sandbox) → { ok, key, vendor, jira, warning? }
 //   GET  /:id/jira → su escalado (el Jira de su número de proveedor) con su detalle y el diagnóstico propuesto
 //   POST /:id/diagnosis { text } → la nota [DIAGNOSTICO]
 //   POST /:id/escalation/reopen { reason } → reabrir su escalado resuelto (Remedy y, con el Sandbox, Jira)

@@ -1030,7 +1030,7 @@ test('crear un escalado nuevo completa la nota [ANTECEDENTES] con lo buscado en 
   assert.ok(added[0][1].p_body.endsWith('Antecedentes en Jira (al escalar): ningún escalado del mismo problema.'));
 });
 
-test('escalar desde cero a un N3: se categoriza sola como bug del sistema (con el nombre de producto simulado); a otro nivel, al unir o en una petición, no', async () => {
+test('escalar desde cero a un N3: se categoriza sola como bug del sistema (con el nombre de producto simulado); a otro nivel o en una petición, no', async () => {
   const s = setup([], { issues: ESC_ISSUES });
   const r = await s.call('POST', ['INC7', 'escalate'], { ...ESC, level: 'N3' });
   assert.equal(r.body.categorized, true);
@@ -1042,4 +1042,18 @@ test('escalar desde cero a un N3: se categoriza sola como bug del sistema (con e
   assert.equal((await n2.call('POST', ['INC7', 'escalate'], { ...ESC, level: 'N2' })).body.categorized, undefined);
   const request = setup([], { issues: ESC_ISSUES.map((i) => (i.id === 'INC7' ? { ...i, serviceType: 'User Service Request' } : i)) });
   assert.equal((await request.call('POST', ['INC7', 'escalate'], { ...ESC, level: 'N3' })).body.categorized, undefined, 'una petición, no');
+});
+
+test('unir o vincular a un escalado de un N3 también lo categoriza como bug del sistema; a uno de otro nivel, no', async () => {
+  const BUG = { 'Categorization Tier 3': 'BUG DEL SISTEMA', 'Product Name': 'GESTION' };
+  const LINK = { mode: 'link', linked: 'other', linkedOther: 'SISUPAC-9211', comment: 'Otra más', step: '6' };
+  const unir = setup([], { issues: ESC_ISSUES, jiraApi: fakeJira() });
+  assert.equal((await unir.call('POST', ['INC7', 'escalate'], { ...LINK, level: 'N3' })).body.categorized, true);
+  assert.deepEqual(unir.writes.filter((w) => w[0] === 'INC7').at(-1), ['INC7', BUG]);
+  const n2 = setup([], { issues: ESC_ISSUES, jiraApi: fakeJira() });
+  assert.equal((await n2.call('POST', ['INC7', 'escalate'], { ...LINK, level: 'N2' })).body.categorized, undefined);
+  const vincular = setup([], { issues: GROUP, jiraApi: fakeJira() });
+  assert.equal((await vincular.call('POST', ['INC30', 'escalation'], { key: 'SISUPAC-9211', level: 'N3' })).body.categorized, true);
+  assert.deepEqual(vincular.writes.filter((w) => w[0] === 'INC30').at(-1), ['INC30', BUG]);
+  assert.equal((await setup([], { issues: GROUP, jiraApi: fakeJira() }).call('POST', ['INC30', 'escalation'], { key: 'SISUPAC-9211' })).body.categorized, undefined, 'sin nivel, no');
 });

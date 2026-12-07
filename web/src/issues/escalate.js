@@ -97,6 +97,11 @@ export const feedComment = (issue, check) => {
 const text = (v, k) => String(v[k] ?? '').trim();
 const linkedRaw = (v) => text(v, v.linked === 'other' ? 'linkedOther' : 'linked');
 export const destOf = (v, dests) => dests.find((d) => d.id === v.dest) || null;
+// El nivel del equipo de un escalado que ya existe, por el proyecto de su clave (SISUPAC-9211 → el destino SISUPAC); '' si
+// no es de ningún destino del catálogo
+export const levelOfTicket = (key, dests) => dests.find((d) => d.project && String(key || '').toUpperCase().startsWith(`${d.project}-`))?.level || '';
+// El nivel de lo confirmado: el del destino o, al unir, el del escalado elegido (a un N3, el bridge la categoriza como bug)
+export const levelOf = (v, dests) => (v.mode === 'link' ? levelOfTicket(ticketCheck(linkedRaw(v)).value, dests) : destOf(v, dests)?.level || '');
 
 // Lo que falta para salir del paso n → { field: el campo que se señala, text } | null.
 // Al unir, un ticket válido; al escalar, el destino, el motivo, lo mínimo del destino y, si no

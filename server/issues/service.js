@@ -78,6 +78,18 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
     return issue;
   };
   // Escalar, igual, en una que se trabaja o ya Resuelta (por la causa raíz)
+  // Escalada a un N3 o unida a un escalado de un N3 (level): categorizada en Remedy como bug del sistema (escalate.js)
+  // → { categorized, warning? }
+  const categorizeAsBug = async (issue, level) => {
+    const bug = n3Categorization(level, isRequest(issue.serviceType));
+    if (!bug) return { categorized: false };
+    try { return { categorized: await source.write(issue.id, bug) }; } catch (e) {
+      return { categorized: false, warning: `No se pudo categorizar como bug del sistema en Remedy: ${e.message}` };
+    }
+  };
+  // lo hecho al unir o vincular, con la categorización de bug (y su aviso, si no se pudo)
+  const withBug = (done, bug) => ({ ...done, ...(bug.categorized ? { categorized: true } : {}),
+    ...(bug.warning ? { warning: [done.warning, bug.warning].filter(Boolean).join(' ') } : {}) });
   // Al crear un escalado nuevo: la nota [ANTECEDENTES] de «Buscar relaciones», con lo buscado en Jira al escalar
   // (escalate.js). La de SIA se edita si es mía y está en plazo (notes.js editProblem); si no (de otra persona, pasado
   // el plazo o solo en Remedy), se deja una nueva con lo que decía y lo de Jira. En Remedy, que no edita notas, va como
@@ -410,7 +422,7 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
     // Vincularla al escalado de su grupo (key), con las notas obligatorias para vincular (LINK_NOTES: su análisis): en Remedy, la clave en el número de proveedor, Pendiente de
     // proveedor y la nota [ACTUALIZAR ESCALADO]; en Jira, un comentario (solo si jiraComments()) →
     // { ok, key, vendor, jira: 'commented' | 'skipped', warning? }
-    async linkEscalation(who, id, { key } = {}) {
+    async linkEscalation(who, id, { key, level = '' } = {}) {
       const issue = await mine(who, id, 'vincular');
       if (!LINKABLE.has(issue.status)) throw fail('Solo se vincula una incidencia abierta que no esté resuelta.', 409);
       const missing = escalateCheck(issue).notes.filter((n) => LINK_NOTES.has(n.key) && !n.note).map((n) => n.label);
@@ -420,7 +432,8 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       const escalation = groupEscalations(issue, members).find((e) => e.key === key);
       if (!escalation) throw fail(`${key || 'Ese Jira'} no es el escalado de ninguna incidencia de su grupo.`, 409);
       if (escalation.linked) throw fail(`Ya está vinculada a ${key}.`, 409);
-      return linkTo(who, issue, { key, jira: true }, { note: linkNote(escalation, issue.vendorTicket), comment: jiraComment(issue, centerNames(issues).get(issue.center)) });
+      const done = await linkTo(who, issue, { key, jira: true }, { note: linkNote(escalation, issue.vendorTicket), comment: jiraComment(issue, centerNames(issues).get(issue.center)) });
+      return withBug(done, await categorizeAsBug(issue, level));
     },
     // «Reclamar respuesta» a quien la tiene parada: la nota interna de la reclamación (note, con a quién y qué: la
     // redacta la web) en Seguimiento y en Remedy y, si su número de proveedor lleva un Jira, la reclamación (message)
@@ -667,13 +680,9 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
         }
         const background = await completeBackground(who, issue, fields.jiraFound);
         if (background.warning) warnings.push(background.warning);
-        // a un N3: categorizada como bug del sistema (escalate.js)
-        const bug = n3Categorization(fields, isRequest(issue.serviceType));
-        let categorized = false;
-        if (bug) {
-          try { categorized = await source.write(id, bug); } catch (e) { warnings.push(`Escalada, pero no se pudo categorizar como bug del sistema en Remedy: ${e.message}`); }
-        }
-        done = { ...done, note: true, notified: !!notice, background: background.how, ...(categorized ? { categorized: true } : {}), ...(warnings.length ? { warning: warnings.join(' ') } : {}) };
+        const bug = await categorizeAsBug(issue, fields.level);
+        if (bug.warning) warnings.push(bug.warning);
+        done = { ...done, note: true, notified: !!notice, background: background.how, ...(bug.categorized ? { categorized: true } : {}), ...(warnings.length ? { warning: warnings.join(' ') } : {}) };
       }
       if (fields.mode === 'link') {
         const issue = await escalable(who, id);
@@ -681,7 +690,7 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
         if (!ticket) throw fail('El ticket al que unirla no es válido: PROYECTO-número o INC y 12 dígitos.');
         if (jiraKeys(issue.vendorTicket).includes(ticket.key) || String(issue.vendorTicket || '').toUpperCase().includes(ticket.key)) throw fail(`Ya está unida a ${ticket.key}.`, 409);
         const comment = fields.comment.trim();
-        done = { ...(await linkTo(who, issue, ticket, { note: comment, comment })), sent: true };
+        done = withBug({ ...(await linkTo(who, issue, ticket, { note: comment, comment })), sent: true }, await categorizeAsBug(issue, fields.level));
       }
       quiet((d) => d.dropEscalate(who.user.id, id));
       return done;

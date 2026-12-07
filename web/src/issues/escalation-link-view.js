@@ -9,6 +9,8 @@
 //
 // deps: root · api (escalation, linkEscalation, detail) · toast · current(): la issue abierta · onSaved(id)
 import { onEscape } from '../ui/dialog.js';
+import { levelOfTicket } from './escalate.js';
+import { DESTINATIONS } from './escalate-mock.js';
 import { escalationModalHtml, linkState, needsAnalysis } from './escalation-link.js';
 
 export const createEscalationLink = ({ root, api, toast, current, onSaved }) => {
@@ -70,10 +72,11 @@ export const createEscalationLink = ({ root, api, toast, current, onSaved }) => 
     state = { ...state, busy: true, error: '' };
     paint();
     try {
-      const r = await api.linkEscalation(issue.id, key);
+      // el nivel de su equipo (del catálogo de destinos, por el proyecto de la clave): a un N3, bug del sistema
+      const r = await api.linkEscalation(issue.id, key, levelOfTicket(key, DESTINATIONS));
       close();
       await onSaved?.(issue.id);
-      toast?.(r.warning || `Vinculada a ${key}: Pendiente de proveedor y centro avisado${r.jira === 'commented' ? ', y comentado en el Jira' : ''}.`);
+      toast?.(r.warning || `Vinculada a ${key}: Pendiente de proveedor y centro avisado${r.categorized ? '; categorizada como bug del sistema' : ''}${r.jira === 'commented' ? ', y comentado en el Jira' : ''}.`);
     } catch (err) {
       if (state) { state = { ...state, busy: false, error: err.message }; paint(); }
     }

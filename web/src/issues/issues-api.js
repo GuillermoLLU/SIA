@@ -49,7 +49,7 @@ export const createIssuesApi = (api) => {
     chase: (issueId, note, message) => api(`/issues/${id(issueId)}/chase`, { method: 'POST', body: { note, message } }),
     // el escalado de su grupo (Relaciones): el detalle del Jira y vincularla a él
     escalation: (issueId, key) => api(`/issues/${id(issueId)}/escalation/${encodeURIComponent(key)}`),
-    linkEscalation: (issueId, key) => api(`/issues/${id(issueId)}/escalation`, { method: 'POST', body: { key } }),
+    linkEscalation: (issueId, key, level = '') => api(`/issues/${id(issueId)}/escalation`, { method: 'POST', body: { key, level } }),
     // la pestaña Categorización: título y catálogos de Remedy, y guardarlos en Remedy
     categorization: (issueId) => api(`/issues/${id(issueId)}/categorization`),
     saveCategorization: (issueId, values) => api(`/issues/${id(issueId)}/categorization`, { method: 'PUT', body: values }),

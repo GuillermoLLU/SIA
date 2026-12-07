@@ -89,8 +89,9 @@ export const withJiraBackground = (text, line) => {
   return kept ? `${kept}\n${line}` : line;
 };
 
-// Escalada a un N3 (desarrollo), es un bug: se categoriza sola como BUG DEL SISTEMA, con el nombre de producto que, de
+// Escalada a un N3 (desarrollo), o unida a un escalado de un N3 que ya existe, es un bug: se categoriza sola como BUG DEL SISTEMA, con el nombre de producto que, de
 // momento, se simula (GESTION) hasta leerlo de Remedy. No en una petición de servicio, que no lleva las categorías de
 // incidencia. → los valores para Remedy, o null si no toca
 export const N3_CATEGORIZATION = { 'Categorization Tier 3': 'BUG DEL SISTEMA', 'Product Name': 'GESTION' };
-export const n3Categorization = (f, request) => (f.mode !== 'link' && f.level.trim() === 'N3' && !request ? { ...N3_CATEGORIZATION } : null);
+// level: el nivel del destino o del escalado al que se une (N3…)
+export const n3Categorization = (level, request) => (String(level || '').trim() === 'N3' && !request ? { ...N3_CATEGORIZATION } : null);
