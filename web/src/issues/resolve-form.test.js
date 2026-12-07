@@ -184,18 +184,20 @@ test('lo escrito, resumido para el último paso: extracto sin fichas, cuánto cu
   assert.doesNotMatch(summaryHtml({ ...v, category: 'bug' }), /Categoría/);
 });
 
-test('las fases de la IA: unificar archivos solo si los hay; y el borrador: solo el mensaje de relleno, con el PDF', () => {
+test('las fases de la IA: unificar archivos solo si los hay; y el borrador: el mensaje al centro en forma de carta con lo escrito, con el PDF', () => {
   assert.match(phasesHtml(false), /^<li data-phase="read"><i><\/i>Leyendo todo lo que has escrito<\/li><li data-phase="improve">[^<]*<i><\/i>Formateando y mejorando respuestas<\/li><li data-phase="draft"><i><\/i>Preparando el borrador<\/li>$/);
   assert.match(phasesHtml(true), /<li data-phase="improve">[\s\S]*<li data-phase="files"><i><\/i>Unificando archivos<\/li><li data-phase="draft">/);   // unificar, solo con archivos
   const imgs = [{ n: 2, name: 'a<b>.png', url: 'blob:x' }];
-  const mail = reportHtml({}, [...imgs, { n: 3, name: 'b.png', size: 2048 }], { lang: 'es', hour: 10, issueId: 'INC1' });
-  assert.match(mail, /<p>Buenos días:<\/p>\s*<h5>Qué ha ocurrido<\/h5>[\s\S]*<p>Un saludo\.<\/p>\s*<\/div>\s*<div class="rv-rep-att"><i><svg[\s\S]*?<\/svg><\/i><div><b>adjuntos_INC1\.zip<\/b><small>Adjunto · 2 imágenes · 2 KB<\/small><\/div><\/div>/);
+  const mail = reportHtml({ what: 'Se paró <la cola> [imagen2]', how: 'Línea 1' + String.fromCharCode(10) + 'Línea 2', prevent: 'Parche' }, [...imgs, { n: 3, name: 'b.png', size: 2048 }], { lang: 'es', issueId: 'INC1' });
+  assert.ok(mail.includes('<h5>Qué ha ocurrido</h5><p>Se paró &lt;la cola&gt;</p>'), 'lo escrito, sin las fichas de imagen');
+  assert.ok(mail.includes('<h5>Cómo se ha resuelto</h5><p>Línea 1<br>Línea 2</p>'));
+  assert.match(mail, /<p>Hola,<\/p>\s*<h5>Qué ha ocurrido<\/h5>[\s\S]*<p>Gracias y un saludo,<\/p>\s*<p>Equipo de soporte<\/p>\s*<\/div>\s*<div class="rv-rep-att"><i><svg[\s\S]*?<\/svg><\/i><div><b>adjuntos_INC1\.zip<\/b><small>Adjunto · 2 imágenes · 2 KB<\/small><\/div><\/div>/);
   assert.doesNotMatch(mail, /figure/);   // las imágenes van agrupadas en el adjunto, no sueltas
-  const en = reportHtml({}, [], { lang: 'en', hour: 15 });
-  assert.match(en, /<p>Good afternoon,<\/p>[\s\S]*<h5>What happened<\/h5>[\s\S]*<p>Kind regards\.<\/p>/);
+  const en = reportHtml({}, [], { lang: 'en' });
+  assert.match(en, /<p>Hello,<\/p>[\s\S]*<h5>What happened<\/h5>[\s\S]*<p>Thank you and best regards,<\/p>\s*<p>Support team<\/p>/);
   assert.doesNotMatch(en, /rv-rep-att/);   // sin imágenes, sin adjunto
   // solo el mensaje, con el PDF encima
-  const all = reportHtml({ note: 'n' }, [], { lang: 'es', hour: 10 });
+  const all = reportHtml({ note: 'n' }, [], { lang: 'es' });
   assert.match(all, /^<div class="rv-rtools"><small data-rep-hint>Puedes retocar el texto antes de resolver<\/small><button type="button" class="rv-link" data-rep-restore hidden><svg[\s\S]*?<\/svg>Volver al texto de la IA<\/button><button type="button" class="lab-btn rv-pdf" data-pdf><svg[\s\S]*?<\/svg>Descargar PDF<\/button><\/div>\s*<div class="rv-rpanel" data-rpanel="mail"><section class="rv-rep rv-rep-mail">\s*<div class="rv-rep-edit" contenteditable="true"/);
   assert.match(closePhasesHtml(), /^<li data-phase="upload"><i><\/i>Subiendo el informe<\/li><li data-phase="rag"><i><\/i>Actualizando el conocimiento<\/li><li data-phase="close"><i><\/i>Cerrando la incidencia<\/li>$/);
   assert.doesNotMatch(all, /Nota interna|role="tab"/);

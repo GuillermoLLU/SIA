@@ -117,23 +117,30 @@ export const closePhasesHtml = () => CLOSE_PHASES.map((p) => `<li data-phase="${
 const loader = () => loaderHtml({ title: 'Redactando el informe' }).replace('data-loader>', 'data-loader hidden>');
 export const phasesHtml = (hasFiles) => phasesFor(hasFiles).map((p) => `<li data-phase="${p.key}"><i></i>${p.text}</li>`).join('');
 
-// El borrador: el mensaje al centro que devuelve la IA (de momento, un texto de relleno con la
-// forma que tendrá) y «Descargar PDF». `v`: lo escrito; `images`.
-const LOREM = ['Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer vitae ligula in nulla fermentum convallis, sed porttitor mauris tincidunt.', 'Praesent ac justo eget lectus elementum facilisis. Donec euismod, nisl at posuere vestibulum, elit urna porta dolor, vel sagittis sapien purus id risus.', 'Curabitur in sem non augue ultrices lacinia. Vivamus efficitur, lorem sit amet varius faucibus, risus purus tempor mauris, non congue metus ipsum sed ante.', 'Sed dictum, massa in luctus venenatis, ligula est hendrerit risus, a interdum velit nibh nec dui. Aliquam erat volutpat.'];
+// El borrador: el mensaje al centro (de momento, con lo escrito tal cual; la IA lo mejorará) y «Descargar PDF».
+// `v`: lo escrito; `images`.
 // El mensaje no lleva las imágenes sueltas: la IA las agrupa en un único documento adjunto.
 const ZIP_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M10 12h1v1h-1zM11 13h1v1h-1zM10 14h1v1h-1zM11 15h1v1h-1z"/></svg>';
 const attachmentName = (issueId) => `adjuntos_${String(issueId || 'informe')}.zip`;
-const mockMail = (v, images = [], { lang = 'es', hour = 12, issueId = '' } = {}) => {
-  const t = lang === 'en' ? { greet: hour < 12 ? 'Good morning,' : hour < 18 ? 'Good afternoon,' : 'Good evening,', bye: 'Kind regards.', what: 'What happened', how: 'How it was solved', prevent: 'What we will do to prevent it', att: 'Attachment', imgs: (n) => `${n} ${n === 1 ? 'image' : 'images'}` }
-    : { greet: hour < 14 ? 'Buenos días:' : hour < 21 ? 'Buenas tardes:' : 'Buenas noches:', bye: 'Un saludo.', what: 'Qué ha ocurrido', how: 'Cómo se ha resuelto', prevent: 'Qué se hará para que no se repita', att: 'Adjunto', imgs: (n) => `${n} ${n === 1 ? 'imagen' : 'imágenes'}` };
+// El mensaje de resolución al centro, en forma de carta (como los demás avisos al centro: «Hola,», lo de cada punto,
+// «Gracias y un saludo,» y «Equipo de soporte»), con lo escrito en cada pregunta (sin las fichas de imagen, que van en
+// el adjunto). Es lo que, al resolver, queda como nota pública para el centro (retocado si se ha retocado).
+const MAIL_TEXT = {
+  es: { greet: 'Hola,', bye: 'Gracias y un saludo,', team: 'Equipo de soporte', what: 'Qué ha ocurrido', how: 'Cómo se ha resuelto', prevent: 'Qué se hará para que no se repita', att: 'Adjunto', imgs: (n) => `${n} ${n === 1 ? 'imagen' : 'imágenes'}` },
+  en: { greet: 'Hello,', bye: 'Thank you and best regards,', team: 'Support team', what: 'What happened', how: 'How it was solved', prevent: 'What we will do to prevent it', att: 'Attachment', imgs: (n) => `${n} ${n === 1 ? 'image' : 'images'}` },
+};
+const answer = (text) => esc(String(text ?? '').replace(TAG, '').replace(/[ \t]+\n/g, '\n').trim()).replace(/\n+/g, '<br>');
+const mockMail = (v, images = [], { lang = 'es', issueId = '' } = {}) => {
+  const t = MAIL_TEXT[lang] || MAIL_TEXT.es;
   const size = images.reduce((a, im) => a + (im.size || 0), 0);
   return `<section class="rv-rep rv-rep-mail">
         <div class="rv-rep-edit" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Mensaje al centro" data-rep-text>
         <p>${t.greet}</p>
-        <h5>${t.what}</h5><p>${LOREM[2]}</p>
-        <h5>${t.how}</h5><p>${LOREM[3]}</p>
-        <h5>${t.prevent}</h5><p>${LOREM[0]}</p>
+        <h5>${t.what}</h5><p>${answer(v.what)}</p>
+        <h5>${t.how}</h5><p>${answer(v.how)}</p>
+        <h5>${t.prevent}</h5><p>${answer(v.prevent)}</p>
         <p>${t.bye}</p>
+        <p>${t.team}</p>
         </div>
         ${images.length ? `<div class="rv-rep-att"><i>${ZIP_ICON}</i><div><b>${esc(attachmentName(issueId))}</b><small>${t.att} · ${t.imgs(images.length)} · ${fileSize(size)}</small></div></div>` : ''}
       </section>`;

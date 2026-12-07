@@ -9,7 +9,8 @@
 //   nota de diagnóstico), cómo se resolvió y qué se hará para evitarlo. Lo
 //   reciben el interlocutor y todos los que han participado (paso 2.8 del
 //   proceso de resolución de soporte).
-import { fail } from './draft.js';
+import { fail, MAX_TEXT } from './draft.js';
+import { letter } from './letter.js';
 
 // Las notas internas que pide la auditoría, por orden. La etiqueta, con o sin
 // tilde (en el CSV a veces llega rota).
@@ -98,3 +99,19 @@ export const checkResolve = (issue, fields) => {
 // de cierre como su resolución (Remedy la exige para resolver)
 export const NO_FURTHER_ACTION = 'No Further Action Required';
 export const resolvedValues = (note) => ({ Status: 'Resolved', Status_Reason: NO_FURTHER_ACTION, Resolution: String(note || '').trim() });
+
+// El mensaje de resolución al centro (la nota pública que se deja al resolver): el que se ha visto y retocado en el
+// informe (message) o, si no llega, uno con lo escrito en cada pregunta, en forma de carta (letter.js) y en el idioma
+// elegido (lang: es | en). Sin las fichas de imagen, que van en el adjunto. → el texto, o lanza si no vale
+const HEADINGS = {
+  es: ['Qué ha ocurrido', 'Cómo se ha resuelto', 'Qué se hará para que no se repita'],
+  en: ['What happened', 'How it was solved', 'What we will do to prevent it'],
+};
+const IMAGE_TAG = /\[imagen\d+\]/g;
+export const resolutionMessage = (fields, message) => {
+  if (message !== undefined && (typeof message !== 'string' || message.length > MAX_TEXT)) throw fail('El mensaje al centro no es válido.');
+  if (message?.trim()) return message.trim();
+  const lang = fields.lang === 'en' ? 'en' : 'es';
+  const body = ['what', 'how', 'prevent'].map((k, i) => `${HEADINGS[lang][i]}\n${String(fields[k] ?? '').replace(IMAGE_TAG, '').trim()}`).join('\n\n');
+  return letter(lang, body);
+};

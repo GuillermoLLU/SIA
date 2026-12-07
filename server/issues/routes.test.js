@@ -340,7 +340,7 @@ test('confirmar Resolver: lo comprueba todo otra vez y, si cumple, borra el borr
   assert.equal((await call('POST', ['INC4', 'resolve'], { ...SEND, lang: 'xx' })).status, 400);
   assert.equal((await call('POST', ['INC4', 'resolve'], 'texto')).status, 400);
   assert.notEqual((await call('GET', ['INC4', 'resolve'])).body.draft, null);   // nada de eso borra el borrador
-  assert.deepEqual((await call('POST', ['INC4', 'resolve'], SEND)).body, { ok: true, sent: false, note: true, resolved: true });
+  assert.deepEqual((await call('POST', ['INC4', 'resolve'], SEND)).body, { ok: true, sent: true, note: true, resolved: true });
   assert.equal((await call('GET', ['INC4', 'resolve'])).body.draft, null);
 });
 
@@ -387,7 +387,7 @@ test('sin la BBDD de borradores, Resolver sigue: se abre sin borrador, se confir
     const put = await call('PUT', ['INC4', 'draft'], SEND);
     assert.equal(put.status, 503);
     assert.match(put.body.error, /BBDD local de borradores/);
-    assert.deepEqual((await call('POST', ['INC4', 'resolve'], SEND)).body, { ok: true, sent: false, note: true, resolved: true });
+    assert.deepEqual((await call('POST', ['INC4', 'resolve'], SEND)).body, { ok: true, sent: true, note: true, resolved: true });
   }
 });
 
@@ -849,7 +849,8 @@ test('resolver deja la nota [RESOLUCION] con la nota de cierre; escalar desde ce
   const r = setup([], { issues: RES });
   await r.call('POST', ['INC4', 'resolve'], SEND);
   const res = r.calls.filter(([fn]) => fn === 'platform_add_issue_note').map(([, a]) => [a.p_tag, a.p_body, a.p_visibility]);
-  assert.deepEqual(res, [['RESOLUCION', 'Se relanza', 'internal']]);
+  assert.deepEqual(res.map(([tag, , vis]) => [tag, vis]), [['RESOLUCION', 'internal'], [null, 'public']], 'y el mensaje al centro, público');
+  assert.equal(res[0][1], 'Se relanza');
   const e = setup([], { issues: ESC_ISSUES });
   await e.call('POST', ['INC7', 'escalate'], { ...ESC, target: 'SISUPAC · N3', jiraPriority: 'CRITICAL' });
   const esc = e.calls.filter(([fn, a]) => fn === 'platform_add_issue_note' && a.p_tag !== 'ANTECEDENTES').map(([, a]) => [a.p_tag, a.p_body]);
@@ -922,7 +923,7 @@ test('una escalada (Pendiente) de mi mesa se puede resolver: abre Resolver y dej
   const issues = [...RES, issue('INC50', { ...ANA, status: 'PENDING', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD', vendorTicket: 'SISUPAC-9211' })];
   const s = setup([], { issues });
   assert.equal((await s.call('GET', ['INC50', 'resolve'])).status, 200);
-  assert.deepEqual((await s.call('POST', ['INC50', 'resolve'], SEND)).body, { ok: true, sent: false, note: true, resolved: true });
+  assert.deepEqual((await s.call('POST', ['INC50', 'resolve'], SEND)).body, { ok: true, sent: true, note: true, resolved: true });
   assert.equal(s.calls.find(([fn]) => fn === 'platform_add_issue_note')[1].p_tag, 'RESOLUCION');
 });
 
@@ -1054,4 +1055,17 @@ test('resolver la pasa a Resuelta en Remedy, con «acción adicional innecesaria
   assert.deepEqual([r.status, r.body.error], [400, 'Remedy no la ha resuelto: Remedy: no']);
   assert.equal(refused.calls.filter(([fn]) => fn === 'platform_add_issue_note').length, 0);
   assert.notEqual((await refused.call('GET', ['INC4', 'resolve'])).body.draft, undefined, 'el borrador sigue');
+});
+
+test('resolver deja el mensaje de resolución al centro como nota pública: el del informe (retocado) o, sin él, uno con lo escrito en forma de carta', async () => {
+  const s = setup([], { issues: RES });
+  await s.call('POST', ['INC4', 'resolve'], { ...SEND, message: '  Hola, ya está.  ' });
+  const pub = s.calls.filter(([fn, a]) => fn === 'platform_add_issue_note' && a.p_visibility === 'public').map(([, a]) => a.p_body);
+  assert.deepEqual(pub, ['Hola, ya está.']);
+  assert.ok(s.writes.some((w) => w[0] === 'nota' && w[2]['View Access'] === 'Public' && w[2]['Detailed Description'] === 'Hola, ya está.'), 'en Remedy, pública');
+  const composed = setup([], { issues: RES });
+  await composed.call('POST', ['INC4', 'resolve'], { ...SEND, what: 'Se paró [imagen1]', lang: 'en' });
+  const text = composed.calls.find(([fn, a]) => fn === 'platform_add_issue_note' && a.p_visibility === 'public')[1].p_body;
+  assert.equal(text, ['Hello,', '', 'What happened', 'Se paró', '', 'How it was solved', 'Se relanzó', '', 'What we will do to prevent it', 'Corrección pedida', '', 'Thank you and best regards,', '', 'Support team'].join(String.fromCharCode(10)));
+  assert.equal((await setup([], { issues: RES }).call('POST', ['INC4', 'resolve'], { ...SEND, message: 7 })).status, 400);
 });

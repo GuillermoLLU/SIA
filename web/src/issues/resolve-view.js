@@ -224,7 +224,7 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
   // El borrador de la IA (de momento, el de relleno) con lo escrito y las imágenes
   const repaintReview = (f) => {
     const { values } = readAction('resolve', Object.fromEntries(new FormData(f)));
-    f.querySelector('[data-review]').innerHTML = reportHtml(values, images, { lang: f.elements.lang.value, hour: new Date().getHours(), issueId: opened });
+    f.querySelector('[data-review]').innerHTML = reportHtml(values, images, { lang: f.elements.lang.value, issueId: opened });
     reportOriginal = f.querySelector('[data-rep-text]').innerHTML;
   };
   // o la pista, o el enlace para volver al texto de la IA: nunca los dos
@@ -283,6 +283,9 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
     send.disabled = true;
     // la issue y lo escrito de ESTE formulario, aunque mientras se abra otra
     const id = opened, fields = Object.fromEntries(new FormData(f));
+    // el mensaje de resolución al centro, como se ve (y se ha retocado) en el informe: el bridge lo deja como nota pública
+    const report = f.querySelector('[data-rep-text]');
+    if (report) fields.message = report.innerText.replace(/\n{3,}/g, '\n\n').trim();
     // lo último escrito, guardado antes: si el bridge lo rechaza, no se pierde
     if (autosave) { clearTimeout(autosave); autosave = null; saveNow(f); }
     const work = (async () => { await saving; await api.resolve(id, fields); })();
