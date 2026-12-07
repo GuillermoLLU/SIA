@@ -94,6 +94,9 @@ export const createRemedySource = ({ csv, remedy, now = () => new Date(), maxAge
     write: (id, values) => writing(() => remedy.updateIncident(id, values)),
     note: (id, values) => writing(() => remedy.addWorklog(id, values)),
     relate: (child, parent) => writing(() => remedy.relate(child, parent)),
+    // las relaciones de unas incidencias en Remedy ahora, sin la caché de la foto → Map id → { parent, children },
+    // o null sin Remedy configurado (antes de relacionar hay que verlas al día)
+    relations: async (numbers) => (remedy.connection() ? families(numbers) : null),
     load() {
       const key = remedy.connection();
       if (!key) return csv.load();

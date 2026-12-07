@@ -9,10 +9,12 @@
 //   mayúsculas ni tildes); las decide él: SIA las enseña.
 // - El centro se nombra por su almacén: el nivel 1 de la categorización de
 //   producto, sin «AYS » (como en el escalado: «[CD] nivel 1 sin AYS»).
-// - Relacionar junta en una sola familia la issue y las elegidas, cada una con
-//   la suya (si ya es hija de otra, cuenta su padre). La padre es siempre la
-//   primera que nació; las demás pasan a ser sus hijas. Remedy no deja que una
-//   padre con hijas sea hija de otra: si haría falta, no se relaciona nada.
+// - Relacionar: primero se miran en Remedy las relaciones de la issue y de las
+//   elegidas. Si ninguna tiene, es un grupo nuevo: la padre, por defecto, la de
+//   mayor prioridad y, de esas, la más antigua (el técnico puede elegir otra), y
+//   las demás, sus hijas. Si alguna ya es de un grupo, las demás se unen a él, con
+//   su padre. De dos grupos distintos no se puede: Remedy no deja que una padre
+//   sea hija de otra. Lo confirma el técnico antes de escribir nada.
 // - Relacionar deja en la issue la nota [RECURRENCIA]; sin recurrencia, la nota lo dice.
 import { brief } from './desk.js';
 
@@ -75,22 +77,45 @@ export const candidatesOf = (issue, issues, filters = methodFilters(issue)) => i
 // La padre de una familia: la de la elegida, o ella misma
 export const rootOf = (target) => target.parent || target.id;
 
-// Relacionar issue con targets (de la foto) → { parent, links: [[hija, padre]], note } o { problem }.
-// Las familias que se juntan son las de cada una (su padre, si es hija); la padre de todas, la
-// que nació primero (una padre que no está en la foto cuenta como la más antigua). Cada otra
-// padre pasa a hija suya, salvo que tenga hijas: eso Remedy no lo deja.
-export const relationPlan = (issue, targets, issues) => {
-  const byId = new Map(issues.map((i) => [i.id, i]));
-  const roots = [...new Set([issue, ...targets].map(rootOf))].map((id) => byId.get(id) || { id, reported: '', children: [] });
-  if (roots.length < 2) return { problem: `Ya están relacionadas: son todas de la familia de ${roots[0].id}.` };
-  const [parent, ...others] = [...roots].sort((a, b) => String(a.reported).localeCompare(String(b.reported)));
-  const stuck = others.filter((r) => r.children?.length);
-  if (stuck.length) {
-    return { problem: stuck.map((r) => `${r.id} es la padre de ${r.children.join(', ')} y ${parent.id} nació antes: Remedy no deja que una padre sea hija de otra.`).join(' ') };
+// La prioridad de mayor a menor: de ella sale la padre de un grupo nuevo
+const RANK = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, LOW: 3 };
+const rank = (i) => RANK[i.priority] ?? 4;
+// La padre por defecto de un grupo nuevo: la de mayor prioridad y, de esas, la más antigua
+export const defaultParent = (members) => [...members]
+  .sort((a, b) => rank(a) - rank(b) || String(a.reported).localeCompare(String(b.reported)) || a.id.localeCompare(b.id))[0];
+
+// Relacionar issue con targets (de la foto), con las relaciones que tienen en Remedy ahora
+// (relations: Map id → { parent, children }), y la padre que elija el técnico (chosen) →
+// { kind: 'new' | 'join', parent, defaultParent, links: [[hija, padre]], note } o { problem }.
+export const groupPlan = (issue, targets, relations, { chosen = '' } = {}) => {
+  const members = [issue, ...targets];
+  const rel = (id) => relations.get(id) || { parent: '', children: [] };
+  // el grupo de cada una en Remedy: la padre de la que es hija, ella misma si tiene hijas, o ninguno
+  const groupOf = (id) => rel(id).parent || (rel(id).children.length ? id : null);
+  const groups = [...new Set(members.map((m) => groupOf(m.id)).filter(Boolean))];
+  const others = (parent) => members.filter((m) => m.id !== parent && !groupOf(m.id));
+  if (groups.length > 1) {
+    return { problem: `Son de grupos distintos (los de ${groups.join(' y ')}): Remedy no deja que una padre sea hija de otra. Relaciona con un solo grupo.` };
   }
-  const links = others.map((r) => [r.id, parent.id]);
-  const named = targets.map((t) => t.id).join(', ');
-  return { parent: parent.id, links, note: `Relacionada en Remedy con ${named}. La padre es ${parent.id === issue.id ? 'esta, la primera que nació' : parent.id}.` };
+  if (groups.length === 1) {
+    const [parent] = groups;
+    if (chosen && chosen !== parent) return { problem: `El grupo ya tiene padre: ${parent}.` };
+    const joining = others(parent);
+    if (!joining.length) return { problem: `Ya son todas del grupo de ${parent}.` };
+    const also = joining.filter((m) => m.id !== issue.id).map((m) => m.id);
+    return {
+      kind: 'join', parent, defaultParent: parent, links: joining.map((m) => [m.id, parent]),
+      note: `Recurrencia: ${joining.some((m) => m.id === issue.id) ? 'se une' : 'se le unen'} al grupo de ${parent}${also.length ? ` (${also.join(', ')})` : ''}.`,
+    };
+  }
+  const byDefault = defaultParent(members).id;
+  if (chosen && !members.some((m) => m.id === chosen)) return { problem: `${chosen} no es de este grupo.` };
+  const parent = chosen || byDefault;
+  const rest = members.filter((m) => m.id !== parent).map((m) => m.id);
+  return {
+    kind: 'new', parent, defaultParent: byDefault, links: rest.map((id) => [id, parent]),
+    note: `Recurrencia: grupo nuevo de ${members.length} incidencias. La padre es ${parent}${parent === issue.id ? ' (esta)' : ''}; sus hijas, ${rest.join(', ')}.`,
+  };
 };
 
 // La nota de sin recurrencia (por los filtros del método; el centro, con su nombre)

@@ -1062,3 +1062,10 @@ body.top-nav:not(.brand-nav) .iss-work-page { padding-top: calc(var(--topbar-h) 
 .rc-card.off { opacity: .55; cursor: default; }
 .rc-card.off:hover { border-color: var(--border); }
 .rc-q { flex: 1; min-width: 260px; }
+/* confirmar la recurrencia: el plan tapa la lista, como el detalle */
+.rc-members { display: flex; flex-direction: column; gap: 8px; }
+.rc-role { align-self: flex-start; padding: 1px 8px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-low); border: 1px solid var(--border); }
+.rc-parent { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.rc-parent .rc-role { color: var(--accent); border-color: var(--accent); }
+.rc-in { opacity: .6; }
+.rc-confirm-foot { display: flex; justify-content: flex-end; margin-top: auto; }

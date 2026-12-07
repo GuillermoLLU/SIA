@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { moduleOf, methodFilters, searchFilters, matchesWords, centerNames, searchOptions, candidatesOf, rootOf, relationPlan, noRecurrenceNote, recurrenceOf } from './recurrence.js';
+import { moduleOf, methodFilters, searchFilters, matchesWords, centerNames, searchOptions, candidatesOf, rootOf, groupPlan, defaultParent, noRecurrenceNote, recurrenceOf } from './recurrence.js';
 
 const issue = (id, o = {}) => ({ id, center: '100297', text: id, priority: 'HIGH', status: 'ASSIGNED', sisu: false, reported: '2026-12-02 10:00',
   categorization: { product: ['AYS BR', 'ECOM', 'PACKING'], productName: '', operational: '' }, parent: '', children: [], ...o });
@@ -31,31 +31,51 @@ test('candidatas: abiertas, del mismo origen y del mismo centro o módulo, de la
   assert.equal(candidatesOf(issue('X', { center: '' }), ISSUES).length, 5, 'sin centro, el filtro va vacío: todas las abiertas del mismo origen');
 });
 
-test('relationPlan: una familia con la que nació primero de padre; las demás, sus hijas', () => {
-  const [inc1, inc2, inc6] = candidatesOf(ME, ISSUES);
-  assert.equal(rootOf(inc2), 'INC1');
-  assert.deepEqual(relationPlan(ME, [inc1], ISSUES), { parent: 'INC1', links: [['INC5', 'INC1']], note: 'Relacionada en Remedy con INC1. La padre es INC1.' });
-  assert.deepEqual(relationPlan(ME, [inc2], ISSUES).links, [['INC5', 'INC1']], 'con una hija, se va a su padre');
-  assert.deepEqual(relationPlan(ME, [inc6], ISSUES), { parent: 'INC5', links: [['INC6', 'INC5']], note: 'Relacionada en Remedy con INC6. La padre es esta, la primera que nació.' }, 'una más nueva pasa a ser hija de esta');
-  assert.deepEqual(relationPlan(ME, [inc1, inc6], ISSUES).links, [['INC5', 'INC1'], ['INC6', 'INC1']], 'varias de una vez');
-  assert.deepEqual(relationPlan(ME, [inc1, inc2], ISSUES).links, [['INC5', 'INC1']], 'la misma familia, una sola vez');
+// Las relaciones que da Remedy: id → { parent, children }
+const rels = (entries = {}) => new Map(Object.entries(entries).map(([id, r]) => [id, { parent: '', children: [], ...r }]));
+const one = (id, o = {}) => issue(id, o);
+
+test('grupo nuevo: ninguna tiene relaciones; la padre, la de mayor prioridad y, de esas, la más antigua; las demás, sus hijas', () => {
+  const me = one('INC5', { priority: 'HIGH', reported: '2026-12-03 10:00' });
+  const a = one('INC1', { priority: 'MEDIUM', reported: '2026-11-01 09:00' });   // la más antigua, pero de menos prioridad
+  const b = one('INC2', { priority: 'HIGH', reported: '2026-12-01 09:00' });     // alta y más antigua que esta
+  const plan = groupPlan(me, [a, b], rels());
+  assert.deepEqual([plan.kind, plan.parent, plan.defaultParent, plan.links], ['new', 'INC2', 'INC2', [['INC5', 'INC2'], ['INC1', 'INC2']]]);
+  assert.equal(plan.note, 'Recurrencia: grupo nuevo de 3 incidencias. La padre es INC2; sus hijas, INC5, INC1.');
+  const crit = groupPlan(me, [a, one('INC3', { priority: 'CRITICAL', reported: '2026-12-04 09:00' })], rels());
+  assert.equal(crit.parent, 'INC3', 'la crítica, aunque sea la más nueva');
+  assert.equal(defaultParent([me, a]).id, 'INC5');
 });
 
-test('relationPlan: ya de la misma familia, o una padre con hijas que tendría que ser hija, no se relaciona nada', () => {
-  const [inc1] = candidatesOf(ME, ISSUES);
-  assert.match(relationPlan({ ...ME, parent: 'INC1' }, [inc1], ISSUES).problem, /Ya están relacionadas: son todas de la familia de INC1/);
-  // INC6, más nueva que esta y con hijas: tendría que pasar a hija de esta
-  const inc6 = issue('INC6', { reported: '2026-12-04 09:00', children: ['INC9'] });
-  const withInc6 = [...ISSUES.filter((i) => i.id !== 'INC6'), inc6];
-  assert.deepEqual(relationPlan(ME, [inc6], withInc6), { problem: 'INC6 es la padre de INC9 y INC5 nació antes: Remedy no deja que una padre sea hija de otra.' });
-  // esta, con hijas, e INC1, más antigua: esta tendría que pasar a hija de INC1
-  const me = { ...ME, children: ['INC8'] };
-  assert.match(relationPlan(me, [inc1], [me, ...ISSUES.slice(1)]).problem, /^INC5 es la padre de INC8 y INC1 nació antes/);
+test('grupo nuevo: el técnico puede elegir otra padre, siempre del grupo', () => {
+  const me = one('INC5', { priority: 'HIGH' });
+  const a = one('INC1', { priority: 'LOW' });
+  const plan = groupPlan(me, [a], rels(), { chosen: 'INC1' });
+  assert.deepEqual([plan.parent, plan.defaultParent, plan.links], ['INC1', 'INC5', [['INC5', 'INC1']]]);
+  assert.match(plan.note, /La padre es INC1; sus hijas, INC5\./);
+  assert.match(groupPlan(me, [a], rels(), { chosen: 'INC9' }).problem, /INC9 no es de este grupo/);
+  assert.match(groupPlan(me, [a], rels(), { chosen: 'INC5' }).note, /La padre es INC5 \(esta\)/);
 });
 
-test('relationPlan: una padre que no está en la foto cuenta como la más antigua', () => {
-  const orphanChild = issue('INC10', { reported: '2026-11-01 09:00', parent: 'INC0' });
-  assert.deepEqual(relationPlan(ME, [orphanChild], [...ISSUES, orphanChild]), { parent: 'INC0', links: [['INC5', 'INC0']], note: 'Relacionada en Remedy con INC10. La padre es INC0.' });
+test('unirse: si una ya es de un grupo en Remedy, las demás se unen a él con su padre', () => {
+  const me = one('INC5', { priority: 'CRITICAL' });
+  const child = one('INC2');
+  const plan = groupPlan(me, [child], rels({ INC2: { parent: 'INC1' }, INC1: { children: ['INC2'] } }));
+  assert.deepEqual([plan.kind, plan.parent, plan.links], ['join', 'INC1', [['INC5', 'INC1']]], 'aunque esta sea crítica: el grupo ya tiene padre');
+  assert.equal(plan.note, 'Recurrencia: se une al grupo de INC1.');
+  const parentPicked = groupPlan(me, [one('INC1'), one('INC6')], rels({ INC1: { children: ['INC2'] } }));
+  assert.deepEqual(parentPicked.links, [['INC5', 'INC1'], ['INC6', 'INC1']], 'elegir la padre de un grupo');
+  assert.equal(parentPicked.note, 'Recurrencia: se une al grupo de INC1 (INC6).');
+  const mineIsGroup = groupPlan(one('INC5'), [one('INC7')], rels({ INC5: { parent: 'INC1' } }));
+  assert.deepEqual([mineIsGroup.parent, mineIsGroup.links, mineIsGroup.note], ['INC1', [['INC7', 'INC1']], 'Recurrencia: se le unen al grupo de INC1 (INC7).'], 'esta ya es de un grupo: la elegida se une');
+  assert.match(groupPlan(me, [child], rels({ INC2: { parent: 'INC1' } }), { chosen: 'INC5' }).problem, /El grupo ya tiene padre: INC1/);
+});
+
+test('no se puede: de dos grupos distintos, o ya todas del mismo grupo', () => {
+  const me = one('INC5');
+  assert.match(groupPlan(me, [one('INC2'), one('INC3')], rels({ INC2: { parent: 'INC1' }, INC3: { children: ['INC9'] } })).problem,
+    /Son de grupos distintos \(los de INC1 y INC3\)/);
+  assert.match(groupPlan(me, [one('INC2')], rels({ INC5: { parent: 'INC1' }, INC2: { parent: 'INC1' } })).problem, /Ya son todas del grupo de INC1/);
 });
 
 test('la pestaña: los filtros del método, la familia en Remedy, las candidatas con la suya y la nota de sin recurrencia', () => {

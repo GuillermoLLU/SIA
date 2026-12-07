@@ -27,7 +27,9 @@ export const createIssuesApi = (api) => {
     // la pestaña Recurrencia: buscar con unos filtros ({ center, module }, '' = todos; null: los del método)
     // y relacionarla en Remedy con las elegidas (to: sus ids)
     recurrence: (issueId, filters) => api(`/issues/${id(issueId)}/recurrence${filters ? `?${new URLSearchParams(filters)}` : ''}`),
-    relateRecurrence: (issueId, to) => api(`/issues/${id(issueId)}/recurrence`, { method: 'POST', body: { to } }),
+    // (el plan, con sus relaciones en Remedy, para confirmarlo; y lo confirmado, con la padre elegida en un grupo nuevo)
+    recurrencePlan: (issueId, to, parent = '') => api(`/issues/${id(issueId)}/recurrence/plan`, { method: 'POST', body: { to, parent } }),
+    relateRecurrence: (issueId, to, parent = '') => api(`/issues/${id(issueId)}/recurrence`, { method: 'POST', body: { to, parent } }),
     // la pestaña Categorización: título y catálogos de Remedy, y guardarlos en Remedy
     categorization: (issueId) => api(`/issues/${id(issueId)}/categorization`),
     saveCategorization: (issueId, values) => api(`/issues/${id(issueId)}/categorization`, { method: 'PUT', body: values }),

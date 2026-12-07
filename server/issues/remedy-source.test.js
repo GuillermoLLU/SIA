@@ -134,3 +134,18 @@ test('relate: enlaza en Remedy la hija con su padre y la siguiente lectura trae 
   settings.current = { baseUrl: '', user: '', password: '' };
   assert.equal(await source.relate('INC000000900003', 'INC000000900001'), false);
 });
+
+test('relations: las relaciones de Remedy ahora, sin la caché de la foto; sin Remedy, null', async (t) => {
+  const { source, fake, ana, settings } = await setup(t);
+  await source.fresh();
+  fake.create(ana, 'HPD:Associations', { 'Request ID01': 'INC000000900002', 'Request ID02': 'INC000000900001', 'Association Type01': 'Duplicate of' });
+  assert.equal(source.load().issues.find((i) => i.id === 'INC000000900002').parent, '', 'la foto, aún sin ella');
+  const rels = await source.relations(['INC000000900001', 'INC000000900002', 'INC000000900003']);
+  assert.deepEqual([...rels], [
+    ['INC000000900001', { parent: '', children: ['INC000000900002'] }],
+    ['INC000000900002', { parent: 'INC000000900001', children: [] }],
+    ['INC000000900003', { parent: '', children: [] }],
+  ]);
+  settings.current = { baseUrl: '', user: '', password: '' };
+  assert.equal(await source.relations(['INC000000900001']), null);
+});

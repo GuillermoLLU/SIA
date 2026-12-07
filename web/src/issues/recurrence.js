@@ -7,8 +7,10 @@
 //   origen por centro (con su nombre) y por módulo («Todos»: sin filtro); por
 //   defecto, los del método: en SGA, su centro; en SISU, su módulo; y por palabras
 //   clave. Cada tarjeta tiene su detalle (como el de Escalar: ocupa la ventana).
-//   Deja elegir varias tarjetas y relacionarlas en Remedy: una sola familia, con la
-//   que nació primero de padre.
+//   Deja elegir varias tarjetas y relacionarlas en Remedy, después de confirmar el
+//   plan que hace el bridge con sus relaciones de ahora: un grupo nuevo (la padre,
+//   por defecto, la de mayor prioridad y más antigua; se puede elegir otra) o
+//   unirse al grupo que ya tiene alguna.
 import { esc } from '../ui/html.js';
 import { pickerHtml } from '../ui/picker.js';
 import { SEVERITY_ES, STATUS_ES, when } from './format.js';
@@ -16,7 +18,7 @@ import { BACK_ARROW } from '../ui/wizard.js';
 import { issueRef } from './resolve-form.js';
 
 // los nombres de los campos de la ventana, que la vista lee al elegir
-export const SEARCH_FIELDS = { center: 'recur:center', module: 'recur:module', q: 'recur:q', pick: 'recur:pick' };
+export const SEARCH_FIELDS = { center: 'recur:center', module: 'recur:module', q: 'recur:q', pick: 'recur:pick', parent: 'recur:parent' };
 
 // las abiertas con los filtros del método que aún no son de su familia (la cuenta de la pestaña)
 export const openMates = (r) => r.candidates.filter((c) => !c.inFamily).length;
@@ -68,8 +70,9 @@ const cardHtml = (c, checked) => {
 };
 
 // La ventana: issue (su id, su origen), search (lo del bridge para estos filtros), picked (las elegidas,
-// también las que estos filtros no enseñan), busy (relacionando), error (el último rechazo) y link (Remedy)
-export const recurrenceModalHtml = ({ issue, search: r, picked = new Set(), busy = false, error = '', link = null }) => `<form class="iss-act-form rv iss-esc rc" data-recur-form novalidate>
+// también las que estos filtros no enseñan), busy (relacionando o preparando el plan), error (el último
+// rechazo), link (Remedy) y plan (el que hay que confirmar: tapa la lista, como el detalle)
+export const recurrenceModalHtml = ({ issue, search: r, picked = new Set(), busy = false, error = '', link = null, plan = null }) => `<form class="iss-act-form rv iss-esc rc${plan ? ' detailing' : ''}" data-recur-form novalidate>
     <header class="rv-head"><h3>Buscar recurrencia</h3>${issueRef(issue.id, link)}</header>
     <div class="rv-body">
       <section class="rv-step rv-step-one">
@@ -84,10 +87,41 @@ export const recurrenceModalHtml = ({ issue, search: r, picked = new Set(), busy
     <footer>
       <small class="iss-autosave">${picked.size ? `${picked.size} elegida${picked.size === 1 ? '' : 's'}: ${esc([...picked].join(', '))} · la padre será la que nació primero` : 'Marca las que son del mismo problema'}</small>
       <button type="button" class="lab-btn" data-act-cancel>Cancelar</button>
-      <button type="submit" class="lab-btn primary rv-next"${busy || !picked.size ? ' disabled' : ''}>${busy ? 'Relacionando…' : 'Relacionar'}</button>
+      <button type="submit" class="lab-btn primary rv-next"${busy || !picked.size ? ' disabled' : ''}>${busy && !plan ? 'Mirando sus relaciones…' : 'Relacionar'}</button>
     </footer>
     <section class="iss-esc-detail" data-recur-detail-box hidden></section>
+    ${plan ? `<section class="iss-esc-detail rc-confirm" data-recur-confirm-box>${recurrenceConfirmHtml({ issue, plan, busy, error })}</section>` : ''}
   </form>`;
+
+// Confirmar el plan antes de relacionar (lo hace el bridge con las relaciones de Remedy de ahora):
+// - grupo nuevo: la padre, por defecto la de mayor prioridad y más antigua; se puede elegir otra
+//   (cada una es una tarjeta que se elige entera);
+// - unirse: el grupo que ya tiene alguna, con su padre, y las que se le unen.
+const ROLE = { parent: 'Padre', joins: 'Se une como hija', in: 'Ya es del grupo' };
+export const recurrenceConfirmHtml = ({ issue, plan, busy = false, error = '' }) => {
+  const joining = new Set(plan.links.map(([child]) => child));
+  const roleOf = (m) => (m.id === plan.parent ? 'parent' : joining.has(m.id) ? 'joins' : 'in');
+  const line = (m) => `<span><b class="iss-mono">${esc(m.id)}</b>${m.id === issue.id ? ' · esta' : ''} · ${esc(m.centerName || m.center || '—')}</span>
+        <small>${esc(m.text)} · abierta el ${when(m.reported)}</small>
+        <span class="iss-esc-why"><small>${esc(SEVERITY_ES[m.priority] || m.priority || '—')}${m.id === plan.defaultParent && plan.kind === 'new' ? ' · la de mayor prioridad y más antigua' : ''}</small></span>`;
+  const members = plan.kind === 'new'
+    ? plan.members.map((m) => `<label class="iss-esc-card rc-card"><input type="radio" class="iss-sr" name="${SEARCH_FIELDS.parent}" value="${esc(m.id)}"${m.id === plan.parent ? ' checked' : ''}${busy ? ' disabled' : ''} />${line(m)}</label>`).join('')
+    : plan.members.map((m) => `<div class="iss-esc-card rc-card rc-${roleOf(m)}"><span class="rc-role">${ROLE[roleOf(m)]}</span>${line(m)}</div>`).join('');
+  return `<header class="iss-esc-detail-h">
+      <button type="button" class="lab-btn iss-esc-detail-back" data-recur-confirm-back${busy ? ' disabled' : ''}>${BACK_ARROW}Volver al listado</button>
+      <h3>Confirmar la recurrencia</h3>
+      <b class="iss-mono">${esc(issue.id)}</b>
+    </header>
+    <section class="iss-esc-detail-sec"><h4>${plan.kind === 'new' ? 'Grupo nuevo' : `Unirse al grupo de ${esc(plan.parent)}`}</h4>
+      <p>${plan.kind === 'new'
+        ? 'Ninguna tiene relaciones en Remedy: se crea un grupo. La padre es, por defecto, la de mayor prioridad y, de esas, la más antigua; elige otra si hace falta.'
+        : `Alguna ya es del grupo de <b class="iss-mono">${esc(plan.parent)}</b> en Remedy: las demás se unen a él como hijas.`}</p></section>
+    <section class="iss-esc-detail-sec"><h4>${plan.kind === 'new' ? 'Elige la padre' : 'El grupo'}</h4><div class="rc-members">${members}</div></section>
+    <section class="iss-esc-detail-sec"><h4>En Remedy</h4><p>${plan.links.map(([c, p]) => `<b class="iss-mono">${esc(c)}</b> → hija de <b class="iss-mono">${esc(p)}</b>`).join('<br>')}</p>
+      <p><small>Nota [RECURRENCIA] en ${esc(issue.id)}</small>${esc(plan.note)}</p></section>
+    <p class="iss-act-err"${error ? '' : ' hidden'}>${esc(error)}</p>
+    <footer class="rc-confirm-foot"><button type="button" class="lab-btn primary rv-next" data-recur-confirm${busy ? ' disabled' : ''}>${busy ? 'Relacionando…' : 'Confirmar y relacionar'}</button></footer>`;
+};
 
 // El detalle de una incidencia de la lista, como el de un ticket en Escalar: ocupa toda la ventana, con
 // «Volver al listado» arriba. issue: la del bridge (GET /api/issues/:id); card: su tarjeta (el nombre de

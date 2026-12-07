@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { recurrenceHtml, recurrenceModalHtml, recurrenceDetailHtml, openMates, filtersText, SEARCH_FIELDS } from './recurrence.js';
+import { recurrenceHtml, recurrenceModalHtml, recurrenceDetailHtml, recurrenceConfirmHtml, openMates, filtersText, SEARCH_FIELDS } from './recurrence.js';
 
 const cand = (id, o = {}) => ({ id, center: '100', centerName: 'BR-SAO PAULO', module: 'EPAC', text: `Texto <${id}>`, priority: 'HIGH', status: 'ASSIGNED',
   reported: '2026-10-01 09:00', parent: null, children: [], root: id, inFamily: false, ...o });
@@ -73,7 +73,7 @@ test('la ventana: las tarjetas, con el centro por su nombre, el módulo, la crit
   has(html, '2 elegidas: INC2, INC77 · la padre será la que nació primero');
   assert.match(html, /type="submit" class="lab-btn primary rv-next">Relacionar</);
   const busy = recurrenceModalHtml({ issue: ISSUE, search: R, picked: new Set(['INC2']), busy: true, error: 'Remedy: <no>' });
-  assert.match(busy, /disabled>Relacionando…</);
+  assert.match(busy, /disabled>Mirando sus relaciones…</);
   has(busy, '<p class="iss-act-err">Remedy: &lt;no&gt;</p>');
 });
 
@@ -109,4 +109,44 @@ test('el detalle: como el de Escalar, con volver al listado, sus datos, lo que d
   has(html, 'Es recurrencia de <b class="iss-mono">INC1</b>.');
   assert.ok(html.indexOf('cuatro &lt;b&gt;') < html.indexOf('tres') && !html.includes('>uno<'), 'las 3 últimas, la más reciente primero');
   has(recurrenceDetailHtml({ id: 'INC3', worklog: [] }), '<p class="iss-esc-none-text">Sin notas.</p>');
+});
+
+const member = (id, o = {}) => ({ id, center: '100', centerName: 'BR-SAO PAULO', text: `Texto ${id}`, priority: 'HIGH', reported: '2026-10-01 09:00', ...o });
+
+test('confirmar un grupo nuevo: la padre por defecto elegida, las demás para elegir otra, lo que irá a Remedy y su nota', () => {
+  const plan = { kind: 'new', parent: 'INC2', defaultParent: 'INC2', links: [['INC1', 'INC2'], ['INC3', 'INC2']], note: 'Recurrencia: grupo nuevo de 3 incidencias. La padre es INC2; sus hijas, INC1, INC3.',
+    members: [member('INC1'), member('INC2', { priority: 'CRITICAL' }), member('INC3', { priority: 'LOW' })] };
+  const html = recurrenceConfirmHtml({ issue: ISSUE, plan });
+  has(html, '<h3>Confirmar la recurrencia</h3>');
+  has(html, '<h4>Grupo nuevo</h4>');
+  has(html, `<input type="radio" class="iss-sr" name="${SEARCH_FIELDS.parent}" value="INC2" checked />`);
+  has(html, `name="${SEARCH_FIELDS.parent}" value="INC1" />`);
+  has(html, '<b class="iss-mono">INC1</b> · esta · BR-SAO PAULO');
+  has(html, 'Crítica · la de mayor prioridad y más antigua');
+  has(html, '<b class="iss-mono">INC1</b> → hija de <b class="iss-mono">INC2</b><br><b class="iss-mono">INC3</b> → hija de <b class="iss-mono">INC2</b>');
+  has(html, '<small>Nota [RECURRENCIA] en INC1</small>Recurrencia: grupo nuevo de 3 incidencias.');
+  has(html, 'data-recur-confirm>Confirmar y relacionar</button>');
+  has(html, 'data-recur-confirm-back>');
+});
+
+test('confirmar unirse a un grupo: su padre, las que se unen y las que ya son de él, sin elegir', () => {
+  const plan = { kind: 'join', parent: 'INC9', defaultParent: 'INC9', links: [['INC1', 'INC9']], note: 'Recurrencia: se une al grupo de INC9.',
+    members: [member('INC1'), member('INC2', { parent: 'INC9' })] };
+  const html = recurrenceConfirmHtml({ issue: ISSUE, plan });
+  has(html, '<h4>Unirse al grupo de INC9</h4>');
+  has(html, 'Alguna ya es del grupo de <b class="iss-mono">INC9</b> en Remedy');
+  has(html, '<div class="iss-esc-card rc-card rc-joins"><span class="rc-role">Se une como hija</span>');
+  has(html, '<div class="iss-esc-card rc-card rc-in"><span class="rc-role">Ya es del grupo</span>');
+  assert.doesNotMatch(html, /type="radio"/);
+  const busy = recurrenceConfirmHtml({ issue: ISSUE, plan, busy: true, error: 'Remedy: <no>' });
+  has(busy, 'data-recur-confirm disabled>Relacionando…</button>');
+  has(busy, '<p class="iss-act-err">Remedy: &lt;no&gt;</p>');
+});
+
+test('la ventana con un plan: lo tapa todo, como el detalle; sin plan, «Relacionar» primero mira las relaciones', () => {
+  const plan = { kind: 'join', parent: 'INC9', defaultParent: 'INC9', links: [['INC1', 'INC9']], note: 'x', members: [member('INC1')] };
+  const html = recurrenceModalHtml({ issue: ISSUE, search: R, picked: new Set(['INC2']), plan });
+  has(html, '<form class="iss-act-form rv iss-esc rc detailing" data-recur-form novalidate>');
+  has(html, '<section class="iss-esc-detail rc-confirm" data-recur-confirm-box>');
+  assert.match(recurrenceModalHtml({ issue: ISSUE, search: R, picked: new Set(['INC2']), busy: true }), /disabled>Mirando sus relaciones…</);
 });

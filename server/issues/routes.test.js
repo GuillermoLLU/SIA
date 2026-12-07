@@ -39,6 +39,8 @@ const setup = (claims = [], { issues = ISSUES, broken, transfers = [], rules = [
   const writes = [];
   const links = [];
   const source = {
+    // las relaciones en Remedy: las de la foto, como si se miraran ahora; sin Remedy, null
+    relations: async (numbers) => (linkable ? new Map(numbers.map((n) => { const i = issues.find((x) => x.id === n); return [n, { parent: i?.parent || '', children: i?.children || [] }]; })) : null),
     relate: async (child, parent) => { if (remedyFails) throw Object.assign(new Error(remedyFails), { status: 400 }); links.push([child, parent]); return linkable; },
     fresh: async () => {},
     catalogs: async () => catalogs,
@@ -553,36 +555,48 @@ test('GET /:id: la pestaña Recurrencia, con las candidatas del mismo centro y s
   assert.equal((await setup([], { issues: REC }).call('GET', ['INC1'])).body.recurrence.editable, false, 'de nadie');
 });
 
-test('POST /:id/recurrence: varias de una vez, en una familia con la primera que nació de padre, y su nota', async () => {
-  const issues = [...REC, issue('INC12', { center: '100', reported: '2026-10-09 10:00' })];
+test('POST /:id/recurrence/plan: grupo nuevo, con la padre por prioridad y antigüedad, para confirmarlo; no escribe nada', async () => {
+  const issues = [...REC, issue('INC12', { priority: 'CRITICAL', reported: '2026-10-09 10:00' }), issue('INC13', { priority: 'LOW', reported: '2026-09-01 10:00' })];
+  const { call, links, calls } = setup([], { issues });
+  const { body } = await call('POST', ['INC10', 'recurrence', 'plan'], { to: ['INC12', 'INC13'] });
+  assert.deepEqual([body.kind, body.parent, body.defaultParent, body.links], ['new', 'INC12', 'INC12', [['INC10', 'INC12'], ['INC13', 'INC12']]]);
+  assert.deepEqual(body.members.map((m) => [m.id, m.priority]), [['INC10', 'HIGH'], ['INC12', 'CRITICAL'], ['INC13', 'LOW']]);
+  assert.equal(links.length + calls.filter(([fn]) => fn === 'platform_add_issue_note').length, 0);
+});
+
+test('POST /:id/recurrence/plan: si una ya tiene relaciones en Remedy, se une a su grupo', async () => {
+  const { body } = await setup([], { issues: REC }).call('POST', ['INC10', 'recurrence', 'plan'], { to: ['INC11'] });
+  assert.deepEqual([body.kind, body.parent, body.links], ['join', 'INC1', [['INC10', 'INC1']]]);
+  assert.equal(body.note, 'Recurrencia: se une al grupo de INC1.');
+});
+
+test('POST /:id/recurrence: lo confirmado, con la padre elegida, en Remedy y con la nota [RECURRENCIA]', async () => {
+  const issues = [...REC, issue('INC12', { priority: 'CRITICAL', reported: '2026-10-09 10:00' })];
   const { call, links, calls, writes } = setup([], { issues });
-  const r = await call('POST', ['INC10', 'recurrence'], { to: ['INC11', 'INC12'] });
-  assert.deepEqual(r.body, { ok: true, parent: 'INC1', links: [['INC10', 'INC1'], ['INC12', 'INC1']] });
-  assert.deepEqual(links, [['INC10', 'INC1'], ['INC12', 'INC1']]);
-  const note = 'Relacionada en Remedy con INC11, INC12. La padre es INC1.';
+  const r = await call('POST', ['INC10', 'recurrence'], { to: ['INC12'], parent: 'INC10' });
+  assert.deepEqual(r.body, { ok: true, kind: 'new', parent: 'INC10', links: [['INC12', 'INC10']] });
+  assert.deepEqual(links, [['INC12', 'INC10']]);
+  const note = 'Recurrencia: grupo nuevo de 2 incidencias. La padre es INC10 (esta); sus hijas, INC12.';
   assert.deepEqual(calls.find(([fn]) => fn === 'platform_add_issue_note')[1], { p_issue: 'INC10', p_body: note, p_visibility: 'internal', p_tag: 'RECURRENCIA' });
   assert.deepEqual(writes.at(-1), ['nota', 'INC10', { 'Detailed Description': `[RECURRENCIA] ${note}`, 'View Access': 'Internal' }]);
 });
 
-test('POST /:id/recurrence: una más nueva pasa a ser hija de esta', async () => {
-  const { call, links } = setup([], { issues: [...REC, issue('INC12', { reported: '2026-10-09 10:00' })] });
-  assert.deepEqual((await call('POST', ['INC10', 'recurrence'], { to: ['INC12'] })).body.parent, 'INC10');
-  assert.deepEqual(links, [['INC12', 'INC10']]);
-});
-
-test('POST /:id/recurrence: sin elegir, de otra persona, fuera de la foto, sin Remedy o si Remedy no lo acepta, no', async () => {
+test('POST /:id/recurrence: sin elegir, de otra persona, fuera de la foto, sin Remedy, con una padre que no vale o si Remedy no lo acepta, no', async () => {
   const s = setup([], { issues: REC });
   for (const to of [undefined, [], 'INC1', [1]]) assert.equal((await s.call('POST', ['INC10', 'recurrence'], { to })).status, 400, String(to));
   assert.equal((await s.call('POST', ['INC10', 'recurrence'], { to: ['INC10'] })).status, 400, 'consigo misma');
   assert.equal((await s.call('POST', ['INC1', 'recurrence'], { to: ['INC2'] })).status, 403);
   const gone = await s.call('POST', ['INC10', 'recurrence'], { to: ['INC1', 'INC99'] });
   assert.deepEqual([gone.status, gone.body.error], [409, 'Ya no están en la foto: INC99.']);
+  const wrongParent = await s.call('POST', ['INC10', 'recurrence'], { to: ['INC11'], parent: 'INC10' });
+  assert.deepEqual([wrongParent.status, wrongParent.body.error], [409, 'El grupo ya tiene padre: INC1.']);
   assert.equal(s.links.length, 0);
-  const off = await setup([], { issues: REC, linkable: false }).call('POST', ['INC10', 'recurrence'], { to: ['INC1'] });
+  const off = await setup([], { issues: REC, linkable: false }).call('POST', ['INC10', 'recurrence', 'plan'], { to: ['INC1'] });
   assert.deepEqual([off.status, /se relaciona en Remedy/.test(off.body.error)], [409, true]);
   const refused = setup([], { issues: REC, remedyFails: 'Remedy: no' });
-  const r = await refused.call('POST', ['INC10', 'recurrence'], { to: ['INC1'] });
-  assert.deepEqual([r.status, r.body.error], [400, 'No se pudo relacionar INC10 con INC1: Remedy: no']);
+  const r = await refused.call('POST', ['INC10', 'recurrence'], { to: ['INC2'] });
+  assert.equal(r.status, 400);
+  assert.match(r.body.error, /^No se pudo relacionar INC\d+ con INC\d+: Remedy: no$/);
   assert.equal(refused.calls.filter(([fn]) => fn === 'platform_add_issue_note').length, 0, 'sin relación, sin nota');
 });
 

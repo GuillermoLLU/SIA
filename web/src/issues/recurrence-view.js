@@ -2,13 +2,15 @@
 // «Buscar recurrencia» abre la ventana con los filtros del método; sus filtros
 // piden al bridge las que los cumplen y la repintan sin perder las elegidas;
 // las palabras clave buscan mientras se escribe (con una pausa); «Ver detalle» abre la incidencia
-// dentro de la ventana, como en Escalar, sin marcarla. «Relacionar» las relaciona en Remedy (el
-// bridge deja la nota [RECURRENCIA]).
+// dentro de la ventana, como en Escalar, sin marcarla. «Relacionar» pide al bridge el plan, con las
+// relaciones de Remedy de ahora, y lo enseña para confirmarlo (en un grupo nuevo, se puede elegir
+// otra padre: el plan se vuelve a pedir); «Confirmar y relacionar» lo escribe en Remedy (el bridge
+// deja la nota [RECURRENCIA]).
 // «Sin recurrencia» deja la nota que lo dice. Después, se relee la issue.
 // La ventana se cierra con Cancelar, pulsando fuera (la vista de Issues) o con Escape (con el detalle
 // abierto, Escape vuelve al listado).
 //
-// deps: root · api (recurrence, relateRecurrence, addNote, get) · toast · current(): la issue abierta · onSaved(id)
+// deps: root · api (recurrence, recurrencePlan, relateRecurrence, addNote, get) · toast · current(): la issue abierta · onSaved(id)
 import { onEscape } from '../ui/dialog.js';
 import { openPicker, closePickers } from '../ui/picker.js';
 import { recurrenceModalHtml, recurrenceDetailHtml, SEARCH_FIELDS } from './recurrence.js';
@@ -85,7 +87,7 @@ export const createRecurrence = ({ root, api, toast, current, onSaved }) => {
       if (!got) return;
       state = { issue, search: got, picked: new Set(), busy: false, error: '', link: issue.link || null };
       root.insertAdjacentHTML('beforeend', `<div class="iss-modal">${recurrenceModalHtml(state)}</div>`);
-      offEscape = onEscape(() => (openPicker(root) ? closePickers(root) : detailOpen() ? closeDetail() : close()));
+      offEscape = onEscape(() => (openPicker(root) ? closePickers(root) : state?.plan ? backToList() : detailOpen() ? closeDetail() : close()));
     } catch (err) {
       (toast?.error || toast)?.(err.message);
     } finally {
@@ -102,16 +104,31 @@ export const createRecurrence = ({ root, api, toast, current, onSaved }) => {
     }
   };
 
-  const relate = async () => {
+  // el plan para confirmar; parent: la padre elegida en un grupo nuevo
+  const askPlan = async (parent = '') => {
     if (!state || state.busy || !state.picked.size) return;
     const { issue } = state;
     state = { ...state, busy: true, error: '' };
     paint();
     try {
-      const r = await api.relateRecurrence(issue.id, [...state.picked]);
+      const plan = await api.recurrencePlan(issue.id, [...state.picked], parent);
+      if (state) { state = { ...state, busy: false, plan }; paint(); }
+    } catch (err) {
+      if (state) { state = { ...state, busy: false, error: err.message }; paint(); }
+    }
+  };
+  const backToList = () => { if (state && !state.busy) { state = { ...state, plan: null, error: '' }; paint(); } };
+
+  const relate = async () => {
+    if (!state?.plan || state.busy) return;
+    const { issue, plan } = state;
+    state = { ...state, busy: true, error: '' };
+    paint();
+    try {
+      const r = await api.relateRecurrence(issue.id, [...state.picked], plan.kind === 'new' ? plan.parent : '');
       close();
       await onSaved?.(issue.id);
-      toast?.(r.warning || `Relacionadas en Remedy: la padre es ${r.parent}.`);
+      toast?.(r.warning || (r.kind === 'join' ? `Unida en Remedy al grupo de ${r.parent}.` : `Grupo nuevo en Remedy: la padre es ${r.parent}.`));
     } catch (err) {
       if (state) { state = { ...state, busy: false, error: err.message }; paint(); }
     }
@@ -145,6 +162,7 @@ export const createRecurrence = ({ root, api, toast, current, onSaved }) => {
     refilter({ ...filters, q: typed ?? filters.q, [name === SEARCH_FIELDS.center ? 'center' : 'module']: e.target.value });
   });
   root.addEventListener('change', (e) => {
+    if (state?.plan && e.target?.name === SEARCH_FIELDS.parent) { askPlan(e.target.value); return; }
     if (!state || e.target?.name !== SEARCH_FIELDS.pick) return;
     const picked = new Set(state.picked);
     if (e.target.checked) picked.add(e.target.value); else picked.delete(e.target.value);
@@ -160,7 +178,7 @@ export const createRecurrence = ({ root, api, toast, current, onSaved }) => {
       refilter({ ...state.search.filters, q: (typed ?? '').trim() });
       return;
     }
-    relate();
+    askPlan();
   });
   root.addEventListener('click', (e) => {
     if (!current()) return;
@@ -171,6 +189,8 @@ export const createRecurrence = ({ root, api, toast, current, onSaved }) => {
     const detail = t.closest?.('[data-recur-detail]');   // dentro de la tarjeta: verlo no la marca
     if (detail) { e.preventDefault(); openDetail(detail); return; }
     if (t.closest?.('[data-recur-detail-back]')) { closeDetail(); return; }
+    if (t.closest?.('[data-recur-confirm-back]')) { backToList(); return; }
+    if (t.closest?.('[data-recur-confirm]')) { relate(); return; }
     const none = t.closest?.('[data-recur-none]');
     if (none) noRecurrence(none);
   });
