@@ -6,7 +6,7 @@ import { queue } from './queue.js';
 import { loadRules, ruleById } from './rules.js';
 import { deskOf, brief, canTake, MAX_DOING } from './desk.js';
 import { today, history, dayKey } from './stats.js';
-import { cleanFields, cleanFile, MAX_IMAGES, MAX_TEXT, fail } from './draft.js';
+import { cleanFields, cleanFile, MAX_IMAGES, fail } from './draft.js';
 import { resolveDraft, checkResolve, OPEN, lastByKey } from './resolve.js';
 import { CATEGORIES } from './categories.js';
 import { escalateCheck, checkEscalate, cleanEscalate, ESCALABLE } from './escalate.js';
@@ -360,15 +360,10 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       const notes = await platform.rpc(jwt, 'platform_issue_notes', { p_issue: id });
       const check = escalateCheck(withTeamNotes(issue, notes));
       const required = check.notes.filter((n) => LINK_NOTES.has(n.key));
-      const byId = new Map(members.map((m) => [m.id, m]));
       return {
         escalation, jira, final: isFinal(jira), ...(jiraError ? { jiraError } : {}),
-        // antes de vincular, su análisis: si falta, el técnico lo escribe al vincular, y puede basarse en el de las
-        // incidencias del grupo que llevan el escalado (related: su último [ANALISIS] en Remedy, o null)
-        analysis: {
-          note: check.analysis ? { text: check.analysis.text, at: check.analysis.at, who: check.analysis.who } : null,
-          related: escalation.from.map(({ id: rid }) => { const a = lastByKey(byId.get(rid)?.worklog || []).analysis; return { id: rid, note: a ? { text: a.text, at: a.at, who: a.who } : null }; }),
-        },
+        // su análisis, la nota obligatoria para vincular (si falta, no se vincula: se dice que falta)
+        analysis: { note: check.analysis ? { text: check.analysis.text, at: check.analysis.at, who: check.analysis.who } : null },
         url: jiraUrl() ? `${jiraUrl().replace(/\/+$/, '')}/browse/${key}` : '',
         editable: deskOf(issues, user, claims).some((i) => i.id === id) && LINKABLE.has(issue.status),
         // las notas obligatorias para vincular, con la que tenga (para el aviso, como el de Escalar) y las que faltan
@@ -379,32 +374,18 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
     },
     // Vincularla al escalado de su grupo (key), con las notas obligatorias para vincular (LINK_NOTES: su análisis): en Remedy, la clave en el número de proveedor, Pendiente de
     // proveedor y la nota [ACTUALIZAR ESCALADO]; en Jira, un comentario (solo si jiraComments()) →
-    // { ok, key, vendor, jira: 'commented' | 'skipped', warning? }. Antes, su análisis: si falta, analysis (lo que ha
-    // escrito el técnico, quizá basándose en el de la incidencia relacionada) se deja como nota [ANALISIS], solo
-    // cuando todo lo demás vale.
-    async linkEscalation(who, id, { key, analysis = '' } = {}) {
+    // { ok, key, vendor, jira: 'commented' | 'skipped', warning? }
+    async linkEscalation(who, id, { key } = {}) {
       const issue = await mine(who, id, 'vincular');
       if (!LINKABLE.has(issue.status)) throw fail('Solo se vincula una incidencia abierta que no esté resuelta.', 409);
-      if (typeof analysis !== 'string' || analysis.length > MAX_TEXT) throw fail('El análisis no es válido.');
-      const check = escalateCheck(issue);
-      const writeAnalysis = !check.analysis && !!analysis.trim();
-      const missing = check.notes.filter((n) => LINK_NOTES.has(n.key) && !n.note && !(n.key === 'analysis' && writeAnalysis)).map((n) => n.label);
+      const missing = escalateCheck(issue).notes.filter((n) => LINK_NOTES.has(n.key) && !n.note).map((n) => n.label);
       if (missing.length) throw fail(`Para vincularla a un escalado faltan en Remedy: ${missing.join(', ')}.`, 409);
       const { issues } = source.load();
       const { members } = await groupMembers(issue, issues);
       const escalation = groupEscalations(issue, members).find((e) => e.key === key);
       if (!escalation) throw fail(`${key || 'Ese Jira'} no es el escalado de ninguna incidencia de su grupo.`, 409);
       if (escalation.linked) throw fail(`Ya está vinculada a ${key}.`, 409);
-      const ticket = { key, jira: true };
-      await checkTicket(ticket);
-      const warnings = [];
-      if (writeAnalysis) {
-        const saved = await addNote(who, id, { body: analysis.trim(), visibility: 'internal', tag: 'ANALISIS' });
-        if (saved.warning) warnings.push(saved.warning);
-      }
-      const done = await linkTo(who, issue, ticket, { note: linkNote(escalation, issue.vendorTicket), comment: jiraComment(issue, centerNames(issues).get(issue.center)), checked: true });
-      if (done.warning) warnings.push(done.warning);
-      return { ...done, ...(writeAnalysis ? { analysis: true } : {}), ...(warnings.length ? { warning: warnings.join(' ') } : {}) };
+      return linkTo(who, issue, { key, jira: true }, { note: linkNote(escalation, issue.vendorTicket), comment: jiraComment(issue, centerNames(issues).get(issue.center)) });
     },
     // Una incidencia por su número, para ver su detalle desde una búsqueda: de la foto o, si no está (una
     // resuelta hace tiempo), de Remedy ahora → { issue } | null

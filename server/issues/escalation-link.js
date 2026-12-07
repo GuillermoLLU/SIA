@@ -16,8 +16,8 @@ export const finalText = (key, status) => `${key} está en un estado final (${st
 export const DONE_REMEDY = new Map([['RESOLVED', 'Resuelta'], ['CLOSED', 'Cerrada'], ['CANCELLED', 'Cancelada']]);
 
 export const LINK_TAG = 'ACTUALIZAR ESCALADO';
-// Las notas obligatorias para vincular (de las del método, escalate.js): su análisis. Si falta, el técnico lo
-// escribe al vincular, y puede basarse en el de la incidencia relacionada.
+// Las notas obligatorias para vincular (de las del método, escalate.js): su análisis. Si falta, no se vincula: se
+// dice que falta (el técnico lo hace antes, y puede basarse en la incidencia relacionada).
 export const LINK_NOTES = new Set(['analysis']);
 export const VENDOR_REASON = 'Third Party Vendor Action Reqd';
 const VENDOR_MAX = 50;   // lo que admite el número de proveedor en Remedy

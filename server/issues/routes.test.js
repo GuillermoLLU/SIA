@@ -835,31 +835,15 @@ test('Escalar → Unir: un ticket que no vale, que no existe en Jira o al que ya
   assert.equal(s.writes.length + same.writes.length, 0);
 });
 
-test('vincular pide antes su análisis: si falta, se escribe al vincular (basándose, si quiere, en el de la relacionada)', async () => {
-  // INC33 (mía) no tiene análisis; INC31, la que lleva el Jira, sí
-  const issues = GROUP.map((i) => (i.id === 'INC31' ? { ...i, worklog: [{ at: '2026-11-02 09:00', who: 'LUIS', text: '[ANALISIS] Bloqueo en la cola de validación' }] } : i));
-  const view = await setup([], { issues, jiraApi: fakeJira() }).call('GET', ['INC33', 'escalation', 'SISUPAC-9211']);
-  assert.deepEqual(view.body.analysis, { note: null, related: [
-    { id: 'INC31', note: { text: 'Bloqueo en la cola de validación', at: '2026-11-02 09:00', who: 'LUIS' } }, { id: 'INC32', note: null },
-  ] });
-  assert.deepEqual(view.body.missing, ['Análisis']);
-  const s = setup([], { issues, jiraApi: fakeJira() });
-  const none = await s.call('POST', ['INC33', 'escalation'], { key: 'SISUPAC-9211', analysis: '  ' });
-  assert.deepEqual([none.status, none.body.error], [409, 'Para vincularla a un escalado faltan en Remedy: Análisis.']);
-  const r = await s.call('POST', ['INC33', 'escalation'], { key: 'SISUPAC-9211', analysis: ' Como en INC31: bloqueo en la cola de validación ' });
-  assert.equal(r.body.analysis, true);
-  const added = s.calls.filter(([fn]) => fn === 'platform_add_issue_note').map(([, a]) => [a.p_tag, a.p_body]);
-  assert.deepEqual(added.map(([tag]) => tag), ['ANALISIS', 'ACTUALIZAR ESCALADO'], 'primero el análisis, después la vinculación');
-  assert.equal(added[0][1], 'Como en INC31: bloqueo en la cola de validación');
-  // ya con análisis, lo escrito no se añade
-  const has = setup([], { issues, jiraApi: fakeJira() });
-  const r2 = await has.call('POST', ['INC30', 'escalation'], { key: 'SISUPAC-9211', analysis: 'otro' });
-  assert.equal(r2.body.analysis, undefined);
-  assert.deepEqual(has.calls.filter(([fn]) => fn === 'platform_add_issue_note').map(([, a]) => a.p_tag), ['ACTUALIZAR ESCALADO']);
-  // con el escalado cerrado, ni el análisis
-  const closed = setup([], { issues, jiraApi: closedJira() });
-  assert.equal((await closed.call('POST', ['INC33', 'escalation'], { key: 'SISUPAC-9211', analysis: 'x' })).status, 409);
-  assert.equal(closed.calls.filter(([fn]) => fn === 'platform_add_issue_note').length, 0);
+test('vincular pide antes su análisis: si falta, no se vincula ni se escribe nada (se dice que falta)', async () => {
+  const view = await setup([], { issues: GROUP, jiraApi: fakeJira() }).call('GET', ['INC33', 'escalation', 'SISUPAC-9211']);
+  assert.deepEqual([view.body.analysis, view.body.missing], [{ note: null }, ['Análisis']]);
+  const mine = await setup([], { issues: GROUP, jiraApi: fakeJira() }).call('GET', ['INC30', 'escalation', 'SISUPAC-9211']);
+  assert.deepEqual(mine.body.analysis.note, { text: 'hecho', at: '2026-10-28 10:00', who: 'ANA' });
+  const s = setup([], { issues: GROUP, jiraApi: fakeJira() });
+  const r = await s.call('POST', ['INC33', 'escalation'], { key: 'SISUPAC-9211', analysis: 'escrito aquí' });
+  assert.deepEqual([r.status, r.body.error], [409, 'Para vincularla a un escalado faltan en Remedy: Análisis.']);
+  assert.equal(s.calls.filter(([fn]) => fn === 'platform_add_issue_note').length + s.writes.length, 0, 'ni el análisis');
 });
 
 test('para vincular, la nota obligatoria es su análisis: con él, aunque falten otras del método, se vincula', async () => {

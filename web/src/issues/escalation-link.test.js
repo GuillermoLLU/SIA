@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { escalationsHtml, escalationModalHtml, blockedHtml, linkState, needsAnalysis, alive, ANALYSIS_FIELD } from './escalation-link.js';
+import { escalationsHtml, escalationModalHtml, blockedHtml, linkState, needsAnalysis, alive } from './escalation-link.js';
 
 const has = (html, part) => assert.ok(html.includes(part), `falta: ${part}\n---\n${html}`);
 const LIVE = { key: 'SISUPAC-9211', status: 'En Cartera', final: false };
@@ -59,28 +59,20 @@ test('vincular: ya vinculada, de otra persona, sin las notas, sin el Jira, sin p
   assert.doesNotMatch(escalationModalHtml({ issue: { id: 'INC30' }, key: 'SISUARCH-1130', d: { ...D, escalation: ESC[1] } }), /type="submit"/, 'ya vinculada: sin el botón');
 });
 
-test('sin su análisis, «Vincular al escalado» sigue disponible y abre el aviso de notas obligatorias, como el de Escalar', () => {
-  const related = { note: null, related: [{ id: 'INC31', note: { text: 'Bloqueo <cola>', at: '2026-11-02 09:00', who: 'LUIS' } }, { id: 'INC32', note: null }] };
-  const d = { ...D, required: [{ key: 'analysis', label: 'Análisis', note: null }], missing: ['Análisis'], analysis: related };
+test('sin su análisis, «Vincular al escalado» sigue disponible y abre el aviso de notas obligatorias, que solo dice que falta', () => {
+  const d = { ...D, required: [{ key: 'analysis', label: 'Análisis', note: null }], missing: ['Análisis'], analysis: { note: null } };
   const modal = escalationModalHtml({ issue: { id: 'INC30' }, key: 'SISUPAC-9211', d });
   has(modal, '<button type="submit" class="lab-btn primary rv-next">Vincular al escalado</button>');
-  has(modal, 'Falta la nota obligatoria para vincular: Análisis. Al vincular, te la pide.');
+  has(modal, 'Falta la nota obligatoria para vincular: Análisis.');
   assert.deepEqual([linkState(d).can, needsAnalysis(d), needsAnalysis(D)], [true, true, false]);
   const html = escalationModalHtml({ issue: { id: 'INC30' }, key: 'SISUPAC-9211', d, blocked: true });
   has(html, '<div class="rb el-rb" role="alertdialog" aria-labelledby="rb-title" data-el-blocked>');
   has(html, '<h3 id="rb-title">Aún no se puede vincular</h3>');
+  has(html, '<p><b>INC30</b> → <b>SISUPAC-9211</b></p>');
   has(html, '<li class="no">');
   has(html, '<span>Análisis</span><small>Falta</small>');
-  has(html, 'Análisis de <b class="iss-mono">INC31</b> · LUIS');
-  has(html, 'Bloqueo &lt;cola&gt;</p>');
-  has(html, 'data-el-base="INC31">Usar como base</button>');
-  assert.doesNotMatch(html, /data-el-base="INC32"/, 'sin análisis, nada en que basarse');
-  has(html, `name="${ANALYSIS_FIELD}"`);
-  has(html, 'data-el-write disabled>Anotar y vincular</button>');
   has(html, 'data-el-unblock>Volver al escalado</button>');
-  const written = escalationModalHtml({ issue: { id: 'INC30' }, key: 'SISUPAC-9211', d, blocked: true, analysis: 'escrito <ya>' });
-  has(written, 'escrito &lt;ya&gt;</textarea>');
-  has(written, 'data-el-write>Anotar y vincular</button>');
+  assert.doesNotMatch(html, /textarea|data-el-base|data-el-write/, 'no se escribe ahí');
   // con su análisis, se enseña y se vincula directamente
   const done = { ...D, required: [{ key: 'analysis', label: 'Análisis', note: { at: '2026-11-04 10:00:00', who: 'ANA' } }] };
   has(escalationModalHtml({ issue: { id: 'INC30' }, key: 'SISUPAC-9211', d: done }), '<h4>Su análisis</h4>');
