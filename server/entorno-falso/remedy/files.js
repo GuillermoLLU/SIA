@@ -5,7 +5,7 @@
 // persona de cada permiso, para probar).
 import nodeFs from 'node:fs';
 import path from 'node:path';
-import { csvReader } from '../shared/csv.js';
+import { csvReader } from '../../shared/csv.js';
 import { checkUsers } from './sessions.js';
 
 export const DEFAULT_USERS = {

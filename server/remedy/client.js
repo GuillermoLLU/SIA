@@ -3,7 +3,7 @@
 // dan un token (POST /api/jwt/login) que se guarda en memoria y se reutiliza
 // hasta que Remedy lo rechaza; entonces se vuelve a entrar una vez.
 //
-// Elegir el real o el falso (server/remedy-falso, npm run remedy-falso) es
+// Elegir el real o el falso (server/entorno-falso/remedy, npm run entorno-falso) es
 // solo la URL: los dos hablan igual. Los rechazos de Remedy llegan a la persona
 // con su texto, para que sepa qué le falta (un permiso, un campo…).
 //

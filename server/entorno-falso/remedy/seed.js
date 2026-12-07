@@ -8,7 +8,7 @@
 //   incidencias, con los valores como los da Helix y las fechas «MM/DD/AAAA,
 //   hh:mm:ss AM». Sus datos de contacto (quién la abrió, su correo y teléfono)
 //   no se cargan: SIA no los usa.
-import { entries } from '../shared/remedy-entries.js';
+import { entries } from '../../shared/remedy-entries.js';
 import { emptyData, nextId, catalogOf, withOperationalCategories, INCIDENT, WORKLOG, AUDIT, PRODUCT_CATALOG, OPERATIONAL_CATALOG, PRODUCT_FIELDS, OPERATIONAL_FIELDS } from './remedy.js';
 
 const GROUP = 'AYS SOPORTE';

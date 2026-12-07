@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import { createRemedySource } from './remedy-source.js';
 import { createRemedyClient } from '../remedy/client.js';
-import { createHandler } from '../remedy-falso/http.js';
-import { createRemedy } from '../remedy-falso/remedy.js';
-import { createSessions } from '../remedy-falso/sessions.js';
-import { seedOf } from '../remedy-falso/seed.js';
-import { DEMO_ROWS } from '../remedy-falso/demo.js';
+import { createHandler } from '../entorno-falso/remedy/http.js';
+import { createRemedy } from '../entorno-falso/remedy/remedy.js';
+import { createSessions } from '../entorno-falso/remedy/sessions.js';
+import { seedOf } from '../entorno-falso/remedy/seed.js';
+import { DEMO_ROWS } from '../entorno-falso/remedy/demo.js';
 
 const NOW = new Date('2026-12-05T10:00:00Z');
 const CSV = { load: () => ({ taken: 'csv', issues: [{ id: 'DEL-CSV' }] }), importCsv: async (chunks, name) => ({ file: name }) };
