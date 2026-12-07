@@ -43,10 +43,9 @@ test('Notas: las de Remedy y las de SIA juntas, con su número en la pestaña; a
   assert.doesNotMatch(html, /La foto cargada no trae/);
 });
 
-test('mía y cogida en SIA: se puede devolver y se ve quién la tiene', () => {
+test('mía y cogida en SIA: se puede devolver', () => {
   const html = workScreen({ issue: issue({ claimedBy: { id: 'u', name: 'Ana', at: '2026-10-01T10:30:00Z' } }), recurrence: NO_RECURRENCE, now, mine: true, tab: 'detail' });
   assert.match(html, /data-release/);
-  assert.match(html, /en SIA, Ana/);
   assert.match(html, /data-wtab="detail" aria-selected="true"/);
 });
 
@@ -128,6 +127,18 @@ test('datos de la issue: el primero, su estado ahora, desde cuándo y, si está 
   assert.match(grid({}), /^\s*<div class="k-status"><span>Estado<\/span><b>Asignada<\/b><small>desde el 01\/10 10:00<\/small><\/div>\s*<div class="k-sev/);
   assert.match(grid({ status: 'PENDING', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD', changes: [['2026-10-01 11:30', 'In Progress', 'Pending']] }),
     /<b>Pendiente<\/b><small>Proveedor · 01\/10 11:30<\/small>/);
+});
+
+test('datos de la issue: en lugar de Asignada, la categorización del ticket (con su significado y su producto) y el ticket de proveedor', () => {
+  const grid = (i) => workScreen({ issue: issue(i), recurrence: NO_RECURRENCE, now, mine: false }).split('iss-keys-grid">')[1].split('</div></div>')[0];
+  const g = grid({ categorization: { product: ['AYS BR', 'ECOM', ''], productName: 'SISU <PACKING>', operational: 'BUG DEL SISTEMA' }, vendorTicket: 'ITD: SISUPAC-9211; SISUARCH-1130' });
+  assert.ok(!g.includes('k-claimed') && !g.includes('<span>Asignada</span>'), 'sin el cuadro de Asignada');
+  assert.ok(g.includes('<div class="k-category"><span>Categorización</span><b title="BUG DEL SISTEMA: '), 'con su significado');
+  assert.ok(g.includes('>BUG DEL SISTEMA</b><small title="SISU &lt;PACKING&gt;">SISU &lt;PACKING&gt;</small>'));
+  assert.ok(g.includes('<div class="k-vendor"><span>Ticket de proveedor</span><b class="iss-code" title="ITD: SISUPAC-9211; SISUARCH-1130">ITD: SISUPAC-9211; SISUARCH-1130</b>'));
+  const empty = grid({});
+  assert.ok(empty.includes('<b>Sin categorizar</b>'));
+  assert.ok(empty.includes('<b class="iss-code">—</b><small>sin ticket</small>'));
 });
 
 test('Categorización: producto en tres niveles y su nombre, la operacional, lo vacío con raya y el texto escapado', () => {

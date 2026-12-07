@@ -7,10 +7,11 @@
 // se puede ampliar a toda la pantalla de trabajo.
 // Las parecidas, por conectar: solo su hueco.
 import { esc, svg } from '../ui/html.js';
-import { SEVERITY_ES, when, whenIso, whenLabel, newestFirst, age, pendingSince, stillInfo, escalatedLabel, statusInfo, historyLines, categorizationGroups } from './format.js';
+import { SEVERITY_ES, when, whenLabel, newestFirst, age, pendingSince, stillInfo, escalatedLabel, statusInfo, historyLines, categorizationGroups } from './format.js';
 import { item } from './parts.js';
 import { recurrenceHtml, openMates } from './recurrence.js';
 import { waitHtml } from '../ui/wait.js';
+import { operationalMeaning } from './categorization-meanings.js';
 import { ACTIONS, actionsFor, CENTRE_ACTIONS } from './actions.js';
 import { notesPanelHtml, notesTab, notesCountOf, PHONE } from './notes-html.js';
 
@@ -34,6 +35,15 @@ export const worklogHtml = (worklog, now = new Date()) => {
       <p>${esc(n.text)}</p>
     </details>`).join('')}</div>`;
 };
+
+// La categorización del ticket (la operacional, con lo que significa al pasar el ratón) y, debajo, su producto
+const categoryBox = (i) => {
+  const c = i.categorization || {};
+  const meaning = c.operational ? operationalMeaning(c.operational)?.hint : '';
+  return `<div class="k-category"><span>Categorización</span><b${c.operational ? ` title="${esc(meaning ? `${c.operational}: ${meaning}` : c.operational)}"` : ''}>${esc(c.operational || 'Sin categorizar')}</b><small${c.productName ? ` title="${esc(c.productName)}"` : ''}>${c.productName ? esc(c.productName) : '&nbsp;'}</small></div>`;
+};
+// El número de ticket de proveedor, tal cual está en Remedy (puede llevar varios y prefijos como «ITD:»)
+const vendorBox = (i) => `<div class="k-vendor"><span>Ticket de proveedor</span><b class="iss-code"${i.vendorTicket ? ` title="${esc(i.vendorTicket)}"` : ''}>${esc(i.vendorTicket || '—')}</b><small>${i.vendorTicket ? '&nbsp;' : 'sin ticket'}</small></div>`;
 
 // Su estado ahora (Asignada, En curso, Pendiente…), el primero de sus datos: desde cuándo y,
 // si está pendiente, a quién espera (y entonces, para que quepa, sin «desde el»).
@@ -176,7 +186,8 @@ export const workScreen = ({ issue: i, recurrence, timeline = [], now, mine, meI
       <div class="k-center"><span>Centro</span><b class="iss-code">${esc(i.center || '—')}</b><small>&nbsp;</small></div>
       <div class="k-link"><span>Remedy</span><b>${i.link ? `<a href="${esc(i.link)}" target="_blank" rel="noopener">Abrir ↗</a>` : '—'}</b><small>${esc(i.id)}</small></div>
       <div class="k-created"><span>Creada</span><b>${when(i.reported)}</b><small>hace ${age(i.reported, now)}</small></div>
-      <div class="k-claimed"><span>Asignada</span><b>${i.claimedBy?.at ? whenIso(i.claimedBy.at) : '—'}</b><small>${i.claimedBy ? `en SIA, ${esc(i.claimedBy.name)}` : 'nadie la ha cogido en SIA'}</small></div>
+      ${categoryBox(i)}
+      ${vendorBox(i)}
       <div class="k-open"><span>Abierta</span><b>${age(i.reported, now)}</b><small>desde que se creó</small></div>
       <div class="k-moved"><span>Último movimiento</span><b>${i.modified ? `hace ${age(i.modified, now)}` : '—'}</b><small>${when(i.modified)}</small></div>
       </div></div>

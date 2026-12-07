@@ -1122,3 +1122,5 @@ body.top-nav:not(.brand-nav) .iss-work-page { padding-top: calc(var(--topbar-h) 
 /* el aviso de notas obligatorias para vincular (el de Escalar) */
 .el-rb { gap: 24px; }
 .el-rb .rb-foot { display: flex; justify-content: flex-end; gap: 8px; }
+/* Datos de la issue: la categorización y el ticket de proveedor, que pueden ser largos: en una línea, entero al pasar el ratón */
+.iss-keys-grid .k-category b, .iss-keys-grid .k-vendor b, .iss-keys-grid .k-category small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
