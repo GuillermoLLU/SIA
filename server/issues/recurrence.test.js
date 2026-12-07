@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { moduleOf, methodFilters, searchFilters, centerNames, searchOptions, candidatesOf, rootOf, relationPlan, noRecurrenceNote, recurrenceOf } from './recurrence.js';
+import { moduleOf, methodFilters, searchFilters, matchesWords, centerNames, searchOptions, candidatesOf, rootOf, relationPlan, noRecurrenceNote, recurrenceOf } from './recurrence.js';
 
 const issue = (id, o = {}) => ({ id, center: '100297', text: id, priority: 'HIGH', status: 'ASSIGNED', sisu: false, reported: '2026-12-02 10:00',
   categorization: { product: ['AYS BR', 'ECOM', 'PACKING'], productName: '', operational: '' }, parent: '', children: [], ...o });
@@ -17,8 +17,8 @@ const ISSUES = [
 ];
 
 test('los filtros del método: en SGA, su centro y cualquier módulo; en SISU, su módulo y cualquier centro', () => {
-  assert.deepEqual(methodFilters(ME), { center: '100297', module: '' });
-  assert.deepEqual(methodFilters(issue('X', { sisu: true })), { center: '', module: 'PACKING' });
+  assert.deepEqual(methodFilters(ME), { center: '100297', module: '', q: '' });
+  assert.deepEqual(methodFilters(issue('X', { sisu: true })), { center: '', module: 'PACKING', q: '' });
   assert.equal(moduleOf({ category: 'AYS BR › ECOM › ORDERS' }), 'ORDERS', 'sin categorization, de category');
   assert.equal(moduleOf({}), '');
 });
@@ -60,7 +60,7 @@ test('relationPlan: una padre que no está en la foto cuenta como la más antigu
 
 test('la pestaña: los filtros del método, la familia en Remedy, las candidatas con la suya y la nota de sin recurrencia', () => {
   const r = recurrenceOf({ ...ME, children: [] }, ISSUES);
-  assert.deepEqual([r.filters, r.method, r.centerName, r.parent, r.children], [{ center: '100297', module: '' }, { center: '100297', module: '' }, 'BR', null, []]);
+  assert.deepEqual([r.filters, r.method, r.centerName, r.parent, r.children], [{ center: '100297', module: '', q: '' }, { center: '100297', module: '', q: '' }, 'BR', null, []]);
   assert.deepEqual(r.candidates.map((c) => [c.id, c.root, c.inFamily]), [['INC1', 'INC1', false], ['INC2', 'INC1', false], ['INC6', 'INC6', false]]);
   assert.deepEqual(recurrenceOf({ ...ME, parent: 'INC1' }, ISSUES).candidates.map((c) => c.inFamily), [true, true, false], 'de su misma familia');
   assert.deepEqual([r.candidates[0].text, r.candidates[0].centerName, r.candidates[0].module], ['INC1', 'BR', 'PACKING']);
@@ -71,10 +71,10 @@ test('la pestaña: los filtros del método, la familia en Remedy, las candidatas
 });
 
 test('los filtros: sin ninguno, los del método; con alguno, los pedidos (vacío: todos)', () => {
-  assert.deepEqual(searchFilters(ME), { center: '100297', module: '' });
-  assert.deepEqual(searchFilters(ME, { center: null, module: null }), { center: '100297', module: '' });
-  assert.deepEqual(searchFilters(ME, { center: ' 100999 ', module: null }), { center: '100999', module: '' });
-  assert.deepEqual(searchFilters(ME, { center: '', module: 'PACKING' }), { center: '', module: 'PACKING' });
+  assert.deepEqual(searchFilters(ME), { center: '100297', module: '', q: '' });
+  assert.deepEqual(searchFilters(ME, { center: null, module: null, q: ' impresora ' }), { center: '100297', module: '', q: 'impresora' });
+  assert.deepEqual(searchFilters(ME, { center: ' 100999 ', module: null }), { center: '100999', module: '', q: '' });
+  assert.deepEqual(searchFilters(ME, { center: '', module: 'PACKING' }), { center: '', module: 'PACKING', q: '' });
   assert.deepEqual(candidatesOf(ME, ISSUES, { center: '100999', module: '' }).map((c) => c.id), ['INC4']);
   assert.deepEqual(candidatesOf(ME, ISSUES, { center: '', module: 'PACKING' }).map((c) => c.id), ['INC1', 'INC2', 'INC4', 'INC6'], 'del mismo módulo, de cualquier centro del mismo origen');
   assert.deepEqual(candidatesOf(ME, ISSUES, { center: '100297', module: 'ORDERS' }).map((c) => c.id), [], 'los dos a la vez');
@@ -100,7 +100,19 @@ test('searchOptions: los centros, con su nombre y por nombre, y los módulos de 
 
 test('recurrenceOf con otros filtros: lo buscado, los del método aparte y la nota de sin recurrencia, la del método', () => {
   const r = recurrenceOf(ME, ISSUES, { center: '100999', module: '' });
-  assert.deepEqual([r.filters, r.method], [{ center: '100999', module: '' }, { center: '100297', module: '' }]);
+  assert.deepEqual([r.filters, r.method], [{ center: '100999', module: '' }, { center: '100297', module: '', q: '' }]);
   assert.deepEqual(r.candidates.map((c) => c.id), ['INC4']);
   assert.match(r.note, /en el centro BR \(100297\)/);
+});
+
+test('palabras clave: todas, en el número, el resumen o lo que dice el centro, sin mayúsculas ni tildes', () => {
+  const x = { id: 'INC000028032463', summary: '100998 Alta ECOM ZARA - No imprime etiquetas', text: 'ECOM ZARA - No imprime etiquetas', notes: 'La impresora de expedición no responde' };
+  assert.equal(matchesWords(x, 'imprime'), true);
+  assert.equal(matchesWords(x, 'IMPRESORA expedicion'), true, 'sin tildes ni mayúsculas, y las dos');
+  assert.equal(matchesWords(x, 'impresora picking'), false, 'tienen que estar todas');
+  assert.equal(matchesWords(x, '28032463'), true, 'el número');
+  assert.equal(matchesWords(x, ''), true);
+  const withWords = (q) => candidatesOf(ME, [...ISSUES, issue('INC9', { reported: '2026-12-01 08:00', notes: 'La impresora no responde' })], { center: '100297', module: '', q }).map((c) => c.id);
+  assert.deepEqual(withWords('impresora'), ['INC9']);
+  assert.deepEqual(withWords(''), ['INC9', 'INC1', 'INC2', 'INC6']);
 });

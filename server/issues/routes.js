@@ -16,8 +16,8 @@
 //                                409 con el tope de en curso)
 //   POST /:id/release   → { ok }  (devolverla a la cola)
 //   POST /:id/take      → { ok }  (quedarse con una que tiene otra persona o nadie en SIA)
-//   GET  /:id/recurrence?center=&module= → la recurrencia con esos filtros ('' = todos; sin ninguno,
-//                         los del método: recurrence.js)
+//   GET  /:id/recurrence?center=&module=&q= → la recurrencia con esos filtros ('' = todos; sin centro ni
+//                         módulo, los del método) y esas palabras clave (recurrence.js)
 //   POST /:id/recurrence { to: [ids] } → { ok, parent, links, warning? }  (relacionarla en Remedy con
 //                         las elegidas: una familia, con la que nació primero de padre, y la nota
 //                         [RECURRENCIA]; si no se puede, 409)
@@ -69,7 +69,7 @@ export const issuesRoutes = (issues, { json, readBody }) => async (req, res, [id
     if (!ISSUE_ID.test(id || '')) return json(res, 404, { error: 'No existe.' });
     if (action === 'release' && req.method === 'POST') { await issues.release(who, id); return json(res, 200, { ok: true }); }
     if (action === 'take' && req.method === 'POST') { await issues.take(who, id); return json(res, 200, { ok: true }); }
-    if (action === 'recurrence' && !part && req.method === 'GET') return json(res, 200, await issues.recurrence(who, id, { center: query.get('center'), module: query.get('module') }));
+    if (action === 'recurrence' && !part && req.method === 'GET') return json(res, 200, await issues.recurrence(who, id, { center: query.get('center'), module: query.get('module'), q: query.get('q') }));
     if (action === 'recurrence' && !part && req.method === 'POST') return json(res, 200, await issues.relateRecurrence(who, id, await readBody(req)));
     if (action === 'categorization' && !part) {
       if (req.method === 'GET') return json(res, 200, await issues.categorization(who, id));

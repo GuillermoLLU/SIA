@@ -548,7 +548,7 @@ const REC = [...ISSUES, issue('INC10', { assignee: 'Ana López', reported: '2026
 test('GET /:id: la pestaña Recurrencia, con las candidatas del mismo centro y si se enlaza desde aquí', async () => {
   const { body } = await setup([], { issues: REC }).call('GET', ['INC10']);
   assert.equal(body.sameCenter, undefined, 'Relacionadas ya no está');
-  assert.deepEqual([body.recurrence.filters, body.recurrence.editable], [{ center: '100', module: '' }, true]);
+  assert.deepEqual([body.recurrence.filters, body.recurrence.editable], [{ center: '100', module: '', q: '' }, true]);
   assert.deepEqual(body.recurrence.candidates.map((c) => [c.id, c.root]), [['INC1', 'INC1'], ['INC2', 'INC2'], ['INC3', 'INC3'], ['INC11', 'INC1']]);
   assert.equal((await setup([], { issues: REC }).call('GET', ['INC1'])).body.recurrence.editable, false, 'de nadie');
 });
@@ -590,10 +590,12 @@ test('GET /:id/recurrence: por defecto, los filtros del método; con centro y m�
   const issues = [...REC, issue('INC13', { center: '200' })];
   const { call } = setup([], { issues });
   const byDefault = (await call('GET', ['INC10', 'recurrence'])).body;
-  assert.deepEqual([byDefault.filters, byDefault.editable], [{ center: '100', module: '' }, true]);
+  assert.deepEqual([byDefault.filters, byDefault.editable], [{ center: '100', module: '', q: '' }, true]);
   assert.deepEqual(byDefault.options.center.map((c) => c.code).sort(), ['100', '200']);
   const other = (await call('GET', ['INC10', 'recurrence'], undefined, 'center=200&module=')).body;
-  assert.deepEqual([other.filters, other.candidates.map((c) => c.id), other.method], [{ center: '200', module: '' }, ['INC13'], { center: '100', module: '' }]);
+  assert.deepEqual([other.filters, other.candidates.map((c) => c.id), other.method], [{ center: '200', module: '', q: '' }, ['INC13'], { center: '100', module: '', q: '' }]);
+  const words = (await call('GET', ['INC10', 'recurrence'], undefined, 'center=&module=&q=INC13')).body;
+  assert.deepEqual([words.filters.q, words.candidates.map((c) => c.id)], ['INC13', ['INC13']]);
   assert.equal((await call('GET', ['INC10', 'recurrence'], undefined, 'center=&module=')).body.candidates.length, 5, 'todos');
   assert.equal((await call('GET', ['INC99', 'recurrence'])).status, 404);
 });

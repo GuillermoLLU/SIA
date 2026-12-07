@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { recurrenceHtml, recurrenceModalHtml, openMates, filtersText, SEARCH_FIELDS } from './recurrence.js';
+import { recurrenceHtml, recurrenceModalHtml, recurrenceDetailHtml, openMates, filtersText, SEARCH_FIELDS } from './recurrence.js';
 
 const cand = (id, o = {}) => ({ id, center: '100', centerName: 'BR-SAO PAULO', module: 'EPAC', text: `Texto <${id}>`, priority: 'HIGH', status: 'ASSIGNED',
   reported: '2026-10-01 09:00', parent: null, children: [], root: id, inFamily: false, ...o });
@@ -75,4 +75,38 @@ test('la ventana: las tarjetas, con el centro por su nombre, el módulo, la crit
   const busy = recurrenceModalHtml({ issue: ISSUE, search: R, picked: new Set(['INC2']), busy: true, error: 'Remedy: <no>' });
   assert.match(busy, /disabled>Relacionando…</);
   has(busy, '<p class="iss-act-err">Remedy: &lt;no&gt;</p>');
+});
+
+test('palabras clave: su campo, con lo buscado; cuentan para los filtros y para «Volver a los del método»', () => {
+  const html = recurrenceModalHtml({ issue: ISSUE, search: { ...R, filters: { ...METHOD, q: 'impresora <x>' } } });
+  has(html, `<label class="iss-field rc-q"><span>Palabra clave</span><input type="search" name="${SEARCH_FIELDS.q}" value="impresora &lt;x&gt;"`);
+  has(html, '3 · del centro BR-SAO PAULO · «impresora &lt;x&gt;» · SGA');
+  has(html, 'data-recur-reset>Volver a los del método</button>');
+  assert.equal(filtersText({ center: '', module: 'EPAC', q: 'no imprime' }, OPTIONS), 'de todos los centros · módulo EPAC · «no imprime»');
+  has(recurrenceModalHtml({ issue: ISSUE, search: R }), `name="${SEARCH_FIELDS.q}" value=""`);
+});
+
+test('cada tarjeta, su «Ver detalle»; la ventana, el sitio del detalle, escondido', () => {
+  const html = recurrenceModalHtml({ issue: ISSUE, search: R });
+  has(html, '<small>Alta</small><button type="button" class="rv-link" data-recur-detail="INC2">Ver detalle</button>');
+  has(html, '<section class="iss-esc-detail" data-recur-detail-box hidden></section>');
+});
+
+test('el detalle: como el de Escalar, con volver al listado, sus datos, lo que dice el centro, su recurrencia y sus últimas notas', () => {
+  const issue = { id: 'INC2', text: 'No imprime <etiquetas>', status: 'IN_PROGRESS', priority: 'CRITICAL', center: '100', assignee: '', reported: '2026-10-01 09:00',
+    notes: 'La impresora <3> no responde', categorization: { operational: 'BUG DEL SISTEMA' }, parent: 'INC1', children: [],
+    worklog: [{ at: '2026-10-01 10:00', who: 'ana', text: 'uno' }, { at: '2026-10-01 11:00', who: 'ana', text: 'dos' }, { at: '2026-10-01 12:00', who: 'luis', text: 'tres' }, { at: '2026-10-01 13:00', who: 'luis', text: 'cuatro <b>' }] };
+  const html = recurrenceDetailHtml(issue, { centerName: 'BR-SAO PAULO', module: 'EPAC' });
+  has(html, 'data-recur-detail-back>');
+  has(html, 'Volver al listado</button>\n      <h3>No imprime &lt;etiquetas&gt;</h3>\n      <b class="iss-mono">INC2</b>');
+  has(html, '<dt>Estado</dt><dd><span class="iss-esc-state">En curso</span></dd>');
+  has(html, '<dt>Criticidad</dt><dd>Crítica</dd>');
+  has(html, '<dt>Centro</dt><dd>BR-SAO PAULO</dd>');
+  has(html, '<dt>Módulo</dt><dd>EPAC</dd>');
+  has(html, '<dt>Responsable</dt><dd>Nadie en Remedy</dd>');
+  has(html, '<p>La impresora &lt;3&gt; no responde</p>');
+  has(html, '<p>BUG DEL SISTEMA</p>');
+  has(html, 'Es recurrencia de <b class="iss-mono">INC1</b>.');
+  assert.ok(html.indexOf('cuatro &lt;b&gt;') < html.indexOf('tres') && !html.includes('>uno<'), 'las 3 últimas, la más reciente primero');
+  has(recurrenceDetailHtml({ id: 'INC3', worklog: [] }), '<p class="iss-esc-none-text">Sin notas.</p>');
 });

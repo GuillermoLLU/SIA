@@ -1061,3 +1061,4 @@ body.top-nav:not(.brand-nav) .iss-work-page { padding-top: calc(var(--topbar-h) 
 .rc-list { overflow-y: auto; gap: 8px; }
 .rc-card.off { opacity: .55; cursor: default; }
 .rc-card.off:hover { border-color: var(--border); }
+.rc-q { flex: 1; min-width: 260px; }

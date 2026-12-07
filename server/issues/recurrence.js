@@ -4,7 +4,9 @@
 // - Las candidatas son las incidencias abiertas del mismo problema y del mismo
 //   origen, filtradas por centro y por módulo (vacío: todos). Por defecto, como
 //   dice el método: en SGA, su centro y cualquier módulo; en SISU, su módulo y
-//   cualquier centro. El técnico cambia los filtros; las decide él: SIA las enseña.
+//   cualquier centro. El técnico cambia los filtros y puede buscar por palabras
+//   clave (en el número, el resumen y lo que dice el centro; todas, sin distinguir
+//   mayúsculas ni tildes); las decide él: SIA las enseña.
 // - El centro se nombra por su almacén: el nivel 1 de la categorización de
 //   producto, sin «AYS » (como en el escalado: «[CD] nivel 1 sin AYS»).
 // - Relacionar junta en una sola familia la issue y las elegidas, cada una con
@@ -33,12 +35,23 @@ export const centerNames = (issues) => {
   return new Map([...seen].map(([code, counts]) => [code, [...counts].sort((a, b) => b[1] - a[1])[0][0]]));
 };
 
-// Los filtros del método, por defecto: { center, module } ('' = todos)
-export const methodFilters = (i) => (i.sisu ? { center: '', module: moduleOf(i) } : { center: i.center || '', module: '' });
-// Lo que pide la persona (?center=&module=) → los filtros; sin ninguno de los dos, los del método
-export const searchFilters = (issue, { center, module } = {}) => (center == null && module == null
-  ? methodFilters(issue)
-  : { center: String(center ?? '').trim(), module: String(module ?? '').trim() });
+// Los filtros del método, por defecto: { center, module, q } ('' = todos; q, sin palabras clave)
+export const methodFilters = (i) => (i.sisu ? { center: '', module: moduleOf(i), q: '' } : { center: i.center || '', module: '', q: '' });
+// Lo que pide la persona (?center=&module=&q=) → los filtros; sin centro ni módulo, los del método
+// (con sus palabras clave, si las hay)
+export const searchFilters = (issue, { center, module, q } = {}) => ({
+  ...(center == null && module == null ? methodFilters(issue) : { center: String(center ?? '').trim(), module: String(module ?? '').trim() }),
+  q: String(q ?? '').trim().slice(0, 100),
+});
+
+// Sin tildes ni mayúsculas, para comparar palabras
+const plain = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+// ¿Tiene todas las palabras de q en su número, su resumen o lo que dice el centro?
+export const matchesWords = (x, q) => {
+  const words = plain(q).split(/\s+/).filter(Boolean);
+  const text = plain([x.id, x.summary, x.text, x.notes].join(' '));
+  return words.every((w) => text.includes(w));
+};
 const sameOrigin = (issue) => (x) => x.id !== issue.id && OPEN.has(x.status) && !!x.sisu === !!issue.sisu;
 
 // Los centros (con su nombre) y los módulos por los que se puede filtrar: los de las abiertas del
@@ -52,10 +65,11 @@ export const searchOptions = (issue, issues, names = centerNames(issues)) => {
   };
 };
 
-// Las abiertas del mismo origen que cumplen los filtros (por defecto, los del método), de la más
-// antigua a la más nueva. Sin ningún filtro, todas las del mismo origen.
+// Las abiertas del mismo origen que cumplen los filtros (por defecto, los del método) y tienen las
+// palabras clave, de la más antigua a la más nueva. Sin ningún filtro, todas las del mismo origen.
 export const candidatesOf = (issue, issues, filters = methodFilters(issue)) => issues
-  .filter((x) => sameOrigin(issue)(x) && (!filters.center || x.center === filters.center) && (!filters.module || moduleOf(x) === filters.module))
+  .filter((x) => sameOrigin(issue)(x) && (!filters.center || x.center === filters.center) && (!filters.module || moduleOf(x) === filters.module)
+    && (!filters.q || matchesWords(x, filters.q)))
   .sort((a, b) => String(a.reported).localeCompare(String(b.reported)));
 
 // La padre de una familia: la de la elegida, o ella misma

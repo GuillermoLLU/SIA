@@ -238,7 +238,7 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       if (!f) throw fail('No existe.', 404);
       return { name: f.name, type: f.type, data: Buffer.from(f.data).toString('base64') };
     },
-    // Buscar recurrencia por centro y por módulo ('' = todos); sin ninguno de los dos, los del método
+    // Buscar recurrencia por centro y por módulo ('' = todos; sin ninguno, los del método) y por palabras clave
     // → lo mismo que recurrence en get
     async recurrence({ user, accessToken: jwt }, id, query = {}) {
       const { issues, claims } = await snapshot(jwt);
