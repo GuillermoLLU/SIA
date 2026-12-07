@@ -158,10 +158,10 @@ export const readAction = (key, values) => {
 export const jiraIntro = (j) => {
   if (!j?.jira) return `<p class="iss-act-note">${esc(j?.jiraError || 'No se ha podido leer su Jira.')}</p>`;
   const d = j.jira;
-  const last = (d.comments || []).slice(0, 2);
+  const c = j.closing;   // el comentario de cierre del equipo (no los de soporte)
   return `<div class="iss-jira-intro">
       <p><b class="iss-mono">${esc(d.key)}</b> · ${esc(d.status)}${d.resolved ? ` · resuelto el ${esc(d.resolved.slice(8, 10))}/${esc(d.resolved.slice(5, 7))} ${esc(d.resolved.slice(11, 16))}` : ''}${j.url ? ` · <a href="${esc(j.url)}" target="_blank" rel="noopener">Abrir en Jira ↗</a>` : ''}</p>
       <p class="iss-jira-sum">${esc(d.summary)}</p>
-      ${last.map((c) => `<p class="iss-jira-c"><small>${esc(c.by)}</small>${esc(c.text)}</p>`).join('') || '<p class="iss-jira-c"><small>Sin comentarios</small></p>'}
+      ${c ? `<p class="iss-jira-c"><small>Comentario de cierre · ${esc(c.by)}</small>${esc(c.text)}</p>` : '<p class="iss-jira-c"><small>El equipo no dejó comentario de cierre</small></p>'}
     </div>`;
 };

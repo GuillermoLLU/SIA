@@ -953,7 +953,8 @@ test('la ficha de una escalada lleva el estado de su Jira (del vigía); su Jira,
   assert.deepEqual((await s.call('GET', ['INC60'])).body.issue.jira, { key: 'ERA-4178', state: 'resolved', at: '2026-12-07 18:17', status: 'Resolved' });
   assert.equal((await s.call('GET', ['INC1'])).body.issue.jira, undefined, 'sin escalar, nada');
   const j = (await s.call('GET', ['INC60', 'jira'])).body;
-  assert.deepEqual([j.key, j.jira.status, j.url, j.diagnosis], ['ERA-4178', 'Resolved', 'https://jira/browse/ERA-4178', 'Según el escalado ERA-4178 (Resolved), Luis: Era el filtro de la consulta']);
+  assert.deepEqual([j.key, j.jira.status, j.url, j.diagnosis], ['ERA-4178', 'Resolved', 'https://jira/browse/ERA-4178', 'Era el filtro de la consulta']);
+  assert.deepEqual(j.closing, { by: 'Luis', at: '2026-12-07 18:17:00', text: 'Era el filtro de la consulta' });
   assert.equal((await s.call('GET', ['INC1', 'jira'])).status, 404);
 });
 

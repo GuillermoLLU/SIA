@@ -53,3 +53,17 @@ test('un escalado en estado final: terminado en Jira, con fecha de resolución, 
     isFinal({ status: 'Discarded', done: false, resolved: '' }), isFinal({ status: 'Cancelado', done: false, resolved: '' }), isFinal(null),
   ], [false, true, true, true, false]);
 });
+
+test('el comentario de cierre: el último del equipo hasta que se resolvió, no los de soporte (reclamar, reabrir, vincular)', async () => {
+  const { closingComment, diagnosisFromJira } = await import('./escalation-link.js');
+  const detail = { resolved: '2026-12-07 18:17:39', comments: [
+    { by: 'Escritura', at: '2026-12-07 19:00:00', text: 'Reclamación de soporte por INC1: ¿algo?' },
+    { by: 'Luis', at: '2026-12-07 18:30:00', text: 'Ojo, también en otro centro' },
+    { by: 'Escritura', at: '2026-12-07 18:10:00', text: 'Reclamación de soporte por INC1: ¿novedades?' },
+    { by: 'Luis', at: '2026-12-07 18:00:00', text: 'Era el filtro de la consulta: corregido' },
+  ] };
+  assert.equal(closingComment(detail).text, 'Era el filtro de la consulta: corregido', 'el de después de resolverse no es el de cierre');
+  assert.equal(diagnosisFromJira(detail), 'Era el filtro de la consulta: corregido');
+  assert.equal(closingComment({ resolved: '', comments: [{ by: 'E', at: 'x', text: 'Se vincula INC2 (centro 1): mismo problema' }] }), null);
+  assert.equal(diagnosisFromJira(null), '');
+});

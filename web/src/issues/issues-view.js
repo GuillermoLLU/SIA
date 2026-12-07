@@ -361,7 +361,11 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
     if (key === 'diagnose' || key === 'reopen') jiraNow = await api.issueJira(opened).catch((e) => ({ jiraError: e.message }));
     const modal = key === 'call' ? callForm(opened, suggested)
       : key === 'transfer' ? transferForm(opened, { people, empty, teams: TEAMS })
-      : jiraNow ? actionForm(key, opened, { values: key === 'diagnose' ? { text: jiraNow.diagnosis || '' } : {}, intro: jiraIntro(jiraNow) })
+      : jiraNow ? actionForm(key, opened, {
+        // el diagnóstico: el comentario de cierre del equipo; reabrir: la nota de apertura de Remedy (lo que dijo el centro)
+        values: key === 'diagnose' ? { text: jiraNow.diagnosis || '' } : { reason: issue?.notes || '' },
+        intro: jiraIntro(jiraNow),
+      })
       : actionForm(key, opened);
     root.insertAdjacentHTML('beforeend', `<div class="iss-modal">${modal}</div>`);
     const first = key === 'call' ? (suggested.phone ? '#iss-f-comment' : '#iss-f-phone') : '.iss-act-form textarea, .iss-act-form input:not([type=hidden]), .iss-act-form select';

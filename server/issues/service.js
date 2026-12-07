@@ -20,7 +20,7 @@ import { takeValues, startSteps, START_TAG } from './take.js';
 import { recurrenceOf, searchFilters, groupPlan, centerNames, noRecurrenceNote, cardOf } from './recurrence.js';
 import { DONE, PERIODS, periodOf, backgroundOf, groupBackground, groupBackgroundNote, relatedBackgroundNote, noBackgroundNote } from './background.js';
 import { splitTitle, titleMax, cleanCategorization, categorizationValues, catalogFor } from './categorization.js';
-import { groupEscalations, linkValues, linkNote, jiraComment, ticketOf, isFinal, finalText, DONE_REMEDY, LINK_TAG, LINK_NOTES, LINKABLE, VENDOR_REASON, centerNotice, reopenTransition, diagnosisFromJira } from './escalation-link.js';
+import { groupEscalations, linkValues, linkNote, jiraComment, ticketOf, isFinal, finalText, DONE_REMEDY, LINK_TAG, LINK_NOTES, LINKABLE, VENDOR_REASON, centerNotice, reopenTransition, diagnosisFromJira, closingComment } from './escalation-link.js';
 
 const WEEKS = 12;
 const MAX_RELATE = 20;   // incidencias que se relacionan de una vez
@@ -422,7 +422,7 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       if (!key) throw fail('Esta incidencia no lleva un Jira en su número de proveedor.', 404);
       let detail = null, jiraError = '';
       try { detail = await jiraApi.detail(key); if (!detail) jiraError = `${key} no existe en Jira (o no se puede ver).`; } catch (e) { jiraError = e.message; }
-      return { key, jira: detail, ...(jiraError ? { jiraError } : {}), url: jiraUrl() ? `${jiraUrl().replace(/\/+$/, '')}/browse/${key}` : '', diagnosis: diagnosisFromJira(detail) };
+      return { key, jira: detail, ...(jiraError ? { jiraError } : {}), url: jiraUrl() ? `${jiraUrl().replace(/\/+$/, '')}/browse/${key}` : '', diagnosis: diagnosisFromJira(detail), closing: closingComment(detail) };
     },
     // Establecer el diagnóstico (cuando el escalado ya ha respondido): la nota [DIAGNOSTICO] en Seguimiento y en
     // Remedy → { ok, warning? }
