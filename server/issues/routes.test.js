@@ -474,7 +474,7 @@ test('POST /:id/notes: la interna y la pública van también a Remedy, con su et
   const { call, writes } = setup();
   await call('POST', ['INC1', 'notes'], { body: 'Mirado el log.', tag: 'ANALISIS' });
   await call('POST', ['INC1', 'notes'], { body: 'Os escribimos.', visibility: 'public' });
-  assert.deepEqual((await call('POST', ['INC1', 'notes'], { body: 'Para mí.', visibility: 'private', tag: 'ANTECEDENTES' })).body, { id: 9, remedy: false });
+  assert.deepEqual((await call('POST', ['INC1', 'notes'], { body: 'Para mí.', visibility: 'private', tag: 'DIAGNOSTICO' })).body, { id: 9, remedy: false });
   assert.deepEqual(writes, [
     ['nota', 'INC1', { 'Detailed Description': '[ANALISIS] Mirado el log.', 'View Access': 'Internal' }],
     ['nota', 'INC1', { 'Detailed Description': 'Os escribimos.', 'View Access': 'Public' }],
@@ -618,10 +618,12 @@ test('GET /:id/recurrence: por defecto, los filtros del método; con centro y m�
   assert.equal((await call('GET', ['INC99', 'recurrence'])).status, 404);
 });
 
-test('POST /:id/notes: la nota de recurrencia no se escribe a mano', async () => {
+test('POST /:id/notes: las notas de recurrencia y antecedentes no se escriben a mano', async () => {
   const { call, calls } = setup();
   const r = await call('POST', ['INC1', 'notes'], { body: 'No hay otras', tag: 'RECURRENCIA' });
-  assert.deepEqual([r.status, /la deja la pestaña Recurrencia/.test(r.body.error)], [400, true]);
+  assert.deepEqual([r.status, /La nota de recurrencia la deja la pestaña Relaciones/.test(r.body.error)], [400, true]);
+  const bg = await call('POST', ['INC1', 'notes'], { body: 'Ninguno', tag: 'ANTECEDENTES' });
+  assert.deepEqual([bg.status, /La nota de antecedentes la deja la pestaña Relaciones/.test(bg.body.error)], [400, true]);
   assert.equal(calls.filter(([fn]) => fn === 'platform_add_issue_note').length, 0);
 });
 

@@ -33,7 +33,7 @@ test('las de Remedy: su autor y, si la traen, su etiqueta (sin decir de dónde v
   assert.match(html, /<span class="iss-feed-did"><b>robot\.siglo<\/b><\/span>/);
   assert.doesNotMatch(html, /desde Remedy/);
   const [act] = notesFeed({ worklog: [{ at: '2026-10-12 12:25', who: 'CESARHD', text: '[ACT] Enviamos por IOP 4477622' }] });
-  assert.match(noteItemHtml(act, { now }), /<b>CESARHD<\/b><span class="nt-tag" title="ACT">Actuación<\/span>/);
+  assert.match(noteItemHtml(act, { now }), /<b>CESARHD<\/b><span class="nt-tag" title="ACT">Actualización<\/span>/);
   assert.match(html, /<span class="iss-avatar" aria-hidden="true">RS<\/span>/);
   assert.match(html, /nt-item v-none open"/);
   assert.doesNotMatch(html, /nt-vis|nt-top/);
