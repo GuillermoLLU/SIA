@@ -164,7 +164,7 @@ export const notePoint = (n) => `<li class="${n.note ? 'ok' : 'no'}"><i>${n.note
 // Para resolver, también la categorización completa (con título): sin ella, lo que le falta (missing: [etiqueta]);
 // sin el dato (Escalar), nada
 const categorizationPoint = (missing) => (!missing ? ''
-  : `<li class="${missing.length ? 'no' : 'ok'}"><i>${missing.length ? MISSING : CHECK}</i><span>Categorización</span><small>${missing.length ? `Falta: ${esc(missing.join(', '))} (pestaña Categorización)` : 'Completa'}</small></li>`);
+  : `<li class="${missing.length ? 'no' : 'ok'}"><i>${missing.length ? MISSING : CHECK}</i><span>Categorización</span><small>${missing.length ? 'Falta' : 'Completa'}</small></li>`);
 // ¿Le falta algo para resolver? Las notas del método o la categorización
 export const resolveIsBlocked = (check) => check.missing.length > 0 || (check.categorization?.length ?? 0) > 0;
 // Escalar enseña el mismo aviso con su título y su botón (`chat`: el atributo que lo distingue).

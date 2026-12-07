@@ -215,7 +215,7 @@ test('resolver exige la categorización completa: el aviso dice lo que falta; co
   const check = { ...resolveDraft({ priority: 'HIGH', category: 'x', worklog: [...ALL, n('2026-10-28 11:05', '[RECURRENCIA] Ninguna')] }), categorization: ['Título', 'Categoría operacional'] };
   assert.equal(resolveIsBlocked(check), true, 'con las notas, pero sin la categorización');
   const html = resolveBlocked('INC1', check);
-  assert.ok(html.includes('<span>Categorización</span><small>Falta: Título, Categoría operacional (pestaña Categorización)</small>'));
+  assert.ok(html.includes('<span>Categorización</span><small>Falta</small>'), 'solo que falta, sin detallar');
   assert.equal(resolveIsBlocked({ ...check, categorization: [] }), false);
   assert.ok(resolveBlocked('INC1', { ...check, categorization: [] }).includes('<span>Categorización</span><small>Completa</small>'));
 });

@@ -527,7 +527,7 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       const issue = await resolvable(who, id);
       const fields = checkResolve(issue, cleanFields(body));
       const gaps = await categorizationGaps(issue);
-      if (gaps.length) throw fail(`Para resolver falta la categorización: ${gaps.join(', ')}. Complétala en la pestaña Categorización.`, 409);
+      if (gaps.length) throw fail('Para resolver falta la categorización: complétala en la pestaña Categorización.', 409);
       const saved = await addNote(who, id, { body: fields.note.trim(), visibility: 'internal', tag: 'RESOLUCION' });
       quiet((d) => d.drop(who.user.id, id));
       return { ok: true, sent: false, note: true, ...(saved.warning ? { warning: saved.warning } : {}) };

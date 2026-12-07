@@ -1006,7 +1006,7 @@ test('resolver exige la categorización completa, con título: Resolver lo dice 
   assert.deepEqual((await s.call('GET', ['INC70', 'resolve'])).body.check.categorization, ['Título', 'Producto · nivel 2', 'Producto · nivel 3', 'Nombre de producto', 'Categoría operacional']);
   assert.deepEqual((await s.call('GET', ['INC4', 'resolve'])).body.check.categorization, [], 'la de Ana, completa');
   const r = await s.call('POST', ['INC70', 'resolve'], SEND);
-  assert.deepEqual([r.status, r.body.error], [409, 'Para resolver falta la categorización: Título, Producto · nivel 2, Producto · nivel 3, Nombre de producto, Categoría operacional. Complétala en la pestaña Categorización.']);
+  assert.deepEqual([r.status, r.body.error], [409, 'Para resolver falta la categorización: complétala en la pestaña Categorización.']);
   assert.equal(s.calls.filter(([fn]) => fn === 'platform_add_issue_note').length, 0);
   // sin el catálogo de Remedy, solo el título
   const csv = setup([], { issues: bare, catalogs: null });
