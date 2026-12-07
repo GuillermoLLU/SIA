@@ -1,74 +1,85 @@
 // La pestaña Recurrencia y su ventana de buscar (el HTML, sin E/S; el cableado,
 // recurrence-view.js; la regla, el bridge: server/issues/recurrence.js).
 // - La pestaña enseña la recurrencia que tiene en Remedy (de quién es hija y sus
-//   hijas), cuántas abiertas hay por el criterio del método y los botones de
+//   hijas), cuántas abiertas hay con los filtros del método y los botones de
 //   buscar y de «Sin recurrencia».
-// - La ventana busca las abiertas del mismo origen por un criterio (centro o
-//   módulo; por defecto, el del método: en SGA, el mismo centro; en SISU, el
-//   mismo módulo) y su valor, y deja elegir varias para relacionarlas en Remedy:
-//   una sola familia, con la que nació primero de padre.
+// - La ventana, con el formato de la de Escalar, filtra las abiertas del mismo
+//   origen por centro (con su nombre) y por módulo («Todos»: sin filtro); por
+//   defecto, los del método: en SGA, su centro; en SISU, su módulo. Deja elegir
+//   varias tarjetas y relacionarlas en Remedy: una sola familia, con la que nació
+//   primero de padre.
 import { esc } from '../ui/html.js';
 import { pickerHtml } from '../ui/picker.js';
 import { SEVERITY_ES, when } from './format.js';
+import { issueRef } from './resolve-form.js';
 
-const BY = { center: 'Centro', module: 'Módulo' };
 // los nombres de los campos de la ventana, que la vista lee al elegir
-export const SEARCH_FIELDS = { by: 'recur:by', value: 'recur:value', pick: 'recur:pick' };
+export const SEARCH_FIELDS = { center: 'recur:center', module: 'recur:module', pick: 'recur:pick' };
 
-// las abiertas por el criterio del método que aún no son de su familia (la cuenta de la pestaña)
+// las abiertas con los filtros del método que aún no son de su familia (la cuenta de la pestaña)
 export const openMates = (r) => r.candidates.filter((c) => !c.inFamily).length;
-const isMethod = (r) => r.by === r.method.by && r.value === r.method.value;
-const where = (r, sisu) => `del ${BY[r.by].toLowerCase()} <b${r.by === 'center' ? ' class="iss-code"' : ''}>${esc(r.value || '—')}</b> · ${sisu ? 'SISU' : 'SGA'}`;
+const sameFilters = (a, b) => a.center === b.center && a.module === b.module;
+// un centro, por su nombre (el código, si no lo hay)
+const centerLabel = (options, code) => options.center.find((c) => c.code === code)?.name || code;
+// lo que dicen unos filtros: «del centro BR-SAO PAULO ECOM · módulo EPAC», «de todos los centros»
+export const filtersText = (f, options) => [f.center ? `del centro ${centerLabel(options, f.center)}` : 'de todos los centros', ...(f.module ? [`módulo ${f.module}`] : [])].join(' · ');
 
-// recurrence: lo del bridge ({ by, value, method, options, parent, children, candidates, note, editable });
+// recurrence: lo del bridge ({ filters, method, options, centerName, parent, children, candidates, note, editable });
 // related: lo enlazado que trae la foto del CSV, si lo trae; sisu: el origen de la issue
 export const recurrenceHtml = ({ recurrence: r, related = '', sisu = false }) => {
   const linked = !!r.parent || r.children.length > 0;
-  const open = openMates(r);
   return `<h4 class="iss-sub">En Remedy</h4>
     <p class="iss-recur-state">${r.parent ? `Es recurrencia de <b>${esc(r.parent)}</b>.`
       : r.children.length ? `Es la padre de ${r.children.map((c) => `<b>${esc(c)}</b>`).join(', ')}.` : 'Sin relacionar.'}</p>
     ${related ? `<p class="iss-linked">${related.split('|').map((x) => `<span>${esc(x.trim())}</span>`).join('')}</p>` : ''}
     <h4 class="iss-sub">Buscar recurrencia</h4>
-    <p class="iss-recur-state">Abiertas ${where(r, sisu)}, el criterio del método: <b>${open}</b> sin relacionar con esta.</p>
+    <p class="iss-recur-state">Abiertas ${esc(filtersText(r.method, r.options))} · ${sisu ? 'SISU' : 'SGA'}, los filtros del método: <b>${openMates(r)}</b> sin relacionar con esta.</p>
     ${r.editable ? `<div class="iss-recur-foot">
       <button type="button" class="lab-btn primary" data-recur-open>Buscar recurrencia</button>
       ${linked ? '' : `<button type="button" class="lab-btn" data-recur-none title="${esc(r.note)}">Sin recurrencia</button><small>Deja la nota [RECURRENCIA]: «${esc(r.note)}»</small>`}
     </div>` : '<p class="iss-low">Solo se relaciona en una incidencia de tu mesa.</p>'}`;
 };
 
-// Los filtros de la ventana: el criterio y su valor, y volver al del método si se ha cambiado
-const filtersHtml = (r) => `<div class="iss-recur-search">
-    <div class="iss-field"><span>Buscar por</span>${pickerHtml({ id: 'iss-recur-by', name: SEARCH_FIELDS.by, value: r.by,
-      groups: [{ options: Object.entries(BY).map(([value, label]) => ({ value, label })) }] })}</div>
-    <div class="iss-field"><span>${BY[r.by]}</span>${pickerHtml({ id: 'iss-recur-value', name: SEARCH_FIELDS.value, value: r.value,
-      placeholder: 'Sin valores', disabled: !r.options[r.by].length, groups: [{ options: r.options[r.by].map((v) => ({ value: v, label: v })) }] })}</div>
-    ${isMethod(r) ? `<small class="iss-recur-default">El del método: ${r.method.by === 'module' ? 'en SISU, el mismo módulo' : 'en SGA, el mismo centro'}.</small>`
-    : `<button type="button" class="lab-btn" data-recur-reset>Volver al del método · ${esc(BY[r.method.by].toLowerCase())} ${esc(r.method.value || '—')}</button>`}
-  </div>`;
+// Los dos filtros de la ventana («Todos»: sin filtro) y volver a los del método si se han cambiado
+const ALL = '';
+const filtersHtml = (r) => `<div class="rc-filters">
+      <div class="iss-field"><span>Centro</span>${pickerHtml({ id: 'iss-recur-center', name: SEARCH_FIELDS.center, value: r.filters.center,
+        groups: [{ options: [{ value: ALL, label: 'Todos los centros' }, ...r.options.center.map((c) => ({ value: c.code, label: c.name, hint: c.code }))] }] })}</div>
+      <div class="iss-field"><span>Módulo</span>${pickerHtml({ id: 'iss-recur-module', name: SEARCH_FIELDS.module, value: r.filters.module,
+        groups: [{ options: [{ value: ALL, label: 'Todos los módulos' }, ...r.options.module.map((m) => ({ value: m, label: m }))] }] })}</div>
+      ${sameFilters(r.filters, r.method) ? '<small class="rc-default">Los del método</small>' : '<button type="button" class="rv-link" data-recur-reset>Volver a los del método</button>'}
+    </div>`;
 
-// Una incidencia que cumple los filtros: su casilla y lo que la identifica; la de su misma familia, apagada
-const rowHtml = (c, checked) => {
-  const family = c.parent ? `Hija de ${esc(c.parent)}` : c.children.length ? `Padre de ${c.children.length}` : '';
-  return `<label class="rc-row${c.inFamily ? ' off' : ''}">
-      <input type="checkbox" name="${SEARCH_FIELDS.pick}" value="${esc(c.id)}"${checked ? ' checked' : ''}${c.inFamily ? ' disabled' : ''} />
-      <span class="rc-main"><span class="rc-line"><b class="k-sev ${esc(c.priority)}">${esc(SEVERITY_ES[c.priority] || c.priority)}</b><span class="iss-code">${esc(c.center || '—')}</span><b>${esc(c.id)}</b><span class="iss-low">${when(c.reported)}</span>${family ? `<span class="iss-recur-tag${c.children.length ? ' padre' : ''}">${family}</span>` : ''}${c.inFamily ? '<span class="iss-recur-tag">Ya relacionada</span>' : ''}</span>
-      <span class="rc-text">${esc(c.text)}</span></span>
+// Una incidencia que cumple los filtros, como las tarjetas de Escalar: se marca entera; la de su
+// misma familia, apagada
+const cardHtml = (c, checked) => {
+  const family = c.parent ? `Hija de ${c.parent}` : c.children.length ? `Padre de ${c.children.length}` : '';
+  const why = [SEVERITY_ES[c.priority] || c.priority, family, c.inFamily ? 'Ya relacionada con esta' : ''].filter(Boolean);
+  return `<label class="iss-esc-card rc-card${c.inFamily ? ' off' : ''}">
+      <input type="checkbox" class="iss-sr" name="${SEARCH_FIELDS.pick}" value="${esc(c.id)}"${checked ? ' checked' : ''}${c.inFamily ? ' disabled' : ''} />
+      <span><b class="iss-mono">${esc(c.id)}</b> · ${esc(c.centerName || c.center || '—')}${c.module ? ` · ${esc(c.module)}` : ''}</span>
+      <small>${esc(c.text)} · abierta el ${when(c.reported)}</small>
+      <span class="iss-esc-why"><small>${why.map(esc).join(' · ')}</small></span>
     </label>`;
 };
 
-// La ventana: issue (su id y su origen), search (lo del bridge para estos filtros), picked (las elegidas,
-// también las que estos filtros no enseñan), busy (relacionando) y error (el último rechazo)
-export const recurrenceModalHtml = ({ issue, search: r, picked = new Set(), busy = false, error = '' }) => `<form class="iss-act-form rc" data-recur-form novalidate>
-    <header><button type="button" class="lab-btn" data-act-cancel>Cancelar</button><h3>Buscar recurrencia</h3><span>${esc(issue.id)}</span></header>
-    ${filtersHtml(r)}
-    <h4 class="iss-sub">Abiertas ${where(r, issue.sisu)} <span class="iss-low">· ${r.candidates.length}</span></h4>
-    <div class="rc-list">${r.candidates.length ? r.candidates.map((c) => rowHtml(c, picked.has(c.id))).join('')
-      : `<p class="iss-empty">Ninguna otra abierta ${isMethod(r) ? 'del mismo problema' : 'con este criterio'}.</p>`}</div>
+// La ventana: issue (su id, su origen), search (lo del bridge para estos filtros), picked (las elegidas,
+// también las que estos filtros no enseñan), busy (relacionando), error (el último rechazo) y link (Remedy)
+export const recurrenceModalHtml = ({ issue, search: r, picked = new Set(), busy = false, error = '', link = null }) => `<form class="iss-act-form rv iss-esc rc" data-recur-form novalidate>
+    <header class="rv-head"><h3>Buscar recurrencia</h3>${issueRef(issue.id, link)}</header>
+    <div class="rv-body">
+      <section class="rv-step rv-step-one">
+        <div class="rv-cap"><b>Incidencias abiertas que pueden ser del mismo problema</b><small class="iss-esc-from">${r.candidates.length} · ${esc(filtersText(r.filters, r.options))} · ${issue.sisu ? 'SISU' : 'SGA'}</small>${filtersHtml(r)}</div>
+        <div class="rv-text rc-list">
+          ${r.candidates.length ? r.candidates.map((c) => cardHtml(c, picked.has(c.id))).join('')
+            : `<p class="iss-esc-none">Ninguna otra abierta ${sameFilters(r.filters, r.method) ? 'del mismo problema' : 'con estos filtros'}</p>`}
+        </div>
+      </section>
+    </div>
+    <p class="iss-act-err"${error ? '' : ' hidden'}>${esc(error)}</p>
     <footer>
-      <p class="iss-act-err"${error ? '' : ' hidden'}>${esc(error)}</p>
-      <span class="rc-count">${picked.size ? `${picked.size} elegida${picked.size === 1 ? '' : 's'}: ${esc([...picked].join(', '))}` : 'Elige las que son del mismo problema'}</span>
-      <button type="submit" class="lab-btn primary"${busy || !picked.size ? ' disabled' : ''}>${busy ? 'Relacionando…' : 'Relacionar'}</button>
+      <small class="iss-autosave">${picked.size ? `${picked.size} elegida${picked.size === 1 ? '' : 's'}: ${esc([...picked].join(', '))} · la padre será la que nació primero` : 'Marca las que son del mismo problema'}</small>
+      <button type="button" class="lab-btn" data-act-cancel>Cancelar</button>
+      <button type="submit" class="lab-btn primary rv-next"${busy || !picked.size ? ' disabled' : ''}>${busy ? 'Relacionando…' : 'Relacionar'}</button>
     </footer>
-    <small class="rc-hint">En Remedy quedan en una sola familia: la padre es la que nació primero y las demás, sus hijas. Deja la nota [RECURRENCIA] en ${esc(issue.id)}.</small>
   </form>`;

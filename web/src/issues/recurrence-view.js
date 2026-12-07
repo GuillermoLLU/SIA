@@ -1,5 +1,5 @@
 // El cableado de la pestaña Recurrencia y su ventana (el HTML, recurrence.js):
-// «Buscar recurrencia» abre la ventana con el criterio del método; sus filtros
+// «Buscar recurrencia» abre la ventana con los filtros del método; sus filtros
 // piden al bridge las que los cumplen y la repintan sin perder las elegidas;
 // «Relacionar» las relaciona en Remedy (el bridge deja la nota [RECURRENCIA]).
 // «Sin recurrencia» deja la nota que lo dice. Después, se relee la issue.
@@ -26,11 +26,12 @@ export const createRecurrence = ({ root, api, toast, current, onSaved }) => {
     state = null;
   };
 
-  const search = async (rule) => {
+  // filters: { center, module } ('' = todos), o null: los del método
+  const search = async (filters) => {
     const issue = current();
     if (!issue) return null;
     const n = ++asked;
-    const got = await api.recurrence(issue.id, rule);
+    const got = await api.recurrence(issue.id, filters);
     return n === asked && current() === issue ? got : null;
   };
 
@@ -38,9 +39,9 @@ export const createRecurrence = ({ root, api, toast, current, onSaved }) => {
     btn.disabled = true;
     try {
       const issue = current();
-      const got = await search({ by: '', value: '' });
+      const got = await search(null);
       if (!got) return;
-      state = { issue, search: got, picked: new Set(), busy: false, error: '' };
+      state = { issue, search: got, picked: new Set(), busy: false, error: '', link: issue.link || null };
       root.insertAdjacentHTML('beforeend', `<div class="iss-modal">${recurrenceModalHtml(state)}</div>`);
       offEscape = onEscape(() => (openPicker(root) ? closePickers(root) : close()));
     } catch (err) {
@@ -50,9 +51,9 @@ export const createRecurrence = ({ root, api, toast, current, onSaved }) => {
     }
   };
 
-  const refilter = async (rule) => {
+  const refilter = async (filters) => {
     try {
-      const got = await search(rule);
+      const got = await search(filters);
       if (got && state) { state = { ...state, search: got, error: '' }; paint(); }
     } catch (err) {
       if (state) { state = { ...state, error: err.message }; paint(); }
@@ -87,13 +88,12 @@ export const createRecurrence = ({ root, api, toast, current, onSaved }) => {
     }
   };
 
-  // los filtros (ui/picker.js lanza «input» en su campo oculto): al cambiar el criterio, su valor vuelve
-  // al de la propia issue (el bridge lo pone si no se dice); las casillas, a lo elegido
+  // los filtros (ui/picker.js lanza «input» en su campo oculto): se busca con los dos; las tarjetas, a lo elegido
   root.addEventListener('input', (e) => {
     const name = e.target?.name;
-    if (!state) return;
-    if (name === SEARCH_FIELDS.by) refilter({ by: e.target.value, value: '' });
-    else if (name === SEARCH_FIELDS.value) refilter({ by: state.search.by, value: e.target.value });
+    if (!state || (name !== SEARCH_FIELDS.center && name !== SEARCH_FIELDS.module)) return;
+    const { filters } = state.search;
+    refilter({ ...filters, [name === SEARCH_FIELDS.center ? 'center' : 'module']: e.target.value });
   });
   root.addEventListener('change', (e) => {
     if (!state || e.target?.name !== SEARCH_FIELDS.pick) return;
@@ -112,7 +112,7 @@ export const createRecurrence = ({ root, api, toast, current, onSaved }) => {
     const t = e.target;
     const openBtn = t.closest?.('[data-recur-open]');
     if (openBtn) { open(openBtn); return; }
-    if (t.closest?.('[data-recur-reset]')) { refilter({ by: '', value: '' }); return; }
+    if (t.closest?.('[data-recur-reset]')) { refilter(null); return; }
     const none = t.closest?.('[data-recur-none]');
     if (none) noRecurrence(none);
   });

@@ -7,7 +7,7 @@ const issue = (o = {}) => ({ id: 'INC1', text: 'PDA <sin imagen>', priority: 'HI
   vendorTicket: '', changes: [['2026-10-01 10:00', '', 'ASSIGNED']], related: '', prio: false, sisu: false, center: '100', link: '', claimedBy: null, ...o });
 const now = new Date('2026-10-01T12:00:00');
 // la recurrencia que manda el bridge (server/issues/recurrence.js), sin candidatas
-const NO_RECURRENCE = { by: 'center', value: '100', method: { by: 'center', value: '100' }, options: { center: ['100', '200'], module: ['PACKING'] }, parent: null, children: [], candidates: [], note: 'Sin recurrencia: no hay otras.', editable: false };
+const NO_RECURRENCE = { filters: { center: '100', module: '' }, method: { center: '100', module: '' }, options: { center: [{ code: '100', name: 'BR' }], module: ['PACKING'] }, centerName: 'BR', parent: null, children: [], candidates: [], note: 'Sin recurrencia: no hay otras.', editable: false };
 
 test('la pantalla: cuatro pestañas (Detalle, Seguimiento, Categorización y Recurrencia), Detalle por defecto, sin análisis de la IA y el texto escapado', () => {
   const html = workScreen({ issue: issue(), recurrence: NO_RECURRENCE, now, mine: false });

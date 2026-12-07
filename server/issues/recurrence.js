@@ -2,9 +2,11 @@
 // (conocimiento: «Método de resolución de soporte ECOM» y las decisiones del
 // flujo del 20/11/2026):
 // - Las candidatas son las incidencias abiertas del mismo problema y del mismo
-//   origen: por defecto, como dice el método, en SGA las del mismo centro y en SISU
-//   las del mismo módulo. El técnico puede buscar por el otro criterio o por otro
-//   centro o módulo; las decide él: SIA las enseña.
+//   origen, filtradas por centro y por módulo (vacío: todos). Por defecto, como
+//   dice el método: en SGA, su centro y cualquier módulo; en SISU, su módulo y
+//   cualquier centro. El técnico cambia los filtros; las decide él: SIA las enseña.
+// - El centro se nombra por su almacén: el nivel 1 de la categorización de
+//   producto, sin «AYS » (como en el escalado: «[CD] nivel 1 sin AYS»).
 // - Relacionar junta en una sola familia la issue y las elegidas, cada una con
 //   la suya (si ya es hija de otra, cuenta su padre). La padre es siempre la
 //   primera que nació; las demás pasan a ser sus hijas. Remedy no deja que una
@@ -16,33 +18,45 @@ const OPEN = new Set(['ASSIGNED', 'IN_PROGRESS', 'PENDING']);
 
 // El módulo de una issue: el nivel 3 de su categorización de producto (el sistema)
 export const moduleOf = (i) => i.categorization?.product?.[2] || String(i.category || '').split('›')[2]?.trim() || '';
-const valueOf = (i, by) => (by === 'module' ? moduleOf(i) : i.center || '');
-// El criterio del método, por defecto: { by: 'center' | 'module', value }
-export const recurrenceRule = (i) => { const by = i.sisu ? 'module' : 'center'; return { by, value: valueOf(i, by) }; };
-// Lo que pide la persona (?by=&value=) → el criterio; sin valor, el de la propia issue; sin
-// criterio válido, el del método
-export const searchRule = (issue, { by, value } = {}) => {
-  if (by !== 'center' && by !== 'module') return recurrenceRule(issue);
-  return { by, value: String(value ?? '').trim() || valueOf(issue, by) };
+// El nombre del almacén de una issue: su nivel 1 de producto, sin «AYS »
+const warehouseOf = (i) => String(i.categorization?.product?.[0] || String(i.category || '').split('›')[0] || '').trim().replace(/^AYS\s+/i, '');
+// El nombre de cada centro: el almacén que más llevan sus incidencias → Map código → nombre
+export const centerNames = (issues) => {
+  const seen = new Map();   // código → Map nombre → veces
+  for (const i of issues) {
+    const name = warehouseOf(i);
+    if (!i.center || !name) continue;
+    const counts = seen.get(i.center) || new Map();
+    counts.set(name, (counts.get(name) || 0) + 1);
+    seen.set(i.center, counts);
+  }
+  return new Map([...seen].map(([code, counts]) => [code, [...counts].sort((a, b) => b[1] - a[1])[0][0]]));
 };
+
+// Los filtros del método, por defecto: { center, module } ('' = todos)
+export const methodFilters = (i) => (i.sisu ? { center: '', module: moduleOf(i) } : { center: i.center || '', module: '' });
+// Lo que pide la persona (?center=&module=) → los filtros; sin ninguno de los dos, los del método
+export const searchFilters = (issue, { center, module } = {}) => (center == null && module == null
+  ? methodFilters(issue)
+  : { center: String(center ?? '').trim(), module: String(module ?? '').trim() });
 const sameOrigin = (issue) => (x) => x.id !== issue.id && OPEN.has(x.status) && !!x.sisu === !!issue.sisu;
 
-// Los centros y los módulos por los que se puede buscar: los de las abiertas del mismo origen y
-// los de la propia issue, sin repetir y por orden
-export const searchOptions = (issue, issues) => {
+// Los centros (con su nombre) y los módulos por los que se puede filtrar: los de las abiertas del
+// mismo origen y los de la propia issue, sin repetir y por orden (los centros, por nombre)
+export const searchOptions = (issue, issues, names = centerNames(issues)) => {
   const mates = [issue, ...issues.filter(sameOrigin(issue))];
-  const list = (by) => [...new Set(mates.map((x) => valueOf(x, by)).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  return { center: list('center'), module: list('module') };
+  const centers = [...new Set(mates.map((x) => x.center).filter(Boolean))].map((code) => ({ code, name: names.get(code) || code }));
+  return {
+    center: centers.sort((a, b) => a.name.localeCompare(b.name)),
+    module: [...new Set(mates.map(moduleOf).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
+  };
 };
 
-// Las abiertas del mismo problema (por rule, o por el criterio del método), de la más antigua a la más nueva
-export const candidatesOf = (issue, issues, rule = recurrenceRule(issue)) => {
-  const { by, value } = rule;
-  if (!value) return [];
-  return issues
-    .filter((x) => sameOrigin(issue)(x) && valueOf(x, by) === value)
-    .sort((a, b) => String(a.reported).localeCompare(String(b.reported)));
-};
+// Las abiertas del mismo origen que cumplen los filtros (por defecto, los del método), de la más
+// antigua a la más nueva. Sin ningún filtro, todas las del mismo origen.
+export const candidatesOf = (issue, issues, filters = methodFilters(issue)) => issues
+  .filter((x) => sameOrigin(issue)(x) && (!filters.center || x.center === filters.center) && (!filters.module || moduleOf(x) === filters.module))
+  .sort((a, b) => String(a.reported).localeCompare(String(b.reported)));
 
 // La padre de una familia: la de la elegida, o ella misma
 export const rootOf = (target) => target.parent || target.id;
@@ -65,24 +79,30 @@ export const relationPlan = (issue, targets, issues) => {
   return { parent: parent.id, links, note: `Relacionada en Remedy con ${named}. La padre es ${parent.id === issue.id ? 'esta, la primera que nació' : parent.id}.` };
 };
 
-// La nota de sin recurrencia (por el criterio del método)
-export const noRecurrenceNote = (issue) => {
-  const { by, value } = recurrenceRule(issue);
-  return `Sin recurrencia: no hay otras incidencias abiertas del mismo problema ${by === 'module' ? `en el módulo ${value} (SISU)` : `en el centro ${value}`}.`;
+// La nota de sin recurrencia (por los filtros del método; el centro, con su nombre)
+export const noRecurrenceNote = (issue, names = new Map()) => {
+  const { center, module } = methodFilters(issue);
+  const where = issue.sisu ? `en el módulo ${module} (SISU)` : `en el centro ${names.get(center) || center}${names.get(center) ? ` (${center})` : ''}`;
+  return `Sin recurrencia: no hay otras incidencias abiertas del mismo problema ${where}.`;
 };
 
-// La pestaña Recurrencia → { by, value, method, options, parent, children, candidates, note }: by y value,
-// lo buscado (rule, o el criterio del método); method, el criterio del método; options, por qué se puede
-// buscar; candidates, en breve, con su familia (inFamily: ya es de la misma que esta); note, la de sin
-// recurrencia (por el criterio del método)
-export const recurrenceOf = (issue, issues, rule = recurrenceRule(issue)) => ({
-  ...rule,
-  method: recurrenceRule(issue),
-  options: searchOptions(issue, issues),
-  parent: issue.parent || null,
-  children: issue.children || [],
-  candidates: candidatesOf(issue, issues, rule).map((c) => ({
-    ...brief(c), parent: c.parent || null, children: c.children || [], root: rootOf(c), inFamily: rootOf(c) === rootOf(issue),
-  })),
-  note: noRecurrenceNote(issue),
-});
+// La pestaña Recurrencia → { filters, method, options, centerName, parent, children, candidates, note }:
+// filters, lo buscado (o los del método); method, los del método; options, por qué se puede filtrar;
+// centerName, el nombre de su centro; candidates, en breve, con el nombre de su centro, su módulo y su
+// familia (inFamily: ya es de la misma que esta); note, la de sin recurrencia (por los del método)
+export const recurrenceOf = (issue, issues, filters = methodFilters(issue)) => {
+  const names = centerNames(issues);
+  return {
+    filters,
+    method: methodFilters(issue),
+    options: searchOptions(issue, issues, names),
+    centerName: names.get(issue.center) || '',
+    parent: issue.parent || null,
+    children: issue.children || [],
+    candidates: candidatesOf(issue, issues, filters).map((c) => ({
+      ...brief(c), centerName: names.get(c.center) || '', module: moduleOf(c),
+      parent: c.parent || null, children: c.children || [], root: rootOf(c), inFamily: rootOf(c) === rootOf(issue),
+    })),
+    note: noRecurrenceNote(issue, names),
+  };
+};
