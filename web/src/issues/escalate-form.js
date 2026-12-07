@@ -161,7 +161,7 @@ export const ticketHtml = (v, { issue, dests, check, files = [] }) => {
 // Al acabar: lo que se ha hecho y el escalado, para copiar su clave. Hasta conectar Jira, el nuevo es
 // de ejemplo y se dice. result: resultTicket (escalate.js).
 // sent: lo que ha hecho el bridge al unir ({ jira: 'commented' | 'skipped' }): con el Sandbox, también el comentario en Jira
-const linkDoneText = (sent, rootCause) => `${sent?.jira === 'commented' ? 'Comentado en Jira y en Remedy' : 'Anotado en Remedy (en Jira se comenta solo con el Sandbox)'} · ${rootCause ? 'Sigue Resuelta' : 'Pendiente (proveedor)'}`;
+const linkDoneText = (sent, rootCause) => `${sent?.jira === 'commented' ? 'Comentado en Jira y en Remedy' : 'Anotado en Remedy (en Jira se comenta solo con el Sandbox)'} · ${rootCause ? 'Sigue Resuelta' : 'Pendiente (proveedor) · Centro avisado'}`;
 export const doneHtml = (result, target, mode, rootCause, sent = null) => `<i class="iss-esc-done-ok" aria-hidden="true">✓</i>
           <h4>${mode === 'link' ? 'Escalado actualizado' : `Nuevo escalado a ${esc(target)}`}</h4>
           <p>${mode === 'link' ? linkDoneText(sent, rootCause) : !rootCause ? 'Registrado en Remedy · Pendiente (proveedor) · Centro avisado' : 'Registrado en Remedy · Sigue Resuelta'}</p>
@@ -172,8 +172,8 @@ export const doneHtml = (result, target, mode, rootCause, sent = null) => `<i cl
 // escalado nuevo se registra en Remedy con su clave y lo nuevo ([NUEVO ESCALADO]); al actualizar, el
 // comentario va al escalado y a Remedy ([ACTUALIZAR ESCALADO]).
 export const closePhases = (v, rootCause) => phasesHtml(v.mode === 'link'
-  ? ['Comentando en el escalado', 'Registrando en Remedy', ...(rootCause ? [] : ['Pasando a Pendiente (proveedor)'])]
-  : ['Creando el escalado', 'Registrando en Remedy', 'Avisando al centro', ...(rootCause ? [] : ['Pasando a Pendiente (proveedor)'])]);
+  ? ['Comentando en el escalado', 'Registrando en Remedy', ...(rootCause ? [] : ['Avisando al centro', 'Pasando a Pendiente (proveedor)'])]
+  : ['Creando el escalado', 'Registrando en Remedy', ...(rootCause ? [] : ['Avisando al centro', 'Pasando a Pendiente (proveedor)'])]);
 
 // La barra lleva los pasos de los dos flujos; la vista enseña los del elegido (FLOWS) y marca su último.
 // La barra de pasos: la decisión del principio (unir o nuevo, el 1) no es un paso, así que no sale y

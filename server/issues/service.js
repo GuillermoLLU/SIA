@@ -20,7 +20,7 @@ import { takeValues, startSteps, START_TAG } from './take.js';
 import { recurrenceOf, searchFilters, groupPlan, centerNames, noRecurrenceNote, cardOf } from './recurrence.js';
 import { DONE, PERIODS, periodOf, backgroundOf, groupBackground, groupBackgroundNote, relatedBackgroundNote, noBackgroundNote } from './background.js';
 import { splitTitle, titleMax, cleanCategorization, categorizationValues, catalogFor } from './categorization.js';
-import { groupEscalations, linkValues, linkNote, jiraComment, ticketOf, isFinal, finalText, DONE_REMEDY, LINK_TAG, LINK_NOTES, LINKABLE, VENDOR_REASON } from './escalation-link.js';
+import { groupEscalations, linkValues, linkNote, jiraComment, ticketOf, isFinal, finalText, DONE_REMEDY, LINK_TAG, LINK_NOTES, LINKABLE, VENDOR_REASON, centerNotice } from './escalation-link.js';
 
 const WEEKS = 12;
 const MAX_RELATE = 20;   // incidencias que se relacionan de una vez
@@ -200,8 +200,8 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
 
   // Vincular una incidencia a un escalado (el de su grupo, desde Relaciones, o el elegido al unir en Escalar):
   // ticket { key, jira }; note, la de [ACTUALIZAR ESCALADO]; comment, el del Jira (solo si jiraComments(), de
-  // momento con el Sandbox). En Remedy, la clave delante en el número de proveedor y Pendiente de proveedor
-  // (escalation-link.js) → { ok, key, vendor, jira: 'commented' | 'skipped', warning? }
+  // momento con el Sandbox). En Remedy, la clave delante en el número de proveedor, Pendiente de proveedor y el
+  // aviso público al centro (escalation-link.js) → { ok, key, vendor, jira: 'commented' | 'skipped', warning? }
   // que el ticket siga vivo: en Jira (sin poder mirarlo, no se vincula) o, una INC, en Remedy; si no, lanza
   const checkTicket = async ({ key, jira }) => {
     if (jira) {
@@ -222,11 +222,14 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
     if (!(await source.write(issue.id, values))) throw fail('Vincular escribe en Remedy: configúralo en ⚙️ Configuración → Conexiones (o enciende el Sandbox).', 409);
     const saved = await addNote(who, issue.id, { body: note, visibility: 'internal', tag: LINK_TAG });
     const warnings = saved.warning ? [saved.warning] : [];
+    // el aviso al centro (nota pública), como al crear un escalado
+    const notice = centerNotice(issue, { how: 'update', key });
+    if (notice) { const sent = await addNote(who, issue.id, { body: notice, visibility: 'public', tag: null }); if (sent.warning) warnings.push(sent.warning); }
     let jira = 'skipped';
     if (ticket.jira && jiraComments() && jiraApi.ready()) {
       try { await jiraApi.comment(key, comment); jira = 'commented'; } catch (e) { warnings.push(`Vinculada en Remedy, pero no se pudo comentar en ${key}: ${e.message}`); }
     }
-    return { ok: true, key, vendor: values['Vendor Ticket Number'], jira, ...(warnings.length ? { warning: warnings.join(' ') } : {}) };
+    return { ok: true, key, vendor: values['Vendor Ticket Number'], jira, notified: !!notice, ...(warnings.length ? { warning: warnings.join(' ') } : {}) };
   };
 
   // El estado en Jira de cada escalado: jira { key, status, final } | { missing: true } (no existe) | null (sin
@@ -532,9 +535,10 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
     },
     // Confirmar Escalar o Unir: se comprueba otra vez y se borra el borrador.
     // - Unir: se vincula al ticket elegido como en Relaciones (linkTo): en Remedy, el número de proveedor,
-    //   Pendiente de proveedor y la nota [ACTUALIZAR ESCALADO] con el comentario; con el Sandbox, el comentario
+    //   Pendiente de proveedor, la nota [ACTUALIZAR ESCALADO] con el comentario y el aviso público al centro; con el Sandbox, el comentario
     //   también en el Jira → { ok, sent: true, key, vendor, jira, warning? }
-    // - Escalar: el Jira aún no se crea (falta SIGLO), pero en Remedy queda la nota [NUEVO ESCALADO] y pasa a
+    // - Escalar: el Jira aún no se crea (falta SIGLO), pero en Remedy quedan la nota [NUEVO ESCALADO] y el aviso
+    //   público al centro, y pasa a
     //   Pendiente de proveedor (una Resuelta, por la causa raíz, sigue Resuelta) → { ok, sent: false, note, warning? }
     async escalate(who, id, body) {
       const fields = checkEscalate(await escalable(who, id), cleanEscalate(body));
@@ -543,10 +547,12 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
         const issue = await escalable(who, id);
         const saved = await addNote(who, id, { body: newEscalationNote(fields), visibility: 'internal', tag: NEW_TAG });
         const warnings = saved.warning ? [saved.warning] : [];
+        const notice = centerNotice(issue, { how: 'new', to: fields.target.trim() || (fields.dest === 'other' ? fields.destOther.trim() : '') });
+        if (notice) { const sent = await addNote(who, id, { body: notice, visibility: 'public', tag: null }); if (sent.warning) warnings.push(sent.warning); }
         if (issue.status !== 'RESOLVED') {
           try { await source.write(id, { Status: 'Pending', Status_Reason: VENDOR_REASON }); } catch (e) { warnings.push(`Nota anotada, pero no pasó a Pendiente en Remedy: ${e.message}`); }
         }
-        done = { ...done, note: true, ...(warnings.length ? { warning: warnings.join(' ') } : {}) };
+        done = { ...done, note: true, notified: !!notice, ...(warnings.length ? { warning: warnings.join(' ') } : {}) };
       }
       if (fields.mode === 'link') {
         const issue = await escalable(who, id);

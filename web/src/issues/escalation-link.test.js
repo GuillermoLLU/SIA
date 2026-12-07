@@ -39,7 +39,7 @@ test('la ventana: el detalle del Jira y lo que pasará al vincular', () => {
   has(html, '<span class="iss-esc-state">En Cartera</span>');
   has(html, '<dd>Nadie</dd>');
   has(html, 'Mirando</p>');
-  has(html, 'Pasará a Pendiente de proveedor, con SISUPAC-9211 en el número de proveedor y la nota [ACTUALIZAR ESCALADO].');
+  has(html, 'Pasará a Pendiente de proveedor, con SISUPAC-9211 en el número de proveedor, la nota [ACTUALIZAR ESCALADO] y el aviso al centro (nota pública).');
   has(html, '<button type="submit" class="lab-btn primary rv-next">Vincular al escalado</button>');
   has(escalationModalHtml({ issue: { id: 'INC30' }, key: 'K-1' }), 'Mirando K-1 en Jira…');
   has(escalationModalHtml({ issue: { id: 'INC30' }, key: 'SISUPAC-9211', d: D, busy: true }), 'disabled>Vinculando…');

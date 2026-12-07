@@ -73,7 +73,7 @@ export const createEscalationLink = ({ root, api, toast, current, onSaved }) => 
       const r = await api.linkEscalation(issue.id, key);
       close();
       await onSaved?.(issue.id);
-      toast?.(r.warning || `Vinculada a ${key}: Pendiente de proveedor${r.jira === 'commented' ? ', y comentado en el Jira' : ''}.`);
+      toast?.(r.warning || `Vinculada a ${key}: Pendiente de proveedor y centro avisado${r.jira === 'commented' ? ', y comentado en el Jira' : ''}.`);
     } catch (err) {
       if (state) { state = { ...state, busy: false, error: err.message }; paint(); }
     }

@@ -373,9 +373,9 @@ test('abrir Escalar: las notas que pide y las que faltan; el borrador va y vuelv
   assert.equal((await call('GET', ['INC7', 'resolve'])).body.draft, null);   // el de Resolver es otro
   assert.equal((await call('PUT', ['INC7', 'escalate', 'draft'], { step: '9' })).status, 400);
   assert.equal((await call('POST', ['INC7', 'escalate'], { ...ESC, reason: ' ' })).status, 400);
-  assert.deepEqual((await call('POST', ['INC7', 'escalate'], ESC)).body, { ok: true, sent: false, note: true });
+  assert.deepEqual((await call('POST', ['INC7', 'escalate'], ESC)).body, { ok: true, sent: false, note: true, notified: true });
   assert.equal((await call('GET', ['INC7', 'escalate'])).body.draft, null);
-  assert.deepEqual((await call('POST', ['INC9', 'escalate'], ESC)).body, { ok: true, sent: false, note: true });   // Resuelta: por la causa raíz
+  assert.deepEqual((await call('POST', ['INC9', 'escalate'], ESC)).body, { ok: true, sent: false, note: true, notified: false });   // Resuelta: por la causa raíz
 });
 
 test('Escalar y su borrador, solo en una issue mía que no espere ya a un tercero', async () => {
@@ -781,7 +781,7 @@ test('POST /:id/escalation: vincularla escribe en Remedy (clave delante, Pendien
   const comments = [];
   const s = setup([], { issues: GROUP, jiraApi: fakeJira(comments) });
   const r = await s.call('POST', ['INC30', 'escalation'], { key: 'SISUPAC-9211' });
-  assert.deepEqual(r.body, { ok: true, key: 'SISUPAC-9211', vendor: 'SISUPAC-9211; llamado al centro', jira: 'skipped' });
+  assert.deepEqual(r.body, { ok: true, key: 'SISUPAC-9211', vendor: 'SISUPAC-9211; llamado al centro', jira: 'skipped', notified: true });
   assert.deepEqual(s.writes[0], ['INC30', { 'Vendor Ticket Number': 'SISUPAC-9211; llamado al centro', Status: 'Pending', Status_Reason: 'Third Party Vendor Action Reqd' }]);
   const note = s.calls.find(([fn]) => fn === 'platform_add_issue_note')[1];
   assert.deepEqual([note.p_tag, note.p_body], ['ACTUALIZAR ESCALADO', 'Vinculada al escalado SISUPAC-9211, el de su grupo de recurrencia (lo llevan INC31, INC32): no se vuelve a escalar.']);
@@ -811,7 +811,7 @@ test('Escalar → Unir: se vincula al ticket elegido (Remedy, la nota [ACTUALIZA
   const LINK = { mode: 'link', linked: 'other', linkedOther: 'ITD: sisupac-9211', comment: 'Otra más en el centro 100', step: '6' };
   const s = setup([], { issues: ESC_ISSUES, jiraApi: fakeJira(comments), jiraComments: () => true });
   const r = await s.call('POST', ['INC7', 'escalate'], LINK);
-  assert.deepEqual(r.body, { ok: true, key: 'SISUPAC-9211', vendor: 'SISUPAC-9211', jira: 'commented', sent: true });
+  assert.deepEqual(r.body, { ok: true, key: 'SISUPAC-9211', vendor: 'SISUPAC-9211', jira: 'commented', notified: true, sent: true });
   assert.deepEqual(s.writes[0], ['INC7', { 'Vendor Ticket Number': 'SISUPAC-9211', Status: 'Pending', Status_Reason: 'Third Party Vendor Action Reqd' }]);
   const note = s.calls.find(([fn]) => fn === 'platform_add_issue_note')[1];
   assert.deepEqual([note.p_tag, note.p_body], ['ACTUALIZAR ESCALADO', 'Otra más en el centro 100']);
@@ -864,11 +864,27 @@ test('resolver deja la nota [RESOLUCION] con la nota de cierre; escalar desde ce
   const e = setup([], { issues: ESC_ISSUES });
   await e.call('POST', ['INC7', 'escalate'], { ...ESC, target: 'SISUPAC · N3', jiraPriority: 'CRITICAL' });
   const esc = e.calls.filter(([fn]) => fn === 'platform_add_issue_note').map(([, a]) => [a.p_tag, a.p_body]);
-  assert.deepEqual(esc, [['NUEVO ESCALADO', 'Escalada a SISUPAC · N3 (prioridad del Jira: CRITICAL). Timeouts']]);
+  assert.deepEqual(esc, [['NUEVO ESCALADO', 'Escalada a SISUPAC · N3 (prioridad del Jira: CRITICAL). Timeouts'],
+    [null, 'Hemos trasladado la incidencia INC7 al equipo responsable (SISUPAC · N3) para que la revise. Queda pendiente de su respuesta: os avisaremos en cuanto haya novedades.']]);
+  assert.equal(e.calls.filter(([fn, a]) => fn === 'platform_add_issue_note' && a.p_visibility === 'public').length, 1, 'el aviso, público');
   assert.deepEqual(e.writes.filter((w) => w[0] === 'INC7'), [['INC7', { Status: 'Pending', Status_Reason: 'Third Party Vendor Action Reqd' }]]);
   // resuelta, por la causa raíz: la nota, sin cambiar su estado; sin el nombre del destino, el que llega
   const root = setup([], { issues: ESC_ISSUES });
   await root.call('POST', ['INC9', 'escalate'], ESC);
   assert.equal(root.calls.find(([fn]) => fn === 'platform_add_issue_note')[1].p_body, 'Escalada a sisupac. Timeouts');
   assert.deepEqual(root.writes.filter((w) => w[0] === 'INC9'), []);
+});
+
+test('actualizar un escalado (vincular o unir) avisa al centro con una nota pública, como al crearlo; una Resuelta, no', async () => {
+  const s = setup([], { issues: GROUP, jiraApi: fakeJira() });
+  await s.call('POST', ['INC30', 'escalation'], { key: 'SISUPAC-9211' });
+  const notes = s.calls.filter(([fn]) => fn === 'platform_add_issue_note').map(([, a]) => [a.p_tag, a.p_visibility, a.p_body]);
+  assert.deepEqual(notes.map(([tag, vis]) => [tag, vis]), [['ACTUALIZAR ESCALADO', 'internal'], [null, 'public']]);
+  assert.equal(notes[1][2], 'La incidencia INC30 es el mismo problema que ya está revisando el equipo responsable (referencia SISUPAC-9211). La hemos unido a ese seguimiento y queda pendiente de su respuesta: os avisaremos en cuanto haya novedades.');
+  assert.deepEqual(s.writes.filter((w) => w[0] === 'nota').map((w) => w[2]['View Access']), ['Internal', 'Public'], 'en Remedy, la pública como pública');
+  // unir por la causa raíz (Resuelta): sin aviso
+  const root = setup([], { issues: [...ESC_ISSUES, issue('INC000027778368', { status: 'PENDING' })], jiraApi: fakeJira() });
+  const r = await root.call('POST', ['INC9', 'escalate'], { mode: 'link', linked: 'other', linkedOther: 'INC000027778368', comment: 'x', step: '6' });
+  assert.equal(r.body.notified, false);
+  assert.equal(root.calls.filter(([fn, a]) => fn === 'platform_add_issue_note' && a.p_visibility === 'public').length, 0);
 });

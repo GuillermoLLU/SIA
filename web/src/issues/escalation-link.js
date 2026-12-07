@@ -51,7 +51,7 @@ export const linkState = (d) => {
   if (!d.jira) return { can: false, text: `${d.escalation.key} no existe en Jira.` };
   if (d.final) return { can: false, text: `${d.escalation.key} está en un estado final (${d.jira.status || 'cerrado'}): solo se vincula a un escalado vivo. Si el problema sigue, escala de nuevo.` };
   if (d.missing.length) return { can: true, text: `Falta la nota obligatoria para vincular: ${d.missing.join(', ')}.` };
-  return { can: true, text: `Pasará a Pendiente de proveedor, con ${d.escalation.key} en el número de proveedor y la nota [ACTUALIZAR ESCALADO]${d.comments ? ', y se comentará en el Jira' : ''}.` };
+  return { can: true, text: `Pasará a Pendiente de proveedor, con ${d.escalation.key} en el número de proveedor, la nota [ACTUALIZAR ESCALADO] y el aviso al centro (nota pública)${d.comments ? ', y se comentará en el Jira' : ''}.` };
 };
 
 // Su análisis, ya escrito, en la ventana

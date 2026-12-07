@@ -184,9 +184,9 @@ test('antes de escalar, el borrador del ticket, como el informe de Resolver: lo 
 test('resuelta: se escala por la causa raíz y sigue Resuelta (TC-05)', () => {
   const html = form({ status: 'RESOLVED' });
   assert.match(html, /<h3>Escalar por la causa raíz<\/h3>/);
-  assert.doesNotMatch(closePhases({ mode: 'escalate' }, true), /Pendiente/);
+  assert.doesNotMatch(closePhases({ mode: 'escalate' }, true), /Pendiente|Avisando/, 'resuelta: ni pendiente ni aviso al centro');
   assert.deepEqual([...closePhases({ mode: 'escalate' }, false).matchAll(/<\/i>([^<]+)/g)].map((m) => m[1]), ['Creando el escalado', 'Registrando en Remedy', 'Avisando al centro', 'Pasando a Pendiente (proveedor)']);
-  assert.deepEqual([...closePhases({ mode: 'link' }, false).matchAll(/<\/i>([^<]+)/g)].map((m) => m[1]), ['Comentando en el escalado', 'Registrando en Remedy', 'Pasando a Pendiente (proveedor)']);
+  assert.deepEqual([...closePhases({ mode: 'link' }, false).matchAll(/<\/i>([^<]+)/g)].map((m) => m[1]), ['Comentando en el escalado', 'Registrando en Remedy', 'Avisando al centro', 'Pasando a Pendiente (proveedor)']);
 });
 
 test('al acabar: lo hecho y el ticket para copiarlo; el de un escalado, de ejemplo hasta conectar Jira', () => {

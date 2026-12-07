@@ -77,3 +77,12 @@ export const linkNote = (esc, previous = '') => {
 // El comentario para el Jira: que hay una incidencia más esperando
 export const jiraComment = (issue, centerName = '') =>
   `Se vincula ${issue.id}${centerName ? ` (${centerName})` : issue.center ? ` (centro ${issue.center})` : ''}: mismo problema, del mismo grupo de recurrencia en Remedy. ${issue.text || ''}`.trim();
+
+// El aviso al centro al escalar (conocimiento: «al centro se le escribe … un aviso de pendiente al escalar»): una nota
+// pública, en palabras de quien no es técnico, igual al crear el escalado que al actualizarlo (vincular o unir). Una
+// Resuelta, escalada por la causa raíz, no queda pendiente: no se avisa (noticeFor da null).
+// how: 'new' (escalado nuevo, to: a quién) | 'update' (unida a uno que ya existe, key: su clave)
+export const centerNotice = (issue, { how, to = '', key = '' }) => (issue.status === 'RESOLVED' ? null
+  : how === 'new'
+    ? `Hemos trasladado la incidencia ${issue.id} al equipo responsable${to ? ` (${to})` : ''} para que la revise. Queda pendiente de su respuesta: os avisaremos en cuanto haya novedades.`
+    : `La incidencia ${issue.id} es el mismo problema que ya está revisando el equipo responsable${key ? ` (referencia ${key})` : ''}. La hemos unido a ese seguimiento y queda pendiente de su respuesta: os avisaremos en cuanto haya novedades.`);
