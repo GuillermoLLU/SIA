@@ -37,8 +37,21 @@ export const vendorWith = (current, key) => {
   return both.length <= VENDOR_MAX ? both : key;
 };
 
-// Los valores para Remedy
-export const linkValues = (issue, key) => ({ 'Vendor Ticket Number': vendorWith(issue.vendorTicket, key), Status: 'Pending', Status_Reason: VENDOR_REASON });
+// Los valores para Remedy. Una resuelta (unida por la causa raíz, desde Escalar) se queda como está: solo
+// cambia su número de proveedor
+export const linkValues = (issue, key) => ({ 'Vendor Ticket Number': vendorWith(issue.vendorTicket, key),
+  ...(issue.status === 'RESOLVED' ? {} : { Status: 'Pending', Status_Reason: VENDOR_REASON }) });
+
+// El ticket al que se une desde Escalar, como lo escribe el técnico (con prefijos como «ITD:», igual que lo
+// limpia la web, web/src/issues/escalate.js) → { key, jira: si es de Jira } o null si no es uno solo y válido.
+// Puede ser de Jira (PROYECTO-número) o una incidencia de Remedy (INC y 12 dígitos), que no se comenta.
+const JIRA = /^[A-Z][A-Z0-9]*-\d+$/;
+const REMEDY = /^INC\d{12}$/;
+export const ticketOf = (raw) => {
+  const parts = String(raw ?? '').toUpperCase().replace(/\b[A-Z]{2,6}\s*:\s*/g, ' ').split(/[\s,;|]+/).filter(Boolean);
+  if (parts.length !== 1 || !(JIRA.test(parts[0]) || REMEDY.test(parts[0]))) return null;
+  return { key: parts[0], jira: JIRA.test(parts[0]) };
+};
 
 // La nota: a qué Jira y por qué incidencias del grupo
 export const linkNote = (esc, previous = '') => {

@@ -779,3 +779,32 @@ test('POST /:id/escalation: sin las notas, de otra persona, fuera del grupo, ya 
   const again = await setup([], { issues: mine }).call('POST', ['INC30', 'escalation'], { key: 'SISUPAC-9211' });
   assert.deepEqual([again.status, again.body.error], [409, 'Ya está vinculada a SISUPAC-9211.']);
 });
+
+test('Escalar → Unir: se vincula al ticket elegido (Remedy, la nota [ACTUALIZAR ESCALADO] con el comentario y, con el Sandbox, en Jira)', async () => {
+  const comments = [];
+  const LINK = { mode: 'link', linked: 'other', linkedOther: 'ITD: sisupac-9211', comment: 'Otra más en el centro 100', step: '6' };
+  const s = setup([], { issues: ESC_ISSUES, jiraApi: fakeJira(comments), jiraComments: () => true });
+  const r = await s.call('POST', ['INC7', 'escalate'], LINK);
+  assert.deepEqual(r.body, { ok: true, key: 'SISUPAC-9211', vendor: 'SISUPAC-9211', jira: 'commented', sent: true });
+  assert.deepEqual(s.writes[0], ['INC7', { 'Vendor Ticket Number': 'SISUPAC-9211', Status: 'Pending', Status_Reason: 'Third Party Vendor Action Reqd' }]);
+  const note = s.calls.find(([fn]) => fn === 'platform_add_issue_note')[1];
+  assert.deepEqual([note.p_tag, note.p_body], ['ACTUALIZAR ESCALADO', 'Otra más en el centro 100']);
+  assert.deepEqual(comments, [['SISUPAC-9211', 'Otra más en el centro 100']]);
+  assert.equal((await s.call('GET', ['INC7', 'escalate'])).body.draft, null, 'sin borrador');
+  // resuelta (por la causa raíz): solo el número de proveedor; a una incidencia de Remedy, sin Jira
+  const done = setup([], { issues: ESC_ISSUES, jiraApi: fakeJira(comments), jiraComments: () => true });
+  const r2 = await done.call('POST', ['INC9', 'escalate'], { ...LINK, linkedOther: 'INC000027778368' });
+  assert.deepEqual([r2.body.jira, done.writes[0]], ['skipped', ['INC9', { 'Vendor Ticket Number': 'INC000027778368' }]]);
+  assert.equal(comments.length, 1);
+});
+
+test('Escalar → Unir: un ticket que no vale, que no existe en Jira o al que ya está unida, no escribe nada', async () => {
+  const s = setup([], { issues: ESC_ISSUES, jiraApi: fakeJira() });
+  const LINK = { mode: 'link', linked: 'other', comment: 'x', step: '6' };
+  assert.equal((await s.call('POST', ['INC7', 'escalate'], { ...LINK, linkedOther: 'A-1 B-2' })).status, 400);
+  const gone = await s.call('POST', ['INC7', 'escalate'], { ...LINK, linkedOther: 'SISUARCH-1130' });
+  assert.deepEqual([gone.status, gone.body.error], [409, 'SISUARCH-1130 no existe en Jira (o no se puede ver): no se vincula.']);
+  const same = setup([], { issues: [...ESC_ISSUES.filter((i) => i.id !== 'INC7'), issue('INC7', { ...ANA, priority: 'CRITICAL', worklog: [...NOTES, MAJOR], vendorTicket: 'ITD: SISUPAC-9211' })] });
+  assert.deepEqual((await same.call('POST', ['INC7', 'escalate'], { ...LINK, linkedOther: 'SISUPAC-9211' })).body, { error: 'Ya está unida a SISUPAC-9211.' });
+  assert.equal(s.writes.length + same.writes.length, 0);
+});

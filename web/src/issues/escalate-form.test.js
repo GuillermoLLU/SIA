@@ -219,3 +219,8 @@ test('sin las notas del método, el mismo aviso que Resolver, con su título y s
   assert.match(html, /data-escalate-chat>Completar con ayuda de la IA/);
   assert.match(resolveBlocked('INC1', { notes: [], missing: [] }), /Aún no se puede resolver[\s\S]*data-resolve-chat>/);   // Resolver, como estaba
 });
+
+test('al acabar de unir: lo que ha hecho el bridge (con el Sandbox, también en Jira) y si sigue Resuelta', () => {
+  assert.match(doneHtml(null, 'SISUPAC-9211', 'link', false, { jira: 'commented' }), /Comentado en Jira y en Remedy · Pendiente \(proveedor\)/);
+  assert.match(doneHtml(null, 'SISUPAC-9211', 'link', true, { jira: 'skipped' }), /Anotado en Remedy \(en Jira se comenta solo con el Sandbox\) · Sigue Resuelta/);
+});

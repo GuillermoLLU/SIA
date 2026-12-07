@@ -331,12 +331,14 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
   // Escalar vive en su módulo (escalate-view.js), con el catálogo y los tickets abiertos de prueba
   // (escalate-mock.js). Al cerrar tras escalar, la incidencia ya está tratada: se vuelve a la mesa, como
   // al resolver (aún no sale hacia Remedy, así que la mesa no cambia).
-  const escalator = createEscalator(root, { api, dialogs, toast, dests: DESTINATIONS, tickets: OPEN_TICKETS, onEscalated: async (target, mode) => {
+  const escalator = createEscalator(root, { api, dialogs, toast, dests: DESTINATIONS, tickets: OPEN_TICKETS, onEscalated: async (target, mode, result) => {
     const rootCause = issue?.status === 'RESOLVED';
     const fresh = await api.desk().catch(() => null);
     closeAction();
     crossfade(() => { if (fresh) { data = fresh; now = new Date(); } renderDesk(); root.scrollTop = 0; });
-    toast?.(`${mode === 'link' ? `Unida a ${target}` : `Escalada a ${target}${rootCause ? ' por la causa raíz' : ''}`}. De momento no sale hacia Remedy (falta conectar SIGLO).`);
+    toast?.(mode === 'link'
+      ? result?.warning || `Unida a ${target}${rootCause ? '' : ': Pendiente de proveedor'} en Remedy${result?.jira === 'commented' ? ', y comentado en el Jira' : ''}.`
+      : `Escalada a ${target}${rootCause ? ' por la causa raíz' : ''}. De momento no sale hacia Remedy (falta conectar SIGLO).`);
   } });
 
   const openAction = async (key) => {

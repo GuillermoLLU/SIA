@@ -13,13 +13,14 @@ import { escalateCheck, checkEscalate, cleanEscalate, ESCALABLE } from './escala
 import { timeline } from './timeline.js';
 import { editProblem, withTeamNotes, remedyNote, tagProblem } from './notes.js';
 import { forGroups, originArg } from './origin.js';
+import { jiraKeys } from '../shared/jira.js';
 import { teamEscalations } from './escalations.js';
 import { searchIssues } from './search.js';
 import { takeValues, startSteps, START_TAG } from './take.js';
 import { recurrenceOf, searchFilters, groupPlan, centerNames, noRecurrenceNote, cardOf } from './recurrence.js';
 import { DONE, PERIODS, periodOf, backgroundOf, groupBackground, groupBackgroundNote, relatedBackgroundNote, noBackgroundNote } from './background.js';
 import { splitTitle, titleMax, cleanCategorization, categorizationValues, catalogFor } from './categorization.js';
-import { groupEscalations, linkValues, linkNote, jiraComment, LINK_TAG, LINKABLE } from './escalation-link.js';
+import { groupEscalations, linkValues, linkNote, jiraComment, ticketOf, LINK_TAG, LINKABLE } from './escalation-link.js';
 
 const WEEKS = 12;
 const MAX_RELATE = 20;   // incidencias que se relacionan de una vez
@@ -197,6 +198,28 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
     return { group, members: ids.map((m) => (m === issue.id ? issue : byId.get(m) || found.get(m))).filter(Boolean) };
   };
 
+  // Vincular una incidencia a un escalado (el de su grupo, desde Relaciones, o el elegido al unir en Escalar):
+  // ticket { key, jira }; note, la de [ACTUALIZAR ESCALADO]; comment, el del Jira (solo si jiraComments(), de
+  // momento con el Sandbox). En Remedy, la clave delante en el número de proveedor y Pendiente de proveedor
+  // (escalation-link.js) → { ok, key, vendor, jira: 'commented' | 'skipped', warning? }
+  const linkTo = async (who, issue, ticket, { note, comment }) => {
+    const { key } = ticket;
+    if (ticket.jira && jiraApi.ready()) {
+      let found;
+      try { found = await jiraApi.detail(key); } catch { found = true; /* Jira no responde: se vincula igual */ }
+      if (!found) throw fail(`${key} no existe en Jira (o no se puede ver): no se vincula.`, 409);
+    }
+    const values = linkValues(issue, key);
+    if (!(await source.write(issue.id, values))) throw fail('Vincular escribe en Remedy: configúralo en ⚙️ Configuración → Conexiones (o enciende el Sandbox).', 409);
+    const saved = await addNote(who, issue.id, { body: note, visibility: 'internal', tag: LINK_TAG });
+    const warnings = saved.warning ? [saved.warning] : [];
+    let jira = 'skipped';
+    if (ticket.jira && jiraComments() && jiraApi.ready()) {
+      try { await jiraApi.comment(key, comment); jira = 'commented'; } catch (e) { warnings.push(`Vinculada en Remedy, pero no se pudo comentar en ${key}: ${e.message}`); }
+    }
+    return { ok: true, key, vendor: values['Vendor Ticket Number'], jira, ...(warnings.length ? { warning: warnings.join(' ') } : {}) };
+  };
+
   const relationsTab = async ({ user, accessToken: jwt }, issue, issues, claims) => {
     const rec = recurrenceOf(issue, issues);
     const notes = await platform.rpc(jwt, 'platform_issue_notes', { p_issue: issue.id });
@@ -337,20 +360,7 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       const escalation = groupEscalations(issue, members).find((e) => e.key === key);
       if (!escalation) throw fail(`${key || 'Ese Jira'} no es el escalado de ninguna incidencia de su grupo.`, 409);
       if (escalation.linked) throw fail(`Ya está vinculada a ${key}.`, 409);
-      if (jiraApi.ready()) {
-        let found;
-        try { found = await jiraApi.detail(key); } catch { found = true; /* Jira no responde: se vincula igual */ }
-        if (!found) throw fail(`${key} no existe en Jira (o no se puede ver): no se vincula.`, 409);
-      }
-      const values = linkValues(issue, key);
-      if (!(await source.write(id, values))) throw fail('Vincular escribe en Remedy: configúralo en ⚙️ Configuración → Conexiones (o enciende el Sandbox).', 409);
-      const note = await addNote(who, id, { body: linkNote(escalation, issue.vendorTicket), visibility: 'internal', tag: LINK_TAG });
-      const warnings = note.warning ? [note.warning] : [];
-      let jira = 'skipped';
-      if (jiraComments() && jiraApi.ready()) {
-        try { await jiraApi.comment(key, jiraComment(issue, centerNames(issues).get(issue.center))); jira = 'commented'; } catch (e) { warnings.push(`Vinculada en Remedy, pero no se pudo comentar en ${key}: ${e.message}`); }
-      }
-      return { ok: true, key, vendor: values['Vendor Ticket Number'], jira, ...(warnings.length ? { warning: warnings.join(' ') } : {}) };
+      return linkTo(who, issue, { key, jira: true }, { note: linkNote(escalation, issue.vendorTicket), comment: jiraComment(issue, centerNames(issues).get(issue.center)) });
     },
     // Una incidencia por su número, para ver su detalle desde una búsqueda: de la foto o, si no está (una
     // resuelta hace tiempo), de Remedy ahora → { issue } | null
@@ -492,12 +502,24 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
     async startEscalate(who, id) {
       return { check: escalateCheck(await escalable(who, id)), draft: quiet((d) => d.getEscalate(who.user.id, id), null) };
     },
-    // Confirmar Escalar o Unir: se comprueba otra vez y se borra el borrador. Aún no
-    // sale nada hacia Remedy (falta SIGLO) → { ok, sent: false }
+    // Confirmar Escalar o Unir: se comprueba otra vez y se borra el borrador.
+    // - Unir: se vincula al ticket elegido como en Relaciones (linkTo): en Remedy, el número de proveedor,
+    //   Pendiente de proveedor y la nota [ACTUALIZAR ESCALADO] con el comentario; con el Sandbox, el comentario
+    //   también en el Jira → { ok, sent: true, key, vendor, jira, warning? }
+    // - Escalar: aún no sale nada hacia Remedy (falta SIGLO) → { ok, sent: false }
     async escalate(who, id, body) {
-      checkEscalate(await escalable(who, id), cleanEscalate(body));
+      const fields = checkEscalate(await escalable(who, id), cleanEscalate(body));
+      let done = { ok: true, sent: false };
+      if (fields.mode === 'link') {
+        const issue = await escalable(who, id);
+        const ticket = ticketOf(fields.linked === 'other' ? fields.linkedOther : fields.linked);
+        if (!ticket) throw fail('El ticket al que unirla no es válido: PROYECTO-número o INC y 12 dígitos.');
+        if (jiraKeys(issue.vendorTicket).includes(ticket.key) || String(issue.vendorTicket || '').toUpperCase().includes(ticket.key)) throw fail(`Ya está unida a ${ticket.key}.`, 409);
+        const comment = fields.comment.trim();
+        done = { ...(await linkTo(who, issue, ticket, { note: comment, comment })), sent: true };
+      }
       quiet((d) => d.dropEscalate(who.user.id, id));
-      return { ok: true, sent: false };
+      return done;
     },
     async saveEscalateDraft(who, id, body) {
       const fields = cleanEscalate(body);

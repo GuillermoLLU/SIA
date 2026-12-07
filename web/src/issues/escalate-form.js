@@ -160,17 +160,19 @@ export const ticketHtml = (v, { issue, dests, check, files = [] }) => {
 
 // Al acabar: lo que se ha hecho y el escalado, para copiar su clave. Hasta conectar Jira, el nuevo es
 // de ejemplo y se dice. result: resultTicket (escalate.js).
-export const doneHtml = (result, target, mode, rootCause) => `<i class="iss-esc-done-ok" aria-hidden="true">✓</i>
+// sent: lo que ha hecho el bridge al unir ({ jira: 'commented' | 'skipped' }): con el Sandbox, también el comentario en Jira
+const linkDoneText = (sent, rootCause) => `${sent?.jira === 'commented' ? 'Comentado en Jira y en Remedy' : 'Anotado en Remedy (en Jira se comenta solo con el Sandbox)'} · ${rootCause ? 'Sigue Resuelta' : 'Pendiente (proveedor)'}`;
+export const doneHtml = (result, target, mode, rootCause, sent = null) => `<i class="iss-esc-done-ok" aria-hidden="true">✓</i>
           <h4>${mode === 'link' ? 'Escalado actualizado' : `Nuevo escalado a ${esc(target)}`}</h4>
-          <p>${mode === 'link' ? 'Comentado en Jira y en Remedy · Pendiente (proveedor)' : !rootCause ? 'Registrado en Remedy · Pendiente (proveedor) · Centro avisado' : 'Registrado en Remedy · Sigue Resuelta'}</p>
+          <p>${mode === 'link' ? linkDoneText(sent, rootCause) : !rootCause ? 'Registrado en Remedy · Pendiente (proveedor) · Centro avisado' : 'Registrado en Remedy · Sigue Resuelta'}</p>
           ${result ? `<div class="iss-esc-ticket"><span>Escalado</span><code>${esc(result.ticket)}</code><button type="button" class="lab-btn" data-copy="${esc(result.ticket)}">Copiar</button></div>
           ${result.sample ? '<small>De ejemplo hasta conectar Jira</small>' : ''}` : ''}`;
 
-// Al escalar: lo que hace SIA (de momento, un simulacro, como el cierre de Resolver). Al crear, el
+// Al escalar: lo que hace SIA (al crear, de momento, un simulacro, como el cierre de Resolver; al unir, de verdad). Al crear, el
 // escalado nuevo se registra en Remedy con su clave y lo nuevo ([NUEVO ESCALADO]); al actualizar, el
 // comentario va al escalado y a Remedy ([ACTUALIZAR ESCALADO]).
 export const closePhases = (v, rootCause) => phasesHtml(v.mode === 'link'
-  ? ['Comentando en el escalado', 'Registrando en Remedy', 'Pasando a Pendiente (proveedor)']
+  ? ['Comentando en el escalado', 'Registrando en Remedy', ...(rootCause ? [] : ['Pasando a Pendiente (proveedor)'])]
   : ['Creando el escalado', 'Registrando en Remedy', 'Avisando al centro', ...(rootCause ? [] : ['Pasando a Pendiente (proveedor)'])]);
 
 // La barra lleva los pasos de los dos flujos; la vista enseña los del elegido (FLOWS) y marca su último.

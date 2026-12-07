@@ -50,7 +50,7 @@
 //   POST /:id/escalation { key } → vincularla a ese escalado: Remedy (y Jira con el Sandbox) → { ok, key, vendor, jira, warning? }
 //   GET  /:id/escalate  → { check, draft }  (abrir Escalar: las notas que pide y las que
 //                         faltan, escalate.js, y mi borrador, o null)
-//   POST /:id/escalate  { mode, dest, …, step } → { ok, sent: false }
+//   POST /:id/escalate  { mode, dest, …, step } → { ok, sent: false } (escalar) | { ok, sent: true, key, vendor, jira, warning? } (unir: escribe en Remedy)
 //                         (lo comprueba otra vez y borra el borrador)
 //   PUT  /:id/escalate/draft { mode, dest, …, step } → { at }
 //   POST /:id/transfer  { to, comment } → { ok }  (a un compañero; el motivo, obligatorio, queda como nota)

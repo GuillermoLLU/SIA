@@ -1,7 +1,8 @@
 // Escalar una issue: el asistente por pasos encima de la pantalla de trabajo (escalate-form.js
 // pinta; aquí el cableado), con el comportamiento de Resolver: las piezas comunes (ui/wizard.js),
 // el borrador solo en la BBDD local y el cierre por fases. Al acabar se queda con el ticket a la
-// vista hasta cerrar. De momento no sale nada hacia Remedy ni Jira: al cerrar, la vista avisa (onEscalated).
+// vista hasta cerrar. Unir escribe en Remedy (y, con el Sandbox, comenta en el Jira); escalar aún no sale hacia
+// Remedy ni Jira. Al cerrar, la vista avisa (onEscalated, con lo que ha devuelto el bridge).
 import { onEscape } from '../ui/dialog.js';
 import { esc } from '../ui/html.js';
 import { BACK_ARROW, NEXT_ARROW, slideStep, lockSteps, flashEmpty, fadeOut as fade, runPhases } from '../ui/wizard.js';
@@ -14,7 +15,7 @@ import { hasFiles } from './chip-drag.js';
 const AUTOSAVE_MS = 800;   // el mismo que Resolver
 
 // root: la vista de Issues; api: issues-api.js; dialogs: ui/dialog.js (los avisos); dests y tickets: el
-// catálogo y los escalados abiertos (de prueba), sobre los que se buscan las coincidencias; onEscalated(target, mode): ya escalada o unida, al cerrar.
+// catálogo y los escalados abiertos (de prueba), sobre los que se buscan las coincidencias; onEscalated(target, mode, result): ya escalada o unida, al cerrar.
 export const createEscalator = (root, { api, dialogs, toast, dests, tickets, onEscalated }) => {
   let opened = null, issue = null, check = null, found = [], offEscape = null, closeIt = null, timer = null, done = null;
   // los del motivo: de momento solo se listan (no van al borrador ni salen de SIA); las imágenes van
@@ -209,7 +210,8 @@ export const createEscalator = (root, { api, dialogs, toast, dests, tickets, onE
     if (link && !complete(f, FEED)) { send.disabled = false; return; }
     const id = opened, fields = values(f);
     if (autosave) { clearTimeout(autosave); autosave = null; saveNow(f); }
-    const work = (async () => { await saving; await api.escalate(id, fields); })();
+    let result = null;
+    const work = (async () => { await saving; result = await api.escalate(id, fields); })();
     work.catch(() => {});
     for (const b of f.querySelectorAll('footer .lab-btn')) b.hidden = true;
     f.querySelector('.rv-steps').hidden = true;
@@ -240,9 +242,9 @@ export const createEscalator = (root, { api, dialogs, toast, dests, tickets, onE
     if (!f.isConnected) return;
     // queda a la vista lo hecho y el ticket, hasta que se cierre
     await fadeOut(loader);
-    done = { target: targetOf(fields, dests), mode: fields.mode };
+    done = { target: targetOf(fields, dests), mode: fields.mode, result };
     const box = f.querySelector('[data-esc-done]');
-    box.innerHTML = doneHtml(resultTicket(fields, dests), done.target, done.mode, issue.status === 'RESOLVED');
+    box.innerHTML = doneHtml(resultTicket(fields, dests), done.target, done.mode, issue.status === 'RESOLVED', result);
     box.hidden = false;
     const closeBtn = f.querySelector('[data-esc-close]');
     closeBtn.hidden = false;
@@ -255,7 +257,7 @@ export const createEscalator = (root, { api, dialogs, toast, dests, tickets, onE
     done = null;
     root.querySelector('.iss-modal')?.classList.add('closing');
     await new Promise((ok) => setTimeout(ok, 400));
-    onEscalated(d.target, d.mode);
+    onEscalated(d.target, d.mode, d.result);
   };
   // Copiar el ticket o el asunto del chat N3: el botón lo confirma un momento y vuelve a su texto.
   const copy = async (btn) => {
@@ -429,7 +431,7 @@ export const createEscalator = (root, { api, dialogs, toast, dests, tickets, onE
     clearTimeout(detailTimer); offDetail?.(); offDetail = null;
     for (const x of files) if (x.url) URL.revokeObjectURL(x.url);   // las miniaturas, fuera de memoria
     files = [];
-    if (done) { const d = done; done = null; onEscalated(d.target, d.mode); }
+    if (done) { const d = done; done = null; onEscalated(d.target, d.mode, d.result); }
   };
 
   // Empezar por el paso 1: el modal ya está abierto y en su cuerpo, antes que nada, se buscan los
