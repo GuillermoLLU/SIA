@@ -918,7 +918,7 @@ test('POST /:id/chase: reclamar respuesta deja la nota interna y, con el Sandbox
   const r = await s.call('POST', ['INC40', 'chase'], { note: 'Reclamado a Proveedor: ¿hay novedades?', message: '¿hay novedades?' });
   assert.deepEqual(r.body, { id: 9, remedy: true, jira: 'commented', key: 'SISUPAC-9211' });
   assert.deepEqual(s.calls.find(([fn]) => fn === 'platform_add_issue_note')[1], { p_issue: 'INC40', p_body: 'Reclamado a Proveedor: ¿hay novedades?', p_visibility: 'internal', p_tag: null });
-  assert.deepEqual(comments, [['SISUPAC-9211', 'Reclamación de soporte por INC40: ¿hay novedades?']], 'en el primer Jira del número de proveedor');
+  assert.deepEqual(comments, [['SISUPAC-9211', 'Reclamación de soporte por INC40:\n\n¿hay novedades?']], 'en el primer Jira del número de proveedor');
   // sin el Sandbox, o sin Jira en el número de proveedor: solo la nota
   const off = setup([], { issues, jiraApi: fakeJira(comments) });
   assert.equal((await off.call('POST', ['INC40', 'chase'], { note: 'n', message: 'm' })).body.jira, 'skipped');

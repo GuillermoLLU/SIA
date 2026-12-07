@@ -34,8 +34,9 @@ test('obligatorios: el primero que falte', () => {
   assert.deepEqual(readAction('resolve', { note: 'Se relanzó', what: 'Se paró' }), { missing: 'Categoría de cierre' });
 });
 
-test('el botón de enviar empieza apagado y solo se enciende con todos los obligatorios', () => {
-  assert.match(actionForm('chase', 'INC1'), /type="submit"[^>]*disabled/);
+test('el botón de enviar empieza apagado (salvo con lo obligatorio ya escrito de serie) y solo se enciende con todos los obligatorios', () => {
+  assert.match(actionForm('contact', 'INC1'), /type="submit"[^>]*disabled/);
+  assert.doesNotMatch(actionForm('chase', 'INC1'), /type="submit"[^>]*disabled/, 'reclamar trae su mensaje de serie');
   assert.equal(isComplete('chase', { message: '  ' }), false);
   assert.equal(isComplete('chase', { message: '¿Hay novedades?' }), true);
 });
@@ -57,6 +58,9 @@ test('el mensaje al centro, como nota pública', () => {
 test('reclamar: su ventana, con el aviso de dónde queda (Seguimiento, Remedy y, con el Sandbox, su Jira)', () => {
   const html = actionForm('chase', 'INC<1>');
   assert.match(html, /<h3>Reclamar respuesta<\/h3><span>INC&lt;1&gt;<\/span>/);
-  assert.match(html, /<textarea id="iss-f-message" name="message" rows="5"><\/textarea>/);
+  // con el mensaje de serie, que se puede retocar; ya se puede reclamar
+  assert.ok(html.includes('<textarea id="iss-f-message" name="message" rows="5">Hola,\n\nHay alguna novedad con respecto a esta incidencia? Nos podríais actualizar?\n\nGracias</textarea>'));
+  assert.ok(html.includes('<button type="submit" class="lab-btn primary">Reclamar</button>'), 'sin desactivar');
+  assert.ok(actionForm('contact', 'INC1').includes('class="lab-btn primary" disabled>'), 'sin mensaje de serie, apagado hasta escribir');
   assert.match(html, /Queda como nota en Seguimiento y en Remedy; con el Sandbox, también como comentario en su Jira/);
 });

@@ -9,6 +9,9 @@
 import { esc } from '../ui/html.js';
 import { thirdOf } from './format.js';
 
+// El mensaje de serie de «Reclamar respuesta» a quien la tiene parada (el técnico lo puede retocar)
+export const CHASE_MESSAGE = ['Hola,', '', 'Hay alguna novedad con respecto a esta incidencia? Nos podríais actualizar?', '', 'Gracias'].join('\n');
+
 export const ACTIONS = {
   resolve: {
     label: 'Resolver', title: 'Resolver la incidencia', ok: 'Resolver',
@@ -55,21 +58,22 @@ export const ACTIONS = {
   transfer: {
     label: 'Traspasar',
   },
-  // insistir a quien la tiene parada (proveedor, cliente, el equipo al que se escaló)
+  // insistir a quien la tiene parada (proveedor, cliente, el equipo al que se escaló), con un mensaje de serie que se puede retocar
   chase: {
     label: 'Reclamar respuesta', title: 'Reclamar respuesta', ok: 'Reclamar',
     notice: 'Queda como nota en Seguimiento y en Remedy; con el Sandbox, también como comentario en su Jira.',
     fields: [
-      { name: 'message', label: 'Qué le reclamas', kind: 'text', required: true },
+      { name: 'message', label: 'Qué le reclamas', kind: 'text', required: true, value: CHASE_MESSAGE },
     ],
   },
 };
 
+// value: lo que trae escrito de serie
 const field = (f) => {
   const id = `iss-f-${f.name}`;
   const label = `<span>${f.label}${f.required ? '' : ' <i>(opcional)</i>'}</span>`;
   const hint = f.hint ? `<small>${f.hint}</small>` : '';
-  const input = f.kind === 'text' ? `<textarea id="${id}" name="${f.name}" rows="${f.rows || 5}"></textarea>` : `<input id="${id}" name="${f.name}" />`;
+  const input = f.kind === 'text' ? `<textarea id="${id}" name="${f.name}" rows="${f.rows || 5}">${esc(f.value || '')}</textarea>` : `<input id="${id}" name="${f.name}"${f.value ? ` value="${esc(f.value)}"` : ''} />`;
   return `<label class="iss-field" for="${id}">${label}${input}${hint}</label>`;
 };
 
@@ -80,7 +84,7 @@ export const actionForm = (key, issueId) => {
     ${a.fields.map(field).join('')}
     ${a.notice ? `<p class="iss-act-note">${a.notice}</p>` : ''}
     <p class="iss-act-err" hidden></p>
-    <footer><button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="submit" class="lab-btn primary" disabled>${a.ok}</button></footer>
+    <footer><button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="submit" class="lab-btn primary"${a.fields.some((f) => f.required && !f.value) ? ' disabled' : ''}>${a.ok}</button></footer>
   </form>`;
 };
 

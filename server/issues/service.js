@@ -404,7 +404,7 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       const key = jiraKey(issue.vendorTicket)?.key;
       let jira = 'skipped';
       if (key && jiraComments() && jiraApi.ready()) {
-        try { await jiraApi.comment(key, `Reclamación de soporte por ${issue.id}: ${message.trim()}`); jira = 'commented'; } catch (e) { warnings.push(`Reclamación anotada, pero no se pudo comentar en ${key}: ${e.message}`); }
+        try { await jiraApi.comment(key, `Reclamación de soporte por ${issue.id}:\n\n${message.trim()}`); jira = 'commented'; } catch (e) { warnings.push(`Reclamación anotada, pero no se pudo comentar en ${key}: ${e.message}`); }
       }
       return { id: saved.id, remedy: saved.remedy, jira, ...(key ? { key } : {}), ...(warnings.length ? { warning: warnings.join(' ') } : {}) };
     },
