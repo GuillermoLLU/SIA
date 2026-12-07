@@ -371,13 +371,13 @@ test('abrir Escalar: las notas que pide y las que faltan; el borrador va y vuelv
   assert.equal((await call('GET', ['INC8', 'escalate'])).body.check.analysis.text, 'hecho');
   assert.equal((await call('POST', ['INC10', 'escalate'], ESC)).status, 409);
   assert.deepEqual((await call('PUT', ['INC7', 'escalate', 'draft'], ESC)).body, { at: 'at' });
-  assert.deepEqual((await call('GET', ['INC7', 'escalate'])).body.draft, { mode: 'escalate', dest: 'sisupac', destOther: '', linked: '', linkedOther: '', reason: 'Timeouts', jiraPriority: '', sent: '', mins: '', comment: '', target: '', step: 4 });
+  assert.deepEqual((await call('GET', ['INC7', 'escalate'])).body.draft, { mode: 'escalate', dest: 'sisupac', destOther: '', linked: '', linkedOther: '', reason: 'Timeouts', jiraPriority: '', sent: '', mins: '', comment: '', target: '', jiraFound: '', step: 4 });
   assert.equal((await call('GET', ['INC7', 'resolve'])).body.draft, null);   // el de Resolver es otro
   assert.equal((await call('PUT', ['INC7', 'escalate', 'draft'], { step: '9' })).status, 400);
   assert.equal((await call('POST', ['INC7', 'escalate'], { ...ESC, reason: ' ' })).status, 400);
-  assert.deepEqual((await call('POST', ['INC7', 'escalate'], ESC)).body, { ok: true, sent: false, note: true, notified: true });
+  assert.deepEqual((await call('POST', ['INC7', 'escalate'], ESC)).body, { ok: true, sent: false, note: true, notified: true, background: 'added' });
   assert.equal((await call('GET', ['INC7', 'escalate'])).body.draft, null);
-  assert.deepEqual((await call('POST', ['INC9', 'escalate'], ESC)).body, { ok: true, sent: false, note: true, notified: false });   // Resuelta: por la causa raíz
+  assert.deepEqual((await call('POST', ['INC9', 'escalate'], ESC)).body, { ok: true, sent: false, note: true, notified: false, background: 'added' });   // Resuelta: por la causa raíz
 });
 
 test('Escalar y su borrador, solo en una issue mía que no espere ya a un tercero', async () => {
@@ -865,7 +865,7 @@ test('resolver deja la nota [RESOLUCION] con la nota de cierre; escalar desde ce
   assert.deepEqual(res, [['RESOLUCION', 'Se relanza', 'internal']]);
   const e = setup([], { issues: ESC_ISSUES });
   await e.call('POST', ['INC7', 'escalate'], { ...ESC, target: 'SISUPAC · N3', jiraPriority: 'CRITICAL' });
-  const esc = e.calls.filter(([fn]) => fn === 'platform_add_issue_note').map(([, a]) => [a.p_tag, a.p_body]);
+  const esc = e.calls.filter(([fn, a]) => fn === 'platform_add_issue_note' && a.p_tag !== 'ANTECEDENTES').map(([, a]) => [a.p_tag, a.p_body]);
   assert.deepEqual(esc, [['NUEVO ESCALADO', 'Escalada a SISUPAC · N3 (prioridad del Jira: CRITICAL). Timeouts'],
     [null, `Hello,
 
@@ -1011,4 +1011,21 @@ test('resolver exige la categorización completa, con título: Resolver lo dice 
   // sin el catálogo de Remedy, solo el título
   const csv = setup([], { issues: bare, catalogs: null });
   assert.deepEqual((await csv.call('GET', ['INC70', 'resolve'])).body.check.categorization, ['Título']);
+});
+
+test('crear un escalado nuevo completa la nota [ANTECEDENTES] con lo buscado en Jira: la mía y en plazo se edita; si no, una nueva', async () => {
+  const mine = { id: 21, author_id: 'u-ana', author_name: 'Ana López', tag: 'ANTECEDENTES', body: 'Antecedentes: ninguno en los últimos 3 meses.', visibility: 'internal', created_at: '2026-10-04T10:00:00Z', edited_at: null };
+  const s = setup([], { issues: ESC_ISSUES, teamNotes: [mine] });
+  const r = await s.call('POST', ['INC7', 'escalate'], { ...ESC, jiraFound: 'SISUPAC-9211,ITSMECOM-5804475' });
+  assert.equal(r.body.background, 'edited');
+  const line = 'Antecedentes en Jira (al escalar): 2 escalados parecidos (SISUPAC-9211, ITSMECOM-5804475), ninguno del mismo problema: se crea uno nuevo.';
+  assert.deepEqual(s.calls.find(([fn]) => fn === 'platform_edit_issue_note')[1], { p_note: 21, p_body: 'Antecedentes: ninguno en los últimos 3 meses.' + String.fromCharCode(10) + line });
+  assert.ok(s.writes.some((w) => w[0] === 'nota' && w[2]['Detailed Description'].startsWith('[ANTECEDENTES] Antecedentes: ninguno') && w[2]['Detailed Description'].endsWith(line)), 'en Remedy, como nota nueva');
+  // de otra persona (o pasado el plazo): una nueva, con lo que decía
+  const other = setup([], { issues: ESC_ISSUES, teamNotes: [{ ...mine, author_id: 'u-luis' }] });
+  assert.equal((await other.call('POST', ['INC7', 'escalate'], ESC)).body.background, 'added');
+  assert.equal(other.calls.filter(([fn]) => fn === 'platform_edit_issue_note').length, 0);
+  const added = other.calls.filter(([fn, a]) => fn === 'platform_add_issue_note' && a.p_tag === 'ANTECEDENTES');
+  assert.equal(added.length, 1);
+  assert.ok(added[0][1].p_body.endsWith('Antecedentes en Jira (al escalar): ningún escalado del mismo problema.'));
 });

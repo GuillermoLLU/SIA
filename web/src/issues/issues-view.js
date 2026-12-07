@@ -338,7 +338,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
     crossfade(() => { if (fresh) { data = fresh; now = new Date(); } renderDesk(); root.scrollTop = 0; });
     toast?.(mode === 'link'
       ? result?.warning || `Unida a ${target}${rootCause ? '' : ': Pendiente de proveedor y centro avisado'} en Remedy${result?.jira === 'commented' ? ', y comentado en el Jira' : ''}.`
-      : result?.warning || `Escalada a ${target}${rootCause ? ' por la causa raíz' : ''}: nota [NUEVO ESCALADO]${rootCause ? '' : ', aviso al centro y Pendiente (proveedor)'} en Remedy. El Jira aún no se crea (falta conectar SIGLO).`);
+      : result?.warning || `Escalada a ${target}${rootCause ? ' por la causa raíz' : ''}: nota [NUEVO ESCALADO]${rootCause ? '' : ', aviso al centro y Pendiente (proveedor)'}${result?.background ? ', y los antecedentes con lo buscado en Jira' : ''} en Remedy. El Jira aún no se crea (falta conectar SIGLO).`);
   } });
 
   const openAction = async (key) => {

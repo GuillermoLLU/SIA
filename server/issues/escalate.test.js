@@ -31,7 +31,7 @@ test('solo en críticas, también la evaluación de mayor incidente, después de
 });
 
 test('el borrador: solo texto y un modo y un paso conocidos', () => {
-  assert.deepEqual(cleanEscalate({ dest: 'era', step: '6', mins: 'form,logs', extra: 'x' }), { mode: 'escalate', dest: 'era', destOther: '', linked: '', linkedOther: '', reason: '', jiraPriority: '', sent: '', mins: 'form,logs', comment: '', target: '', step: 6 });
+  assert.deepEqual(cleanEscalate({ dest: 'era', step: '6', mins: 'form,logs', extra: 'x' }), { mode: 'escalate', dest: 'era', destOther: '', linked: '', linkedOther: '', reason: '', jiraPriority: '', sent: '', mins: 'form,logs', comment: '', target: '', jiraFound: '', step: 6 });
   for (const bad of [null, [], { mode: 'otro' }, { step: '7' }, { reason: 7 }, { mins: ['form'] }]) assert.throws(() => cleanEscalate(bad), { status: 400 });
   assert.throws(() => cleanEscalate({ reason: 'x'.repeat(20_001) }), /pasa de/);
 });
@@ -46,4 +46,14 @@ test('confirmar: sin las notas no se escala ni se une; y lo que no puede faltar'
   assert.throws(() => checkEscalate(issue(), cleanEscalate({ reason: 'x' })), /a qué equipo/);
   assert.throws(() => checkEscalate(issue(), cleanEscalate({ dest: 'other', reason: 'x' })), /a qué equipo/);
   assert.throws(() => checkEscalate(issue(), cleanEscalate({ dest: 'era' })), /qué pasa/);
+});
+
+test('antecedentes en Jira al escalar: la línea, y cambiarla si ya estaba', async () => {
+  const { jiraBackgroundLine, withJiraBackground } = await import('./escalate.js');
+  assert.equal(jiraBackgroundLine(''), 'Antecedentes en Jira (al escalar): ningún escalado del mismo problema.');
+  assert.equal(jiraBackgroundLine('A-1, A-1'), 'Antecedentes en Jira (al escalar): un escalado parecido (A-1), ninguno del mismo problema: se crea uno nuevo.');
+  const nl = String.fromCharCode(10);
+  const once = withJiraBackground('Sin antecedentes.', jiraBackgroundLine(''));
+  assert.equal(withJiraBackground(once, jiraBackgroundLine('B-2')), 'Sin antecedentes.' + nl + jiraBackgroundLine('B-2'), 'otro escalado: se cambia la línea');
+  assert.equal(withJiraBackground('', jiraBackgroundLine('')), jiraBackgroundLine(''));
 });

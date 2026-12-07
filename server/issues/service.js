@@ -9,7 +9,7 @@ import { today, history, dayKey } from './stats.js';
 import { cleanFields, cleanFile, MAX_IMAGES, MAX_TEXT, fail } from './draft.js';
 import { resolveDraft, checkResolve, OPEN, lastByKey } from './resolve.js';
 import { CATEGORIES } from './categories.js';
-import { escalateCheck, checkEscalate, cleanEscalate, ESCALABLE, NEW_TAG, newEscalationNote } from './escalate.js';
+import { escalateCheck, checkEscalate, cleanEscalate, ESCALABLE, NEW_TAG, newEscalationNote, jiraBackgroundLine, withJiraBackground } from './escalate.js';
 import { timeline } from './timeline.js';
 import { editProblem, withTeamNotes, remedyNote, tagProblem } from './notes.js';
 import { forGroups, originArg } from './origin.js';
@@ -78,6 +78,27 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
     return issue;
   };
   // Escalar, igual, en una que se trabaja o ya Resuelta (por la causa raíz)
+  // Al crear un escalado nuevo: la nota [ANTECEDENTES] de «Buscar relaciones», con lo buscado en Jira al escalar
+  // (escalate.js). La de SIA se edita si es mía y está en plazo (notes.js editProblem); si no (de otra persona, pasado
+  // el plazo o solo en Remedy), se deja una nueva con lo que decía y lo de Jira. En Remedy, que no edita notas, va como
+  // una nueva → { how: 'edited' | 'added', warning? }
+  const completeBackground = async ({ user, accessToken: jwt }, issue, jiraFound) => {
+    const line = jiraBackgroundLine(jiraFound);
+    const mineNow = (await platform.rpc(jwt, 'platform_issue_notes', { p_issue: issue.id }))
+      .filter((n) => n.tag === 'ANTECEDENTES' && !editProblem(n, user.id, now()))
+      .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0];
+    if (mineNow) {
+      const body = withJiraBackground(mineNow.body, line);
+      await platform.rpc(jwt, 'platform_edit_issue_note', { p_note: mineNow.id, p_body: body });
+      try { await source.note(issue.id, remedyNote({ body, visibility: 'internal', tag: 'ANTECEDENTES' })); } catch (e) {
+        return { how: 'edited', warning: `Antecedentes completados en SIA, pero no en Remedy: ${e.message}` };
+      }
+      return { how: 'edited' };
+    }
+    const before = escalateCheck(issue).background?.text || '';
+    const saved = await addNote({ user, accessToken: jwt }, issue.id, { body: withJiraBackground(before, line), visibility: 'internal', tag: 'ANTECEDENTES' });
+    return { how: 'added', ...(saved.warning ? { warning: saved.warning } : {}) };
+  };
   // Lo que le falta a su categorización para resolverla (categorization.js): con el catálogo de Remedy si lo hay; si no se
   // puede leer, solo el título
   const categorizationGaps = async (issue) => {
@@ -644,7 +665,9 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
         if (issue.status !== 'RESOLVED') {
           try { await source.write(id, { Status: 'Pending', Status_Reason: VENDOR_REASON }); } catch (e) { warnings.push(`Nota anotada, pero no pasó a Pendiente en Remedy: ${e.message}`); }
         }
-        done = { ...done, note: true, notified: !!notice, ...(warnings.length ? { warning: warnings.join(' ') } : {}) };
+        const background = await completeBackground(who, issue, fields.jiraFound);
+        if (background.warning) warnings.push(background.warning);
+        done = { ...done, note: true, notified: !!notice, background: background.how, ...(warnings.length ? { warning: warnings.join(' ') } : {}) };
       }
       if (fields.mode === 'link') {
         const issue = await escalable(who, id);

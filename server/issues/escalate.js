@@ -27,8 +27,9 @@ export const ESCALABLE = new Set(['ASSIGNED', 'IN_PROGRESS', 'RESOLVED']);
 // Lo que escribe el técnico (escalate-form.js), todo texto, y el paso en el que va.
 // mins: lo mínimo del destino que ha confirmado, separado por comas; comment: lo que se comenta en
 // el ticket al unirla (nutrir).
-// target: el nombre del destino, como lo enseña la web (el catálogo está en la web), para la nota [NUEVO ESCALADO].
-const FIELDS = ['dest', 'destOther', 'linked', 'linkedOther', 'reason', 'jiraPriority', 'sent', 'mins', 'comment', 'target'];
+// target: el nombre del destino, como lo enseña la web (el catálogo está en la web), para la nota [NUEVO ESCALADO];
+// jiraFound: las claves de los escalados parecidos que encontró la búsqueda en Jira al abrir Escalar (separadas por comas).
+const FIELDS = ['dest', 'destOther', 'linked', 'linkedOther', 'reason', 'jiraPriority', 'sent', 'mins', 'comment', 'target', 'jiraFound'];
 const MODES = ['escalate', 'link'];
 const STEPS = [1, 2, 3, 4, 5, 6];   // el 6: nutrir, al unir
 
@@ -70,4 +71,19 @@ export const NEW_TAG = 'NUEVO ESCALADO';
 export const newEscalationNote = (f) => {
   const to = f.target.trim() || (f.dest === 'other' ? f.destOther.trim() : f.dest.trim());
   return `Escalada a ${to}${f.jiraPriority.trim() ? ` (prioridad del Jira: ${f.jiraPriority.trim()})` : ''}. ${f.reason.trim()}`;
+};
+
+// Al crear un escalado nuevo, la nota [ANTECEDENTES] (la deja «Buscar relaciones») se completa con lo buscado en Jira al
+// escalar: si encontró escalados parecidos (ninguno del mismo problema: por eso se escala de nuevo) o ninguno.
+// jiraFound: sus claves, separadas por comas. Si la nota ya lo decía (otro escalado), se cambia esa línea.
+const JIRA_LINE = 'Antecedentes en Jira (al escalar):';
+export const jiraBackgroundLine = (jiraFound) => {
+  const keys = [...new Set(String(jiraFound || '').split(',').map((k) => k.trim()).filter(Boolean))];
+  return keys.length
+    ? `${JIRA_LINE} ${keys.length === 1 ? 'un escalado parecido' : `${keys.length} escalados parecidos`} (${keys.join(', ')}), ninguno del mismo problema: se crea uno nuevo.`
+    : `${JIRA_LINE} ningún escalado del mismo problema.`;
+};
+export const withJiraBackground = (text, line) => {
+  const kept = String(text || '').split('\n').filter((l) => !l.startsWith(JIRA_LINE)).join('\n').trim();
+  return kept ? `${kept}\n${line}` : line;
 };
