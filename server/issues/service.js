@@ -7,7 +7,7 @@ import { loadRules, ruleById } from './rules.js';
 import { deskOf, brief, canTake, MAX_DOING } from './desk.js';
 import { today, history, dayKey } from './stats.js';
 import { cleanFields, cleanFile, MAX_IMAGES, MAX_TEXT, fail } from './draft.js';
-import { resolveDraft, checkResolve, OPEN, lastByKey } from './resolve.js';
+import { resolveDraft, checkResolve, OPEN, lastByKey, resolvedValues } from './resolve.js';
 import { escalateCheck, checkEscalate, cleanEscalate, ESCALABLE, NEW_TAG, newEscalationNote, jiraBackgroundLine, withJiraBackground, n3Categorization } from './escalate.js';
 import { timeline } from './timeline.js';
 import { editProblem, withTeamNotes, remedyNote, tagProblem } from './notes.js';
@@ -540,9 +540,15 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       const fields = checkResolve(issue, cleanFields(body));
       const gaps = await categorizationGaps(issue);
       if (gaps.length) throw fail('Para resolver falta la categorización: complétala en la pestaña Categorización.', 409);
+      // en Remedy, Resuelta con «acción adicional innecesaria» y la nota de cierre como resolución (resolve.js); si
+      // Remedy no lo acepta, no se resuelve (ni la nota)
+      let resolved = false;
+      try { resolved = await source.write(id, resolvedValues(fields.note)); } catch (e) {
+        throw fail(`Remedy no la ha resuelto: ${e.message}`, e.status || 503);
+      }
       const saved = await addNote(who, id, { body: fields.note.trim(), visibility: 'internal', tag: 'RESOLUCION' });
       quiet((d) => d.drop(who.user.id, id));
-      return { ok: true, sent: false, note: true, ...(saved.warning ? { warning: saved.warning } : {}) };
+      return { ok: true, sent: false, note: true, resolved, ...(saved.warning ? { warning: saved.warning } : {}) };
     },
     // el borrador de Resolver de quien lo escribe (drafts.js), en la BBDD local
     async saveDraft(who, id, body) {

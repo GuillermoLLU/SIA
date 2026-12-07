@@ -93,3 +93,8 @@ export const checkResolve = (issue, fields) => {
   if (empty) throw fail(`Falta: ${empty[1]}`);
   return out;
 };
+
+// Al resolver, en Remedy: Resuelta, con el motivo «acción adicional innecesaria» (No Further Action Required) y la nota
+// de cierre como su resolución (Remedy la exige para resolver)
+export const NO_FURTHER_ACTION = 'No Further Action Required';
+export const resolvedValues = (note) => ({ Status: 'Resolved', Status_Reason: NO_FURTHER_ACTION, Resolution: String(note || '').trim() });

@@ -325,7 +325,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
     const fresh = await api.desk().catch(() => null);
     closeAction();
     crossfade(() => { if (fresh) { data = fresh; now = new Date(); } renderDesk(); root.scrollTop = 0; });
-    toast?.('Nota de resolución ([RESOLUCION]) anotada en Remedy. El resto del cierre aún no sale hacia Remedy (falta conectar SIGLO).');
+    toast?.('Resuelta en Remedy (acción adicional innecesaria), con la nota [RESOLUCION]. El mensaje al centro aún no sale (falta conectar SIGLO).');
   } });
 
   // Escalar vive en su módulo (escalate-view.js), con el catálogo y los tickets abiertos de prueba

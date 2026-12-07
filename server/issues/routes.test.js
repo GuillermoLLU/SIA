@@ -340,7 +340,7 @@ test('confirmar Resolver: lo comprueba todo otra vez y, si cumple, borra el borr
   assert.equal((await call('POST', ['INC4', 'resolve'], { ...SEND, lang: 'xx' })).status, 400);
   assert.equal((await call('POST', ['INC4', 'resolve'], 'texto')).status, 400);
   assert.notEqual((await call('GET', ['INC4', 'resolve'])).body.draft, null);   // nada de eso borra el borrador
-  assert.deepEqual((await call('POST', ['INC4', 'resolve'], SEND)).body, { ok: true, sent: false, note: true });
+  assert.deepEqual((await call('POST', ['INC4', 'resolve'], SEND)).body, { ok: true, sent: false, note: true, resolved: true });
   assert.equal((await call('GET', ['INC4', 'resolve'])).body.draft, null);
 });
 
@@ -387,7 +387,7 @@ test('sin la BBDD de borradores, Resolver sigue: se abre sin borrador, se confir
     const put = await call('PUT', ['INC4', 'draft'], SEND);
     assert.equal(put.status, 503);
     assert.match(put.body.error, /BBDD local de borradores/);
-    assert.deepEqual((await call('POST', ['INC4', 'resolve'], SEND)).body, { ok: true, sent: false, note: true });
+    assert.deepEqual((await call('POST', ['INC4', 'resolve'], SEND)).body, { ok: true, sent: false, note: true, resolved: true });
   }
 });
 
@@ -922,7 +922,7 @@ test('una escalada (Pendiente) de mi mesa se puede resolver: abre Resolver y dej
   const issues = [...RES, issue('INC50', { ...ANA, status: 'PENDING', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD', vendorTicket: 'SISUPAC-9211' })];
   const s = setup([], { issues });
   assert.equal((await s.call('GET', ['INC50', 'resolve'])).status, 200);
-  assert.deepEqual((await s.call('POST', ['INC50', 'resolve'], SEND)).body, { ok: true, sent: false, note: true });
+  assert.deepEqual((await s.call('POST', ['INC50', 'resolve'], SEND)).body, { ok: true, sent: false, note: true, resolved: true });
   assert.equal(s.calls.find(([fn]) => fn === 'platform_add_issue_note')[1].p_tag, 'RESOLUCION');
 });
 
@@ -1043,4 +1043,15 @@ test('unir o vincular a un escalado de un N3 también lo categoriza como bug del
   assert.equal((await vincular.call('POST', ['INC30', 'escalation'], { key: 'SISUPAC-9211', level: 'N3' })).body.categorized, true);
   assert.deepEqual(vincular.writes.filter((w) => w[0] === 'INC30').at(-1), ['INC30', BUG]);
   assert.equal((await setup([], { issues: GROUP, jiraApi: fakeJira() }).call('POST', ['INC30', 'escalation'], { key: 'SISUPAC-9211' })).body.categorized, undefined, 'sin nivel, no');
+});
+
+test('resolver la pasa a Resuelta en Remedy, con «acción adicional innecesaria» y la nota de cierre como resolución; si Remedy no la acepta, ni la nota', async () => {
+  const s = setup([], { issues: RES });
+  await s.call('POST', ['INC4', 'resolve'], SEND);
+  assert.deepEqual(s.writes.filter((w) => w[0] === 'INC4'), [['INC4', { Status: 'Resolved', Status_Reason: 'No Further Action Required', Resolution: 'Se relanza' }]]);
+  const refused = setup([], { issues: RES, remedyFails: 'Remedy: no' });
+  const r = await refused.call('POST', ['INC4', 'resolve'], SEND);
+  assert.deepEqual([r.status, r.body.error], [400, 'Remedy no la ha resuelto: Remedy: no']);
+  assert.equal(refused.calls.filter(([fn]) => fn === 'platform_add_issue_note').length, 0);
+  assert.notEqual((await refused.call('GET', ['INC4', 'resolve'])).body.draft, undefined, 'el borrador sigue');
 });
