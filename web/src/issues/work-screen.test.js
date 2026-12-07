@@ -7,7 +7,7 @@ const issue = (o = {}) => ({ id: 'INC1', text: 'PDA <sin imagen>', priority: 'HI
   vendorTicket: '', changes: [['2026-10-01 10:00', '', 'ASSIGNED']], related: '', prio: false, sisu: false, center: '100', link: '', claimedBy: null, ...o });
 const now = new Date('2026-10-01T12:00:00');
 // la recurrencia que manda el bridge (server/issues/recurrence.js), sin candidatas
-const NO_RECURRENCE = { by: 'center', value: '100', parent: null, children: [], candidates: [], note: 'Sin recurrencia: no hay otras.', editable: false };
+const NO_RECURRENCE = { by: 'center', value: '100', method: { by: 'center', value: '100' }, options: { center: ['100', '200'], module: ['PACKING'] }, parent: null, children: [], candidates: [], note: 'Sin recurrencia: no hay otras.', editable: false };
 
 test('la pantalla: cuatro pestañas (Detalle, Seguimiento, Categorización y Recurrencia), Detalle por defecto, sin análisis de la IA y el texto escapado', () => {
   const html = workScreen({ issue: issue(), recurrence: NO_RECURRENCE, now, mine: false });
@@ -144,7 +144,7 @@ test('Recurrencia: la regla, las candidatas con su familia y, si se puede, sus b
   const recurrence = { ...NO_RECURRENCE, editable: true, candidates: [cand('INC2'), cand('INC3', { parent: 'INC2', root: 'INC2' }), cand('INC4', { blocked: 'INC4 es más nueva: <la padre> es la primera.' })] };
   const html = workScreen({ issue: issue(), recurrence, now, mine: true, tab: 'recurrence' });
   has(html, 'data-wtab="recurrence" aria-selected="true">Recurrencia<span>3</span>');
-  has(html, 'Abiertas del centro <b class="iss-code">100</b> (SGA) <span class="iss-low">· 3</span>');
+  has(html, 'Abiertas del centro <b class="iss-code">100</b> · SGA <span class="iss-low">· 3</span>');
   assert.match(html, /data-recur-link="INC2"[^>]*>Es recurrencia<\/button>/);
   assert.match(html, /<span class="iss-recur-tag">Hija de INC2<\/span><button[^>]*data-recur-link="INC3"[^>]*>Es recurrencia · de INC2<\/button>/);
   assert.doesNotMatch(html, /data-recur-link="INC4"/);
@@ -164,6 +164,6 @@ test('Recurrencia: ya enlazada, o de otra persona, sin botones; en SISU, por mó
   has(other, 'Ninguna otra abierta del mismo problema.');
   has(other, 'Solo se enlaza en una incidencia de tu mesa.');
   assert.doesNotMatch(other, /data-recur-none/);
-  has(workScreen({ issue: issue(), recurrence: { ...NO_RECURRENCE, by: 'module', value: 'PACKING' }, now, mine: false }), 'Abiertas del módulo <b>PACKING</b> (SISU)');
+  has(workScreen({ issue: issue(), recurrence: { ...NO_RECURRENCE, by: 'module', value: 'PACKING' }, now, mine: false }), 'Abiertas del módulo <b>PACKING</b> · SGA');
 });
 

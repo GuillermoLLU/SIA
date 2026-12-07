@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { moduleOf, recurrenceRule, candidatesOf, rootOf, linkProblem, linkedNote, noRecurrenceNote, recurrenceOf } from './recurrence.js';
+import { moduleOf, recurrenceRule, searchRule, searchOptions, candidatesOf, rootOf, linkProblem, linkedNote, noRecurrenceNote, recurrenceOf } from './recurrence.js';
 
 const issue = (id, o = {}) => ({ id, center: '100297', text: id, priority: 'HIGH', status: 'ASSIGNED', sisu: false, reported: '2026-12-02 10:00',
   categorization: { product: ['AYS BR', 'ECOM', 'PACKING'], productName: '', operational: '' }, parent: '', children: [], ...o });
@@ -59,4 +59,26 @@ test('la pestaña: la regla, la familia en Remedy, las candidatas con la suya y 
   assert.equal(r.candidates[0].notes, undefined, 'en breve');
   assert.equal(r.note, 'Sin recurrencia: no hay otras incidencias abiertas del mismo problema en el centro 100297.');
   assert.equal(noRecurrenceNote(issue('S', { sisu: true })), 'Sin recurrencia: no hay otras incidencias abiertas del mismo problema en el módulo PACKING (SISU).');
+});
+
+test('buscar por el otro criterio o por otro valor; sin valor, el de la propia issue; un criterio que no vale, el del método', () => {
+  assert.deepEqual(searchRule(ME, { by: 'module' }), { by: 'module', value: 'PACKING' });
+  assert.deepEqual(searchRule(ME, { by: 'center', value: ' 100999 ' }), { by: 'center', value: '100999' });
+  assert.deepEqual(searchRule(ME, { by: 'otro', value: 'x' }), { by: 'center', value: '100297' });
+  assert.deepEqual(searchRule(ME), recurrenceRule(ME));
+  assert.deepEqual(candidatesOf(ME, ISSUES, { by: 'center', value: '100999' }).map((c) => c.id), ['INC4']);
+  assert.deepEqual(candidatesOf(ME, ISSUES, { by: 'module', value: 'PACKING' }).map((c) => c.id), ['INC1', 'INC2', 'INC4', 'INC6'], 'del mismo módulo, de cualquier centro del mismo origen');
+});
+
+test('searchOptions: los centros y los módulos de las abiertas del mismo origen y los de la propia issue', () => {
+  const opts = searchOptions(ME, [...ISSUES, issue('INC8', { categorization: { product: ['', '', 'ORDERS'] } })]);
+  assert.deepEqual(opts, { center: ['100297', '100999'], module: ['ORDERS', 'PACKING'] });
+});
+
+test('recurrenceOf con otro criterio: lo buscado, el del método aparte y la nota de sin recurrencia, la del método', () => {
+  const r = recurrenceOf(ME, ISSUES, { by: 'center', value: '100999' });
+  assert.deepEqual([r.by, r.value, r.method], ['center', '100999', { by: 'center', value: '100297' }]);
+  assert.deepEqual(r.candidates.map((c) => c.id), ['INC4']);
+  assert.match(r.note, /en el centro 100297/);
+  assert.deepEqual(r.options.center, ['100297', '100999']);
 });

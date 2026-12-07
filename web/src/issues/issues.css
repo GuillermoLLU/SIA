@@ -1058,3 +1058,6 @@ body.top-nav:not(.brand-nav) .iss-work-page { padding-top: calc(var(--topbar-h) 
 .iss-recur-why { margin: 0; font-size: 12px; color: var(--text-low); }
 .iss-recur-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
 .iss-recur-foot small { font-size: 12px; color: var(--text-low); }
+.iss-recur-search { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-bottom: 16px; }
+.iss-recur-search > .iss-field { min-width: 180px; }
+.iss-recur-default { font-size: 12px; color: var(--text-low); padding-bottom: 9px; }

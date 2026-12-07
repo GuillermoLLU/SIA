@@ -573,3 +573,14 @@ test('POST /:id/recurrence: con una más nueva, de otra persona, sin Remedy o si
   assert.equal((await refused.call('POST', ['INC10', 'recurrence'], { to: 'INC1' })).status, 400);
   assert.equal(refused.calls.filter(([fn]) => fn === 'platform_add_issue_note').length, 0, 'sin enlace, sin nota');
 });
+
+test('GET /:id/recurrence: por defecto, el criterio del método; con by y value, el pedido', async () => {
+  const issues = [...REC, issue('INC13', { center: '200' })];
+  const { call } = setup([], { issues });
+  const byDefault = (await call('GET', ['INC10', 'recurrence'])).body;
+  assert.deepEqual([byDefault.by, byDefault.value, byDefault.editable], ['center', '100', true]);
+  assert.deepEqual(byDefault.options.center, ['100', '200']);
+  const other = (await call('GET', ['INC10', 'recurrence'], undefined, 'by=center&value=200')).body;
+  assert.deepEqual([other.by, other.value, other.candidates.map((c) => c.id), other.method], ['center', '200', ['INC13'], { by: 'center', value: '100' }]);
+  assert.equal((await call('GET', ['INC99', 'recurrence'])).status, 404);
+});

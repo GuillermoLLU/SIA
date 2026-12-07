@@ -16,7 +16,7 @@ import { forGroups, originArg } from './origin.js';
 import { teamEscalations } from './escalations.js';
 import { searchIssues } from './search.js';
 import { takeValues, startSteps, START_TAG } from './take.js';
-import { recurrenceOf, linkProblem, linkedNote, rootOf } from './recurrence.js';
+import { recurrenceOf, searchRule, linkProblem, linkedNote, rootOf } from './recurrence.js';
 import { splitTitle, titleMax, cleanCategorization, categorizationValues, catalogFor } from './categorization.js';
 
 const WEEKS = 12;
@@ -236,6 +236,14 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       const f = quiet((d) => d.getImage(who.user.id, id, n), null);
       if (!f) throw fail('No existe.', 404);
       return { name: f.name, type: f.type, data: Buffer.from(f.data).toString('base64') };
+    },
+    // Buscar recurrencia por un criterio (by: center | module) y un valor; sin ellos, el del método
+    // → lo mismo que recurrence en get
+    async recurrence({ user, accessToken: jwt }, id, query = {}) {
+      const { issues, claims } = await snapshot(jwt);
+      const issue = issues.find((i) => i.id === id);
+      if (!issue) throw fail('Esa incidencia ya no está en la foto.', 404);
+      return { ...recurrenceOf(issue, issues, searchRule(issue, query)), editable: deskOf(issues, user, claims).some((i) => i.id === id) };
     },
     // Enlazar como recurrencia de to: en Remedy, hija de la padre de to (la primera) y la nota [RECURRENCIA]
     // → { ok, parent, warning? }
