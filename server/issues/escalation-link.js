@@ -54,16 +54,9 @@ export const reopenTransition = (transitions) => transitions.find((t) => REOPEN.
 
 // El diagnóstico que se propone a partir del Jira resuelto (detail: metrics/jira.js), para que el técnico lo retoque:
 // lo último que dijo el equipo
-// Los comentarios que escribe SIA en el Jira (soporte): reclamar, reabrir, vincular. No son del equipo
-const BY_SUPPORT = /^(Reclamación de soporte|Reabierto por soporte|Se vincula )/;
-// El comentario de cierre: el último del equipo (no de soporte) hasta que se resolvió; sin fecha de resolución, el
-// último del equipo. detail.comments: el más reciente primero → { by, at, text } | null
-export const closingComment = (detail) => {
-  const team = (detail?.comments || []).filter((c) => !BY_SUPPORT.test(String(c.text || '').trim()));
-  const until = detail?.resolved || '';
-  return team.find((c) => !until || !c.at || c.at <= until) || team[0] || null;
-};
-// El diagnóstico que se propone: el comentario de cierre del equipo, tal cual, para retocarlo
+// El comentario de cierre: el último comentario del Jira. detail.comments: el más reciente primero → { by, at, text } | null
+export const closingComment = (detail) => detail?.comments?.[0] || null;
+// El diagnóstico que se propone: el comentario de cierre, tal cual, para retocarlo
 export const diagnosisFromJira = (detail) => closingComment(detail)?.text || '';
 
 // El número de proveedor con la clave delante; si con lo que tenía no cabe, solo la clave
