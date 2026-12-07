@@ -19,7 +19,7 @@ import { searchIssues } from './search.js';
 import { takeValues, startSteps, START_TAG } from './take.js';
 import { recurrenceOf, searchFilters, groupPlan, centerNames, noRecurrenceNote, cardOf } from './recurrence.js';
 import { DONE, PERIODS, periodOf, backgroundOf, groupBackground, groupBackgroundNote, relatedBackgroundNote, noBackgroundNote } from './background.js';
-import { splitTitle, titleMax, cleanCategorization, categorizationValues, catalogFor } from './categorization.js';
+import { splitTitle, titleMax, cleanCategorization, categorizationValues, catalogFor, categorizationMissing } from './categorization.js';
 import { groupEscalations, linkValues, linkNote, jiraComment, ticketOf, isFinal, finalText, DONE_REMEDY, LINK_TAG, LINK_NOTES, LINKABLE, VENDOR_REASON, centerNotice, reopenTransition, diagnosisFromJira, closingComment, withDiagnosisPrefix } from './escalation-link.js';
 
 const WEEKS = 12;
@@ -78,6 +78,13 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
     return issue;
   };
   // Escalar, igual, en una que se trabaja o ya Resuelta (por la causa raíz)
+  // Lo que le falta a su categorización para resolverla (categorization.js): con el catálogo de Remedy si lo hay; si no se
+  // puede leer, solo el título
+  const categorizationGaps = async (issue) => {
+    let catalog = null;
+    try { catalog = await source.catalogs(); } catch { /* sin Remedy ahora: solo el título */ }
+    return categorizationMissing(issue, catalog);
+  };
   const escalable = async (who, id) => {
     const issue = await mine(who, id, 'escalar');
     if (!ESCALABLE.has(issue.status)) throw fail('Esta issue ya espera a un tercero o está cerrada.', 409);
@@ -485,8 +492,10 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
     // una issue de la foto, por id (el chat de una issue)
     find: (id) => source.load().issues.find((i) => i.id === id) || null,
     // Abrir Resolver → { check: lo que hay en Remedy y lo que falta (resolve.js), draft: mi borrador | null }
+    // (check.categorization: lo que falta de su categorización, que también es obligatoria para resolver)
     async startResolve(who, id) {
-      return { check: resolveDraft(await resolvable(who, id)), draft: quiet((d) => d.get(who.user.id, id), null), categories: CATEGORIES };
+      const issue = await resolvable(who, id);
+      return { check: { ...resolveDraft(issue), categorization: await categorizationGaps(issue) }, draft: quiet((d) => d.get(who.user.id, id), null), categories: CATEGORIES };
     },
     // Confirmar: se comprueba todo otra vez y, si cumple, el borrador deja de
     // hacer falta (si no se puede borrar, se queda: no impide resolver). Aún no
@@ -494,7 +503,10 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
     // Al resolver queda la nota [RESOLUCION] (solo la deja Resolver: notes.js) con la nota de cierre; el resto del
     // cierre (el estado y la nota al centro) aún no sale hacia Remedy (falta SIGLO) → { ok, sent: false, note, warning? }
     async resolve(who, id, body) {
-      const fields = checkResolve(await resolvable(who, id), cleanFields(body));
+      const issue = await resolvable(who, id);
+      const fields = checkResolve(issue, cleanFields(body));
+      const gaps = await categorizationGaps(issue);
+      if (gaps.length) throw fail(`Para resolver falta la categorización: ${gaps.join(', ')}. Complétala en la pestaña Categorización.`, 409);
       const saved = await addNote(who, id, { body: fields.note.trim(), visibility: 'internal', tag: 'RESOLUCION' });
       quiet((d) => d.drop(who.user.id, id));
       return { ok: true, sent: false, note: true, ...(saved.warning ? { warning: saved.warning } : {}) };

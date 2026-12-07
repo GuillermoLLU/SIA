@@ -257,7 +257,9 @@ test('POST /csv: carga el cuerpo con el nombre del fichero; sin nombre .csv, 400
 // INC5, mía pero ya resuelta; INC1, de nadie; INC6, mía pero sin diagnóstico.
 const note = (tag) => ({ at: '2026-10-28 10:00', who: 'ANA', text: `[${tag}] hecho` });
 const NOTES = ['SITUACION INICIAL', 'RECURRENCIA', 'ANTECEDENTES', 'ANALISIS', 'DIAGNOSTICO'].map(note);
-const ANA = { assignee: 'ANA LOPEZ GARCIA', category: 'ECOM', worklog: NOTES };
+// la de Ana, con las notas del método y la categorización completa (con título): se puede resolver
+const CATEGORIZED = { summary: '100497 Alta - Lentitud en packing', categorization: { product: ['AYS PL', 'ECOM ZARA', ''], productName: '', operational: 'BUG DEL SISTEMA' } };
+const ANA = { assignee: 'ANA LOPEZ GARCIA', category: 'ECOM', worklog: NOTES, ...CATEGORIZED };
 const RES = [...ISSUES, issue('INC4', { ...ANA, status: 'IN_PROGRESS' }), issue('INC5', { ...ANA, status: 'RESOLVED' }), issue('INC6', { ...ANA, worklog: NOTES.slice(0, -1) })];
 const SEND = { category: 'bug', note: 'Se relanza', what: 'Se paró', how: 'Se relanzó', prevent: 'Corrección pedida', lang: 'es' };
 const b64 = Buffer.from('hola').toString('base64');
@@ -788,7 +790,7 @@ test('POST /:id/escalation: vincularla escribe en Remedy (clave delante, Pendien
   assert.deepEqual(comments, [], 'sin el Sandbox, nada en Jira');
   const sandbox = setup([], { issues: GROUP, jiraApi: fakeJira(comments), jiraComments: () => true });
   assert.equal((await sandbox.call('POST', ['INC30', 'escalation'], { key: 'SISUPAC-9211' })).body.jira, 'commented');
-  assert.match(comments[0][1], /^Se vincula INC30 [(]ECOM[)]: mismo problema/);
+  assert.match(comments[0][1], /^Se vincula INC30 [(]PL[)]: mismo problema/);
 });
 
 test('POST /:id/escalation: sin las notas, de otra persona, fuera del grupo, ya vinculada o si Jira no lo tiene, no', async () => {
@@ -996,4 +998,17 @@ test('reabrir el escalado: con el Sandbox, el Jira vuelve a un estado abierto y 
   const open = setup([], { issues: ESCALATED, jira, jiraApi: { ...doneJira(), detail: async (key) => ({ key, status: 'Backlog', done: false, resolved: '', comments: [] }) }, jiraComments: () => true });
   assert.match((await open.call('POST', ['INC60', 'escalation', 'reopen'], { reason: 'x' })).body.error, /no está resuelto/);
   assert.equal((await setup([], { issues: ESCALATED, jira }).call('POST', ['INC60', 'escalation', 'reopen'], { reason: 'x' })).status, 409, 'sin Jira, no se puede mirar');
+});
+
+test('resolver exige la categorización completa, con título: Resolver lo dice al abrirse y el bridge lo rechaza', async () => {
+  const bare = [...RES, issue('INC70', { ...ANA, summary: '100497 Alta', categorization: { product: ['AYS BR', '', ''], productName: '', operational: '' } })];
+  const s = setup([], { issues: bare });
+  assert.deepEqual((await s.call('GET', ['INC70', 'resolve'])).body.check.categorization, ['Título', 'Producto · nivel 2', 'Producto · nivel 3', 'Nombre de producto', 'Categoría operacional']);
+  assert.deepEqual((await s.call('GET', ['INC4', 'resolve'])).body.check.categorization, [], 'la de Ana, completa');
+  const r = await s.call('POST', ['INC70', 'resolve'], SEND);
+  assert.deepEqual([r.status, r.body.error], [409, 'Para resolver falta la categorización: Título, Producto · nivel 2, Producto · nivel 3, Nombre de producto, Categoría operacional. Complétala en la pestaña Categorización.']);
+  assert.equal(s.calls.filter(([fn]) => fn === 'platform_add_issue_note').length, 0);
+  // sin el catálogo de Remedy, solo el título
+  const csv = setup([], { issues: bare, catalogs: null });
+  assert.deepEqual((await csv.call('GET', ['INC70', 'resolve'])).body.check.categorization, ['Título']);
 });

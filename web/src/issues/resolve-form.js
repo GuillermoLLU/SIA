@@ -161,6 +161,12 @@ export const MISSING = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColo
 export const ALERT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>';
 // La Resolución no es un punto previo: se escribe en el asistente, así que aquí no sale.
 export const notePoint = (n) => `<li class="${n.note ? 'ok' : 'no'}"><i>${n.note ? CHECK : MISSING}</i><span>${n.label}</span><small>${n.note ? `${short(n.note.at)} · ${esc(n.note.who)}` : 'Falta'}</small></li>`;
+// Para resolver, también la categorización completa (con título): sin ella, lo que le falta (missing: [etiqueta]);
+// sin el dato (Escalar), nada
+const categorizationPoint = (missing) => (!missing ? ''
+  : `<li class="${missing.length ? 'no' : 'ok'}"><i>${missing.length ? MISSING : CHECK}</i><span>Categorización</span><small>${missing.length ? `Falta: ${esc(missing.join(', '))} (pestaña Categorización)` : 'Completa'}</small></li>`);
+// ¿Le falta algo para resolver? Las notas del método o la categorización
+export const resolveIsBlocked = (check) => check.missing.length > 0 || (check.categorization?.length ?? 0) > 0;
 // Escalar enseña el mismo aviso con su título y su botón (`chat`: el atributo que lo distingue).
 export const resolveBlocked = (issueId, r, { title = 'Aún no se puede resolver', chat = 'data-resolve-chat' } = {}) => `<div class="rb" role="alertdialog" aria-labelledby="rb-title">
     <div class="rb-head">
@@ -170,7 +176,7 @@ export const resolveBlocked = (issueId, r, { title = 'Aún no se puede resolver'
         <p><b>${esc(issueId)}</b></p>
       </div>
     </div>
-    <ul class="rb-list">${r.notes.filter((n) => n.key !== 'resolution').map(notePoint).join('')}</ul>
+    <ul class="rb-list">${r.notes.filter((n) => n.key !== 'resolution').map(notePoint).join('')}${categorizationPoint(r.categorization)}</ul>
     <footer class="rb-foot">
       <button type="button" class="lab-btn primary" ${chat}>Completar con ayuda de la IA</button>
     </footer>

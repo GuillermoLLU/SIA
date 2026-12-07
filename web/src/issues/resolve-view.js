@@ -2,7 +2,7 @@ import { esc } from '../ui/html.js';
 import { onEscape } from '../ui/dialog.js';
 import { BACK_ARROW, NEXT_ARROW, slideStep, lockSteps, fadeOut as fade, runPhases as phasesIn } from '../ui/wizard.js';
 import { readAction } from './actions.js';
-import { resolveForm, resolveBlocked, resumeStep, stepMissing, MAX_FILE, MAX_IMAGES, imagesDock, sectionImages, noteMeter, phasesHtml, closePhasesHtml, reportHtml, summaryHtml, localShort } from './resolve-form.js';
+import { resolveForm, resolveBlocked, resolveIsBlocked, resumeStep, stepMissing, MAX_FILE, MAX_IMAGES, imagesDock, sectionImages, noteMeter, phasesHtml, closePhasesHtml, reportHtml, summaryHtml, localShort } from './resolve-form.js';
 import { STEPS, LAST } from './resolve-step-list.js';
 import { briefField, acceptsImages, leavesReport } from './resolve-steps.js';
 import { focusIn, flashMissing, onReport, clearCategory, paintCategorySearch, settleCategoryBox, resetCategoryList } from './resolve-focus.js';
@@ -411,7 +411,7 @@ export const createResolver = (root, { api, dialogs, toast, onResolved }) => {
       categories = start.categories;
       images = (start.draft?.images || []).map((im) => ({ ...im, url: null }));
       extras = [];
-      const blocked = start.check.missing.length > 0;
+      const blocked = resolveIsBlocked(start.check);
       root.insertAdjacentHTML('beforeend', `<div class="iss-modal">${blocked ? resolveBlocked(issueId, start.check) : resolveForm(issueId, start.check, categories, start.draft, link)}</div>`);
       offEscape = onEscape(onClose);
       if (blocked) { root.querySelector('[data-resolve-chat]').focus(); return; }

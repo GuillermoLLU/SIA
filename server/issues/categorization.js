@@ -66,6 +66,17 @@ export const missingLevels = (rows, chosen, labels) => {
   });
 };
 
+// Lo que le falta a la categorización de una issue para poder resolverla → [etiqueta]: el título (lo que va tras
+// « - » en el resumen) y, con el catálogo de Remedy (catalog, o null sin Remedy: entonces solo el título), cada nivel
+// de producto y el operacional, como al guardarla (missingLevels, con las operacionales de su tipo de ticket)
+export const categorizationMissing = (issue, catalog) => {
+  const missing = splitTitle(issue.summary).title ? [] : ['Título'];
+  if (!catalog) return missing;
+  const c = issue.categorization || { product: ['', '', ''], productName: '', operational: '' };
+  const own = catalogFor(catalog, issue.serviceType);
+  return [...missing, ...missingLevels(own.product, [...c.product, c.productName], PRODUCT_LABELS), ...missingLevels(own.operational, [c.operational], OPERATIONAL_LABELS)];
+};
+
 // Lo que llega de la web → { title, product: [4], operational: [1] }, o el error
 const texts = (list, n) => {
   if (!Array.isArray(list) || list.length !== n) throw fail('La categorización no es válida.');
