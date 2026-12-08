@@ -26,3 +26,13 @@ export const INCIDENCIA_DE_REMEDY = {
   'Product Categorization Tier 1': 'AYS CENTRO', 'Product Categorization Tier 2': 'SGA', 'Product Categorization Tier 3': 'Expediciones', 'Product Name': 'EWMS',
   'Categorization Tier 1': 'OPERACIONAL', 'Categorization Tier 3': 'BUG DEL SISTEMA', 'Service Type': 'User Service Restoration', Resolution: 'Hecho', 'Vendor Ticket Number': 'SISUPAC-1', 'Child Request': 'INC8',
 };
+// la categorización: un resumen sin título y unos catálogos de Remedy, como filas, y unas entradas del de producto
+export const RESUMEN = '100297 Alta ECOM CADENAS BR 287';
+export const PRODUCTO = [
+  ['AYS BR', 'ECOM CADENAS', 'PACKING', '453-GESTIÓN'],
+  ['AYS BR', 'ECOM CADENAS', 'ORDERS', '453-GESTIÓN'],
+  ['AYS BR', 'ECOM ZARA', 'PACKING', ''],
+  ['AYS PL', 'ECOM ZARA', '', ''],
+];
+export const CATALOGO = { product: PRODUCTO, operational: [['BUG DEL SISTEMA'], ['USUARIOS'], ['TAREA PROGRAMADA'], ['DATOS MAESTROS']] };
+export const ENTRADAS_DE_PRODUCTO = [{ 'Product Categorization Tier 1': 'AYS BR', 'Product Categorization Tier 2': 'ECOM CADENAS', 'Product Categorization Tier 3': 'PACKING', 'Product Name': null }];

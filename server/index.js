@@ -96,7 +96,7 @@ import { rutaVerAdjunto } from './asistente/ver-adjunto/rutas.js';
 import { rutaComprobarVersion } from './actualizaciones/comprobar-version/rutas.js';
 import { DatabaseSync } from 'node:sqlite';
 import { crearFoto } from './incidencias/compartido/foto.js';
-import { escrituraEnRemedy } from './incidencias/compartido/remedy.js';
+import { catalogosDeRemedy, escrituraEnRemedy } from './incidencias/compartido/remedy.js';
 import { abrirBorradores } from './incidencias/compartido/borradores.js';
 import { rutaCargarFoto } from './incidencias/cargar-foto/rutas.js';
 import { rutaVerMesa } from './incidencias/ver-mesa/rutas.js';
@@ -112,6 +112,8 @@ import { rutaPasarAMiMesa } from './incidencias/pasar-a-mi-mesa/rutas.js';
 import { rutaTraspasarIssue } from './incidencias/traspasar-issue/rutas.js';
 import { rutaAnotarIssue } from './incidencias/anotar-issue/rutas.js';
 import { rutaEditarNota } from './incidencias/editar-nota/rutas.js';
+import { rutaVerCategorizacion } from './incidencias/ver-categorizacion/rutas.js';
+import { rutaCategorizarIssue } from './incidencias/categorizar-issue/rutas.js';
 import { rutaAbrirResolver } from './incidencias/abrir-resolver/rutas.js';
 import { rutaResolverIssue } from './incidencias/resolver-issue/rutas.js';
 import { rutaGuardarBorradorDeResolver } from './incidencias/guardar-borrador-de-resolver/rutas.js';
@@ -272,8 +274,11 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const jiraDeLosEscalados = () => jiraOf(config.read());
   const vigiaDeJira = vigilarLosJira({ foto, fichero: path.join(fotos, 'jira-prueba.json'), jira: crearJira({ configuracion: jiraDeLosEscalados, fetch }), configuracion: jiraDeLosEscalados, registrar: console.warn });
   const conLaFoto = { foto, platform };
-  // lo que escribe en Remedy: coger una issue y sus notas
-  const conRemedy = { foto, platform, enRemedy: escrituraEnRemedy(remedy, foto) };
+  // lo que escribe en Remedy: coger una issue y sus notas; y la categorización, con sus catálogos
+  const enRemedy = escrituraEnRemedy(remedy, foto);
+  const catalogos = catalogosDeRemedy(remedy);
+  const conRemedy = { foto, platform, enRemedy };
+  const conCatalogos = { foto, platform, enRemedy, catalogos };
   const conBorradores = { foto, platform, borradores: abrirBorradores(path.join(fotos, 'borradores.sqlite')) };
   // la cuenta de Copilot (Configuración → Proveedores IA): la suya, sin ninguna clave de GitHub en el entorno;
   // al iniciarla, los chats que la esperaban siguen
@@ -354,6 +359,8 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['POST :id transfer', rutaTraspasarIssue(conLaFoto)],
     ['POST :id notes', rutaAnotarIssue(conRemedy)],
     ['PUT :id notes :n', rutaEditarNota(platform)],
+    ['GET :id categorization', rutaVerCategorizacion(conCatalogos)],
+    ['PUT :id categorization', rutaCategorizarIssue(conCatalogos)],
     ['GET :id resolve', rutaAbrirResolver(conBorradores)],
     ['POST :id resolve', rutaResolverIssue(conBorradores)],
     ['PUT :id draft', rutaGuardarBorradorDeResolver(conBorradores)],

@@ -24,6 +24,7 @@ export const issueDe = (fila) => {
     id: fila.INCIDENTNUMBER,
     center: resumen ? resumen[1] : '',
     text: (resumen ? fila.SUMMARY.slice(resumen[0].length) : fila.SUMMARY).trim() || fila.SUMMARY,
+    summary: fila.SUMMARY,
     priority: fila.PRIORITY,
     status: fila.STATUS,
     reason: fila.STATUSREASON,

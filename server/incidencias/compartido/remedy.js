@@ -1,5 +1,7 @@
 import { FORMS } from '../../remedy/client.js';
+import { filasDelCatalogo } from './ayudantes-categorizacion.js';
 import { consultaDeLaFoto, cuentaEnLaFoto, desdeLaSemana, familiaDe, filaDe, porNumero, porNumeros, trozos } from './ayudantes-remedy.js';
+import { CAMPOS_DE_PRODUCTO, CAMPOS_OPERACIONALES, CATALOGOS_CADA_MS } from './constantes-categorizacion.js';
 import { TROZO } from './constantes-remedy.js';
 import { issueDe } from './issue.js';
 
@@ -36,5 +38,20 @@ export const escrituraEnRemedy = (remedy, foto) => {
   return {
     cambiar: (id, valores) => escribir(() => remedy.updateIncident(id, valores)),
     anotar: (id, valores) => escribir(() => remedy.addWorklog(id, valores)),
+  };
+};
+
+// Los catálogos de categorización de Remedy → () => { product, operational } (sus filas, con '' en lo vacío), o null sin
+// conexión. Apenas cambian: se leen una vez por hora y conexión.
+export const catalogosDeRemedy = (remedy, ahora = Date.now) => {
+  let leidos = null;
+  return async () => {
+    const clave = remedy.connection();
+    if (!clave) return null;
+    if (leidos?.clave !== clave || ahora() - leidos.at >= CATALOGOS_CADA_MS) {
+      const [producto, operacional] = await Promise.all([remedy.search(FORMS.PRODUCT_CATALOG), remedy.search(FORMS.OPERATIONAL_CATALOG)]);
+      leidos = { clave, at: ahora(), catalogo: { product: filasDelCatalogo(producto, CAMPOS_DE_PRODUCTO), operational: filasDelCatalogo(operacional, CAMPOS_OPERACIONALES) } };
+    }
+    return leidos.catalogo;
   };
 };

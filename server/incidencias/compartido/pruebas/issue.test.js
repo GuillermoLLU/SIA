@@ -35,7 +35,7 @@ test('una issue con todo lo que trae la fila', () => assert.deepEqual(issueDe(fi
   LASTRESOLUTIONDATE: '2026-10-21 18:30:59.000', NOTES: 'No va', CATEGORIZATIONTIER1: 'ECOM', CATEGORIZATIONTIER3: 'EWMS', RESOLUTION: 'Hecho', VENDORTICKETNUMBER: 'TEC: SISUPAC-1', CHILDREQUEST: 'INC8', LINKREMEDY: 'https://remedy/INC9',
   AUDIT_DETAIL: '2026-10-21 05:00:46.000 - X - Status: Assigned → Pending', WORKLOG_DETAIL: '2026-10-21 14:40:00.000 - ANA - Llamada',
 })), {
-  id: 'INC9', center: '100537', text: 'PDA sin red', priority: 'LOW', status: 'PENDING', reason: 'Proveedor', assignee: 'ANA', group: 'AYS SOPORTE', tags: 'SISUINC', sisu: true, prio: false,
+  id: 'INC9', center: '100537', text: 'PDA sin red', summary: '100537 Baja PDA sin red', priority: 'LOW', status: 'PENDING', reason: 'Proveedor', assignee: 'ANA', group: 'AYS SOPORTE', tags: 'SISUINC', sisu: true, prio: false,
   reported: '2026-10-20 09:00', modified: '2026-10-21 13:10', resolved: '2026-10-21 18:30', notes: 'No va', category: 'ECOM › EWMS',
   categorization: { product: ['ECOM', '', 'EWMS'], productName: '', operational: '' }, serviceType: '', resolution: 'Hecho', vendorTicket: 'TEC: SISUPAC-1', related: 'INC8', parent: '', children: [], link: 'https://remedy/INC9',
   changes: [['2026-10-21 05:00', 'Assigned', 'Pending']], history: [{ at: '2026-10-21 05:00', from: { status: 'Assigned', who: null, reason: '' }, to: { status: 'Pending', who: null, reason: '' } }],
