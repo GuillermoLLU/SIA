@@ -14,7 +14,7 @@ const CSV = { load: () => ({ taken: 'csv', issues: [{ id: 'DEL-CSV' }] }), impor
 
 // SIA leyendo del Remedy falso de verdad, por red, con las incidencias de prueba
 const setup = async (t, { clock = { t: NOW.getTime() }, log = () => {} } = {}) => {
-  const fake = createRemedy(seedOf(DEMO_ROWS));
+  const fake = createRemedy(seedOf(DEMO_ROWS), { now: () => new Date(clock.t) });   // el reloj de la prueba, también en Remedy
   const server = http.createServer(createHandler({ remedy: fake, sessions: createSessions({ users: { ana: { password: 'clave', access: 'write' } } }), save: () => {} }));
   await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
   t.after(() => server.close());
@@ -167,4 +167,86 @@ test('incidents: unas incidencias por su número, de Remedy ahora; las que no ex
   assert.deepEqual([...found.keys()], ['INC000000900005']);
   assert.equal(found.get('INC000000900005').status, 'RESOLVED');
   assert.deepEqual([...(await source.incidents([]))], []);
+});
+
+test('la foto pide solo los campos que usa, con unos pocos lotes a la vez; si Remedy no acepta fields, pide todo', async () => {
+  const calls = [];
+  let active = 0, most = 0, reject = false;
+  const remedy = {
+    connection: () => 'x',
+    async search(form, q, opts) {
+      calls.push({ form, fields: opts?.fields });
+      if (reject && opts?.fields) throw Object.assign(new Error('campo desconocido'), { status: 400 });
+      active++; most = Math.max(most, active);
+      await new Promise((ok) => setTimeout(ok, 1));
+      active--;
+      if (form === 'HPD:IncidentInterface') return Array.from({ length: 200 }, (_, n) => ({ 'Incident Number': `INC${n}`, Description: 'x', Status: 'Assigned', 'Assigned Group': 'AYS SOPORTE', 'Reported Date': '2026-12-01T09:00:00Z' }));
+      return [];
+    },
+  };
+  const logs = [];
+  const source = createRemedySource({ csv: CSV, remedy, now: () => NOW, log: (m) => logs.push(m) });
+  await source.fresh();
+  assert.ok(calls.every((c) => c.fields?.length), 'siempre con fields');
+  assert.equal(calls.filter((c) => c.form === 'HPD:WorkLog').length, 5, '200 incidencias, lotes de 40');
+  assert.ok(most <= 4 * 4, `como mucho 4 lotes por búsqueda (${most})`);
+  assert.equal(source.load().issues.length, 200);
+
+  calls.length = 0; reject = true;
+  const again = createRemedySource({ csv: CSV, remedy, now: () => NOW, log: (m) => logs.push(m) });
+  await again.fresh();
+  assert.equal(again.load().issues.length, 200);
+  assert.equal(calls.filter((c) => c.fields).length, 1, 'tras el primer rechazo, ya sin fields');
+  assert.match(logs.join(), /no acepta pedir solo unos campos/);
+});
+
+// el cliente del Remedy falso, contando qué busca
+const counting = (t, opts) => setup(t, opts).then((s) => {
+  const searched = [];
+  const remedy = createRemedyClient({ config: () => s.settings.current });
+  const spy = { ...remedy, search: (form, q, o) => { searched.push(form); return remedy.search(form, q, o); } };
+  return { ...s, searched, source: createRemedySource({ csv: CSV, remedy: spy, now: () => new Date(s.clock.t) }) };
+});
+
+test('escribir relee ya esa incidencia, sin esperar a la siguiente lectura ni volver a leerlo todo', async (t) => {
+  const { source, searched } = await counting(t);
+  await source.fresh();
+  searched.length = 0;
+  await source.write('INC000000900001', { Status: 'In Progress', Assignee: 'Ana López' });
+  const inc = source.load().issues.find((i) => i.id === 'INC000000900001');
+  assert.deepEqual([inc.status, inc.assignee], ['IN_PROGRESS', 'Ana López']);
+  assert.deepEqual(inc.history.at(-1).to.status, 'In Progress', 'con su historial');
+  assert.equal(searched.length, 5, 'esa incidencia, sus notas, su historial y su familia');
+  await source.fresh();
+  assert.equal(searched.length, 5, 'y la foto sigue valiendo: ni una lectura entera');
+  await source.write('INC000000900001', { 'Assigned Group': 'OTRO' });
+  assert.equal(source.load().issues.some((i) => i.id === 'INC000000900001'), false, 'ya no es del grupo: fuera de la foto');
+});
+
+test('cada 5 minutos, solo lo cambiado; cada hora, la foto entera', async (t) => {
+  const { source, fake, clock, ana, searched } = await counting(t);
+  await source.fresh();
+  const full = searched.length;
+  searched.length = 0;
+  fake.create(ana, 'HPD:WorkLog', { 'Incident Number': 'INC000000900002', 'Detailed Description': 'Nota de otro', 'View Access': 'Internal' });
+  clock.t += 5 * 60000;
+  await source.fresh();
+  assert.deepEqual(source.load().issues.find((i) => i.id === 'INC000000900002').worklog.map((n) => n.text).at(-1), 'Nota de otro');
+  assert.equal(source.load().taken, new Date(clock.t).toISOString());
+  searched.length = 0;
+  clock.t += 5 * 60000;
+  await source.fresh();
+  assert.equal(searched.length, 2, 'sin cambios: las dos preguntas y nada más');
+  searched.length = 0;
+  clock.t += 60 * 60000;
+  await source.fresh();
+  assert.equal(searched.length, full, 'pasada la hora, entera');
+});
+
+test('lo que se escribe mientras se lee la foto no se pierde', async (t) => {
+  const { source } = await counting(t);
+  const reading = source.fresh();
+  await source.write('INC000000900003', { Assignee: 'Bea' });
+  await reading;
+  assert.equal(source.load().issues.find((i) => i.id === 'INC000000900003').assignee, 'Bea');
 });

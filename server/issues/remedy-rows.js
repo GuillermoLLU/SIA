@@ -23,6 +23,17 @@ export const localTime = (iso) => {
 const upper = (s) => String(s || '').trim().toUpperCase().replace(/\s+/g, '_');
 const text = (s) => String(s ?? '').trim();
 
+// Los campos que lee la foto de cada formulario (toRow y las relaciones): pedir solo estos aligera cada respuesta
+export const READ_FIELDS = {
+  incident: ['Incident Number', 'Description', 'Detailed Decription', 'TAGS', 'Priority', 'Status', 'Status_Reason', 'Assignee',
+    'Assigned Group', 'Reported Date', 'Last Modified Date', 'Last Resolved Date', 'Product Categorization Tier 1',
+    'Product Categorization Tier 2', 'Product Categorization Tier 3', 'Product Name', 'Categorization Tier 3', 'Service Type',
+    'Resolution', 'Vendor Ticket Number', 'Child Request'],
+  worklog: ['Incident Number', 'Submit Date', 'Work Log Submitter', 'Detailed Description'],
+  audit: ['Incident Number', 'Create Date', 'User', 'Log'],
+  association: ['Request ID01', 'Request ID02'],
+};
+
 // [{ at, who, text }] → «fecha - quién - texto | …», por fecha (newest: la más reciente primero)
 const detail = (list, newest) => list
   .filter((e) => e.at)
@@ -33,6 +44,9 @@ const detail = (list, newest) => list
 // Las incidencias del grupo abiertas y las resueltas desde `since` (ISO): lo que mide la foto
 export const incidentsQuery = (since, group = GROUP) =>
   `'Assigned Group' = "${group}" AND ('Status' < "Resolved" OR 'Last Resolved Date' >= "${since}")`;
+
+// Las del grupo cambiadas desde `since` (ISO): lo que relee la recarga incremental
+export const changedQuery = (since, group = GROUP) => `'Assigned Group' = "${group}" AND 'Last Modified Date' >= "${since}"`;
 
 // Las del grupo resueltas o cerradas desde `since` (ISO): los antecedentes que se pueden buscar
 export const doneQuery = (since, group = GROUP) =>

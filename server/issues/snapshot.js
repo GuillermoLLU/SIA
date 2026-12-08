@@ -10,7 +10,11 @@ import { toIssue } from './issue.js';
 export const GROUP = 'AYS SOPORTE';
 const OPEN = new Set(['ASSIGNED', 'IN_PROGRESS', 'PENDING']);
 const DONE = new Set(['RESOLVED', 'CLOSED']);
-const KEEP_DONE_DAYS = 7;
+export const KEEP_DONE_DAYS = 7;
+// si la foto se queda con una issue de este grupo leída suelta (remedy-source.js): abierta, o resuelta desde since
+// («AAAA-MM-DD»: doneSince)
+export const keeps = (issue, since, group = GROUP) => issue.group === group && (OPEN.has(issue.status) || (DONE.has(issue.status) && issue.resolved >= since));
+export const doneSince = (now) => dayBefore(now, KEEP_DONE_DAYS);
 export const REQUIRED = ['INCIDENTNUMBER', 'SUMMARY', 'TAGS', 'PRIORITY', 'STATUS', 'STATUSREASON', 'ASSIGNEE', 'ASSIGNEDGROUP',
   'REPORTEDDATE', 'LASTMODIFIEDDATE', 'LASTRESOLUTIONDATE', 'NOTES', 'CATEGORIZATIONTIER1', 'CATEGORIZATIONTIER2', 'CATEGORIZATIONTIER3',
   'RESOLUTION', 'VENDORTICKETNUMBER', 'CHILDREQUEST', 'LINKREMEDY', 'AUDIT_DETAIL', 'WORKLOG_DETAIL'];

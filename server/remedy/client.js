@@ -85,9 +85,10 @@ export const createRemedyClient = ({ config, fetch = globalThis.fetch }) => {
     }
   };
 
-  // sin q, todas las entradas
-  const search = async (form, q) => {
-    const body = await request('GET', `entry/${encodeURIComponent(form)}${q ? `?q=${encodeURIComponent(q)}` : ''}`);
+  // sin q, todas las entradas; fields: solo esos campos (Helix da todos los del formulario, que son cientos)
+  const search = async (form, q, { fields } = {}) => {
+    const params = [q && `q=${encodeURIComponent(q)}`, fields?.length && `fields=${encodeURIComponent(`values(${fields.join(',')})`)}`].filter(Boolean);
+    const body = await request('GET', `entry/${encodeURIComponent(form)}${params.length ? `?${params.join('&')}` : ''}`);
     return (body?.entries || []).map((e) => e.values);
   };
 

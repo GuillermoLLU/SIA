@@ -83,3 +83,10 @@ test('cambiar campos de una incidencia por su número; un rechazo de Remedy lleg
   const reader = createRemedyClient({ config: () => ({ baseUrl, user: 'luis', password: 'otra' }) });
   await assert.rejects(reader.updateIncident('INC000000900001', { Assignee: 'x' }), (e) => e.status === 403);
 });
+
+test('buscar pidiendo solo unos campos', async (t) => {
+  const baseUrl = await fake(t);
+  const remedy = createRemedyClient({ config: () => ({ baseUrl, user: 'ana', password: 'clave' }) });
+  const [inc] = await remedy.search('HPD:IncidentInterface', `'Incident Number' = "INC000000900001"`, { fields: ['Incident Number', 'Status'] });
+  assert.deepEqual(inc, { 'Incident Number': 'INC000000900001', Status: 'Assigned' });
+});
