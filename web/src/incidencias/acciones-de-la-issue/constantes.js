@@ -10,7 +10,7 @@ export const BOTON_PRINCIPAL = {
   resolve: '<button class="lab-btn primary" data-act="resolve">Resolver</button>',
   escalate: '<button class="lab-btn" data-act="escalate">Escalar</button>',
 };
-export const ESCALADA = 'Pendiente de un tercero: resolver, escalar o devolverla no tiene sentido hasta que responda';
+export const ESCALADA = 'Pendiente de un tercero: escalar o devolverla no tiene sentido hasta que responda; si ya está solucionada, se puede resolver';
 export const TERCERO = {
   THIRD_PARTY_VENDOR_ACTION_REQD: 'Proveedor', SUPPLIER_DELIVERY: 'Proveedor',
   CLIENT_ACTION_REQUIRED: 'Cliente', CUSTOMER_FOLLOW_UP_REQUIRED: 'Cliente',

@@ -14,7 +14,8 @@ export const cabeceraHtml = (issue, mia) => {
   return `<div class="iss-actions">${acciones.filter((clave) => PRINCIPALES.includes(clave)).map((clave) => BOTON_PRINCIPAL[clave]).join('')}${menuHtml(acciones.filter((clave) => !PRINCIPALES.includes(clave)))}</div>`;
 };
 
-export const cabeceraEscaladaHtml = (issue) => `<div class="iss-actions"><span class="iss-escalated" title="${ESCALADA}">${CAMPANA}<b>${esc(escaladaA(issue))}</b><span>desde el ${cuando(pendienteDesde(issue))}</span></span>${menuHtml(DE_HABLAR_CON_EL_CENTRO)}</div>`;
+// Ya escalada: a quién y desde cuándo; junto a ella, si es de mi mesa, Resolver (cuando el tercero ya la ha solucionado)
+export const cabeceraEscaladaHtml = (issue, mia) => `<div class="iss-actions"><span class="iss-escalated" title="${ESCALADA}">${CAMPANA}<b>${esc(escaladaA(issue))}</b><span>desde el ${cuando(pendienteDesde(issue))}</span></span>${mia ? BOTON_PRINCIPAL.resolve : ''}${menuHtml(DE_HABLAR_CON_EL_CENTRO)}</div>`;
 
 export const grandesHtml = (issue, ahora, mia) => `<aside class="iss-card iss-pending-acts" aria-label="Qué hacer con ella">
       ${accionesDe(issue, mia).map((clave) => GRANDES[clave](issue, ahora)).join('')}
