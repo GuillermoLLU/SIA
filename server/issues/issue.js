@@ -28,10 +28,10 @@ export const statusChanges = (audit) => String(audit || '').split(' | ')
 // El motivo (Status_Reason, p. ej. el de Pendiente) va con el estado: no es un paso aparte, sino el del cambio de
 // estado del mismo instante (reason; '' sin motivo).
 // → [{ at, from: { status, who, reason }, to: { status, who, reason } }]; who '' es la cola (nadie).
-// Un traspaso entre SGA y SISU (las etiquetas, Tags, ganan o pierden SISUINC; team-transfer.js) es un solo paso con lo que
+// Un traspaso entre SGA y SISU (las etiquetas, TAGS, ganan o pierden SISUINC; team-transfer.js) es un solo paso con lo que
 // cambia en el mismo instante, con el origen en lugar de la persona: team ('SGA' | 'SISU') en from y to.
-const MOVE = /^(Status_Reason|Status|Assignee|Tags):\s?(.*?)\s→\s?(.*)$/;
-const ORDER = { Tags: -1, Assignee: 0, Status: 1, Status_Reason: 2 };   // del mismo instante: las etiquetas, el responsable, el estado y su motivo
+const MOVE = /^(Status_Reason|Status|Assignee|TAGS):\s?(.*?)\s→\s?(.*)$/;
+const ORDER = { TAGS: -1, Assignee: 0, Status: 1, Status_Reason: 2 };   // del mismo instante: las etiquetas, el responsable, el estado y su motivo
 const originOf = (tags) => (String(tags).split(';').some((t) => t.trim().split('=')[0] === 'SISUINC') ? 'SISU' : 'SGA');
 export const statusHistory = (audit, status, assignee) => {
   const moves = entries(audit)
@@ -45,7 +45,7 @@ export const statusHistory = (audit, status, assignee) => {
   const out = [];
   let lastFull = null, moved = null;   // moved: el instante de un traspaso entre orígenes y su origen nuevo
   for (const { full, at, field, from: was, to } of moves) {
-    if (field === 'Tags') {
+    if (field === 'TAGS') {
       if (originOf(was) === originOf(to)) continue;
       moved = { full, team: originOf(to) };
       out.push({ at, from: { ...cur, team: originOf(was) }, to: { ...cur, team: moved.team } });

@@ -130,7 +130,7 @@ test('categorizationOf: de Remedy, producto con su nombre y la operacional (una 
 
 test('statusHistory: un traspaso entre SGA y SISU es un solo paso, con el origen en lugar de la persona', () => {
   const audit = [
-    '2026-12-08 10:00:00.000 - escritura - Tags:  → SISUINC',
+    '2026-12-08 10:00:00.000 - escritura - TAGS:  → SISUINC',
     '2026-12-08 10:00:00.000 - escritura - Assignee: Javi → ',
     '2026-12-08 10:00:00.000 - escritura - Status: In Progress → Assigned',
     '2026-12-08 09:00:00.000 - escritura - Status: Assigned → In Progress',
@@ -140,6 +140,6 @@ test('statusHistory: un traspaso entre SGA y SISU es un solo paso, con el origen
     ['Assigned', undefined, 'In Progress', undefined, 'Javi'],
     ['In Progress', 'SGA', 'Assigned', 'SISU', ''],
   ]);
-  const same = statusHistory('2026-12-08 10:00:00.000 - escritura - Tags: PRIO → PRIO;TSYS', 'ASSIGNED', '');
+  const same = statusHistory('2026-12-08 10:00:00.000 - escritura - TAGS: PRIO → PRIO;TSYS', 'ASSIGNED', '');
   assert.deepEqual(same, [], 'otra etiqueta, sin cambio de origen: no es un paso');
 });

@@ -21,10 +21,10 @@ const withoutTag = (tags, tag) => entries(tags).filter((t) => t.split('=')[0] !=
 const toQueue = { Status: 'Assigned', Assignee: null };
 
 const TEAMS = {
-  sisu: { name: 'AYS SOPORTE - SISU', available: (i) => !i.sisu, values: (i) => ({ Tags: withTag(i.tags, SISU_TAG), ...toQueue }), note: 'reason' },
-  sga: { name: 'AYS SOPORTE - SGA', available: (i) => !!i.sisu, values: (i) => ({ Tags: withoutTag(i.tags, SISU_TAG), ...toQueue }), note: 'reason' },
+  sisu: { name: 'AYS SOPORTE - SISU', available: (i) => !i.sisu, values: (i) => ({ TAGS: withTag(i.tags, SISU_TAG), ...toQueue }), note: 'reason' },
+  sga: { name: 'AYS SOPORTE - SGA', available: (i) => !!i.sisu, values: (i) => ({ TAGS: withoutTag(i.tags, SISU_TAG), ...toQueue }), note: 'reason' },
   peticion: { name: 'Peticiones', available: (i) => !isRequest(i.serviceType), values: () => ({ 'Service Type': REQUEST_TYPE }), note: 'act' },
-  tsys: { name: 'T-Systems', available: () => true, values: (i) => ({ Tags: withTag(i.tags, TSYS_TAG) }), note: 'team' },
+  tsys: { name: 'T-Systems', available: () => true, values: (i) => ({ TAGS: withTag(i.tags, TSYS_TAG) }), note: 'team' },
   oficina: { name: 'Oficina técnica', available: () => true, values: () => ({ 'Assigned Group': OFFICE_GROUP, ...toQueue }), note: 'team' },
 };
 

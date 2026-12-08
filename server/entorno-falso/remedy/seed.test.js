@@ -25,7 +25,7 @@ test('TC-04: desde una foto (filas del CSV) tiene las mismas incidencias con los
   const [inc] = remedy.search(READ, INCIDENT, { q: `'Incident Number' = "INC1"` });
   assert.deepEqual(inc, {
     'Request ID': '000000000000001', 'Incident Number': 'INC1', Description: '900101 Alta No imprime', 'Detailed Decription': 'Detalle',
-    Tags: 'SISUINC;PRIO=1', Priority: 'High', Status: 'In Progress', Status_Reason: null, Assignee: 'Ana', 'Assigned Group': 'AYS SOPORTE',
+    TAGS: 'SISUINC;PRIO=1', Priority: 'High', Status: 'In Progress', Status_Reason: null, Assignee: 'Ana', 'Assigned Group': 'AYS SOPORTE',
     'Reported Date': local('2026-12-01T08:10:00'), 'Last Modified Date': local('2026-12-01T09:00:00'), 'Last Resolved Date': null,
     'Product Categorization Tier 1': 'AYS SGA', 'Product Categorization Tier 2': 'Almacén', 'Product Categorization Tier 3': null, Resolution: null,
     'Vendor Ticket Number': 'SISUPAC-1', 'Child Request': 'INC0',

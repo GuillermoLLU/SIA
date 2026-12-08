@@ -24,7 +24,7 @@ const RESOLUTIONS = [
   'Se liberó el bloqueo de la orden y se completó el flujo.',
 ];
 const OPEN = new Set(['Assigned', 'In Progress', 'Pending']);
-const COPIED = ['Description', 'Detailed Decription', 'Tags', 'Priority', 'Assigned Group', 'Service Type', 'Product Categorization Tier 1',
+const COPIED = ['Description', 'Detailed Decription', 'TAGS', 'Priority', 'Assigned Group', 'Service Type', 'Product Categorization Tier 1',
   'Product Categorization Tier 2', 'Product Categorization Tier 3', 'Product Name', 'Categorization Tier 3'];
 const MODULE = 'Product Categorization Tier 3';
 const SAMPLE = /^INC9\d{11}$/;   // los números de los de ejemplo: INC9 y once cifras

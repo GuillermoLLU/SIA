@@ -20,7 +20,7 @@ test('las consultas: las del grupo abiertas o resueltas desde una fecha, y varia
 
 test('toRow: una incidencia de Remedy es la fila de la consulta que ya entiende SIA', () => {
   const row = toRow({
-    'Incident Number': 'INC1', Description: '900101 Alta No imprime', 'Detailed Decription': 'Detalle', Tags: 'SISUINC', Priority: 'High',
+    'Incident Number': 'INC1', Description: '900101 Alta No imprime', 'Detailed Decription': 'Detalle', TAGS: 'SISUINC', Priority: 'High',
     Status: 'In Progress', Status_Reason: null, Assignee: 'Ana', 'Assigned Group': 'AYS SOPORTE', 'Reported Date': at('2026-12-01T08:10:00'),
     'Last Modified Date': at('2026-12-01T09:00:00'), 'Last Resolved Date': null, 'Product Categorization Tier 1': 'AYS CENTRO',
     'Categorization Tier 1': 'OPERACIONAL', 'Categorization Tier 3': 'Expediciones', 'Vendor Ticket Number': 'SISUPAC-1',

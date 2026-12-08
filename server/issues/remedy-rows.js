@@ -50,7 +50,7 @@ export const toRow = (incident, worklogs = [], audit = [], family = { parent: ''
     INCIDENTNUMBER: v('Incident Number'),
     SUMMARY: v('Description'),
     NOTES: v('Detailed Decription'),
-    TAGS: v('Tags'),
+    TAGS: v('TAGS'),
     PRIORITY: upper(incident.Priority),
     STATUS: upper(incident.Status),
     STATUSREASON: v('Status_Reason'),

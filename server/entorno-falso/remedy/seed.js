@@ -42,7 +42,7 @@ const FORMATS = [
       'Incident Number': r.INCIDENTNUMBER.trim(),
       Description: orNull(r.SUMMARY),
       'Detailed Decription': orNull(r.NOTES),   // así se llama en Helix
-      Tags: orNull(r.TAGS),
+      TAGS: orNull(r.TAGS),
       Priority: label(r.PRIORITY),
       Status: label(r.STATUS),
       Status_Reason: orNull(r.STATUSREASON),
@@ -69,7 +69,7 @@ const FORMATS = [
       'Incident Number': r.IncidentID.trim(),
       Description: orNull(r.Description),
       'Detailed Decription': orNull(r.Notes),
-      Tags: null,
+      TAGS: null,
       Priority: orNull(r.Priority),
       Urgency: orNull(r.Urgency),
       Status: orNull(r.Status),

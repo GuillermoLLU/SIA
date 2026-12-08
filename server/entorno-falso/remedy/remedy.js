@@ -45,8 +45,8 @@ export const PENDING_REASONS = [
 ];
 export const VIEW_ACCESS = ['Internal', 'Public'];
 const ENUMS = { Status: STATUSES };
-// (Tags, Service Type y Assigned Group: los traspasos a otro equipo)
-const EDITABLE = new Set(['Status', 'Status_Reason', 'Assignee', 'Vendor Ticket Number', 'Resolution', 'Description', 'Tags', 'Service Type', 'Assigned Group', ...PRODUCT_FIELDS, ...OPERATIONAL_FIELDS]);
+// (TAGS, Service Type y Assigned Group: los traspasos a otro equipo)
+const EDITABLE = new Set(['Status', 'Status_Reason', 'Assignee', 'Vendor Ticket Number', 'Resolution', 'Description', 'TAGS', 'Service Type', 'Assigned Group', ...PRODUCT_FIELDS, ...OPERATIONAL_FIELDS]);
 const NOTE_FIELDS = new Set(['Incident Number', 'Description', 'Detailed Description', 'View Access', 'Work Log Type']);
 const VENDOR_MAX = 50;   // lo que admite el campo en Remedy
 export const SUMMARY_MAX = 100;   // el resumen (Description), como en Helix
