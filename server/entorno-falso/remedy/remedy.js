@@ -19,7 +19,7 @@
 // Permisos por persona (access): 'write' lee y escribe, 'read' solo lee y
 // 'none' no ve nada. Un rechazo sale como lo daría Remedy (errors.js).
 import { remedyError } from './errors.js';
-import { compile, sorter } from './qualification.js';
+import { compile, sorter, equalsAny } from './qualification.js';
 import { OPERATIONAL_CATEGORIES } from './catalog.js';
 
 export const INCIDENT = 'HPD:IncidentInterface';
@@ -171,7 +171,9 @@ export const createRemedy = (data, { now = () => new Date() } = {}) => {
     // → [values] de las que cumplen q, ordenadas y paginadas; fields: solo esos campos
     search(user, form, { q, fields, sort, offset = 0, limit } = {}) {
       let found = readable(user, form);
-      if (q) found = found.filter(compile(q, ENUMS));
+      const any = q && equalsAny(q);
+      if (any) found = found.filter((r) => any.values.has(r[any.field]));
+      else if (q) found = found.filter(compile(q, ENUMS));
       if (sort) found = [...found].sort(sorter(sort, ENUMS));
       return found.slice(offset, limit === undefined ? undefined : offset + limit).map((v) => pick(v, fields));
     },

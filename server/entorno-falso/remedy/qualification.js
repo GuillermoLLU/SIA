@@ -88,6 +88,22 @@ export const compile = (q, enums = {}) => {
   return f;
 };
 
+// Si q es solo 'Campo' = "a" OR 'Campo' = "b" OR … (un mismo campo, valores de texto; lo que pide SIA por lotes de
+// incidencias) → { field, values: Set }, para buscarlo sin evaluar cada condición en cada fila; si no, null.
+export const equalsAny = (q) => {
+  let t;
+  try { t = tokenize(q); } catch { return null; }
+  if (t.length % 4 !== 3) return null;
+  const field = t[0].field;
+  const values = new Set();
+  for (let i = 0; i < t.length; i += 4) {
+    const [f, op, v, join] = t.slice(i, i + 4);
+    if (f.field !== field || op.op !== '=' || typeof v.value !== 'string' || (join && join.op !== 'OR')) return null;
+    values.add(v.value);
+  }
+  return field === undefined ? null : { field, values };
+};
+
 // sort de la API («Campo.asc,Otro.desc») → comparador de entradas
 export const sorter = (sort, enums = {}) => {
   const keys = sort.split(',').map((s) => s.trim()).filter(Boolean).map((s) => {

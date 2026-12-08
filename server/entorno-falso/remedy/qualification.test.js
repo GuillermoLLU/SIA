@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compile, sorter } from './qualification.js';
+import { compile, sorter, equalsAny } from './qualification.js';
 
 const ENUMS = { Status: ['New', 'Assigned', 'In Progress', 'Pending', 'Resolved', 'Closed', 'Cancelled'] };
 const ROWS = [
@@ -53,4 +53,12 @@ test('sort: varios campos, asc y desc, los vacíos al final y Status por su orde
   assert.deepEqual(order('Status.desc'), [3, 2, 1]);
   assert.deepEqual(order('Assigned Group.asc,Incident Number.desc'), [2, 1, 3]);
   assert.deepEqual(order('Assignee'), [2, 1, 3]);
+});
+
+test('equalsAny: solo un mismo campo igual a varios textos con OR; si no, null (se evalúa entera)', () => {
+  assert.deepEqual(equalsAny(`'Incident Number' = "A" OR 'Incident Number' = "B"`), { field: 'Incident Number', values: new Set(['A', 'B']) });
+  assert.deepEqual(equalsAny(`'Incident Number' = "A"`), { field: 'Incident Number', values: new Set(['A']) });
+  for (const q of [`'A' = "x" OR 'B' = "y"`, `'A' = "x" AND 'A' = "y"`, `'A' != "x"`, `'A' = 1`, `('A' = "x")`, `'A' = "x" OR`, `'A' = $NULL$`, `'A' = "x`]) {
+    assert.equal(equalsAny(q), null, q);
+  }
 });
