@@ -19,7 +19,7 @@ import { searchIssues } from './search.js';
 import { takeValues, startSteps, START_TAG } from './take.js';
 import { recurrenceOf, searchFilters, groupPlan, centerNames, noRecurrenceNote, cardOf } from './recurrence.js';
 import { DONE, PERIODS, periodOf, backgroundOf, groupBackground, groupBackgroundNote, relatedBackgroundNote, noBackgroundNote } from './background.js';
-import { splitTitle, titleMax, cleanCategorization, categorizationValues, catalogFor, categorizationMissing, isRequest } from './categorization.js';
+import { splitTitle, titleMax, cleanCategorization, categorizationValues, catalogFor, categorizationMissing, isRequest, bugLocked, bugProblem } from './categorization.js';
 import { groupEscalations, linkValues, linkNote, jiraComment, ticketOf, isFinal, finalText, DONE_REMEDY, LINK_TAG, LINK_NOTES, LINKABLE, VENDOR_REASON, centerNotice, reopenTransition, diagnosisFromJira, closingComment, withDiagnosisPrefix } from './escalation-link.js';
 
 const WEEKS = 12;
@@ -78,12 +78,13 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
     return issue;
   };
   // Escalar, igual, en una que se trabaja o ya Resuelta (por la causa raíz)
-  // Escalada a un N3 o unida a un escalado de un N3 (level): categorizada en Remedy como bug del sistema (escalate.js)
-  // → { categorized, warning? }
+  // Escalada a un N3 o unida a un escalado de un N3 (level): la etiqueta ITD y, si no es una petición, categorizada en
+  // Remedy como bug del sistema (escalate.js) → { categorized, warning? }
   const categorizeAsBug = async (issue, level) => {
-    const bug = n3Categorization(level, isRequest(issue.serviceType));
+    const request = isRequest(issue.serviceType);
+    const bug = n3Categorization(level, request, issue.tags);
     if (!bug) return { categorized: false };
-    try { return { categorized: await source.write(issue.id, bug) }; } catch (e) {
+    try { return { categorized: (await source.write(issue.id, bug)) && !request }; } catch (e) {
       return { categorized: false, warning: `No se pudo categorizar como bug del sistema en Remedy: ${e.message}` };
     }
   };
@@ -677,7 +678,8 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       const catalog = await source.catalogs();
       if (!catalog) throw fail('La categorización se elige del catálogo de Remedy: configúralo en ⚙️ Configuración → Conexiones → Remedy.', 409);
       const { base, title } = splitTitle(issue.summary);
-      return { title, base, titleMax: titleMax(base), serviceType: issue.serviceType || '', editable: deskOf(issues, user, claims).some((i) => i.id === id), catalog: catalogFor(catalog, issue.serviceType) };
+      return { title, base, titleMax: titleMax(base), serviceType: issue.serviceType || '', editable: deskOf(issues, user, claims).some((i) => i.id === id),
+        bug: bugLocked(issue), catalog: catalogFor(catalog, issue.serviceType, { bug: bugLocked(issue) }) };
     },
     // Guardar título y categorización en Remedy: se comprueba todo contra el catálogo → { ok }
     async saveCategorization(who, id, body) {
@@ -685,7 +687,9 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       const issue = await mine(who, id, 'categorizar');
       const catalog = await source.catalogs();
       if (!catalog) throw fail('La categorización se guarda en Remedy: configúralo en ⚙️ Configuración → Conexiones → Remedy.', 409);
-      await source.write(id, categorizationValues(fields, catalogFor(catalog, issue.serviceType), issue.summary));
+      const problem = bugProblem(issue, fields.operational[0]);   // BUG DEL SISTEMA: solo la pone SIA al escalar a un N3
+      if (problem) throw fail(problem);
+      await source.write(id, categorizationValues(fields, catalogFor(catalog, issue.serviceType, { bug: bugLocked(issue) }), issue.summary));
       return { ok: true };
     },
     // Abrir Escalar → { check: las notas que pide y las que faltan (escalate.js), draft: mi borrador | null }

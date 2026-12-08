@@ -17,7 +17,7 @@ const TSYS_TAG = 'TSYS';
 // Las etiquetas de Remedy («A;B=x») → los nombres; añadir o quitar una, sin tocar las demás (sin ninguna, null)
 const entries = (tags) => String(tags || '').split(';').map((t) => t.trim()).filter(Boolean);
 export const tagNames = (tags) => entries(tags).map((t) => t.split('=')[0]);
-const withTag = (tags, tag) => (tagNames(tags).includes(tag) ? String(tags) : [...entries(tags), tag].join(';'));
+export const withTag = (tags, tag) => (tagNames(tags).includes(tag) ? String(tags) : [...entries(tags), tag].join(';'));
 const withoutTag = (tags, tag) => entries(tags).filter((t) => t.split('=')[0] !== tag).join(';') || null;
 const toQueue = { Status: 'Assigned', Assignee: null };
 

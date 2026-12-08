@@ -5,7 +5,8 @@
 // (escalate.js), que de momento tiene el catálogo de prueba.
 import { fail, MAX_TEXT } from './draft.js';
 import { methodNotes, lastByKey } from './resolve.js';
-import { MOCK_PRODUCT_NAME } from './categorization.js';
+import { MOCK_PRODUCT_NAME, BUG_CATEGORY, N3_TAG } from './categorization.js';
+import { withTag } from './team-transfer.js';
 
 // Las notas del método hasta el análisis, como al resolver (reunión del 17/11/2026): situación inicial,
 // en críticas la evaluación de mayor incidente, recurrencia, antecedentes y análisis. El diagnóstico
@@ -90,9 +91,11 @@ export const withJiraBackground = (text, line) => {
   return kept ? `${kept}\n${line}` : line;
 };
 
-// Escalada a un N3 (desarrollo), o unida a un escalado de un N3 que ya existe, es un bug: se categoriza sola como BUG DEL SISTEMA, con el nombre de producto que, de
-// momento, se simula (GESTION) hasta leerlo de Remedy. No en una petición de servicio, que no lleva las categorías de
-// incidencia. → los valores para Remedy, o null si no toca
-export const N3_CATEGORIZATION = { 'Categorization Tier 3': 'BUG DEL SISTEMA', 'Product Name': MOCK_PRODUCT_NAME };
-// level: el nivel del destino o del escalado al que se une (N3…)
-export const n3Categorization = (level, request) => (String(level || '').trim() === 'N3' && !request ? { ...N3_CATEGORIZATION } : null);
+// Escalada a un N3 (desarrollo), o unida a un escalado de un N3 que ya existe: lleva la etiqueta ITD (la que dice que es
+// de un N3) y es un bug: se categoriza sola como BUG DEL SISTEMA, con el nombre de producto que, de momento, se simula
+// (GESTION) hasta leerlo de Remedy. Una petición de servicio, que no lleva las categorías de incidencia, solo la etiqueta.
+// → los valores para Remedy, o null si no toca
+export const N3_CATEGORIZATION = { 'Categorization Tier 3': BUG_CATEGORY, 'Product Name': MOCK_PRODUCT_NAME };
+// level: el nivel del destino o del escalado al que se une (N3…); request: si es una petición; tags: sus etiquetas
+export const n3Categorization = (level, request, tags = '') => (String(level || '').trim() === 'N3'
+  ? { TAGS: withTag(tags, N3_TAG), ...(request ? {} : N3_CATEGORIZATION) } : null);

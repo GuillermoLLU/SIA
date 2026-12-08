@@ -70,9 +70,10 @@ test('catalogFor: un ticket de incidencia, sin las categorías de petición; uno
   const { catalogFor, isRequest, REQUEST_CATEGORIES } = await import('./categorization.js');
   const catalog = { product: PRODUCT, operational: [['BUG DEL SISTEMA'], ['USUARIOS'], ['TAREA PROGRAMADA'], ['TEC']] };
   const third = (c) => c.operational.map((r) => r[0]);
-  assert.deepEqual(third(catalogFor(catalog, 'User Service Restoration')), ['BUG DEL SISTEMA', 'TEC']);
-  assert.deepEqual(third(catalogFor(catalog, 'Infrastructure Event')), ['BUG DEL SISTEMA', 'TEC']);
-  assert.deepEqual(third(catalogFor(catalog, '')), ['BUG DEL SISTEMA', 'TEC'], 'sin tipo, de incidencia');
+  assert.deepEqual(third(catalogFor(catalog, 'User Service Restoration')), ['TEC'], 'sin BUG DEL SISTEMA: no se elige a mano');
+  assert.deepEqual(third(catalogFor(catalog, 'Infrastructure Event')), ['TEC']);
+  assert.deepEqual(third(catalogFor(catalog, '')), ['TEC'], 'sin tipo, de incidencia');
+  assert.deepEqual(third(catalogFor(catalog, '', { bug: true })), ['BUG DEL SISTEMA'], 'un bug escalado: solo la suya');
   assert.deepEqual(third(catalogFor(catalog, 'User Service Request')), ['USUARIOS', 'TAREA PROGRAMADA']);
   // la de producto, con el nombre simulado GESTION para cada producto (sus tres niveles)
   const product = catalogFor(catalog, '').product;

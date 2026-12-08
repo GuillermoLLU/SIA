@@ -8,9 +8,9 @@ const issue = (id, o = {}) => ({ id, center: '100', text: id, priority: 'HIGH', 
   reported: '2026-10-01 10:00', modified: '', resolved: '', notes: 'detalle', changes: [], ...o });
 const ISSUES = [issue('INC1'), issue('INC2', { prio: true }), issue('INC3', { assignee: 'ANA LOPEZ GARCIA', status: 'PENDING' })];
 const WHO = { user: { id: 'u-ana', name: 'Ana López' }, accessToken: 'jwt' };
-const CATALOGS = { product: [['AYS BR', 'ECOM CADENAS', 'PACKING', '453-GESTIÓN'], ['AYS PL', 'ECOM ZARA', '', '']], operational: [['BUG DEL SISTEMA'], ['USUARIOS']] };
+const CATALOGS = { product: [['AYS BR', 'ECOM CADENAS', 'PACKING', '453-GESTIÓN'], ['AYS PL', 'ECOM ZARA', '', '']], operational: [['BUG DEL SISTEMA'], ['DATOS MAESTROS'], ['USUARIOS']] };
 // lo que ve un ticket de incidencia: sin las de petición y, en producto, cada uno también con el nombre simulado GESTION
-const INCIDENT_CATALOGS = { product: [...CATALOGS.product, ['AYS BR', 'ECOM CADENAS', 'PACKING', 'GESTION'], ['AYS PL', 'ECOM ZARA', '', 'GESTION']], operational: [['BUG DEL SISTEMA']] };
+const INCIDENT_CATALOGS = { product: [...CATALOGS.product, ['AYS BR', 'ECOM CADENAS', 'PACKING', 'GESTION'], ['AYS PL', 'ECOM ZARA', '', 'GESTION']], operational: [['DATOS MAESTROS']] };   // sin BUG DEL SISTEMA: no se elige a mano
 
 const setup = (claims = [], { issues = ISSUES, broken, transfers = [], rules = [], who = WHO, jira, jiraUrl, remedyFails, teamNotes, catalogs = CATALOGS, linkable = true, done = [], jiraApi, jiraComments } = {}) => {
   const calls = [];
@@ -262,7 +262,7 @@ test('POST /csv: carga el cuerpo con el nombre del fichero; sin nombre .csv, 400
 const note = (tag) => ({ at: '2026-10-28 10:00', who: 'ANA', text: `[${tag}] hecho` });
 const NOTES = ['SITUACION INICIAL', 'RECURRENCIA', 'ANTECEDENTES', 'ANALISIS', 'DIAGNOSTICO'].map(note);
 // la de Ana, con las notas del método y la categorización completa (con título): se puede resolver
-const CATEGORIZED = { summary: '100497 Alta - Lentitud en packing', categorization: { product: ['AYS PL', 'ECOM ZARA', ''], productName: 'GESTION', operational: 'BUG DEL SISTEMA' } };
+const CATEGORIZED = { summary: '100497 Alta - Lentitud en packing', categorization: { product: ['AYS PL', 'ECOM ZARA', ''], productName: 'GESTION', operational: 'DATOS MAESTROS' } };
 const ANA = { assignee: 'ANA LOPEZ GARCIA', category: 'ECOM', worklog: NOTES, ...CATEGORIZED };
 const RES = [...ISSUES, issue('INC4', { ...ANA, status: 'IN_PROGRESS' }), issue('INC5', { ...ANA, status: 'RESOLVED' }), issue('INC6', { ...ANA, worklog: NOTES.slice(0, -1) })];
 const SEND = { note: 'Se relanza', what: 'Se paró', how: 'Se relanzó', prevent: 'Corrección pedida', lang: 'es' };
@@ -504,7 +504,7 @@ test('GET /:id/categorization: el título tras la base del resumen, los catálog
   const issues = [...ISSUES, issue('INC9', { assignee: 'Ana López', summary: '100297 Alta ECOM CADENAS BR 287 - Fallo PDA', serviceType: 'User Service Restoration' })];
   const { call } = setup([], { issues });
   const { body } = await call('GET', ['INC9', 'categorization']);
-  assert.deepEqual(body, { title: 'Fallo PDA', base: '100297 Alta ECOM CADENAS BR 287', titleMax: 66, serviceType: 'User Service Restoration', editable: true, catalog: INCIDENT_CATALOGS });
+  assert.deepEqual(body, { title: 'Fallo PDA', base: '100297 Alta ECOM CADENAS BR 287', titleMax: 66, serviceType: 'User Service Restoration', editable: true, bug: false, catalog: INCIDENT_CATALOGS });
   assert.equal((await call('GET', ['INC1', 'categorization'])).body.editable, false, 'de nadie: se ve, no se edita');
   assert.equal((await setup([], { issues, catalogs: null }).call('GET', ['INC9', 'categorization'])).status, 409, 'sin Remedy');
 });
@@ -512,7 +512,7 @@ test('GET /:id/categorization: el título tras la base del resumen, los catálog
 test('PUT /:id/categorization: todo cubierto va a Remedy; lo que falta, de otra persona o sin Remedy, no', async () => {
   const issues = [...ISSUES, issue('INC9', { assignee: 'Ana López', summary: '100297 Alta ECOM CADENAS BR 287' })];
   const { call, writes } = setup([], { issues });
-  const body = { title: 'Fallo PDA', product: ['AYS BR', 'ECOM CADENAS', 'PACKING', '453-GESTIÓN'], operational: ['BUG DEL SISTEMA'] };
+  const body = { title: 'Fallo PDA', product: ['AYS BR', 'ECOM CADENAS', 'PACKING', '453-GESTIÓN'], operational: ['DATOS MAESTROS'] };
   assert.deepEqual((await call('PUT', ['INC9', 'categorization'], body)).body, { ok: true });
   assert.equal(writes.at(-1)[1].Description, '100297 Alta ECOM CADENAS BR 287 - Fallo PDA');
   assert.equal(writes.at(-1)[1]['Product Name'], '453-GESTIÓN');
@@ -521,6 +521,27 @@ test('PUT /:id/categorization: todo cubierto va a Remedy; lo que falta, de otra 
   assert.equal((await call('PUT', ['INC1', 'categorization'], body)).status, 403);
   assert.equal((await setup([], { issues, catalogs: null }).call('PUT', ['INC9', 'categorization'], body)).status, 409);
   assert.equal(writes.length, 1);
+});
+
+test('BUG DEL SISTEMA no se elige a mano; ya puesta al escalar (con ITD y su ticket), no se cambia; sin ellos, hay que cambiarla', async () => {
+  const categorization = (operational) => ({ product: ['AYS PL', 'ECOM ZARA', ''], productName: 'GESTION', operational });
+  const issues = [...ISSUES,
+    issue('INC7', { assignee: 'Ana López', summary: '100297 Alta - x', serviceType: 'User Service Restoration', categorization: categorization('DATOS MAESTROS') }),
+    issue('INC8', { assignee: 'Ana López', summary: '100297 Alta - x', serviceType: 'User Service Restoration', vendorTicket: 'ERA-1', tags: 'SIGLO_TIP_SOL=1;ITD', categorization: categorization('BUG DEL SISTEMA') }),
+    issue('INC6', { assignee: 'Ana López', summary: '100297 Alta - x', serviceType: 'User Service Restoration', vendorTicket: 'ERA-1', tags: 'SIGLO_TIP_SOL=1', categorization: categorization('BUG DEL SISTEMA') }),
+    issue('INC9', { assignee: 'Ana López', summary: '100297 Alta - x', serviceType: 'User Service Restoration', vendorTicket: '', categorization: categorization('BUG DEL SISTEMA') })];
+  const { call, writes } = setup([], { issues });
+  const put = (id, operational) => call('PUT', [id, 'categorization'], { title: 'x', product: ['AYS PL', 'ECOM ZARA', '', 'GESTION'], operational: [operational] });
+  const manual = await put('INC7', 'BUG DEL SISTEMA');
+  assert.deepEqual([manual.status, manual.body.error], [400, 'BUG DEL SISTEMA no se elige a mano: la pone SIA al escalar a un N3 o al unirla a un escalado de un N3 (con la etiqueta ITD).']);
+  const fixed = await call('GET', ['INC8', 'categorization']);
+  assert.deepEqual([fixed.body.bug, fixed.body.catalog.operational], [true, [['BUG DEL SISTEMA']]], 'escalada: solo la suya, bloqueada');
+  assert.equal((await put('INC8', 'DATOS MAESTROS')).body.error, 'Es un bug escalado (BUG DEL SISTEMA): su categoría operacional no se cambia a mano.');
+  assert.equal((await put('INC8', 'BUG DEL SISTEMA')).status, 200, 'retocar lo demás, sí');
+  assert.deepEqual((await call('GET', ['INC9', 'categorization'])).body.catalog.operational, [['DATOS MAESTROS']], 'sin ticket no es un bug válido');
+  assert.equal((await put('INC9', 'DATOS MAESTROS')).status, 200);
+  assert.deepEqual((await call('GET', ['INC6', 'categorization'])).body.bug, false, 'con ticket pero sin la etiqueta ITD, tampoco');
+  assert.equal(writes.length, 2);
 });
 
 test('PUT /:id/categorization: en un ticket de incidencia, una categoría de petición no vale', async () => {
@@ -1022,22 +1043,26 @@ test('crear un escalado nuevo completa la nota [ANTECEDENTES] con lo buscado en 
   assert.ok(added[0][1].p_body.endsWith('Antecedentes en Jira (al escalar): ningún escalado del mismo problema.'));
 });
 
-test('escalar desde cero a un N3: se categoriza sola como bug del sistema (con el nombre de producto simulado); a otro nivel o en una petición, no', async () => {
+test('escalar desde cero a un N3: la etiqueta ITD y, sola, la categoría de bug del sistema (con el nombre de producto simulado); a otro nivel, nada; en una petición, solo la etiqueta', async () => {
   const s = setup([], { issues: ESC_ISSUES });
   const r = await s.call('POST', ['INC7', 'escalate'], { ...ESC, level: 'N3' });
   assert.equal(r.body.categorized, true);
   assert.deepEqual(s.writes.filter((w) => w[0] === 'INC7').map((w) => w[1]), [
     { Status: 'Pending', Status_Reason: 'Third Party Vendor Action Reqd' },
-    { 'Categorization Tier 3': 'BUG DEL SISTEMA', 'Product Name': 'GESTION' },
+    { TAGS: 'ITD', 'Categorization Tier 3': 'BUG DEL SISTEMA', 'Product Name': 'GESTION' },
   ]);
   const n2 = setup([], { issues: ESC_ISSUES });
   assert.equal((await n2.call('POST', ['INC7', 'escalate'], { ...ESC, level: 'N2' })).body.categorized, undefined);
   const request = setup([], { issues: ESC_ISSUES.map((i) => (i.id === 'INC7' ? { ...i, serviceType: 'User Service Request' } : i)) });
-  assert.equal((await request.call('POST', ['INC7', 'escalate'], { ...ESC, level: 'N3' })).body.categorized, undefined, 'una petición, no');
+  assert.equal((await request.call('POST', ['INC7', 'escalate'], { ...ESC, level: 'N3' })).body.categorized, undefined, 'una petición, sin categoría');
+  assert.deepEqual(request.writes.filter((w) => w[0] === 'INC7').at(-1), ['INC7', { TAGS: 'ITD' }], 'pero con la etiqueta de N3');
+  const tagged = setup([], { issues: ESC_ISSUES.map((i) => (i.id === 'INC7' ? { ...i, tags: 'SIGLO_TIP_SOL=11;PRIO' } : i)) });
+  await tagged.call('POST', ['INC7', 'escalate'], { ...ESC, level: 'N3' });
+  assert.equal(tagged.writes.at(-1)[1].TAGS, 'SIGLO_TIP_SOL=11;PRIO;ITD', 'las demás etiquetas se quedan');
 });
 
 test('unir o vincular a un escalado de un N3 también lo categoriza como bug del sistema; a uno de otro nivel, no', async () => {
-  const BUG = { 'Categorization Tier 3': 'BUG DEL SISTEMA', 'Product Name': 'GESTION' };
+  const BUG = { TAGS: 'ITD', 'Categorization Tier 3': 'BUG DEL SISTEMA', 'Product Name': 'GESTION' };
   const LINK = { mode: 'link', linked: 'other', linkedOther: 'SISUPAC-9211', comment: 'Otra más', step: '6' };
   const unir = setup([], { issues: ESC_ISSUES, jiraApi: fakeJira() });
   assert.equal((await unir.call('POST', ['INC7', 'escalate'], { ...LINK, level: 'N3' })).body.categorized, true);

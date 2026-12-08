@@ -93,3 +93,13 @@ test('el tipo del ticket, en español, arriba de la pestaña', () => {
   assert.equal(serviceTypeLabel('Otro tipo'), 'Otro tipo');
   assert.equal(serviceTypeLabel(''), 'Sin tipo en Remedy');
 });
+
+test('BUG DEL SISTEMA: puesta al escalar (data.bug), la operacional bloqueada y explicada; sin su ticket, se pide cambiarla', () => {
+  const bug = categorizationFormHtml({ data: { ...DATA, bug: true, catalog: { product: PRODUCT, operational: [['BUG DEL SISTEMA']] } }, values: FULL });
+  assert.match(pickerOf(bug, 'operational', 0), /<button type="button"[^>]* disabled>/);
+  assert.doesNotMatch(pickerOf(bug, 'product', 0), /<button type="button"[^>]* disabled>/, 'el producto, sí');
+  assert.match(bug, /La puso SIA al escalar a un N3 o al unirla a su escalado: no se cambia a mano/);
+  const loose = categorizationFormHtml({ data: { ...DATA, catalog: { product: PRODUCT, operational: [['TAREA PROGRAMADA']] } }, values: FULL });
+  assert.match(loose, /escalado a un N3 \(etiqueta ITD y su ticket en el número de proveedor\)/);
+  assert.doesNotMatch(categorizationFormHtml({ data: DATA, values: { ...FULL, operational: ['TAREA PROGRAMADA'] } }), /ticket de N3|no se cambia a mano/);
+});

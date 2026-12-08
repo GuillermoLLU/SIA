@@ -87,7 +87,13 @@ const chosenHint = (group, value) => {
   return hint ? `<small class="iss-cat-hint">${esc(hint)}</small>` : '';
 };
 
-// data: lo del bridge ({ base, titleMax, editable, catalog }); values: lo elegido; error: el último rechazo
+// BUG DEL SISTEMA no se elige a mano (server/issues/categorization.js): la pone SIA al escalar a un N3 o al unirla a su
+// escalado. Ya puesta (data.bug), la operacional queda bloqueada; sin su ticket, se pide cambiarla.
+const BUG = 'BUG DEL SISTEMA';
+const bugHint = (data, value) => (data.bug ? 'La puso SIA al escalar a un N3 o al unirla a su escalado: no se cambia a mano.'
+  : value === BUG ? 'Un bug del sistema necesita estar escalado a un N3 (etiqueta ITD y su ticket en el número de proveedor): lo pone SIA al escalar. Elige otra.' : '');
+
+// data: lo del bridge ({ base, titleMax, editable, bug, catalog }); values: lo elegido; error: el último rechazo
 export const categorizationFormHtml = ({ data, values, saving = false, error = '' }) => {
   const off = !data.editable || saving;
   const missing = missingLabels(data.catalog, values);
@@ -98,7 +104,7 @@ export const categorizationFormHtml = ({ data, values, saving = false, error = '
       <small>Se añade al resumen de Remedy. Como mucho ${data.titleMax} caracteres.</small>
     </label>
     ${GROUPS.map((g) => `<fieldset class="iss-cat-group"><legend class="iss-sub">${g.title}</legend>
-      ${g.labels.map((label, k) => `<div class="iss-field"><span>${label} ${infoTip(LEVEL_HINTS[g.key][k])}</span>${levelPicker(g.key, k, data.catalog[g.key], values[g.key], off)}${chosenHint(g.key, values[g.key][k])}</div>`).join('')}
+      ${g.labels.map((label, k) => `<div class="iss-field"><span>${label} ${infoTip(LEVEL_HINTS[g.key][k])}</span>${levelPicker(g.key, k, data.catalog[g.key], values[g.key], off || (g.key === 'operational' && !!data.bug))}${chosenHint(g.key, values[g.key][k])}${g.key === 'operational' && bugHint(data, values[g.key][k]) ? `<small class="iss-cat-hint">${esc(bugHint(data, values[g.key][k]))}</small>` : ''}</div>`).join('')}
     </fieldset>`).join('')}
     ${missing.length ? `<p class="iss-cat-missing">Falta por cubrir: ${esc(missing.join(', '))}.</p>` : ''}
     <p class="iss-act-err"${error ? '' : ' hidden'}>${esc(error)}</p>
