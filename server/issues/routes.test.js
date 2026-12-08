@@ -1084,7 +1084,7 @@ test('POST /:id/transfer-team: en Remedy lo de ese equipo, su nota, y deja de se
   assert.deepEqual(s.calls.find(([fn]) => fn === 'platform_release_issue')[1], { p_issue: 'INC80' });
   const pet = setup([], { issues: mine });
   await pet.call('POST', ['INC80', 'transfer-team'], { team: 'peticion', note: 'Etiquetamos este ticket como petición' });
-  assert.deepEqual(pet.calls.find(([fn]) => fn === 'platform_add_issue_note')[1], { p_issue: 'INC80', p_body: 'Etiquetamos este ticket como petición', p_visibility: 'public', p_tag: 'ACT' });
+  assert.deepEqual(pet.calls.find(([fn]) => fn === 'platform_add_issue_note')[1], { p_issue: 'INC80', p_body: 'Etiquetamos este ticket como petición', p_visibility: 'internal', p_tag: 'ACT' });
   assert.equal((await s.call('POST', ['INC80', 'transfer-team'], { team: 'sga', note: 'x' })).status, 400, 'de SGA a SGA, no');
   assert.equal((await s.call('POST', ['INC80', 'transfer-team'], { team: 'tsys', note: ' ' })).status, 400);
   assert.equal((await s.call('POST', ['INC1', 'transfer-team'], { team: 'tsys', note: 'x' })).status, 403, 'de otra persona');

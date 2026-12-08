@@ -20,9 +20,9 @@ test('a SGA, solo desde SISU: sin la etiqueta SISUINC (las demás se quedan), As
   assert.match(teamTransfer('sga', SGA, 'x').error, /no se traspasa una incidencia de SGA/);
 });
 
-test('a Peticiones, T-Systems y Oficina técnica: lo de cada uno y su nota, tal cual (la de Peticiones, [ACT] pública)', () => {
+test('a Peticiones, T-Systems y Oficina técnica: lo de cada uno y su nota, tal cual (la de Peticiones, [ACT] interna)', () => {
   assert.deepEqual(teamTransfer('peticion', SGA, 'Etiquetamos este ticket como petición'), {
-    name: 'Peticiones', values: { 'Service Type': 'User Service Request' }, note: { body: 'Etiquetamos este ticket como petición', visibility: 'public', tag: 'ACT' },
+    name: 'Peticiones', values: { 'Service Type': 'User Service Request' }, note: { body: 'Etiquetamos este ticket como petición', visibility: 'internal', tag: 'ACT' },
   });
   assert.match(teamTransfer('peticion', { ...SGA, serviceType: 'User Service Request' }, 'x').error, /que ya es una petición/);
   assert.deepEqual(teamTransfer('tsys', SGA, '@TSYS, revisadla'), { name: 'T-Systems', values: { Tags: 'PRIO;TSYS' }, note: { body: '@TSYS, revisadla', visibility: 'internal', tag: null } });

@@ -21,7 +21,7 @@ const modeOf = (m) => (m === 'team' ? 'team' : 'person');
 export const TEAMS = [
   { id: 'sisu', name: 'AYS SOPORTE - SISU', group: 'Soporte', note: '', hint: 'Pasa a origen SISU (etiqueta SISUINC en Remedy), Asignada y sin responsable. El motivo queda como nota interna.', only: (i) => !i.sisu },
   { id: 'sga', name: 'AYS SOPORTE - SGA', group: 'Soporte', note: '', hint: 'Pasa a origen SGA (sin la etiqueta SISUINC en Remedy), Asignada y sin responsable. El motivo queda como nota interna.', only: (i) => !!i.sisu },
-  { id: 'peticion', name: 'Peticiones', group: 'Otros equipos', note: 'Etiquetamos este ticket como petición', hint: 'El ticket pasa a petición del servicio y sale de nuestra cola. La nota queda como [ACT] pública, para el centro.', only: (i) => i.serviceType !== 'User Service Request' },
+  { id: 'peticion', name: 'Peticiones', group: 'Otros equipos', note: 'Etiquetamos este ticket como petición', hint: 'El ticket pasa a petición del servicio y sale de nuestra cola. La nota queda como [ACT] interna.', only: (i) => i.serviceType !== 'User Service Request' },
   { id: 'tsys', name: 'T-Systems', group: 'Otros equipos', note: '@TSYS, os traspasamos esta incidencia para su revisión. Gracias', hint: 'Incidencias de CD1, RBS o talleres que no sean devoluciones ni repairs. Se etiqueta TSYS en Remedy y sale de la cola. La nota queda interna.', only: () => true },
   { id: 'oficina', name: 'Oficina técnica', group: 'Otros equipos', note: '@OTN2, os traspasamos esta incidencia para su revisión. Gracias', hint: 'Incidencias sobre PCs o que requieren revisión de los ITs. Pasa al grupo AYS OFICINA TECNICA - CD2, Asignada, y sale de la cola. La nota queda interna.', only: () => true },
 ];
