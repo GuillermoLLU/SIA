@@ -3,26 +3,28 @@ import assert from 'node:assert/strict';
 import { pantallaHtml } from '../ayudantes-vista.js';
 import { issue, partes, pestanasDe } from './ayudantes-puras.js';
 
-test('las tres pestañas, en orden, con la elegida marcada y Seguimiento con lo que le dan', () => {
-  assert.deepEqual(pestanasDe(pantallaHtml(partes({ pestana: 'detail', pestanaDeSeguimiento: 'Seguimiento<span>2</span>' }))), ['detail true Detalle', 'notes false Seguimiento<span>2</span>', 'related false Relacionadas']);
-  assert.deepEqual(pestanasDe(pantallaHtml(partes({ pestana: 'notes' }))), ['detail false Detalle', 'notes true Seguimiento', 'related false Relacionadas']);
-  assert.deepEqual(pestanasDe(pantallaHtml(partes({ pestana: 'related' }))), ['detail false Detalle', 'notes false Seguimiento', 'related true Relacionadas']);
+test('las cuatro pestañas, en orden, con la elegida marcada y Seguimiento con lo que le dan', () => {
+  assert.deepEqual(pestanasDe(pantallaHtml(partes({ pestana: 'detail', pestanaDeSeguimiento: 'Seguimiento<span>2</span>' }))), ['detail true Detalle', 'notes false Seguimiento<span>2</span>', 'categorization false Categorización', 'related false Relacionadas']);
+  assert.deepEqual(pestanasDe(pantallaHtml(partes({ pestana: 'notes' }))), ['detail false Detalle', 'notes true Seguimiento', 'categorization false Categorización', 'related false Relacionadas']);
+  assert.deepEqual(pestanasDe(pantallaHtml(partes({ pestana: 'related' }))), ['detail false Detalle', 'notes false Seguimiento', 'categorization false Categorización', 'related true Relacionadas']);
+  assert.deepEqual(pestanasDe(pantallaHtml(partes({ pestana: 'categorization' }))), ['detail false Detalle', 'notes false Seguimiento', 'categorization true Categorización', 'related false Relacionadas']);
 });
 
 test('una pestaña que no existe no marca ninguna ni enseña ningún panel', () => {
   const html = pantallaHtml(partes({ pestana: 'otra' }));
-  assert.deepEqual([pestanasDe(html).map((p) => p.split(' ')[1]), html.match(/data-wpanel="[a-z]+" hidden/g).length], [['false', 'false', 'false'], 3]);
+  assert.deepEqual([pestanasDe(html).map((p) => p.split(' ')[1]), html.match(/data-wpanel="[a-z]+" hidden/g).length], [['false', 'false', 'false', 'false'], 4]);
 });
 
 test('Relacionadas cuenta las del mismo centro, y solo ella; sin ninguna, no lleva número', () => {
-  assert.deepEqual(pestanasDe(pantallaHtml(partes({ pestana: 'detail', delMismoCentro: [{}, {}] }))), ['detail true Detalle', 'notes false Seguimiento', 'related false Relacionadas<span>2</span>']);
-  assert.deepEqual([pantallaHtml(partes({ pestana: 'detail', delMismoCentro: [{}] })), pantallaHtml(partes({ pestana: 'detail', delMismoCentro: Array(12).fill({}) })), pantallaHtml(partes({ pestana: 'detail', delMismoCentro: [] }))].map((h) => pestanasDe(h)[2]), ['related false Relacionadas<span>1</span>', 'related false Relacionadas<span>12</span>', 'related false Relacionadas']);
+  assert.deepEqual(pestanasDe(pantallaHtml(partes({ pestana: 'detail', delMismoCentro: [{}, {}] }))), ['detail true Detalle', 'notes false Seguimiento', 'categorization false Categorización', 'related false Relacionadas<span>2</span>']);
+  assert.deepEqual([pantallaHtml(partes({ pestana: 'detail', delMismoCentro: [{}] })), pantallaHtml(partes({ pestana: 'detail', delMismoCentro: Array(12).fill({}) })), pantallaHtml(partes({ pestana: 'detail', delMismoCentro: [] }))].map((h) => pestanasDe(h)[3]), ['related false Relacionadas<span>1</span>', 'related false Relacionadas<span>12</span>', 'related false Relacionadas']);
 });
 
 test('cada panel lleva lo que le dan y solo el de la pestaña elegida está a la vista', () => {
   const html = pantallaHtml(partes({ pestana: 'notes' }));
   assert.match(html, /<div class="iss-wpanel" data-wpanel="detail" hidden>\s*<p data-marca="detalle"><\/p>\s*<\/div>/);
   assert.match(html, /<div class="iss-wpanel nt-panel" data-wpanel="notes">\s*<ol data-marca="conversacion"><\/ol>\s*<form data-marca="barra"><\/form>\s*<\/div>/);
+  assert.match(html, /<div class="iss-wpanel" data-wpanel="categorization" hidden>\s*<div data-marca="categorizacion"><\/div>\s*<\/div>/);
   assert.match(html, /<div class="iss-wpanel" data-wpanel="related" hidden>\s*<ul data-marca="relacionadas"><\/ul>\s*<\/div>/);
 });
 

@@ -1,10 +1,12 @@
 export const PESTANAS = [
   { clave: 'detail', nombre: 'Detalle' },
   { clave: 'notes', nombre: 'Seguimiento' },
+  { clave: 'categorization', nombre: 'Categorización' },
   { clave: 'related', nombre: 'Relacionadas' },
 ];
 export const DETALLE = 'detail';
 export const SEGUIMIENTO = 'notes';
+export const CATEGORIZACION = 'categorization';
 export const RELACIONADAS = 'related';
 export const PENDIENTE = 'PENDING';
 export const PAGINA = '.iss-work-page';

@@ -1,3 +1,5 @@
+const RC = ['./categorizacion.test.js'];
+const FC = '../ayudantes-categorizacion.js';
 const R = ['./fechas.test.js'];
 const F = '../ayudantes-fechas.js';
 const RB = ['./bridge.test.js'];
@@ -78,4 +80,11 @@ export const MUTANTES = [
   { fichero: FO, busca: '=== origenDe(issue)', cambia: '.includes(origenDe(issue))', pruebas: RO },
   { fichero: FO, busca: 'isArray(proyectos)', cambia: 'isArray(null)', pruebas: RO },
   { fichero: FO, busca: 'origenDe(issue))', cambia: 'origenDe(null))', pruebas: RO },
+  { fichero: FC, busca: ".normalize('NFD')", cambia: '', pruebas: RC },
+  { fichero: FC, busca: '.toUpperCase()', cambia: '', pruebas: RC },
+  { fichero: FC, busca: ".replaceAll(/\\bDE\\b/g, ' ')", cambia: '', pruebas: RC },
+  { fichero: FC, busca: ".replaceAll(/\\s+/g, ' ')", cambia: '', pruebas: RC },
+  { fichero: FC, busca: '.trim()', cambia: '', pruebas: RC },
+  { fichero: FC, busca: 'retirada: RETIRADAS.has(nombre)', cambia: 'retirada: false', pruebas: RC },
+  { fichero: FC, busca: '?? null', cambia: '', pruebas: RC },
 ];

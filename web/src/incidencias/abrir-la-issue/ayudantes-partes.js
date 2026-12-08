@@ -14,8 +14,9 @@ export const partesDe = (a, { issue: i, sameCenter, timeline }, ahora) => {
     barra: p.barra(i),
     datos: p.datos(i, ahora),
     detalle: p.detalle(i),
+    categorizacion: p.categorizacion(i),
     relacionadas: p.relacionadas(i, sameCenter, ahora),
-    cabecera: pendiente ? p.cabeceraEscalada(i) : p.cabecera(i, mia),
+    cabecera: pendiente ? p.cabeceraEscalada(i, mia) : p.cabecera(i, mia),
     grandes: pendiente ? p.grandes(i, ahora, mia) : '',
   };
 };

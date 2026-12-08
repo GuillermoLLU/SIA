@@ -13,7 +13,7 @@ test('al abrir una issue la pinta en Detalle y entra en cascada lo que dura su e
   al.push(pagina().classList.contains(ENTRANDO));
   t.mock.timers.tick(1);
   al.push(pagina().classList.contains(ENTRANDO));
-  assert.deepEqual([pestanas(raiz), panelesALaVista(raiz), al, sucesos], [['detail:true', 'notes:false', 'related:false'], ['detail'], [true, true, false], []]);
+  assert.deepEqual([pestanas(raiz), panelesALaVista(raiz), al, sucesos], [['detail:true', 'notes:false', 'categorization:false', 'related:false'], ['detail'], [true, true, false], []]);
 });
 
 test('pulsar una pestaña enseña su panel; la de Seguimiento, además, avisa cada vez que se enseña', (t) => {
@@ -25,9 +25,9 @@ test('pulsar una pestaña enseña su panel; la de Seguimiento, además, avisa ca
   clicar(pestana(raiz, 'notes'));
   clicar(pestana(raiz, 'detail'));
   assert.deepEqual([enSeguimiento, enRelacionadas, pestanas(raiz), panelesALaVista(raiz), sucesos], [
-    [['detail:false', 'notes:true', 'related:false'], ['notes']],
-    [['detail:false', 'notes:false', 'related:true'], ['related']],
-    ['detail:true', 'notes:false', 'related:false'], ['detail'], ['seguimiento', 'seguimiento'],
+    [['detail:false', 'notes:true', 'categorization:false', 'related:false'], ['notes']],
+    [['detail:false', 'notes:false', 'categorization:false', 'related:true'], ['related']],
+    ['detail:true', 'notes:false', 'categorization:false', 'related:false'], ['detail'], ['seguimiento', 'seguimiento'],
   ]);
 });
 
@@ -44,8 +44,8 @@ test('al volver a abrir la misma issue sigue en la pestaña en que se dejó, y s
   const misma = [pestanas(raiz), panelesALaVista(raiz), [...sucesos]];
   pantalla.abrir(partes({ issue: issue({ id: 'INC2' }) }));
   assert.deepEqual([misma, pestanas(raiz), panelesALaVista(raiz), sucesos], [
-    [['detail:false', 'notes:true', 'related:false'], ['notes'], ['seguimiento', 'seguimiento']],
-    ['detail:true', 'notes:false', 'related:false'], ['detail'], ['seguimiento', 'seguimiento'],
+    [['detail:false', 'notes:true', 'categorization:false', 'related:false'], ['notes'], ['seguimiento', 'seguimiento']],
+    ['detail:true', 'notes:false', 'categorization:false', 'related:false'], ['detail'], ['seguimiento', 'seguimiento'],
   ]);
 });
 
@@ -92,7 +92,7 @@ test('Volver al panel lo avisa; pulsar fuera de las pestañas, del chat y de vol
   clicar(raiz.querySelector(conMarca('detalle')));
   const antes = [[...sucesos], pestanas(raiz), pagina().classList.contains(AMPLIADO)];
   clicar(raiz.querySelector('[data-back]'));
-  assert.deepEqual([antes, sucesos], [[[], ['detail:true', 'notes:false', 'related:false'], false], ['volver']]);
+  assert.deepEqual([antes, sucesos], [[[], ['detail:true', 'notes:false', 'categorization:false', 'related:false'], false], ['volver']]);
 });
 
 test('volver a entrar en la pantalla abierta la mueve otra vez lo que dura su entrada', (t) => {
@@ -109,4 +109,12 @@ test('el hueco del chat es el de la pantalla; pendiente de un tercero, no hay', 
   const esElSuyo = [pantalla.huecoDelChat() === raiz.querySelector(conMarca('hueco-del-chat')), pantalla.huecoDelChat() !== null];
   pantalla.abrir(partes({ issue: issue({ status: 'PENDING' }) }));
   assert.deepEqual([esElSuyo, pantalla.huecoDelChat()], [[true, true], null]);
+});
+
+test('Categorización avisa cada vez que se enseña, también al volver a abrir la misma issue en ella', (t) => {
+  const { raiz, pantalla, sucesos } = montar(t);
+  clicar(pestana(raiz, 'categorization'));
+  const alPulsar = [panelesALaVista(raiz), [...sucesos]];
+  pantalla.abrir(partes());
+  assert.deepEqual([alPulsar, panelesALaVista(raiz), sucesos], [[['categorization'], ['categorizacion']], ['categorization'], ['categorizacion', 'categorizacion']]);
 });

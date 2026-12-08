@@ -6,7 +6,7 @@ Abrir una issue desde la mesa: al pulsar su fila (en En curso, Resueltas, Seguim
 - **Si falla:** avisa en rojo con su motivo y se queda donde estaba.
 - **Al abrirla:** cierra antes el chat de la que estaba abierta, sube la mesa arriba del todo y, si no espera a un tercero, monta el chat de la issue en su hueco. Cuando el chat arranca, lo avisa para que la tarjeta de datos se pliegue.
 - **La issue abierta:** la última que ha abierto, que da `abierta()`; ninguna hasta abrir una y, si la siguiente no se puede abrir, sigue la que estaba.
-- **Si es tuya:** la cogió alguien en SIA y está en tu mesa como cogida por ti; con eso, la cabecera y las acciones grandes enseñan lo que puedes hacer.
+- **Si es tuya:** la cogió alguien en SIA y está en tu mesa como cogida por ti; con eso, la cabecera (también la de una escalada) y las acciones grandes enseñan lo que puedes hacer.
 
 ## Cómo se invoca
 
@@ -15,7 +15,7 @@ Abrir una issue desde la mesa: al pulsar su fila (en En curso, Resueltas, Seguim
 - `api`: el cliente del bridge de la app (`ui/api.js`), con el que pide la issue (`GET /api/issues/:id`, [ver-issue](../../../../server/incidencias/ver-issue/)).
 - `pantalla`: la pantalla de trabajo ([pantalla-de-trabajo](../pantalla-de-trabajo/)), que pinta lo que le da y tiene el hueco del chat.
 - `seguimiento`: la conversación y su pestaña ([ver-seguimiento](../ver-seguimiento/)).
-- `piezas`: lo que pinta cada feature: la barra de escribir ([escribir-nota](../escribir-nota/)), con la issue, la tarjeta de datos ([datos-de-la-issue](../datos-de-la-issue/)), el Detalle ([detalle-de-la-issue](../detalle-de-la-issue/)), las Relacionadas ([ver-relacionadas](../ver-relacionadas/)) y la cabecera, la de escalada y las grandes ([acciones-de-la-issue](../acciones-de-la-issue/)).
+- `piezas`: lo que pinta cada feature: la barra de escribir ([escribir-nota](../escribir-nota/)), con la issue, la tarjeta de datos ([datos-de-la-issue](../datos-de-la-issue/)), el Detalle ([detalle-de-la-issue](../detalle-de-la-issue/)), lo que ya tiene de categorización ([categorizar-issue](../categorizar-issue/)), las Relacionadas ([ver-relacionadas](../ver-relacionadas/)) y la cabecera, la de escalada y las grandes ([acciones-de-la-issue](../acciones-de-la-issue/)).
 - `alArrancarElChat`: plegar la tarjeta de datos.
 - `abrirChat(hueco, issue)`: el chat de la issue ([chat-de-issue](../../asistente/chat-de-issue/)), que devuelve `{ dispose }`.
 - `laMesa()`: la mesa que tiene el panel ([ver-la-mesa](../ver-la-mesa/)), para saber si la issue es tuya.

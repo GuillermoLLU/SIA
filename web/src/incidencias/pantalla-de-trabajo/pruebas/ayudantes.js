@@ -8,7 +8,7 @@ export const montar = (t, conPartes = PARTES) => {
   conDom(t, HTML);
   const raiz = document.querySelector(conMarca('mesa'));
   const sucesos = [];
-  const pantalla = crearPantalla(raiz, { alEnsenarSeguimiento: () => sucesos.push('seguimiento'), alVolver: () => sucesos.push('volver') });
+  const pantalla = crearPantalla(raiz, { alEnsenarSeguimiento: () => sucesos.push('seguimiento'), alEnsenarCategorizacion: () => sucesos.push('categorizacion'), alVolver: () => sucesos.push('volver') });
   pantalla.abrir(conPartes);
   return { raiz, pantalla, sucesos, pagina: () => raiz.querySelector(conMarca('pantalla-de-trabajo')), datos: () => raiz.querySelector(conMarca('datos')) };
 };

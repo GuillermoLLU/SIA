@@ -16,6 +16,8 @@ export const MUTANTES = [
   { fichero: FP, busca: 'p.datos(i, ahora)', cambia: 'p.datos(i, null)', pruebas: P },
   { fichero: FP, busca: 'p.relacionadas(i, sameCenter, ahora)', cambia: 'p.relacionadas(i, [], ahora)', pruebas: P },
   { fichero: FP, busca: 'p.cabecera(i, mia)', cambia: 'p.cabecera(i, true)', pruebas: P },
+  { fichero: FP, busca: 'p.cabeceraEscalada(i, mia)', cambia: 'p.cabeceraEscalada(i, true)', pruebas: P },
+  { fichero: FP, busca: 'p.categorizacion(i)', cambia: 'p.categorizacion(null)', pruebas: P },
   { fichero: FP, busca: 'p.grandes(i, ahora, mia)', cambia: 'p.grandes(i, ahora, true)', pruebas: P },
   { fichero: FP, busca: "p.grandes(i, ahora, mia) : ''", cambia: "p.grandes(i, ahora, mia) : 'x'", pruebas: P },
   { fichero: '../ayudantes-bridge.js', busca: 'api(deLaIssue(id))', cambia: "api(deLaIssue(''))", pruebas: ['./bridge.test.js'] },

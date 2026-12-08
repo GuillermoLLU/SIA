@@ -1,16 +1,17 @@
+import { avisarAlEnsenar } from './ayudantes-aviso.js';
 import { ampliarElChat, devolverElChat } from './ayudantes-chat.js';
 import { entrar } from './ayudantes-entrada.js';
 import { ensenarPestana } from './ayudantes-pestanas.js';
 import { pestanaAlAbrir } from './ayudantes-reglas.js';
 import { pantallaHtml } from './ayudantes-vista.js';
-import { AMPLIADO, PAGINA, SEGUIMIENTO } from './constantes.js';
+import { AMPLIADO, PAGINA } from './constantes.js';
 
 export const abrir = (p, partes) => {
   p.estado.pestana = pestanaAlAbrir(p.estado, partes.issue.id);
   p.estado.abierta = partes.issue.id;
   p.raiz.innerHTML = pantallaHtml({ ...partes, pestana: p.estado.pestana });
   entrar(p.raiz);
-  if (p.estado.pestana === SEGUIMIENTO) p.alEnsenarSeguimiento();
+  avisarAlEnsenar(p, p.estado.pestana);
 };
 
 export const alPulsarPestana = (p, e) => {
