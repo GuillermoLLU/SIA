@@ -1074,11 +1074,11 @@ test('resolver deja el mensaje de resolución al centro como nota pública: el d
   assert.equal((await setup([], { issues: RES }).call('POST', ['INC4', 'resolve'], { ...SEND, message: 7 })).status, 400);
 });
 
-test('POST /:id/transfer-team: en Remedy lo de ese equipo, su nota, y deja de ser de quien la tenía en SIA; sin nota o a un equipo que no vale, no', async () => {
+test('POST /:id/transfer-team: en Remedy lo de ese equipo, su nota y, si sale de la cola, deja de ser de quien la tenía en SIA; sin nota o a un equipo que no vale, no', async () => {
   const mine = [...ISSUES, issue('INC80', { ...ANA, status: 'IN_PROGRESS', tags: '' })];
   const s = setup([], { issues: mine });
   const r = await s.call('POST', ['INC80', 'transfer-team'], { team: 'oficina', note: '@OTN2, os traspasamos esta incidencia para su revisión. Gracias' });
-  assert.deepEqual(r.body, { ok: true, team: 'Oficina técnica' });
+  assert.deepEqual(r.body, { ok: true, team: 'Oficina técnica', left: true });
   assert.deepEqual(s.writes.filter((w) => w[0] === 'INC80'), [['INC80', { 'Assigned Group': 'AYS OFICINA TECNICA - CD2', Status: 'Assigned', Assignee: null }]]);
   assert.deepEqual(s.calls.find(([fn]) => fn === 'platform_add_issue_note')[1], { p_issue: 'INC80', p_body: '@OTN2, os traspasamos esta incidencia para su revisión. Gracias', p_visibility: 'internal', p_tag: null });
   assert.deepEqual(s.calls.find(([fn]) => fn === 'platform_release_issue')[1], { p_issue: 'INC80' });
@@ -1088,4 +1088,16 @@ test('POST /:id/transfer-team: en Remedy lo de ese equipo, su nota, y deja de se
   assert.equal((await s.call('POST', ['INC80', 'transfer-team'], { team: 'sga', note: 'x' })).status, 400, 'de SGA a SGA, no');
   assert.equal((await s.call('POST', ['INC80', 'transfer-team'], { team: 'tsys', note: ' ' })).status, 400);
   assert.equal((await s.call('POST', ['INC1', 'transfer-team'], { team: 'tsys', note: 'x' })).status, 403, 'de otra persona');
+});
+
+test('POST /:id/transfer-team a SISU o SGA: sigue siendo suya; si elige devolverla a la cola, Asignada, sin responsable y deja de ser suya', async () => {
+  const mine = [...ISSUES, issue('INC81', { ...ANA, status: 'IN_PROGRESS', tags: 'SIGLO_TIP_SOL=1' })];
+  const keep = setup([], { issues: mine });
+  assert.deepEqual((await keep.call('POST', ['INC81', 'transfer-team'], { team: 'sisu', note: 'Es de SISU' })).body, { ok: true, team: 'AYS SOPORTE - SISU', left: false });
+  assert.deepEqual(keep.writes.filter((w) => w[0] === 'INC81'), [['INC81', { TAGS: 'SIGLO_TIP_SOL=1;SISUINC' }]]);
+  assert.equal(keep.calls.filter(([fn]) => fn === 'platform_release_issue').length, 0, 'sigue siendo suya en SIA');
+  const back = setup([], { issues: mine });
+  assert.equal((await back.call('POST', ['INC81', 'transfer-team'], { team: 'sisu', note: 'Es de SISU', release: true })).body.left, true);
+  assert.deepEqual(back.writes.filter((w) => w[0] === 'INC81'), [['INC81', { TAGS: 'SIGLO_TIP_SOL=1;SISUINC', Status: 'Assigned', Assignee: null }]]);
+  assert.equal(back.calls.filter(([fn]) => fn === 'platform_release_issue').length, 1);
 });

@@ -443,6 +443,9 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
       const hint = form.querySelector('[data-team-hint]');
       hint.textContent = chosen.hint;
       hint.hidden = !chosen.hint;
+      const release = form.querySelector('[data-team-release]');
+      release.hidden = !chosen.release;
+      if (!chosen.release) release.querySelector('input').checked = false;
     }
     if (form) syncSubmit(form);
   });
@@ -511,11 +514,12 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
         await loadDesk();
         return toast?.(`Traspasada a ${who}.`);
       }
-      // a otro equipo: en Remedy y con su nota; sale de la mesa
-      const r = await api.transferTeam(opened, values.team, values.comment);
+      // a otro equipo: en Remedy y con su nota; si deja de ser mía, a la mesa; si no, se relee
+      const id = opened;
+      const r = await api.transferTeam(id, values.team, values.comment, values.release);
       closeAction();
-      await loadDesk();
-      toast?.(r?.warning || `Traspasada a ${r.team} en Remedy, con su nota.`);
+      if (r.left) await loadDesk(); else await openIssue(id);
+      toast?.(r?.warning || `Traspasada a ${r.team} en Remedy, con su nota${r.left ? '' : '; sigue siendo tuya'}.`);
     } catch (e2) { fail(e2.message); }
   };
   // Reasignar: a mí, pasa a mi mesa (y el motivo queda como nota en su Seguimiento) y, si estaba

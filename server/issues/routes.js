@@ -14,7 +14,7 @@
 //                         llamada de un centro; search.js)
 //   POST /next          → { id }  (en el orden de la regla de la persona; null: no queda ninguna libre;
 //                                409 con el tope de en curso)
-//   POST /:id/transfer-team { team, note } → { ok, team, warning? }  (a otro equipo: en Remedy y con su nota)
+//   POST /:id/transfer-team { team, note, release? } → { ok, team, left, warning? }  (a otro equipo: en Remedy y con su nota)
 //   POST /:id/release { reason } → { ok, warning? }  (devolverla a la cola, con su justificación como nota interna)
 //   POST /:id/take      → { ok }  (quedarse con una que tiene otra persona o nadie en SIA)
 //   GET  /:id/recurrence?center=&module=&q= → la recurrencia con esos filtros ('' = todos; sin centro ni

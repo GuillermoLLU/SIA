@@ -348,19 +348,21 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       return id;
     },
     // Traspasarla a otro equipo (team-transfer.js): en Remedy, lo de ese equipo (origen, tipo, etiqueta o grupo), su nota
-    // y, en SIA, deja de ser de quien la tenía → { ok, team, warning? }. Sin Remedy no se traspasa.
-    async transferTeam(who, id, { team, note } = {}) {
+    // y, si sale de la cola o se ha elegido devolverla (release, en SISU y SGA), en SIA deja de ser de quien la tenía
+    // → { ok, team, left, warning? }. Sin Remedy no se traspasa.
+    async transferTeam(who, id, { team, note, release = false } = {}) {
       const issue = await mine(who, id, 'traspasar');
       if (typeof note !== 'string' || note.length > MAX_TEXT) throw fail('La nota del traspaso no es válida.');
-      const t = teamTransfer(team, issue, note);
+      const t = teamTransfer(team, issue, note, { release });
       if (t.error) throw fail(t.error);
       let written;
       try { written = await source.write(id, t.values); } catch (e) { throw fail(`Remedy no ha aceptado el traspaso a ${t.name}: ${e.message}`, e.status || 503); }
       if (!written) throw fail('Traspasar a otro equipo cambia la incidencia en Remedy: configúralo en ⚙️ Configuración → Conexiones (o enciende el Sandbox).', 409);
       const saved = await addNote(who, id, t.note);
       const warnings = saved.warning ? [saved.warning] : [];
-      try { await platform.rpc(who.accessToken, 'platform_release_issue', { p_issue: id }); } catch { /* no la tenía cogida en SIA */ }
-      return { ok: true, team: t.name, ...(warnings.length ? { warning: warnings.join(' ') } : {}) };
+      // deja de ser suya en SIA solo si sale de la cola o ha elegido devolverla
+      if (t.leaves) try { await platform.rpc(who.accessToken, 'platform_release_issue', { p_issue: id }); } catch { /* no la tenía cogida en SIA */ }
+      return { ok: true, team: t.name, left: t.leaves, ...(warnings.length ? { warning: warnings.join(' ') } : {}) };
     },
     // devolverla a la cola, con su justificación: queda como nota interna (en SIA y en Remedy) → { ok, warning? }
     async release(who, id, { reason } = {}) {
