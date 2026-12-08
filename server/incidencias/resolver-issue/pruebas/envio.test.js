@@ -4,7 +4,7 @@ import { issue } from '../../compartido/pruebas/ayudantes.js';
 import { comprobarCampos, comprobarEnvio, comprobarNotas, faltanEnRemedy } from '../ayudantes.js';
 import { COMPLETO, METODO } from './constantes.js';
 
-test('con todo, se puede enviar', () => assert.equal(comprobarEnvio(issue('INC1', { worklog: METODO }), COMPLETO), undefined));
+test('con todo, se puede enviar, tal cual', () => assert.deepEqual(comprobarEnvio(issue('INC1', { worklog: METODO }), COMPLETO), COMPLETO));
 
 test('lo que falta en Remedy: las notas y, en críticas, las suyas; su categoría no bloquea', () => {
   assert.deepEqual(faltanEnRemedy(issue('INC1'), {}), ['Situación inicial', 'Recurrencia', 'Antecedentes', 'Análisis', 'Diagnóstico']);
@@ -13,13 +13,8 @@ test('lo que falta en Remedy: las notas y, en críticas, las suyas; su categorí
 
 test('sin las notas no se resuelve; sin la categoría de Remedy, sí', () => {
   assert.throws(() => comprobarNotas(issue('INC1'), { initial: {}, recurrence: {}, background: {}, analysis: {} }), { status: 409, message: 'Para escribir la nota de cierre faltan en Remedy: Diagnóstico.' });
-  assert.equal(comprobarEnvio(issue('INC1', { worklog: METODO, category: '' }), COMPLETO), undefined);
+  assert.deepEqual(comprobarEnvio(issue('INC1', { worklog: METODO, category: '' }), COMPLETO), COMPLETO);
   assert.throws(() => comprobarEnvio(issue('INC1', { worklog: undefined }), COMPLETO), { status: 409 });
-});
-
-test('la categoría de cierre falta la primera, antes que lo que se escribe', () => {
-  assert.throws(() => comprobarCampos({ ...COMPLETO, category: '' }, {}), { status: 400, message: 'Falta: Categoría de cierre' });
-  assert.throws(() => comprobarCampos({ ...COMPLETO, category: '', note: '' }, {}), { status: 400, message: 'Falta: Categoría de cierre' });
 });
 
 for (const [campo, etiqueta] of [['note', 'Nota interna de resolución'], ['what', '¿Qué ha ocurrido?'], ['how', '¿Cómo se ha resuelto?'], ['prevent', '¿Qué se hará para que no se repita?']]) {
@@ -27,10 +22,10 @@ for (const [campo, etiqueta] of [['note', 'Nota interna de resolución'], ['what
 }
 
 test('la nota de resolución ya escrita en Remedy vale si no se escribe otra', () => {
-  assert.equal(comprobarCampos({ ...COMPLETO, note: '' }, { resolution: { text: 'Se libera el bulto' } }), undefined);
+  assert.equal(comprobarCampos({ ...COMPLETO, note: '' }, { resolution: { text: 'Se libera el bulto' } }).note, 'Se libera el bulto');
   assert.throws(() => comprobarCampos({ ...COMPLETO, note: '' }, { resolution: { text: '  ' } }), { status: 400, message: 'Falta: Nota interna de resolución' });
 });
 
 test('sin lo que se escribe, no se resuelve aunque estén las notas', () => assert.throws(() => comprobarEnvio(issue('INC1', { worklog: METODO }), { ...COMPLETO, what: '', how: ' ' }), { status: 400, message: 'Falta: ¿Qué ha ocurrido?' }));
 
-test('con la nota de resolución ya en Remedy, la nota interna puede ir vacía', () => assert.equal(comprobarEnvio(issue('INC1', { worklog: [...METODO, { at: '2026-10-28 11:00', who: 'ANA', text: '[RESOLUCION] Se libera' }] }), { ...COMPLETO, note: '' }), undefined));
+test('con la nota de resolución ya en Remedy, la nota interna puede ir vacía: vale esa', () => assert.equal(comprobarEnvio(issue('INC1', { worklog: [...METODO, { at: '2026-10-28 11:00', who: 'ANA', text: '[RESOLUCION] Se libera' }] }), { ...COMPLETO, note: '' }).note, 'Se libera'));

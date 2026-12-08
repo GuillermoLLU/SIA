@@ -17,10 +17,11 @@ export const comprobarCampos = (campos, ultimas) => {
   const envio = { ...campos, note: conTexto(campos.note) ? campos.note : ultimas.resolution?.text };
   const vacio = OBLIGATORIOS.find(([clave]) => !conTexto(envio[clave]));
   if (vacio) throw conEstado(400, `Falta: ${vacio[1]}`);
+  return envio;
 };
 
 export const comprobarEnvio = (issue, campos) => {
   const ultimas = ultimaDeCada(issue.worklog);
   comprobarNotas(issue, ultimas);
-  comprobarCampos(campos, ultimas);
+  return comprobarCampos(campos, ultimas);
 };

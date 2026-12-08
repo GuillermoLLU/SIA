@@ -5,13 +5,13 @@ import { borradoresEn, comoNotasDeSia, fotoCon, issue, plataformaFalsa, servirCo
 import { ANA } from '../../compartido/pruebas/constantes.js';
 import { rutaAbrirResolver } from '../rutas.js';
 import { conBorrador, piezasDeAna } from './ayudantes.js';
-import { CATEGORIAS, NOTAS_DE_TRABAJO } from './constantes.js';
+import { NOTAS_DE_TRABAJO } from './constantes.js';
 
-test('al abrir Resolver: lo que hay en Remedy y lo que falta, las categorías de cierre y mi borrador con la suya y sus imágenes', async (t) => {
+test('al abrir Resolver: lo que hay en Remedy, lo que falta y mi borrador con sus imágenes, sin la categoría de cierre de antes', async (t) => {
   const borradores = conBorrador(borradoresEn(t));
   const piezas = { foto: fotoCon(t, [issue('INC1', { assignee: 'ANA LOPEZ', worklog: NOTAS_DE_TRABAJO })]), platform: plataformaFalsa({ platform_issue_claims: [], platform_issue_notes: [] }), borradores };
   const { status, body } = await pedir(`${await servirComo(t, rutaAbrirResolver(piezas))}/INC1/resolve`, 'GET');
-  assert.deepEqual([status, body.check.missing, body.categories, body.draft], [200, [], CATEGORIAS, { at: 'ayer', note: 'n', what: 'w', how: 'h', prevent: 'p', category: 'usuarios', lang: 'en', step: 3, images: [{ n: 1, name: 'a.png', type: 'image/png', size: 3 }] }]);
+  assert.deepEqual([status, body.check.missing, Object.keys(body), body.draft], [200, [], ['check', 'draft'], { at: 'ayer', note: 'n', what: 'w', how: 'h', prevent: 'p', lang: 'en', step: 3, images: [{ n: 1, name: 'a.png', type: 'image/png', size: 3 }] }]);
 });
 
 test('sin borrador, o si no se puede leer, Resolver se abre sin él', async (t) => {
@@ -20,10 +20,10 @@ test('sin borrador, o si no se puede leer, Resolver se abre sin él', async (t) 
   assert.deepEqual([(await pedir(`${sinFilas}/INC1/resolve`, 'GET')).body.draft, (await pedir(`${sinBBDD}/INC1/resolve`, 'GET')).body.draft], [null, null]);
 });
 
-test('un borrador de antes del idioma, del paso y de la categoría va en español, en el paso 1 y sin categoría', async (t) => {
+test('un borrador de antes del idioma y del paso va en español y en el paso 1', async (t) => {
   const borradores = borradoresEn(t);
   borradores.prepare("INSERT INTO resolve_drafts (user_id, issue_id, at, note) VALUES (?, 'INC1', 'antes', 'n')").run(ANA.id);
-  assert.deepEqual((await pedir(`${await servirComo(t, rutaAbrirResolver(piezasDeAna(t, borradores)))}/INC1/resolve`, 'GET')).body.draft, { at: 'antes', note: 'n', what: null, how: null, prevent: null, category: '', lang: 'es', step: 1, images: [] });
+  assert.deepEqual((await pedir(`${await servirComo(t, rutaAbrirResolver(piezasDeAna(t, borradores)))}/INC1/resolve`, 'GET')).body.draft, { at: 'antes', note: 'n', what: null, how: null, prevent: null, lang: 'es', step: 1, images: [] });
 });
 
 for (const [caso, ruta, issues, respuesta] of [

@@ -1,20 +1,12 @@
 import { failed, json, readBody } from '../../shared/http.js';
-import { intentarEnBorradores } from '../compartido/borradores.js';
 import { ID_DE_ISSUE, NO_EXISTE } from '../compartido/constantes.js';
-import { conSusNotas } from '../compartido/notas-del-equipo.js';
-import { issueResoluble } from '../compartido/resoluble.js';
-import { comprobarEnvio } from './ayudantes.js';
-import { olvidarBorrador } from './ayudantes-borrador.js';
-import { camposDeResolver } from './ayudantes-campos.js';
+import { resolverIssue } from './ayudantes-resolver.js';
 
-export const rutaResolverIssue = ({ foto, platform, borradores }) => async (req, res, [id], quien) => {
+export const rutaResolverIssue = (piezas) => async (req, res, [id], quien) => {
   if (!ID_DE_ISSUE.test(id)) return json(res, 404, { error: NO_EXISTE });
   try {
     const cuerpo = await readBody(req);
-    const issue = await conSusNotas({ platform }, quien, await issueResoluble({ foto, platform }, quien, id));
-    comprobarEnvio(issue, camposDeResolver(cuerpo));
-    intentarEnBorradores(borradores, (db) => olvidarBorrador(db, quien.user.id, id));
-    return json(res, 200, { ok: true, sent: false });
+    return json(res, 200, { ok: true, sent: true, note: true, ...await resolverIssue(piezas, quien, id, cuerpo) });
   } catch (error) {
     return failed(json, res, error);
   }

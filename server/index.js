@@ -275,6 +275,8 @@ export const startBridge = async ({ env = process.env } = {}) => {
   // lo que escribe en Remedy: coger una issue y sus notas
   const conRemedy = { foto, platform, enRemedy: escrituraEnRemedy(remedy, foto) };
   const conBorradores = { foto, platform, borradores: abrirBorradores(path.join(fotos, 'borradores.sqlite')) };
+  // Resolver: con la escritura en Remedy, para resolverla allí
+  const conResolver = { ...conBorradores, enRemedy: conRemedy.enRemedy };
   // la cuenta de Copilot (Configuración → Proveedores IA): la suya, sin ninguna clave de GitHub en el entorno;
   // al iniciarla, los chats que la esperaban siguen
   const lanzarCopilot = crearLanzarCopilot({ spec: ordenDeCopilot, env: () => cleanEnv({ ...env }), spawn, isWin });
@@ -355,7 +357,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['POST :id notes', rutaAnotarIssue(conRemedy)],
     ['PUT :id notes :n', rutaEditarNota(platform)],
     ['GET :id resolve', rutaAbrirResolver(conBorradores)],
-    ['POST :id resolve', rutaResolverIssue(conBorradores)],
+    ['POST :id resolve', rutaResolverIssue(conResolver)],
     ['PUT :id draft', rutaGuardarBorradorDeResolver(conBorradores)],
     ['PUT :id draft file', rutaAdjuntarImagen(conBorradores)],
     ['GET :id draft file :n', rutaVerImagen(conBorradores)],

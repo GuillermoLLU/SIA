@@ -1,4 +1,3 @@
-export const CATEGORIAS = [{ id: 'bug', label: 'Bug del sistema' }, { id: 'operativa', label: 'Error operativa' }, { id: 'usuarios', label: 'Usuarios' }];
 export const NOTAS_DE_TRABAJO = [
   { at: '2026-10-28 10:00', who: 'ANA', text: '[SITUACION INICIAL] No sale la ola' },
   { at: '2026-10-28 10:10', who: 'ANA', text: '[RECURRENCIA] Remedy: ninguna' },
