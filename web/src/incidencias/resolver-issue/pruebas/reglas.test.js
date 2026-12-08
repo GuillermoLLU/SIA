@@ -1,15 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calidadDe, esBreve, categoriasQueCasan, corta, dejaElInforme, etiquetaDeCategoria, etiquetaDeImagen, faltaEnElPaso, fasesPara, imagenesDelTexto, localCorta, pasoDondeSeguir, pesoDe, resumenDe, saludo, sinImagen } from '../ayudantes-reglas.js';
-import { CATEGORIAS, COMPLETO, COMPROBADO, CON_RESOLUCION, IMAGENES, MITAD } from './constantes.js';
+import { calidadDe, esBreve, corta, dejaElInforme, etiquetaDeImagen, faltaEnElPaso, fasesPara, imagenesDelTexto, localCorta, pasoDondeSeguir, pesoDe, resumenDe, sinImagen } from '../ayudantes-reglas.js';
+import { COMPLETO, COMPROBADO, CON_RESOLUCION, IMAGENES, MITAD } from './constantes.js';
 
-test('lo que falta para salir de cada paso: el primer campo vacío o solo con espacios; el informe pide la categoría', () => {
+test('lo que falta para salir de cada paso: el primer campo vacío o solo con espacios; el informe no pide nada', () => {
   assert.deepEqual([1, 2, 3, 4, 5].map((n) => faltaEnElPaso(n, COMPLETO)), [null, null, null, null, null]);
-  assert.deepEqual([1, 2, 3, 4, 5].map((n) => faltaEnElPaso(n, {})), ['Nota interna de resolución', '¿Qué ha ocurrido?', '¿Cómo se ha resuelto?', '¿Qué se hará para que no se repita?', 'Categoría de cierre']);
+  assert.deepEqual([1, 2, 3, 4, 5].map((n) => faltaEnElPaso(n, {})), ['Nota interna de resolución', '¿Qué ha ocurrido?', '¿Cómo se ha resuelto?', '¿Qué se hará para que no se repita?', null]);
   assert.equal(faltaEnElPaso(2, { what: '  \n ' }), '¿Qué ha ocurrido?');
   assert.equal(faltaEnElPaso(1, { note: null }), 'Nota interna de resolución');
   assert.equal(faltaEnElPaso(1, { note: 7 }), 'Nota interna de resolución');
-  assert.equal(faltaEnElPaso(5, { category: ' x ' }), null);
 });
 
 test('un borrador se retoma en su paso si los de antes siguen completos; si no, en el primero que falta; nunca en el informe', () => {
@@ -61,21 +60,11 @@ test('cuánto cuenta lo escrito, sin las fichas: sin escribir, muy corta, corta,
 });
 
 test('un paso de texto muy breve se avisa; el informe, no', () => {
-  assert.deepEqual([esBreve(1, { note: 'x' }), esBreve(2, { what: 'w'.repeat(37) }), esBreve(2, { what: 'w'.repeat(38) }), esBreve(5, { category: '' }), esBreve(5, { category: 'bug' })], [true, true, false, false, false]);
+  assert.deepEqual([esBreve(1, { note: 'x' }), esBreve(2, { what: 'w'.repeat(37) }), esBreve(2, { what: 'w'.repeat(38) }), esBreve(5, {})], [true, true, false, false]);
 });
 
 test('se deja el informe solo al salir de él hacia otro paso', () => {
   assert.deepEqual([dejaElInforme(5, 4), dejaElInforme(5, 5), dejaElInforme(4, 3), dejaElInforme(4, 5)], [true, false, false, false]);
-});
-
-test('la categoría: su texto o nada; y las que casan con lo escrito, sin tildes ni mayúsculas ni espacios', () => {
-  assert.deepEqual([etiquetaDeCategoria(CATEGORIAS, 'bug'), etiquetaDeCategoria(CATEGORIAS, ''), etiquetaDeCategoria(CATEGORIAS, 'otra')], ['Bug del sistema', '', '']);
-  assert.deepEqual(categoriasQueCasan(CATEGORIAS, ''), ['bug', 'operativa', 'usuarios']);
-  assert.deepEqual(categoriasQueCasan(CATEGORIAS, '  OPERATIVA '), ['operativa']);
-  assert.deepEqual(categoriasQueCasan([{ id: 'r', label: 'Réplica' }], 'replica'), ['r']);
-  assert.deepEqual(categoriasQueCasan(CATEGORIAS, 'zzz'), []);
-  assert.deepEqual(categoriasQueCasan(CATEGORIAS, 'oper'), ['operativa']);
-  assert.deepEqual(categoriasQueCasan([{ id: 'a', label: 'Áé' }], 'ae'), ['a']);
 });
 
 test('las fases de la IA: unificar archivos solo si los hay', () => {
@@ -93,9 +82,4 @@ test('el resumen de lo escrito: extracto sin fichas ni saltos, cuánto cuenta y 
   assert.equal(resumenDe({ ...MITAD, note: 'x'.repeat(181) })[0].extracto, `${'x'.repeat(179)}…`);
   assert.equal(resumenDe({ ...MITAD, note: 'a [imagen1] b [imagen2]\n\tc' })[0].extracto, 'a b c');
   assert.equal(resumenDe({ ...MITAD, note: `${'x'.repeat(178)} yz` })[0].extracto, `${'x'.repeat(178)}…`);
-});
-
-test('el saludo, por idioma y hora', () => {
-  assert.deepEqual([0, 13, 14, 20, 21, 23].map((hora) => saludo('es', hora)), ['Buenos días:', 'Buenos días:', 'Buenas tardes:', 'Buenas tardes:', 'Buenas noches:', 'Buenas noches:']);
-  assert.deepEqual([11, 12, 17, 18, 23].map((hora) => saludo('en', hora)), ['Good morning,', 'Good afternoon,', 'Good afternoon,', 'Good evening,', 'Good evening,']);
 });

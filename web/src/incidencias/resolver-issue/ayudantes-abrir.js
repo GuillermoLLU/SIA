@@ -4,6 +4,7 @@ import { guardarLoPendiente } from './ayudantes-borrador.js';
 import { formulario } from './ayudantes-formulario.js';
 import { cargarMiniaturas } from './ayudantes-imagenes.js';
 import { bloquearMarcas, enfocarEn, irAlPaso } from './ayudantes-pasos.js';
+import { estaBloqueado } from './ayudantes-cierre.js';
 import { pasoDondeSeguir } from './ayudantes-reglas.js';
 import { bloqueadoHtml, formularioHtml } from './ayudantes-vista.js';
 import { CON_AYUDA } from './constantes.js';
@@ -20,17 +21,17 @@ const empezar = (r, { check, draft }) => {
   cargarMiniaturas(r, f);
 };
 
-const ventanaHtml = (id, enlace, { check, categories, draft }) => (check.missing.length
+const ventanaHtml = (id, enlace, { check, draft }) => (estaBloqueado(check)
   ? bloqueadoHtml(id, check)
-  : formularioHtml({ id, comprobado: check, categorias: categories, guardado: draft, enlace }));
+  : formularioHtml({ id, comprobado: check, guardado: draft, enlace }));
 
 export const abrir = async (r, id, enlace, alCerrar) => {
   await r.guardando;
   const inicio = await abrirEnElBridge(r.api, id);
-  Object.assign(r, { abierta: id, categorias: inicio.categories, imagenes: (inicio.draft?.images ?? []).map((imagen) => ({ ...imagen, url: null })), extras: [] });
+  Object.assign(r, { abierta: id, imagenes: (inicio.draft?.images ?? []).map((imagen) => ({ ...imagen, url: null })), extras: [] });
   r.raiz.insertAdjacentHTML('beforeend', `<div class="iss-modal">${ventanaHtml(id, enlace, inicio)}</div>`);
   r.alEscape = onEscape(alCerrar);
-  if (inicio.check.missing.length) return r.raiz.querySelector('[data-resolve-chat]').focus();
+  if (estaBloqueado(inicio.check)) return r.raiz.querySelector('[data-resolve-chat]').focus();
   empezar(r, inicio);
 };
 

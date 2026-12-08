@@ -12,9 +12,9 @@ test('abrir Resolver: pide al bridge lo de la issue y enseña el primer paso, co
   assert.deepEqual([...f().querySelectorAll('[data-step-mark]')].map((marca) => marca.classList.contains('locked')), [false, true, true, true, true]);
 });
 
-test('un borrador se retoma en el paso en el que se quedó, con su texto, su categoría y sus miniaturas pedidas al bridge', async (t) => {
+test('un borrador se retoma en el paso en el que se quedó, con su texto y sus miniaturas pedidas al bridge', async (t) => {
   const { f, llamadas } = await montar(t, { inicio: { ...INICIO, draft: { ...GUARDADO, ...COMPLETO, step: 3 } }, rutas: { 'GET /api/issues/INC1/draft/file/2': () => ({ status: 200, body: { type: 'image/png', data: 'AAA' } }), 'GET /api/issues/INC1/draft/file/1': () => ({ status: 200, body: { type: 'image/png', data: 'BBB' } }) } });
-  assert.deepEqual([pasoDe(f()), visibles(f()), f().elements.category.value, document.activeElement.dataset.ed], [3, [3], 'bug', 'how']);
+  assert.deepEqual([pasoDe(f()), visibles(f()), f().elements.category, document.activeElement.dataset.ed], [3, [3], undefined, 'how']);
   assert.deepEqual(llamadas.map((llamada) => llamada.clave).sort(), ['GET /api/issues/INC1/draft/file/1', 'GET /api/issues/INC1/draft/file/2', 'GET /api/issues/INC1/resolve']);
   assert.deepEqual([...f().querySelectorAll('[data-rstep="1"] .rv-img img')].map((imagen) => imagen.getAttribute('src')), ['data:image/png;base64,BBB', 'data:image/png;base64,AAA']);
 });

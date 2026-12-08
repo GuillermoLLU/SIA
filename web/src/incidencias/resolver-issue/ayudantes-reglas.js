@@ -1,10 +1,10 @@
-import { CORTA, ETIQUETA, ETIQUETAS_DE_CAMPO, EXTRACTO, FASES, MUY_CORTA, NIVELES, PASOS, PLENO, RESUMEN, SALUDOS, ULTIMO } from './constantes.js';
+import { CORTA, ETIQUETA, ETIQUETAS_DE_CAMPO, EXTRACTO, FASES, MUY_CORTA, NIVELES, PASOS, PLENO, RESUMEN, ULTIMO } from './constantes.js';
 
 const conTexto = (valor) => typeof valor === 'string' && /\S/.test(valor);
 
 export const faltaEnElPaso = (n, valores) => {
   const campo = PASOS[n - 1].field;
-  return conTexto(valores[campo]) ? null : ETIQUETAS_DE_CAMPO[campo];
+  return !campo || conTexto(valores[campo]) ? null : ETIQUETAS_DE_CAMPO[campo];
 };
 
 export const pasoDondeSeguir = (comprobado, guardado) => {
@@ -50,12 +50,6 @@ export const esBreve = (n, valores) => {
 
 export const dejaElInforme = (antes, n) => antes === ULTIMO && n !== ULTIMO;
 
-const llano = (texto) => texto.normalize('NFD').replaceAll(/[̀-ͯ]/g, '').toLowerCase().trim();
-
-export const etiquetaDeCategoria = (categorias, id) => categorias.find((categoria) => categoria.id === id)?.label ?? '';
-
-export const categoriasQueCasan = (categorias, busca) => categorias.filter((categoria) => llano(categoria.label).includes(llano(busca))).map((categoria) => categoria.id);
-
 export const fasesPara = (conFicheros) => FASES.filter((fase) => !fase.ifFiles || conFicheros);
 
 const extracto = (texto) => {
@@ -67,5 +61,3 @@ export const resumenDe = (valores) => RESUMEN.map(([campo, n, titulo]) => {
   const { label, level } = calidadDe(valores[campo], PLENO[campo]);
   return { n, titulo, extracto: extracto(valores[campo]), label, level, imagenes: [...valores[campo].matchAll(ETIQUETA)].length };
 });
-
-export const saludo = (idioma, hora) => SALUDOS[idioma].find(([hasta]) => hora < hasta)[1];

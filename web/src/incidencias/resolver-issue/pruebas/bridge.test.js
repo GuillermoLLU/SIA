@@ -11,7 +11,7 @@ test('cada llamada va a la ruta de su issue, con su método y lo que lleva', asy
     adjuntarImagen(api, 'INC1', { name: 'a' }),
     verImagen(api, 'INC1', 2),
     quitarImagen(api, 'INC1', 3),
-    resolverEnElBridge(api, 'INC1', { category: 'bug' }),
+    resolverEnElBridge(api, 'INC1', { note: 'n' }),
   ]), ['hecho', 'hecho', 'hecho', 'hecho', 'hecho', 'hecho']);
   assert.deepEqual(llamadas, [
     ['/issues/INC%201%2Fx/resolve', undefined],
@@ -19,6 +19,6 @@ test('cada llamada va a la ruta de su issue, con su método y lo que lleva', asy
     ['/issues/INC1/draft/file', { method: 'PUT', body: { name: 'a' } }],
     ['/issues/INC1/draft/file/2', undefined],
     ['/issues/INC1/draft/file/3', { method: 'DELETE' }],
-    ['/issues/INC1/resolve', { method: 'POST', body: { category: 'bug' } }],
+    ['/issues/INC1/resolve', { method: 'POST', body: { note: 'n' } }],
   ]);
 });

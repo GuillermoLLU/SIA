@@ -8,7 +8,7 @@ La mitad web del dominio incidencias: las issues del servicio que trabaja el equ
 | [ver-issue-del-backlog](ver-issue-del-backlog/) | El panel lateral de una issue del Backlog: lo que dice el centro, su ficha, sus notas de Remedy, quién la tiene ya y Priorizar | El Backlog → una fila |
 | [asignar-issue](asignar-issue/) | Asignar una issue del Backlog a alguien del equipo que conozca su origen: pasa a su mesa | El Backlog → una fila → «Asignar» |
 | [gestionar-reglas](gestionar-reglas/) | Lista las reglas de priorización y las crea, edita, reordena y borra | Configuración → Priorización |
-| [resolver-issue](resolver-issue/) | Resolver una issue: la nota interna, el mensaje al centro con sus imágenes, la categoría de cierre y el informe | La pantalla de trabajo de una issue → «Resolver» |
+| [resolver-issue](resolver-issue/) | Resolver una issue: la nota interna, el mensaje al centro con sus imágenes y el informe | La pantalla de trabajo de una issue → «Resolver» |
 | [dividir-issue](dividir-issue/) | Dividir una issue que trae dos problemas: la original y la nueva, con lo que dice el centro repartido | La pantalla de trabajo de una issue → «Otras acciones» → «Dividir la issue» |
 | [traspasar-issue](traspasar-issue/) | Traspasar una issue tuya a un compañero que conozca su origen o, como nota, a otro equipo | La pantalla de trabajo de una issue → «Otras acciones» → «Traspasar», o Seguimiento · Mías |
 | [reasignar-escalado](reasignar-escalado/) | Reasignar el escalado de otro: a mí, que pasa a mi mesa con el motivo como nota, o, de momento de prueba, a un compañero que conozca su origen | Seguimiento · Equipo → «Reasignar», o el escalado de otro abierto |

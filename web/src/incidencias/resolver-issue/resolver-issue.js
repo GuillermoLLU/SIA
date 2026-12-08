@@ -3,7 +3,6 @@ import '../compartido/ventana.css';
 import './resolver-issue.css';
 import { alAcabarDeArrastrar, alEmpezarAArrastrar, alPasarUnaFicha, alSalirConUnaFicha, alSoltarUnaFicha, prepararArrastre } from './ayudantes-arrastre.js';
 import { abrir, alPedirAyuda, cerrar } from './ayudantes-abrir.js';
-import { alBuscarCategoria, alElegirCategoria, alPulsarLaLista, alSalirDeLaBusqueda } from './ayudantes-categoria.js';
 import { alEnviar } from './ayudantes-enviar.js';
 import { alElegirFicheros, alEnfocar, alEscribir, alPasarFicheros, alPegar, alPulsarEnElFormulario, alSalirConFicheros, alSoltarFicheros, ignorarSoltar } from './ayudantes-eventos.js';
 import { quitarExtra, quitarLaImagen } from './ayudantes-imagenes.js';
@@ -12,7 +11,7 @@ import { restaurarNota } from './ayudantes-nota.js';
 import { moverA, saltarA, siguiente } from './ayudantes-pasos.js';
 
 export const crearResolver = (raiz, { api, dialogos, avisar, alResolver }) => {
-  const r = { raiz, api, dialogos, avisar, alResolver, abierta: null, categorias: [], imagenes: [], extras: [], alEscape: null, autoguardado: null, guardando: Promise.resolve(), ultimoCampo: null, generando: null, informeOriginal: '', ficha: null };
+  const r = { raiz, api, dialogos, avisar, alResolver, abierta: null, imagenes: [], extras: [], alEscape: null, autoguardado: null, guardando: Promise.resolve(), ultimoCampo: null, generando: null, informeOriginal: '', ficha: null };
   const acciones = [
     ['[data-step-next]', (f) => siguiente(r, f)],
     ['[data-step-mark], [data-go]', (f, el) => saltarA(r, f, Number(el.dataset.stepMark ?? el.dataset.go))],
@@ -25,15 +24,11 @@ export const crearResolver = (raiz, { api, dialogos, avisar, alResolver }) => {
     ['[data-img-drop]', (f, el) => quitarLaImagen(r, f, Number(el.dataset.imgDrop))],
   ];
   prepararArrastre(r);
-  raiz.addEventListener('click', alPulsarLaLista, true);
   raiz.addEventListener('click', (evento) => alPedirAyuda(r, evento));
   raiz.addEventListener('click', (evento) => alPulsarEnElFormulario(acciones, evento));
   raiz.addEventListener('submit', (evento) => alEnviar(r, evento));
   raiz.addEventListener('input', (evento) => alEscribir(r, evento), true);
-  raiz.addEventListener('input', (evento) => alBuscarCategoria(r, evento), true);
-  raiz.addEventListener('input', (evento) => alElegirCategoria(r, evento), true);
   raiz.addEventListener('focusin', (evento) => alEnfocar(r, evento));
-  raiz.addEventListener('focusout', (evento) => alSalirDeLaBusqueda(r, evento));
   raiz.addEventListener('change', (evento) => alElegirFicheros(r, evento));
   raiz.addEventListener('paste', (evento) => alPegar(r, evento));
   raiz.addEventListener('dragstart', (evento) => alEmpezarAArrastrar(r, evento));

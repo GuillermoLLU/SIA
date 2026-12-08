@@ -1,16 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
-import { RESUELTA } from '../constantes.js';
+import { RESUELTA, RESUELTA_EN_SIA } from '../constantes.js';
 import { error, generado, llamadasA, montar, pulsar, textoDe } from './ayudantes.js';
 import { COMPLETO, GUARDADO, INICIO, CON_RESOLUCION } from './constantes.js';
-
-test('generar sin categoría no arranca: señala el desplegable y dice qué falta', async (t) => {
-  const { f } = await montar(t, { inicio: { ...INICIO, draft: { ...GUARDADO, ...COMPLETO, category: '', images: [], step: 4 } } });
-  await pulsar(f().querySelector('[data-step-next]'));
-  await pulsar(f().querySelector('[data-generate]'));
-  assert.deepEqual([f().querySelector('[data-cats]').classList.contains('blink'), f().querySelector('[data-cats] .rv-ed-note').textContent, f().querySelector('[data-generate]').hidden], [true, 'Elige la categoría de cierre', false]);
-});
 
 test('generar: se va el panel, la IA pasa sus fases y queda el borrador para revisar, con los avisos y «Resolver incidencia»', async (t) => {
   const { f } = await montar(t, { inicio: { ...INICIO, check: CON_RESOLUCION, draft: { ...GUARDADO, ...COMPLETO, images: [], step: 4 } } });
@@ -28,7 +21,7 @@ test('generar: se va el panel, la IA pasa sus fases y queda el borrador para rev
   t.mock.timers.tick(300);
   await asentar();
   assert.deepEqual([f().querySelector('[data-review]').hidden, f().querySelector('[data-warn]').hidden, f().querySelector('[data-confirm-send]').hidden, f().querySelector('.rv-steps').hidden, textoDe(f().querySelector('[data-gen-cap]')), f().querySelector('[data-gen-cap]').className, document.activeElement], [false, false, false, true, 'Borrador del informeRevísalo antes de resolver', 'rv-cap rv-cap-center rv-cap-final', f().querySelector('[data-confirm-send]')]);
-  assert.match(f().querySelector('[data-rep-text]').textContent, /Good (morning|afternoon|evening),/);
+  assert.match(f().querySelector('[data-rep-text]').textContent, /Hello,[^]*What happenedw{250}[^]*Support team/);
 });
 
 test('retocar el borrador enseña «Volver al texto de la IA», que lo deja como estaba', async (t) => {
@@ -54,11 +47,11 @@ test('salir del informe mientras se genera lo para; al volver, el panel de prepa
   assert.deepEqual([f().querySelector('[data-gen]').hidden, f().querySelector('[data-generate]').hidden, f().querySelector('[data-review]').hidden], [false, false, true]);
 });
 
-test('resolver: manda lo escrito con la categoría, pasa las fases de cierre y, al acabar, la ventana se va, la mesa se pone al día y después avisa de que está resuelta', async (t) => {
-  const { f, llamadas, resueltas, raiz, avisos } = await generado(t, { 'POST /api/issues/INC1/resolve': () => ({ status: 200, body: { ok: true, sent: false } }) });
+test('resolver: manda lo escrito con el mensaje al centro del informe, pasa las fases de cierre y, al acabar, la ventana se va, la mesa se pone al día y después avisa de que está resuelta en Remedy', async (t) => {
+  const { f, llamadas, resueltas, raiz, avisos } = await generado(t, { 'POST /api/issues/INC1/resolve': () => ({ status: 200, body: { ok: true, sent: true, note: true, resolved: true } }) });
   await pulsar(f().querySelector('[data-confirm-send]'));
   await pulsar(f().querySelector('[data-confirm-send]'));
-  assert.deepEqual(llamadasA(llamadas, 'POST /api/issues/INC1/resolve').map(({ category, note, step }) => [category, note.length, step]), [['bug', 400, '5']]);
+  assert.deepEqual(llamadasA(llamadas, 'POST /api/issues/INC1/resolve').map(({ category, note, step, message }) => [category, note.length, step, message.split('\n')[0], message.includes('Thank you and best regards,')]), [[undefined, 400, '5', 'Hello,', true]]);
   assert.equal(f().querySelector('[data-confirm-send]').hidden, true);
   t.mock.timers.tick(300);
   await asentar();
@@ -73,12 +66,12 @@ test('resolver: manda lo escrito con la categoría, pasa las fases de cierre y, 
 });
 
 test('si el bridge no la da por resuelta, vuelve el borrador con su motivo y sus avisos, y se puede reintentar', async (t) => {
-  const { f, resueltas } = await generado(t, { 'POST /api/issues/INC1/resolve': () => ({ status: 400, body: { error: 'Falta: Categoría de cierre' } }) }, CON_RESOLUCION);
+  const { f, resueltas } = await generado(t, { 'POST /api/issues/INC1/resolve': () => ({ status: 409, body: { error: 'Remedy no la ha resuelto: Remedy: falta un campo' } }) }, CON_RESOLUCION);
   await pulsar(f().querySelector('[data-confirm-send]'));
   assert.equal(f().querySelector('[data-warn]').classList.contains('leaving'), true);
   t.mock.timers.tick(300);
   await asentar();
-  assert.deepEqual([error(f()), f().querySelector('[data-review]').hidden, f().querySelector('[data-warn]').hidden, f().querySelector('[data-loader]').hidden, f().querySelector('[data-confirm-send]').disabled, resueltas], ['Falta: Categoría de cierre', false, false, true, false, []]);
+  assert.deepEqual([error(f()), f().querySelector('[data-review]').hidden, f().querySelector('[data-warn]').hidden, f().querySelector('[data-loader]').hidden, f().querySelector('[data-confirm-send]').disabled, resueltas], ['Remedy no la ha resuelto: Remedy: falta un campo', false, false, true, false, []]);
 });
 
 test('Intro en otro formulario de la mesa no es cosa de Resolver', async (t) => {

@@ -71,10 +71,10 @@ const pasoDePregunta = (pregunta, propuesta, guardado, imagenes) => {
 
 const avisosHtml = (avisos) => (avisos.length ? `<ul class="rv-warn" data-warn hidden>${avisos.map((aviso) => `<li>${esc(aviso)}</li>`).join('')}</ul>` : '');
 
-const pasoDelInforme = (comprobado, categorias, guardado) => `<section class="rv-step rv-step-one" data-rstep="${ULTIMO}" hidden>
+const pasoDelInforme = (comprobado, guardado) => `<section class="rv-step rv-step-one" data-rstep="${ULTIMO}" hidden>
         <div class="rv-cap rv-cap-center" data-gen-cap hidden><b data-gen-title></b><em data-gen-state hidden></em></div>
         <div class="rv-text">
-          ${panelDeGenerar(categorias, guardado)}
+          ${panelDeGenerar(guardado)}
           ${cargandoHtml()}
           <div class="rv-review" data-review hidden></div>
           ${avisosHtml(comprobado.warnings)}
@@ -89,7 +89,7 @@ const pieHtml = (guardado) => `<footer>
       <button type="submit" class="lab-btn primary rv-next" data-confirm-send hidden>Resolver incidencia</button>
     </footer>`;
 
-export const formularioHtml = ({ id, comprobado, categorias, guardado, enlace }) => {
+export const formularioHtml = ({ id, comprobado, guardado, enlace }) => {
   const imagenes = guardado?.images ?? [];
   return `<form class="iss-act-form rv" data-act-form="resolve" data-step="1" novalidate>
     <header class="rv-head"><h3>Resolver incidencia</h3>${referenciaHtml(id, enlace)}</header>
@@ -98,7 +98,7 @@ export const formularioHtml = ({ id, comprobado, categorias, guardado, enlace })
     <div class="rv-body">
       ${pasoDeLaNota(comprobado, guardado, imagenes)}
       ${PREGUNTAS.map((pregunta) => pasoDePregunta(pregunta, comprobado.draft[pregunta.name], guardado, imagenes)).join('\n      ')}
-      ${pasoDelInforme(comprobado, categorias, guardado)}
+      ${pasoDelInforme(comprobado, guardado)}
     </div>
     <p class="iss-act-err" hidden></p>
     ${pieHtml(guardado)}

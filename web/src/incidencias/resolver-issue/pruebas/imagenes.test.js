@@ -82,7 +82,7 @@ test('pegar fuera de un campo la pone en el último en el que se escribió, si s
   await hasta(() => /\[imagen2\]/.test(f().elements.prevent.value));
   assert.match(f().elements.prevent.value, /\[imagen2\]$/);
   await pulsar(f().querySelector('[data-step-next]'));
-  pegar(f().querySelector('[data-cat-search]'), [imagen()]);
+  pegar(f().querySelector('[data-generate]'), [imagen()]);
   await hasta(() => n === 3);
   assert.equal(n, 3);
   assert.doesNotMatch(`${f().elements.note.value}${f().elements.what.value}${f().elements.how.value}${f().elements.prevent.value}`, /\[imagen3\]/);

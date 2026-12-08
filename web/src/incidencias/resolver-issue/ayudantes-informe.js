@@ -1,10 +1,9 @@
 import { fadeOut, runPhases } from '../../ui/wizard.js';
-import { senalarLoQueFalta } from './ayudantes-falta.js';
 import { camposDe } from '../compartido/ayudantes-ventana.js';
 import { mostrarError } from './ayudantes-formulario.js';
-import { faltaEnElPaso } from './ayudantes-reglas.js';
+import { avisoDeResuelta } from './ayudantes-cierre.js';
 import { fasesDeCierreHtml, fasesHtml, informeHtml, pdfHtml, resumenHtml } from './ayudantes-vista-informe.js';
-import { CIERRE_MS, IMPRESION_MS, PDF_BLOQUEADO, RESUELTA, ULTIMO } from './constantes.js';
+import { CIERRE_MS, IMPRESION_MS, PDF_BLOQUEADO } from './constantes.js';
 
 const piezas = (f) => ({ cap: f.querySelector('[data-gen-cap]'), gen: f.querySelector('[data-gen]'), btn: f.querySelector('[data-generate]'), loader: f.querySelector('[data-loader]'), review: f.querySelector('[data-review]'), warn: f.querySelector('[data-warn]'), title: f.querySelector('[data-gen-title]'), state: f.querySelector('[data-gen-state]'), send: f.querySelector('[data-confirm-send]') });
 
@@ -44,7 +43,7 @@ const mostrarRevision = (p) => {
 };
 
 const repintarInforme = (r, f) => {
-  f.querySelector('[data-review]').innerHTML = informeHtml(r.imagenes, { idioma: f.elements.lang.value, hora: new Date().getHours(), id: r.abierta });
+  f.querySelector('[data-review]').innerHTML = informeHtml(camposDe(f), r.imagenes, { idioma: f.elements.lang.value, id: r.abierta });
   r.informeOriginal = f.querySelector('[data-rep-text]').innerHTML;
 };
 
@@ -74,7 +73,6 @@ const ensenarElInforme = (f, p) => {
 };
 
 export const generar = async (r, f) => {
-  if (faltaEnElPaso(ULTIMO, camposDe(f))) return senalarLoQueFalta(f, ULTIMO);
   const p = piezas(f);
   p.btn.hidden = true;
   cabecera(p, '', '');
@@ -93,17 +91,21 @@ const volverAlInforme = (r, f, p, error) => {
   mostrarError(f, error.message);
 };
 
-const cerrarResuelta = async (r, f) => {
+const cerrarResuelta = async (r, f, hecho) => {
   f.closest('.iss-modal').classList.add('closing');
   await new Promise((listo) => { setTimeout(listo, CIERRE_MS); });
   await r.alResolver();
-  r.avisar(RESUELTA);
+  r.avisar(avisoDeResuelta(hecho));
 };
 
 const hastaQueFalle = (resultado) => resultado.then((error) => error ?? new Promise(() => {}));
 
 export const terminarDeResolver = async (r, f, trabajo) => {
-  const resultado = trabajo.then(() => null, (error) => error);
+  let hecho = null;
+  const resultado = trabajo.then((respuesta) => {
+    hecho = respuesta;
+    return null;
+  }, (error) => error);
   const p = piezas(f);
   p.send.hidden = true;
   await Promise.all([fundir(r, p.review), fundir(r, p.cap), p.warn && fundir(r, p.warn)]);
@@ -112,7 +114,7 @@ export const terminarDeResolver = async (r, f, trabajo) => {
   const error = await Promise.race([hastaQueFalle(resultado), fases(r, f, 'Resolviendo la incidencia', fasesDeCierreHtml()).then(() => resultado)]);
   if (!f.isConnected) return;
   if (error) return volverAlInforme(r, f, p, error);
-  await cerrarResuelta(r, f);
+  await cerrarResuelta(r, f, hecho);
 };
 
 export const descargarPdf = (r, f) => {

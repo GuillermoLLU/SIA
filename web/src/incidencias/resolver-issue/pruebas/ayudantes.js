@@ -88,7 +88,7 @@ export const hasta = async (condicion) => {
 };
 
 export const generado = async (t, rutas = {}, check = INICIO.check) => {
-  const montado = await montar(t, { rutas, inicio: { ...INICIO, check, draft: { ...GUARDADO, ...COMPLETO, category: 'bug', images: [], step: 4 } } });
+  const montado = await montar(t, { rutas, inicio: { ...INICIO, check, draft: { ...GUARDADO, ...COMPLETO, images: [], step: 4 } } });
   await pulsar(montado.f().querySelector('[data-step-next]'));
   t.mock.timers.enable({ apis: ['setTimeout'] });
   await pulsar(montado.f().querySelector('[data-generate]'));
@@ -99,10 +99,9 @@ export const generado = async (t, rutas = {}, check = INICIO.check) => {
   return montado;
 };
 
-export const enElInforme = async (t, categoria = '') => {
-  const montado = await montar(t, { inicio: { ...INICIO, draft: { ...GUARDADO, ...COMPLETO, category: categoria, images: [], step: 4 } } });
+export const enElInforme = async (t) => {
+  const montado = await montar(t, { inicio: { ...INICIO, draft: { ...GUARDADO, ...COMPLETO, images: [], step: 4 } } });
   await pulsar(montado.f().querySelector('[data-step-next]'));
   return montado;
 };
 
-export const opcionesVisibles = (f) => [...f.querySelectorAll('[data-pick-opt]')].filter((opcion) => !opcion.hidden).map((opcion) => opcion.dataset.pickOpt);

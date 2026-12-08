@@ -5,10 +5,10 @@ export const PASOS = [
   { n: 2, title: 'Causa', field: 'what', ...PREGUNTA },
   { n: 3, title: 'Solución', field: 'how', ...PREGUNTA },
   { n: 4, title: 'Prevención', field: 'prevent', ...PREGUNTA },
-  { n: 5, title: 'Informe', field: 'category', empty: 'Elige la categoría de cierre' },
+  { n: 5, title: 'Informe' },
 ];
 export const ULTIMO = PASOS.length;
-export const ETIQUETAS_DE_CAMPO = { category: 'Categoría de cierre', note: 'Nota interna de resolución', what: '¿Qué ha ocurrido?', how: '¿Cómo se ha resuelto?', prevent: '¿Qué se hará para que no se repita?' };
+export const ETIQUETAS_DE_CAMPO = { note: 'Nota interna de resolución', what: '¿Qué ha ocurrido?', how: '¿Cómo se ha resuelto?', prevent: '¿Qué se hará para que no se repita?' };
 export const PREGUNTAS = [
   { n: 2, name: 'what', label: '¿Qué ha ocurrido?' },
   { n: 3, name: 'how', label: '¿Cómo se ha resuelto?' },
@@ -32,11 +32,9 @@ export const FASES_DE_CIERRE = [
   { key: 'rag', text: 'Actualizando el conocimiento' },
   { key: 'close', text: 'Cerrando la incidencia' },
 ];
-export const RELLENO = ['Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer vitae ligula in nulla fermentum convallis, sed porttitor mauris tincidunt.', 'Praesent ac justo eget lectus elementum facilisis. Donec euismod, nisl at posuere vestibulum, elit urna porta dolor, vel sagittis sapien purus id risus.', 'Curabitur in sem non augue ultrices lacinia. Vivamus efficitur, lorem sit amet varius faucibus, risus purus tempor mauris, non congue metus ipsum sed ante.', 'Sed dictum, massa in luctus venenatis, ligula est hendrerit risus, a interdum velit nibh nec dui. Aliquam erat volutpat.'];
-export const SALUDOS = { es: [[14, 'Buenos días:'], [21, 'Buenas tardes:'], [24, 'Buenas noches:']], en: [[12, 'Good morning,'], [18, 'Good afternoon,'], [24, 'Good evening,']] };
 export const TEXTOS_DEL_INFORME = {
-  es: { bye: 'Un saludo.', what: 'Qué ha ocurrido', how: 'Cómo se ha resuelto', prevent: 'Qué se hará para que no se repita', att: 'Adjunto', imagen: 'imagen', imagenes: 'imágenes' },
-  en: { bye: 'Kind regards.', what: 'What happened', how: 'How it was solved', prevent: 'What we will do to prevent it', att: 'Attachment', imagen: 'image', imagenes: 'images' },
+  es: { hola: 'Hola,', gracias: 'Gracias y un saludo,', firma: 'Equipo de soporte', what: 'Qué ha ocurrido', how: 'Cómo se ha resuelto', prevent: 'Qué se hará para que no se repita', att: 'Adjunto', imagen: 'imagen', imagenes: 'imágenes' },
+  en: { hola: 'Hello,', gracias: 'Thank you and best regards,', firma: 'Support team', what: 'What happened', how: 'How it was solved', prevent: 'What we will do to prevent it', att: 'Attachment', imagen: 'image', imagenes: 'images' },
 };
 export const ETIQUETA = /\[imagen(\d+)\]/g;
 export const DATO_DE_FICHA = /^\[imagen(\d+)\]$/;
@@ -48,7 +46,8 @@ export const IMPRESION_MS = 300;
 export const GIF_VACIO = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 export const FORMULARIO = '[data-act-form="resolve"]';
 export const SOLO_IMAGENES = 'Solo se adjuntan imágenes.';
-export const RESUELTA = 'Informe enviado e incidencia resuelta. De momento no sale hacia Remedy (falta conectar SIGLO).';
+export const RESUELTA = 'Resuelta en Remedy (acción adicional innecesaria), con la nota [RESOLUCION] y el mensaje de resolución al centro (nota pública).';
+export const RESUELTA_EN_SIA = 'Resuelta, con la nota [RESOLUCION] y el mensaje de resolución al centro (nota pública). Sin Remedy conectado, se queda en SIA.';
 export const SIN_INFORME = 'Falta el mensaje al centro: escríbelo o vuelve al texto de la IA.';
 export const DEMASIADAS = `Como mucho ${MAX_IMAGENES} imágenes por resolución.`;
 export const MUY_GRANDE = 'Una imagen pasa de 15 MB: elige otra más pequeña.';
