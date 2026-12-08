@@ -20,11 +20,11 @@ test('sin cogerla en SIA no se divide, ni se traspasa ni se devuelve; una alta, 
   assert.deepEqual(nombresDelMenu(cabeceraHtml(issue({ priority: 'HIGH' }), true)), ['Llamada', 'Contactar con el centro', 'Dividir la issue', 'Traspasar', 'Devolver a la cola']);
 });
 
-test('la cabecera de una pendiente: a quién está escalada y desde cuándo, y solo hablar con el centro en «Otras acciones»', () => {
-  const html = cabeceraEscaladaHtml(PENDIENTE);
-  assert.match(html, /^<div class="iss-actions"><span class="iss-escalated" title="Pendiente de un tercero: resolver, escalar o devolverla no tiene sentido hasta que responda"><svg[^]*<\/svg><b>Escalada a Proveedor<\/b><span>desde el 15\/09 08:30<\/span><\/span><div class="iss-more">/);
+test('la cabecera de una pendiente de otro: a quién está escalada y desde cuándo, y solo hablar con el centro en «Otras acciones»', () => {
+  const html = cabeceraEscaladaHtml(PENDIENTE, false);
+  assert.match(html, /^<div class="iss-actions"><span class="iss-escalated" title="Pendiente de un tercero: escalar o devolverla no tiene sentido hasta que responda; si ya está solucionada, se puede resolver"><svg[^]*<\/svg><b>Escalada a Proveedor<\/b><span>desde el 15\/09 08:30<\/span><\/span><div class="iss-more">/);
   assert.deepEqual(nombresDelMenu(html), ['Llamada', 'Contactar con el centro']);
-  assert.match(cabeceraEscaladaHtml({ ...PENDIENTE, reason: '<x>', changes: [] }), /<b>Escalada<\/b><span>desde el 20\/09 09:00<\/span>/);
+  assert.match(cabeceraEscaladaHtml({ ...PENDIENTE, reason: '<x>', changes: [] }, false), /<b>Escalada<\/b><span>desde el 20\/09 09:00<\/span>/);
 });
 
 test('las grandes de una pendiente mía: Reclamar respuesta con sus días sin moverse en su color, y Traspasar', () => {
@@ -36,4 +36,8 @@ test('las grandes de una pendiente de otro: Reclamar y Reasignar, sin Traspasar'
   const html = grandesHtml({ ...PENDIENTE, modified: '2026-10-28 11:00' }, AHORA, false);
   assert.match(html, /<em class="iss-big-still ok">1 día sin moverse<\/em><\/button><button class="iss-big-act" data-act="reassign"><svg[^]*<\/svg><span>Reasignar<\/span><\/button>/);
   assert.doesNotMatch(html, /data-act="transfer"/);
+});
+
+test('la cabecera de una pendiente mía: junto a a quién está escalada, Resolver', () => {
+  assert.match(cabeceraEscaladaHtml(PENDIENTE, true), /<span>desde el 15\/09 08:30<\/span><\/span><button class="lab-btn primary" data-act="resolve">Resolver<\/button><div class="iss-more">/);
 });
