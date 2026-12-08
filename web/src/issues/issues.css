@@ -1144,6 +1144,3 @@ body.top-nav:not(.brand-nav) .iss-work-page { padding-top: calc(var(--topbar-h) 
 .iss-jira-facts dt { color: var(--text-low); }
 .iss-jira-facts dd { margin: 0; }
 /* traspasar a SGA o SISU: devolverla a la cola, opcional */
-.iss-check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); cursor: pointer; }
-.iss-check[hidden] { display: none; }
-.iss-check input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }

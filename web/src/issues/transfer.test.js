@@ -56,11 +56,10 @@ test('a otro equipo: uno de la lista y el motivo; lo elegido para el compañero 
   assert.deepEqual(readTransfer({ mode: 'team', team: 'nope', comment: 'x' }, teams), { missing: 'Equipo' });
   assert.deepEqual(readTransfer({ mode: 'team', team: 'teleco', comment: '' }, teams), { missing: 'Motivo' });
   assert.deepEqual(readTransfer({ mode: 'team', team: 'teleco', comment: ' Red del centro caída. ' }, teams),
-    { values: { mode: 'team', team: 'teleco', teamName: 'Teleco <red>', comment: 'Red del centro caída.', release: false } });
+    { values: { mode: 'team', team: 'teleco', teamName: 'Teleco <red>', comment: 'Red del centro caída.', askRelease: false } });
   // devolverla a la cola: solo en los equipos que lo ofrecen y si se ha marcado
-  assert.equal(readTransfer({ mode: 'team', team: 'sisu', comment: 'x', release: 'on' }, TEAMS).values.release, true);
-  assert.equal(readTransfer({ mode: 'team', team: 'sisu', comment: 'x' }, TEAMS).values.release, false);
-  assert.equal(readTransfer({ mode: 'team', team: 'tsys', comment: 'x', release: 'on' }, TEAMS).values.release, false);
+  assert.equal(readTransfer({ mode: 'team', team: 'sisu', comment: 'x' }, TEAMS).values.askRelease, true, 'a SISU o SGA, se pregunta si devolverla a la cola');
+  assert.equal(readTransfer({ mode: 'team', team: 'tsys', comment: 'x' }, TEAMS).values.askRelease, false);
 });
 
 test('los equipos de cada issue: a SISU solo desde SGA y al revés; a Peticiones, si aún no es una', () => {
@@ -71,8 +70,7 @@ test('los equipos de cada issue: a SISU solo desde SGA y al revés; a Peticiones
 
 test('al elegir un equipo: su nota escrita (si no había nada o era la de otro) y lo que pasará', () => {
   const by = (id) => TEAMS.find((t) => t.id === id);
-  assert.deepEqual(teamChosen(by('tsys'), ''), { comment: '@TSYS, os traspasamos esta incidencia para su revisión. Gracias', hint: by('tsys').hint, release: false });
-  assert.equal(teamChosen(by('sga'), '').release, true, 'a SGA o SISU, se ofrece devolverla a la cola');
+  assert.deepEqual(teamChosen(by('tsys'), ''), { comment: '@TSYS, os traspasamos esta incidencia para su revisión. Gracias', hint: by('tsys').hint });
   assert.equal(teamChosen(by('oficina'), by('tsys').note).comment, '@OTN2, os traspasamos esta incidencia para su revisión. Gracias', 'la de otro equipo se cambia');
   assert.equal(teamChosen(by('oficina'), 'Lo mío').comment, 'Lo mío', 'lo escrito no se pisa');
   assert.equal(teamChosen(by('peticion'), '').comment, 'Etiquetamos este ticket como petición');

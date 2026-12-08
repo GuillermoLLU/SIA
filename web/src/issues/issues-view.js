@@ -443,9 +443,6 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
       const hint = form.querySelector('[data-team-hint]');
       hint.textContent = chosen.hint;
       hint.hidden = !chosen.hint;
-      const release = form.querySelector('[data-team-release]');
-      release.hidden = !chosen.release;
-      if (!chosen.release) release.querySelector('input').checked = false;
     }
     if (form) syncSubmit(form);
   });
@@ -516,7 +513,10 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
       }
       // a otro equipo: en Remedy y con su nota; si deja de ser mía, a la mesa; si no, se relee
       const id = opened;
-      const r = await api.transferTeam(id, values.team, values.comment, values.release);
+      // a SISU o SGA sigue siendo mía, salvo que elija devolverla a la cola: se pregunta aquí (Esc o cerrar: sigue siendo mía)
+      const release = values.askRelease && dialogs ? await dialogs.open({ title: '¿Devolverla a la cola?', centered: true, okLabel: 'Devolverla a la cola', cancelLabel: 'No, sigue siendo mía',
+        bodyHTML: `<p class="iss-dlg-p">Pasa a ${esc(values.teamName)}. Si la devuelves a la cola, queda Asignada y sin responsable y sale de tu mesa; si no, sigue siendo tuya.</p>` }) === true : false;
+      const r = await api.transferTeam(id, values.team, values.comment, release);
       closeAction();
       if (r.left) await loadDesk(); else await openIssue(id);
       toast?.(r?.warning || `Traspasada a ${r.team} en Remedy, con su nota${r.left ? '' : '; sigue siendo tuya'}.`);
