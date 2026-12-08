@@ -1073,3 +1073,19 @@ test('resolver deja el mensaje de resolución al centro como nota pública: el d
   assert.equal(text, ['Hello,', '', 'What happened', 'Se paró', '', 'How it was solved', 'Se relanzó', '', 'What we will do to prevent it', 'Corrección pedida', '', 'Thank you and best regards,', '', 'Support team'].join(String.fromCharCode(10)));
   assert.equal((await setup([], { issues: RES }).call('POST', ['INC4', 'resolve'], { ...SEND, message: 7 })).status, 400);
 });
+
+test('POST /:id/transfer-team: en Remedy lo de ese equipo, su nota, y deja de ser de quien la tenía en SIA; sin nota o a un equipo que no vale, no', async () => {
+  const mine = [...ISSUES, issue('INC80', { ...ANA, status: 'IN_PROGRESS', tags: '' })];
+  const s = setup([], { issues: mine });
+  const r = await s.call('POST', ['INC80', 'transfer-team'], { team: 'oficina', note: '@OTN2, os traspasamos esta incidencia para su revisión. Gracias' });
+  assert.deepEqual(r.body, { ok: true, team: 'Oficina técnica' });
+  assert.deepEqual(s.writes.filter((w) => w[0] === 'INC80'), [['INC80', { 'Assigned Group': 'AYS OFICINA TECNICA - CD2', Status: 'Assigned', Assignee: null }]]);
+  assert.deepEqual(s.calls.find(([fn]) => fn === 'platform_add_issue_note')[1], { p_issue: 'INC80', p_body: '@OTN2, os traspasamos esta incidencia para su revisión. Gracias', p_visibility: 'internal', p_tag: null });
+  assert.deepEqual(s.calls.find(([fn]) => fn === 'platform_release_issue')[1], { p_issue: 'INC80' });
+  const pet = setup([], { issues: mine });
+  await pet.call('POST', ['INC80', 'transfer-team'], { team: 'peticion', note: 'Etiquetamos este ticket como petición' });
+  assert.deepEqual(pet.calls.find(([fn]) => fn === 'platform_add_issue_note')[1], { p_issue: 'INC80', p_body: 'Etiquetamos este ticket como petición', p_visibility: 'public', p_tag: 'ACT' });
+  assert.equal((await s.call('POST', ['INC80', 'transfer-team'], { team: 'sga', note: 'x' })).status, 400, 'de SGA a SGA, no');
+  assert.equal((await s.call('POST', ['INC80', 'transfer-team'], { team: 'tsys', note: ' ' })).status, 400);
+  assert.equal((await s.call('POST', ['INC1', 'transfer-team'], { team: 'tsys', note: 'x' })).status, 403, 'de otra persona');
+});

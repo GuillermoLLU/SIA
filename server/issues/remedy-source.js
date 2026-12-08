@@ -17,6 +17,7 @@ import { FORMS } from '../remedy/client.js';
 import { createSnapshot } from './snapshot.js';
 import { toRow, incidentsQuery, doneQuery, byNumbers } from './remedy-rows.js';
 import { toIssue } from './issue.js';
+import { inOurQueue } from './team-transfer.js';
 import { catalogRows, PRODUCT_FIELDS, OPERATIONAL_FIELDS } from './categorization.js';
 
 const MAX_AGE_MS = 5 * 60000;
@@ -51,8 +52,9 @@ export const createRemedySource = ({ csv, remedy, now = () => new Date(), maxAge
     if (!incidents.length) return { taken: at.toISOString(), issues: [] };
     const snapshot = createSnapshot({ now });
     for (const i of incidents) { const n = i['Incident Number']; snapshot.add(toRow(i, worklogs.get(n), audit.get(n), family.get(n))); }
-    // la hora de la foto es la de la lectura: Remedy está al día
-    return { taken: at.toISOString(), issues: snapshot.build().issues };
+    // la hora de la foto es la de la lectura: Remedy está al día. Sin las que ya no son de nuestra cola (traspasadas a
+    // peticiones o a T-Systems: team-transfer.js)
+    return { taken: at.toISOString(), issues: snapshot.build().issues.filter(inOurQueue) };
   };
 
   const fresh = async () => {

@@ -94,7 +94,7 @@ test('lo que Remedy no admite se rechaza y la incidencia no cambia', () => {
   assert.throws(() => remedy.update(WRITE, INCIDENT, id, { Status: 'Pending' }), rejected('REQUIRED', 'Status_Reason'));
   assert.throws(() => remedy.update(WRITE, INCIDENT, id, { Status: 'Pending', Status_Reason: 'Porque sí' }), rejected('BAD_VALUE', 'Status_Reason'));
   assert.throws(() => remedy.update(WRITE, INCIDENT, id, { 'Vendor Ticket Number': 'X'.repeat(51) }), rejected('BAD_VALUE', 'Vendor Ticket Number'));
-  assert.throws(() => remedy.update(WRITE, INCIDENT, id, { 'Assigned Group': 'OTRO' }), rejected('NO_WRITE', 'Assigned Group'));
+  assert.throws(() => remedy.update(WRITE, INCIDENT, id, { Priority: 'Critical' }), rejected('NO_WRITE', 'Priority'));
   assert.throws(() => remedy.update(WRITE, WORKLOG, 'WLG000000000003', { 'View Access': 'Public' }), rejected('NO_WRITE', WORKLOG));
   assert.deepEqual(remedy.get(READ, INCIDENT, id), before);
 });

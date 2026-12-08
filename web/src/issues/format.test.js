@@ -172,3 +172,8 @@ test('historyLines: sin el motivo en el historial, el último paso a Pendiente u
   assert.deepEqual(historyLines({ status: 'PENDING', reason: 'CLIENT_ACTION_REQUIRED', history }).map((l) => l.text), ['En curso (Javi) → Pendiente (cliente)']);
   assert.deepEqual(historyLines({ status: 'IN_PROGRESS', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD', history }).map((l) => l.text), ['En curso (Javi) → Pendiente (Javi)'], 'ya no sigue Pendiente: no se sabe');
 });
+
+test('historyLines: un traspaso entre SGA y SISU, con el origen («En curso (SGA) → Asignada (SISU)»)', () => {
+  const history = [{ at: '2026-12-08 10:00', from: { status: 'In Progress', who: 'Javi', team: 'SGA' }, to: { status: 'Assigned', who: '', team: 'SISU' } }];
+  assert.deepEqual(historyLines({ history }).map((l) => l.text), ['En curso (SGA) → Asignada (SISU)']);
+});

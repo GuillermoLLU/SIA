@@ -104,7 +104,9 @@ export const statusInfo = (i) => ({
 // En Pendiente, entre paréntesis a quién espera (su motivo en Remedy: «proveedor externo», «cliente»), no la persona
 const PENDING_FOR = [[/vendor|supplier|third|escalat|ssgg|purchase|infrastructure/i, 'proveedor externo'], [/client|customer|local site|request information/i, 'cliente']];
 export const pendingFor = (reason) => (reason ? PENDING_FOR.find(([re]) => re.test(reason))?.[1] || String(reason).toLowerCase() : '');
-const stateOf = ({ status, who, reason }) => {
+const stateOf = ({ status, who, reason, team }) => {
+  // un traspaso entre SGA y SISU: el origen en lugar de la persona («En curso (SGA) → Asignada (SISU)»)
+  if (team) return `${STATUS_ES[status] || status} (${team})`;
   if (/^pending$/i.test(status) && pendingFor(reason)) return `${STATUS_ES[status] || status} (${pendingFor(reason)})`;
   return `${STATUS_ES[status] || status}${who === null || who === undefined ? '' : ` (${who || 'cola'})`}`;
 };

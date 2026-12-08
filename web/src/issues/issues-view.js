@@ -24,9 +24,8 @@ import { mountTips } from './tip.js';
 import { createEscalator } from './escalate-view.js';
 import { DESTINATIONS, OPEN_TICKETS } from './escalate-mock.js';
 import { callForm, callReady, callNote, suggestedPhone } from './call.js';
-import { transferForm, reassignForm, readTransfer, transferNote } from './transfer.js';
+import { transferForm, reassignForm, readTransfer, TEAMS, teamsFor, teamChosen } from './transfer.js';
 import { splitForm, readSplit, splitNotice } from './split.js';
-import { TEAMS } from './transfer-mock.js';
 import { createIncoming } from './incoming-view.js';
 import { incomingCardHtml } from './incoming.js';
 
@@ -362,7 +361,7 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
     let jiraNow = null;
     if (key === 'diagnose' || key === 'reopen') jiraNow = await api.issueJira(opened).catch((e) => ({ jiraError: e.message }));
     const modal = key === 'call' ? callForm(opened, suggested)
-      : key === 'transfer' ? transferForm(opened, { people, empty, teams: TEAMS })
+      : key === 'transfer' ? transferForm(opened, { people, empty, teams: teamsFor(issue) })
       : jiraNow ? actionForm(key, opened, {
         // el diagnóstico: el comentario de cierre del equipo; reabrir: la nota de apertura de Remedy (lo que dijo el centro)
         values: key === 'diagnose' ? { text: jiraNow.diagnosis || '' } : { reason: issue?.notes || '' },
@@ -437,6 +436,14 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
   };
   root.addEventListener('input', (e) => {
     const form = e.target.closest('[data-act-form]');
+    // al elegir el equipo de un traspaso: su nota, escrita (para retocarla), y lo que pasará con la incidencia
+    if (form && e.target.name === 'team') {
+      const chosen = teamChosen(TEAMS.find((t) => t.id === e.target.value), form.elements.comment.value);
+      form.elements.comment.value = chosen.comment;
+      const hint = form.querySelector('[data-team-hint]');
+      hint.textContent = chosen.hint;
+      hint.hidden = !chosen.hint;
+    }
     if (form) syncSubmit(form);
   });
   root.addEventListener('submit', async (e) => {
@@ -504,10 +511,11 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
         await loadDesk();
         return toast?.(`Traspasada a ${who}.`);
       }
-      const r = await api.addNote(opened, transferNote(values));
+      // a otro equipo: en Remedy y con su nota; sale de la mesa
+      const r = await api.transferTeam(opened, values.team, values.comment);
       closeAction();
-      await notes.refresh();
-      toast?.(r?.warning || `Traspaso a ${values.teamName} anotado en Seguimiento${r?.remedy ? ' y en Remedy' : ''}.`);
+      await loadDesk();
+      toast?.(r?.warning || `Traspasada a ${r.team} en Remedy, con su nota.`);
     } catch (e2) { fail(e2.message); }
   };
   // Reasignar: a mí, pasa a mi mesa (y el motivo queda como nota en su Seguimiento) y, si estaba

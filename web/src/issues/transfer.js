@@ -2,9 +2,9 @@
 // Una sola ventana con dos opciones arriba que cambian el formulario en el sitio:
 //  · a un compañero de Issues que conozca su origen: se queda en SIA (la base la
 //    mueve y Seguimiento lo pinta como un movimiento);
-//  · a otro equipo (de momento, equipos de prueba: transfer-mock.js): queda como
-//    nota interna en Seguimiento; aún no llega a Remedy, irá por SIGLO.
-// El motivo es el mismo campo en las dos y se conserva al cambiar de opción.
+//  · a otro equipo (TEAMS): el bridge lo cambia en Remedy (server/issues/team-transfer.js) y deja su nota, que
+//    viene escrita con la de cada equipo y se puede retocar; sale de la mesa.
+// El motivo (o la nota) es el mismo campo en las dos y se conserva al cambiar de opción.
 import { esc, svg } from '../ui/html.js';
 import { pickerHtml, peoplePicker } from '../ui/picker.js';
 
@@ -15,6 +15,18 @@ const MODES = {
   team: { label: 'A otro equipo', icon: TEAM },
 };
 const modeOf = (m) => (m === 'team' ? 'team' : 'person');
+
+// Los equipos a los que se traspasa (los mismos que server/issues/team-transfer.js): con la nota que trae escrita
+// (note; sin ella, el motivo, que queda como nota interna «Traspasada a …»), cuándo se ofrece y qué pasa con ella (hint).
+export const TEAMS = [
+  { id: 'sisu', name: 'AYS SOPORTE - SISU', group: 'Soporte', note: '', hint: 'Pasa a origen SISU (etiqueta SISUINC en Remedy), Asignada y sin responsable. El motivo queda como nota interna.', only: (i) => !i.sisu },
+  { id: 'sga', name: 'AYS SOPORTE - SGA', group: 'Soporte', note: '', hint: 'Pasa a origen SGA (sin la etiqueta SISUINC en Remedy), Asignada y sin responsable. El motivo queda como nota interna.', only: (i) => !!i.sisu },
+  { id: 'peticion', name: 'Peticiones', group: 'Otros equipos', note: 'Etiquetamos este ticket como petición', hint: 'El ticket pasa a petición del servicio y sale de nuestra cola. La nota queda como [ACT] pública, para el centro.', only: (i) => i.serviceType !== 'User Service Request' },
+  { id: 'tsys', name: 'T-Systems', group: 'Otros equipos', note: '@TSYS, os traspasamos esta incidencia para su revisión. Gracias', hint: 'Incidencias de CD1, RBS o talleres que no sean devoluciones ni repairs. Se etiqueta TSYS en Remedy y sale de la cola. La nota queda interna.', only: () => true },
+  { id: 'oficina', name: 'Oficina técnica', group: 'Otros equipos', note: '@OTN2, os traspasamos esta incidencia para su revisión. Gracias', hint: 'Incidencias sobre PCs o que requieren revisión de los ITs. Pasa al grupo AYS OFICINA TECNICA - CD2, Asignada, y sale de la cola. La nota queda interna.', only: () => true },
+];
+// Los que valen para esta issue (a SISU solo desde SGA y al revés; a Peticiones, si aún no es una)
+export const teamsFor = (issue) => TEAMS.filter((t) => t.only(issue || {}));
 
 // Los equipos en el selector, agrupados en el orden en que vienen
 const teamGroups = (teams) => [...new Set(teams.map((t) => t.group))]
@@ -33,7 +45,7 @@ export const transferForm = (issueId, { people = [], empty = '', teams = [], mod
     ${modes.length > 1 ? `<div class="tr-seg" role="group" aria-label="A quién se traspasa">${modes.map((m) => `<button type="button" data-transfer-mode="${m}" aria-pressed="${m === on}"><i>${MODES[m].icon}</i>${MODES[m].label}</button>`).join('')}</div>` : ''}
     ${pane('person', `<span>Compañero</span>${peoplePicker({ id: 'iss-f-to', name: 'to', people, empty: empty || 'No hay más personas en Issues' })}`)}
     ${pane('team', `<span>Equipo</span>${pickerHtml({ id: 'iss-f-team', name: 'team', placeholder: 'Elige el equipo', groups: teamGroups(teams) })}`)}
-    <label class="iss-field" for="iss-f-comment"><span>Motivo</span><textarea id="iss-f-comment" name="comment" rows="5"></textarea></label>
+    <label class="iss-field" for="iss-f-comment"><span>Motivo o nota</span><textarea id="iss-f-comment" name="comment" rows="5"></textarea><small data-team-hint hidden></small></label>
     <p class="iss-act-err" hidden></p>
     <footer><button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="submit" class="lab-btn primary" disabled>${ok}</button></footer>
   </form>`;
@@ -62,5 +74,8 @@ export const readTransfer = (raw, teams = []) => {
   return { values: { mode, team: team.id, teamName: team.name, comment } };
 };
 
-// El traspaso a otro equipo, como nota en Seguimiento hasta que llegue a Remedy
-export const transferNote = ({ teamName, comment }) => `Traspasada a ${teamName}: ${comment}`;
+// Al elegir un equipo: la nota que trae escrita (si lo escrito está vacío o es la de otro equipo) y lo que pasará
+export const teamChosen = (team, written) => ({
+  comment: !String(written ?? '').trim() || TEAMS.some((t) => t.note && t.note === written) ? (team?.note ?? written) : written,
+  hint: team?.hint ?? '',
+});

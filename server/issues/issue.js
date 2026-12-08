@@ -28,8 +28,11 @@ export const statusChanges = (audit) => String(audit || '').split(' | ')
 // El motivo (Status_Reason, p. ej. el de Pendiente) va con el estado: no es un paso aparte, sino el del cambio de
 // estado del mismo instante (reason; '' sin motivo).
 // → [{ at, from: { status, who, reason }, to: { status, who, reason } }]; who '' es la cola (nadie).
-const MOVE = /^(Status_Reason|Status|Assignee):\s?(.*?)\s→\s?(.*)$/;
-const ORDER = { Assignee: 0, Status: 1, Status_Reason: 2 };   // del mismo instante: el responsable, el estado y su motivo
+// Un traspaso entre SGA y SISU (las etiquetas, Tags, ganan o pierden SISUINC; team-transfer.js) es un solo paso con lo que
+// cambia en el mismo instante, con el origen en lugar de la persona: team ('SGA' | 'SISU') en from y to.
+const MOVE = /^(Status_Reason|Status|Assignee|Tags):\s?(.*?)\s→\s?(.*)$/;
+const ORDER = { Tags: -1, Assignee: 0, Status: 1, Status_Reason: 2 };   // del mismo instante: las etiquetas, el responsable, el estado y su motivo
+const originOf = (tags) => (String(tags).split(';').some((t) => t.trim().split('=')[0] === 'SISUINC') ? 'SISU' : 'SGA');
 export const statusHistory = (audit, status, assignee) => {
   const moves = entries(audit)
     .map((e) => ({ full: e.at.trim(), m: e.text.trim().match(MOVE) }))
@@ -40,8 +43,21 @@ export const statusHistory = (audit, status, assignee) => {
   const first = (field, now) => moves.find((m) => m.field === field)?.from ?? now;
   let cur = { status: first('Status', status), who: known ? first('Assignee', assignee) : null, reason: first('Status_Reason', '') };
   const out = [];
-  let lastFull = null;
-  for (const { full, at, field, to } of moves) {
+  let lastFull = null, moved = null;   // moved: el instante de un traspaso entre orígenes y su origen nuevo
+  for (const { full, at, field, from: was, to } of moves) {
+    if (field === 'Tags') {
+      if (originOf(was) === originOf(to)) continue;
+      moved = { full, team: originOf(to) };
+      out.push({ at, from: { ...cur, team: originOf(was) }, to: { ...cur, team: moved.team } });
+      lastFull = full;
+      continue;
+    }
+    // lo del mismo instante que un traspaso, en su paso
+    if (moved?.full === full) {
+      cur = field === 'Status_Reason' ? { ...cur, reason: to } : field === 'Status' ? { ...cur, status: to, reason: '' } : { ...cur, who: to };
+      out[out.length - 1] = { ...out[out.length - 1], to: { ...cur, team: moved.team } };
+      continue;
+    }
     if (field === 'Status_Reason') {
       cur = { ...cur, reason: to };
       // el motivo del cambio de estado del mismo instante
@@ -91,6 +107,7 @@ export const toIssue = (r) => {
     reason: r.STATUSREASON,
     assignee: r.ASSIGNEE,
     group: r.ASSIGNEDGROUP,
+    tags: String(r.TAGS || ''),   // las etiquetas de Remedy tal cual: los traspasos a otro equipo las cambian
     sisu: tags.includes('SISUINC'),
     prio: tags.includes('PRIO'),
     reported: minute(r.REPORTEDDATE),

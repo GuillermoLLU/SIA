@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { transferForm, reassignForm, readTransfer, transferNote } from './transfer.js';
-import { TEAMS } from './transfer-mock.js';
+import { transferForm, reassignForm, readTransfer, TEAMS, teamsFor, teamChosen } from './transfer.js';
 
 const teams = [
   { id: 'ays-sga', name: 'AYS SOPORTE · SGA', group: 'Soporte' },
@@ -60,13 +59,24 @@ test('a otro equipo: uno de la lista y el motivo; lo elegido para el compañero 
     { values: { mode: 'team', team: 'teleco', teamName: 'Teleco <red>', comment: 'Red del centro caída.' } });
 });
 
-test('la nota del traspaso a otro equipo', () => {
-  assert.equal(transferNote({ teamName: 'Telecomunicaciones', comment: 'Los ISP fallan desde las 11:00.' }), 'Traspasada a Telecomunicaciones: Los ISP fallan desde las 11:00.');
+test('los equipos de cada issue: a SISU solo desde SGA y al revés; a Peticiones, si aún no es una', () => {
+  assert.deepEqual(teamsFor({ sisu: false }).map((t) => t.id), ['sisu', 'peticion', 'tsys', 'oficina']);
+  assert.deepEqual(teamsFor({ sisu: true }).map((t) => t.id), ['sga', 'peticion', 'tsys', 'oficina']);
+  assert.deepEqual(teamsFor({ serviceType: 'User Service Request' }).map((t) => t.id), ['sisu', 'tsys', 'oficina']);
 });
 
-test('los equipos de prueba: ids únicos, cada uno con su nombre y su grupo', () => {
+test('al elegir un equipo: su nota escrita (si no había nada o era la de otro) y lo que pasará', () => {
+  const by = (id) => TEAMS.find((t) => t.id === id);
+  assert.deepEqual(teamChosen(by('tsys'), ''), { comment: '@TSYS, os traspasamos esta incidencia para su revisión. Gracias', hint: by('tsys').hint });
+  assert.equal(teamChosen(by('oficina'), by('tsys').note).comment, '@OTN2, os traspasamos esta incidencia para su revisión. Gracias', 'la de otro equipo se cambia');
+  assert.equal(teamChosen(by('oficina'), 'Lo mío').comment, 'Lo mío', 'lo escrito no se pisa');
+  assert.equal(teamChosen(by('peticion'), '').comment, 'Etiquetamos este ticket como petición');
+  assert.equal(teamChosen(by('sisu'), '').comment, '', 'a SISU o SGA, el motivo lo escribe el técnico');
+});
+
+test('los equipos: ids únicos, cada uno con su nombre, su grupo y lo que pasará', () => {
   assert.equal(new Set(TEAMS.map((t) => t.id)).size, TEAMS.length);
-  assert.ok(TEAMS.every((t) => t.name && t.group));
+  assert.ok(TEAMS.every((t) => t.name && t.group && t.hint));
 });
 
 test('reasignar el escalado de otro: la ventana de Traspasar, solo a un compañero y sin las opciones de arriba', () => {
