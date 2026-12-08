@@ -12,7 +12,7 @@ export const MUTANTES = [
   { fichero: FP, busca: 'esMia(i, a.laMesa())', cambia: 'true', pruebas: P },
   { fichero: FP, busca: 'a.seguimiento.mostrar(i, timeline)', cambia: 'a.seguimiento.mostrar(i, [])', pruebas: P },
   { fichero: FP, busca: 'delMismoCentro: sameCenter', cambia: 'delMismoCentro: []', pruebas: P },
-  { fichero: FP, busca: 'p.barra(i.id)', cambia: 'p.barra(null)', pruebas: P },
+  { fichero: FP, busca: 'p.barra(i)', cambia: 'p.barra(null)', pruebas: P },
   { fichero: FP, busca: 'p.datos(i, ahora)', cambia: 'p.datos(i, null)', pruebas: P },
   { fichero: FP, busca: 'p.relacionadas(i, sameCenter, ahora)', cambia: 'p.relacionadas(i, [], ahora)', pruebas: P },
   { fichero: FP, busca: 'p.cabecera(i, mia)', cambia: 'p.cabecera(i, true)', pruebas: P },

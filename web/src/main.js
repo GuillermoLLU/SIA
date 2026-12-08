@@ -212,7 +212,7 @@ settings.onPane((name) => { if (name === 'priorizacion') { settings.setFull(true
 const montarLaMesa = (root) => {
   const seguimiento = crearSeguimiento(root, { api, yo: user });
   const datos = crearDatos(root);
-  const escritura = crearEscritura(root, { api, avisar: toast, alAnotar: seguimiento.ponerseAlDia });
+  const escritura = crearEscritura(root, { api, avisar: toast, alAnotar: seguimiento.ponerseAlDia, alEmpezar: (id) => apertura.abrir(id) });
   crearDevolucion(root, { api, dialogos: dialogs, avisar: toast, avisarDelFallo: toast.error, alDevolver: () => mesa.ponerseAlDia(), issueAbierta: () => apertura.abierta() });
   crearEdicion(root, { api, avisar: toast, issueAbierta: () => apertura.abierta(), notaDe: seguimiento.entrada, alAbrir: seguimiento.abrir, alCancelar: seguimiento.repintar, alEditar: seguimiento.ponerseAlDia });
   const atencion = crearAtenderLlamada(root, { api, avisar: toast });

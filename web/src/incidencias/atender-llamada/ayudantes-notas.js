@@ -1,11 +1,11 @@
-import { ETIQUETAS_DEL_METODO, LLAMADAS, TELEFONO_DELANTE } from '../compartido/constantes.js';
-import { RECIENTES, SOLO_DE_LECTURA } from './constantes.js';
+import { ETIQUETAS_DE_SIA, ETIQUETAS_DEL_METODO, LLAMADAS, TELEFONO_DELANTE } from '../compartido/constantes.js';
+import { RECIENTES, SALUDO, SOLO_DE_LECTURA } from './constantes.js';
 
 const codigo = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
 
 export const etiquetaDe = (tag) => {
   const c = codigo(tag);
-  return ETIQUETAS_DEL_METODO.find((etiqueta) => etiqueta.code === c)?.label || SOLO_DE_LECTURA[c] || tag.trim();
+  return ETIQUETAS_DEL_METODO.find((etiqueta) => etiqueta.code === c)?.label || ETIQUETAS_DE_SIA[c] || SOLO_DE_LECTURA[c] || tag.trim();
 };
 
 const separarEtiqueta = (texto) => {
@@ -13,11 +13,13 @@ const separarEtiqueta = (texto) => {
   return m ? { tag: codigo(m[1]), text: texto.slice(m[0].length) } : { tag: null, text: texto.trim() };
 };
 
+// una carta al centro («Hola,» en su línea) se resume por lo que dice, no por el saludo
 export const primeraFrase = (texto) => {
-  const t = texto.trim();
-  const linea = t.split('\n')[0];
+  const lineas = texto.split('\n').map((l) => l.trim()).filter(Boolean);
+  const linea = lineas.length > 1 && SALUDO.test(lineas[0]) ? lineas[1] : lineas[0] ?? '';
   const cabeza = (linea.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? linea).trim();
-  return t.length > cabeza.length ? `${cabeza.replace(/[\s.!?:;,]+$/, '')}…` : cabeza;
+  const sigue = texto.slice(texto.indexOf(cabeza) + cabeza.length).trim().length > 0;
+  return sigue ? `${cabeza.replace(/[\s.!?:;,]+$/, '')}…` : cabeza;
 };
 
 export const tieneMas = (texto) => primeraFrase(texto) !== texto.trim();

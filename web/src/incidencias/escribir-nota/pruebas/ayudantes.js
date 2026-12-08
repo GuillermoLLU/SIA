@@ -5,13 +5,13 @@ import { redFalsa } from '../../../ui/pruebas/ayudantes-red.js';
 import { crearEscritura } from '../escribir-nota.js';
 import { API_BASE, HTML, ID, RUTAS } from './constantes.js';
 
-export const montar = (t, { rutas = {} } = {}) => {
+export const montar = (t, { rutas = {}, issue = { id: ID, priority: 'MEDIUM' } } = {}) => {
   conDom(t, HTML);
   const llamadas = redFalsa(t, { ...RUTAS, ...rutas });
   const raiz = document.querySelector(conMarca('mesa'));
   const sucesos = [];
-  const escritura = crearEscritura(raiz, { api: createApi(API_BASE, () => ({})), avisar: (texto) => sucesos.push(['aviso', texto]), alAnotar: async () => { sucesos.push(['anotada']); } });
-  raiz.querySelector('[data-wpanel="notes"]').innerHTML = escritura.barraHtml(ID);
+  const escritura = crearEscritura(raiz, { api: createApi(API_BASE, () => ({})), avisar: (texto) => sucesos.push(['aviso', texto]), alAnotar: async () => { sucesos.push(['anotada']); }, alEmpezar: async (id) => { sucesos.push(['empezada', id]); } });
+  raiz.querySelector('[data-wpanel="notes"]').innerHTML = escritura.barraHtml(issue);
   return {
     raiz,
     llamadas,

@@ -11,7 +11,7 @@ export const partesDe = (a, { issue: i, sameCenter, timeline }, ahora) => {
     delMismoCentro: sameCenter,
     pestanaDeSeguimiento: a.seguimiento.pestana(),
     seguimiento: conversacion,
-    barra: p.barra(i.id),
+    barra: p.barra(i),
     datos: p.datos(i, ahora),
     detalle: p.detalle(i),
     relacionadas: p.relacionadas(i, sameCenter, ahora),

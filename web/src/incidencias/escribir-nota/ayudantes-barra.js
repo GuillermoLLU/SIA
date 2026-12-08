@@ -1,7 +1,7 @@
 import { anotarEnElBridge } from '../compartido/ayudantes-bridge.js';
-import { nombreDeEtiqueta, notaNueva } from './ayudantes-reglas.js';
+import { avisoDe, nombreDeEtiqueta, notaNueva } from './ayudantes-reglas.js';
 import { elegidaHtml } from './ayudantes-vista.js';
-import { AVISO, BARRA, BOTONES_DE_MENU, CRECE_HASTA_PX, DE_LOS_MENUS, FALTA_LA_NOTA, MENUS } from './constantes.js';
+import { BARRA, BOTONES_DE_MENU, CRECE_HASTA_PX, DE_LOS_MENUS, FALTA_LA_NOTA, MENUS } from './constantes.js';
 
 const cerrarMenus = (f) => {
   const menus = [...f.querySelectorAll(MENUS)];
@@ -58,16 +58,18 @@ const enviar = async (e, f) => {
   const texto = f.elements.note.value;
   if (!/\S/.test(texto)) return mostrarError(f, FALTA_LA_NOTA);
   boton.disabled = true;
+  let anotada;
   try {
-    await anotarEnElBridge(e.api, f.dataset.issue, notaNueva({ texto, visibilidad: f.dataset.visibility, etiqueta: f.dataset.tag }));
+    anotada = await anotarEnElBridge(e.api, f.dataset.issue, notaNueva({ texto, visibilidad: f.dataset.visibility, etiqueta: f.dataset.tag }));
   } catch (error) {
     boton.disabled = false;
     return e.avisar(error.message);
   }
   vaciar(f);
   boton.disabled = false;
-  await e.alAnotar();
-  return e.avisar(AVISO);
+  // si ha pasado a En curso en Remedy, la issue ha cambiado: se relee entera; si no, basta con la conversación
+  await (anotada.started ? e.alEmpezar(f.dataset.issue) : e.alAnotar());
+  return e.avisar(avisoDe(anotada));
 };
 
 const volver = (f) => {

@@ -9,7 +9,7 @@ test('sin estar pendiente, a la pantalla le da cada pieza con lo suyo: la conver
   const partes = partesDe(a, ABIERTA, AHORA);
   assert.deepEqual(partes, { issue: ISSUE, delMismoCentro: ABIERTA.sameCenter, pestanaDeSeguimiento: 'pestana', seguimiento: 'mostrar', barra: 'barra', datos: 'datos', detalle: 'detalle', relacionadas: 'relacionadas', cabecera: 'cabecera', grandes: '' });
   assert.deepEqual([llamadas.map(([n]) => n), argumentosDe(llamadas, 'mostrar'), argumentosDe(llamadas, 'barra'), argumentosDe(llamadas, 'datos'), argumentosDe(llamadas, 'detalle'), argumentosDe(llamadas, 'relacionadas'), argumentosDe(llamadas, 'cabecera')], [
-    ['mostrar', 'pestana', 'barra', 'datos', 'detalle', 'relacionadas', 'cabecera'], [ISSUE, ABIERTA.timeline], ['INC1'], [ISSUE, AHORA], [ISSUE], [ISSUE, ABIERTA.sameCenter, AHORA], [ISSUE, true],
+    ['mostrar', 'pestana', 'barra', 'datos', 'detalle', 'relacionadas', 'cabecera'], [ISSUE, ABIERTA.timeline], [ISSUE], [ISSUE, AHORA], [ISSUE], [ISSUE, ABIERTA.sameCenter, AHORA], [ISSUE, true],
   ]);
 });
 
