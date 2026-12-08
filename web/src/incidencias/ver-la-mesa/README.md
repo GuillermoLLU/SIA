@@ -3,7 +3,7 @@
 El panel de la mesa de cada persona, la vista Issues: arriba sus cifras; debajo, a la izquierda, En curso y Resueltas recientes y, a la derecha, Seguimiento; y en su columna de la derecha, Hoy, la Llamada de un centro y el histórico semanal. Ocupa justo la ventana: lo que no cabe se desplaza dentro de su columna; en pantallas estrechas va todo en una columna, con Hoy primero.
 
 - **Sus listas:** reparte tus issues en las que están en curso (Asignadas o En curso, de la que más tiempo lleva a la que menos), las que esperan a un tercero (de la que más tiempo lleva sin moverse a la que menos) y las resueltas (de la última a la primera), y le da a cada pieza las suyas.
-- **Sin foto cargada:** «Aún no hay incidencias», cómo se cargan y el botón de cargar el CSV.
+- **Sin foto cargada:** «Aún no hay incidencias», de dónde salen y el botón de cargar el CSV (con Remedy conectado, `remedy` de la mesa, se lo dice a cargar-foto, que no lo ofrece; tampoco al pulsar la fecha de los datos).
 - **Al entrar en la vista:** la primera vez, cuando llega la mesa; al volver, al momento con lo que ya tenía, y se pone al día por detrás. Las piezas entran en cascada (sin animación si se piden menos). Si se dejó una issue abierta, se vuelve a ella. Si no puede pedirla, dice por qué.
 - **Se pone al día sola** cada 15 segundos, solo con la mesa a la vista y en primer plano, y no con una ventana o un selector abiertos ni mientras una pieza está ocupada (eligiendo el CSV o buscando una llamada); si llega lo mismo en el mismo minuto no se repinta, y al repintar no mueve lo que se estaba leyendo. Si falla, se queda como estaba.
 - **Al resolver o escalar:** vuelve con lo nuevo, fundiéndose, arriba del todo.

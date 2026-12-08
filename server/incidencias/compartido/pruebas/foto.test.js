@@ -158,3 +158,11 @@ test('caducar sin Remedy no cambia nada: es la del CSV', (t) => {
   foto.caducar();
   assert.deepEqual(ids(foto), ['INC1']);
 });
+
+test('de Remedy: si la foto sale de Remedy, por tener conexión con él', (t) => {
+  const conexion = { clave: 'http://remedy · ana' };
+  const { foto } = conRemedy(t, deRemedy('INC1'), conexion);
+  const deRemedyAhora = foto.deRemedy();
+  conexion.clave = null;
+  assert.deepEqual([deRemedyAhora, foto.deRemedy(), fotoCon(t, []).deRemedy()], [true, false, false]);
+});

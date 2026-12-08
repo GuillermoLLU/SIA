@@ -37,3 +37,9 @@ test('un escalado que tengo cogido en SIA es mío y su dueño soy yo', async () 
   const mesa = await verMesa({ foto: fotoFija(), platform: plataformaFalsa(plataformaDeLaMesa({ platform_issue_claims: [{ issue_id: 'INC13', user_id: ANA.id, user_name: ANA.name }] })), visto: VISTO, leerConfig: () => ({}) }, QUIEN, AHORA);
   assert.deepEqual(mesa.escalations.items.map(({ owner, mine }) => [owner, mine]), [[ANA.name, true]]);
 });
+
+test('dice si las issues salen de Remedy: la web no ofrece entonces cargar un CSV', async () => {
+  const deRemedy = await verMesa({ foto: { ...fotoFija(), deRemedy: () => true }, platform: plataformaFalsa(plataformaDeLaMesa()), visto: VISTO, leerConfig: () => ({}) }, QUIEN, AHORA);
+  const delCsv = await verMesa({ foto: fotoFija(), platform: plataformaFalsa(plataformaDeLaMesa()), visto: VISTO, leerConfig: () => ({}) }, QUIEN, AHORA);
+  assert.deepEqual([deRemedy.remedy, delCsv.remedy], [true, false]);
+});

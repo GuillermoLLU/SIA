@@ -27,11 +27,12 @@ export const MUTANTES = [
   { fichero: FP, busca: 'enCurso: enCurso.length', cambia: 'enCurso: pendientes.length', pruebas: P },
   { fichero: FP, busca: 'maximo: maxDoing', cambia: 'maximo: 0', pruebas: P },
   { fichero: FP, busca: 'pendientes: pendientes.length', cambia: 'pendientes: enCurso.length', pruebas: P },
-  { fichero: FP, busca: 'p.fecha(deCuandoEs(taken, m.ahora))', cambia: "p.fecha({ date: '', stale: false })", pruebas: P },
+  { fichero: FP, busca: 'p.fecha(deCuandoEs(taken, m.ahora), remedy)', cambia: "p.fecha({ date: '', stale: false })", pruebas: P },
   { fichero: FP, busca: 'quedan: Boolean(next)', cambia: 'quedan: true', pruebas: P },
   { fichero: FP, busca: 'puedeCoger: canTake', cambia: 'puedeCoger: true', pruebas: P },
   { fichero: FP, busca: 'p.historico(history.weeks)', cambia: 'p.historico([])', pruebas: P },
   { fichero: FV, busca: '${enCurso}${seguimiento}${resueltas}', cambia: '${resueltas}${seguimiento}${enCurso}', pruebas: V },
   { fichero: FV, busca: '${cargar}', cambia: '', pruebas: V },
   { fichero: '../ayudantes-bridge.js', busca: "'/issues'", cambia: "'/issue'", pruebas: ['./bridge.test.js'] },
+  { fichero: FP, busca: 'm.ahora), remedy)', cambia: 'm.ahora))', pruebas: P },
 ];

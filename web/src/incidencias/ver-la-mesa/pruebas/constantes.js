@@ -10,5 +10,5 @@ export const MESA = [
   { id: 'R2', status: 'RESOLVED', reported: '2026-10-21 09:00', modified: '2026-10-29 10:00', resolved: '2026-10-29 10:00' },
   { id: 'X1', status: 'CLOSED', reported: '2026-10-21 09:00', modified: '2026-10-29 10:00', resolved: '' },
 ];
-export const DATOS = { taken: '2026-10-29T08:00:00', free: 3, next: 'INC9', maxDoing: 5, canTake: true, desk: MESA, today: { resolved: 2 }, history: { claimedToday: 1, weeks: [{ week: 'w' }] }, escalations: { items: [] } };
+export const DATOS = { taken: '2026-10-29T08:00:00', remedy: false, free: 3, next: 'INC9', maxDoing: 5, canTake: true, desk: MESA, today: { resolved: 2 }, history: { claimedToday: 1, weeks: [{ week: 'w' }] }, escalations: { items: [] } };
 export const HTML = '<div data-marca="mesa"></div>';

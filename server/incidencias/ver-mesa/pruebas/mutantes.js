@@ -185,4 +185,5 @@ export const MUTANTES = [
   { fichero: '../ayudantes-suyas.js', busca: 'traspaso.from_name', cambia: 'null', pruebas: ['./mesa-de.test.js'] },
   { fichero: '../ayudantes-suyas.js', busca: 'traspaso.happened_at', cambia: 'null', pruebas: ['./mesa-de.test.js'] },
   { fichero: '../ayudantes-suyas.js', busca: 'traspaso.reason', cambia: 'null', pruebas: ['./mesa-de.test.js'] },
+  { fichero: '../ayudantes-mesa.js', busca: 'remedy: foto.deRemedy(),', cambia: 'remedy: false,', pruebas: ['./mesa.test.js'] },
 ];

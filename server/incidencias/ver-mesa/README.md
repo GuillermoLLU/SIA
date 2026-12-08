@@ -4,7 +4,7 @@
 
 | Respuesta | Cuándo |
 |---|---|
-| 200 `{ taken, free, next, maxDoing, canTake, desk, today, history, escalations }` | Siempre que la base responda |
+| 200 `{ taken, remedy, free, next, maxDoing, canTake, desk, today, history, escalations }` (`remedy`: si las issues salen de Remedy, y entonces la web no ofrece cargar un CSV) | Siempre que la base responda |
 | 401 / 403 / 423 | Sin sesión, sin la vista Issues o con el candado echado (router) |
 | Estado de la base | La base lo rechaza, con su motivo; 503 si no responde |
 | Estado de Remedy | No se puede leer la foto de Remedy y no hay ninguna anterior de esa conexión: el rechazo de Remedy, con su motivo; 503 si no responde |

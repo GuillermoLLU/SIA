@@ -84,6 +84,7 @@ export const fotoQueSePoneAlDia = (t, issues, fallo) => {
   return {
     leer: () => actual.leer(),
     buscar: (id) => actual.buscar(id),
+    deRemedy: () => false,
     alDia: async () => {
       if (fallo) throw fallo;
       actual = alDia;
