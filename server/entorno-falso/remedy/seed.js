@@ -34,7 +34,46 @@ const usIso = (s) => {
   return isoOf(new Date(Number(y), Number(mo) - 1, Number(d), hour, Number(mi), Number(se)));
 };
 
+// La exportación de Power BI: como la de la consulta, pero con la categorización de producto (PRODUCTCATEGORIZATION*,
+// PRODUCTNAME) aparte de la operacional (CATEGORIZATIONTIER*, de la que vale su nivel 3), el tipo de ticket y las
+// etiquetas en TAGS; las notas de trabajo, si las trae
+export const POWERBI_COLUMNS = ['INCIDENTNUMBER', 'SUMMARY', 'NOTES', 'TAGS', 'PRIORITY', 'STATUS', 'STATUSREASON', 'ASSIGNEE', 'ASSIGNEDGROUP',
+  'REPORTEDDATE', 'LASTMODIFIEDDATE', 'LASTRESOLUTIONDATE', 'CATEGORIZATIONTIER3', 'PRODUCTCATEGORIZATIONTIER1', 'PRODUCTCATEGORIZATIONTIER2',
+  'PRODUCTCATEGORIZATIONTIER3', 'PRODUCTNAME', 'SERVICETYPE', 'RESOLUTION', 'VENDORTICKETNUMBER', 'AUDIT_DETAIL'];
+
 const FORMATS = [
+  {
+    columns: POWERBI_COLUMNS,
+    group: (r) => r.ASSIGNEDGROUP,
+    incident: (r) => ({
+      'Incident Number': r.INCIDENTNUMBER.trim(),
+      Description: orNull(r.SUMMARY),
+      'Detailed Decription': orNull(r.NOTES),
+      TAGS: orNull(r.TAGS),
+      Priority: label(r.PRIORITY),
+      Urgency: orNull(r.URGENCY),
+      Impact: orNull(r.IMPACT),
+      Status: label(r.STATUS),
+      Status_Reason: orNull(r.STATUSREASON),
+      Assignee: orNull(r.ASSIGNEE),
+      'Assigned Group': orNull(r.ASSIGNEDGROUP),
+      'Service Type': label(r.SERVICETYPE),
+      'Reported Source': orNull(r.REPORTEDSOURCE),
+      'Reported Date': iso(r.REPORTEDDATE),
+      'Last Modified Date': iso(r.LASTMODIFIEDDATE),
+      'Last Resolved Date': iso(r.LASTRESOLUTIONDATE),
+      'Product Categorization Tier 1': orNull(r.PRODUCTCATEGORIZATIONTIER1),
+      'Product Categorization Tier 2': orNull(r.PRODUCTCATEGORIZATIONTIER2),
+      'Product Categorization Tier 3': orNull(r.PRODUCTCATEGORIZATIONTIER3),
+      'Product Name': orNull(r.PRODUCTNAME),
+      'Categorization Tier 3': orNull(r.CATEGORIZATIONTIER3),
+      Resolution: orNull(r.RESOLUTION),
+      'Vendor Ticket Number': orNull(r.VENDORTICKETNUMBER),
+      'Child Request': orNull(r.CHILDREQUEST),
+    }),
+    worklog: (r) => r.WORKLOG_DETAIL || '',
+    audit: (r) => r.AUDIT_DETAIL,
+  },
   {
     columns: COLUMNS,
     group: (r) => r.ASSIGNEDGROUP,
@@ -105,7 +144,7 @@ export const createSeed = ({ group = GROUP } = {}) => {
       format = FORMATS.find((f) => f.columns.every((c) => c in r));
       if (!format) {
         const missing = COLUMNS.filter((c) => !(c in r));
-        throw new Error(`Ese CSV no es ni el de la consulta de incidencias (le falta ${missing.join(', ')}) ni el «Incident details» de la consola de Remedy.`);
+        throw new Error(`Ese CSV no es ni el de la consulta de incidencias (le falta ${missing.join(', ')}), ni la exportación de Power BI, ni el «Incident details» de la consola de Remedy.`);
       }
     }
     if (String(format.group(r)).trim() !== group) return;

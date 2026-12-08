@@ -84,3 +84,24 @@ test('al cargar, los catálogos salen de las categorizaciones que traen', () => 
   assert.deepEqual(data.productCatalog.map((e) => e['Product Categorization Tier 3']), ['Expediciones']);
   assert.equal(data.operationalCatalog.length, 29, 'las categorías de Remedy, aunque no las use ninguna');
 });
+
+test('desde la exportación de Power BI: la categorización de producto y la operacional por separado, el tipo, las etiquetas y su historial', async () => {
+  const { POWERBI_COLUMNS } = await import('./seed.js');
+  const row = Object.fromEntries(POWERBI_COLUMNS.map((c) => [c, '']));
+  Object.assign(row, {
+    INCIDENTNUMBER: 'INC000000000901', SUMMARY: '100497 Alta No empaqueta', NOTES: 'Lo del centro', TAGS: 'SIGLO_TIP_SOL=1; SISUINC', PRIORITY: 'HIGH',
+    STATUS: 'IN_PROGRESS', ASSIGNEE: 'Ana', ASSIGNEDGROUP: 'AYS SOPORTE', REPORTEDDATE: '2026-12-01 09:00:00.000', LASTMODIFIEDDATE: '2026-12-02 10:00:00.000',
+    CATEGORIZATIONTIER1: 'ECOM ZARA', CATEGORIZATIONTIER2: 'PACKING', CATEGORIZATIONTIER3: 'BUG DEL SISTEMA',
+    PRODUCTCATEGORIZATIONTIER1: 'AYS PL', PRODUCTCATEGORIZATIONTIER2: 'ECOM ZARA', PRODUCTCATEGORIZATIONTIER3: 'PACKING', PRODUCTNAME: 'QA9-GESTIÓN',
+    SERVICETYPE: 'USER_SERVICE_RESTORATION', VENDORTICKETNUMBER: 'SISUPAC-1',
+    AUDIT_DETAIL: '2026-12-01 09:05:00.000 - robot.siglo - Status: Assigned → In Progress',
+  });
+  const data = seedOf([row, { ...row, INCIDENTNUMBER: 'INC000000000902', ASSIGNEDGROUP: 'OTRO' }]);
+  assert.equal(data.incidents.length, 1, 'solo las del grupo');
+  const i = data.incidents[0];
+  assert.deepEqual([i.TAGS, i.Status, i['Service Type'], i['Product Categorization Tier 1'], i['Product Name'], i['Categorization Tier 3']],
+    ['SIGLO_TIP_SOL=1; SISUINC', 'In Progress', 'User Service Restoration', 'AYS PL', 'QA9-GESTIÓN', 'BUG DEL SISTEMA']);
+  assert.deepEqual(data.audit.map((a) => [a['Fields Changed'], a.Log]), [['Status', 'Status: Assigned → In Progress']]);
+  assert.equal(data.worklogs.length, 0, 'sin notas de trabajo');
+  assert.deepEqual(data.productCatalog.map((e) => e['Product Name']), ['QA9-GESTIÓN']);
+});
