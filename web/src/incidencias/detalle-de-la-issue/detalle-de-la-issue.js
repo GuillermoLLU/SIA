@@ -3,6 +3,7 @@ import '../compartido/subtitulo.css';
 import './detalle-de-la-issue.css';
 import { esc } from '../../ui/html.js';
 import { cuando } from '../compartido/ayudantes-fechas.js';
+import { pasosDelHistorial } from './ayudantes-reglas.js';
 import { pasoHtml } from './ayudantes-vista.js';
 
 export const detalleHtml = (i) => `<h4 class="iss-sub">Lo que dice el centro <span class="iss-low">· ${cuando(i.reported)}</span></h4>
@@ -20,6 +21,6 @@ export const detalleHtml = (i) => `<h4 class="iss-sub">Lo que dice el centro <sp
             </dl>
           </div>
           <div><h4 class="iss-sub">Historial</h4>
-            <ol class="iss-tl" data-marca="historial">${i.changes.map(pasoHtml).join('') || '<li>Sin cambios de estado.</li>'}</ol>
+            <ol class="iss-tl" data-marca="historial">${pasosDelHistorial(i).map(pasoHtml).join('') || '<li>Sin cambios de estado.</li>'}</ol>
           </div>
         </div>`;

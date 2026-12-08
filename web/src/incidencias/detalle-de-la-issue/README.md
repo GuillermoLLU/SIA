@@ -5,7 +5,7 @@ La pestaña Detalle de la pantalla de trabajo de una issue, la que sale al abrir
 - **Lo que dice el centro**, con la fecha en que se reportó; sin descripción, «Sin descripción.».
 - **La resolución en Remedy**, solo si la trae.
 - **La ficha:** categoría, grupo, responsable en Remedy («Nadie en Remedy» si no lo tiene), cuándo se reportó, su último cambio y, si lo tiene, el ticket del proveedor.
-- **El historial:** cada cambio de estado de Remedy con su hora, de qué estado a cuál (solo el nuevo si no había otro o no cambia); sin cambios, lo dice.
+- **El historial:** cada paso de estado y de responsable de Remedy con su hora, cómo estaba y cómo queda («Asignada (cola) → Asignada (Ana)», «Asignada (Ana) → En curso (Ana)»): sin responsable, la cola; si Remedy no dice de quién era, solo el estado. En Pendiente, entre paréntesis a quién espera según su motivo, en lugar de la persona («En curso (Javi) → Pendiente (proveedor externo)» o «(cliente)»; un motivo que no se conoce, tal cual); si el historial no trae el motivo del último paso a Pendiente y sigue Pendiente, el de ahora. Sin ese historial (una foto de antes), cada cambio de estado, de qué estado a cuál (solo el nuevo si no había otro o no cambia); sin cambios, lo dice.
 
 ## Cómo se invoca
 
@@ -17,7 +17,7 @@ La pestaña Detalle de la pantalla de trabajo de una issue, la que sale al abrir
 - Compartido global: `ui/html.js` (`esc`).
 - Compartido global, solo en las pruebas: en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) y `ayudantes-marcas.js` (`conMarca`), con la foto de una issue tuya con dos cambios de estado en el workspace del bridge.
 
-La lógica pura (`ayudantes-reglas.js`: el nombre de un estado) lleva unitarias y mutantes; la de la fecha, en el compartido; lo demás, unitarias de lo que pinta.
+La lógica pura (`ayudantes-reglas.js`: el nombre de un estado, a quién espera una Pendiente, cómo estaba en cada paso y los pasos del historial, con `constantes.js`) lleva unitarias y mutantes; la de la fecha, en el compartido; lo demás, unitarias de lo que pinta.
 
 Las pruebas encuentran el historial por su marca `data-marca` (`historial`) y la pestaña por su `data-wpanel`. El e2e no mira textos.
 
