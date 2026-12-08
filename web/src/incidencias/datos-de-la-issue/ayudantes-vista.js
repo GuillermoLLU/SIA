@@ -1,5 +1,6 @@
 import { esc } from '../../ui/html.js';
-import { cuando, cuandoIso, hace } from '../compartido/ayudantes-fechas.js';
+import { significadoDe } from '../compartido/ayudantes-categorizacion.js';
+import { cuando, hace } from '../compartido/ayudantes-fechas.js';
 import { CRITICIDAD } from '../compartido/constantes.js';
 import { estadoDe } from './ayudantes-reglas.js';
 import { FLECHA } from './constantes-iconos.js';
@@ -8,6 +9,17 @@ const estadoHtml = (i) => {
   const e = estadoDe(i);
   return `<div class="k-status"><span>Estado</span><b>${esc(e.nombre)}</b><small>${e.espera ? `${esc(e.espera)} · ` : 'desde el '}${cuando(e.desde)}</small></div>`;
 };
+
+// La categorización del ticket: la operacional, con lo que significa al pasar el ratón, y su producto debajo
+const categorizacionHtml = (i) => {
+  const { operational: operacional = '', productName: producto = '' } = i.categorization ?? {};
+  const pista = operacional && significadoDe(operacional)?.pista;
+  return `<div class="k-category"><span>Categorización</span><b${operacional ? ` title="${esc(pista ? `${operacional}: ${pista}` : operacional)}"` : ''}>${esc(operacional || 'Sin categorizar')}</b><small${producto ? ` title="${esc(producto)}"` : ''}>${producto ? esc(producto) : '&nbsp;'}</small></div>`;
+};
+
+// El ticket de proveedor, tal cual está en Remedy (puede llevar varios y prefijos como «ITD:»): en una línea, entero al
+// pasar el ratón
+const proveedorHtml = (i) => `<div class="k-vendor"><span>Ticket de proveedor</span><b class="iss-code"${i.vendorTicket ? ` title="${esc(i.vendorTicket)}"` : ''}>${esc(i.vendorTicket || '—')}</b><small>${i.vendorTicket ? '&nbsp;' : 'sin ticket'}</small></div>`;
 
 export const tarjetaHtml = (i, ahora) => `<section class="iss-card iss-keys" aria-label="Datos clave">
       <button type="button" class="iss-keys-toggle" data-keys-toggle aria-expanded="true" title="Plegar o desplegar los datos">
@@ -22,7 +34,8 @@ export const tarjetaHtml = (i, ahora) => `<section class="iss-card iss-keys" ari
       <div class="k-center"><span>Centro</span><b class="iss-code">${esc(i.center || '—')}</b><small>&nbsp;</small></div>
       <div class="k-link"><span>Remedy</span><b>${i.link ? `<a href="${esc(i.link)}" target="_blank" rel="noopener">Abrir ↗</a>` : '—'}</b><small>${esc(i.id)}</small></div>
       <div class="k-created"><span>Creada</span><b>${cuando(i.reported)}</b><small>hace ${hace(i.reported, ahora)}</small></div>
-      <div class="k-claimed"><span>Asignada</span><b>${i.claimedBy?.at ? cuandoIso(i.claimedBy.at) : '—'}</b><small>${i.claimedBy ? `en SIA, ${esc(i.claimedBy.name)}` : 'nadie la ha cogido en SIA'}</small></div>
+      ${categorizacionHtml(i)}
+      ${proveedorHtml(i)}
       <div class="k-open"><span>Abierta</span><b>${hace(i.reported, ahora)}</b><small>desde que se creó</small></div>
       <div class="k-moved"><span>Último movimiento</span><b>${i.modified ? `hace ${hace(i.modified, ahora)}` : '—'}</b><small>${cuando(i.modified)}</small></div>
       </div></div>

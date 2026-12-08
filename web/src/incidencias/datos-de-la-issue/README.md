@@ -2,7 +2,7 @@
 
 La tarjeta «Datos de la issue» de la pantalla de trabajo, en la columna de la derecha, encima del chat o de las acciones de una pendiente.
 
-- **Desplegada** (como se abre): el título y la rejilla con su estado (desde cuándo o, si está pendiente, a quién espera), la criticidad (y si está priorizada por negocio), el origen (SGA o SISU), el centro, el enlace a Remedy con su número, cuándo se creó y cuánto hace, quién la cogió en SIA y cuándo, cuánto lleva abierta y su último movimiento.
+- **Desplegada** (como se abre): el título y la rejilla con su estado (desde cuándo o, si está pendiente, a quién espera), la criticidad (y si está priorizada por negocio), el origen (SGA o SISU), el centro, el enlace a Remedy con su número, cuándo se creó y cuánto hace, su categorización (la operacional, con lo que significa al pasar el ratón, y su producto debajo; sin ella, «Sin categorizar»), su ticket de proveedor (tal cual está en Remedy, en una línea y entero al pasar el ratón), cuánto lleva abierta y su último movimiento.
 - **Plegada:** una línea con la criticidad, el origen, el centro y el número de Remedy, con el color de la criticidad alta o crítica y el del origen.
 
 Pulsar su cabecera la pliega o la despliega, una sola vez con un doble clic (el segundo clic no cuenta). Al arrancar el chat de la issue se pliega sola, para dejarle sitio.
@@ -18,7 +18,7 @@ La feature escucha en la raíz de la mesa el clic en su cabecera. Recogerla ente
 
 ## De qué depende
 
-- Compartido de incidencias ([compartido](../compartido/)): los nombres de los estados, de las criticidades y de los motivos (`constantes.js`), las fechas y cuánto hace (`ayudantes-fechas.js`), la entrada del resumen (`aparecer.css`) y los estilos de la tarjeta (`tarjeta.css`) y de la letra fija de un código (`codigo.css`); y los colores de las vistas de incidencias (`vista.css`, que cargan [ver-la-mesa](../ver-la-mesa/) y [ver-backlog](../ver-backlog/) para las vistas en las que se pinta).
+- Compartido de incidencias ([compartido](../compartido/)): los nombres de los estados, de las criticidades y de los motivos (`constantes.js`), las fechas y cuánto hace (`ayudantes-fechas.js`), lo que significa cada categoría operacional (`ayudantes-categorizacion.js`), la entrada del resumen (`aparecer.css`) y los estilos de la tarjeta (`tarjeta.css`) y de la letra fija de un código (`codigo.css`); y los colores de las vistas de incidencias (`vista.css`, que cargan [ver-la-mesa](../ver-la-mesa/) y [ver-backlog](../ver-backlog/) para las vistas en las que se pinta).
 - Compartido global: `ui/html.js` (`esc`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-marcas.js` (`conMarca`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con una issue tuya en el workspace del bridge.
 
