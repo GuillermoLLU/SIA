@@ -346,7 +346,13 @@ export const createIssuesService = ({ source, platform, drafts, jira = NO_JIRA, 
       }
       return id;
     },
-    release: ({ accessToken: jwt }, id) => platform.rpc(jwt, 'platform_release_issue', { p_issue: id }),
+    // devolverla a la cola, con su justificación: queda como nota interna (en SIA y en Remedy) → { ok, warning? }
+    async release(who, id, { reason } = {}) {
+      if (typeof reason !== 'string' || !reason.trim() || reason.length > MAX_TEXT) throw fail('Escribe por qué la devuelves a la cola.');
+      await platform.rpc(who.accessToken, 'platform_release_issue', { p_issue: id });
+      const saved = await addNote(who, id, { body: `Devuelta a la cola: ${reason.trim()}`, visibility: 'internal', tag: null });
+      return { ok: true, ...(saved.warning ? { warning: saved.warning } : {}) };
+    },
     // quedarse con una que tiene otra persona (o nadie) en SIA: pasa a mi mesa; la base mira el origen.
     // En Remedy, a mi nombre y en el estado en que estaba; si no lo acepta, sigue siendo mía en SIA y se dice.
     async take({ user, accessToken: jwt }, id) {

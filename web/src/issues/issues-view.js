@@ -305,12 +305,14 @@ export const mountIssuesView = (root, { api, me, toast, openChat, dialogs }) => 
       const rel = t.closest('[data-release]');
       if (rel) {
         rel.disabled = true;
-        const ok = !dialogs || await dialogs.open({ title: 'Devolver a la cola', centered: true, okLabel: 'Devolver',
-          bodyHTML: releaseDialogHtml(opened, data?.desk.find((d) => d.id === opened)?.text) });
-        if (!ok) { rel.disabled = false; return; }
-        await api.release(opened);
+        // con su justificación, obligatoria: queda como nota interna
+        const reason = dialogs ? await dialogs.open({ title: 'Devolver a la cola', centered: true, okLabel: 'Devolver',
+          bodyHTML: releaseDialogHtml(opened, data?.desk.find((d) => d.id === opened)?.text), input: { placeholder: 'Por qué la devuelves (queda como nota interna)…' } }) : 'Devuelta';
+        if (reason === null) { rel.disabled = false; return; }
+        if (!reason) { rel.disabled = false; return failed('Escribe por qué la devuelves a la cola.'); }
+        const r = await api.release(opened, reason);
         await loadDesk();
-        return toast?.('Devuelta a la cola.');
+        return toast?.(r?.warning || 'Devuelta a la cola, con su justificación como nota interna.');
       }
     } catch (err) { failed(err.message); }
   });

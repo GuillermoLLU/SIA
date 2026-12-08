@@ -196,14 +196,18 @@ test('editar una nota: la propia reciente va a la base; la ajena o la de hace m�
   assert.ok(calls.length > n);
 });
 
-test('ids raros: 404; devolver: a la base, sin leer la foto', async () => {
-  const { call, calls, loads } = setup();
+test('ids raros: 404; devolver: a la base, con su justificación como nota interna (en SIA y en Remedy); sin ella, no', async () => {
+  const { call, calls, writes } = setup();
   assert.equal((await call('GET', ['x;drop'])).status, 404);
   assert.equal((await call('GET', ['INC9'])).status, 404);
-  loads.n = 0;
-  assert.deepEqual((await call('POST', ['INC1', 'release'])).body, { ok: true });
-  assert.deepEqual(calls.at(-1), ['platform_release_issue', { p_issue: 'INC1' }]);
-  assert.equal(loads.n, 0);
+  assert.equal((await call('POST', ['INC1', 'release'], { reason: '  ' })).status, 400);
+  assert.equal((await call('POST', ['INC1', 'release'])).status, 400);
+  assert.equal(calls.filter(([fn]) => fn === 'platform_release_issue').length, 0, 'sin justificación, no se devuelve');
+  assert.deepEqual((await call('POST', ['INC1', 'release'], { reason: ' No es de SGA ' })).body, { ok: true });
+  const fns = calls.map(([fn]) => fn);
+  assert.ok(fns.indexOf('platform_release_issue') < fns.indexOf('platform_add_issue_note'), 'primero se devuelve');
+  assert.deepEqual(calls.find(([fn]) => fn === 'platform_add_issue_note')[1], { p_issue: 'INC1', p_body: 'Devuelta a la cola: No es de SGA', p_visibility: 'internal', p_tag: null });
+  assert.deepEqual(writes.at(-1), ['nota', 'INC1', { 'Detailed Description': 'Devuelta a la cola: No es de SGA', 'View Access': 'Internal' }]);
 });
 
 test('asignármela: a la base, con el origen de la foto (la base comprueba que lo conozco)', async () => {

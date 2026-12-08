@@ -13,7 +13,7 @@ export const createIssuesApi = (api) => {
     // por su número de Remedy, sea de quien sea (atender la llamada de un centro)
     search: async (q) => (await api(`/issues/search?q=${encodeURIComponent(q)}`)).results,
     get: (issueId) => api(`/issues/${id(issueId)}`),
-    release: (issueId) => api(`/issues/${id(issueId)}/release`, { method: 'POST', body: {} }),
+    release: (issueId, reason) => api(`/issues/${id(issueId)}/release`, { method: 'POST', body: { reason } }),
     take: (issueId) => api(`/issues/${id(issueId)}/take`, { method: 'POST', body: {} }),
     // Resolver: abrirlo ({ check, draft }) y confirmarlo; el bridge lo comprueba todo
     startResolve: (issueId) => api(`/issues/${id(issueId)}/resolve`),

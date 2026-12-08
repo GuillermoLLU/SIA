@@ -67,7 +67,7 @@ export const assistWaitHtml = () => `<div class="ai-start">${waitHtml('Iniciando
 
 // El cuerpo del diálogo de confirmación al devolver a la cola.
 export const releaseDialogHtml = (id, text) => `<div class="iss-dlg-issue"><span class="iss-dlg-code">${esc(id)}</span><span class="iss-dlg-text">${esc(text || '')}</span></div>
-  <p class="iss-dlg-p">Volverá a la cola y podrá cogerla cualquier compañero.</p>`;
+  <p class="iss-dlg-p">Volverá a la cola y podrá cogerla cualquier compañero. Di por qué: queda como nota interna.</p>`;
 
 // La cabecera: a la vista, Resolver (la principal) y Escalar; el resto de sus acciones
 // (actions.js actionsFor), en «Otras acciones»: un menú bajo el botón con lo de hablar con el
