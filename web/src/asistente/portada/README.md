@@ -18,4 +18,4 @@ El aviso de un mensaje de más lo lleva aquí y en [hablar-con-el-chat](../habla
 
 ## Estilos
 
-`portada.css`. Cómo entra al arrancar la app lo marcan las clases de `<body>` de `web/src/app/intro.js`, y el hueco de la barra de arriba, `top-nav` y `brand-nav`.
+`portada.css`. Cómo entra al arrancar la app lo marcan las clases de `<body>` de [arrancar](../../navegacion/arrancar/), y el hueco de la barra de arriba, `top-nav` y `brand-nav`, las de [barra-de-arriba](../../navegacion/barra-de-arriba/).

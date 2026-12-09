@@ -15,7 +15,7 @@ El alta es la misma ficha, vacía: nombre, email, rol (Agente si lo hay), regla,
 - Bridge: `GET /api/users` ([listar-personas](../../../../server/acceso/listar-personas/)), `POST /api/users` ([dar-de-alta](../../../../server/acceso/dar-de-alta/)), `PUT /api/users/:id` ([editar-persona](../../../../server/acceso/editar-persona/)), `DELETE /api/users/:id` ([borrar-persona](../../../../server/acceso/borrar-persona/)), `GET /api/users/roles` ([listar-roles](../../../../server/acceso/listar-roles/)) y `GET /api/users/rules` ([listar-reglas](../../../../server/acceso/listar-reglas/)).
 - Dato ajeno (conocimiento): la base de conocimiento y sus proyectos (`GET /api/knowledge/base`) y los proyectos de cada persona (`PUT /api/knowledge/people/:id/projects`), con su propio acceso.
 - Dato ajeno (priorización): las reglas, solo para elegir la de cada persona por su id y su nombre.
-- El catálogo de vistas con sus iconos es una copia del de `web/src/users/views.js`, como en gestionar-roles.
+- El catálogo de vistas con sus iconos lo lleva también [gestionar-roles](../gestionar-roles/), con su copia.
 - Compartido global: `ui/html.js` (`esc`, `svg`), `ui/initials.js` (`initials`), `ui/picker.js` (`pickerHtml`, `pickClick`) y `ui/time.js` (`ago`); y, solo en las pruebas, `ui/api.js` (`createApi`) y `ui/dialog.js` (`createDialogs`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dialogo.js` (el reposo entre diálogos y sus piezas) y `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-red.js` (el bridge falso por red) en las unitarias, y el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) en el e2e.
 
