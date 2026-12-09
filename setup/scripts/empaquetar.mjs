@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync, execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { parseCertsConfig } from '../../server/platform/config.js';
+import { parseCertsConfig } from '../../server/shared/instance-config.js';
 
 const setup = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const root = path.dirname(setup);
