@@ -121,6 +121,10 @@ import { rutaVerImagen } from './incidencias/ver-imagen/rutas.js';
 import { rutaQuitarImagen } from './incidencias/quitar-imagen/rutas.js';
 import { rutaAbrirEscalar } from './incidencias/abrir-escalar/rutas.js';
 import { rutaEscalarIssue } from './incidencias/escalar-issue/rutas.js';
+import { rutaVerJiraDeLaIssue } from './incidencias/ver-jira-de-la-issue/rutas.js';
+import { rutaReclamarRespuesta } from './incidencias/reclamar-respuesta/rutas.js';
+import { rutaDiagnosticarEscalado } from './incidencias/diagnosticar-escalado/rutas.js';
+import { rutaReabrirEscalado } from './incidencias/reabrir-escalado/rutas.js';
 import { rutaGuardarBorradorDeEscalar } from './incidencias/guardar-borrador-de-escalar/rutas.js';
 import { rutaVerBacklog } from './incidencias/ver-backlog/rutas.js';
 import { rutaListarEquipoDeIssues } from './incidencias/listar-equipo-de-issues/rutas.js';
@@ -278,7 +282,8 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const conBorradores = { foto, platform, borradores: abrirBorradores(path.join(fotos, 'borradores.sqlite')) };
   // los escalados: escribir en Remedy, leer el ticket al que se une y el Jira de los escalados, en el que de momento no se
   // comenta (jiraComenta)
-  const conEscalados = { ...conRemedy, lectura: lecturaDeRemedy(remedy), jira: crearJiraDeEscalados({ configuracion: jiraDeLosEscalados, fetch }), jiraComenta: () => false, ahora: () => new Date() };
+  const conEscalados = { ...conRemedy, lectura: lecturaDeRemedy(remedy), jira: crearJiraDeEscalados({ configuracion: jiraDeLosEscalados, fetch }), jiraComenta: () => false, jiraBase: () => jiraDeLosEscalados().baseUrl ?? '',
+    mirarLosJira: vigiaDeJira.mirar, ahora: () => new Date() };
   // la cuenta de Copilot (Configuración → Proveedores IA): la suya, sin ninguna clave de GitHub en el entorno;
   // al iniciarla, los chats que la esperaban siguen
   const lanzarCopilot = crearLanzarCopilot({ spec: ordenDeCopilot, env: () => cleanEnv({ ...env }), spawn, isWin });
@@ -366,6 +371,10 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['DELETE :id draft file :n', rutaQuitarImagen(conBorradores)],
     ['GET :id escalate', rutaAbrirEscalar(conBorradores)],
     ['POST :id escalate', rutaEscalarIssue({ ...conEscalados, borradores: conBorradores.borradores })],
+    ['GET :id jira', rutaVerJiraDeLaIssue(conEscalados)],
+    ['POST :id chase', rutaReclamarRespuesta(conEscalados)],
+    ['POST :id diagnose', rutaDiagnosticarEscalado(conEscalados)],
+    ['POST :id reopen', rutaReabrirEscalado(conEscalados)],
     ['PUT :id escalate draft', rutaGuardarBorradorDeEscalar(conBorradores)],
   ]);
   const rutasBacklog = new Map([

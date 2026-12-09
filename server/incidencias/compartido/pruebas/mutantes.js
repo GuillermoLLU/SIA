@@ -5,6 +5,7 @@ const ES = './escalados.test.js';
 const JI = './jira.test.js';
 const VI = './vincular.test.js';
 const ED = './edicion.test.js';
+const DJ = './detalle-de-jira.test.js';
 
 export const MUTANTES = [
   { fichero: '../cola.js', busca: 'issue,', cambia: 'null,', pruebas: ['./cola.test.js'] },
@@ -582,4 +583,9 @@ export const MUTANTES = [
   { fichero: '../edicion.js', busca: 'nota.created_at', cambia: 'null', pruebas: [ED] },
   { fichero: '../edicion.js', busca: 'return YA_NO_EXISTE;', cambia: 'return null;', pruebas: [ED] },
   { fichero: '../edicion.js', busca: 'return NO_ES_TUYA;', cambia: 'return null;', pruebas: [ED] },
+  // el detalle de un ticket de Jira y su enlace
+  { fichero: '../detalle-de-jira.js', busca: 'base ? `', cambia: 'true ? `', pruebas: [DJ] },
+  { fichero: '../detalle-de-jira.js', busca: ".replace(/\\/+$/, '')", cambia: '', pruebas: [DJ] },
+  { fichero: '../detalle-de-jira.js', busca: 'ticket ? { jira: ticket }', cambia: 'false ? { jira: ticket }', pruebas: [DJ] },
+  { fichero: '../detalle-de-jira.js', busca: 'jiraError: error.message', cambia: "jiraError: ''", pruebas: [DJ] },
 ];

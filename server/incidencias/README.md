@@ -27,6 +27,10 @@ La mitad del bridge del dominio incidencias: las issues del servicio que trabaja
 | [abrir-escalar](abrir-escalar/) | `GET /api/issues/:id/escalate` |
 | [escalar-issue](escalar-issue/) | `POST /api/issues/:id/escalate` |
 | [guardar-borrador-de-escalar](guardar-borrador-de-escalar/) | `PUT /api/issues/:id/escalate/draft` |
+| [ver-jira-de-la-issue](ver-jira-de-la-issue/) | `GET /api/issues/:id/jira` |
+| [reclamar-respuesta](reclamar-respuesta/) | `POST /api/issues/:id/chase` |
+| [diagnosticar-escalado](diagnosticar-escalado/) | `POST /api/issues/:id/diagnose` |
+| [reabrir-escalado](reabrir-escalado/) | `POST /api/issues/:id/reopen` |
 | [ver-backlog](ver-backlog/) | `GET /api/backlog?rule=` |
 | [listar-equipo-de-issues](listar-equipo-de-issues/) | `GET /api/backlog/people` |
 | [ver-issue-del-backlog](ver-issue-del-backlog/) | `GET /api/backlog/:id` |
@@ -50,6 +54,7 @@ La mitad del bridge del dominio incidencias: las issues del servicio que trabaja
 - `escalados.js`: lo que hacen en Remedy y en Jira escalar y vincular: `comprobarTicket` (que el ticket siga vivo, en Jira o en Remedy), `vincular` (el número de proveedor, Pendiente, la nota, la carta al centro y, con el Sandbox, el comentario en el Jira), `marcarN3` y `conN3`.
 - `jira.js` (y `ayudantes-jira.js`, `constantes-jira.js`): `crearJiraDeEscalados({ configuracion, fetch })` → `{ listo, detalle, comentar, transiciones, transicionar }`, el Jira de los escalados por su API REST con el token de la persona (o el del Jira falso, con el Sandbox); usa lo común de Jira de `shared/jira-rest.js`, igual que Métricas.
 - `edicion.js`: `problemaDeEditar(nota, usuario, ahora)`, si se puede editar una nota de SIA (solo la propia y en sus 24 horas). La usan editar-nota y escalar-issue.
+- `detalle-de-jira.js`: `detalleOPorQue(jira, clave)`, el detalle de un ticket de Jira ahora o por qué no se tiene, y `enlaceAlTicket(base, clave)`, el enlace a él en el Jira configurado. La usa ver-jira-de-la-issue.
 - `issue.js`: `issueDe(fila)`, la issue de una fila de la consulta de Remedy: el código del centro y el título del resumen (sin la criticidad escrita a mano), si viene de SISU o está priorizada por negocio (las etiquetas `SISUINC` y `PRIO`), las fechas al minuto, la categoría por niveles, los cambios de estado de la auditoría (`changes`) y las notas de trabajo, por orden y las 120 últimas, con las del método (`[ETIQUETA] …`) hasta 20.000 caracteres y las automáticas hasta 1000. Además (`ayudantes-issue.js`, `constantes-issue.js`): la categorización entera (`categorization`: producto en tres niveles, su nombre y la operacional, que es una sola categoría; con el CSV, que solo trae tres niveles, son los de producto y lo demás va vacío), el tipo de servicio (`serviceType`), su recurrencia en Remedy (`parent` y `children`; con el CSV, vacías) y el histórico de estado y responsable (`history`: cada cambio de estado o de responsable de la auditoría con cómo estaba y cómo queda, `{ at, from: { status, who, reason }, to }`; en una misma escritura, primero el responsable; el motivo, como el de Pendiente, va con el cambio de estado del mismo instante y se pierde al salir de ese estado; sin ningún cambio de responsable, `who` va `null`). La usan cargar-foto y `remedy.js`.
 - `ayudantes-coger.js`: `aSuNombre(issue, nombre)`, lo que cambia en Remedy al coger una issue: pasa a nombre de quien la coge (`Assignee`), sin cambiar su estado (una Asignada sigue Asignada); si ya lleva su nombre (`ayudantes-nombre.js`), `null`. La usan coger-siguiente y pasar-a-mi-mesa.
 - `breve.js`: `breve(issue)`, lo de una issue que va en una fila, sin lo largo. La usan ver-mesa, buscar-issue, ver-issue y ver-backlog.
