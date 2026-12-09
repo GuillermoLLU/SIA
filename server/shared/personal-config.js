@@ -5,20 +5,6 @@
 // candado. Aquí, cómo se sanea lo que llega de la web y qué entorno
 // reciben los CLIs.
 
-// Claves de GitHub: entradas completas y acotadas, y la activa tiene que
-// existir de verdad (si no, ninguna).
-export const cleanGithub = (g) => {
-  const keys = (Array.isArray(g?.keys) ? g.keys : [])
-    .filter((k) => k && typeof k.token === 'string' && k.token.trim())
-    .slice(0, 20)
-    .map((k, i) => ({
-      id: String(k.id || `gh${i + 1}`).slice(0, 40),
-      name: String(k.name || '').trim().slice(0, 24) || `Clave ${i + 1}`,
-      token: k.token.trim(),
-    }));
-  return { keys, activeId: keys.some((k) => k.id === g?.activeId) ? g.activeId : null };
-};
-
 export const cleanJira = (j) => ({ baseUrl: String(j?.baseUrl || '').trim(), token: String(j?.token || '').trim() });
 
 // Snowflake (Métricas): quién consulta. Sin secretos: se entra por SSO. El rol y el

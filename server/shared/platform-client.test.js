@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createPlatformClient, PlatformError } from './client.js';
+import { createPlatformClient, PlatformError } from './platform-client.js';
 
 const URL = 'https://abcdefghijklmnopqrst.supabase.co';
 const KEY = 'sb_publishable_abc';

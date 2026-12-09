@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { parsePlatformConfig, loadPlatformConfig, parseCertsConfig, parseVpnConfig } from './config.js';
+import { parsePlatformConfig, loadPlatformConfig, parseCertsConfig, parseVpnConfig } from './instance-config.js';
 
 const URL = 'https://abcdefghijklmnopqrst.supabase.co';
 const KEY = 'sb_publishable_abc123';

@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createConfigStore } from '../store.js';
-import { avisos, enDisco, ficheroDePrueba, permisos } from './ayudantes.js';
-import { ANTIGUA, AVISO, MIGRADA } from './constantes.js';
+import { createConfigStore } from '../personal-store.js';
+import { avisos, enDisco, ficheroDePrueba, permisos } from './ayudantes-almacen.js';
+import { ANTIGUA, AVISO, MIGRADA } from './constantes-almacen.js';
 
 test('una config de una versión antigua se pone al día al arrancar, una sola vez, y sigue guardando lo nuevo', (t) => {
   const log = avisos(t);

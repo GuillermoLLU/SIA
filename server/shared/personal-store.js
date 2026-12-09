@@ -4,7 +4,7 @@
 // (sesiones, candado…).
 import fs from 'node:fs';
 import path from 'node:path';
-import { migrate } from './config.js';
+import { migrate } from './personal-config.js';
 
 export const createConfigStore = (file) => {
   const read = () => {

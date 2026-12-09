@@ -1,14 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanGithub, cleanJira, cleanSnowflake, SNOWFLAKE, activeGithubToken, userEnv, cleanEnv } from './config.js';
-
-test('cleanGithub: entradas con token, nombres por defecto, tope 20 y la activa tiene que existir', () => {
-  const g = cleanGithub({ keys: [{ token: ' t1 ' }, { id: 'w', name: ' Trabajo ', token: 't2' }, { token: '' }, null], activeId: 'w' });
-  assert.deepEqual(g, { keys: [{ id: 'gh1', name: 'Clave 1', token: 't1' }, { id: 'w', name: 'Trabajo', token: 't2' }], activeId: 'w' });
-  assert.equal(cleanGithub({ keys: [{ token: 't' }], activeId: 'nope' }).activeId, null);
-  assert.equal(cleanGithub({ keys: Array.from({ length: 25 }, () => ({ token: 't' })) }).keys.length, 20);
-  assert.deepEqual(cleanGithub(null), { keys: [], activeId: null });
-});
+import { cleanJira, cleanSnowflake, SNOWFLAKE, activeGithubToken, userEnv, cleanEnv } from './personal-config.js';
 
 test('cleanSnowflake: recortado; sin rol ni warehouse, los de soporte', () => {
   assert.deepEqual(cleanSnowflake({ user: ' ana@ext.inditex.com ', role: ' OTRO ' }), { user: 'ana@ext.inditex.com', role: 'OTRO', warehouse: SNOWFLAKE.warehouse });

@@ -25,16 +25,17 @@ import { trustSystemCerts, readSystemCerts } from './shared/certs.js';
 import { onVpn } from './shared/vpn.js';
 import { createRouter } from './router.js';
 import { rutaPorForma } from './ayudantes-composicion.js';
-import { createConfigStore } from './config/store.js';
-import { userEnv, cleanEnv, cleanSnowflake, cleanJira } from './config/config.js';
-import { configRoutes } from './config/routes.js';
+import { createConfigStore } from './shared/personal-store.js';
+import { userEnv, cleanEnv, cleanSnowflake, cleanJira } from './shared/personal-config.js';
+import { rutaVerConfiguracion } from './configuracion/ver-configuracion/rutas.js';
+import { rutaGuardarConfiguracion } from './configuracion/guardar-configuracion/rutas.js';
 import { crearCandado } from './acceso/compartido/candado.js';
 import { rutaEstado } from './acceso/compartido/estado.js';
 import { rutaBloquear } from './acceso/bloquear/rutas.js';
 import { rutaCambiarPin } from './acceso/cambiar-pin/rutas.js';
 import { rutaDesbloquear } from './acceso/desbloquear/rutas.js';
-import { loadPlatformConfig, loadCertsConfig, loadVpnConfig } from './platform/config.js';
-import { createPlatformClient } from './platform/client.js';
+import { loadPlatformConfig, loadCertsConfig, loadVpnConfig } from './shared/instance-config.js';
+import { createPlatformClient } from './shared/platform-client.js';
 import { crearAutenticacion } from './acceso/compartido/autenticacion.js';
 import { rutaSesionGuardada } from './acceso/sesion-guardada/rutas.js';
 import { rutaEntrar } from './acceso/iniciar-sesion/rutas.js';
@@ -90,7 +91,7 @@ import { rutaGuardarBorrador } from './conocimiento/guardar-borrador/rutas.js';
 import { rutaBorrarBorrador } from './conocimiento/borrar-borrador/rutas.js';
 import { rutaSubirAdjunto } from './asistente/subir-adjunto/rutas.js';
 import { rutaVerAdjunto } from './asistente/ver-adjunto/rutas.js';
-import { updatesRoutes } from './updates/routes.js';
+import { rutaComprobarVersion } from './actualizaciones/comprobar-version/rutas.js';
 import { DatabaseSync } from 'node:sqlite';
 import { crearFoto } from './incidencias/compartido/foto.js';
 import { abrirBorradores } from './incidencias/compartido/borradores.js';
@@ -306,7 +307,6 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ]),
   });
 
-  const http_ = { json, readBody };
   const quienLlama = (req) => auth.context(req.headers['x-sia-auth']);
   const noEncontrado = (_, res) => json(res, 404, { error: 'no encontrado' });
   const rutasSesion = new Map([
@@ -436,10 +436,11 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['POST clear', rutaBorrarHistorico(dependenciasDeMetricas)],
     ['GET sql', rutaConstruirSql],
   ]);
+  const rutasConfiguracion = new Map([['GET', rutaVerConfiguracion(config, version)], ['PUT', rutaGuardarConfiguracion(config)]]);
   const routes = {
     auth: (req, res, accion) => (rutasSesion.get(accion) ?? noEncontrado)(req, res),
     lock: (req, res, accion) => (rutasCandado.get(accion) ?? noEncontrado)(req, res),
-    config: configRoutes(config, { ...http_, version }),
+    config: (req, res) => (rutasConfiguracion.get(req.method) ?? noEncontrado)(req, res),
     providers: (req, res, [proveedor, accion]) => (rutasCopilot.get(`${req.method} ${proveedor}${accion === undefined ? '' : `/${accion}`}`) ?? noEncontrado)(req, res),
     users: (req, res, partes, who) => rutaDeEquipo(req, partes)(req, res, partes, who),
     knowledge: (req, res, partes, who) => (rutasConocimiento.get(`${req.method} ${partes.map((parte, i) => (i === 1 ? ':id' : parte)).join('/')}`) ?? noEncontrado)(req, res, partes, who),
@@ -452,7 +453,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
     drafts: (req, res, partes, contexto) => (rutasBorradores.get(`${req.method}${partes[0] === undefined ? '' : ' :id'}`) ?? noEncontrado)(req, res, partes, contexto),
     links: (req, res, partes, contexto) => (rutasEnlaces.get(`${req.method}${partes[0] === undefined ? '' : ' :id'}`) ?? noEncontrado)(req, res, partes, contexto),
     uploads: (req, res, partes) => (rutasAdjuntos.get(`${req.method} ${partes[0]}`) ?? noEncontrado)(req, res, partes.slice(1)),
-    updates: updatesRoutes(version, { json }),
+    updates: (req, res, db) => (req.method === 'GET' ? rutaComprobarVersion(version) : noEncontrado)(req, res, db),
   };
   // el ping: hay un SIA y sus puertos. dev: corre con node, no en la app
   const ping = () => ({ sia: true, version, dev: !process.versions.electron, ws: ports.ws, api: ports.api });

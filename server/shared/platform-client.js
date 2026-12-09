@@ -5,8 +5,8 @@
 //
 // Los errores salen como PlatformError(status, message) con el texto ya
 // listo para enseñar.
-import { isCertError } from '../shared/certs.js';
-import { clientNetworkError } from '../shared/client-network.js';
+import { isCertError } from './certs.js';
+import { clientNetworkError } from './client-network.js';
 
 // `code` y `help` (opcionales) llegan a la web tal cual. Lo que falta para la red
 // del cliente (certificados, VPN) sale con shared/client-network.js.

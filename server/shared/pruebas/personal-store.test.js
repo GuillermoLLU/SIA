@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { createConfigStore } from '../store.js';
-import { avisos, enDisco, ficheroDePrueba, permisos } from './ayudantes.js';
-import { ANTIGUA, AVISO, MIGRADA, NO_OBJETOS, SESIONES, TOKEN_ANTIGUO } from './constantes.js';
+import { createConfigStore } from '../personal-store.js';
+import { avisos, enDisco, ficheroDePrueba, permisos } from './ayudantes-almacen.js';
+import { ANTIGUA, AVISO, MIGRADA, NO_OBJETOS, SESIONES, TOKEN_ANTIGUO } from './constantes-almacen.js';
 
 test('sin fichero: se lee vacío y no se escribe nada al abrir', (t) => {
   const log = avisos(t);
