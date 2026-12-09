@@ -111,6 +111,12 @@ import { rutaBuscarRecurrencia } from './incidencias/buscar-recurrencia/rutas.js
 import { rutaPrepararRecurrencia } from './incidencias/preparar-recurrencia/rutas.js';
 import { rutaRelacionarRecurrencia } from './incidencias/relacionar-recurrencia/rutas.js';
 import { rutaAnotarSinRecurrencia } from './incidencias/anotar-sin-recurrencia/rutas.js';
+import { rutaBuscarAntecedentes } from './incidencias/buscar-antecedentes/rutas.js';
+import { rutaPrepararAntecedentes } from './incidencias/preparar-antecedentes/rutas.js';
+import { rutaRelacionarAntecedentes } from './incidencias/relacionar-antecedentes/rutas.js';
+import { rutaRegistrarAntecedentes } from './incidencias/registrar-antecedentes/rutas.js';
+import { rutaAnotarSinAntecedentes } from './incidencias/anotar-sin-antecedentes/rutas.js';
+import { rutaVerIncidencia } from './incidencias/ver-incidencia/rutas.js';
 import { rutaDevolverALaCola } from './incidencias/devolver-a-la-cola/rutas.js';
 import { rutaPasarAMiMesa } from './incidencias/pasar-a-mi-mesa/rutas.js';
 import { rutaTraspasarIssue } from './incidencias/traspasar-issue/rutas.js';
@@ -366,6 +372,12 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['POST :id recurrence plan', rutaPrepararRecurrencia(conRelaciones)],
     ['POST :id recurrence', rutaRelacionarRecurrencia(conRelaciones)],
     ['POST :id recurrence none', rutaAnotarSinRecurrencia(conRelaciones)],
+    ['GET :id background', rutaBuscarAntecedentes(conRelaciones)],
+    ['POST :id background plan', rutaPrepararAntecedentes(conRelaciones)],
+    ['POST :id background', rutaRelacionarAntecedentes(conRelaciones)],
+    ['POST :id background register', rutaRegistrarAntecedentes(conRelaciones)],
+    ['POST :id background none', rutaAnotarSinAntecedentes(conRelaciones)],
+    ['GET :id detail', rutaVerIncidencia(conRelaciones)],
     ['GET :id resolve', rutaAbrirResolver(conBorradores)],
     ['POST :id resolve', rutaResolverIssue(conBorradores)],
     ['PUT :id draft', rutaGuardarBorradorDeResolver(conBorradores)],
