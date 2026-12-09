@@ -1,6 +1,6 @@
 # abrir-la-issue (web)
 
-Abrir una issue desde la mesa: al pulsar su fila (en En curso, Resueltas, Seguimiento o Relacionadas), la pide al bridge y, al llegar, pinta su pantalla de trabajo con lo que le da cada pieza y monta su chat.
+Abrir una issue desde la mesa: al pulsar su fila (en En curso, Resueltas, Seguimiento o en el grupo de la pestaña Relaciones), la pide al bridge y, al llegar, pinta su pantalla de trabajo con lo que le da cada pieza y monta su chat.
 
 - **Una vez:** mientras se abre una, pulsar otra vez una fila (o una doble pulsación) no la vuelve a pedir.
 - **Si falla:** avisa en rojo con su motivo y se queda donde estaba.
@@ -15,7 +15,7 @@ Abrir una issue desde la mesa: al pulsar su fila (en En curso, Resueltas, Seguim
 - `api`: el cliente del bridge de la app (`ui/api.js`), con el que pide la issue (`GET /api/issues/:id`, [ver-issue](../../../../server/incidencias/ver-issue/)).
 - `pantalla`: la pantalla de trabajo ([pantalla-de-trabajo](../pantalla-de-trabajo/)), que pinta lo que le da y tiene el hueco del chat.
 - `seguimiento`: la conversación y su pestaña ([ver-seguimiento](../ver-seguimiento/)).
-- `piezas`: lo que pinta cada feature: la barra de escribir ([escribir-nota](../escribir-nota/)), con la issue, la tarjeta de datos ([datos-de-la-issue](../datos-de-la-issue/)), el Detalle ([detalle-de-la-issue](../detalle-de-la-issue/)), las Relacionadas ([ver-relacionadas](../ver-relacionadas/)) y la cabecera, la de escalada y las grandes ([acciones-de-la-issue](../acciones-de-la-issue/)).
+- `piezas`: lo que pinta cada feature: la barra de escribir ([escribir-nota](../escribir-nota/)), con la issue, la tarjeta de datos ([datos-de-la-issue](../datos-de-la-issue/)), el Detalle ([detalle-de-la-issue](../detalle-de-la-issue/)), las Relaciones y cuántas abiertas hay sin relacionar ([ver-relaciones](../ver-relaciones/)), con lo que trae el bridge en `relations`, y la cabecera, la de escalada y las grandes ([acciones-de-la-issue](../acciones-de-la-issue/)).
 - `alArrancarElChat`: plegar la tarjeta de datos.
 - `abrirChat(hueco, issue)`: el chat de la issue ([chat-de-issue](../../asistente/chat-de-issue/)), que devuelve `{ dispose }`.
 - `laMesa()`: la mesa que tiene el panel ([ver-la-mesa](../ver-la-mesa/)), para saber si la issue es tuya.

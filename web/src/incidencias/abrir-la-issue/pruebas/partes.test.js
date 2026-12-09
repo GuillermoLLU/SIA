@@ -4,12 +4,12 @@ import { partesDe } from '../ayudantes-partes.js';
 import { abierta, aperturaQueApunta, argumentosDe } from './ayudantes-puras.js';
 import { ABIERTA, AHORA, ISSUE } from './constantes.js';
 
-test('sin estar pendiente, a la pantalla le da cada pieza con lo suyo: la conversación antes que su pestaña, la barra, los datos, el detalle, las relacionadas y la cabecera con si es tuya, sin grandes', () => {
+test('sin estar pendiente, a la pantalla le da cada pieza con lo suyo: la conversación antes que su pestaña, la barra, los datos, el detalle, las relaciones con cuántas abiertas sin relacionar y la cabecera con si es tuya, sin grandes', () => {
   const { llamadas, a } = aperturaQueApunta();
   const partes = partesDe(a, ABIERTA, AHORA);
-  assert.deepEqual(partes, { issue: ISSUE, delMismoCentro: ABIERTA.sameCenter, pestanaDeSeguimiento: 'pestana', seguimiento: 'mostrar', barra: 'barra', datos: 'datos', detalle: 'detalle', relacionadas: 'relacionadas', cabecera: 'cabecera', grandes: '' });
-  assert.deepEqual([llamadas.map(([n]) => n), argumentosDe(llamadas, 'mostrar'), argumentosDe(llamadas, 'barra'), argumentosDe(llamadas, 'datos'), argumentosDe(llamadas, 'detalle'), argumentosDe(llamadas, 'relacionadas'), argumentosDe(llamadas, 'cabecera')], [
-    ['mostrar', 'pestana', 'barra', 'datos', 'detalle', 'relacionadas', 'cabecera'], [ISSUE, ABIERTA.timeline], [ISSUE], [ISSUE, AHORA], [ISSUE], [ISSUE, ABIERTA.sameCenter, AHORA], [ISSUE, true],
+  assert.deepEqual(partes, { issue: ISSUE, abiertas: 'abiertasSinRelacionar', pestanaDeSeguimiento: 'pestana', seguimiento: 'mostrar', barra: 'barra', datos: 'datos', detalle: 'detalle', relaciones: 'relaciones', cabecera: 'cabecera', grandes: '' });
+  assert.deepEqual([llamadas.map(([n]) => n), argumentosDe(llamadas, 'mostrar'), argumentosDe(llamadas, 'barra'), argumentosDe(llamadas, 'datos'), argumentosDe(llamadas, 'detalle'), argumentosDe(llamadas, 'abiertasSinRelacionar'), argumentosDe(llamadas, 'relaciones'), argumentosDe(llamadas, 'cabecera')], [
+    ['mostrar', 'abiertasSinRelacionar', 'pestana', 'barra', 'datos', 'detalle', 'relaciones', 'cabecera'], [ISSUE, ABIERTA.timeline], [ISSUE], [ISSUE, AHORA], [ISSUE], [ABIERTA.relations], [ISSUE, ABIERTA.relations], [ISSUE, true],
   ]);
 });
 

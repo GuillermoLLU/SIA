@@ -1,11 +1,11 @@
 export const PESTANAS = [
   { clave: 'detail', nombre: 'Detalle' },
   { clave: 'notes', nombre: 'Seguimiento' },
-  { clave: 'related', nombre: 'Relacionadas' },
+  { clave: 'related', nombre: 'Relaciones' },
 ];
 export const DETALLE = 'detail';
 export const SEGUIMIENTO = 'notes';
-export const RELACIONADAS = 'related';
+export const RELACIONES = 'related';
 export const PENDIENTE = 'PENDING';
 export const PAGINA = '.iss-work-page';
 export const HUECO_DEL_CHAT = '.iss-chat-body';

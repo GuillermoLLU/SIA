@@ -1,0 +1,26 @@
+# buscar-relaciones (web)
+
+La ventana «Buscar relaciones» de una issue de tu mesa, con los dos pasos del método: la recurrencia (las abiertas con el mismo problema) y, hecha, los antecedentes (las resueltas o cerradas con el mismo problema). Se abre desde la pestaña Relaciones ([ver-relaciones](../ver-relaciones/)) en el paso que toca.
+
+- **Buscar:** con los filtros del método (su centro, su módulo y su origen) y, si se cambian, con el centro, el módulo y las palabras clave elegidos («Todos»: sin ese filtro); en los antecedentes, además, el periodo (la última semana, el último mes o los últimos 3 meses). Los desplegables buscan al elegir y las palabras clave tras una pausa al escribir, o ya con Intro; «Los del método» vuelve a ellos. Lo que llega tarde, o con otra issue ya abierta, no se pinta.
+- **Las que salen:** cada una en su tarjeta (número, criticidad, centro y módulo, cuándo se abrió o se resolvió, su familia en Remedy, por qué sale y su texto), que se marca entera; las de su misma familia salen apagadas. Las marcadas se recuerdan aunque otros filtros no las enseñen. Cada una tiene su detalle (`GET /api/issues/:id/detail`: sus datos, su familia y sus 3 últimas notas), que ocupa la ventana hasta «Volver al listado».
+- **Relacionar:** con las marcadas, primero el plan del bridge para confirmarlo: unirse al grupo que ya existe (con quién es la padre y quién se une) o un grupo nuevo, en el que se elige la padre (y el plan se vuelve a pedir). Al confirmar se relacionan en Remedy, se avisa y se vuelve a abrir la issue; hecha la recurrencia, si faltan los antecedentes, se abre su ventana.
+- **Sin relacionar:** «Sin recurrencia» (solo en una aún sin relacionar) y «Sin antecedentes» (con el periodo buscado) dejan su nota; en los antecedentes, los que ya tiene su grupo se registran tal cual.
+- Si el bridge rechaza algo, su motivo en la ventana. Escape cierra el selector abierto, el plan, el detalle o la ventana, por ese orden.
+
+## Cómo se invoca
+
+`crearBuscadorDeRelaciones(raiz, { api, avisar, avisarDelFallo, issueAbierta, alRelacionar })` devuelve `{ cerrar() }`. La composición (`web/src/main.js`) la crea al montar la mesa con el cliente del bridge de la app, sus avisos, la issue abierta de [abrir-la-issue](../abrir-la-issue/) y lo que hace al relacionar o anotar (`alRelacionar(id)`: volver a abrir la issue), y se la pasa a las ventanas de las acciones para cerrarla con las demás. La feature escucha en la raíz de la mesa el botón de la pestaña (`data-rel-open`), sus filtros, sus tarjetas, su formulario y sus botones.
+
+## De qué depende
+
+- El bridge, en la ruta de la issue (`ayudantes-bridge.js`): buscar ([buscar-recurrencia](../../../../server/incidencias/buscar-recurrencia/), [buscar-antecedentes](../../../../server/incidencias/buscar-antecedentes/)), el plan ([preparar-recurrencia](../../../../server/incidencias/preparar-recurrencia/), [preparar-antecedentes](../../../../server/incidencias/preparar-antecedentes/)), relacionar ([relacionar-recurrencia](../../../../server/incidencias/relacionar-recurrencia/), [relacionar-antecedentes](../../../../server/incidencias/relacionar-antecedentes/)), las notas sin relacionar ([anotar-sin-recurrencia](../../../../server/incidencias/anotar-sin-recurrencia/), [anotar-sin-antecedentes](../../../../server/incidencias/anotar-sin-antecedentes/), [registrar-antecedentes](../../../../server/incidencias/registrar-antecedentes/)) y el detalle de una incidencia ([ver-incidencia](../../../../server/incidencias/ver-incidencia/)).
+- Compartido de incidencias ([compartido](../compartido/)): la ruta de una issue en el bridge (`ayudantes-bridge.js`, `deLaIssue`), cuándo (`ayudantes-fechas.js`), la criticidad y el estado en español (`constantes.js`), el número de una incidencia (`codigo.css`) y los campos y el aviso de las ventanas (`ventana.css`).
+- Compartido global: `ui/html.js` (`esc`), `ui/picker.js` (`pickerHtml`, `openPicker` y `closePickers`, el selector de los filtros), `ui/dialog.js` (`onEscape`) y `ui/wizard.js` (`BACK_ARROW`, la flecha de «Volver al listado»); los botones (`.lab-btn`) y el selector (`.pick*`), de `style.css`.
+- Compartido global, solo en las pruebas: `ui/api.js` (`createApi`), `ui/pruebas/ayudantes-dom.js` (el DOM simulado), `ayudantes-marcas.js` (`conMarca`) y `ayudantes-red.js` (`redFalsa`).
+
+La lógica pura (`ayudantes-reglas.js`: los filtros y lo que dicen, las elegidas, el papel de cada una en el plan, cuándo, la familia, lo elegido y el aviso) y lo que pinta (`ayudantes-vista.js`) llevan unitarias y mutantes; el acceso al bridge, unitarias; abrir, buscar, elegir, el plan, relacionar, anotar y el detalle, unitarias con el DOM simulado (`ayudantes-ventana.js`). Las pruebas encuentran la ventana, sus partes y sus botones por su marca `data-marca` (`ventana-de-relaciones`, `formulario-de-relaciones`, `candidatas`, `candidata`, `los-del-metodo`, `los-del-grupo`, `sin-nada`, `relacionar`, `confirmacion`, `miembro`, `confirmar`, `en-remedy`, `error-de-relaciones`) y cada filtro por el nombre de su campo (`rel:center`, `rel:module`, `rel:q`, `rel:days`).
+
+## Estilos
+
+`buscar-relaciones.css`: la ventana ancha, los filtros en una fila, las tarjetas marcables (las de su familia, apagadas), los del grupo, el plan con el papel de cada una, el detalle de una incidencia y el pie.

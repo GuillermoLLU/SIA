@@ -4,9 +4,9 @@ import { pantallaHtml } from '../ayudantes-vista.js';
 import { issue, partes, pestanasDe } from './ayudantes-puras.js';
 
 test('las tres pestañas, en orden, con la elegida marcada y Seguimiento con lo que le dan', () => {
-  assert.deepEqual(pestanasDe(pantallaHtml(partes({ pestana: 'detail', pestanaDeSeguimiento: 'Seguimiento<span>2</span>' }))), ['detail true Detalle', 'notes false Seguimiento<span>2</span>', 'related false Relacionadas']);
-  assert.deepEqual(pestanasDe(pantallaHtml(partes({ pestana: 'notes' }))), ['detail false Detalle', 'notes true Seguimiento', 'related false Relacionadas']);
-  assert.deepEqual(pestanasDe(pantallaHtml(partes({ pestana: 'related' }))), ['detail false Detalle', 'notes false Seguimiento', 'related true Relacionadas']);
+  assert.deepEqual(pestanasDe(pantallaHtml(partes({ pestana: 'detail', pestanaDeSeguimiento: 'Seguimiento<span>2</span>' }))), ['detail true Detalle', 'notes false Seguimiento<span>2</span>', 'related false Relaciones']);
+  assert.deepEqual(pestanasDe(pantallaHtml(partes({ pestana: 'notes' }))), ['detail false Detalle', 'notes true Seguimiento', 'related false Relaciones']);
+  assert.deepEqual(pestanasDe(pantallaHtml(partes({ pestana: 'related' }))), ['detail false Detalle', 'notes false Seguimiento', 'related true Relaciones']);
 });
 
 test('una pestaña que no existe no marca ninguna ni enseña ningún panel', () => {
@@ -14,16 +14,16 @@ test('una pestaña que no existe no marca ninguna ni enseña ningún panel', () 
   assert.deepEqual([pestanasDe(html).map((p) => p.split(' ')[1]), html.match(/data-wpanel="[a-z]+" hidden/g).length], [['false', 'false', 'false'], 3]);
 });
 
-test('Relacionadas cuenta las del mismo centro, y solo ella; sin ninguna, no lleva número', () => {
-  assert.deepEqual(pestanasDe(pantallaHtml(partes({ pestana: 'detail', delMismoCentro: [{}, {}] }))), ['detail true Detalle', 'notes false Seguimiento', 'related false Relacionadas<span>2</span>']);
-  assert.deepEqual([pantallaHtml(partes({ pestana: 'detail', delMismoCentro: [{}] })), pantallaHtml(partes({ pestana: 'detail', delMismoCentro: Array(12).fill({}) })), pantallaHtml(partes({ pestana: 'detail', delMismoCentro: [] }))].map((h) => pestanasDe(h)[2]), ['related false Relacionadas<span>1</span>', 'related false Relacionadas<span>12</span>', 'related false Relacionadas']);
+test('Relaciones cuenta las abiertas sin relacionar, y solo ella; sin ninguna, no lleva número', () => {
+  assert.deepEqual(pestanasDe(pantallaHtml(partes({ pestana: 'detail', abiertas: 2 }))), ['detail true Detalle', 'notes false Seguimiento', 'related false Relaciones<span>2</span>']);
+  assert.deepEqual([pantallaHtml(partes({ pestana: 'detail', abiertas: 1 })), pantallaHtml(partes({ pestana: 'detail', abiertas: 12 })), pantallaHtml(partes({ pestana: 'detail', abiertas: 0 }))].map((h) => pestanasDe(h)[2]), ['related false Relaciones<span>1</span>', 'related false Relaciones<span>12</span>', 'related false Relaciones']);
 });
 
 test('cada panel lleva lo que le dan y solo el de la pestaña elegida está a la vista', () => {
   const html = pantallaHtml(partes({ pestana: 'notes' }));
   assert.match(html, /<div class="iss-wpanel" data-wpanel="detail" hidden>\s*<p data-marca="detalle"><\/p>\s*<\/div>/);
   assert.match(html, /<div class="iss-wpanel nt-panel" data-wpanel="notes">\s*<ol data-marca="conversacion"><\/ol>\s*<form data-marca="barra"><\/form>\s*<\/div>/);
-  assert.match(html, /<div class="iss-wpanel" data-wpanel="related" hidden>\s*<ul data-marca="relacionadas"><\/ul>\s*<\/div>/);
+  assert.match(html, /<div class="iss-wpanel" data-wpanel="related" hidden>\s*<ul data-marca="relaciones"><\/ul>\s*<\/div>/);
 });
 
 test('la cabecera: Volver al panel, el título escapado con su title y la cabecera que le dan', () => {

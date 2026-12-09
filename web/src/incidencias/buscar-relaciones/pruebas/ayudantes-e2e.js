@@ -1,13 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { FOTO } from './constantes-e2e.js';
 
+// la foto en el workspace del bridge (sin Remedy)
 export const conFoto = (casa) => {
   const carpeta = path.join(casa, 'workspace', 'issues');
   fs.mkdirSync(carpeta, { recursive: true });
   fs.writeFileSync(path.join(carpeta, 'foto.json'), JSON.stringify(FOTO));
   return {};
 };
-
-export const cuantasEn = (pagina, marca) => pagina.$eval(conMarca(marca), (lista) => lista.children.length);

@@ -1,0 +1,42 @@
+const R = ['./reglas.test.js'];
+const V = ['./vista.test.js'];
+const FR = '../ayudantes-reglas.js';
+const FV = '../ayudantes-vista.js';
+
+export const MUTANTES = [
+  { fichero: FR, busca: '.filter((c) => !c.inFamily)', cambia: '', pruebas: R },
+  { fichero: FR, busca: "?.name || codigo", cambia: '?.name', pruebas: R },
+  { fichero: FR, busca: 'f.center ? `del centro', cambia: 'true ? `del centro', pruebas: R },
+  { fichero: FR, busca: 'f.module ? [', cambia: 'true ? [', pruebas: R },
+  { fichero: FR, busca: 'f.q ? [', cambia: 'true ? [', pruebas: R },
+  { fichero: FR, busca: "join(' · ')", cambia: "join(' ')", pruebas: R },
+  { fichero: FR, busca: 'steps.recurrence && !steps.background', cambia: 'steps.recurrence', pruebas: R },
+  { fichero: FR, busca: '&& !steps.background ?', cambia: '|| !steps.background ?', pruebas: R },
+  { fichero: FR, busca: 'if (!steps.recurrence) return', cambia: 'if (false) return', pruebas: R },
+  { fichero: FR, busca: 'steps.background ? \'Las dos', cambia: 'false ? \'Las dos', pruebas: R },
+  { fichero: FR, busca: 'x.trim()', cambia: 'x', pruebas: R },
+  { fichero: FV, busca: 'yo) => (n.missing', cambia: 'yo) => (false', pruebas: V },
+  { fichero: FV, busca: "n.id === yo ? ' yo'", cambia: "false ? ' yo'", pruebas: V },
+  { fichero: FV, busca: "n.id === yo ? ' · esta'", cambia: "false ? ' · esta'", pruebas: V },
+  { fichero: FV, busca: "HECHAS.has(n.status) ? ' hecha'", cambia: "false ? ' hecha'", pruebas: V },
+  { fichero: FV, busca: "HECHAS.has(n.status) ? ' · antecedente'", cambia: "false ? ' · antecedente'", pruebas: V },
+  { fichero: FV, busca: 'CRITICIDAD[n.priority] || n.priority', cambia: 'CRITICIDAD[n.priority]', pruebas: V },
+  { fichero: FV, busca: 'n.centerName || n.center || ', cambia: '', pruebas: V },
+  { fichero: FV, busca: 'n.module ? ` · ', cambia: 'true ? ` · ', pruebas: V },
+  { fichero: FV, busca: 'ESTADO[n.status] || n.status)}</small>', cambia: 'ESTADO[n.status])}</small>', pruebas: V },
+  { fichero: FV, busca: "if (r.parent) return", cambia: 'if (false) return', pruebas: V },
+  { fichero: FV, busca: 'r.children.length ? `Es la padre', cambia: 'false ? `Es la padre', pruebas: V },
+  { fichero: FV, busca: "if (!steps.recurrence) return '<p", cambia: "if (false) return '<p", pruebas: V },
+  { fichero: FV, busca: 'if (steps.background) return', cambia: 'if (false) return', pruebas: V },
+  { fichero: FV, busca: 'b.note ? `: «', cambia: 'true ? `: «', pruebas: V },
+  { fichero: FV, busca: 'if (!b.found.length) return', cambia: 'if (false) return', pruebas: V },
+  { fichero: FV, busca: "b.found.length === 1 ? '' : 's'", cambia: "'s'", pruebas: V },
+  { fichero: FV, busca: 'n.resolved ? ` el', cambia: 'true ? ` el', pruebas: V },
+  { fichero: FV, busca: 'ESTADO[n.status] || n.status)}${', cambia: 'n.status)}${', pruebas: V },
+  { fichero: FV, busca: '(r.editable ? `', cambia: '(true ? `', pruebas: V },
+  { fichero: FV, busca: '(relacionadas ? `', cambia: '(false ? `', pruebas: V },
+  { fichero: FV, busca: "r.steps.recurrence ? 'Anotada.'", cambia: "false ? 'Anotada.'", pruebas: V },
+  { fichero: FV, busca: "issue.sisu ? 'SISU'", cambia: "false ? 'SISU'", pruebas: V },
+  { fichero: '../ver-relaciones.js', busca: "r.group ? grafoHtml(r.group, issue.id) : ''", cambia: "''", pruebas: V },
+  { fichero: '../ver-relaciones.js', busca: 'abiertasSinRelacionar(r))', cambia: '0)', pruebas: V },
+];

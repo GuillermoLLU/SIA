@@ -24,7 +24,7 @@ export const RUTAS_DEL_BRIDGE = {
 };
 export const RUTAS = {
   'GET /api/issues/search': () => ({ status: 200, body: { results: RESULTADOS } }),
-  [`GET /api/issues/${ID}`]: () => ({ status: 200, body: { issue: ISSUE, sameCenter: [], timeline: TIMELINE } }),
+  [`GET /api/issues/${ID}`]: () => ({ status: 200, body: { issue: ISSUE, timeline: TIMELINE } }),
   [`POST /api/issues/${ID}/notes`]: () => ({ status: 200, body: { id: 'n1' } }),
 };
 export const TELEFONO = ' +34 600 111 222 ';
