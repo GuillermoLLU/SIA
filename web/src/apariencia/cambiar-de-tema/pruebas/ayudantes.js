@@ -1,4 +1,5 @@
-import { conAlmacen, conDom } from '../../../ui/pruebas/ayudantes-dom.js';
+import { conDom } from '../../../ui/pruebas/ayudantes-dom.js';
+import { conAlmacen } from '../../compartido/pruebas/ayudantes.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { montarElCambioDeTema } from '../cambiar-de-tema.js';
 import { HTML } from './constantes.js';

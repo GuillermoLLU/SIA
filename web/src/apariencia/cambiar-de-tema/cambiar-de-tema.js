@@ -1,9 +1,9 @@
 import './cambiar-de-tema.css';
 import { esUnClicDeMas } from '../../ui/doble-clic.js';
-import { elOtroTema, temaDe } from '../compartido/ayudantes-temas.js';
-import { CLAVE_DE_LOS_COLORES, CLAVE_DEL_TEMA } from '../compartido/constantes.js';
 import { etiquetaDelBoton, modoDe } from './ayudantes.js';
 import { pintarLasVariables } from './ayudantes-pintar.js';
+import { elOtroTema, temaDe } from './ayudantes-temas.js';
+import { CLAVE_DE_LOS_COLORES, CLAVE_DEL_TEMA } from './constantes.js';
 
 export const montarElCambioDeTema = ({ boton }) => {
   const actual = { id: temaDe(localStorage.getItem(CLAVE_DEL_TEMA)).id };

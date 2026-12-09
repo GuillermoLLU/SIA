@@ -1,6 +1,6 @@
-import { CLAVE_DE_LOS_COLORES } from '../compartido/constantes.js';
 import { leerColores } from './ayudantes.js';
 import { pintarLasVariables } from './ayudantes-pintar.js';
+import { CLAVE_DE_LOS_COLORES } from './constantes.js';
 
 export const pintarElTemaGuardado = () => {
   const colores = leerColores(localStorage.getItem(CLAVE_DE_LOS_COLORES));

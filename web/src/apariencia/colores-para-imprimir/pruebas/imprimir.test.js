@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { conAlmacen, conDom } from '../../../ui/pruebas/ayudantes-dom.js';
+import { conDom } from '../../../ui/pruebas/ayudantes-dom.js';
+import { conAlmacen } from '../../compartido/pruebas/ayudantes.js';
 import { coloresParaImprimir } from '../colores-para-imprimir.js';
 import { variablesClaras } from '../ayudantes.js';
 

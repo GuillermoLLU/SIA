@@ -1,4 +1,5 @@
-import { elOtroTema, temaDe, variablesDe } from '../compartido/ayudantes-temas.js';
+import { variablesDe } from '../compartido/ayudantes-temas.js';
+import { elOtroTema, temaDe } from './ayudantes-temas.js';
 
 export const variablesClaras = (id) => {
   const actual = temaDe(id), claro = actual.dark ? elOtroTema(actual.id) : actual;

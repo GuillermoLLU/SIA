@@ -6,7 +6,7 @@
     <title>SIA</title>
     <!-- Nada se ve hasta que main.js ha cargado los estilos (si no, un instante
          de botones sin estilo al recargar); main.js marca <html class="styled">.
-         Mientras tanto, el fondo del último tema (la copia que guarda theme/apply.js) -->
+         Mientras tanto, el fondo del último tema (la copia que guarda apariencia/cambiar-de-tema/cambiar-de-tema.js) -->
     <style>html { background: #f7f7f7; } html:not(.styled) body { visibility: hidden; }</style>
     <script>try { var ui = JSON.parse(localStorage.getItem('sia-theme-ui')); if (ui && ui.bg) document.documentElement.style.background = ui.bg; } catch (e) { /* sin copia: el fondo claro */ }</script>
   </head>

@@ -1,4 +1,5 @@
-import { conAlmacen, conDom } from '../../../ui/pruebas/ayudantes-dom.js';
+import { conDom } from '../../../ui/pruebas/ayudantes-dom.js';
+import { conAlmacen } from '../../compartido/pruebas/ayudantes.js';
 import { pintarElTemaGuardado } from '../pintar-el-tema-guardado.js';
 
 export const pintarCon = (t, guardado) => {
