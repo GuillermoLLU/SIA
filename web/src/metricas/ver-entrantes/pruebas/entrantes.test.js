@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { flujoDeCadaDia } from '../ayudantes-flujo.js';
+import { atendidoDelBacklog, entradasDeCadaDia } from '../ayudantes-flujo.js';
 import { anchosDeLasBarras, matrizDe, pintar } from './ayudantes.js';
 import { ATENDIDA_ANTES, DIA_A_DIA, DOS_PERSONAS_EN_LA_EMPRESA, EMPRESAS, FOTO_LEJANA, HASTA_LA_FOTO, MAS_TIPOS, PERSONA_Y_EMPRESA, SIN_DIAS_DE_CAMBIO, SIN_ENTRADAS, TRESCIENTOS_DIAS, UN_DIA } from './constantes.js';
 import * as S from './constantes-salidas.js';
@@ -50,6 +50,7 @@ test('con muchos días, cada barra mide al menos un punto', () => {
   assert.deepEqual(anchosDeLasBarras(pintar({ periodo: TRESCIENTOS_DIAS, foto: FOTO_LEJANA })), ['1.0']);
 });
 
-test('lo atendido antes del periodo, de algo que entró antes, no cuenta en ningún día', () => {
-  assert.deepEqual(flujoDeCadaDia(ATENDIDA_ANTES, [0, 1], 5 * 1440, 3), { inc: [1, 0, 0], res: [0, 0, 0], ven: [0, 0, 0], cli: [0, 0, 0], bkl: [0, 0, 1] });
+test('lo que entra cada día y lo atendido del backlog, cada uno por su lado: lo atendido antes del periodo de algo que entró antes no cuenta, y del backlog solo los tipos que se piden', () => {
+  assert.deepEqual([entradasDeCadaDia(ATENDIDA_ANTES, [0, 1], 5 * 1440, 3), atendidoDelBacklog(ATENDIDA_ANTES, [0, 1, 2], 5 * 1440, 3, ['res', 'ven', 'cli']), atendidoDelBacklog(ATENDIDA_ANTES, [0, 1, 2], 5 * 1440, 3, ['ven'])],
+    [{ inc: [1, 0, 0], res: [0, 0, 0], ven: [0, 0, 0], cli: [0, 0, 0] }, [0, 0, 2], [0, 0, 0]]);
 });

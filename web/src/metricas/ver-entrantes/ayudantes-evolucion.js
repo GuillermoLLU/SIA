@@ -1,7 +1,7 @@
 import { esc } from '../../ui/html.js';
 import { enPorcentaje, numero } from '../compartido/ayudantes-formato.js';
 import { DIA } from '../compartido/constantes-tiempo.js';
-import { flujoDeCadaDia } from './ayudantes-flujo.js';
+import { atendidoDelBacklog, entradasDeCadaDia } from './ayudantes-flujo.js';
 import { marcoDeDias } from './ayudantes-marco.js';
 import { DEL_BACKLOG, FLUJO, MISMO_DIA, VISTAS } from './constantes.js';
 
@@ -26,7 +26,7 @@ const leyenda = (ui, flujo, hechas, delBacklog, total) => `<div class="mt-legend
 
 const grafica = (t, filas, total) => {
   const { m, ui } = t, d0 = m.S.d0, n = Math.max(1, Math.round((Math.min(m.S.d1, m.END_D) - d0) / DIA));
-  const flujo = flujoDeCadaDia(m, filas, d0, n), elegido = flujoDeCadaDia(m, filas, d0, n, FLUJO.map(([k]) => k).filter((k) => !apagada(ui, k))).bkl;
+  const tipos = FLUJO.map(([k]) => k), flujo = { ...entradasDeCadaDia(m, filas, d0, n), bkl: atendidoDelBacklog(m, filas, d0, n, tipos) }, elegido = atendidoDelBacklog(m, filas, d0, n, tipos.filter((k) => !apagada(ui, k)));
   const todo = (i) => FLUJO.reduce((s, [k]) => s + flujo[k][i], 0), dibujado = total ? (enFoco(ui).length ? elegido : flujo.bkl) : flujo.bkl.map(() => 0);
   const hechas = flujo.inc.map((_, i) => FLUJO.reduce((s, [k]) => s + (apagada(ui, k) ? 0 : flujo[k][i]), 0)), delBacklog = total && !apagada(ui, 'bkl') ? elegido : flujo.bkl.map(() => 0);
   const f = marcoDeDias(t, n, Math.max(...flujo.inc, ...flujo.inc.map((_, i) => todo(i) + dibujado[i])), nota(m, d0, flujo, todo, total));

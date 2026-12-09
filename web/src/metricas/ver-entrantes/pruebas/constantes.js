@@ -26,4 +26,4 @@ export const TRESCIENTOS_DIAS = { d0: 0, d1: 300 * 1440 };
 export const FOTO_LEJANA = 300 * 1440;
 export const DOS_PERSONAS_EN_LA_EMPRESA = [[1, 2], [1]];
 export const MAS_TIPOS = { ...COLUMNAS, sv: COLUMNAS.sv.map((x, i) => i % 6), op: COLUMNAS.op.map((x, i) => i % 9) };
-export const ATENDIDA_ANTES = { C: { rep: [0, 5 * 1440], eR: [[2], [7]], eV: [[], []], eC: [[], []] } };
+export const ATENDIDA_ANTES = { C: { rep: [0, 5 * 1440, 6 * 1440 + 600], eR: [[2], [7], [7]], eV: [[], [], []], eC: [[], [], []] } };
