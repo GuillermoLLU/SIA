@@ -1,7 +1,8 @@
 import './barra-de-arriba.css';
+import { esUnClicDeMas } from '../../ui/doble-clic.js';
 import { firstLetter } from '../../ui/html.js';
 import { puedeVer } from '../compartido/ayudantes-vistas.js';
-import { esUnClicDeMas, flotaSobreLaVista } from './ayudantes.js';
+import { flotaSobreLaVista } from './ayudantes.js';
 import { cablearElArrastre } from './ayudantes-arrastre.js';
 import { pintarElBotonDelChat } from './ayudantes-chat.js';
 import { cambiarElTitulo, montarLaMarca } from './ayudantes-marca.js';

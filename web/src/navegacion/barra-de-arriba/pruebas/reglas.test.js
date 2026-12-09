@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { arrastrando, bloqueaAlSoltar, bloqueaYa, desplazado, esUnClicDeMas, flotaSobreLaVista, veloDe } from '../ayudantes.js';
+import { arrastrando, bloqueaAlSoltar, bloqueaYa, desplazado, flotaSobreLaVista, veloDe } from '../ayudantes.js';
 import { DE_LA_MESA, DE_TODO, SIN_CHAT, SIN_MESA } from './constantes.js';
 
 test('arrastrar la inicial: dentro de su recorrido y sin ir hacia atrás; un clic con el pulso movido no es arrastrar', () => {
@@ -15,8 +15,4 @@ test('el velo está del todo justo donde soltar ya bloquea; bloquea al final sin
 
 test('la barra flota sobre la vista solo para quien tiene la mesa y, como mucho, el Chat y los enlaces', () => {
   assert.deepEqual([flotaSobreLaVista(DE_LA_MESA), flotaSobreLaVista(SIN_CHAT), flotaSobreLaVista(DE_TODO), flotaSobreLaVista(SIN_MESA), flotaSobreLaVista({})], [true, true, false, false, false]);
-});
-
-test('el clic de más de un doble clic no cuenta: el primero sí, y el que llega solo también', () => {
-  assert.deepEqual([esUnClicDeMas({ detail: 0 }), esUnClicDeMas({ detail: 1 }), esUnClicDeMas({ detail: 2 }), esUnClicDeMas({ detail: 3 })], [false, false, true, true]);
 });

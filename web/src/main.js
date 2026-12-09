@@ -38,7 +38,10 @@ import { crearPortada } from './asistente/portada/portada.js';
 import { seguirLosChats } from './asistente/seguir-los-chats/seguir-los-chats.js';
 import { crearSinSesion } from './asistente/sin-sesion/sin-sesion.js';
 import { montarPaletaDeSkills } from './conocimiento/paleta-de-skills/paleta-de-skills.js';
-import { mountSettings } from './settings/settings-view.js';
+import { montarLaVentanaDeConfiguracion } from './configuracion/ventana-de-configuracion/ventana-de-configuracion.js';
+import { montarConectarJira } from './configuracion/conectar-jira/conectar-jira.js';
+import { montarConectarSnowflake } from './configuracion/conectar-snowflake/conectar-snowflake.js';
+import { montarClavesDeGithub } from './configuracion/claves-de-github/claves-de-github.js';
 import { montarCuentaDeCopilot } from './asistente/cuenta-de-copilot/cuenta-de-copilot.js';
 import { montarLaboratorio } from './conocimiento/laboratorio/laboratorio.js';
 import { montarGestionDeEnlaces } from './conocimiento/gestionar-enlaces/gestionar-enlaces.js';
@@ -160,7 +163,10 @@ chat = montarChat({
 palette = montarPaletaDeSkills({ casa: document.querySelector('.app'), hayChat: chat.admiteOrdenes, mandar: chat.ordenar });
 
 /* ── Configuración ─────────────────────────────────────────────── */
-const settings = mountSettings({ api });
+const settings = montarLaVentanaDeConfiguracion({ api });
+montarConectarJira({ api, configuracion: settings });
+montarConectarSnowflake({ api, configuracion: settings });
+montarClavesDeGithub({ api, configuracion: settings });
 montarCuentaDeCopilot({ api, settings, toast, dialogs });
 montarCerrarSesion({ apiBase, boton: $('logout-btn') });
 const linksDirectory = montarGestionDeEnlaces({ api, dialogs, settings });

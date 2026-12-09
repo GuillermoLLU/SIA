@@ -1,0 +1,11 @@
+.token-list li .tok { flex: 1; font-family: var(--font-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.token-list li.active { border-color: var(--accent); }
+.token-list li .pick {
+  display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0;
+  padding: 0; border: 0; background: transparent; color: inherit;
+  font: inherit; text-align: left; cursor: pointer;
+}
+.token-list li .pick .dot { flex: none; width: 11px; height: 11px; border: 1px solid var(--border); border-radius: 50%; }
+.token-list li.active .pick .dot { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+.token-list li .pick .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.token-list li .gh-tok { flex: none; color: var(--text-low); }

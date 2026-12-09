@@ -227,22 +227,6 @@ body { display: flex; flex-direction: column; }
   border-radius: 0; box-shadow: 0 28px 80px rgba(0, 0, 0, 0.5);
   overflow: hidden;
 }
-/* tamaño fijo, el de la sección más alta (Conexiones), para que no cambie al pasar de una a otra;
-   si la ventana o el contenido no dan, el panel hace scroll */
-/* el mismo ancho con y sin la columna de enlaces: sin ella, lo demás ocupa su sitio */
-.settings-modal { width: var(--settings-w); height: min(750px, calc(100vh - 40px)); }
-/* Configuración va centrada en vertical (el resto de modales cuelgan arriba) */
-#settings-modal { align-items: center; padding-top: 0; }
-/* Abierta desde la inicial de la barra de arriba: se enfoca en el centro de la pantalla mientras aparece */
-body.top-nav #settings-modal { transition: opacity .35s ease, display .35s allow-discrete; }
-body.top-nav #settings-modal[hidden] { opacity: 0; }
-body.top-nav .settings-modal { transition: transform .35s ease, opacity .35s ease, filter .35s ease; }
-body.top-nav #settings-modal[hidden] .settings-modal { transform: scale(.98); opacity: 0; filter: blur(8px); }
-@starting-style {
-  body.top-nav #settings-modal:not([hidden]) { opacity: 0; }
-  body.top-nav #settings-modal:not([hidden]) .settings-modal { transform: scale(.98); opacity: 0; filter: blur(8px); }
-}
-@media (prefers-reduced-motion: reduce) { body.top-nav #settings-modal, body.top-nav .settings-modal { transition: none; } }
 .dialog { width: min(460px, calc(100vw - 48px)); }
 .modal-head {
   display: flex; align-items: center; gap: 10px;
@@ -293,23 +277,11 @@ body.top-nav #settings-modal[hidden] .settings-modal { transform: scale(.98); op
   padding: 7px 10px; border: 1px solid var(--border); border-radius: 0;
   font-size: 12px; color: var(--text);
 }
-.token-list li .tok { flex: 1; font-family: var(--font-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .token-list li .rm { border: 0; background: transparent; color: var(--text-low); cursor: pointer; font-size: 15px; }
 .token-list li .rm:hover { color: #f25f5c; }
 .project-name { flex: 1; min-width: 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .project-count { flex: none; color: var(--text-low); font-variant-numeric: tabular-nums; }
 .token-empty { font-size: 12px; color: var(--text-low); margin-top: 10px; }
-/* Filas seleccionables (claves de GitHub): la marcada es la que se usa. */
-.token-list li.active { border-color: var(--accent); }
-.token-list li .pick {
-  display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0;
-  padding: 0; border: 0; background: transparent; color: inherit;
-  font: inherit; text-align: left; cursor: pointer;
-}
-.token-list li .pick .dot { flex: none; width: 11px; height: 11px; border: 1px solid var(--border); border-radius: 50%; }
-.token-list li.active .pick .dot { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
-.token-list li .pick .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.token-list li .gh-tok { flex: none; color: var(--text-low); }
 
 .settings-status { font-size: 12px; color: var(--text-low); margin-top: 10px; min-height: 14px; }
 
@@ -402,47 +374,13 @@ body.top-nav #settings-modal[hidden] .settings-modal { transform: scale(.98); op
 .dir-project { font-size: 11.5px; color: var(--text-low); }
 .dir-empty { padding: 8px; font-size: 12.5px; color: var(--text-low); }
 
-/* ── Configuración: una caja por sección, en el centro ─────── */
-.settings-boxes { flex: 1; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 24px; }
-.settings-boxes[hidden] { display: none; }
-.settings-box {
-  width: 200px; height: 160px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
-  border: 1px solid var(--border); border-radius: 0; background: transparent; color: var(--text);
-  font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; cursor: pointer;
-  transition: border-color .15s ease;
-}
-.settings-box:hover { border-color: var(--accent); }
 /* Sin ninguna vista asignada: el aviso, centrado en la pantalla */
 .none-view { display: flex; align-items: center; justify-content: center; }
 .none-msg { margin: 0; font-size: 14px; color: var(--text-low); }
-.settings-box[hidden] { display: none; }
-.settings-box svg { width: 32px; height: 32px; }
-.settings-boxes, .settings-pane { animation: settings-in .25s ease; }
-@keyframes settings-in { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .settings-boxes, .settings-pane { animation: none; } }
-.settings-back { display: flex; align-items: center; justify-content: center; padding: 0; }
-.settings-back[hidden] { display: none; }
-.settings-back svg { width: 16px; height: 16px; }
 /* Claro / Oscuro, junto a la X: sol o luna */
 .theme-toggle { display: flex; align-items: center; justify-content: center; padding: 0; }
 .theme-toggle svg { width: 16px; height: 16px; }
 .theme-toggle[data-dark="true"] .theme-moon, .theme-toggle:not([data-dark="true"]) .theme-sun { display: none; }
-.settings-pane[hidden] { display: none; }
-/* cada sección de Configuración llena el alto del modal */
-.settings-pane { flex: 1; }
-
-
-/* ── Configuración: el cuerpo, con scroll ─────── */
-.settings-layout { position: relative; flex: 1; display: flex; min-height: 0; }
-.settings-main { flex: 1; min-width: 0; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; }
-.settings-foot {
-  flex-shrink: 0; padding: 9px 20px;
-  border-top: 1px solid var(--border);
-  display: flex; align-items: center; justify-content: flex-end; gap: 12px;
-}
-.settings-session { margin-right: auto; display: flex; align-items: center; gap: 12px; font-size: 12.5px; color: var(--text-low); }
-.settings-session .lab-btn { height: 28px; padding: 0 12px; font-size: 12.5px; }
-.settings-version { font-size: 11px; color: var(--text-low); font-family: var(--font-mono); }
 
 /* ── Main window ───────────────────────────────────────────── */
 .window {
