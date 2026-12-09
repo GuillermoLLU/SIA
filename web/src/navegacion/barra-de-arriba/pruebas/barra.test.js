@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clasesDelCuerpo, conMedidas, estadoDelArrastre, montar, pieza, puntero } from './ayudantes.js';
+import { clasesDelCuerpo, conMedidas, dobleClic, estadoDelArrastre, montar, pieza, puntero } from './ayudantes.js';
 import { DE_TODO, SIN_CHAT, VOLVER } from './constantes.js';
 
 test('la barra: la inicial, la marca con el logo, el botón de la IA y, según quién, flotando o con la app debajo', (t) => {
@@ -76,4 +76,14 @@ test('sin pasar de la mitad, o cancelado, o con otro botón del ratón, no bloqu
   puntero('pointercancel', 70);
   puntero('pointerup', 70);
   assert.deepEqual([pulsados, estadoDelArrastre()], [[], [false, '', '', false]]);
+});
+
+test('con doble clic, la inicial abre Configuración una vez y el botón del Chat lleva al Chat una vez, sin volver', (t) => {
+  const { barra, pulsados } = montar(t, DE_TODO);
+  const vueltas = [];
+  dobleClic('abrir-configuracion');
+  dobleClic('ir-al-chat');
+  barra.ensenar('chat', 'Chat', { ...VOLVER, ir: () => vueltas.push('backlog') });
+  dobleClic('ir-al-chat');
+  assert.deepEqual([pulsados, vueltas], [['configuracion', 'chat'], ['backlog']]);
 });

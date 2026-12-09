@@ -13,4 +13,6 @@ export const MUTANTES = [
   { fichero: "../ayudantes.js", busca: "export const bloqueaAlSoltar = (dx, recorrido) => dx >= recorrido / 2;", cambia: "export const bloqueaAlSoltar = (dx, recorrido) => dx >= recorrido * 2;", pruebas: ["./reglas.test.js"] },
   { fichero: "../ayudantes.js", busca: "export const bloqueaAlSoltar = (dx, recorrido) => dx >= recorrido / 2;", cambia: "export const bloqueaAlSoltar = (dx, recorrido) => dx >= recorrido / 3;", pruebas: ["./reglas.test.js"] },
   { fichero: "../ayudantes.js", busca: "export const flotaSobreLaVista = (persona) => puedeVer(persona, 'issues') && vistasDe(persona).every((v) => VISTAS_DE_LA_MESA.includes(v));", cambia: "export const flotaSobreLaVista = (persona) => puedeVer(persona, 'issues') || vistasDe(persona).every((v) => VISTAS_DE_LA_MESA.includes(v));", pruebas: ["./reglas.test.js"] },
+  { fichero: "../ayudantes.js", busca: "export const esUnClicDeMas = (e) => e.detail > 1;", cambia: "export const esUnClicDeMas = (e) => e.detail >= 1;", pruebas: ["./reglas.test.js"] },
+  { fichero: "../ayudantes.js", busca: "export const esUnClicDeMas = (e) => e.detail > 1;", cambia: "export const esUnClicDeMas = (e) => e.detail > 2;", pruebas: ["./reglas.test.js"] },
 ];

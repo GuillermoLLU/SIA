@@ -20,3 +20,22 @@ test('arrastrar la inicial un poco y soltar no bloquea ni abre Configuración: t
   assert.deepEqual([await estado(pagina), await pagina.isHidden(conMarca('ventana-de-configuracion')), (await pedir('/lock')).locked], [[false, ''], true, false]);
   assert.deepEqual(errores, []);
 });
+
+test('con doble clic en la inicial, Configuración se abre y se queda abierta', E2E, async (t) => {
+  const { pagina, errores } = await abrirSia(t, { usuario: DE_TODO });
+  await pagina.dblclick(conMarca('abrir-configuracion'));
+  await pagina.waitForSelector(conMarca('ventana-de-configuracion'), { state: 'visible' });
+  await pagina.waitForTimeout(500);
+  assert.equal(await pagina.isVisible(conMarca('ventana-de-configuracion')), true);
+  assert.deepEqual(errores, []);
+});
+
+test('con doble clic en el botón del Chat, el Chat se abre y se queda abierto', E2E, async (t) => {
+  const { pagina, errores } = await abrirSia(t, { usuario: DE_TODO });
+  await pagina.waitForSelector(conMarca('vista-de-la-mesa'), { state: 'visible' });
+  await pagina.dblclick(conMarca('ir-al-chat'));
+  await pagina.waitForSelector(conMarca('vista-del-chat'), { state: 'visible' });
+  await pagina.waitForTimeout(500);
+  assert.deepEqual([await pagina.isVisible(conMarca('vista-del-chat')), await pagina.isHidden(conMarca('vista-de-la-mesa'))], [true, true]);
+  assert.deepEqual(errores, []);
+});

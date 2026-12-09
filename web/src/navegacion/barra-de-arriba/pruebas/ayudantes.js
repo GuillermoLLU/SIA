@@ -24,3 +24,8 @@ export const conMedidas = () => {
 export const puntero = (tipo, x, boton = 0) => pieza('abrir-configuracion').dispatchEvent(new window.PointerEvent(tipo, { clientX: x, button: boton, pointerId: 1, bubbles: true }));
 
 export const estadoDelArrastre = () => [pieza('recorrido-del-candado').classList.contains('sliding'), pieza('abrir-configuracion').style.transform, document.body.style.getPropertyValue('--veil'), document.body.classList.contains('slide-lock')];
+
+export const dobleClic = (marca) => {
+  pieza(marca).dispatchEvent(new window.MouseEvent('click', { detail: 1, bubbles: true }));
+  pieza(marca).dispatchEvent(new window.MouseEvent('click', { detail: 2, bubbles: true }));
+};

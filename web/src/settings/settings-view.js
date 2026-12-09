@@ -128,7 +128,7 @@ export const mountSettings = ({ api }) => {
   const close = () => { modal.hidden = true; };
   btn.addEventListener('click', () => open());
   closeBtn.addEventListener('click', close);
-  modal.addEventListener('mousedown', (e) => { if (e.target === modal) close(); });
+  modal.addEventListener('mousedown', (e) => { if (e.target === modal && e.detail < 2) close(); });
 
   return {
     onOpen: (fn) => opens.push(fn),

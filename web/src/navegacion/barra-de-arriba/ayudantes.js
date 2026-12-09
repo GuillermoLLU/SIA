@@ -12,3 +12,5 @@ export const bloqueaYa = (dx, recorrido) => dx >= recorrido;
 export const bloqueaAlSoltar = (dx, recorrido) => dx >= recorrido / 2;
 
 export const flotaSobreLaVista = (persona) => puedeVer(persona, 'issues') && vistasDe(persona).every((v) => VISTAS_DE_LA_MESA.includes(v));
+
+export const esUnClicDeMas = (e) => e.detail > 1;
