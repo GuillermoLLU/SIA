@@ -14,7 +14,7 @@ La pestaña «Escalados» de Métricas: qué escalamos y a quién. Sale en Servi
 
 `crearPestanaEscalados(t)` devuelve la pestaña, que pinta su HTML con `(filas)`, las filas del periodo. `t` son las herramientas comunes de las pestañas de Métricas (el modelo, los gráficos con la tabla de cada agrupación, la rejilla, la pregunta de la pestaña, lo escalado, lo resuelto, lo que no tiene clave…), que crea la vista de Métricas; `t.ui` trae lo elegido (`escNow`, `escBy`, `escNoJira`, `jiraPick` y `periodOnly`) y recibe los proyectos que se ven (`jiraShown`) y la sábana (`escSheet`). La composición (`web/src/main.js`, `montarMetricas`) se la pasa a la vista en `pestanas.escalados`.
 
-Lo que cambia entre lo abierto y lo del periodo (qué incidencias cuentan, de dónde salen, cuáles son Sin Jira y malos escalados, los grupos del desglose, la columna de tiempo de la sábana y los textos) va en dos modos, `ABIERTAS` y `DEL_PERIODO` (`constantes-modos.js`), que la pestaña elige una vez.
+Lo que cambia entre lo abierto y lo del periodo (qué incidencias cuentan, de dónde salen, cuáles son Sin Jira y malos escalados, los grupos del desglose, la columna de tiempo de la sábana y los textos) va en dos modos, `ABIERTAS` y `DEL_PERIODO` (`constantes-modos.js`), que la pestaña elige una vez. Cada vez que se pinta, la pestaña (`ayudantes-pestana.js`) calcula lo que se mira, con el modo, los proyectos elegidos y la lista (`ayudantes-seleccion.js`), deja la sábana en lo que exporta la vista (`ponerLaSabana`, en `ayudantes-sabana.js`) y pinta lo demás (`ayudantes-vista.js`).
 
 ## De qué depende
 
