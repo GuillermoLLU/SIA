@@ -10,4 +10,4 @@
 .mt-line.mt-l-in0, .mt-line.mt-l-in1 { stroke: var(--mt-l); stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
 .mt-legend i.mt-key.mt-l-in0, .mt-legend i.mt-key.mt-l-in1 { border-top-style: dotted; }
 .mt-view .mt-hm .mt-shift { border-left: 2px solid var(--mt-low); }
-.mt-part2 { background: color-mix(in srgb, var(--mt-c0) 36%, var(--mt-card)); } .mt-part3 { background: var(--mt-c2); }
+.mt-part3 { background: var(--mt-c2); }
