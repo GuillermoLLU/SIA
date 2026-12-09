@@ -54,7 +54,7 @@ export const filaDe = (incidencia, notas, auditoria, familia) => {
     INCIDENTNUMBER: campo('Incident Number'),
     SUMMARY: campo('Description'),
     NOTES: campo('Detailed Decription'),
-    TAGS: campo('Tags'),
+    TAGS: campo('TAGS'),
     PRIORITY: comoEnLaConsulta(incidencia.Priority),
     STATUS: comoEnLaConsulta(incidencia.Status),
     STATUSREASON: campo('Status_Reason'),

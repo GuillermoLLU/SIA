@@ -29,6 +29,7 @@ export const issueDe = (fila) => {
     reason: fila.STATUSREASON,
     assignee: fila.ASSIGNEE,
     group: fila.ASSIGNEDGROUP,
+    tags: fila.TAGS,   // las etiquetas de Remedy tal cual: escalar a un N3 les añade ITD
     sisu: etiquetas.includes('SISUINC'),
     prio: etiquetas.includes('PRIO'),
     reported: alMinuto(fila.REPORTEDDATE),
