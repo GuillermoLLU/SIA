@@ -2,7 +2,12 @@ const R = ['./reglas.test.js'];
 const F = '../ayudantes-reglas.js';
 
 export const MUTANTES = [
-  { fichero: F, busca: "issue.status === 'PENDING' ? ['chase'", cambia: "issue.status !== 'PENDING' ? ['chase'", pruebas: R },
+  { fichero: F, busca: "issue.status === 'PENDING' ? deUnaPendiente", cambia: "issue.status !== 'PENDING' ? deUnaPendiente", pruebas: R },
+  { fichero: F, busca: "issue.status === 'PENDING' && issue.jira", cambia: 'issue.jira', pruebas: R },
+  { fichero: F, busca: "issue.jira?.state === 'resolved'", cambia: "issue.jira?.state !== 'resolved'", pruebas: R },
+  { fichero: F, busca: 'issue.jira?.state', cambia: 'issue.jira.state', pruebas: R },
+  { fichero: F, busca: 'if (jiraResuelto(issue)) return', cambia: 'if (false) return', pruebas: R },
+  { fichero: F, busca: "mia ? ['diagnose', 'reopen'] : ['reassign']", cambia: "mia ? ['reassign'] : ['diagnose', 'reopen']", pruebas: R },
   { fichero: F, busca: "...(mia ? [] : ['reassign'])", cambia: "...(mia ? ['reassign'] : [])", pruebas: R },
   { fichero: F, busca: "issue.status !== 'PENDING' && issue.priority === 'CRITICAL'", cambia: "issue.priority === 'CRITICAL'", pruebas: R },
   { fichero: F, busca: "issue.priority === 'CRITICAL'", cambia: "issue.priority !== 'CRITICAL'", pruebas: R },

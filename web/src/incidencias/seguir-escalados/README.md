@@ -4,7 +4,7 @@ La tarjeta Seguimiento de la mesa: las pendientes de terceros, las tuyas o los e
 
 - **Mías** (la de serie): tus pendientes, con el Jira de su escalado si lo tienen. Salen doce como mucho, aunque se cuentan todas. Sin ninguna, «Nada esperando a otros.».
 - **Equipo:** los escalados de todo el equipo (pendientes con una clave de Jira), todos, con su dueño («Tuya» en las tuyas, «Sin dueño» si no se sabe). Abajo, cuándo se miraron los Jira de prueba («aún sin mirar» si no se han mirado). Sin ninguno, «Nadie del equipo espera a un Jira.».
-- En las dos, las que tienen el Jira resuelto se cierran solas y no salen.
+- En las dos, las que tienen el Jira resuelto no se cierran solas: salen las primeras, marcadas, para establecer su diagnóstico (o reabrir el escalado) y resolverlas.
 
 Cada fila enseña la criticidad, el centro, el origen (SGA o SISU), a quién espera (la clave y el estado de su Jira, o el motivo de Remedy), la marca de traspasada con quién, cuándo y por qué, el texto, y los días sin moverse en su color: hasta 2 bien, de 3 a 6 se alarga y desde 7 hay que mirarla. Al pasar por encima, debajo de los días:
 
@@ -35,7 +35,7 @@ Abrir una issue al pulsar su fila lo hace [abrir-la-issue](../abrir-la-issue/), 
 
 Los días sin moverse con su nivel (`ayudantes-reglas.js`) los usa también [acciones-de-la-issue](../acciones-de-la-issue/) en «Reclamar respuesta», que lleva su copia.
 
-La lógica pura (`ayudantes-reglas.js`: los días sin moverse con su nivel, las mías con su Jira y sin las de Jira resuelto) lleva unitarias y mutantes; la de las fechas, en el compartido.
+La lógica pura (`ayudantes-reglas.js`: los días sin moverse con su nivel, las mías con su Jira y las de Jira resuelto primero) lleva unitarias y mutantes; la de las fechas, en el compartido.
 
 Las pruebas encuentran las pestañas por su `data-follow`, los botones por su `data-desk-transfer` y `data-esc-reassign`, las filas por su `data-id` dentro de `data-list="waiting"`, y la ventana del traspaso por su marca `data-marca` (`ventana-del-traspaso`). El e2e no mira textos.
 

@@ -11,6 +11,8 @@ export const abridores = {
   contact: (v, i) => v.asistentes.contacto.abrir(i.id, v.alCerrar),
   transfer: (v, i) => v.asistentes.traspaso.abrir(i, v.alCerrar),
   chase: (v, i) => v.asistentes.reclamacion.abrir(i, v.alCerrar),
+  diagnose: (v, i) => v.asistentes.jiraResuelto.diagnosticar(i, v.alCerrar),
+  reopen: (v, i) => v.asistentes.jiraResuelto.reabrir(i, v.alCerrar),
   reassign: (v, i) => reasignarEl(v, i.id),
   warroom: (v) => v.avisar(AVISO_DEL_WAR_ROOM),
 };

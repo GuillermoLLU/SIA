@@ -41,3 +41,16 @@ test('las grandes de una pendiente de otro: Reclamar y Reasignar, sin Traspasar'
 test('la cabecera de una pendiente mía: junto a a quién está escalada, Resolver', () => {
   assert.match(cabeceraEscaladaHtml(PENDIENTE, true), /<span>desde el 15\/09 08:30<\/span><\/span><button class="lab-btn primary" data-act="resolve">Resolver<\/button><div class="iss-more">/);
 });
+
+test('con el Jira resuelto: la marca en la cabecera (con cuándo, si se sabe) y, en una mía, diagnosticar y reabrir uno junto al otro', () => {
+  const resuelta = { ...PENDIENTE, jira: { key: 'ERA-1', state: 'resolved', at: '2026-10-28 10:00' } };
+  assert.match(cabeceraEscaladaHtml(resuelta, true), /^<div class="iss-actions"><span class="iss-jira-done" title="El Jira ERA-1 está resuelto: establece el diagnóstico[^"]*" data-marca="jira-resuelto">ERA-1 resuelto el 28\/10 10:00<\/span><span class="iss-escalated"/);
+  assert.match(cabeceraEscaladaHtml({ ...resuelta, jira: { key: 'ERA-1', state: 'resolved' } }, true), />ERA-1 resuelto<\/span>/);
+  assert.doesNotMatch(cabeceraEscaladaHtml(PENDIENTE, true), /iss-jira-done/);
+  const grandes = grandesHtml(resuelta, AHORA, true);
+  assert.match(grandes, /^<aside class="iss-card iss-pending-acts jira-done"/);
+  assert.match(grandes, /data-act="diagnose"><svg[\s\S]*<\/svg><span>Establecer diagnóstico<\/span><em class="iss-big-still ok">ERA-1 resuelto<\/em><\/button>/);
+  assert.match(grandes, /data-act="reopen"><svg[\s\S]*<\/svg><span>Reabrir escalado<\/span><\/button>/);
+  assert.match(grandesHtml(resuelta, AHORA, false), /^<aside class="iss-card iss-pending-acts"/);
+  assert.match(grandesHtml(PENDIENTE, AHORA, true), /^<aside class="iss-card iss-pending-acts"/);
+});

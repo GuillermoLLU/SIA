@@ -5,6 +5,8 @@ import { ASISTENTES, ENTRADAS, HTML, ISSUE, MESA, VENTANA } from './constantes.j
 
 const asistente = (nombre, sucesos) => ({
   abrir: (...args) => { sucesos.push(['abre', nombre, ...args]); return nombre; },
+  diagnosticar: (...args) => { sucesos.push(['diagnostica', nombre, ...args]); return nombre; },
+  reabrir: (...args) => { sucesos.push(['reabre', nombre, ...args]); return nombre; },
   cerrar: () => sucesos.push(['cierra', nombre]),
 });
 

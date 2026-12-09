@@ -1,3 +1,3 @@
-import { reasignarHtml, reclamarHtml, traspasarHtml } from './ayudantes-grandes.js';
+import { diagnosticarHtml, reabrirHtml, reasignarHtml, reclamarHtml, traspasarHtml } from './ayudantes-grandes.js';
 
-export const GRANDES = { chase: reclamarHtml, transfer: traspasarHtml, reassign: reasignarHtml };
+export const GRANDES = { chase: reclamarHtml, diagnose: diagnosticarHtml, reopen: reabrirHtml, transfer: traspasarHtml, reassign: reasignarHtml };

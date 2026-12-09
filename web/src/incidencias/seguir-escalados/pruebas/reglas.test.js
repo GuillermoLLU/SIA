@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lasMias, quietud, sinResolver } from '../ayudantes-reglas.js';
+import { lasMias, quietud, resueltasPrimero } from '../ayudantes-reglas.js';
 import { AHORA } from './constantes.js';
 
 test('los días sin moverse: de 0 a 2 van bien, de 3 a 6 se alargan y desde 7 hay que mirarla; en singular solo uno', () => {
@@ -18,16 +18,16 @@ test('una modificada después de ahora cuenta como cero días', () => {
 test('las mías llevan el Jira de su escalado, sin las de Jira resuelto y en su orden', () => {
   const mias = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
   const escalados = [{ id: 'b', jira: { state: 'open' } }, { id: 'c', jira: { state: 'resolved' } }, { id: 'd', jira: { state: 'discarded' } }, { id: 'z', jira: { state: 'open' } }];
-  assert.deepEqual(lasMias(mias, escalados), [{ id: 'a' }, { id: 'b', jira: { state: 'open' } }, { id: 'd', jira: { state: 'discarded' } }]);
+  assert.deepEqual(lasMias(mias, escalados), [{ id: 'c', jira: { state: 'resolved' } }, { id: 'a' }, { id: 'b', jira: { state: 'open' } }, { id: 'd', jira: { state: 'discarded' } }], 'la del Jira resuelto, la primera');
 });
 
 test('sin pendientes ni escalados no sale ninguna', () => {
-  assert.deepEqual([lasMias([], []), sinResolver([])], [[], []]);
+  assert.deepEqual([lasMias([], []), resueltasPrimero([])], [[], []]);
 });
 
-test('los del equipo, sin los de Jira resuelto y en su orden', () => {
+test('los del equipo: primero los de Jira resuelto y, si no, en su orden', () => {
   const escalados = [{ id: 'a', jira: { state: 'open' } }, { id: 'b', jira: { state: 'resolved' } }, { id: 'c', jira: { state: 'discarded' } }];
-  assert.deepEqual(sinResolver(escalados).map(({ id }) => id), ['a', 'c']);
+  assert.deepEqual(resueltasPrimero(escalados).map(({ id }) => id), ['b', 'a', 'c']);
 });
 
 test('la fecha de Remedy se lee con su «T»: con dos espacios ya no es una fecha y no cuenta días', () => {

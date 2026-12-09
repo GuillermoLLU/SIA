@@ -27,3 +27,8 @@
 .iss-big-still.slow { background: color-mix(in srgb, var(--iss-high) 80%, var(--accent)); }
 .iss-big-still.late { background: var(--iss-high); }
 @media (prefers-reduced-motion: reduce) { .iss-more > .lab-btn svg { transition: none; } .iss-more-menu { animation: none; } }
+/* con el Jira de su escalado resuelto: la marca de la cabecera y, en una de mi mesa, diagnosticar y reabrir uno junto al otro */
+.iss-jira-done { display: inline-flex; align-items: center; padding: 2px 8px; font-size: 12px; font-weight: 600; color: var(--iss-ok); border: 1px solid color-mix(in srgb, var(--iss-ok) 50%, transparent); background: color-mix(in srgb, var(--iss-ok) 8%, transparent); white-space: nowrap; }
+.iss-pending-acts.jira-done { grid-template-columns: 1fr 1fr; }
+.iss-pending-acts.jira-done > :nth-child(n+3) { grid-column: 1 / -1; }
+.iss-pending-acts.jira-done .iss-big-act span { text-align: center; padding: 0 8px; }

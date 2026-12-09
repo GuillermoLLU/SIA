@@ -12,7 +12,7 @@ Las ventanas de las acciones de una issue: abrir la de la acción que se elige, 
 
 `crearVentanas(raiz, { asistentes, laIssue, laMesa, entradasDeSeguimiento, avisar })` devuelve `{ elegir(clave), traspasar(id), reasignar(id), cerrar() }`. La composición (`web/src/main.js`) la crea al montar la mesa con:
 
-- `asistentes`: las ventanas de cada acción, que cierra todas antes de abrir una: [resolver-issue](../resolver-issue/), [escalar-issue](../escalar-issue/), [dividir-issue](../dividir-issue/), [registrar-llamada](../registrar-llamada/), [traspasar-issue](../traspasar-issue/), [reasignar-escalado](../reasignar-escalado/), [contactar-centro](../contactar-centro/) y [reclamar-respuesta](../reclamar-respuesta/).
+- `asistentes`: las ventanas de cada acción, que cierra todas antes de abrir una: [resolver-issue](../resolver-issue/), [escalar-issue](../escalar-issue/), [dividir-issue](../dividir-issue/), [registrar-llamada](../registrar-llamada/), [traspasar-issue](../traspasar-issue/), [reasignar-escalado](../reasignar-escalado/), [contactar-centro](../contactar-centro/) y [reclamar-respuesta](../reclamar-respuesta/), establecer el diagnóstico o reabrir el escalado ([jira-resuelto](../jira-resuelto/)).
 - `laIssue()`: la issue abierta, el `abierta` de [abrir-la-issue](../abrir-la-issue/).
 - `laMesa()`: la mesa que tiene el panel ([ver-la-mesa](../ver-la-mesa/)), con tus issues y los escalados del equipo.
 - `entradasDeSeguimiento()`: las de la conversación ([ver-seguimiento](../ver-seguimiento/)), para que la Llamada proponga el teléfono.

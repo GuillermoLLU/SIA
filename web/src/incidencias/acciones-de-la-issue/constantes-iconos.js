@@ -9,6 +9,8 @@ const DIVIDIR = svg('<path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8
 const TRASPASAR = svg(RUTAS_DE_TRASPASAR, { width: 2, hidden: true });
 const DEVOLVER = svg('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>', { width: 2, hidden: true });
 export const FLECHA = svg('<path d="M6 9l6 6 6-6"/>', { width: 2, hidden: true });
+export const LUPA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8.5 11h5M11 8.5v5"/></svg>';
+export const REABRIR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>';
 export const CAMPANA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
 export const TRASPASAR_GRANDE = svg(RUTAS_DE_TRASPASAR, { width: 1.6, hidden: true });
 export const ICONO = { call: TELEFONO, contact: CONTACTAR, warroom: WARROOM, split: DIVIDIR, transfer: TRASPASAR, release: DEVOLVER };

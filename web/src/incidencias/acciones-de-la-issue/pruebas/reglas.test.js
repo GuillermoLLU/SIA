@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { accionesDe, escaladaA, gruposDelMenu, pendienteDesde, quietud } from '../ayudantes-reglas.js';
-import { AHORA } from './constantes.js';
+import { accionesDe, escaladaA, gruposDelMenu, jiraResuelto, pendienteDesde, quietud } from '../ayudantes-reglas.js';
+import { AHORA, PENDIENTE } from './constantes.js';
 
 test('pendiente de un tercero: reclamarle y, si es mía, traspasarla; si es de otro, reasignarla', () => {
   assert.deepEqual([accionesDe({ status: 'PENDING' }, true), accionesDe({ status: 'PENDING' }, false), accionesDe({ status: 'PENDING', priority: 'CRITICAL' }, true)], [['chase', 'transfer'], ['chase', 'reassign'], ['chase', 'transfer']]);
@@ -50,4 +50,12 @@ test('la fecha de Remedy se lee con su «T»: con dos espacios ya no es una fech
 
 test('solo cuenta el paso a Pendiente justo: uno a «Pending Approval» no lo es', () => {
   assert.equal(pendienteDesde({ changes: [['2026-09-05 10:00', 'Assigned', 'Pending Approval']], modified: '2026-09-20 09:00' }), '2026-09-20 09:00');
+});
+
+test('con el Jira de su escalado resuelto: diagnosticar y reabrir si es mía; si no, reasignar; nada que reclamar', () => {
+  const resuelta = { ...PENDIENTE, jira: { key: 'ERA-1', state: 'resolved' } };
+  assert.deepEqual([jiraResuelto(resuelta), jiraResuelto({ ...resuelta, jira: { state: 'open' } }), jiraResuelto({ ...resuelta, status: 'IN_PROGRESS' }), jiraResuelto(PENDIENTE)], [true, false, false, false]);
+  assert.deepEqual(accionesDe(resuelta, true), ['diagnose', 'reopen', 'transfer']);
+  assert.deepEqual(accionesDe(resuelta, false), ['reassign']);
+  assert.deepEqual(accionesDe({ ...resuelta, jira: { state: 'open' } }, true), ['chase', 'transfer']);
 });

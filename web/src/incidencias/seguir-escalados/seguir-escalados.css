@@ -2,6 +2,7 @@
 .iss-jira { display: inline-flex; gap: 6px; padding: 0 6px; border: 1px solid var(--border); font-size: 11px; font-variant-numeric: tabular-nums; }
 .iss-jira i { font-style: normal; color: var(--text-low); }
 .iss-jira.discarded i { text-decoration: line-through; }
+.iss-jira.resolved { color: var(--iss-ok); border-color: var(--iss-ok); font-weight: 600; }
 .iss-owner { font-size: 11px; font-weight: 600; color: var(--text); }
 .iss-owner.mine { color: var(--accent); }
 .iss-item:has(.iss-still) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; }

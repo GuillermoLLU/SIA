@@ -10,6 +10,7 @@ export const BOTON_PRINCIPAL = {
   resolve: '<button class="lab-btn primary" data-act="resolve">Resolver</button>',
   escalate: '<button class="lab-btn" data-act="escalate">Escalar</button>',
 };
+export const JIRA_RESUELTO = (clave) => `El Jira ${clave} está resuelto: establece el diagnóstico y resuelve la incidencia, o reábrelo si la solución no convence`;
 export const ESCALADA = 'Pendiente de un tercero: escalar o devolverla no tiene sentido hasta que responda; si ya está solucionada, se puede resolver';
 export const TERCERO = {
   THIRD_PARTY_VENDOR_ACTION_REQD: 'Proveedor', SUPPLIER_DELIVERY: 'Proveedor',

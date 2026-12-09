@@ -7,11 +7,13 @@ export const quietud = (i, ahora) => {
   return { nivel: nivel(dias), texto: `${dias} ${dias === 1 ? 'día' : 'días'}` };
 };
 
-export const sinResolver = (lista) => lista.filter((i) => i.jira?.state !== 'resolved');
+// Las que tienen el Jira resuelto no se cierran solas: salen las primeras, para establecer su diagnóstico y resolverlas
+const conElJiraResuelto = (i) => i.jira?.state === 'resolved';
+export const resueltasPrimero = (lista) => [...lista.filter(conElJiraResuelto), ...lista.filter((i) => !conElJiraResuelto(i))];
 
 const conSuJira = (mias, escalados) => {
   const jira = new Map(escalados.map((e) => [e.id, e.jira]));
   return mias.map((i) => (jira.has(i.id) ? { ...i, jira: jira.get(i.id) } : i));
 };
 
-export const lasMias = (mias, escalados) => sinResolver(conSuJira(mias, escalados));
+export const lasMias = (mias, escalados) => resueltasPrimero(conSuJira(mias, escalados));

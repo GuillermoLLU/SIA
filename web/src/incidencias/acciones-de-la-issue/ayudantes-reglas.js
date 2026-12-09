@@ -1,8 +1,16 @@
 import { MOTIVO } from '../compartido/constantes.js';
 import { DE_HABLAR_CON_EL_CENTRO, GRUPOS_DEL_MENU, TERCERO } from './constantes.js';
 
+// Con el Jira de su escalado ya resuelto (issue.jira, lo que sabe el vigía) no hay nada que reclamar: establecer el
+// diagnóstico o, si la solución no convence, reabrirlo (si es mía)
+export const jiraResuelto = (issue) => issue.status === 'PENDING' && issue.jira?.state === 'resolved';
+const deUnaPendiente = (issue, mia) => {
+  if (jiraResuelto(issue)) return mia ? ['diagnose', 'reopen'] : ['reassign'];
+  return ['chase', ...(mia ? [] : ['reassign'])];
+};
+
 export const accionesDe = (issue, mia) => [
-  ...(issue.status === 'PENDING' ? ['chase', ...(mia ? [] : ['reassign'])] : ['resolve', 'escalate', ...DE_HABLAR_CON_EL_CENTRO]),
+  ...(issue.status === 'PENDING' ? deUnaPendiente(issue, mia) : ['resolve', 'escalate', ...DE_HABLAR_CON_EL_CENTRO]),
   ...(issue.status !== 'PENDING' && issue.priority === 'CRITICAL' ? ['warroom'] : []),
   ...(mia && issue.status !== 'PENDING' ? ['split'] : []),
   ...(mia ? ['transfer'] : []),
