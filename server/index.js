@@ -19,7 +19,7 @@ import { lookup } from 'node:dns/promises';
 import { execFile, spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { isLoopback, json, readBody } from './shared/http.js';
+import { isLoopback, json } from './shared/http.js';
 import { choosePair } from './shared/ports.js';
 import { trustSystemCerts, readSystemCerts } from './shared/certs.js';
 import { onVpn } from './shared/vpn.js';
