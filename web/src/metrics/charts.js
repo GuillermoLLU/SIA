@@ -14,7 +14,7 @@ import { TONO_FUERTE as HOT } from '../metricas/compartido/constantes-tono.js';
 import { DIA as DAY } from '../metricas/compartido/constantes-tiempo.js';
 import { blocksOf } from './pieces.js';
 import { cabeceraDeBloque as blockHead } from '../metricas/compartido/ayudantes-tablas.js';
-import { periodSeries, monthTicks, dayTicks, lineScale, dayScale, scorecardOrder, shownRows, heatCounts, matrixCounts, groupMax, LINE_MIN } from './plot.js';
+import { periodSeries, monthTicks, dayTicks, lineScale, dayScale, scorecardOrder, shownRows, heatCounts, matrixCounts, groupMax } from './plot.js';
 import { claramentePeor as clearlyWorse } from '../metricas/compartido/ayudantes-reglas.js';
 import { MINIMO_DE_INCIDENCIAS as MIN_ISSUES } from '../metricas/compartido/constantes-reglas.js';
 import { mttrDe as mttrOf } from '../metricas/compartido/ayudantes-mttr.js';
@@ -158,7 +158,6 @@ export const createCharts = (m, ui) => {
     escNoPend: ['Esc. sin Pendiente', 'low', (s) => s.escNoPend, 'De las cerradas con ticket de tercero, las que nunca pasaron a Pendiente.'],
     noCat: ['Sin tipología', 'low', (s) => (s.n ? s.noCat : null), 'Sin categorización 3 de Remedy.'],
     noDesc: ['Sin descripción', 'low', (s) => (s.n ? s.noDesc : null), 'El título no dice cuál es el problema.'],
-    // Escalados (con o.extra: tabs/escalados.js, withTimes): los tiempos de escalado (resolution.js, escalationTimes) y el IDMTTR
     the: ['THesc', 'low', (s) => s.esc?.the.avg ?? null, 'Media de la apertura al primer Jira.'],
     tes: ['Tesc', 'low', (s) => s.esc?.tes.avg ?? null, 'Media del Jira más antiguo a la resolución del Jira de solución o, sin resolver, a la última carga.'],
     tsr: ['Tesc-r', 'low', (s) => s.esc?.tsr.avg ?? null, 'Media de lo que lleva su Jira resuelto sin cerrarse en Remedy.'],

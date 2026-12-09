@@ -1,53 +1,9 @@
-// Cómo lo resolvemos (sin DOM): cuánto tarda lo resuelto por tramos, mes a mes, los tiempos de lo escalado y, comparando
-// personas, lo resuelto de cada lado.
-// m: el modelo (model.js).
-import { isEscalated, JIRA_OPEN } from './model.js';
-import { horasDe as hoursOf, mttrDe as mttrOf } from '../metricas/compartido/ayudantes-mttr.js';
+import { isEscalated } from './model.js';
 
 export const solved = (m) => (i) => m.DIMS.tb.get(i) < 8;
 export const escalated = (m) => (i) => isEscalated(m.C, i);
 
-export const idmttrOf = (m, all, list) => {
-  const out = new Set(list), base = mttrOf(m, all), rest = mttrOf(m, all.filter((i) => !out.has(i)));
-  return base.mttr == null || rest.mttr == null ? null : base.mttr - rest.mttr;
-};
-
-// Con su Jira aún sin resolver: sigue abierta en Remedy, o se cerró con el Jira abierto (JIRA_OPEN). Sin Jira, no.
-export const jiraPending = (m, i) => (m.C.tes?.[i] ?? -1) < 0 && (m.C.the?.[i] ?? -1) >= 0 && !!(m.C.fl?.[i] & JIRA_OPEN || m.OPEN?.[i]);
-// El Tesc de una escalada en Escalados: hasta que se resuelve su Jira de solución (tes) o, con el Jira aún sin resolver
-// (jiraPending), desde que se creó (la apertura más THesc) hasta la última carga. Sin Jira, -1.
-// Resuelta en Remedy, el Tesc para ahí: aunque su Jira siga abierto o se resuelva después.
-export const tescOf = (m, i) => {
-  const { C } = m, tes = C.tes?.[i] ?? -1;
-  const v = tes >= 0 ? tes : jiraPending(m, i) ? Math.max(m.SNAP - C.rep[i] - C.the[i], 0) : -1;
-  return v >= 0 && !m.OPEN?.[i] && C.res[i] >= 0 ? Math.min(v, Math.max(C.res[i] - C.rep[i] - Math.max(C.the?.[i] ?? 0, 0), 0)) : v;
-};
-// con su Jira aún sin resolver y abierta en Remedy: su Tesc sigue contando, hasta la última carga
-const tescRunning = (m, i) => jiraPending(m, i) && !!m.OPEN?.[i];
-
-// Los tiempos medios de unas escaladas: n, THesc y Tesc (cada uno, de las que lo tienen con sus tickets Jira, y cuántas
-// son; un ticket previo a la apertura no cuenta), el tiempo total (hoursOf: de la apertura a la resolución o, abierta,
-// hasta la última carga) y jiraOpen: cuántas, abiertas en Remedy, tienen su Jira aún sin resolver (su Tesc, hasta la
-// última carga: tescOf; las ya resueltas en Remedy, no: su Tesc para en la resolución).
-export const JIRA_MAX = 8;   // los proyectos que se comparan, como mucho, a la vez
-
-// La comparativa de proyectos Jira. rows: lo escalado y resuelto a Jira; picked: los elegidos (de partida, ninguno: solo
-// la media). options: todos los proyectos, de más a menos; picked: los elegidos que siguen en rows; shown: sus tiempos;
-// global: los de todo rows.
-export const jiraComparison = (m, rows, picked = null) => {
-  const options = m.group('vp', rows, true).filter((x) => x.k).map((x) => ({ k: x.k, label: m.DIMS.vp.label(x.k), n: x.n, rows: x.rows }));
-  const on = (picked || []).filter((k) => options.some((o) => o.k === k));
-  const shown = on.map((k) => options.find((o) => o.k === k)).map((o) => ({ k: o.k, label: o.label, times: escalationTimes(m, o.rows) }));
-  return { options: options.map(({ k, label, n }) => ({ k, label, n })), picked: on, shown, global: escalationTimes(m, rows) };
-};
-
-// Cuánto se aparta un tiempo de la media, en % entero: { text, cls } (más tiempo, peor: mt-up; menos, mejor: mt-down; lo
-// que redondea a 0, sin color). Sin alguno de los dos, null.
-export const variation = (v, base) => {
-  if (v == null || !base) return null;
-  const p = Math.round((v - base) / base * 100);
-  return p === 0 ? { text: '0 %', cls: '' } : p > 0 ? { text: `+${p} %`, cls: 'mt-up' } : { text: `−${-p} %`, cls: 'mt-down' };
-};
+const JIRA_MAX = 8;
 
 // Pinchar un proyecto: solo ese (y otro clic en uno ya elegido lo quita); con Ctrl (multi), lo añade o lo quita, sin pasar
 // de JIRA_MAX.
@@ -55,13 +11,4 @@ export const toggleProject = (picked, k, multi = false) => {
   if (picked.includes(k)) return picked.filter((x) => x !== k);
   if (!multi) return [k];
   return picked.length < JIRA_MAX ? [...picked, k] : picked;
-};
-
-export const escalationTimes = (m, list) => {
-  const { C } = m;
-  const meanOf = (value) => {
-    const v = list.map(value).filter((x) => x >= 0);
-    return { n: v.length, avg: v.length ? v.reduce((a, b) => a + b, 0) / v.length : null };
-  };
-  return { n: list.length, the: meanOf((i) => C.the?.[i] ?? -1), tes: meanOf((i) => tescOf(m, i)), tsr: meanOf((i) => C.tsr?.[i] ?? -1), total: meanOf((i) => hoursOf(m, i) ?? -1), jiraOpen: list.filter((i) => tescRunning(m, i)).length };
 };

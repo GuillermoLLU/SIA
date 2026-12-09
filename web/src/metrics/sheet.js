@@ -8,7 +8,7 @@ import { idDeLaIncidencia as incId } from '../metricas/compartido/ayudantes-saba
 import { COLUMNAS_DE_LA_SABANA as SHEET_COLS } from '../metricas/compartido/constantes-sabana.js';
 
 export const REMEDY = 'https://itx.onbmc.com/arsys/servlet/ViewFormServlet?server=onbmc-s&form=HPD:Help+Desk&qual=%271000000161%27%3D%22';
-export const remedyUrl = (id) => `${REMEDY}${incId(id)}%22`;
+const remedyUrl = (id) => `${REMEDY}${incId(id)}%22`;
 
 const TOP = 50;   // las primeras filas; el resto, con «Ver todos»
 const two = (n) => String(n).padStart(2, '0');

@@ -313,3 +313,9 @@ test('SISU o SGA por el módulo: los de la lista del equipo son SISU; el resto, 
   const m = createModel(data()); m.refilter();
   assert.deepEqual([0, 1].map((i) => m.DIMS.ss.label(m.DIMS.ss.get(i))), ['SGA', 'SISU']);
 });
+
+test('mal escalada: solo la que tiene su marca; otra marca no cuenta', () => {
+  const d = data(); d.cols.fl = d.cols.fl.map((_, i) => [1, 2097152, 0, 0, 0][i]);
+  const m = createModel(d);
+  assert.deepEqual([0, 1].map((i) => [m.DIMS.mx.get(i), m.DIMS.mb.get(i)]), [[0, 0], [1, -1]]);
+});
