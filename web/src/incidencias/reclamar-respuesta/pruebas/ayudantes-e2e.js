@@ -9,8 +9,8 @@ export const conFoto = (casa) => {
   return {};
 };
 
-export const notasEnviadas = (pagina) => {
+export const reclamacionesEnviadas = (pagina) => {
   const cuerpos = [];
-  pagina.on('request', (peticion) => { if (peticion.method() === 'POST' && peticion.url().endsWith('/issues/INC1/notes')) cuerpos.push(peticion.postDataJSON()); });
+  pagina.on('request', (peticion) => { if (peticion.method() === 'POST' && peticion.url().endsWith('/issues/INC1/chase')) cuerpos.push(peticion.postDataJSON()); });
   return cuerpos;
 };

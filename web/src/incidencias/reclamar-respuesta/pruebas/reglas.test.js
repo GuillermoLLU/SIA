@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { aQuienSeReclama, avisoDeReclamacion, notaDeReclamacion } from '../ayudantes-reglas.js';
+import { aQuienSeReclama, avisoDeReclamacion, notaDeReclamacion, reclamacionDe } from '../ayudantes-reglas.js';
 import { AVISO_AL_PROVEEDOR, DEL_PROVEEDOR } from './constantes.js';
 
 test('a quién se reclama, según el motivo por el que espera; si el motivo no lo dice, al tercero', () => {
@@ -14,7 +14,12 @@ test('la nota de la reclamación dice a quién y qué se le reclama', () => {
   assert.equal(notaDeReclamacion({ reason: 'OTRO' }, 'Respuesta, por favor'), 'Reclamado al tercero: Respuesta, por favor');
 });
 
-test('el aviso dice a quién y que aún no le llega', () => {
-  assert.equal(avisoDeReclamacion(DEL_PROVEEDOR), AVISO_AL_PROVEEDOR);
-  assert.equal(avisoDeReclamacion({}), 'Reclamación al tercero anotada en Seguimiento. Aún no le llega: irá por SIGLO cuando lo conectemos.');
+test('el aviso dice a quién y si se comentó en su Jira; o el aviso del bridge', () => {
+  assert.equal(avisoDeReclamacion(DEL_PROVEEDOR, { jira: 'skipped' }), AVISO_AL_PROVEEDOR);
+  assert.equal(avisoDeReclamacion({}, { jira: 'commented', key: 'ERA-1' }), 'Reclamación al tercero anotada en Seguimiento y comentada en ERA-1.');
+  assert.equal(avisoDeReclamacion({}, { warning: 'Remedy no responde.' }), 'Remedy no responde.');
+});
+
+test('lo que se manda al bridge: la nota (a quién y qué) y el mensaje', () => {
+  assert.deepEqual(reclamacionDe(DEL_PROVEEDOR, 'Hola'), { note: 'Reclamado a Proveedor: Hola', message: 'Hola' });
 });
