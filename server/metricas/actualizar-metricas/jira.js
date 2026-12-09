@@ -1,5 +1,6 @@
 import { CAMPOS, LOTE, NO_LO_CONOCE, SIN_CONFIGURAR, SUELTOS } from './constantes-jira.js';
-import { conCambios, explicar, falla, respuestaMala, ticketDe, trozos } from './ayudantes-jira.js';
+import { explicar, respuestaMala } from '../../shared/jira-rest.js';
+import { conCambios, falla, ticketDe, trozos } from './ayudantes-jira.js';
 
 export const crearJira = ({ configuracion, fetch }) => {
   const pedir = (ruta) => {

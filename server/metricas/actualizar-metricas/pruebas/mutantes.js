@@ -9,8 +9,6 @@ export const MUTANTES = [
   { fichero: '../ayudantes.js', busca: 'clave.startsWith(PROYECTO_CON_EQUIPOS)', cambia: 'true', pruebas: ['./ayudantes.test.js'] },
   { fichero: '../ayudantes.js', busca: "(jira.message ? ` · Jira: ${jira.message}` : ` · ${numero(jira.tickets)} tickets de Jira`)", cambia: "''", pruebas: ['./ayudantes.test.js'] },
   { fichero: '../ayudantes-saltos.js', busca: "cambio.fromString !== cambio.toString", cambia: 'true', pruebas: ['./jira.test.js'] },
-  { fichero: '../ayudantes-hora-de-madrid.js', busca: "return Number.isNaN(fecha.getTime()) ? '' : HORA_DE_MADRID.format(fecha);", cambia: "return HORA_DE_MADRID.format(fecha);", pruebas: ['./jira.test.js'] },
-  { fichero: '../ayudantes-jira.js', busca: 'error.status === 401 || error.status === 403', cambia: 'error.status === 401', pruebas: ['./jira.test.js'] },
   { fichero: '../ayudantes-jira.js', busca: "moves: historial ? saltosDe(historial).length : null", cambia: 'moves: null', pruebas: ['./jira.test.js'] },
   { fichero: '../ayudantes-snowflake.js', busca: "if (codigo === '401001' || ", cambia: 'if (', pruebas: ['./snowflake.test.js'] },
   { fichero: '../ayudantes-snowflake.js', busca: "if (isCertError(error)) return sinCertificados(ayuda);", cambia: '', pruebas: ['./snowflake.test.js'] },

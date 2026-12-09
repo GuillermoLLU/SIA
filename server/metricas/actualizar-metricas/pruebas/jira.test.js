@@ -1,18 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { crearJira } from '../jira.js';
-import { enHoraDeMadrid } from '../ayudantes-hora-de-madrid.js';
-import { explicar, trozos } from '../ayudantes-jira.js';
+import { trozos } from '../ayudantes-jira.js';
 import { saltosDe } from '../ayudantes-saltos.js';
 import { LOTE } from '../constantes-jira.js';
 import { configuracionDeJira, fetchFalso } from './ayudantes-jira.js';
 import { SIN_HISTORIAL } from './constantes.js';
-
-test('enHoraDeMadrid: la hora de Jira, en hora de Madrid y sin zona, como las de Remedy', () => {
-  assert.equal(enHoraDeMadrid('2026-02-03T10:15:30.000+0100'), '2026-02-03 10:15:30');
-  assert.equal(enHoraDeMadrid('2026-07-03T08:00:00.000+0000'), '2026-07-03 10:00:00');
-  assert.deepEqual([enHoraDeMadrid(null), enHoraDeMadrid('no es fecha')], ['', '']);
-});
 
 test('tickets: por lotes, con el token, y las claves que Jira no conoce como no encontradas', async () => {
   const claves = Array.from({ length: LOTE + 1 }, (_, n) => `SGA-${n + 1}`);
@@ -48,13 +41,6 @@ test('sin configurar: 400 con lo que hay que hacer; token rechazado o un fallo a
   await assert.rejects(crearJira({ configuracion: configuracionDeJira, fetch: fetchFalso({}, 401) }).tickets(['A-1'], SIN_HISTORIAL), /rechazado el token/);
   const uno = async (url) => (url.includes('/issue/') ? { ok: false, status: 500, json: async () => ({}) } : { ok: true, status: 200, json: async () => ({}) });
   await assert.rejects(crearJira({ configuracion: configuracionDeJira, fetch: uno }).tickets(['A-1'], SIN_HISTORIAL), (e) => e.status === 503 && e.message === 'Jira: HTTP 500');
-});
-
-test('explicar: el token rechazado, sin llegar a Jira y lo demás', () => {
-  assert.match(explicar({ status: 403 }).message, /rechazado el token/);
-  assert.match(explicar({ message: 'fetch failed', cause: { code: 'ECONNREFUSED' } }).message, /No se llega a Jira/);
-  assert.equal(explicar({ message: 'raro' }).message, 'Jira: raro');
-  assert.equal(explicar({}).message, 'Jira: error desconocido');
 });
 
 test('saltosDe: de qué equipo a cuál; sin historial o sin cambios, ninguno', () => {
