@@ -2,11 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cambiosDe, cleanGithub } from '../ayudantes.js';
 
-test('las claves de GitHub: con token, nombre por defecto, tope de 20, id y nombre acotados, y la activa tiene que existir', () => {
+test('las claves de GitHub: con token, nombre por defecto, tope de 20, id y nombre acotados y en texto, y la activa tiene que existir', () => {
   assert.deepEqual(cleanGithub({ keys: [{ token: ' t1 ' }, { id: 'w', name: ' Trabajo ', token: 't2' }, { token: '' }, { token: 5 }, null], activeId: 'w' }),
     { keys: [{ id: 'gh1', name: 'Clave 1', token: 't1' }, { id: 'w', name: 'Trabajo', token: 't2' }], activeId: 'w' });
   assert.deepEqual([cleanGithub({ keys: [{ token: 't' }], activeId: 'nope' }).activeId, cleanGithub({ keys: Array.from({ length: 25 }, () => ({ token: 't' })) }).keys.length, cleanGithub(null), cleanGithub({ keys: 'x' })],
     [null, 20, { keys: [], activeId: null }, { keys: [], activeId: null }]);
+  assert.deepEqual(cleanGithub({ keys: [{ id: 5, name: 7, token: 't' }] }).keys, [{ id: '5', name: '7', token: 't' }]);
   assert.deepEqual(cleanGithub({ keys: [{ id: 'i'.repeat(50), name: 'N'.repeat(30), token: 't' }, { id: 'j'.repeat(40), name: 'M'.repeat(24), token: 'u' }] }).keys.map((k) => [k.id.length, k.name.length]), [[40, 24], [40, 24]]);
 });
 

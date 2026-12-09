@@ -17,4 +17,4 @@
 
 ## Pruebas
 
-En `pruebas/`: la lógica pura (`reglas.test.js`: las claves de GitHub con sus límites y lo que se guarda de cada cosa), con mutantes (`mutantes.js`), la ruta con un fichero falso (`rutas.test.js`) y el e2e, que guarda Jira, una clave y el usuario de Snowflake y los vuelve a leer saneados.
+En `pruebas/`: la lógica pura (`reglas.test.js`: las claves de GitHub con sus límites, también un id y un nombre que no son texto, y lo que se guarda de cada cosa), con mutantes (`mutantes.js`), la ruta con un fichero falso (`rutas.test.js`) y el e2e, que guarda Jira, una clave y el usuario de Snowflake y los vuelve a leer saneados.

@@ -1,4 +1,5 @@
 export const MUTANTES = [
+  { fichero: "../ayudantes.js", busca: "const partes = (v) => String(v).split('.').map((x) => Number(x) || 0);", cambia: "const partes = (v) => String(v).split('.').map((x) => Number(x));", pruebas: ["./reglas.test.js"] },
   { fichero: "../ayudantes.js", busca: "const partes = (v) => String(v).split('.').map((x) => Number(x) || 0);", cambia: "const partes = (v) => String(v).split('.').map((x) => Number(x) && 0);", pruebas: ["./reglas.test.js"] },
   { fichero: "../ayudantes.js", busca: "const partes = (v) => String(v).split('.').map((x) => Number(x) || 0);", cambia: "const partes = (v) => String(v).split('.').map((x) => Number(x) || 1);", pruebas: ["./reglas.test.js"] },
   { fichero: "../ayudantes.js", busca: "return ([0, 1, 2].map((i) => (pa[i] ?? 0) - (pb[i] ?? 0)).find((x) => x !== 0) ?? 0) > 0;", cambia: "return ([0, 1, 2].map((i) => (pa[i] ?? 0) - (pb[i] ?? 0)).find((x) => x === 0) ?? 0) > 0;", pruebas: ["./reglas.test.js"] },

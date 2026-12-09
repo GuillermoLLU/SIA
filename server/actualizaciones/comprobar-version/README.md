@@ -14,4 +14,4 @@
 
 ## Pruebas
 
-En `pruebas/`: la lógica pura (`reglas.test.js`: qué versión es posterior y lo que se responde), con mutantes (`mutantes.js`), salvo tres equivalentes: las partes de una versión y la primera diferencia son números o nada, y con ellos cambiar `?? 0` por `|| 0` da lo mismo. La ruta con una base falsa (`rutas.test.js`: con fila, sin base, sin fila y sin red) y el e2e, que la pide a un bridge sin base y comprueba que otro método da 404.
+En `pruebas/`: la lógica pura (`reglas.test.js`: qué versión es posterior, también con una parte que no es un número en cualquiera de las dos, y lo que se responde), con mutantes (`mutantes.js`), salvo tres equivalentes: las partes de una versión y la primera diferencia son números o nada, y con ellos cambiar `?? 0` por `|| 0` da lo mismo. La ruta con una base falsa (`rutas.test.js`: con fila, sin base, sin fila y sin red) y el e2e, que la pide a un bridge sin base y comprueba que otro método da 404.
