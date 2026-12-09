@@ -1,0 +1,68 @@
+body.brand-nav .app { padding-top: var(--topbar-h); }
+body.top-nav:not(.brand-nav) #view-chat { padding-top: var(--topbar-h); }
+.top-brand {
+  position: fixed; inset: 0 0 auto; z-index: 18; height: var(--topbar-h); padding: 0 32px 0 80px;
+  display: flex; align-items: center; gap: 16px; color: var(--text); white-space: nowrap;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  box-shadow: var(--shadow-float);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+}
+.top-brand-itx { display: flex; }
+.top-brand i { width: 1px; height: 24px; background: var(--border); }
+.top-brand-name { font-size: 16px; line-height: 20px; }
+.top-title { position: absolute; left: 50%; transform: translateX(-50%); font-size: 13px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--text); pointer-events: none; }
+.topbar { position: fixed; top: 12px; right: 30px; z-index: 20; display: flex; align-items: center; gap: 8px; }
+.top-btn {
+  width: 40px; height: 40px; display: grid; place-items: center; padding: 0;
+  color: var(--text); background: none; border: 0; border-radius: 144px; cursor: pointer;
+}
+.top-btn:focus-visible, .top-ini:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.top-btn svg { width: 20px; height: 20px; stroke-width: 1.5; transition: fill var(--motion-state); }
+.top-chat:hover > svg { fill: currentColor; }
+.top-user { position: fixed; top: 16px; left: 32px; z-index: 20; width: 186px; height: 32px; pointer-events: none; }
+.top-ini { position: relative; z-index: 1; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; color: var(--bg); background: var(--accent); border: 0; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; pointer-events: auto; touch-action: none; user-select: none; transition: transform var(--motion-state); }
+.top-user.sliding .top-ini { cursor: grabbing; transition: none; }
+.top-brand > * { transition: opacity var(--motion-state); }
+.top-user.sliding ~ .top-brand > * { opacity: 0; }
+.top-arrows, .top-lockmark { position: absolute; top: 0; height: 32px; display: none; align-items: center; color: var(--text); }
+.top-user.sliding :is(.top-arrows, .top-lockmark) { display: flex; }
+.top-arrows { left: 44px; right: 32px; justify-content: center; opacity: calc(1 - var(--slide, 0) * 1.5); }
+.top-arrows svg { width: 14px; height: 14px; margin: 0 -2px; animation: top-arrow 1.2s linear infinite; }
+.top-arrows svg:nth-child(2) { animation-delay: .15s; }
+.top-arrows svg:nth-child(3) { animation-delay: .3s; }
+@keyframes top-arrow { 0%, 100% { opacity: .2; } 40% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .top-arrows svg { animation: none; } }
+.top-lockmark { right: 6px; opacity: calc(.6 + var(--veil, 0) * .4); }
+.top-lockmark svg { width: 20px; height: 20px; stroke-width: 1.5; }
+.lock-veil {
+  position: fixed; inset: 0; z-index: 19; pointer-events: none;
+  background: color-mix(in srgb, var(--bg) calc(var(--veil, 0) * 55%), transparent);
+  -webkit-backdrop-filter: blur(calc(var(--veil, 0) * 14px));
+  backdrop-filter: blur(calc(var(--veil, 0) * 14px));
+  transition: background var(--motion-state), backdrop-filter var(--motion-state), -webkit-backdrop-filter var(--motion-state);
+}
+.top-chat { opacity: calc(1 - var(--veil, 0)); }
+.ia-icon { position: relative; width: 36px; height: 36px; transition: transform var(--motion-state); }
+.top-chat:hover .ia-icon { transform: scale(1.12); }
+.ia-icon i { position: absolute; inset: 1px; border: 1.25px solid var(--text); scale: 1 .68; border-radius: 42% 58% 55% 45% / 48% 42% 58% 52%; animation: ia-morph 6s ease-in-out infinite, ia-turn 9s linear infinite; }
+.ia-icon i:nth-child(2) { opacity: .7; animation-delay: -2s, -3s; }
+.ia-icon i:nth-child(3) { opacity: .4; animation-delay: -4s, -6s; }
+.ia-icon svg { position: absolute; inset: 0; margin: auto; width: 16px; height: 16px; }
+@keyframes ia-morph {
+  0%, 100% { border-radius: 42% 58% 55% 45% / 48% 42% 58% 52%; }
+  33% { border-radius: 58% 42% 40% 60% / 60% 55% 45% 40%; }
+  66% { border-radius: 48% 52% 62% 38% / 40% 60% 40% 60%; }
+}
+@keyframes ia-turn { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .ia-icon i { animation: none; } }
+body.booting :is(.topbar, .top-brand, .top-user) { opacity: 0; }
+body.ready .top-brand { animation: top-drop 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+body.ready :is(.topbar, .top-user, .top-brand > :not(.top-title)) { animation: top-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s backwards; }
+.top-title.in { animation: top-title-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes top-title-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) { .top-title.in { animation: none; } }
+@keyframes top-drop { from { opacity: 0; transform: translateY(-100%); } }
+@keyframes top-in { from { opacity: 0; transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { body.ready :is(.top-brand, .topbar, .top-user, .top-brand > *) { animation: none; } }

@@ -4,13 +4,14 @@ import logoUrl from './logo.png';
 import { createApi } from './ui/api.js';
 import { createDialogs } from './ui/dialog.js';
 import { createToast } from './ui/dom.js';
-import { bridgeFromQuery, discoverBridge } from './app/discover.js';
-import { canView, baseNav, firstView, showsDock, usesTopbar, dockItems } from './app/nav.js';
-import { createViews } from './app/views.js';
-import { mountTopbar } from './app/topbar.js';
-import { mountDock } from './app/dock.js';
-import { createPermsWatch } from './app/perms.js';
-import { startIntro, reveal, revealDesk } from './app/intro.js';
+import inditexLogo from './inditex.svg?raw';
+import { encontrarElBridge } from './navegacion/encontrar-el-bridge/encontrar-el-bridge.js';
+import { primeraVista, puedeVer } from './navegacion/compartido/ayudantes-vistas.js';
+import { crearVistas } from './navegacion/cambiar-de-vista/cambiar-de-vista.js';
+import { montarBarraDeArriba } from './navegacion/barra-de-arriba/barra-de-arriba.js';
+import { montarElDock } from './navegacion/dock/dock.js';
+import { vigilarLosPermisos } from './navegacion/releer-permisos/releer-permisos.js';
+import { arrancar } from './navegacion/arrancar/arrancar.js';
 import { sesionGuardada } from './acceso/compartido/sesion-guardada.js';
 import { iniciarSesion } from './acceso/iniciar-sesion/iniciar-sesion.js';
 import { elegirContrasena } from './acceso/elegir-contrasena/elegir-contrasena.js';
@@ -20,7 +21,6 @@ import { currentLightVars } from './theme/print-vars.js';
 import { crearPuerta } from './acceso/desbloquear/puerta.js';
 import { montarBloquear } from './acceso/bloquear/bloquear.js';
 import { montarCambiarPin } from './acceso/cambiar-pin/cambiar-pin.js';
-import { CORP_HTML } from './app/corp.js';
 import { crearAdjuntar } from './asistente/adjuntar/adjuntar.js';
 import { crearBusqueda } from './asistente/buscar-en-la-conversacion/buscar-en-la-conversacion.js';
 import { montarChat } from './asistente/chat/chat.js';
@@ -43,7 +43,6 @@ import { montarCuentaDeCopilot } from './asistente/cuenta-de-copilot/cuenta-de-c
 import { montarLaboratorio } from './conocimiento/laboratorio/laboratorio.js';
 import { montarGestionDeEnlaces } from './conocimiento/gestionar-enlaces/gestionar-enlaces.js';
 import { montarAdministracionDeProyectos } from './conocimiento/administrar-proyectos/administrar-proyectos.js';
-import { VIEWS } from './users/views.js';
 import { montarGestionRoles } from './acceso/gestionar-roles/gestionar-roles.js';
 import { montarGestionPersonas } from './acceso/gestionar-personas/gestionar-personas.js';
 import { origenDe } from './incidencias/compartido/ayudantes-origen.js';
@@ -107,14 +106,15 @@ import { createMetricsApi } from './metrics/metrics-api.js';
 
 const $ = (id) => document.getElementById(id);
 document.documentElement.classList.add('styled'); // los estilos ya están: la página puede verse (index.html)
-startIntro(); // las barras esperan al saludo de la portada (app/intro.js)
+const arranque = arrancar();
 
 // Favicon de la pestaña (la S) y la S de las pantallas completas.
 document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'icon', href: logoUrl }));
 const LOGO_HTML = `<div class="lock-logo" role="img" aria-label="SIA" style="--logo: url('${logoUrl}')"></div>`;
+const CORP_HTML = `<div class="lock-corp" role="img" aria-label="Inditex">${inditexLogo}</div>`;
 
 /* ── Dónde está el bridge y quién eres ───────────────────────────── */
-const { wsUrl: bridgeWs, apiBase } = bridgeFromQuery(new URLSearchParams(location.search)) || await discoverBridge();
+const { wsUrl: bridgeWs, apiBase } = await encontrarElBridge(new URLSearchParams(location.search));
 let conSesion = false;
 
 // El cliente del bridge, con la sesión. Una sesión que ya no vale vuelve al
@@ -153,7 +153,7 @@ chat = montarChat({
   casa: $('view-chat'), pila: $('chat-stack'), api, direccion: wsUrl, dialogos: dialogs, nombre: user.name,
   hablar, crearPanel, crearPortada, crearAdjuntar, seguirLosChats,
   alBloquear: gate.abrir, alTenerSkills: (list) => palette.ponerSkills(list),
-  alPintarPrimero: (first) => { if (firstView(user) === 'chat') reveal(first); },
+  alPintarPrimero: (first) => { if (primeraVista(user) === 'chat') arranque.revelar(first); },
   alEntrar: openProviders,
   alPedirSkills: () => palette.alternar(),
 });
@@ -165,44 +165,40 @@ montarCuentaDeCopilot({ api, settings, toast, dialogs });
 montarCerrarSesion({ apiBase, boton: $('logout-btn') });
 const linksDirectory = montarGestionDeEnlaces({ api, dialogs, settings });
 
-/* ── Vistas: una a la vista cada vez (app/views.js, más abajo) ─── */
-const perms = createPermsWatch({
-  api,
-  onUpdate: (access, { quiet, changed }) => {
-    const show = baseNav(user, access);
+const perms = vigilarLosPermisos({
+  api, persona: user,
+  alCambiar: (show, { quiet, changed }) => {
     settings.showBox('skills', show.lab);
-    if (!show.lab && views.current() === 'lab') views.show(firstView(user));
+    if (!show.lab && views.actual() === 'lab') views.ensenar(primeraVista(user));
     settings.showBox('administracion', show.admin);
     linksDirectory.show(show.links, show.linksEdit);
     // el catálogo de skills (Configuración → Skills) depende de esos permisos: al día si han cambiado
     lab.alRevisarPermisos({ quiet, changed, lab: show.lab });
   },
-  onLost: () => { // sin base (o bridge caído) no hay vista que abrir: fuera lo que depende de ella
+  alPerder: () => { // sin base (o bridge caído) no hay vista que abrir: fuera lo que depende de ella
     settings.showBox('skills', false);
     settings.showBox('administracion', false);
     linksDirectory.show(false);
-    if (views.current() === 'lab') views.show(firstView(user));
+    if (views.actual() === 'lab') views.ensenar(primeraVista(user));
   },
 });
 // Las skills: el catálogo en Configuración → Skills; abrir una cierra el modal y el editor ocupa la
 // pantalla; al volver, de nuevo el catálogo sobre la vista que había.
-let beforeLab = firstView(user);
+let beforeLab = primeraVista(user);
 const lab = montarLaboratorio({
-  api, dialogs, permisos: perms.perms, alActualizar: palette.ponerSkills,
-  alAbrir: () => { if (views.current() !== 'lab') beforeLab = views.current(); settings.close(); views.go('lab'); },
-  alVolver: () => { views.go(beforeLab); settings.open('skills'); },
+  api, dialogs, permisos: perms.permisos, alActualizar: palette.ponerSkills,
+  alAbrir: () => { if (views.actual() !== 'lab') beforeLab = views.actual(); settings.close(); views.ir('lab'); },
+  alVolver: () => { views.ir(beforeLab); settings.open('skills'); },
 });
 settings.onPane((name) => { if (name === 'skills') lab.mostrar(); });
 montarAdministracionDeProyectos({ api, dialogs, toast, settings });
-// Gestión del equipo (users/): la caja Equipo de Configuración; «Métricas equipo» cierra el modal y
-// abre las métricas del equipo si también tiene esa vista.
-settings.showBox('equipo', canView(user, 'people'));
-const usersView = canView(user, 'people')
-  ? montarGestionPersonas($('settings-people'), { api, me: user, toast, dialogs, onMetrics: canView(user, 'metrics') ? () => { settings.close(); views.go('metrics'); PANELS.find((p) => p.name === 'metrics').ui?.showTeam(); } : undefined, onScreen: (sub) => settings.setFull(!!sub, sub?.back ?? null, sub?.parent ?? null), montarRoles: (host, dependencias) => montarGestionRoles(host, { ...dependencias, api }) })   // la ficha, el alta y los roles, a todo el ancho; la lista, con los enlaces
+settings.showBox('equipo', puedeVer(user, 'people'));
+const usersView = puedeVer(user, 'people')
+  ? montarGestionPersonas($('settings-people'), { api, me: user, toast, dialogs, onMetrics: puedeVer(user, 'metrics') ? () => { settings.close(); views.ir('metrics'); PANELS.find((p) => p.name === 'metrics').ui?.showTeam(); } : undefined, onScreen: (sub) => settings.setFull(!!sub, sub?.back ?? null, sub?.parent ?? null), montarRoles: (host, dependencias) => montarGestionRoles(host, { ...dependencias, api }) })   // la ficha, el alta y los roles, a todo el ancho; la lista, con los enlaces
   : null;
 settings.onPane((name) => { if (name === 'equipo') { usersView.reset(); usersView.refresh(); } });
-settings.showBox('priorizacion', canView(user, 'backlog'));
-const priorizacion = canView(user, 'backlog') ? montarGestionDeReglas($('settings-rules'), { api, dialogos: dialogs, avisar: toast, alCambiar: () => PANELS.find((p) => p.name === 'backlog')?.ui?.show?.() }) : null;
+settings.showBox('priorizacion', puedeVer(user, 'backlog'));
+const priorizacion = puedeVer(user, 'backlog') ? montarGestionDeReglas($('settings-rules'), { api, dialogos: dialogs, avisar: toast, alCambiar: () => PANELS.find((p) => p.name === 'backlog')?.ui?.show?.() }) : null;
 settings.onPane((name) => { if (name === 'priorizacion') { settings.setFull(true); priorizacion.mostrar(); } });
 const montarLaMesa = (root) => {
   const seguimiento = crearSeguimiento(root, { api, yo: user });
@@ -239,7 +235,7 @@ const montarElBacklog = (root) => {
 };
 const montarMetricas = (raiz) => {
   const actualizar = prepararActualizarMetricas({ raiz, api, avisar: toast, alEmpezar: () => vista.ocupar(), alFallar: () => vista.soltar(), alAcabar: (datos) => vista.abrir(datos) });
-  const vista = mountMetricsView(raiz, { api: createMetricsApi(api), toast, setTitle: (t) => topbar.setTitle(t), actualizar,
+  const vista = mountMetricsView(raiz, { api: createMetricsApi(api), toast, setTitle: (t) => topbar.ponerTitulo(t), actualizar,
     exportarPdf: (peticion) => abrirExportarPdf({ ...peticion, logo: logoUrl, vars: currentLightVars(), avisar: toast }),
     abrirPrimeraCarga: () => abrirPrimeraCarga({ alElegir: actualizar }),
     abrirConstruirSql: () => abrirConstruirSql({ api, avisar: toast, ahora: () => new Date() }),
@@ -259,39 +255,24 @@ const PANELS = [
 ].map((p) => ({ ...p, view: $(`view-${p.name}`) }));
 for (const p of PANELS) p.ui = p.mount(p.view);
 
-// La barra de arriba, para todo el mundo: la inicial, la marca, el nombre de la sección y el botón
-// de la IA. Sus botones pulsan los de la .sidebar, que siguen en la página (ocultos): el Chat,
-// el bloqueo y la Configuración.
-const topbar = mountTopbar(document.querySelector('.app'), { name: user.name, chat: $('nav-chat'), settings: $('settings-btn'), lock: $('lock-btn'), hasChat: canView(user, 'chat') });
-// El dock: la mesa, el Backlog y Métricas
+const topbar = montarBarraDeArriba(document.querySelector('.app'), { persona: user, chat: $('nav-chat'), configuracion: $('settings-btn'), candado: $('lock-btn'), logo: inditexLogo });
 const dock = { issues: $('nav-issues'), backlog: $('nav-backlog'), metrics: $('nav-metrics') };
-const views = createViews({
-  views: { chat: $('view-chat'), lab: $('view-lab'), none: $('view-none'), ...Object.fromEntries(PANELS.map((p) => [p.name, p.view])) },
-  dock, topbar,
-  panels: Object.fromEntries(PANELS.map((p) => [p.name, p.ui])),
-  onShow: { chat: () => chat.enfocar() },
+const views = crearVistas({
+  vistas: { chat: $('view-chat'), lab: $('view-lab'), none: $('view-none'), ...Object.fromEntries(PANELS.map((p) => [p.name, p.view])) },
+  dock, barra: topbar,
+  paneles: Object.fromEntries(PANELS.map((p) => [p.name, p.ui])),
+  alEnsenar: { chat: () => chat.enfocar() },
 });
-$('nav-chat').addEventListener('click', () => views.go('chat'));
-for (const btn of Object.values(dock)) btn.hidden = true;
-for (const d of dockItems(user)) {
-  dock[d.key].innerHTML = VIEWS.find((v) => v.id === d.icon).icon;
-  dock[d.key].hidden = false;
-  dock[d.key].addEventListener('click', () => views.go(d.view));
-}
-// Las dos maquetas de la barra de arriba (nav.js usesTopbar) y, con un solo destino, sin dock
-document.body.classList.toggle('brand-nav', !usesTopbar(user));
-if (showsDock(user)) mountDock(document.querySelector('.sidebar'));
-else document.body.classList.add('no-dock');
-// Se abre en la primera vista de trabajo (nav.js firstView); con la mesa, primero la barra y
-// después la mesa (app/intro.js).
-const opening = firstView(user);
-if (opening !== 'chat') revealDesk();
-views.show(opening);
-perms.refresh();
+$('nav-chat').addEventListener('click', () => views.ir('chat'));
+montarElDock({ dock: document.querySelector('.sidebar'), botones: dock, persona: user, irA: (vista) => views.ir(vista) });
+const opening = primeraVista(user);
+if (opening !== 'chat') arranque.revelarLaMesa();
+views.ensenar(opening);
+perms.mirar();
 
 /* ── Candado ───────────────────────────────────────────────────── */
 montarBloquear({ api, dialogs, puerta: gate, boton: $('lock-btn'), alDesbloquear: () => {
-  perms.refresh();
+  perms.mirar();
   chat.enfocar();
 } });
 montarCambiarPin({ api, toast, settings, panel: document.querySelector('.settings-pane[data-pane="seguridad"]') });

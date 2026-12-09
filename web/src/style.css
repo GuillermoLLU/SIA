@@ -50,112 +50,6 @@ body { display: flex; flex-direction: column; }
 
 .app { display: flex; flex: 1; min-height: 0; }
 
-/* ── El dock (app/dock.js): la .sidebar, flotando abajo en el centro, de cristal, con los iconos de
-   la mesa, el Backlog y Métricas. Solo con más de un destino (app/nav.js showsDock; si no,
-   body.no-dock). Mientras se hace scroll (.dim) se atenúa para leer lo que tapa; el ratón encima lo
-   recupera. El Chat, el bloqueo y la Configuración están en la barra de arriba, que pulsa sus
-   botones de aquí (ocultos). ── */
-.sidebar {
-  display: flex; position: fixed; inset: auto auto 16px 50%; z-index: 18; transform: translateX(-50%);
-  padding: 6px; flex-direction: row; gap: 2px;
-  /* cristal en blancos y grises (lo corporativo): un reflejo blanco arriba a la izquierda y el fondo que se va a gris */
-  background:
-    radial-gradient(120% 160% at 18% 0%, color-mix(in srgb, var(--surface) 85%, transparent), transparent 62%),
-    linear-gradient(180deg, color-mix(in srgb, var(--surface) 58%, transparent), color-mix(in srgb, var(--text-low) 22%, transparent));
-  border-radius: 16px;
-  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 75%, transparent), 0 0 0 1px color-mix(in srgb, var(--text) 9%, transparent), 0 12px 32px color-mix(in srgb, var(--text) 14%, transparent);
-  -webkit-backdrop-filter: blur(22px) saturate(190%); backdrop-filter: blur(22px) saturate(190%);
-  transition: opacity .35s ease, transform 0.65s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-body.no-dock .sidebar { display: none; }
-/* en el Chat, que va por encima de todo, el dock se esconde hacia abajo */
-body.in-chat .sidebar { transform: translate(-50%, calc(100% + 40px)); opacity: 0; pointer-events: none; }
-.sidebar.dim { opacity: .22; }
-.sidebar.dim:hover { opacity: 1; }
-.sidebar :is(#nav-chat, #lock-btn, #settings-btn) { display: none; }
-.nav-btn {
-  width: 38px; height: 38px; flex-shrink: 0;
-  display: flex; align-items: center; justify-content: center;
-  border: 0; border-radius: 12px;
-  background: transparent; color: color-mix(in srgb, var(--text) 62%, transparent);
-  cursor: pointer;
-  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
-}
-.nav-btn:hover { color: var(--text); background: color-mix(in srgb, var(--text) 8%, transparent); }
-.nav-btn:active { transform: scale(0.94); }
-.nav-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
-.nav-btn.active { color: var(--surface); background: var(--accent); box-shadow: 0 4px 12px color-mix(in srgb, var(--text) 28%, transparent); }   /* el negro de la marca */
-.nav-btn svg { width: 19px; height: 19px; stroke-width: 1.7; }
-
-/* ── La barra de arriba (app/topbar.js, body.top-nav), para todo el mundo. Dos maquetas
-   (app/nav.js usesTopbar): con body.brand-nav, la app (vistas y dock) empieza debajo de la barra;
-   sin ella (quien solo tiene la mesa, con el Chat y los enlaces), la barra flota sobre la vista y
-   cada vista deja su hueco. ── */
-body.brand-nav .app { padding-top: var(--topbar-h); }
-body.top-nav:not(.brand-nav) #view-chat { padding-top: var(--topbar-h); } /* el fondo del chat llega al borde; su contenido, no */
-/* Blanca y de cristal: lo que sube al hacer scroll pasa por debajo */
-.top-brand {
-  position: fixed; inset: 0 0 auto; z-index: 18; height: var(--topbar-h); padding: 0 32px 0 80px; /* a la izquierda, la inicial (.top-user) */
-  display: flex; align-items: center; gap: 16px; color: var(--text); white-space: nowrap;
-  background: color-mix(in srgb, var(--surface) 72%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
-  box-shadow: var(--shadow-float);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  backdrop-filter: blur(16px) saturate(180%);
-}
-.top-brand-itx { display: flex; }
-.top-brand i { width: 1px; height: 24px; background: var(--border); }
-.top-brand-name { font-size: 16px; line-height: 20px; }
-/* la sección en la que se está, en el centro de la barra */
-.top-title { position: absolute; left: 50%; transform: translateX(-50%); font-size: 13px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--text); pointer-events: none; }
-.topbar { position: fixed; top: 12px; right: 30px; z-index: 20; display: flex; align-items: center; gap: 8px; }
-.top-btn {
-  width: 40px; height: 40px; display: grid; place-items: center; padding: 0;
-  color: var(--text); background: none; border: 0; border-radius: 144px; cursor: pointer;
-}
-.top-btn:focus-visible, .top-ini:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
-.top-btn svg { width: 20px; height: 20px; stroke-width: 1.5; transition: fill var(--motion-state); }
-.top-chat:hover > svg { fill: currentColor; }
-/* La inicial: el mismo cuadrado que el avatar de Equipo. Su recorrido al arrastrar cubre la marca, que se aparta */
-.top-user { position: fixed; top: 16px; left: 32px; z-index: 20; width: 186px; height: 32px; pointer-events: none; }
-.top-ini { position: relative; z-index: 1; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; color: var(--bg); background: var(--accent); border: 0; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; pointer-events: auto; touch-action: none; user-select: none; transition: transform var(--motion-state); }
-.top-user.sliding .top-ini { cursor: grabbing; transition: none; }
-.top-brand > * { transition: opacity var(--motion-state); }
-.top-user.sliding ~ .top-brand > * { opacity: 0; }
-.top-arrows, .top-lockmark { position: absolute; top: 0; height: 32px; display: none; align-items: center; color: var(--text); }
-.top-user.sliding :is(.top-arrows, .top-lockmark) { display: flex; }
-.top-arrows { left: 44px; right: 32px; justify-content: center; opacity: calc(1 - var(--slide, 0) * 1.5); }
-.top-arrows svg { width: 14px; height: 14px; margin: 0 -2px; animation: top-arrow 1.2s linear infinite; }
-.top-arrows svg:nth-child(2) { animation-delay: .15s; }
-.top-arrows svg:nth-child(3) { animation-delay: .3s; }
-@keyframes top-arrow { 0%, 100% { opacity: .2; } 40% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .top-arrows svg { animation: none; } }
-.top-lockmark { right: 6px; opacity: calc(.6 + var(--veil, 0) * .4); } /* la meta: hasta aquí hay que llevar la inicial */
-.top-lockmark svg { width: 20px; height: 20px; stroke-width: 1.5; }
-/* Al arrastrar, la pantalla se va difuminando: del todo cuando soltar ya bloquea. Se quedan fuera la inicial y su recorrido */
-.lock-veil {
-  position: fixed; inset: 0; z-index: 19; pointer-events: none;
-  background: color-mix(in srgb, var(--bg) calc(var(--veil, 0) * 55%), transparent);
-  -webkit-backdrop-filter: blur(calc(var(--veil, 0) * 14px));
-  backdrop-filter: blur(calc(var(--veil, 0) * 14px));
-  transition: background var(--motion-state), backdrop-filter var(--motion-state), -webkit-backdrop-filter var(--motion-state);
-}
-.top-chat { opacity: calc(1 - var(--veil, 0)); }
-/* El icono de la IA, en el color del texto: un cerebro y tres contornos que cambian de forma y se cruzan al girar */
-.ia-icon { position: relative; width: 36px; height: 36px; transition: transform var(--motion-state); }
-.top-chat:hover .ia-icon { transform: scale(1.12); }
-.ia-icon i { position: absolute; inset: 1px; border: 1.25px solid var(--text); scale: 1 .68; border-radius: 42% 58% 55% 45% / 48% 42% 58% 52%; animation: ia-morph 6s ease-in-out infinite, ia-turn 9s linear infinite; }
-.ia-icon i:nth-child(2) { opacity: .7; animation-delay: -2s, -3s; }
-.ia-icon i:nth-child(3) { opacity: .4; animation-delay: -4s, -6s; }
-.ia-icon svg { position: absolute; inset: 0; margin: auto; width: 16px; height: 16px; }
-@keyframes ia-morph {
-  0%, 100% { border-radius: 42% 58% 55% 45% / 48% 42% 58% 52%; }
-  33% { border-radius: 58% 42% 40% 60% / 60% 55% 45% 40%; }
-  66% { border-radius: 48% 52% 62% 38% / 40% 60% 40% 60%; }
-}
-@keyframes ia-turn { to { rotate: 360deg; } }
-@media (prefers-reduced-motion: reduce) { .ia-icon i { animation: none; } }
-
 /* El cruce (ui/crossfade.js), donde se usa (refrescar la mesa al resolver) */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.32s; animation-timing-function: ease-in-out; }
 /* Entrar en una vista (main.js go): sus bloques suben un poco y aparecen en cascada, como al abrir
@@ -557,29 +451,12 @@ body.top-nav #settings-modal[hidden] .settings-modal { transform: scale(.98); op
   overflow: hidden; background: var(--bg);
 }
 
-/* El arranque (app/intro.js), por fases: mientras `booting`, el dock espera abajo, fuera de la
-   pantalla, y el campo de la portada no se ve; con `asking` aparece el campo; con `ready` el dock
-   sube (con su transición). La barra de arriba baja y después aparece lo que lleva; una sola vez,
-   porque sigue en pantalla al cambiar de vista. */
 @keyframes ai-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-body.booting .sidebar { transform: translate(-50%, calc(100% + 48px)); }
-body.booting :is(.topbar, .top-brand, .top-user) { opacity: 0; }
-body.ready .top-brand { animation: top-drop 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
-body.ready :is(.topbar, .top-user, .top-brand > :not(.top-title)) { animation: top-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s backwards; }
-/* el título, al cambiar de sección: sube un poco y aparece, como los bloques de la vista (con su translateX, que lo centra) */
-.top-title.in { animation: top-title-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-@keyframes top-title-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
-@media (prefers-reduced-motion: reduce) { .top-title.in { animation: none; } }
-@keyframes top-drop { from { opacity: 0; transform: translateY(-100%); } }
-@keyframes top-in { from { opacity: 0; transform: translateY(-8px); } }
-@media (prefers-reduced-motion: reduce) { body.ready .sidebar { transition: none; } body.ready :is(.top-brand, .topbar, .top-user, .top-brand > *) { animation: none; } }
 
 /* ── Aviso de actualización (banner superior) ── */
 
 
 /* ── Bloqueo de pantalla del escritorio ── */
-/* La firma de Inditex, abajo y centrada en todas las puertas (app/corp.js): el logotipo en el
-   color de texto del tema, que aparece un poco después que la tarjeta */
 .lock-corp { position: absolute; left: 50%; bottom: 48px; transform: translateX(-50%); display: flex; color: var(--text); animation: lock-corp-in .6s ease .15s both; pointer-events: none; }
 .lock-corp svg { width: 112px; height: auto; }
 @keyframes lock-corp-in { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
