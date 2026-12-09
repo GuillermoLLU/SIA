@@ -19,7 +19,7 @@ En toda la vista previa, el segundo clic de un doble clic no hace nada: el «+»
 Y de la composición:
 
 - `logo`: el de la app, para la espera y, como dirección completa, para el informe.
-- `vars`: las variables del tema claro de las vistas previas (`theme/print-vars.js`).
+- `vars`: las variables del tema claro de las vistas previas ([colores-para-imprimir](../../apariencia/colores-para-imprimir/)).
 - `avisar`: el aviso de la app.
 
 ## De qué depende
