@@ -1,4 +1,4 @@
-import { catalogoPara, nivelesQueFaltan, partirElResumen } from './ayudantes-categorizacion.js';
+import { catalogoDeLaIssue, nivelesQueFaltan, partirElResumen } from './ayudantes-categorizacion.js';
 import { ETIQUETAS_DE_PRODUCTO, ETIQUETAS_OPERACIONALES, SIN_CATEGORIZACION, TITULO } from './constantes-categorizacion.js';
 
 // Lo que le falta a la categorización de una issue para resolverla → [etiqueta]: el título (lo que va tras « - » en el
@@ -9,6 +9,6 @@ export const faltaParaResolver = async (catalogos, issue) => {
   const catalogo = await catalogos().catch(() => null);
   if (!catalogo) return titulo;
   const c = issue.categorization ?? SIN_CATEGORIZACION;
-  const suyo = catalogoPara(catalogo, issue.serviceType);
+  const suyo = catalogoDeLaIssue(catalogo, issue);
   return [...titulo, ...nivelesQueFaltan(suyo.product, [...c.product, c.productName], ETIQUETAS_DE_PRODUCTO), ...nivelesQueFaltan(suyo.operational, [c.operational], ETIQUETAS_OPERACIONALES)];
 };

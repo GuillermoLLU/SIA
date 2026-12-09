@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { campoDe, elegir, gruposOperacionales, lineasFijas, loQueFalta, nivelesQueFaltan, nombreDelCampo, opcionesDelNivel, tipoDeTicket, valoresDe } from '../ayudantes-reglas.js';
+import { campoDe, elegir, gruposOperacionales, lineasFijas, loQueFalta, nivelesQueFaltan, nombreDelCampo, opcionesDelNivel, pistaDelBug, tipoDeTicket, valoresDe } from '../ayudantes-reglas.js';
 import { CATALOGO, ISSUE, PRODUCTO, VALORES } from './constantes.js';
 
 test('las opciones de cada nivel, en cascada, sin repetir, sin vacías y por orden', () => {
@@ -65,4 +65,10 @@ test('lo que ya tiene, para verlo; de una foto de antes, los niveles de su categ
     { titulo: 'Categorización operacional', lineas: [['Categoría', 'BUG DEL SISTEMA']] },
   ]);
   assert.deepEqual([lineasFijas({ category: 'ECOM › EWMS' })[0].lineas.map(([, valor]) => valor), lineasFijas({})[0].lineas.map(([, valor]) => valor)], [['ECOM', 'EWMS', '', ''], ['', '', '', '']]);
+});
+
+test('lo de BUG DEL SISTEMA: puesta por SIA, que no se cambia; elegida sin estar escalada, que se elija otra; si no, nada', () => {
+  assert.equal(pistaDelBug({ bug: true }, 'BUG DEL SISTEMA'), 'La puso SIA al escalar a un N3 o al unirla a su escalado: no se cambia a mano.');
+  assert.equal(pistaDelBug({ bug: false }, 'BUG DEL SISTEMA'), 'Un bug del sistema necesita estar escalado a un N3 (etiqueta ITD y su ticket en el número de proveedor): lo pone SIA al escalar. Elige otra.');
+  assert.deepEqual([pistaDelBug({}, 'TEC'), pistaDelBug({}, '')], ['', '']);
 });

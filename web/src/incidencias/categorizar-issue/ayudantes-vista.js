@@ -2,7 +2,7 @@ import { esc } from '../../ui/html.js';
 import { pickerHtml } from '../../ui/picker.js';
 import { significadoDe } from '../compartido/ayudantes-categorizacion.js';
 import { INFO } from '../compartido/constantes-iconos.js';
-import { gruposOperacionales, lineasFijas, loQueFalta, nombreDelCampo, opcionesDelNivel, tipoDeTicket } from './ayudantes-reglas.js';
+import { gruposOperacionales, lineasFijas, loQueFalta, nombreDelCampo, opcionesDelNivel, pistaDelBug, tipoDeTicket } from './ayudantes-reglas.js';
 import { ELIGE, GRUPOS, NO_DISPONIBLE, PISTAS, SIN_OPCIONES } from './constantes.js';
 
 // lo que es un nivel, al pasar el ratón por su icono
@@ -25,21 +25,24 @@ const nivelHtml = (grupo, k, filas, elegido, apagado) => {
   return pickerHtml({ id: `iss-cat-${grupo}-${k}`, name: nombreDelCampo(grupo, k), value: valor, groups: grupos, placeholder: ninguna ? SIN_OPCIONES : ELIGE, disabled: apagado || ninguna });
 };
 
-// lo que significa la operacional elegida, debajo de su campo
-const significadoHtml = (grupo, valor) => {
-  const pista = grupo === 'operational' && valor ? significadoDe(valor)?.pista : '';
-  return pista ? `<small class="iss-cat-hint">${esc(pista)}</small>` : '';
+const pistaDebajo = (pista) => (pista ? `<small class="iss-cat-hint">${esc(pista)}</small>` : '');
+
+// lo que significa la operacional elegida, debajo de su campo, y lo de BUG DEL SISTEMA (que solo pone SIA)
+const significadoHtml = (grupo, valor, datos) => {
+  if (grupo !== 'operational') return '';
+  return `${pistaDebajo(significadoDe(valor)?.pista)}${pistaDebajo(pistaDelBug(datos, valor))}`;
 };
 
 const grupoHtml = (grupo, datos, valores, apagado) => `<fieldset class="iss-cat-group"><legend class="iss-sub">${grupo.titulo}</legend>
-      ${grupo.niveles.map((nivel, k) => `<div class="iss-field"><span>${nivel} ${pistaHtml(PISTAS[grupo.clave][k])}</span>${nivelHtml(grupo.clave, k, datos.catalog[grupo.clave], valores[grupo.clave], apagado)}${significadoHtml(grupo.clave, valores[grupo.clave][k])}</div>`).join('')}
+      ${grupo.niveles.map((nivel, k) => `<div class="iss-field"><span>${nivel} ${pistaHtml(PISTAS[grupo.clave][k])}</span>${nivelHtml(grupo.clave, k, datos.catalog[grupo.clave], valores[grupo.clave], apagado || (grupo.clave === 'operational' && Boolean(datos.bug)))}${significadoHtml(grupo.clave, valores[grupo.clave][k], datos)}</div>`).join('')}
     </fieldset>`;
 
 const pieHtml = (editable, guardando, faltan) => (editable
   ? `<footer><button class="lab-btn primary" type="submit" data-marca="guardar-la-categorizacion"${guardando || faltan ? ' disabled' : ''}>${guardando ? 'Guardando…' : 'Guardar en Remedy'}</button></footer>`
   : '<p class="iss-low">Solo se edita en una incidencia de tu mesa.</p>');
 
-// datos: lo del bridge ({ base, titleMax, serviceType, editable, catalog }); valores: lo elegido; error: el último rechazo
+// datos: lo del bridge ({ base, titleMax, serviceType, editable, bug, catalog }; bug: un bug escalado, con la operacional
+// bloqueada); valores: lo elegido; error: el último rechazo
 export const formularioHtml = ({ datos, valores, guardando = false, error = '' }) => {
   const apagado = !datos.editable || guardando;
   const faltan = loQueFalta(datos.catalog, valores);

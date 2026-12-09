@@ -1,6 +1,6 @@
 import { significadoDe } from '../compartido/ayudantes-categorizacion.js';
 import { CATEGORIAS_OPERACIONALES } from '../compartido/constantes-categorizacion.js';
-import { CAMPO, GRUPOS, OTRAS, SIN_TIPO, TIPOS_DE_TICKET } from './constantes.js';
+import { BUG_DEL_SISTEMA, BUG_PUESTO, BUG_SIN_ESCALAR, CAMPO, GRUPOS, OTRAS, SIN_TIPO, TIPOS_DE_TICKET } from './constantes.js';
 
 // Las mismas reglas que el bridge (server/incidencias/compartido/ayudantes-categorizacion.js), que lo vuelve a
 // comprobar todo al guardar: cada nivel ofrece lo que cuadra con los anteriores y es obligatorio cubrir todo nivel que
@@ -31,6 +31,13 @@ export const nivelesQueFaltan = (filas, elegido) => {
 // Lo que falta de todo, con su nombre («Producto · Nivel 2», «Categoría operacional»)
 export const loQueFalta = (catalogo, valores) => GRUPOS.flatMap((grupo) => nivelesQueFaltan(catalogo[grupo.clave], valores[grupo.clave])
   .map((k) => (grupo.clave === 'product' ? `Producto · ${grupo.niveles[k]}` : 'Categoría operacional')));
+
+// lo que se dice de BUG DEL SISTEMA bajo la operacional: ya puesta por SIA (datos.bug), que no se cambia; elegida sin
+// estar escalada, que hay que elegir otra; si no, nada
+export const pistaDelBug = (datos, valor) => {
+  if (datos.bug) return BUG_PUESTO;
+  return valor === BUG_DEL_SISTEMA ? BUG_SIN_ESCALAR : '';
+};
 
 export const tipoDeTicket = (tipo) => TIPOS_DE_TICKET[tipo] ?? (tipo || SIN_TIPO);
 

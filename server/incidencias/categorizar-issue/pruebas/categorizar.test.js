@@ -6,10 +6,10 @@ import { categorizarIssue } from '../ayudantes-categorizar.js';
 
 const BIEN = { title: 'Fallo', product: ['AYS BR', 'ECOM CADENAS', 'PACKING', 'GESTION'], operational: ['USUARIOS'] };
 
-const piezas = ({ catalogo = CATALOGO, serviceType = 'User Service Request', assignee = 'Ana López' } = {}) => {
+const piezas = ({ catalogo = CATALOGO, serviceType = 'User Service Request', assignee = 'Ana López', ...mas } = {}) => {
   const escritas = [];
   const llamadas = [];
-  const issues = { INC1: issue('INC1', { summary: RESUMEN, serviceType, assignee }) };
+  const issues = { INC1: issue('INC1', { summary: RESUMEN, serviceType, assignee, ...mas }) };
   return {
     escritas, llamadas,
     piezas: {
@@ -25,6 +25,18 @@ test('guarda en Remedy lo comprobado contra el catálogo de su tipo de ticket, c
   const { piezas: p, escritas, llamadas } = piezas();
   await categorizarIssue(p, QUIEN, 'INC1', BIEN);
   assert.deepEqual([escritas, llamadas], [[['INC1', { Description: `${RESUMEN} - Fallo`, 'Product Categorization Tier 1': 'AYS BR', 'Product Categorization Tier 2': 'ECOM CADENAS', 'Product Categorization Tier 3': 'PACKING', 'Product Name': 'GESTION', 'Categorization Tier 3': 'USUARIOS' }]], [['jwt-de-ana', 'platform_issue_claims']]]);
+});
+
+const INCIDENCIA = { ...BIEN, operational: ['DATOS MAESTROS'] };
+const BUG = { serviceType: 'User Service Restoration', tags: 'ITD', vendorTicket: 'ERA-1', categorization: { operational: 'BUG DEL SISTEMA' } };
+
+test('BUG DEL SISTEMA no se elige a mano; en un bug escalado, la operacional no se cambia, pero lo demás sí', async () => {
+  const aMano = piezas({ serviceType: 'User Service Restoration' });
+  await assert.rejects(categorizarIssue(aMano.piezas, QUIEN, 'INC1', { ...BIEN, operational: ['BUG DEL SISTEMA'] }), { status: 400, message: 'BUG DEL SISTEMA no se elige a mano: la pone SIA al escalar a un N3 o al unirla a un escalado de un N3 (con la etiqueta ITD).' });
+  const bug = piezas(BUG);
+  await assert.rejects(categorizarIssue(bug.piezas, QUIEN, 'INC1', INCIDENCIA), { status: 400, message: 'Es un bug escalado (BUG DEL SISTEMA): su categoría operacional no se cambia a mano.' });
+  await categorizarIssue(bug.piezas, QUIEN, 'INC1', { ...BIEN, operational: ['BUG DEL SISTEMA'] });
+  assert.deepEqual([aMano.escritas, bug.escritas.map(([, valores]) => valores['Categorization Tier 3'])], [[], ['BUG DEL SISTEMA']]);
 });
 
 test('una operacional de petición en un ticket de incidencia no vale', async () => {

@@ -2,12 +2,13 @@
 
 `PUT /api/issues/:id/categorization { title, product: [4], operational: [1] }`: guarda en Remedy el título y la categorización que se eligen en la pestaña Categorización de una issue de quien llama (su responsable en Remedy o cogida por él en SIA). El título va al resumen de Remedy detrás de su base y « - » (sin título, solo la base); la categorización de producto (niveles 1 a 3 y nombre de producto) y la operacional (una sola categoría, que Remedy guarda en su nivel 3), en sus campos, y lo vacío como vacío.
 
-Todo se vuelve a comprobar contra el catálogo de Remedy del tipo de ticket, como la web: cada nivel que tiene opciones con lo elegido en los anteriores es obligatorio y tiene que ser una de ellas, y uno sin opciones va vacío (el nombre de producto simulado `GESTION` cuenta como opción de cada producto); una operacional de petición solo vale en una petición de servicio. El título tiene que caber en los 100 caracteres del resumen.
+Todo se vuelve a comprobar contra el catálogo de Remedy del tipo de ticket, como la web: cada nivel que tiene opciones con lo elegido en los anteriores es obligatorio y tiene que ser una de ellas, y uno sin opciones va vacío (el nombre de producto simulado `GESTION` cuenta como opción de cada producto); una operacional de petición solo vale en una petición de servicio. BUG DEL SISTEMA no se elige a mano: la pone SIA al escalar a un N3 o al unirla a un escalado de un N3, con la etiqueta ITD; no hay bug sin ella ni sin su ticket en el número de proveedor. En un bug escalado (las tres cosas) solo vale ella; en cualquier otra issue no está en su catálogo, así que una que la tenga sin estar escalada la da por falta y hay que elegir otra. El título tiene que caber en los 100 caracteres del resumen.
 
 | Respuesta | Cuándo |
 |---|---|
 | 200 `{ ok: true }` | Guardada en Remedy |
 | 400 «La categorización no es válida.» | No es un objeto, o `product` no es una lista de 4 u `operational` de 1 |
+| 400 «BUG DEL SISTEMA no se elige a mano: …» / «Es un bug escalado (BUG DEL SISTEMA): su categoría operacional no se cambia a mano.» | Se elige BUG DEL SISTEMA sin estar escalada a un N3, o se cambia la de un bug escalado |
 | 400 «Falta por cubrir: …» | Faltan niveles o no valen, que se dicen todos |
 | 400 «El título no cabe: como mucho N caracteres.» | El título es largo para el resumen |
 | 404 «No existe.» | El id no es el de una issue |

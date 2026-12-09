@@ -19,3 +19,9 @@ export const NOMBRE_DE_PRODUCTO_SIMULADO = 'GESTION';
 export const SIN_CATEGORIZACION = { product: ['', '', ''], productName: '', operational: '' };
 // los catálogos apenas cambian: se leen de Remedy una vez por hora y conexión
 export const CATALOGOS_CADA_MS = 60 * 60_000;
+// BUG DEL SISTEMA solo la pone SIA al escalar a un N3 (con la etiqueta ITD); ya puesta, no se cambia
+export const BUG_A_MANO = 'BUG DEL SISTEMA no se elige a mano: la pone SIA al escalar a un N3 o al unirla a un escalado de un N3 (con la etiqueta ITD).';
+export const BUG_FIJO = 'Es un bug escalado (BUG DEL SISTEMA): su categoría operacional no se cambia a mano.';
+// el bug del sistema: solo el de una escalada a un N3, que lleva la etiqueta ITD
+export const ETIQUETA_N3 = 'ITD';
+export const BUG_DEL_SISTEMA = 'BUG DEL SISTEMA';

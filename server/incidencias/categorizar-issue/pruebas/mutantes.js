@@ -19,7 +19,9 @@ export const MUTANTES = [
   { fichero: F, busca: 'resumenCon(base, title)', cambia: 'resumenCon(resumen, title)', pruebas: C },
   { fichero: FG, busca: 'const campos = categorizacionLimpia(cuerpo);', cambia: 'const campos = cuerpo;', pruebas: G },
   { fichero: FG, busca: '  if (!catalogo) throw conEstado(409, SIN_REMEDY);', cambia: '', pruebas: G },
-  { fichero: FG, busca: 'catalogoPara(catalogo, issue.serviceType)', cambia: "catalogoPara(catalogo, '')", pruebas: G },
+  { fichero: FG, busca: 'catalogoDeLaIssue(catalogo, issue)', cambia: 'catalogoDeLaIssue(catalogo, {})', pruebas: G },
+  { fichero: FG, busca: 'if (problema) ', cambia: 'if (false) ', pruebas: G },
+  { fichero: FG, busca: 'campos.operational[0]', cambia: "''", pruebas: G },
   { fichero: FG, busca: 'enRemedy.cambiar(id,', cambia: "enRemedy.cambiar('INC0',", pruebas: G },
   { fichero: FG, busca: ', issue.summary)', cambia: ", '')", pruebas: G },
 ];

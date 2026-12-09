@@ -1,8 +1,11 @@
-import { CATEGORIAS_DE_PETICION, MAX_RESUMEN, NOMBRE_DE_PRODUCTO_SIMULADO, SEPARADOR, TIPOS_DE_PETICION } from './constantes-categorizacion.js';
+import { BUG_A_MANO, BUG_DEL_SISTEMA, BUG_FIJO, CATEGORIAS_DE_PETICION, ETIQUETA_N3, MAX_RESUMEN, NOMBRE_DE_PRODUCTO_SIMULADO, SEPARADOR, TIPOS_DE_PETICION } from './constantes-categorizacion.js';
 
 export const esPeticion = (tipo) => TIPOS_DE_PETICION.has(tipo?.trim());
 
 const claveDe = (fila) => JSON.stringify(fila);
+
+// si las etiquetas de Remedy (el campo TAGS: «SIGLO_TIP_SOL=1;ITD») llevan una, por su nombre
+const tieneEtiqueta = (etiquetas, nombre) => String(etiquetas).split(';').some((e) => e.trim().split('=')[0] === nombre);
 
 // cada producto (sus tres niveles, sin repetir) con el nombre simulado, detrás de lo que traiga el catálogo
 export const conNombreSimulado = (filas) => {
@@ -12,11 +15,28 @@ export const conNombreSimulado = (filas) => {
   return [...filas, ...simuladas];
 };
 
-// El catálogo de un ticket: el de producto, con el nombre simulado; el operacional, solo con las categorías de su tipo
-export const catalogoPara = (catalogo, tipo) => {
-  const peticion = esPeticion(tipo);
-  return { product: conNombreSimulado(catalogo.product), operational: catalogo.operational.filter((fila) => CATEGORIAS_DE_PETICION.has(fila[0]) === peticion) };
+// BUG DEL SISTEMA no se elige a mano: la pone SIA al escalar a un N3 o al unirla a un escalado de un N3, junto con la
+// etiqueta ITD, que es la que dice que está escalada a un N3. No hay bug sin ella ni sin su ticket en el número de
+// proveedor. Con los dos, ya no se cambia (bugBloqueado); sin ellos, es un error que hay que corregir: no vale como
+// categoría (no está en su catálogo, así que falta) y se elige otra.
+export const bugBloqueado = (issue) => issue?.categorization?.operational === BUG_DEL_SISTEMA && tieneEtiqueta(issue.tags, ETIQUETA_N3) && /\S/.test(issue.vendorTicket ?? '');
+
+// lo elegido como categoría operacional contra eso → el rechazo, o null
+export const problemaDelBug = (issue, elegida) => {
+  if (bugBloqueado(issue)) return elegida === BUG_DEL_SISTEMA ? null : BUG_FIJO;
+  return elegida === BUG_DEL_SISTEMA ? BUG_A_MANO : null;
 };
+
+// El catálogo de un ticket: el de producto, con el nombre simulado; el operacional, solo con las categorías de su tipo
+// y, de BUG DEL SISTEMA, solo ella si ya es un bug escalado y, si no, sin ella
+export const catalogoPara = (catalogo, tipo, { bug = false } = {}) => {
+  const peticion = esPeticion(tipo);
+  const suyas = catalogo.operational.filter((fila) => CATEGORIAS_DE_PETICION.has(fila[0]) === peticion);
+  return { product: conNombreSimulado(catalogo.product), operational: suyas.filter((fila) => (fila[0] === BUG_DEL_SISTEMA) === bug) };
+};
+
+// el de una issue: el de su tipo de ticket, y si es un bug escalado
+export const catalogoDeLaIssue = (catalogo, issue) => catalogoPara(catalogo, issue.serviceType, { bug: bugBloqueado(issue) });
 
 // «base - título» → { base, title }; sin « - », todo es base
 export const partirElResumen = (resumen) => {

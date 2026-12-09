@@ -57,3 +57,11 @@ test('lo que tiene en un nivel sin opciones se ve, para cambiarlo, sin lo que si
   assert.doesNotMatch(html, /iss-cat-hint/);
   assert.match(html, /<span>1 &lt;A&gt; - <\/span>/);
 });
+
+test('un bug escalado: la operacional apagada, con que no se cambia; lo demás, editable', () => {
+  const html = formularioHtml({ datos: { ...DATOS, bug: true }, valores: { ...VALORES, operational: ['BUG DEL SISTEMA'] } });
+  assert.deepEqual(nivel(html, 'cat:operational:0').slice(0, 2), ['BUG DEL SISTEMA', ' disabled']);
+  assert.equal(nivel(html, 'cat:product:0')[1], undefined);
+  assert.match(html, /<small class="iss-cat-hint">La puso SIA al escalar a un N3 o al unirla a su escalado: no se cambia a mano\.<\/small>/);
+  assert.doesNotMatch(formularioHtml({ datos: DATOS, valores: VALORES }), /La puso SIA/);
+});

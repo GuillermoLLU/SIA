@@ -30,3 +30,7 @@ export const GUARDADA = 'Título y categorización guardados en Remedy.';
 export const CAMPO = /^cat:(product|operational):(\d)$/;
 export const PANEL = '[data-wpanel="categorization"]';
 export const FORMULARIO = '[data-cat-form]';
+// BUG DEL SISTEMA no se elige a mano (el bridge lo rechaza): la pone SIA al escalar a un N3 o al unirla a su escalado
+export const BUG_DEL_SISTEMA = 'BUG DEL SISTEMA';
+export const BUG_PUESTO = 'La puso SIA al escalar a un N3 o al unirla a su escalado: no se cambia a mano.';
+export const BUG_SIN_ESCALAR = 'Un bug del sistema necesita estar escalado a un N3 (etiqueta ITD y su ticket en el número de proveedor): lo pone SIA al escalar. Elige otra.';

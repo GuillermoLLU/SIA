@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { catalogoPara, conNombreSimulado, esPeticion, filasDelCatalogo, maxDelTitulo, nivelesQueFaltan, partirElResumen, resumenCon } from '../ayudantes-categorizacion.js';
+import { bugBloqueado, catalogoDeLaIssue, catalogoPara, conNombreSimulado, problemaDelBug, esPeticion, filasDelCatalogo, maxDelTitulo, nivelesQueFaltan, partirElResumen, resumenCon } from '../ayudantes-categorizacion.js';
 import { faltaParaResolver } from '../categorizacion.js';
 import { CAMPOS_DE_PRODUCTO, MAX_RESUMEN } from '../constantes-categorizacion.js';
 import { catalogosDeRemedy } from '../remedy.js';
@@ -48,8 +48,28 @@ test('el nombre de producto simulado: cada producto con GESTION detrás de lo qu
 
 test('el catálogo de un ticket de incidencia, sin las operacionales de petición; el de una petición de servicio, solo esas', () => {
   const operacionales = (tipo) => catalogoPara(CATALOGO, tipo).operational.map(([categoria]) => categoria);
-  assert.deepEqual([operacionales('User Service Restoration'), operacionales(''), operacionales('User Service Request')], [['BUG DEL SISTEMA', 'DATOS MAESTROS'], ['BUG DEL SISTEMA', 'DATOS MAESTROS'], ['USUARIOS', 'TAREA PROGRAMADA']]);
+  assert.deepEqual([operacionales('User Service Restoration'), operacionales(''), operacionales('User Service Request')], [['DATOS MAESTROS'], ['DATOS MAESTROS'], ['USUARIOS', 'TAREA PROGRAMADA']]);
   assert.deepEqual(catalogoPara(CATALOGO, '').product, conNombreSimulado(PRODUCTO));
+  assert.deepEqual(catalogoPara(CATALOGO, '', { bug: true }).operational, [['BUG DEL SISTEMA']], 'un bug escalado, solo ella');
+});
+
+const BUG = { categorization: { operational: 'BUG DEL SISTEMA' }, tags: 'PRIO;ITD', vendorTicket: 'ERA-1' };
+
+test('bug escalado: BUG DEL SISTEMA con la etiqueta ITD y su ticket en el número de proveedor; sin cualquiera de ellos, no', () => {
+  assert.equal(bugBloqueado(BUG), true);
+  assert.deepEqual([
+    bugBloqueado({ ...BUG, tags: 'PRIO' }), bugBloqueado({ ...BUG, vendorTicket: ' ' }), bugBloqueado({ ...BUG, vendorTicket: undefined }),
+    bugBloqueado({ ...BUG, categorization: { operational: 'DATOS MAESTROS' } }), bugBloqueado({ ...BUG, categorization: undefined }), bugBloqueado(undefined),
+  ], [false, false, false, false, false, false]);
+  assert.deepEqual(catalogoDeLaIssue(CATALOGO, { ...BUG, serviceType: '' }).operational, [['BUG DEL SISTEMA']]);
+  assert.deepEqual(catalogoDeLaIssue(CATALOGO, { ...BUG, tags: '', serviceType: '' }).operational, [['DATOS MAESTROS']]);
+});
+
+test('BUG DEL SISTEMA no se elige a mano; ya puesta por SIA, no se cambia', () => {
+  assert.equal(problemaDelBug({ ...BUG, tags: '' }, 'BUG DEL SISTEMA'), 'BUG DEL SISTEMA no se elige a mano: la pone SIA al escalar a un N3 o al unirla a un escalado de un N3 (con la etiqueta ITD).');
+  assert.equal(problemaDelBug({ ...BUG, tags: '' }, 'DATOS MAESTROS'), null);
+  assert.equal(problemaDelBug(BUG, 'DATOS MAESTROS'), 'Es un bug escalado (BUG DEL SISTEMA): su categoría operacional no se cambia a mano.');
+  assert.equal(problemaDelBug(BUG, 'BUG DEL SISTEMA'), null);
 });
 
 const conCatalogo = (catalogo) => async () => catalogo;
