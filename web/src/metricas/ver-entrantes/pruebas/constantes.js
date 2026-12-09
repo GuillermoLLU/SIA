@@ -27,3 +27,5 @@ export const FOTO_LEJANA = 300 * 1440;
 export const DOS_PERSONAS_EN_LA_EMPRESA = [[1, 2], [1]];
 export const MAS_TIPOS = { ...COLUMNAS, sv: COLUMNAS.sv.map((x, i) => i % 6), op: COLUMNAS.op.map((x, i) => i % 9) };
 export const ATENDIDA_ANTES = { C: { rep: [0, 5 * 1440, 6 * 1440 + 600], eR: [[2], [7], [7]], eV: [[], [], []], eC: [[], [], []] } };
+export const ATENDIDA_DOS_VECES_EL_MISMO_DIA = { C: { rep: [0], eR: [[2]], eV: [[2]], eC: [[]] } };
+export const ATENDIDA_DE_TRES_FORMAS_AL_ENTRAR = { C: { rep: [0, 1440, 2880], eR: [[0], [], []], eV: [[0], [1], []], eC: [[0], [1], [2]] } };

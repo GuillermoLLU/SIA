@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { atendidoDelBacklog, entradasDeCadaDia } from '../ayudantes-flujo.js';
 import { anchosDeLasBarras, matrizDe, pintar } from './ayudantes.js';
-import { ATENDIDA_ANTES, DIA_A_DIA, DOS_PERSONAS_EN_LA_EMPRESA, EMPRESAS, FOTO_LEJANA, HASTA_LA_FOTO, MAS_TIPOS, PERSONA_Y_EMPRESA, SIN_DIAS_DE_CAMBIO, SIN_ENTRADAS, TRESCIENTOS_DIAS, UN_DIA } from './constantes.js';
+import { ATENDIDA_ANTES, ATENDIDA_DE_TRES_FORMAS_AL_ENTRAR, ATENDIDA_DOS_VECES_EL_MISMO_DIA, DIA_A_DIA, DOS_PERSONAS_EN_LA_EMPRESA, EMPRESAS, FOTO_LEJANA, HASTA_LA_FOTO, MAS_TIPOS, PERSONA_Y_EMPRESA, SIN_DIAS_DE_CAMBIO, SIN_ENTRADAS, TRESCIENTOS_DIAS, UN_DIA } from './constantes.js';
 import * as S from './constantes-salidas.js';
 
 test('Entrantes de un lado: las cifras, lo que entra frente a lo atendido, mes a mes con lo de después del periodo y qué entra cada mes', () => {
@@ -53,4 +53,13 @@ test('con muchos días, cada barra mide al menos un punto', () => {
 test('lo que entra cada día y lo atendido del backlog, cada uno por su lado: lo atendido antes del periodo de algo que entró antes no cuenta, y del backlog solo los tipos que se piden', () => {
   assert.deepEqual([entradasDeCadaDia(ATENDIDA_ANTES, [0, 1], 5 * 1440, 3), atendidoDelBacklog(ATENDIDA_ANTES, [0, 1, 2], 5 * 1440, 3, ['res', 'ven', 'cli']), atendidoDelBacklog(ATENDIDA_ANTES, [0, 1, 2], 5 * 1440, 3, ['ven'])],
     [{ inc: [1, 0, 0], res: [0, 0, 0], ven: [0, 0, 0], cli: [0, 0, 0] }, [0, 0, 2], [0, 0, 0]]);
+});
+
+test('lo atendido del backlog cuenta una vez por incidencia y día, aunque ese día pasara por varios estados; y sin filas, cada día a cero', () => {
+  assert.deepEqual([atendidoDelBacklog(ATENDIDA_DOS_VECES_EL_MISMO_DIA, [0], 0, 3, ['res', 'ven', 'cli']), atendidoDelBacklog(ATENDIDA_ANTES, [], 5 * 1440, 3, ['res', 'ven', 'cli']), entradasDeCadaDia(ATENDIDA_ANTES, [], 5 * 1440, 3)],
+    [[0, 0, 1], [0, 0, 0], { inc: [0, 0, 0], res: [0, 0, 0], ven: [0, 0, 0], cli: [0, 0, 0] }]);
+});
+
+test('lo atendido el día que entra cuenta una vez, en lo más avanzado: resuelta, luego proveedor, luego cliente', () => {
+  assert.deepEqual(entradasDeCadaDia(ATENDIDA_DE_TRES_FORMAS_AL_ENTRAR, [0, 1, 2], 0, 3), { inc: [1, 1, 1], res: [1, 0, 0], ven: [0, 1, 0], cli: [0, 0, 1] });
 });
