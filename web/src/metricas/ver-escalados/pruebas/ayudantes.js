@@ -33,7 +33,11 @@ const herramientasDePrueba = (m, ui) => ({
   solved: (i) => m.C.res[i] >= 0 && !m.OPEN[i],
 });
 
+export const herramientas = (opciones = {}, ui = {}) => herramientasDePrueba(modeloDePrueba(opciones), ui);
+
 export const pintar = (opciones = {}, ui = {}) => {
-  const m = modeloDePrueba(opciones), html = crearPestanaEscalados(herramientasDePrueba(m, ui))(opciones.filas ?? DEL_PERIODO);
-  return { html, ui, pedidas: m.pedidas, sabana: ui.escSheet && [ui.escSheet.list, ui.escSheet.cols.map((c) => [c[0], c[2] ?? '', ...ui.escSheet.list.map((i) => c[1](m, i))])] };
+  const t = herramientas(opciones, ui), html = crearPestanaEscalados(t)(opciones.filas ?? DEL_PERIODO);
+  return { html, ui, pedidas: t.m.pedidas, sabana: ui.escSheet && sabanaDe(t) };
 };
+
+export const sabanaDe = (t) => [t.ui.escSheet.list, t.ui.escSheet.cols.map((c) => [c[0], c[2] ?? '', ...t.ui.escSheet.list.map((i) => c[1](t.m, i))])];

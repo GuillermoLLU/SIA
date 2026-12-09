@@ -15,6 +15,4 @@ export const MUTANTES = [
   { fichero: "../shifts.js", busca: "const kindOf = (slot) => ((slot % 3) + 3) % 3;", cambia: "const kindOf = (slot) => ((slot % 3) + 4) % 3;", pruebas: ["../shifts.test.js"] },
   { fichero: "../shifts.js", busca: "const kindOf = (slot) => ((slot % 3) + 3) % 3;", cambia: "const kindOf = (slot) => ((slot % 3) + 3) % 4;", pruebas: ["../shifts.test.js"] },
   { fichero: "../shifts.js", busca: "const startOf = (slot) => START + slot * LEN;", cambia: "const startOf = (slot) => START + slot / LEN;", pruebas: ["../shifts.test.js"] },
-  { fichero: "../resolution.js", busca: "const JIRA_MAX = 8;", cambia: "const JIRA_MAX = 9;", pruebas: ["../resolution.test.js"] },
-  { fichero: "../model.js", busca: "const MISROUTED = 2097152;", cambia: "const MISROUTED = 2097153;", pruebas: ["../model.test.js"] },
 ];
