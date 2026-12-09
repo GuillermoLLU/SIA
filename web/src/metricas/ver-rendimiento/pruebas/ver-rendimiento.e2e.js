@@ -1,12 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { abrirSia } from '../../../ui/pruebas/ayudantes-e2e.js';
-import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { E2E } from '../../../ui/pruebas/constantes.js';
 import { cargarEnElBridge } from './ayudantes-e2e.js';
-import { CSV_DE_RENDIMIENTO } from './constantes-e2e.js';
-
-const TIEMPOS = conMarca('tiempo-por-incidencia');
+import { CSV_DE_RENDIMIENTO, TIEMPOS } from './constantes-e2e.js';
 
 test('Rendimiento equipos: en Técnicas, los tiempos de lo sin escalar y lo escalado; con Cmd+clic (Ctrl+clic fuera de macOS), SISU frente a SGA, una barra por sistema', E2E, async (t) => {
   const { pagina, errores } = await abrirSia(t);

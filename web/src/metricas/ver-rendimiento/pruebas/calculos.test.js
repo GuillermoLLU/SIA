@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { barrasDeTiempo, escalaDeTiempo, sumaDeTramos, susMedianas, todas as todasLasCifras, totalDeLaMediana, tramosQueHay } from '../ayudantes-barras-de-tiempo.js';
+import { barrasDeTiempo, escalaDeTiempo, tramosQueHay } from '../ayudantes-barras-de-tiempo.js';
 import { barrasDeLasQueMas, barrasPorAntiguedad, barrasPorPrioridad, cuantasEnEstado } from '../ayudantes-barras.js';
 import { cifrasDe } from '../ayudantes-cifras.js';
 import { cifrasDeLosTiempos, cifrasPorLado } from '../ayudantes-cifras-por-lado.js';
@@ -14,6 +14,7 @@ import { relojDe } from '../ayudantes-reloj.js';
 import { segmentos } from '../ayudantes-segmentos.js';
 import { mediasDeLaSemana } from '../ayudantes-semana.js';
 import { quienVaMejor } from '../ayudantes-tono.js';
+import { CON_LA_MEDIA, CON_LA_MEDIANA } from '../constantes-modos.js';
 import { tramosDe } from '../ayudantes-tramos.js';
 import { herramientas, modelo, todas } from './ayudantes-calculos.js';
 import { ANTIGUAS, BARRAS, CIFRAS, COLUMNAS_ANTIGUAS, CORONA, DE_SISU, DIA, ESTADOS_DE_PRUEBA, HORA, SEMANA, TRAMOS_AL_LIMITE, TRECE_TIPOS } from './constantes-calculos.js';
@@ -134,12 +135,10 @@ test('los lados que se ven: comparando SISU y SGA, los dos sistemas del primer l
   assert.deepEqual([sistemas.ks, sistemas.name(1), sistemas.of(P), lados.ks, lados.name(1), lados.of(P), uno.ks, uno.of(P)], [[0, 1], 'SGA', [[0], [1]], [1, 0], 'Otra', [[0, 1], [2]], [0], [[2]]]);
 });
 
-const MEDIA = { cifras: todasLasCifras, total: sumaDeTramos }, MEDIANA = { cifras: susMedianas, total: totalDeLaMediana };
-
 test('las barras de los tiempos: sin escalar y escaladas, de cada lado; con la media, la suma de los tramos; con la mediana, la del TTR; y su escala', () => {
-  const media = barrasDeTiempo(BARRAS, MEDIA), mediana = barrasDeTiempo(BARRAS, MEDIANA);
+  const media = barrasDeTiempo(BARRAS, CON_LA_MEDIA), mediana = barrasDeTiempo(BARRAS, CON_LA_MEDIANA);
   assert.deepEqual([media.map((b) => [b.j, b.kind, b.n, b.seg.map((s) => s.nombre), b.ttr, b.total, b.cnt]), mediana.map((b) => [b.seg.map((s) => `${s.nombre} ${s.v}`), b.ttr, b.total]),
-    escalaDeTiempo(media), escalaDeTiempo(mediana), escalaDeTiempo([]), escalaDeTiempo([{ seg: [{ v: 0.5 }], total: 0.2 }]), tramosQueHay(media).map(([n]) => n), tramosQueHay([]), barrasDeTiempo([], MEDIA)], [
+    escalaDeTiempo(media), escalaDeTiempo(mediana), escalaDeTiempo([]), escalaDeTiempo([{ seg: [{ v: 0.5 }], total: 0.2 }]), tramosQueHay(media).map(([n]) => n), tramosQueHay([]), barrasDeTiempo([], CON_LA_MEDIA)], [
     [[0, 'Sin escalar', 3, ['Tatt', 'Tan', 'Tpc'], 35, 35, { tatt: 3 }], [1, 'Sin escalar', 2, ['Tatt'], 40, 40, {}], [0, 'Escaladas', 1, [], null, 0, {}], [1, 'Escaladas', 2, ['Tatt', 'Tan', 'Tesc', 'Tpc'], 10, 10, {}]],
     [[['Tatt 8', 'Tpc 5'], 30, 30], [['Tatt 40'], 50, 50], [[], null, 0], [['Tesc 3'], 12, 12]], 40, 50, 1, 1, ['Tatt', 'Tan', 'Tesc', 'Tpc'], [], []]);
 });

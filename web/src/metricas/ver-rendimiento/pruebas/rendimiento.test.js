@@ -1,10 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pintar } from './ayudantes.js';
+import { pintadas } from './ayudantes.js';
 import { ABIERTAS, ELEGIDOS, EMPRESAS, MUCHOS_TIPOS, NINGUNA, SIN_OTRO } from './constantes.js';
 import * as S from './constantes-salidas.js';
-
-const pintadas = (...casos) => casos.map(([opciones, ui]) => { const v = pintar(opciones, ui); return [v.html, v.pedidas]; });
 
 test('un lado: el selector de SISU y SGA con el horario, las cifras, el tiempo medio por incidencia, la corona, la antigüedad, la prioridad, la categorización y el producto', () => {
   assert.deepEqual(pintadas([{}], [{ vista: 'tecnicas' }]), [S.SALIDA_UN_LADO, S.SALIDA_CON_LA_MEDIANA]);

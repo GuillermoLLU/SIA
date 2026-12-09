@@ -18,3 +18,8 @@ export const pintar = ({ filas = FILAS, lados = UN_LADO, filtros = {}, vista = '
   const m = modelo(filas, { snap: SNAP, periodo: PERIODO, filtros, lados, comparando: lados === EMPRESAS });
   return { html: crearPestanaRendimiento(herramientasDePrueba(m, ui))(m.today(), { face: vista }), pedidas: m.pedidas };
 };
+
+export const pintadas = (...casos) => casos.map(([opciones, ui]) => {
+  const v = pintar(opciones, ui);
+  return [v.html, v.pedidas];
+});
