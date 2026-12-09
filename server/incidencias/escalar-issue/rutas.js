@@ -1,20 +1,11 @@
 import { failed, json, readBody } from '../../shared/http.js';
-import { intentarEnBorradores } from '../compartido/borradores.js';
 import { ID_DE_ISSUE, NO_EXISTE } from '../compartido/constantes.js';
-import { issueEscalable } from '../compartido/escalable.js';
-import { conSusNotas } from '../compartido/notas-del-equipo.js';
-import { comprobarEnvio } from './ayudantes.js';
-import { olvidarBorrador } from './ayudantes-borrador.js';
-import { camposDeEscalar } from './ayudantes-campos.js';
+import { escalarIssue } from './escalar-issue.js';
 
-export const rutaEscalarIssue = ({ foto, platform, borradores }) => async (req, res, [id], quien) => {
+export const rutaEscalarIssue = (piezas) => async (req, res, [id], quien) => {
   if (!ID_DE_ISSUE.test(id)) return json(res, 404, { error: NO_EXISTE });
   try {
-    const cuerpo = await readBody(req);
-    const issue = await conSusNotas({ platform }, quien, await issueEscalable({ foto, platform }, quien, id));
-    comprobarEnvio(issue, camposDeEscalar(cuerpo));
-    intentarEnBorradores(borradores, (db) => olvidarBorrador(db, quien.user.id, id));
-    return json(res, 200, { ok: true, sent: false });
+    return json(res, 200, await escalarIssue(piezas, quien, id, await readBody(req)));
   } catch (error) {
     return failed(json, res, error);
   }

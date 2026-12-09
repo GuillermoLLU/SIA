@@ -96,7 +96,8 @@ import { rutaVerAdjunto } from './asistente/ver-adjunto/rutas.js';
 import { rutaComprobarVersion } from './actualizaciones/comprobar-version/rutas.js';
 import { DatabaseSync } from 'node:sqlite';
 import { crearFoto } from './incidencias/compartido/foto.js';
-import { escrituraEnRemedy } from './incidencias/compartido/remedy.js';
+import { escrituraEnRemedy, lecturaDeRemedy } from './incidencias/compartido/remedy.js';
+import { crearJiraDeEscalados } from './incidencias/compartido/jira.js';
 import { abrirBorradores } from './incidencias/compartido/borradores.js';
 import { rutaCargarFoto } from './incidencias/cargar-foto/rutas.js';
 import { rutaVerMesa } from './incidencias/ver-mesa/rutas.js';
@@ -275,6 +276,9 @@ export const startBridge = async ({ env = process.env } = {}) => {
   // lo que escribe en Remedy: coger una issue y sus notas
   const conRemedy = { foto, platform, enRemedy: escrituraEnRemedy(remedy, foto) };
   const conBorradores = { foto, platform, borradores: abrirBorradores(path.join(fotos, 'borradores.sqlite')) };
+  // los escalados: escribir en Remedy, leer el ticket al que se une y el Jira de los escalados, en el que de momento no se
+  // comenta (jiraComenta)
+  const conEscalados = { ...conRemedy, lectura: lecturaDeRemedy(remedy), jira: crearJiraDeEscalados({ configuracion: jiraDeLosEscalados, fetch }), jiraComenta: () => false, ahora: () => new Date() };
   // la cuenta de Copilot (Configuración → Proveedores IA): la suya, sin ninguna clave de GitHub en el entorno;
   // al iniciarla, los chats que la esperaban siguen
   const lanzarCopilot = crearLanzarCopilot({ spec: ordenDeCopilot, env: () => cleanEnv({ ...env }), spawn, isWin });
@@ -361,7 +365,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['GET :id draft file :n', rutaVerImagen(conBorradores)],
     ['DELETE :id draft file :n', rutaQuitarImagen(conBorradores)],
     ['GET :id escalate', rutaAbrirEscalar(conBorradores)],
-    ['POST :id escalate', rutaEscalarIssue(conBorradores)],
+    ['POST :id escalate', rutaEscalarIssue({ ...conEscalados, borradores: conBorradores.borradores })],
     ['PUT :id escalate draft', rutaGuardarBorradorDeEscalar(conBorradores)],
   ]);
   const rutasBacklog = new Map([

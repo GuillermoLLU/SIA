@@ -20,6 +20,8 @@ export const BUG_DEL_SISTEMA = 'BUG DEL SISTEMA';
 export const NOMBRE_DE_PRODUCTO_SIMULADO = 'GESTION';
 // un ticket de petición de servicio: a un N3 va sin bug del sistema
 export const TIPOS_DE_PETICION = new Set(['User Service Request']);
+// la nota de antecedentes del método (la de la pestaña Relaciones), que al escalar lleva lo buscado en Jira
+export const ANTECEDENTES = 'ANTECEDENTES';
 // la línea de lo buscado en Jira al escalar, en la nota [ANTECEDENTES]
 export const LINEA_DE_JIRA = 'Antecedentes en Jira (al escalar):';
 // el ticket al que se une, como lo escribe el técnico: de Jira (PROYECTO-número) o una incidencia de Remedy

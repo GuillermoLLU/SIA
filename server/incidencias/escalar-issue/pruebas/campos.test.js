@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { camposDeEscalar, textoDe } from '../ayudantes-campos.js';
 
 test('lo que escribe el técnico: el modo, sus textos y el paso; lo que falta, vacío, escalar y el paso 1', () => {
-  assert.deepEqual(camposDeEscalar({ dest: 'era', step: '6', mins: 'form,logs', extra: 'x' }), { mode: 'escalate', dest: 'era', destOther: '', linked: '', linkedOther: '', reason: '', jiraPriority: '', sent: '', mins: 'form,logs', comment: '', step: 6 });
-  assert.deepEqual(camposDeEscalar({ mode: 'link', linked: null, step: null }), { mode: 'link', dest: '', destOther: '', linked: '', linkedOther: '', reason: '', jiraPriority: '', sent: '', mins: '', comment: '', step: 1 });
+  assert.deepEqual(camposDeEscalar({ dest: 'era', step: '6', mins: 'form,logs', extra: 'x' }), { mode: 'escalate', dest: 'era', destOther: '', linked: '', linkedOther: '', reason: '', jiraPriority: '', sent: '', mins: 'form,logs', comment: '', target: '', jiraFound: '', level: '', step: 6 });
+  assert.deepEqual(camposDeEscalar({ mode: 'link', linked: null, step: null }), { mode: 'link', dest: '', destOther: '', linked: '', linkedOther: '', reason: '', jiraPriority: '', sent: '', mins: '', comment: '', target: '', jiraFound: '', level: '', step: 1 });
   assert.equal(camposDeEscalar({ mode: null }).mode, 'escalate');
 });
 
