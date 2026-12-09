@@ -23,7 +23,7 @@ el [README](../README.md).
    (`node scripts/conocimiento/sql-de-montaje/sql-de-montaje.js <clave>` lo
    imprime, con las skills comunes) y, en el SQL Editor de la instancia,
    `select platform.set_knowledge_base('Nombre', 'https://<ref>.supabase.co', 'sb_publishable_…', '<clave>');`.
-5. Comprobar con **`scripts/platform-tests/verify.sql`** (todo en OK).
+5. Comprobar con **`scripts/instancia/montar-instancia/verify.sql`** (todo en OK).
 
 Endurecimiento recomendado en el panel de Supabase: registro público cerrado,
 contraseñas de 6 caracteres o más, SSL obligatorio y claves legacy
