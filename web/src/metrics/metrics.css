@@ -56,7 +56,6 @@
 .mt-res-age { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-height: 120px; }
 .mt-res-age b { font-size: 34px; font-weight: 650; line-height: 1.1; } .mt-res-age p { margin: 6px 0 0; font-size: 12px; color: var(--mt-low); }
 .mt-trend { margin-left: 3px; font-size: 10px; color: var(--mt-low); } .mt-trend.good { color: var(--mt-good); } .mt-trend.bad { color: var(--mt-bad); }
-.mt-none-open { margin: 0; padding: 48px 12px; text-align: center; font-size: 13px; color: var(--mt-low); }
 
 /* filtros: fijos arriba al hacer scroll */
 .mt-fbar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 -28px; padding: 9px 28px; background: var(--bg); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
@@ -191,13 +190,12 @@
 .mt-br { display: grid; grid-template-columns: minmax(120px, 38%) 1fr 54px 44px; gap: 8px; align-items: center; padding: 3px 4px; font-size: 13px; cursor: pointer; }
 .mt-br:hover { background: var(--mt-soft); } .mt-br.mt-sel { background: var(--mt-sel); }
 .mt-bl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mt-mini i, .mt-hbar i { display: block; height: 100%; }
+.mt-mini i { display: block; height: 100%; }
 .mt-bv, .mt-bp { text-align: right; font-variant-numeric: tabular-nums; }
 .mt-bp { font-size: 12px; color: var(--mt-low); }
 .mt-more { margin-top: 6px; padding: 2px 4px; font: inherit; font-size: 12.5px; color: var(--accent); background: none; border: 0; cursor: pointer; }
 .mt-scroll { max-height: 430px; overflow: auto; }
 .mt-mini { display: flex; min-width: 60px; height: 8px; overflow: hidden; background: var(--mt-track); }
-.mt-hbar { display: flex; height: 22px; margin: 4px 0 6px; overflow: hidden; }
 
 /* columnas por mes */
 .mt-ts { display: flex; align-items: flex-end; gap: 8px; height: 210px; padding-top: 18px; }
@@ -285,15 +283,6 @@
 
 .mt-hm td:not([data-f2]) { cursor: default; }
 
-/* barras al 100 %: cómo se reparte cada fila entre unos tramos */
-.mt-split { display: grid; grid-template-columns: 110px 1fr 48px; gap: 10px; align-items: center; font-size: 13px; }
-.mt-split-l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mt-split-b { height: 24px; margin: 3px 0; background: var(--mt-track); }
-.mt-split-b i { display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 11.5px; font-style: normal; font-weight: 600; color: #fff; white-space: nowrap; }
-.mt-split-n { text-align: right; color: var(--mt-low); font-variant-numeric: tabular-nums; }
-.mt-part0 { background: var(--mt-c0); } .mt-part1 { background: color-mix(in srgb, var(--mt-c0) 62%, var(--mt-card)); }
-.mt-part2 { background: color-mix(in srgb, var(--mt-c0) 36%, var(--mt-card)); }
-
 @media (max-width: 1100px) { .mt-card, .mt-s8, .mt-s6, .mt-s5, .mt-s4, .mt-s3 { grid-column: span 12; } }
 
 /* Foto de hoy: arriba, SISU o SGA y la prioridad, en una fila */
@@ -355,7 +344,7 @@
 .mt-view tr.mt-sel > th.mt-r:first-of-type, .mt-view tr.mt-sel > td:first-child { box-shadow: inset 3px 0 0 var(--accent); font-weight: 650; }
 .mt-view td.mt-sel { outline: 2px solid var(--accent); outline-offset: -2px; }
 .mt-donut circle.mt-off { opacity: .3; }
-.mt-split.mt-off, .mt-view th.mt-off { opacity: .42; } .mt-split.mt-sel .mt-split-l, .mt-view th.mt-sel { font-weight: 650; color: var(--text); }
+.mt-view th.mt-off { opacity: .42; } .mt-view th.mt-sel { font-weight: 650; color: var(--text); }
 .mt-view .mt-sc tr.mt-off:hover th, .mt-view .mt-sc tr.mt-off:hover td { opacity: .8; }
 .mt-view .mt-sc tr.mt-sel th.mt-r { background: var(--mt-sel); box-shadow: inset 3px 0 0 var(--accent); }
 /* ficha con filas que se despliegan (temas → problemas): ▸ despliega, la fila filtra; los hijos, sangrados y en un tono */
@@ -410,20 +399,6 @@
 .mt-dn-sw { display: inline-block; width: 10px; height: 10px; margin-right: 8px; vertical-align: -1px; border-radius: 2px; }
 i.mt-dn-asig { background: var(--mt-dn-asig); } i.mt-dn-prov { background: var(--mt-dn-prov); } i.mt-dn-cli { background: var(--mt-dn-cli); }
 i.mt-dn-curso { background: var(--mt-dn-curso); } i.mt-dn-otro { background: var(--mt-dn-otro); }
-/* Rendimiento equipos: lo resuelto en la corona */
-.mt-donut .mt-dn-res { stroke: var(--mt-good); } i.mt-dn-res { background: var(--mt-good); }
-.mt-rd-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.mt-rd-top .mt-dn-sys { margin: 0; }
-.mt-rd-hours { font-size: 12px; color: var(--mt-low); }
-.mt-split.mt-rd-times { grid-template-columns: 150px 1fr 76px; }
-/* la gráfica de la mediana: la raya de la mediana del TTR (las medianas de los tramos no la suman) */
-.mt-split-b.mt-rd-med { position: relative; overflow: visible; }
-.mt-rd-mark { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px dashed var(--text); transform: translateX(-1px); }
-.mt-rd-key { display: inline-block; width: 0; height: 12px; margin-right: 6px; vertical-align: middle; border-left: 2px dashed var(--text); }
-.mt-part4 { background: color-mix(in srgb, #8a63b8 72%, var(--mt-card)); }   /* Tpc: la espera al cliente, de otro color que lo nuestro */
-/* comparando: las sin escalar de los dos lados juntas y, aparte, las escaladas, cada parte con su nombre encima */
-.mt-rd-kind { margin: 4px 0 2px; font-size: 12px; font-weight: 650; color: var(--mt-low); }
-.mt-rd-kind.mt-rd-gap { margin-top: 12px; }
 .mt-kpi.mt-clk { cursor: pointer; } .mt-kpi.mt-clk:hover { border-color: var(--mt-line); background: var(--mt-soft); }
 /* Una tarjeta que lleva a su pestaña (el Resumen): entera, con el borde al pasar el ratón */
 .mt-go-card { cursor: pointer; transition: border-color .15s ease; } .mt-go-card:hover { border-color: var(--accent); }
@@ -477,21 +452,6 @@ i.mt-dn-curso { background: var(--mt-dn-curso); } i.mt-dn-otro { background: var
 .mt-sla-dets h4 { margin: 0 0 8px; font-size: 13px; }
 .mt-sla-panel { min-width: 0; break-inside: avoid; }
 .mt-sla-wide { grid-column: 1 / -1; }
-/* barras horizontales: nombre, barra (una por lado) con la línea de lo de todas, y la cifra */
-.mt-hb { display: grid; gap: 5px; }
-.mt-hb-row { display: grid; grid-template-columns: minmax(80px, 30%) 1fr auto; align-items: center; gap: 8px; font-size: 12px; }
-.mt-hb-x { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mt-hb-track { position: relative; display: grid; gap: 2px; padding: 2px 0; background: color-mix(in srgb, var(--mt-line) 25%, transparent); }
-.mt-hb-track i { display: block; height: 10px; min-width: 1px; border-radius: 0 2px 2px 0; }
-.mt-hb-ref { position: absolute; top: -3px; bottom: -3px; border-left: 2px dashed var(--mt-low); z-index: 1; }
-.mt-hb-key { display: inline-block; width: 0; height: 12px; margin-right: 6px; vertical-align: middle; border-left: 2px dashed var(--mt-low); }
-.mt-hb-v { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
-/* las barras que filtran, como los demás filtros: la elegida (o las elegidas, con Ctrl+clic), destacada; las demás, apagadas */
-.mt-hb-row.mt-clk { padding: 2px 6px; margin: 0 -6px; border-radius: 4px; }
-.mt-hb-row.mt-clk:hover { background: var(--mt-soft); }
-.mt-hb-row.mt-sel { background: var(--mt-sel); box-shadow: inset 3px 0 0 var(--accent); font-weight: 650; color: var(--text); }
-.mt-hb-row.mt-sel .mt-hb-track i { filter: saturate(1.25); }
-.mt-hb-row.mt-off { opacity: .4; } .mt-hb-row.mt-off:hover { opacity: .75; }
 /* columnas por mes: una (o una por lado) con su cifra encima */
 .mt-vb { display: flex; align-items: stretch; gap: 8px; height: 160px; }
 .mt-vb-col { flex: 1; display: grid; grid-template-rows: 1fr auto; min-width: 0; max-width: 90px; text-align: center; }

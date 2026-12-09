@@ -34,18 +34,8 @@ const QUESTIONS = {
 
 
 export const createCommon = (m, ch, ui) => {
-  const { NAMES, isSel } = m;
-  const name = (k) => NAMES()[k];
+  const { name, focusCls } = ch;
   const noTheme = (k) => k === m.data.themes.length;
-  // si una fila con filtro f está marcada (los filtros dobles «a|b» y las filas sin filtro, no)
-  // Centrarse en una fila sin que desaparezcan las demás (model.js, widen): las dimensiones de unos filtros («dim:k» o
-  // «a:1|b:2»), lo de A con las filas que solo deja fuera el filtro de esas dimensiones y la clase de cada fila: la
-  // elegida, destacada (mt-sel); las demás de esa dimensión, apagadas (mt-off)
-  const focusCls = (f) => {
-    if (!f) return '';
-    const keys = f.split('|').map((x) => x.split(':')).filter(([d]) => m.anySel(d));
-    return !keys.length ? '' : keys.every(([d, k]) => isSel(d, +k)) ? 'mt-sel' : 'mt-off';
-  };
   const escd = escalatedOf(m), solved = solvedOf(m), resAt = resolvedAt(m), startAt = startedAt(m);
 
   const grid = (...parts) => `<div class="mt-grid">${parts.join('')}</div>`;

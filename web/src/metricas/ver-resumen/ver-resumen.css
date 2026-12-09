@@ -24,3 +24,14 @@
 .mt-dn-legend tr.mt-dn-sum th { padding-left: 18px; font-weight: 600; color: var(--text); }
 .mt-dn-legend tr.mt-dn-head th { padding-bottom: 3px; font-size: 12px; font-weight: 600; text-align: right; }
 @media (max-width: 1100px) { .mt-stackcol { grid-column: span 12; } }
+.mt-hb { display: grid; gap: 5px; }
+.mt-hb-row { display: grid; grid-template-columns: minmax(80px, 30%) 1fr auto; align-items: center; gap: 8px; font-size: 12px; }
+.mt-hb-x { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mt-hb-track { position: relative; display: grid; gap: 2px; padding: 2px 0; background: color-mix(in srgb, var(--mt-line) 25%, transparent); }
+.mt-hb-track i { display: block; height: 10px; min-width: 1px; border-radius: 0 2px 2px 0; }
+.mt-hb-v { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.mt-hb-row.mt-clk { padding: 2px 6px; margin: 0 -6px; border-radius: 4px; }
+.mt-hb-row.mt-clk:hover { background: var(--mt-soft); }
+.mt-hb-row.mt-sel { background: var(--mt-sel); box-shadow: inset 3px 0 0 var(--accent); font-weight: 650; color: var(--text); }
+.mt-hb-row.mt-sel .mt-hb-track i { filter: saturate(1.25); }
+.mt-hb-row.mt-off { opacity: .4; } .mt-hb-row.mt-off:hover { opacity: .75; }

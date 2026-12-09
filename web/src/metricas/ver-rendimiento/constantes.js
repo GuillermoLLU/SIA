@@ -1,0 +1,17 @@
+export const DIAS_DE_TRABAJO = [1, 2, 3, 4, 5];
+export const DESDE_LAS = 7 * 60;
+export const HASTA_LAS = 22 * 60;
+export const NOTA_DEL_HORARIO = 'En SISU, el Tatt solo cuenta su horario de atención (de lunes a viernes, de 7 a 22 h); desde la primera atención, todo en tiempo natural. En SGA, todo en tiempo natural.';
+export const NOTA_DE_LOS_TIEMPOS = `De media por incidencia, resueltas y abiertas (estas, hasta la última carga); las que no pasan por ahí, con 0: así, Tatt + Tan + Tesc + Tpc = MTTR. ${NOTA_DEL_HORARIO}`;
+export const FILTRO_DE_ABIERTAS = [0, 1, 2, 3, 4, 5].map((k) => `sit:${k}`).join('|');
+export const LAS_QUE_MAS = 12;
+export const CLASES_DE_TIEMPO = ['Sin escalar', 'Escaladas'];
+export const VISTA_CON_MEDIANA = 'tecnicas';
+export const SIN_DATOS = '<p class="mt-mut mt-small">Sin datos con estos filtros.</p>';
+export const TIEMPOS = ['tatt', 'tan', 'tesc', 'tpc'];
+export const POR_CATEGORIZACION = ['Recibidas por categorización', 'su tipología (categorización 3 de Remedy)'];
+export const POR_PRODUCTO = ['Recibidas por producto', 'su producto (categoría de producto 3 de Remedy: el módulo o sistema)'];
+export const HORARIO_DE_SISU = 'Tatt de SISU en su horario: de lunes a viernes, de 7 a 22 h';
+export const MEJOR_Y_PEOR = '\nEn verde, el que va mejor; en rojo, el que va peor.';
+export const AYUDA_DE_LA_MEDIA = `Por incidencia: cada tramo es lo que pasa de media cada incidencia en él (la suma de ese tiempo entre cuántas son; las que no pasan por él cuentan con 0), no el total acumulado. Uno tras otro, Tatt, Tan, Tesc y Tpc no se solapan y suman el MTTR, al final de cada barra. De lo recibido en el periodo, resueltas y abiertas (estas, hasta la última carga). Todas las barras, en la misma escala.\n${NOTA_DEL_HORARIO}`;
+export const AYUDA_DE_LA_MEDIANA = `Por incidencia: cada tramo es la mediana de lo que pasa en él cada incidencia de las que pasan por él (el Tpc, de las que han estado en Pendiente de cliente; el Tesc, de las que han estado en Pendiente de proveedor): lo de una incidencia normal cuando le toca ese tramo. La mediana del TTR, de todas. Las medianas no se suman: la barra es la suma de las de sus tramos y la raya, la mediana del TTR, que es lo del final. Así se ve lo de una incidencia normal, sin las que tardan muchísimo. De lo recibido en el periodo, resueltas y abiertas (estas, hasta la última carga). Todas las barras, en la misma escala.\n${NOTA_DEL_HORARIO}`;

@@ -1,6 +1,5 @@
 import { createCommon } from './tabs/common.js';
 import { pendingTab } from './tabs/pending.js';
-import { rendimientoTab } from './tabs/rendimiento.js';
 
 export { TABS } from './tabs/common.js';
 
@@ -19,7 +18,7 @@ export const createTabs = (m, ch, ui, pestanas) => {
   const resumen = pestanas.resumen(t), periodos = pestanas.periodos(t);
   const VIEWS = { resumen: (A, opts) => (opts.vsPeriod ? periodos(opts.vsPeriod) : resumen(A)), backlog: pestanas.backlog(t), entrada: pestanas.entrada(t), modulos: pestanas.modulos(t),
     resolucion: pestanas.resolucion(t), tiempos: pestanas.tiempos(t), cliente: pestanas.cliente(t), escalados: pestanas.escalados(t), sla: pestanas.sla(t), calidad: pendingTab(t, 'calidad'),
-    ia: pestanas.ia(t), turnos: pestanas.turnos(t), rendimiento: rendimientoTab(t) };
+    ia: pestanas.ia(t), turnos: pestanas.turnos(t), rendimiento: pestanas.rendimiento(t) };
   // Las que van juntas (Servicio), una debajo de otra: SLA y calidad (SLAs y Calidad)
   VIEWS.slaq = (A, opts) => VIEWS.sla(A, opts) + VIEWS.calidad(A, opts);
   // picks: los selectores comunes de la barra de arriba (SISU o SGA y la prioridad: tabs/common.js)

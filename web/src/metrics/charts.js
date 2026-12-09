@@ -303,5 +303,5 @@ ${num(tot(t))} issues; MTTR: lo que llevan abiertas, de media` : tip(r.label || 
       <text x="60" y="58" text-anchor="middle" class="mt-dn-n">${center[0]}</text><text x="60" y="74" text-anchor="middle" class="mt-dn-l">${esc(center[1])}</text></svg>`;
   };
 
-  return { card, legend, kpi, kpis, kpiCo, diff, more, lines, heat, matrix, scorecard, donut };
+  return { card, legend, kpi, kpis, kpiCo, diff, more, lines, heat, matrix, scorecard, donut, name, focusCls };
 };

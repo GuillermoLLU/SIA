@@ -1,3 +1,4 @@
+import '../compartido/barra.css';
 import './ver-turnos.css';
 import { sisuFrenteASga } from './ayudantes-comparacion.js';
 import { comparandoSistemas, soloSisu } from './ayudantes-modo.js';

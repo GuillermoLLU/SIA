@@ -22,7 +22,7 @@ export const FACES = [
   { id: 'equipo', label: 'Equipo', tsys: false, note: 'Qué hace cada técnico',
     tabs: [TEAM_TAB, 'rendimiento', 'calidad', 'modulos', 'turnos'] },
   { id: 'tecnicas', label: 'Técnicas', tsys: false, note: 'Por qué pasa: escalados, módulos, esperas',
-    tabs: ['resumen', 'backlog', 'entrada', 'escalados', 'modulos', 'cliente', 'tiempos', 'calidad', 'ia', 'rendimiento'] },   // Rendimiento equipos, con la mediana (tabs/rendimiento.js)
+    tabs: ['resumen', 'backlog', 'entrada', 'escalados', 'modulos', 'cliente', 'tiempos', 'calidad', 'ia', 'rendimiento'] },
 ].map((f) => ({ ...f, icon: ICONS[f.id] }));
 
 export const faceOf = (id) => FACES.find((f) => f.id === id) || null;
