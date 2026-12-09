@@ -14,3 +14,7 @@ test('sin copia, nada', (t) => {
 test('una copia estropeada no pinta nada y se borra', (t) => {
   assert.deepEqual(pintarCon(t, '{roto'), ['', '', null]);
 });
+
+test('una copia sin los colores de un tema no pinta nada y se borra', (t) => {
+  assert.deepEqual([pintarCon(t, '{}'), pintarCon(t, '5')], [['', '', null], ['', '', null]]);
+});
