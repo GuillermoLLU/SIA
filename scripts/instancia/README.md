@@ -10,4 +10,4 @@ No tiene compartido: tiene una sola feature.
 
 ## Datos
 
-No es dueño de datos: `verify.sql` solo lee la base en la que se ejecuta. El esquema de la instancia (`platform`) lo crea `supabase-platform.sql`, en la raíz del repositorio; el bridge lo usa por sus funciones (`server/shared/platform-client.js`).
+No es dueño de datos y no cambia nada: `verify.sql` mira la estructura de la base en la que se ejecuta y, de sus filas, solo lee las personas del equipo (`platform.users` y `auth.users`), que son del dominio acceso. El esquema de la instancia (`platform`) lo crea `supabase-platform.sql`, en la raíz del repositorio; el bridge lo usa por sus funciones (`server/shared/platform-client.js`).

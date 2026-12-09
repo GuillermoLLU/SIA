@@ -10,6 +10,7 @@ La base de una instancia se monta ejecutando `supabase-platform.sql`, de la raí
 ## De qué depende
 
 - `supabase-platform.sql`, en la raíz del repositorio, que es lo que se monta y se prueba.
+- Las personas del equipo, datos del dominio acceso ([server/acceso](../../../server/acceso/)): `verify.sql` lee `platform.users` (id, email, vistas y si está activa) y `auth.users` con su propia consulta, para comprobar que cada usuario de Auth tiene su persona y que alguien activo puede abrir Personas. De lo demás solo mira la estructura (tablas, funciones, permisos y disparadores), no sus filas.
 
 ## Pruebas
 
