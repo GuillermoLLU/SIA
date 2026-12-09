@@ -41,3 +41,9 @@ export const vaciarColas = () => new Promise((listo) => setImmediate(listo));
 export const asentar = async () => {
   for (let vuelta = 0; vuelta < 20; vuelta += 1) await vaciarColas();
 };
+
+export const conAlmacen = (t) => {
+  const antes = globalThis.localStorage;
+  globalThis.localStorage = window.localStorage;
+  t.after(() => { globalThis.localStorage = antes; });
+};

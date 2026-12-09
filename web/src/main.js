@@ -16,8 +16,9 @@ import { sesionGuardada } from './acceso/compartido/sesion-guardada.js';
 import { iniciarSesion } from './acceso/iniciar-sesion/iniciar-sesion.js';
 import { elegirContrasena } from './acceso/elegir-contrasena/elegir-contrasena.js';
 import { montarCerrarSesion } from './acceso/cerrar-sesion/cerrar-sesion.js';
-import { paintCachedTheme, mountTheme } from './theme/apply.js';
-import { currentLightVars } from './theme/print-vars.js';
+import { pintarElTemaGuardado } from './apariencia/pintar-el-tema-guardado/pintar-el-tema-guardado.js';
+import { montarElCambioDeTema } from './apariencia/cambiar-de-tema/cambiar-de-tema.js';
+import { coloresParaImprimir } from './apariencia/colores-para-imprimir/colores-para-imprimir.js';
 import { crearPuerta } from './acceso/desbloquear/puerta.js';
 import { montarBloquear } from './acceso/bloquear/bloquear.js';
 import { montarCambiarPin } from './acceso/cambiar-pin/cambiar-pin.js';
@@ -135,9 +136,9 @@ const gate = crearPuerta({ api, logoHtml: LOGO_HTML, corpHtml: CORP_HTML });
 // acepta sockets nuevos.
 try {
   const st = await api('/lock', { timeoutMs: 1500 });
-  if (st.locked) { paintCachedTheme(); await gate.abrir({ largo: st.len }); }
+  if (st.locked) { pintarElTemaGuardado(); await gate.abrir({ largo: st.len }); }
 } catch { /* bridge sin arrancar o anterior al candado: sin puerta */ }
-const puertaSesion = { apiBase, logoHtml: LOGO_HTML, corpHtml: CORP_HTML, pintarTema: paintCachedTheme };
+const puertaSesion = { apiBase, logoHtml: LOGO_HTML, corpHtml: CORP_HTML, pintarTema: pintarElTemaGuardado };
 const user = await elegirContrasena({ ...puertaSesion, usuario: await iniciarSesion({ ...puertaSesion, dev: import.meta.env.DEV }) });
 conSesion = true;
 const wsUrl = () => `${bridgeWs}?a=${encodeURIComponent(sesionGuardada.token())}`;
@@ -147,7 +148,7 @@ const dialogs = createDialogs($('dialog-overlay'));
 const toast = createToast($('toast'));
 let chat = null;
 let palette = null;
-mountTheme({ toggleEl: $('theme-toggle') });
+montarElCambioDeTema({ boton: $('theme-toggle') });
 // Copilot sin sesión iniciada (la tarjeta del chat): a Configuración → Proveedores IA
 const openProviders = () => settings.open('proveedores');
 const montarConversacion = crearMontarConversacion({ apiBase, crearHilo, crearEnDirecto, crearContestar, crearSinSesion, crearCajaDeEscribir, crearBusqueda, esconderLaCaja, crearElegirModelo });
@@ -242,7 +243,7 @@ const montarElBacklog = (root) => {
 const montarMetricas = (raiz) => {
   const actualizar = prepararActualizarMetricas({ raiz, api, avisar: toast, alEmpezar: () => vista.ocupar(), alFallar: () => vista.soltar(), alAcabar: (datos) => vista.abrir(datos) });
   const vista = mountMetricsView(raiz, { api: createMetricsApi(api), toast, setTitle: (t) => topbar.ponerTitulo(t), actualizar,
-    exportarPdf: (peticion) => abrirExportarPdf({ ...peticion, logo: logoUrl, vars: currentLightVars(), avisar: toast }),
+    exportarPdf: (peticion) => abrirExportarPdf({ ...peticion, logo: logoUrl, vars: coloresParaImprimir(), avisar: toast }),
     abrirPrimeraCarga: () => abrirPrimeraCarga({ alElegir: actualizar }),
     abrirConstruirSql: () => abrirConstruirSql({ api, avisar: toast, ahora: () => new Date() }),
     abrirCargarCsv: () => abrirCargarCsv({ raiz, api, avisar: toast, alCargar: () => vista.recargar() }),
