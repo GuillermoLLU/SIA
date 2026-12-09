@@ -17,7 +17,7 @@ Hay dos maquetas: quien solo tiene la mesa (con el Chat y los enlaces, como much
 
 ## Pruebas
 
-En `pruebas/`: la lógica pura (`reglas.test.js`: el recorrido del arrastre, el velo, cuándo bloquea y qué maqueta lleva cada persona), con mutantes (`mutantes.js`), y la barra con el DOM simulado (`barra.test.js`: las piezas, el botón del Chat, el nombre de la sección y el arrastre, con medidas fijadas porque el DOM simulado no las calcula). Los e2e pulsan la inicial (abre Configuración) y la arrastran un poco (no bloquea ni abre nada). Las pruebas encuentran la inicial, su recorrido, el botón del Chat y el nombre de la sección por su marca `data-marca` (`abrir-configuracion`, `recorrido-del-candado`, `ir-al-chat` y `titulo-de-la-seccion`).
+En `pruebas/`: la lógica pura (`reglas.test.js`: el recorrido del arrastre, el velo, cuándo bloquea, qué maqueta lleva cada persona y que el clic de más de un doble clic no cuenta), con mutantes (`mutantes.js`), y la barra con el DOM simulado (`barra.test.js`: las piezas, el botón del Chat, el nombre de la sección, el arrastre, con medidas fijadas porque el DOM simulado no las calcula, y el doble clic sobre la inicial y el botón del Chat, que actúan una sola vez). Los e2e pulsan la inicial (abre Configuración), la arrastran un poco (no bloquea ni abre nada) y hacen doble clic en la inicial (Configuración se abre y se queda abierta) y en el botón del Chat (el Chat se abre y se queda abierto). Las pruebas encuentran la inicial, su recorrido, el botón del Chat y el nombre de la sección por su marca `data-marca` (`abrir-configuracion`, `recorrido-del-candado`, `ir-al-chat` y `titulo-de-la-seccion`).
 
 ## Estilos
 
