@@ -107,6 +107,10 @@ import { rutaBuscarIssue } from './incidencias/buscar-issue/rutas.js';
 import { rutaCogerSiguiente } from './incidencias/coger-siguiente/rutas.js';
 import { rutaVerIssue } from './incidencias/ver-issue/rutas.js';
 import { rutaVerSeguimiento } from './incidencias/ver-seguimiento/rutas.js';
+import { rutaBuscarRecurrencia } from './incidencias/buscar-recurrencia/rutas.js';
+import { rutaPrepararRecurrencia } from './incidencias/preparar-recurrencia/rutas.js';
+import { rutaRelacionarRecurrencia } from './incidencias/relacionar-recurrencia/rutas.js';
+import { rutaAnotarSinRecurrencia } from './incidencias/anotar-sin-recurrencia/rutas.js';
 import { rutaDevolverALaCola } from './incidencias/devolver-a-la-cola/rutas.js';
 import { rutaPasarAMiMesa } from './incidencias/pasar-a-mi-mesa/rutas.js';
 import { rutaTraspasarIssue } from './incidencias/traspasar-issue/rutas.js';
@@ -358,6 +362,10 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['POST :id transfer', rutaTraspasarIssue(conLaFoto)],
     ['POST :id notes', rutaAnotarIssue(conRemedy)],
     ['PUT :id notes :n', rutaEditarNota(platform)],
+    ['GET :id recurrence', rutaBuscarRecurrencia(conRelaciones)],
+    ['POST :id recurrence plan', rutaPrepararRecurrencia(conRelaciones)],
+    ['POST :id recurrence', rutaRelacionarRecurrencia(conRelaciones)],
+    ['POST :id recurrence none', rutaAnotarSinRecurrencia(conRelaciones)],
     ['GET :id resolve', rutaAbrirResolver(conBorradores)],
     ['POST :id resolve', rutaResolverIssue(conBorradores)],
     ['PUT :id draft', rutaGuardarBorradorDeResolver(conBorradores)],
