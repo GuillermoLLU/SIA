@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { abrirSia } from '../../../ui/pruebas/ayudantes-e2e.js';
+import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { E2E } from '../../../ui/pruebas/constantes.js';
 import { cargarEnElBridge } from './ayudantes-e2e.js';
 import { CSV_DE_TURNOS } from './constantes-e2e.js';
@@ -16,6 +17,6 @@ test('Turnos: en Servicio, los turnos de 24 h; con SISU, sus turnos; con Cmd+cli
   await pagina.waitForSelector('[data-ring-sys="0"][aria-pressed="true"]');
   assert.equal(await pagina.locator('[data-only="we:1"]').count(), 0);
   await pagina.click('[data-ring-sys="1"]', { modifiers: ['Meta'] });
-  await pagina.waitForSelector('.mt-dn-sys-cmp');
+  await pagina.waitForSelector(conMarca('nota-de-sisu-frente-a-sga'));
   assert.deepEqual(errores, []);
 });

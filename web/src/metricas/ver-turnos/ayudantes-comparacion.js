@@ -54,7 +54,7 @@ const quedaParaElSiguiente = (m, { sisu, sga, nombres }) => {
 export const sisuFrenteASga = (t, A) => {
   const { m } = t, { card } = t.ch, d = datos(m, A), { nombres } = d;
   return t.grid(t.ask('turnos'), selectores(t),
-    `<p class="mt-note">Comparando ${nombres[0]} y ${nombres[1]}, solo entre semana: de ${nombres[0]}, lo que entra de lunes a viernes, a cualquier hora (lo de la noche, en la mañana siguiente); de ${nombres[1]}, lo de sus turnos de lunes a viernes. Cada uno con sus turnos; las medias de ${nombres[0]}, en su horario de atención, y las de ${nombres[1]}, en tiempo natural. Ctrl+clic en el selector para dejar de comparar.</p>`,
+    `<p class="mt-note" data-marca="nota-de-sisu-frente-a-sga">Comparando ${nombres[0]} y ${nombres[1]}, solo entre semana: de ${nombres[0]}, lo que entra de lunes a viernes, a cualquier hora (lo de la noche, en la mañana siguiente); de ${nombres[1]}, lo de sus turnos de lunes a viernes. Cada uno con sus turnos; las medias de ${nombres[0]}, en su horario de atención, y las de ${nombres[1]}, en tiempo natural. Ctrl+clic en el selector para dejar de comparar.</p>`,
     cifras(t, d),
     card('Turno a turno', turnoATurno(d), { span: 's12', sub: `Los turnos de cada uno, entre semana: ${nombres[0]}, mañana y tarde; ${nombres[1]}, mañana, tarde y noche.` }),
     card('El día en 24 horas', curvasDeLaComparacion(t, d.sisu, d.sga, nombres), { span: 's12', sub: 'Entre semana: lo que entra, se empieza y se resuelve en cada hora, de los dos en la misma gráfica (cada uno con su color; lo que entra, de puntos; lo que se empieza, continuo; lo que se resuelve, discontinuo).' }),
