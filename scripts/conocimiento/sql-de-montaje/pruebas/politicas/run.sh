@@ -2,8 +2,6 @@
 # Pruebas de las políticas de acceso de supabase-schema.sql en un Postgres
 # local con pgvector (Docker). No toca ninguna base real.
 #
-#   scripts/rls-tests/run.sh
-#
 # Qué prueba:
 #   20-policies.sql        sin cabeceras no se ve nada; cada token ve solo lo
 #                          suyo (conocimiento, skills, enlaces, búsqueda);
@@ -18,7 +16,7 @@
 # request.headers (00-supabase-like.sql + set_config en las pruebas).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-ROOT="$(cd "$HERE/../.." && pwd)"
+ROOT="$(cd "$HERE/../../../../.." && pwd)"
 WORK="$(mktemp -d)"
 NAME="sia-rls-test-$$"
 trap 'docker rm -f "$NAME" >/dev/null 2>&1 || true; rm -rf "$WORK"' EXIT

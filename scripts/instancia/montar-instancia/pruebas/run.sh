@@ -2,8 +2,6 @@
 # Pruebas de supabase-platform.sql en un Postgres local (Docker). No toca
 # ninguna base real.
 #
-#   scripts/platform-tests/run.sh
-#
 # Qué prueba (20-access.sql): anon no ve ni ejecuta nada; el agente solo usa
 # su conocimiento y cambia su nombre; cada vista abre lo suyo (Personas,
 # Conocimiento) y el rol pone las de partida; la cola de Issues da una issue
@@ -19,12 +17,12 @@
 # Emula Supabase con 00-supabase-like.sql (auth.users, auth.uid(), roles).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-ROOT="$(cd "$HERE/../.." && pwd)"
+ROOT="$(cd "$HERE/../../../.." && pwd)"
 WORK="$(mktemp -d)"
 NAME="sia-platform-test-$$"
 trap 'docker rm -f "$NAME" >/dev/null 2>&1 || true; rm -rf "$WORK"' EXIT
 
-cp "$HERE"/*.sql "$WORK/"
+cp "$HERE"/*.sql "$HERE/../verify.sql" "$WORK/"
 cp "$ROOT/supabase-platform.sql" "$WORK/10-platform.sql"
 
 docker run -d --name "$NAME" -e POSTGRES_PASSWORD=test -v "$WORK":/sql postgres:16 >/dev/null
