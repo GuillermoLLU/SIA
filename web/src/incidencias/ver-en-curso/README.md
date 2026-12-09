@@ -13,7 +13,7 @@ La columna «En curso» de la mesa, la de la izquierda, arriba: cuántas hay y u
 - Compartido global: `ui/html.js` (`esc`).
 - Compartido global, solo en las pruebas: en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) y `ayudantes-marcas.js` (`conMarca`), con la foto de una issue tuya en el workspace del bridge.
 
-La fila (`ayudantes-vista.js`, con cuánto hace que entró) es la misma que la de las del mismo centro de [ver-relacionadas](../ver-relacionadas/), que lleva su copia; y la columna, la misma que la de [ver-resueltas](../ver-resueltas/), que lleva la suya.
+La fila (`ayudantes-vista.js`, con cuánto hace que entró); y la columna, la misma que la de [ver-resueltas](../ver-resueltas/), que lleva la suya.
 
 La fila (`ayudantes-vista.js`) y la columna, con cuántas enseña, cuántas cuenta y el vacío, llevan unitarias y mutantes.
 
