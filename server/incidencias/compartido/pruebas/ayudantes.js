@@ -121,3 +121,25 @@ export const relacionesDe = (lista = {}) => new Map(Object.entries(lista).map(([
 
 // una foto en memoria con esas issues, sin fichero: para las pruebas que corren también en la mutación (sin su t)
 export const fotoEnMemoria = (issues) => ({ leer: () => ({ taken: null, issues }), buscar: (id) => issues.find((i) => i.id === id) ?? null });
+
+// El Jira de los escalados (jira.js), falso: los tickets que tiene por clave (su detalle; un Error, falla), si está
+// configurado, sus transiciones y lo que falla al comentar o transicionar; apunta lo que se le hace
+export const jiraFalso = ({ tickets = {}, listo = true, transiciones = [], fallaAlComentar = null } = {}) => {
+  const hechas = [];
+  return {
+    hechas,
+    listo: () => listo,
+    detalle: async (clave) => {
+      const ticket = tickets[clave];
+      if (ticket instanceof Error) throw ticket;
+      return ticket ?? null;
+    },
+    comentar: async (clave, texto) => {
+      if (fallaAlComentar) throw fallaAlComentar;
+      hechas.push(['comentar', clave, texto]);
+      return { id: '1' };
+    },
+    transiciones: async () => transiciones,
+    transicionar: async (clave, id) => { hechas.push(['transicionar', clave, id]); },
+  };
+};

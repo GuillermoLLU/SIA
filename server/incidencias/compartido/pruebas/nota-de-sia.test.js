@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dejarNotaDeSia } from '../nota-de-sia.js';
+import { dejarNota, dejarNotaDeSia } from '../nota-de-sia.js';
 import { plataformaFalsa } from './ayudantes.js';
 import { NOTA_NUEVA } from './constantes.js';
 
@@ -15,4 +15,11 @@ test('una nota de SIA: en la base y, como nota de trabajo interna con su etiquet
 
 test('si Remedy no la acepta, se queda en SIA y se avisa', async () => {
   assert.deepEqual(await dejarNotaDeSia(piezas(() => Promise.reject(new Error('no'))), 'jwt', 'INC1', 'ANTECEDENTES', 'Texto'), { id: NOTA_NUEVA, remedy: false, warning: 'Nota guardada en SIA, pero no en Remedy: no' });
+});
+
+test('un aviso al centro: público y sin etiqueta, en la base y en Remedy', async () => {
+  const anotadas = [];
+  const p = piezas(async (id, valores) => anotadas.push([id, valores]) > 0);
+  assert.deepEqual(await dejarNota(p, 'jwt', 'INC1', { texto: 'Hola', visibilidad: 'public' }), { id: NOTA_NUEVA, remedy: true });
+  assert.deepEqual([p.platform.llamadas[0][2], anotadas[0][1]], [{ p_issue: 'INC1', p_body: 'Hola', p_visibility: 'public', p_tag: null }, { 'Detailed Description': 'Hola', 'View Access': 'Public' }]);
 });

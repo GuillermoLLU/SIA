@@ -23,7 +23,7 @@
 ## De qué depende
 
 - La base de la instancia (`platform_issue_notes` y `platform_edit_issue_note`), por el cliente que le pasa la composición, con el JWT de quien llama.
-- Compartido de incidencias: la forma del id y su aviso (`compartido/constantes.js`) y si un texto tiene algo escrito (`compartido/con-texto.js`).
+- Compartido de incidencias: la forma del id y su aviso (`compartido/constantes.js`), si un texto tiene algo escrito (`compartido/con-texto.js`) y si se puede editar una nota (`compartido/edicion.js`: solo la propia y en sus 24 horas), que comparte con Escalar.
 - Compartido global: `shared/http.js` (`json`, `readBody` y `failed`).
 - Compartido de incidencias, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`plataformaFalsa`, `servirComo`), `compartido/pruebas/constantes.js` (`ANA`, `LUIS`, `QUIEN`) y el arnés de sus e2e (`compartido/pruebas/ayudantes-e2e.js`: `abrirConIncidencias`, que arranca el bridge con la foto y la instancia falsa de las issues, `plataforma-falsa.js`).
 - Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`pedir`), `shared/pruebas/constantes.js` (`E2E`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`: `abrirBridge`), por el de incidencias.

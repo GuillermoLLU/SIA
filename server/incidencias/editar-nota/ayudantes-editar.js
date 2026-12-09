@@ -1,4 +1,4 @@
-import { problemaDeEditar } from './ayudantes.js';
+import { problemaDeEditar } from '../compartido/edicion.js';
 
 export const editarNota = async (platform, { user, accessToken }, id, numero, texto) => {
   const notas = await platform.rpc(accessToken, 'platform_issue_notes', { p_issue: id });
