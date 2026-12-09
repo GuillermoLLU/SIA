@@ -12,7 +12,6 @@
 .mt-jc-opt b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .mt-jc-opt:hover:not(:disabled) { color: var(--text); background: var(--mt-soft); }
 .mt-jc-opt.mt-on { color: var(--text); background: var(--mt-sel); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
-.mt-jc-opt:disabled { opacity: .45; cursor: not-allowed; }
 .mt-jc-on { margin: 0 0 14px; font-size: 12.5px; color: var(--mt-low); }
 .mt-jc-clear { padding: 0; font: inherit; color: var(--accent); background: none; border: 0; cursor: pointer; }
 .mt-jc-clear:hover { text-decoration: underline; }
