@@ -52,6 +52,8 @@ test('crear el escalado: se manda una vez, se van el borrador y los botones, pas
   await pulsar(f().querySelector('[data-confirm-send]'), 2);
   await enviar(f());
   assert.deepEqual(llamadasA(llamadas, AL_ESCALAR).map(({ mode, dest, reason, mins, jiraPriority, step }) => [mode, dest, reason, mins, jiraPriority, step]), [['escalate', 'sisupac', MOTIVO, 'form,logs', 'HIGH', '5']]);
+  const [{ target, jiraFound, level }] = llamadasA(llamadas, AL_ESCALAR);
+  assert.deepEqual([target, typeof jiraFound, level], ['SISUPAC · N3 SISU', 'string', 'N3'], 'el destino con su nombre, los parecidos encontrados y su nivel');
   assert.deepEqual([pie(f()), f().querySelector('[data-esc-ticket]').classList.contains('leaving'), f().querySelector('[data-esc-cap]').classList.contains('leaving')], [[], true, true]);
   await avanzar(t, FADE_MS);
   assert.deepEqual([f().querySelector('[data-esc-ticket]').hidden, cargador(f())], [true, [false, 'Escalando la incidencia', ['Creando el escalado*', 'Registrando en Remedy', 'Avisando al centro', 'Pasando a Pendiente (proveedor)']]]);
@@ -90,12 +92,13 @@ test('unir: se manda el comentario una vez, se va, pasan las fases de actualizar
   await pulsar(f().querySelector('[data-confirm-send]'));
   await pulsar(f().querySelector('[data-confirm-send]'));
   assert.deepEqual(llamadasA(llamadas, AL_ESCALAR).map(({ mode, linked, comment, step }) => [mode, linked, comment, step]), [['link', 'SISUPAC-9211', COMENTARIO, '6']]);
+  assert.deepEqual(llamadasA(llamadas, AL_ESCALAR).map(({ target, jiraFound, level }) => [target, jiraFound, level]), [[undefined, undefined, 'N3']], 'al unir, solo el nivel de su ticket');
   assert.deepEqual([pie(f()), f().querySelector('[data-rstep="6"]').classList.contains('leaving')], [[], true]);
   await avanzar(t, FADE_MS);
-  assert.deepEqual([visibles(f()), cargador(f())], [[5], [false, 'Actualizando el escalado', ['Comentando en el escalado*', 'Registrando en Remedy', 'Pasando a Pendiente (proveedor)']]]);
-  await avanzar(t, PHASE_MS, PHASE_MS, PHASE_MS, FADE_MS);
+  assert.deepEqual([visibles(f()), cargador(f())], [[5], [false, 'Actualizando el escalado', ['Comentando en el escalado*', 'Registrando en Remedy', 'Avisando al centro', 'Pasando a Pendiente (proveedor)']]]);
+  await avanzar(t, PHASE_MS, PHASE_MS, PHASE_MS, PHASE_MS, FADE_MS);
   const hecho = f().querySelector('[data-esc-done]');
-  assert.deepEqual([textoDe(hecho.querySelector(conMarca('resultado'))), textoDe(hecho.querySelector(conMarca('lo-hecho'))), hecho.querySelector(conMarca('clave-escalada')).textContent, hecho.querySelector(conMarca('clave-de-ejemplo')), pie(f())], ['Escalado actualizado', 'Comentado en Jira y en Remedy · Pendiente (proveedor)', 'SISUPAC-9211', null, ['Cerrar']]);
+  assert.deepEqual([textoDe(hecho.querySelector(conMarca('resultado'))), textoDe(hecho.querySelector(conMarca('lo-hecho'))), hecho.querySelector(conMarca('clave-escalada')).textContent, hecho.querySelector(conMarca('clave-de-ejemplo')), pie(f())], ['Escalado actualizado', 'Anotado en Remedy (en Jira se comenta solo con el Sandbox) · Pendiente (proveedor) · Centro avisado', 'SISUPAC-9211', null, ['Cerrar']]);
   escalador.cerrar();
   escalador.cerrar();
   await asentar();
@@ -126,7 +129,7 @@ test('por la causa raíz, a Remedy: sin pasar a pendiente, sigue resuelta y con 
   await avanzar(t, PHASE_MS, PHASE_MS, PHASE_MS, FADE_MS);
   await pulsar(f().querySelector('[data-confirm-send]'));
   await avanzar(t, FADE_MS);
-  assert.deepEqual(cargador(f())[2], ['Creando el escalado*', 'Registrando en Remedy', 'Avisando al centro']);
+  assert.deepEqual(cargador(f())[2], ['Creando el escalado*', 'Registrando en Remedy']);
   await avanzar(t, PHASE_MS, PHASE_MS, PHASE_MS, FADE_MS);
   const hecho = f().querySelector('[data-esc-done]');
   assert.deepEqual([textoDe(hecho.querySelector(conMarca('resultado'))), textoDe(hecho.querySelector(conMarca('lo-hecho'))), hecho.querySelector(conMarca('clave-escalada')).textContent], ['Nuevo escalado a Maestros · N2', 'Registrado en Remedy · Sigue Resuelta', 'INC000000000000']);

@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { aQuien, buscarEscalados, enlazado, ticketDe, ticketDelFinal, ticketsDe } from '../ayudantes-tickets.js';
-import { DESTINOS, TICKETS_ABIERTOS } from '../constantes-catalogo.js';
+import { aQuien, buscarEscalados, enlazado, nivelDe, ticketDe, ticketDelFinal, ticketsDe } from '../ayudantes-tickets.js';
+import { DESTINOS } from '../../compartido/constantes-destinos.js';
+import { TICKETS_ABIERTOS } from '../constantes-catalogo.js';
 import { ISSUE, ISSUE_SISU } from './constantes.js';
 
 test('las claves de un texto: en mayúsculas, sin los prefijos de hoy y separadas por espacios, comas, punto y coma o barras', () => {
@@ -66,4 +67,10 @@ test('el ticket que queda al acabar: el elegido al unir; al escalar, uno de ejem
   assert.equal(ticketDelFinal({ mode: 'escalate', dest: 'operaciones' }, DESTINOS), null);
   assert.equal(ticketDelFinal({ mode: 'escalate', dest: 'other', destOther: 'X' }, DESTINOS), null);
   assert.equal(ticketDelFinal({}, DESTINOS), null);
+});
+
+test('el nivel: el del destino al escalar; al unir, el del proyecto de su ticket (o nada si no es de un destino)', () => {
+  assert.equal(nivelDe({ mode: 'escalate', dest: 'sisupac' }, DESTINOS), 'N3');
+  assert.equal(nivelDe({ mode: 'escalate', dest: 'other', destOther: 'x' }, DESTINOS), '');
+  assert.equal(nivelDe({ mode: 'link', linked: 'other', linkedOther: 'itd: era-7' }, DESTINOS), 'N3');
 });

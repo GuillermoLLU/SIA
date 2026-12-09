@@ -37,9 +37,10 @@ export const NIVELES = { low: 'Muy corta', mid: 'Corta', good: 'Bien', ok: 'Comp
 export const LISTAS = { linked: '.iss-esc-open', dest: '[data-rstep="2"] .rv-text', mins: '[data-mins-box]' };
 export const FASES_DEL_BORRADOR = ['Leyendo todo lo que has escrito', 'Formateando y mejorando el texto', 'Preparando el borrador del escalado'];
 export const UNIFICAR = 'Unificando archivos';
-export const FASES_AL_UNIR = ['Comentando en el escalado', 'Registrando en Remedy', 'Pasando a Pendiente (proveedor)'];
-export const FASES_AL_ESCALAR = ['Creando el escalado', 'Registrando en Remedy', 'Avisando al centro'];
-export const A_PENDIENTE = 'Pasando a Pendiente (proveedor)';
+export const FASES_AL_UNIR = ['Comentando en el escalado', 'Registrando en Remedy'];
+export const FASES_AL_ESCALAR = ['Creando el escalado', 'Registrando en Remedy'];
+// una Resuelta, escalada por la causa raíz, no queda pendiente ni se avisa al centro
+export const AL_CENTRO_Y_PENDIENTE = ['Avisando al centro', 'Pasando a Pendiente (proveedor)'];
 export const ETIQUETA = /\[imagen(\d+)\]/g;
 export const DATO_DE_FICHA = /^\[imagen(\d+)\]$/;
 export const FORMULARIO = '[data-act-form="escalate"]';

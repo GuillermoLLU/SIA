@@ -1,4 +1,5 @@
-import { DESTINOS, TICKETS_ABIERTOS } from '../constantes-catalogo.js';
+import { DESTINOS } from '../../compartido/constantes-destinos.js';
+import { TICKETS_ABIERTOS } from '../constantes-catalogo.js';
 import { ANALISIS, AT, COMPROBADO, INICIO, ISSUE } from './constantes.js';
 
 export const SISUPAC = DESTINOS[0];

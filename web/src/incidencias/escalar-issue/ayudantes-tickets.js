@@ -1,4 +1,5 @@
 import { destinoDe } from './ayudantes-destinos.js';
+import { nivelDelTicket } from '../compartido/ayudantes-destinos.js';
 import { JIRA, PREFIJO, REMEDY, SEPARADORES } from './constantes.js';
 
 const esClave = (trozo) => JIRA.test(trozo) || REMEDY.test(trozo);
@@ -26,6 +27,9 @@ export const buscarEscalados = (issue, abiertos) => abiertos
   .map((abierto) => ({ ...abierto, why: [issue.sisu ? 'Mismo módulo' : 'Mismo centro', 'Resumen parecido'] }));
 
 export const aQuien = (valores, destinos) => (valores.mode === 'link' ? ticketDe(enlazado(valores)).value : destinoDe(valores, destinos)?.name ?? valores.destOther.trim());
+
+// El nivel de lo confirmado: el del destino o, al unir, el del escalado elegido (a un N3, el bridge la marca: ITD y bug)
+export const nivelDe = (valores, destinos) => (valores.mode === 'link' ? nivelDelTicket(ticketDe(enlazado(valores)).value, destinos) : destinoDe(valores, destinos)?.level || '');
 
 export const ticketDelFinal = (valores, destinos) => {
   if (valores.mode === 'link') return { ticket: ticketDe(enlazado(valores)).value, sample: false };

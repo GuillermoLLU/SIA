@@ -4,7 +4,7 @@ import { BACK_ARROW } from '../../ui/wizard.js';
 import { abreTicket, destinoDe, etiquetaDePrioridad, marcados, minimosDe } from './ayudantes-destinos.js';
 import { cuando, kbDe, notaDe } from './ayudantes-textos.js';
 import { FICHERO } from './constantes-iconos.js';
-import { A_PENDIENTE, FASES_AL_ESCALAR, FASES_AL_UNIR, FASES_DEL_BORRADOR, UNIFICAR } from './constantes.js';
+import { AL_CENTRO_Y_PENDIENTE, FASES_AL_ESCALAR, FASES_AL_UNIR, FASES_DEL_BORRADOR, UNIFICAR } from './constantes.js';
 
 const datoHtml = (etiqueta, valor) => `<div><dt>${etiqueta}</dt><dd>${valor}</dd></div>`;
 
@@ -33,7 +33,7 @@ export const detalleHtml = (abierto, destinos) => `<header class="iss-esc-detail
 
 export const fasesDelBorradorHtml = (conFicheros) => phasesHtml(conFicheros ? [...FASES_DEL_BORRADOR.slice(0, 2), UNIFICAR, FASES_DEL_BORRADOR[2]] : FASES_DEL_BORRADOR);
 
-export const fasesDeCierreHtml = (modo, causaRaiz) => phasesHtml(modo === 'link' ? FASES_AL_UNIR : [...FASES_AL_ESCALAR, ...(causaRaiz ? [] : [A_PENDIENTE])]);
+export const fasesDeCierreHtml = (modo, causaRaiz) => phasesHtml([...(modo === 'link' ? FASES_AL_UNIR : FASES_AL_ESCALAR), ...(causaRaiz ? [] : AL_CENTRO_Y_PENDIENTE)]);
 
 const clase = (destino) => {
   if (destino?.opens === 'jira') return `Jira de ${destino.project}`;
@@ -65,15 +65,16 @@ export const ticketHtml = (valores, contexto) => `<div class="rv-rpanel"><sectio
           ${contexto.ficheros.map(adjuntoHtml).join('')}
         </section></div>`;
 
-const loHechoHtml = (modo, causaRaiz) => {
-  if (modo === 'link') return 'Comentado en Jira y en Remedy · Pendiente (proveedor)';
+// enviado: lo que ha hecho el bridge al unir ({ jira: 'commented' | 'skipped' }): con el Sandbox, también el comentario en Jira
+const loHechoHtml = (modo, causaRaiz, enviado) => {
+  if (modo === 'link') return `${enviado?.jira === 'commented' ? 'Comentado en Jira y en Remedy' : 'Anotado en Remedy (en Jira se comenta solo con el Sandbox)'} · ${causaRaiz ? 'Sigue Resuelta' : 'Pendiente (proveedor) · Centro avisado'}`;
   return causaRaiz ? 'Registrado en Remedy · Sigue Resuelta' : 'Registrado en Remedy · Pendiente (proveedor) · Centro avisado';
 };
 
 const elTicketHtml = (resultado) => (resultado ? `<div class="iss-esc-ticket"><span>Escalado</span><code data-marca="clave-escalada">${esc(resultado.ticket)}</code><button type="button" class="lab-btn" data-copy="${esc(resultado.ticket)}">Copiar</button></div>
           ${resultado.sample ? '<small data-marca="clave-de-ejemplo">De ejemplo hasta conectar Jira</small>' : ''}` : '');
 
-export const finHtml = (resultado, destino, modo, causaRaiz) => `<i class="iss-esc-done-ok" aria-hidden="true">✓</i>
+export const finHtml = (resultado, destino, modo, causaRaiz, enviado = null) => `<i class="iss-esc-done-ok" aria-hidden="true">✓</i>
           <h4 data-marca="resultado">${modo === 'link' ? 'Escalado actualizado' : `Nuevo escalado a ${esc(destino)}`}</h4>
-          <p data-marca="lo-hecho">${loHechoHtml(modo, causaRaiz)}</p>
+          <p data-marca="lo-hecho">${loHechoHtml(modo, causaRaiz, enviado)}</p>
           ${elTicketHtml(resultado)}`;

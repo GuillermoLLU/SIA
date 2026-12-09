@@ -11,7 +11,8 @@ import { alEnviar, terminar } from './ayudantes-enviar.js';
 import { alElegirFicheros, alPasarFicheros, alPegar, alPulsarEnElFormulario, alSalirConFicheros, alSoltarFicheros, alSoltarUnaCoincidencia } from './ayudantes-eventos.js';
 import { quitarFichero } from './ayudantes-ficheros.js';
 import { atras, saltarA, siguiente } from './ayudantes-pasos.js';
-import { DESTINOS, TICKETS_ABIERTOS } from './constantes-catalogo.js';
+import { DESTINOS } from '../compartido/constantes-destinos.js';
+import { TICKETS_ABIERTOS } from './constantes-catalogo.js';
 
 export const crearEscalador = (raiz, { api, dialogos, avisar, alEscalar }) => {
   const e = { raiz, api, dialogos, avisar, alEscalar, destinos: DESTINOS, abiertos: TICKETS_ABIERTOS, abierta: null, issue: null, comprobado: null, encontrados: [], alEscape: null, alCerrarse: null, alCerrar: null, temporizador: null, hecho: null, ficheros: [], ultimaImagen: 0, vez: 0, autoguardado: null, guardando: Promise.resolve(), alEscapeDelDetalle: null, temporizadorDelDetalle: null, ficha: null };

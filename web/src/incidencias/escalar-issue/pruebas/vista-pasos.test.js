@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { aHtml, coincidenciaHtml, destinosHtml, ficherosHtml, fichaHtml, requisitosHtml, tarjetaHtml } from '../ayudantes-vista-pasos.js';
-import { DESTINOS } from '../constantes-catalogo.js';
+import { DESTINOS } from '../../compartido/constantes-destinos.js';
 import { nombresDelGrupo } from './ayudantes-puras.js';
 import { ABIERTO_RARO, CONTEXTO, DESARROLLO_RARO, DESTINOS_RAROS, ENCONTRADOS, FICHEROS } from './constantes-puras.js';
 import { ISSUE } from './constantes.js';

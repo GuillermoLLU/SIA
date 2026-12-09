@@ -4,7 +4,7 @@ import { anteriorDe, avisoDeLoHecho, avisoDelPaso, comentarioDelFeed, flujoDe, p
 import { FEED } from '../constantes.js';
 import { aviso, falta } from './ayudantes-puras.js';
 import { COMENTARIO_DEL_FEED, COMPLETO, CONTEXTO, ENCONTRADOS, EVIDENCIA_BREVE, FALTA_EL_COMENTARIO, FALTA_LA_EVIDENCIA, FALTA_LO_MINIMO, MOTIVO_BREVE, SOLO_INICIAL } from './constantes-puras.js';
-import { ANALISIS, BLOQUEADO, COMPROBADO, ESCALADA_A_SISUPAC, GUARDADO, ISSUE, ISSUE_SISU, POR_LA_CAUSA_RAIZ, UNIDA_A_SISUPAC } from './constantes.js';
+import { ANALISIS, BLOQUEADO, COMPROBADO, ESCALADA_A_SISUPAC, GUARDADO, ISSUE, ISSUE_SISU, POR_LA_CAUSA_RAIZ, UNIDA_A_SISUPAC, UNIDA_POR_LA_CAUSA_RAIZ } from './constantes.js';
 
 test('el título de cada paso; un paso que no existe no tiene', () => {
   assert.deepEqual([1, 2, 3, 4, 5, FEED].map((n) => tituloDe(n)), ['Coincidencias', 'A quién', 'Motivo', 'Requisitos', 'Resumen', 'Actualizar escalado']);
@@ -163,6 +163,12 @@ test('con borrador: lo guardado tal cual; si no tiene comentario, el de lo nuevo
   assert.deepEqual(valoresDeInicio({ issue: ISSUE, abiertos: [], comprobado: COMPROBADO, guardado: { mode: 'link' } }), { mode: 'link', comment: COMENTARIO_DEL_FEED });
 });
 
-test('el aviso al acabar: escalada a su destino, por la causa raíz si estaba resuelta, o unida a su ticket; y que aún no sale hacia Remedy', () => {
-  assert.deepEqual([avisoDeLoHecho({ target: 'SISUPAC · N3 SISU', mode: 'escalate' }, ISSUE), avisoDeLoHecho({ target: 'Maestros · N2', mode: 'escalate' }, ISSUE_SISU), avisoDeLoHecho({ target: 'SISUPAC-9211', mode: 'link' }, ISSUE_SISU)], [ESCALADA_A_SISUPAC, POR_LA_CAUSA_RAIZ, UNIDA_A_SISUPAC]);
+test('el aviso al acabar: lo hecho en Remedy, escalada (por la causa raíz si estaba resuelta) o unida a su ticket; el Jira aún no se crea', () => {
+  assert.deepEqual([avisoDeLoHecho({ target: 'SISUPAC · N3 SISU', mode: 'escalate' }, ISSUE), avisoDeLoHecho({ target: 'Maestros · N2', mode: 'escalate' }, ISSUE_SISU), avisoDeLoHecho({ target: 'SISUPAC-9211', mode: 'link' }, ISSUE), avisoDeLoHecho({ target: 'SISUPAC-9211', mode: 'link' }, ISSUE_SISU)], [ESCALADA_A_SISUPAC, POR_LA_CAUSA_RAIZ, UNIDA_A_SISUPAC, UNIDA_POR_LA_CAUSA_RAIZ]);
+});
+
+test('el aviso al acabar, con lo que dice el bridge: su aviso, los antecedentes, el bug del sistema y el comentario en el Jira', () => {
+  assert.equal(avisoDeLoHecho({ target: 'X', mode: 'escalate', result: { warning: 'Remedy no responde.' } }, ISSUE), 'Remedy no responde.');
+  assert.equal(avisoDeLoHecho({ target: 'X', mode: 'escalate', result: { background: 'added', categorized: true } }, ISSUE), 'Escalada a X: nota [NUEVO ESCALADO], aviso al centro y Pendiente (proveedor), y los antecedentes con lo buscado en Jira; categorizada como bug del sistema en Remedy. El Jira aún no se crea (falta conectar SIGLO).');
+  assert.equal(avisoDeLoHecho({ target: 'ERA-1', mode: 'link', result: { jira: 'commented', categorized: true } }, ISSUE), 'Unida a ERA-1: Pendiente de proveedor y centro avisado; categorizada como bug del sistema en Remedy, y comentado en el Jira.');
 });

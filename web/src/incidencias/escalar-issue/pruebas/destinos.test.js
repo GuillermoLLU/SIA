@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { abreTicket, asuntoN3, destinoDe, esDesarrollo, etiquetaDePrioridad, grupoDe, marcados, minimosDe, prioridadJira, sinNivel } from '../ayudantes-destinos.js';
-import { DESTINOS } from '../constantes-catalogo.js';
+import { DESTINOS } from '../../compartido/constantes-destinos.js';
 import { MINIMOS_DE_DESARROLLO } from '../constantes.js';
 import { AS400, CHANGEMGT, COURIER, ERA, MAESTROS, OPERACIONES, RETURNS, SIN_HERRAMIENTA, SISUPAC, TELECO } from './constantes-puras.js';
 import { ISSUE } from './constantes.js';

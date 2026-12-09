@@ -89,4 +89,11 @@ export const valoresDeInicio = ({ issue, abiertos, comprobado, guardado }) => {
   return { jiraPriority: prioridadJira(issue.priority), reason: comprobado.analysis.text, comment: comentarioDelFeed(issue, comprobado), ...propuestaDeLaFoto(issue, abiertos) };
 };
 
-export const avisoDeLoHecho = ({ target, mode }, issue) => `${mode === 'link' ? `Unida a ${target}` : `Escalada a ${target}${issue.status === 'RESOLVED' ? ' por la causa raíz' : ''}`}. De momento no sale hacia Remedy (falta conectar SIGLO).`;
+// Lo que se avisa al acabar, con lo que ha devuelto el bridge (result): su aviso, si lo trae; si no, lo hecho en Remedy
+export const avisoDeLoHecho = ({ target, mode, result }, issue) => {
+  if (result?.warning) return result.warning;
+  const causaRaiz = issue.status === 'RESOLVED';
+  const bug = result?.categorized ? '; categorizada como bug del sistema' : '';
+  if (mode === 'link') return `Unida a ${target}${causaRaiz ? '' : ': Pendiente de proveedor y centro avisado'}${bug} en Remedy${result?.jira === 'commented' ? ', y comentado en el Jira' : ''}.`;
+  return `Escalada a ${target}${causaRaiz ? ' por la causa raíz' : ''}: nota [NUEVO ESCALADO]${causaRaiz ? '' : ', aviso al centro y Pendiente (proveedor)'}${result?.background ? ', y los antecedentes con lo buscado en Jira' : ''}${bug} en Remedy. El Jira aún no se crea (falta conectar SIGLO).`;
+};

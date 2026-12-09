@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { bloqueadoHtml, buscandoHtml, enlazadoHtml, formularioHtml, marcaHecha, medidorHtml, referenciaHtml } from '../ayudantes-vista.js';
-import { DESTINOS } from '../constantes-catalogo.js';
+import { DESTINOS } from '../../compartido/constantes-destinos.js';
 import { ENCONTRADOS } from './constantes-puras.js';
 import { BLOQUEADO, COMPROBADO, GUARDADO, ISSUE, ISSUE_SISU } from './constantes.js';
 

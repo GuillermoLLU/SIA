@@ -78,4 +78,6 @@ export const MUTANTES = [
   { fichero: FO, busca: '=== origenDe(issue)', cambia: '.includes(origenDe(issue))', pruebas: RO },
   { fichero: FO, busca: 'isArray(proyectos)', cambia: 'isArray(null)', pruebas: RO },
   { fichero: FO, busca: 'origenDe(issue))', cambia: 'origenDe(null))', pruebas: RO },
+  // el nivel de un escalado, por su proyecto
+  { fichero: '../ayudantes-destinos.js', busca: '.toUpperCase().startsWith(`${d.project}-`)', cambia: '.startsWith(`${d.project}-`)', pruebas: ['./destinos.test.js'] },
 ];

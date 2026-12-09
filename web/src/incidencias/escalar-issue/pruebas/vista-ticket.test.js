@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { detalleHtml, fasesDeCierreHtml, fasesDelBorradorHtml, finHtml, ticketHtml } from '../ayudantes-vista-ticket.js';
-import { DESTINOS, TICKETS_ABIERTOS } from '../constantes-catalogo.js';
+import { DESTINOS } from '../../compartido/constantes-destinos.js';
+import { TICKETS_ABIERTOS } from '../constantes-catalogo.js';
 import { fasesDe, filasDelTicket } from './ayudantes-puras.js';
 import { DETALLE_RARO, DETALLE_VACIO, FICHEROS, SIN_RECURRENCIA } from './constantes-puras.js';
 import { ANALISIS, BLOQUEADO, COMPROBADO, ISSUE } from './constantes.js';
@@ -40,11 +41,11 @@ test('las fases al redactar el borrador: unificar los archivos solo si los hay',
   assert.deepEqual(fasesDe(fasesDelBorradorHtml(true)), ['Leyendo todo lo que has escrito', 'Formateando y mejorando el texto', 'Unificando archivos', 'Preparando el borrador del escalado']);
 });
 
-test('las fases al cerrar: al unir, comentar; al escalar, crear, avisar y pasar a pendiente salvo por la causa raíz', () => {
-  assert.deepEqual(fasesDe(fasesDeCierreHtml('link', false)), ['Comentando en el escalado', 'Registrando en Remedy', 'Pasando a Pendiente (proveedor)']);
-  assert.deepEqual(fasesDe(fasesDeCierreHtml('link', true)), ['Comentando en el escalado', 'Registrando en Remedy', 'Pasando a Pendiente (proveedor)']);
+test('las fases al cerrar: al unir, comentar; al escalar, crear; y avisar al centro y pasar a pendiente, salvo por la causa raíz', () => {
+  assert.deepEqual(fasesDe(fasesDeCierreHtml('link', false)), ['Comentando en el escalado', 'Registrando en Remedy', 'Avisando al centro', 'Pasando a Pendiente (proveedor)']);
+  assert.deepEqual(fasesDe(fasesDeCierreHtml('link', true)), ['Comentando en el escalado', 'Registrando en Remedy']);
   assert.deepEqual(fasesDe(fasesDeCierreHtml('escalate', false)), ['Creando el escalado', 'Registrando en Remedy', 'Avisando al centro', 'Pasando a Pendiente (proveedor)']);
-  assert.deepEqual(fasesDe(fasesDeCierreHtml('escalate', true)), ['Creando el escalado', 'Registrando en Remedy', 'Avisando al centro']);
+  assert.deepEqual(fasesDe(fasesDeCierreHtml('escalate', true)), ['Creando el escalado', 'Registrando en Remedy']);
 });
 
 test('el borrador del ticket: el destino y su herramienta, la prioridad del Jira, lo escrito, las notas y lo mínimo confirmado, retocable como texto', () => {
@@ -88,8 +89,9 @@ test('al acabar un escalado nuevo: a quién, lo hecho y el ticket para copiarlo,
   assert.match(finHtml(null, 'Operaciones', 'escalate', false), /<h4 data-marca="resultado">Nuevo escalado a Operaciones<\/h4>\s*<p data-marca="lo-hecho">Registrado en Remedy · Pendiente \(proveedor\) · Centro avisado<\/p>\s*$/);
 });
 
-test('al acabar de unir: escalado actualizado, comentado en Jira y en Remedy, con su clave y sin ejemplo', () => {
-  const html = finHtml({ ticket: 'SISUPAC-9211', sample: false }, 'SISUPAC-9211', 'link', true);
-  assert.match(html, /<h4 data-marca="resultado">Escalado actualizado<\/h4>\s*<p data-marca="lo-hecho">Comentado en Jira y en Remedy · Pendiente \(proveedor\)<\/p>\s*<div class="iss-esc-ticket"><span>Escalado<\/span><code data-marca="clave-escalada">SISUPAC-9211<\/code>/);
+test('al acabar de unir: escalado actualizado, comentado en Jira (con el Sandbox) o solo en Remedy, con su clave y sin ejemplo', () => {
+  assert.match(finHtml({ ticket: 'X-1', sample: false }, 'X-1', 'link', false), /Anotado en Remedy \(en Jira se comenta solo con el Sandbox\) · Pendiente \(proveedor\) · Centro avisado/);
+  const html = finHtml({ ticket: 'SISUPAC-9211', sample: false }, 'SISUPAC-9211', 'link', true, { jira: 'commented' });
+  assert.match(html, /<h4 data-marca="resultado">Escalado actualizado<\/h4>\s*<p data-marca="lo-hecho">Comentado en Jira y en Remedy · Sigue Resuelta<\/p>\s*<div class="iss-esc-ticket"><span>Escalado<\/span><code data-marca="clave-escalada">SISUPAC-9211<\/code>/);
   assert.doesNotMatch(html, /De ejemplo/);
 });
