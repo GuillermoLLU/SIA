@@ -8,10 +8,11 @@ Las variables CSS del tema claro, «nombre: valor» separadas por «; », aunque
 
 ## De qué depende
 
-- Compartido de apariencia: `temaDe`, `elOtroTema`, `variablesDe` y `CLAVE_DEL_TEMA`.
+- Compartido de apariencia: `variablesDe`; y, solo en las pruebas, `conAlmacen`.
+- Los dos temas, el tema de un id, el otro tema y dónde se guarda el tema elegido (`constantes.js` y `ayudantes-temas.js`) son copia de los de [cambiar-de-tema](../cambiar-de-tema/).
 - Del navegador: `localStorage`.
-- Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (`conDom` y `conAlmacen`).
+- Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (`conDom`).
 
 ## Pruebas
 
-En `pruebas/`: la lógica pura (`reglas.test.js`: siempre las del claro y su formato), con mutantes (`mutantes.js`), y con el oscuro en uso (`imprimir.test.js`). No lleva e2e propio: nadie la usa directamente; su efecto lo prueba el e2e de [exportar-pdf](../../metricas/exportar-pdf/), que abre la vista previa.
+En `pruebas/`: la lógica pura (`reglas.test.js`: siempre las del claro y su formato, los dos temas, el tema de un id y el otro tema), con mutantes (`mutantes.js`), y con el oscuro en uso (`imprimir.test.js`). No lleva e2e propio: nadie la usa directamente; su efecto lo prueba el e2e de [exportar-pdf](../../metricas/exportar-pdf/), que abre la vista previa.

@@ -8,11 +8,11 @@ Las pantallas que salen al arrancar (el candado echado y el inicio de sesión) l
 
 ## De qué depende
 
-- Compartido de apariencia: `variablesDe` y `CLAVE_DE_LOS_COLORES`.
+- Compartido de apariencia: `variablesDe`; y, solo en las pruebas, `conAlmacen`.
 - Del navegador: `localStorage`.
-- Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (`conDom` y `conAlmacen`), `ui/pruebas/ayudantes-marcas.js` (`conMarca`) y el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`).
+- Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (`conDom`), `ui/pruebas/ayudantes-marcas.js` (`conMarca`) y el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`).
 
-Pinta las variables con su copia de `pintarLasVariables` (`ayudantes-pintar.js`), que lleva también [cambiar-de-tema](../cambiar-de-tema/).
+Pinta las variables con su copia de `pintarLasVariables` (`ayudantes-pintar.js`), que lleva también [cambiar-de-tema](../cambiar-de-tema/), y dónde se guarda la copia de los colores (`CLAVE_DE_LOS_COLORES`, en `constantes.js`), también copia de la suya.
 
 ## Pruebas
 

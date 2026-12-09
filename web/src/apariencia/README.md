@@ -12,10 +12,10 @@ La composición (`web/src/main.js`) monta el botón con `montarElCambioDeTema`, 
 
 ## Compartido
 
-- `compartido/constantes.js`: los dos temas (`TEMAS`, con los colores de la interfaz de cada uno) y dónde se guardan en el navegador (`CLAVE_DEL_TEMA`, `sia-theme`, el tema elegido; y `CLAVE_DE_LOS_COLORES`, `sia-theme-ui`, la copia de sus colores para las pantallas de arranque).
-- `compartido/ayudantes-temas.js`: el tema de un id (`temaDe`; uno desconocido, el claro), el otro tema (`elOtroTema`) y las variables CSS de unos colores (`variablesDe`). Lo usan las tres features.
+- `compartido/ayudantes-temas.js`: las variables CSS de unos colores (`variablesDe`). Lo usan las tres features.
+- `compartido/pruebas/ayudantes.js`: el almacén del navegador como `localStorage` mientras dura una prueba con el DOM simulado (`conAlmacen`), que usan las pruebas de las tres.
 
-Sus pruebas, con mutantes, en `compartido/pruebas/`.
+Sus pruebas, con mutantes, en `compartido/pruebas/`. Los dos temas (`TEMAS`), el tema de un id (`temaDe`) y el otro tema (`elOtroTema`) los usan solo [cambiar-de-tema](cambiar-de-tema/) y [colores-para-imprimir](colores-para-imprimir/), que llevan su copia; dónde se guarda el tema elegido (`CLAVE_DEL_TEMA`, `sia-theme`), también esas dos; y la copia de sus colores para las pantallas de arranque (`CLAVE_DE_LOS_COLORES`, `sia-theme-ui`), cambiar-de-tema y [pintar-el-tema-guardado](pintar-el-tema-guardado/).
 
 ## Datos
 
