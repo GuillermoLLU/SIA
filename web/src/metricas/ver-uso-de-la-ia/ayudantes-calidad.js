@@ -4,6 +4,7 @@ import { cabeceraDeBloque } from '../compartido/ayudantes-tablas.js';
 import { MINIMO_DE_INCIDENCIAS } from '../compartido/constantes-reglas.js';
 import { SEGUN_COMO_SALE } from './constantes-calidad.js';
 import { SIN_IA } from '../compartido/constantes-ia.js';
+import { ensanchar } from '../compartido/ayudantes-ancho.js';
 
 const celda = (contexto, s) => (d) => {
   const v = d[1](s), total = d[1](contexto.total), peor = s.n >= MINIMO_DE_INCIDENCIAS && claramentePeor(v, total, d[3]);
@@ -19,7 +20,7 @@ const cortesDeIa = (t) => [['Con IA', '', [0, 1, 2].map((k) => [t.m.DIMS.ia.labe
 
 export const tablaDeCalidad = (t, filas0) => {
   const bloques = cortesDeIa(t);
-  const filas = t.wide(filas0, bloques.flatMap(([, , cortes]) => cortes.map(([, , filtro]) => filtro))), datos = SEGUN_COMO_SALE.flatMap(([, d]) => d);
+  const filas = ensanchar(t.m, filas0, bloques.flatMap(([, , cortes]) => cortes.map(([, , filtro]) => filtro))), datos = SEGUN_COMO_SALE.flatMap(([, d]) => d);
   const contexto = { filas, cifras: t.m.stats, datos, primeras: new Set(SEGUN_COMO_SALE.map(([, d]) => d[0])), total: t.m.stats(filas) };
   return `<div class="mt-tablewrap"><table class="mt-mx mt-qpivot"><colgroup><col style="width:10%"><col style="width:13%">${'<col>'.repeat(datos.length)}</colgroup><thead>
       <tr class="mt-cgrp"><th colspan="2"></th>${SEGUN_COMO_SALE.map(([g, d]) => `<th colspan="${d.length}">${g}</th>`).join('')}</tr>

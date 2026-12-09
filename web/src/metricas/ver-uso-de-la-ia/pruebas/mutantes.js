@@ -49,7 +49,6 @@ export const MUTANTES = [
   { fichero: "../ayudantes-calidad.js", busca: "`<tr class=\"${j ? '' : 'mt-gfirst'} ${t.focusCls(filtro)}\">", cambia: "`<tr class=\"${j ? 'mt-gfirst' : ''} ${t.focusCls(filtro)}\">", pruebas: ["./ia.test.js"] },
   { fichero: "../ayudantes-calidad.js", busca: "${j ? '' : cabeceraDeBloque(cabeza, nota, todas.length)}", cambia: "${j ? '' : cabeceraDeBloque(cabeza, nota, 1)}", pruebas: ["./ia.test.js"] },
   { fichero: "../ayudantes-calidad.js", busca: "<th class=\"mt-num\" ${d[4] ? `data-tip=\"${esc(d[4])}\"` : ''}>", cambia: "<th class=\"mt-num\">", pruebas: ["./ia.test.js"] },
-  { fichero: "../ayudantes-pares.js", busca: "const filas = t.wide(filas0, definiciones.map(([, , filtro]) => filtro)), porLado = t.m.bySide(filas);", cambia: "const filas = filas0, porLado = t.m.bySide(filas);", pruebas: ["./ia.test.js"] },
   { fichero: "../ayudantes-pares.js", busca: "return [...definiciones.filter(([, cumple]) => filas.some(cumple)).map(", cambia: "return [...definiciones.filter(() => true).map(", pruebas: ["./ia.test.js"] },
   { fichero: "../ayudantes-pares.js", busca: "x: paresDeIa(t, porLado.map((l) => l.filter(cumple))), cls: `mt-clk ${t.focusCls(filtro)}`", cambia: "x: paresDeIa(t, porLado), cls: `mt-clk ${t.focusCls(filtro)}`", pruebas: ["./ia.test.js"] },
   { fichero: "../ayudantes-pares.js", busca: "x: paresDeIa(t, porLado.map((l) => l.filter(cumple))), cls: `mt-clk ${t.focusCls(filtro)}`, attrs", cambia: "x: paresDeIa(t, porLado.map((l) => l.filter(cumple))), cls: 'mt-clk', attrs", pruebas: ["./ia.test.js"] },

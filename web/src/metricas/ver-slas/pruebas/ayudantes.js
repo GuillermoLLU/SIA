@@ -52,13 +52,8 @@ const herramientasDePrueba = (m, ui) => ({
   name: (k) => NOMBRES[k],
   grid: (...partes) => `<grid>${partes.join('')}</grid>`,
   ask: (pestana, texto) => `<ask ${pestana} ${texto}>`,
-  noK: (k) => k === 0,
-  slaPct: (s) => (s.sla == null ? '—' : `${Math.round(s.sla * 100)} %`),
-  heads: () => (m.perHead() ? [3, 2] : [1, 1]),
-  wide: (filas, claves) => { m.pasos.push(`amplio ${claves}`); return filas; },
   focusCls: (filtro) => `foco-${filtro}`,
   escd: (i) => m.C.es[i] === 1,
-  table: (etiqueta, columnas, cuerpo, grupos) => `<tabla «${etiqueta}» ${columnas.map(([l, n]) => `${l}/${n}`).join(';')} ${grupos.map(([g, n]) => `${g}:${n}`).join(';')}>${cuerpo}</tabla>`,
 });
 
 export const pintar = (opciones = {}, ui = {}) => {

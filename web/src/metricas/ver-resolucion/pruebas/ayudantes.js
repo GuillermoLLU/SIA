@@ -24,7 +24,7 @@ const modeloDePrueba = ({ lados = [{ company: 0 }, null], porCabeza = false, col
   C: columnas, MONTH: meses, S: { sides: lados, from: 1, to: 4 }, LASTM: 4, PRIOS: [1, 2, 9], DI: { prio: PRIORIDADES }, NAMES: () => NOMBRES, monthName: (k) => `mes ${k}`,
   CMP: () => lados[1] !== null, perHead: () => porCabeza, heads: (k) => new Set(k ? [1, 2] : [1, 2, 3]),
   bySide: (filas) => [filas.filter((i) => lado[i] === 0), filas.filter((i) => lado[i] === 1), []],
-  stats: cifrasDe(columnas), group: agrupar(columnas), widen: (filas) => filas, rows: () => columnas.tb.map((_, i) => i),
+  stats: cifrasDe(columnas), group: agrupar(columnas), widen(filas, dimensiones) { this.ancho = [...(this.ancho ?? []), ...dimensiones]; return filas; }, rows: () => columnas.tb.map((_, i) => i),
   isSel: (dim, k) => elegido.includes(`${dim}:${k}`),
   DIMS: { tb: { get: (i) => columnas.tb[i], label: (k) => TRAMOS_DE_TIEMPO[k] }, mo: { label: (k) => `Módulo ${k}` }, tj: { get: (i) => [columnas.tj[i]] } },
 });
@@ -41,12 +41,9 @@ const herramientasDePrueba = (m) => ({
   name: (k) => NOMBRES[k],
   grid: (...partes) => `<grid>${partes.join('')}</grid>`,
   ask: (pestana, texto) => `<ask ${pestana} ${texto}>`,
-  noK: (k) => k === 0,
-  wide: (filas, claves) => { m.ancho = [...(m.ancho ?? []), ...claves]; return filas; },
   focusCls: (filtro) => `foco-${filtro}`,
   escd: (i) => (m.C.fl[i] & 131072) !== 0,
   solved: (i) => m.C.tb[i] < 8,
-  table: (etiqueta, columnas, cuerpo, grupos) => `<tabla «${etiqueta}» ${columnas.map(([l, n]) => `${l}/${n}`).join(';')} ${grupos.map(([g, n]) => `${g}:${n}`).join(';')}>${cuerpo}</tabla>`,
 });
 
 export const pintar = (opciones = {}, filas = TODAS) => {

@@ -57,7 +57,6 @@ const DAY = 1440;
 
 const quant = (arr, p) => { if (!arr.length) return null; const a = Float64Array.from(arr).sort(); return a[Math.min(a.length - 1, Math.floor(a.length * p))]; };
 const mean = (arr) => { if (!arr.length) return null; let t = 0; for (const x of arr) t += x; return t / arr.length; };
-export const share = (list, test) => { if (!list.length) return 0; let n = 0; for (const i of list) if (test(i)) n++; return n / list.length; };
 
 export const createModel = (data) => {
   const { cols: C, dict: DI, meta } = data;

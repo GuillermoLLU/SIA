@@ -28,7 +28,6 @@ const herramientasDePrueba = (m, ui) => ({
   name: (k) => NOMBRES[k],
   grid: (...partes) => `<grid>${partes.join('')}</grid>`,
   ask: (pestana, texto) => `<ask ${pestana} ${texto}>`,
-  noK: (k) => k === 0,
   escd: (i) => m.C.esc[i] === 1,
   solved: (i) => m.C.res[i] >= 0 && !m.OPEN[i],
 });

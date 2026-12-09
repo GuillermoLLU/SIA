@@ -4,6 +4,7 @@ import { DIA } from '../compartido/constantes-tiempo.js';
 import { diasDelPeriodo } from './ayudantes-filas.js';
 import { cerradoEnElPeriodo } from './ayudantes-libro.js';
 import { PLURALES } from './constantes.js';
+import { parteDeCadaLado } from './ayudantes-partes.js';
 
 const elDiaQueEntra = (C, i) => Math.floor(C.rep[i] / DIA);
 
@@ -24,7 +25,7 @@ export const cifrasDeEntrantes = (t, filas) => {
   return kpis(kpiCo(`Recibidas${cada}`, volumenPorLado(m, T), (s) => numero(Math.round(s.v)), { val: (s) => Math.round(s.v), note: `abiertas en el periodo${nota}`, names: nombres }),
     kpiCo(`Entran al día${cada}`, volumenPorLado(m, T, d), (s) => decimal(s.v), { val: (s) => s.v, note: `de media, en días naturales${nota}`, names: nombres }),
     kpiCo(`Resolvemos al día${cada}`, volumenPorLado(m, cerradoEnElPeriodo(m), d), (s) => decimal(s.v), { val: (s) => s.v, note: `de media, todo lo resuelto o cerrado en el periodo${nota}`, names: nombres }),
-    kpiCo('% resuelto el día que entra', t.shareOf(T, resueltaElDia(C)), parte, { val: (s) => s.v, better: 'high', pctSign: true, note: 'de lo que entró, resuelto el mismo día' }),
-    kpiCo('% gestionado el día que entra', t.shareOf(T, gestionadaElDia(C)), parte, { val: (s) => s.v, better: 'high', pctSign: true, note: 'de lo que entró, resuelto o escalado el mismo día' }),
+    kpiCo('% resuelto el día que entra', parteDeCadaLado(T, resueltaElDia(C)), parte, { val: (s) => s.v, better: 'high', pctSign: true, note: 'de lo que entró, resuelto el mismo día' }),
+    kpiCo('% gestionado el día que entra', parteDeCadaLado(T, gestionadaElDia(C)), parte, { val: (s) => s.v, better: 'high', pctSign: true, note: 'de lo que entró, resuelto o escalado el mismo día' }),
     ...m.PRIOS.map(dentroDelSla(t, T)));
 };

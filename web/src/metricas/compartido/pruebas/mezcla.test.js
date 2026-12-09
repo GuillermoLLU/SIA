@@ -7,7 +7,7 @@ import { MEZCLA_DE_EMPRESAS, MEZCLA_POR_PERSONA, MEZCLA_SIN_BLOQUE, TABLA_DE_LAD
 
 test('lo que tiene cada lado: cuántas y qué parte de lo suyo, con su barra, en bloques, el total arriba y sin el filtro de sus filas', () => {
   const t = herramientasDeMezcla(false);
-  assert.deepEqual([mezclaComparada(t, DEFINICION_DE_LA_MEZCLA, [0, 1, 2, 3, 4, 5]), t.anchos], [MEZCLA_DE_EMPRESAS, [',pr:1,']]);
+  assert.deepEqual([mezclaComparada(t, DEFINICION_DE_LA_MEZCLA, [0, 1, 2, 3, 4, 5]), t.anchos], [MEZCLA_DE_EMPRESAS, ['pr']]);
 });
 
 test('con personas: la empresa, la media por persona de su equipo; y filas sin bloque, con otro total', () => {

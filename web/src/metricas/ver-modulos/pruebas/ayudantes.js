@@ -39,9 +39,7 @@ export const herramientasDePrueba = (m, ui = {}) => ({
   },
   name: (k) => NOMBRES[k],
   grid: (...partes) => `<grid>${partes.join('')}</grid>`,
-  noK: (k) => k === 0,
   noTheme: (k) => k === 9,
-  wide: (filas) => filas,
   focusCls: (f) => (f === 'mo:1' ? 'mt-sel' : ''),
   solved: (i) => m.C.res[i] >= 0,
 });

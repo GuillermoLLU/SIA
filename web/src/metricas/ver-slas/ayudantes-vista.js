@@ -11,6 +11,7 @@ import { COLUMNAS_DE_CALIDAD } from './constantes-columnas.js';
 import { FICHA, FILTRO_DE_DEVUELTAS, FILTRO_DE_REABIERTAS } from './constantes.js';
 import { seccion } from '../compartido/ayudantes-seccion.js';
 import { filasPorPrioridad, filasPorTarjeta } from '../compartido/ayudantes-filas.js';
+import { sinClave } from '../compartido/ayudantes-claves.js';
 
 const cifras = (t, filas) => {
   const { m } = t, { kpi } = t.ch, s = m.stats(filas), porPrioridad = cifrasDeSla(m)(filas);
@@ -34,6 +35,6 @@ export const vistaDeSlas = (t, filas, selector, filasDe) => {
     ch.card('Por prioridad y tarjeta', tablaDeCalidad(t, filas, [['Prioridad', '', filasPorPrioridad(t.m)], ['Tarjeta', 'Una PRIO cuenta también en su SGA o SISU.', filasPorTarjeta(m)], ['Escalado', '', porEscalado(t)]], COLUMNAS_DE_CALIDAD, m.stats),
       { span: 's12', sub: `Trabajo: lo que vuelve atrás. Registro: lo que falta o no se movió en Remedy. ${NOTA_DE_PEOR} Clic en el nombre de una fila para filtrar.` }),
     seccion('¿Dónde?'),
-    ch.card('', ch.scorecard('mo', FICHA, { id: 'sq-mo', rows: filasDe('mo'), skip: t.noK, refLabel: 'Todos los módulos', title: 'Módulos' }), { span: 's12' }),
-    ch.card('', ch.scorecard('ce', FICHA, { id: 'sq-ce', rows: filasDe('ce'), skip: t.noK, refLabel: 'Todos los centros', title: 'Centros' }), { span: 's12' }));
+    ch.card('', ch.scorecard('mo', FICHA, { id: 'sq-mo', rows: filasDe('mo'), skip: sinClave, refLabel: 'Todos los módulos', title: 'Módulos' }), { span: 's12' }),
+    ch.card('', ch.scorecard('ce', FICHA, { id: 'sq-ce', rows: filasDe('ce'), skip: sinClave, refLabel: 'Todos los centros', title: 'Centros' }), { span: 's12' }));
 };

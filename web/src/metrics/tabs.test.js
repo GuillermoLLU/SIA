@@ -36,13 +36,11 @@ test('en SLAs y en SLA y calidad, solo en la pestaña (live), las tablas filtran
 
 test('en la vista (live), las explicaciones de cada pestaña, en tooltips; en los informes, a la vista', () => {
   const m = createModel(data()); m.S.sides = [{ company: 0 }, null]; m.refilter();
-  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, PESTANAS);
-  for (const tab of ['turnos']) {
-    const live = tabs.render(tab, m.rows(), { live: true });
-    assert.doesNotMatch(live, /class="mt-sub"|<p class="mt-ask"><b>[^<]*<\/b><span>/, tab);
-    assert.match(live, /<h3 data-tip="[^"]+">|<section class="mt-card[^"]*" data-tip="[^"]+">/, tab);
-    assert.match(tabs.render(tab, m.rows()), /<p class="mt-sub">/, tab);
-  }
+  const ui = { exp: {}, sort: {} }, tabs = createTabs(m, createCharts(m, ui), ui, { ...PESTANAS, turnos: (t) => () => t.ch.card('Turno a turno', 'cuerpo', { sub: 'La explicación' }) });
+  const live = tabs.render('turnos', m.rows(), { live: true });
+  assert.doesNotMatch(live, /class="mt-sub"/);
+  assert.match(live, /<h3 data-tip="La explicación">/);
+  assert.match(tabs.render('turnos', m.rows()), /<p class="mt-sub">La explicación<\/p>/);
   assert.equal(ui.subTips, undefined);
 });
 

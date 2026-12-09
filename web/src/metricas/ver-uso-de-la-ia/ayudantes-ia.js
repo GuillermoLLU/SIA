@@ -19,4 +19,3 @@ export const losQueMas = (m, filas, dim, todos) => {
   return { count: grupos.length, all: todos, share: todos ? grupos.length / todos : 0, top: grupos.slice(0, LOS_QUE_MAS).map((x) => ({ k: x.k, n: x.n, p: x.n / n })) };
 };
 
-export const parte = (filas, cumple) => (filas.length ? filas.filter(cumple).length / filas.length : 0);

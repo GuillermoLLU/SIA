@@ -3,15 +3,13 @@
 // reparto por tramos, tabla dinámica de calidad). createCommon las prepara una vez para un modelo (m), unas
 // gráficas (ch) y el estado de la vista (ui); cada pestaña recibe ese conjunto y saca de él lo que necesita.
 import { esc } from '../../ui/html.js';
-import { numero as num, enPorcentaje as pct, duracion as dur } from '../../metricas/compartido/ayudantes-formato.js';
-import { share, slaText } from '../model.js';
+import { numero as num } from '../../metricas/compartido/ayudantes-formato.js';
+import { slaText } from '../model.js';
 import { SHIFTS, SHIFT_HOURS } from '../shifts.js';
 import { isPicked } from '../view.js';
 import { resolvedAt, startedAt } from '../flow.js';
 import { escalated as escalatedOf } from '../backlog.js';
 import { solved as solvedOf } from '../resolution.js';
-import { conRaya as opt } from '../../metricas/compartido/ayudantes-formato.js';
-import { porCabeza as perHeadOf } from '../../metricas/compartido/ayudantes-lados.js';
 import { yGrid } from '../charts.js';
 import { dayTicks, lineScale } from '../plot.js';
 
@@ -36,27 +34,19 @@ const QUESTIONS = {
 
 
 export const createCommon = (m, ch, ui) => {
-  const { CMP, CO, NAMES, isSel, stats, bySide } = m;
+  const { NAMES, isSel } = m;
   const name = (k) => NAMES()[k];
-  const { diff } = ch;
-  const noK = (k) => k === 0;
   const noTheme = (k) => k === m.data.themes.length;
-  const slaPct = (s) => (s.sla == null ? '—' : pct(s.sla));
-  const heads = () => perHeadOf(m);   // el divisor de cada lado: sus personas, comparando con personas; si no, 1
   // si una fila con filtro f está marcada (los filtros dobles «a|b» y las filas sin filtro, no)
   // Centrarse en una fila sin que desaparezcan las demás (model.js, widen): las dimensiones de unos filtros («dim:k» o
   // «a:1|b:2»), lo de A con las filas que solo deja fuera el filtro de esas dimensiones y la clase de cada fila: la
   // elegida, destacada (mt-sel); las demás de esa dimensión, apagadas (mt-off)
-  const dimsOf = (fs) => [...new Set(fs.filter(Boolean).flatMap((f) => f.split('|').map((x) => x.split(':')[0])))];
-  const wide = (A, fs) => m.widen(A, dimsOf(fs));
   const focusCls = (f) => {
     if (!f) return '';
     const keys = f.split('|').map((x) => x.split(':')).filter(([d]) => m.anySel(d));
     return !keys.length ? '' : keys.every(([d, k]) => isSel(d, +k)) ? 'mt-sel' : 'mt-off';
   };
   const escd = escalatedOf(m), solved = solvedOf(m), resAt = resolvedAt(m), startAt = startedAt(m);
-  // lo de cada lado que cumple algo: { n, v } con v la proporción (para kpiCo y las cifras del resumen)
-  const shareOf = (T, test) => T.map((l) => ({ n: l.length, v: share(l, test) }));
 
   const grid = (...parts) => `<div class="mt-grid">${parts.join('')}</div>`;
   // text: con la explicación detrás de la pregunta (sin ella, solo la pregunta: Resolución, Escalados)
@@ -64,27 +54,6 @@ export const createCommon = (m, ch, ui) => {
   const tipOf = (h) => String(h).replace(/<[^>]+>/g, '');
   const ask = (tab, text = true) => (ui.subTips ? `<p class="mt-ask"><b${text ? ` data-tip="${esc(tipOf(QUESTIONS[tab][1]))}"` : ''}>${QUESTIONS[tab][0]}</b></p>`
     : `<p class="mt-ask"><b>${QUESTIONS[tab][0]}</b>${text ? `<span>${QUESTIONS[tab][1]}</span>` : ''}</p>`);
-
-  // Tabla de cortes fijos (prioridad, ámbito, turno, día…): una fila por corte; la diferencia entre los lados o el valor del único que se mira.
-  const SLICE = {
-    n: ['Incidencias', (s) => num(s.n), (s) => s.n], avg: ['Media resol.', (s) => dur(s.avg), (s) => s.avg, 'low'],
-    sla: ['Dentro de SLA', slaPct, (s) => s.sla, 'high'], ip: ['Media hasta En curso', (s) => dur(s.ip), (s) => s.ip, 'low'],
-    inShift: ['Empezadas en su turno', (s) => opt(pct)(s.inShift), (s) => s.inShift, 'high'],
-  };
-  const cell = (st, [, f, v, bt]) => (CMP() ? diff(st[0], st[1], f, v, bt) : (st[CO()[0]].n ? f(st[CO()[0]]) : '—'));
-  // groups: [título, columnas] de una fila de cabecera por encima, para agrupar columnas; entonces las
-  // columnas van todas igual de anchas y con una línea entre grupos
-  const colgroup = (groups) => `<colgroup><col class="mt-first">${groups.map(([, n]) => Array.from({ length: n }, (_, j) => `<col${j ? '' : ' class="mt-gsep"'}>`).join('')).join('')}</colgroup>`;
-  // heads: [nombre, nota] de cada columna
-  const table = (first, heads, rowsHtml, groups) => `<div class="mt-tablewrap"><table ${groups ? 'class="mt-fixed"' : ''}>${groups ? colgroup(groups) : ''}<thead>${groups ? `<tr class="mt-cgrp"><th></th>${groups.map(([l, n]) => `<th colspan="${n}">${l}</th>`).join('')}</tr>` : ''}<tr><th>${first}</th>${heads.map(([l, tip]) => `<th class="mt-num" ${tip ? `data-tip="${esc(tip)}"` : ''}>${l}</th>`).join('')}</tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
-  const slices = (first, defs, A0, cols) => { const A = wide(A0, defs.map(([, , f]) => f)); return table(first, cols.map((c) => [SLICE[c][0], SLICE[c][4]]), defs.map(([label, test, f]) => {
-    const st = bySide(A.filter(test)).map(stats);
-    return `<tr ${f ? `class="mt-clk ${focusCls(f)}" data-f${f.includes('|') ? '2' : ''}="${f}"` : ''}><td>${label}</td>${cols.map((c) => `<td class="mt-num">${cell(st, SLICE[c])}</td>`).join('')}</tr>`;
-  }).join('')); };
-
-
-
-
 
   // El selector de criticidad (Foto de hoy, Módulos y focos): un filtro de pr, una sola o todas (data-only, como el de
   // SISU o SGA: sale con los demás filtros y vale para todas las pestañas). Cada una, con cuántas hay en list, que debe
@@ -104,5 +73,5 @@ export const createCommon = (m, ch, ui) => {
   // lo abierto ahora de cada una. Son filtros: salen con los demás y se quitan con ellos.
   const filterPicks = () => `${systemPicker('mt-seg mt-seg-sm')}${prioPicker(m.today(false, 'pr').filter((i) => m.OPEN[i]), 'mt-seg mt-seg-sm')}`;
 
-  return { m, ch, ui, name, yGrid, dayTicks, lineScale, wide, focusCls, noK, prioPicker, filterPicks, noTheme, slaPct, heads, escd, solved, resAt, startAt, shareOf, grid, ask, SLICE, cell, table, slices };
+  return { m, ch, ui, name, yGrid, dayTicks, lineScale, focusCls, prioPicker, filterPicks, noTheme, escd, solved, resAt, startAt, grid, ask };
 };

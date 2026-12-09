@@ -22,7 +22,7 @@ const modeloDePrueba = ({ lados = [{ company: 0 }, null], porCabeza = false, col
     CMP: () => lados[1] !== null, perHead: () => porCabeza, heads: (k) => new Set(k ? [1] : [1, 2, 3]),
     fullMonth: (k) => k < 4, monthName: (k) => `mes ${k}`,
     bySide: (filas) => [filas.filter((i) => lado[i] === 0), filas.filter((i) => lado[i] === 1), []],
-    stats: cifrasDe(columnas), group: agrupar(columnas),
+    stats: cifrasDe(columnas), group: agrupar(columnas), widen(filas, dimensiones) { this.ancho = [...(this.ancho ?? []), dimensiones.join(',')]; return filas; },
     DIMS: {
       ia: { get: (i) => columnas.ia[i], label: (k) => NOMBRES_DE_IA[k] },
       as: { get: (i) => columnas.as[i], label: (k) => `Persona ${k}` }, mo: { get: (i) => columnas.mo[i], label: (k) => `Módulo ${k}` }, sv: { label: (k) => `Servicio ${k}` },
@@ -42,9 +42,6 @@ const herramientasDePrueba = (m) => ({
   name: (k) => NOMBRES[k],
   grid: (...partes) => `<grid>${partes.join('')}</grid>`,
   ask: (pestana) => `<ask ${pestana}>`,
-  noK: (k) => k === 0,
-  heads: () => [3, 1],
-  wide: (filas, claves) => { m.ancho = [...(m.ancho ?? []), claves.join(',')]; return filas; },
   focusCls: (filtro) => `foco-${filtro}`,
   escd: (i) => m.C.esc[i] === 1,
   solved: (i) => m.C.res[i] >= 0,

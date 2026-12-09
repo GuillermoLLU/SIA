@@ -21,7 +21,7 @@ const modeloDePrueba = ({ lados = UN_LADO, columnas = COLUMNAS, elegido = {}, po
 
 const cuantas = (l, cumple) => (cumple ? l.filter(cumple).length : '·');
 
-const herramientasDePrueba = (m, ui, { cabezas = [1, 1] }) => ({
+const herramientasDePrueba = (m, ui) => ({
   m, ui,
   ch: {
     card: (titulo, cuerpo, o) => `<card «${titulo}» ${o.span} tip=«${o.tip}» sub=«${o.sub}»>${cuerpo}</card>`,
@@ -38,12 +38,10 @@ const herramientasDePrueba = (m, ui, { cabezas = [1, 1] }) => ({
   lineScale: (valores, n, dibujo) => ({ max: Math.max(1, ...valores), x: (i) => dibujo.L + i * (dibujo.W - dibujo.L - dibujo.R) / Math.max(n, 1), y: (v) => dibujo.T + v }),
   focusCls: (f) => (f === 'sit:1|sit:2' ? 'mt-focus' : ''),
   escd: (i) => m.C.vt[i] > 0,
-  heads: () => cabezas,
-  wide: (filas) => filas,
 });
 
 export const pintar = (opciones = {}, ui = {}) => {
-  const m = modeloDePrueba(opciones), t = herramientasDePrueba(m, ui, opciones);
+  const m = modeloDePrueba(opciones), t = herramientasDePrueba(m, ui);
   return { m, ui, html: crearPestanaBacklog(t)(opciones.filas ?? m.today()) };
 };
 

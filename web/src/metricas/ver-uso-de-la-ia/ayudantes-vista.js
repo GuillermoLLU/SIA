@@ -1,11 +1,12 @@
 import { NOTA_DE_PEOR } from '../compartido/constantes-notas.js';
 import { tablaDeCalidad } from './ayudantes-calidad.js';
 import { cabecera } from './ayudantes-cabecera.js';
-import { parte } from './ayudantes-ia.js';
+import { parte } from '../compartido/ayudantes-parte.js';
 import { tablaMesAMes } from './ayudantes-mes.js';
 import { cifrasDeIa } from '../compartido/ayudantes-ia.js';
 import { seccion } from '../compartido/ayudantes-seccion.js';
 import { PETICION_DE_SERVICIO } from './constantes.js';
+import { sinClave } from '../compartido/ayudantes-claves.js';
 
 const extraDeLaFicha = (t) => (ficha, filas) => {
   const x = cifrasDeIa(filas, t.m.C);
@@ -28,5 +29,5 @@ export const vistaDeIa = (t, filas) => {
     segunComoSale(t, filas.filter(t.solved)),
     seccion('¿Dónde?'),
     ch.card('', ch.scorecard('mo', [['Volumen', ['n']], ['Con IA', ['iaN', 'iaShare']], ['Cómo sale', ['iaOk', 'iaFail']], ['Resolución', ['avg', 'd1']]],
-      { id: 'ia-mo', skip: t.noK, refLabel: 'Todos los módulos', title: 'Módulos', extra: extraDeLaFicha(t), sort: 'iaN' }), { span: 's12' }));
+      { id: 'ia-mo', skip: sinClave, refLabel: 'Todos los módulos', title: 'Módulos', extra: extraDeLaFicha(t), sort: 'iaN' }), { span: 's12' }));
 };

@@ -2,6 +2,7 @@ import { esc } from '../../ui/html.js';
 import { decimal, enPorcentaje, numero } from './ayudantes-formato.js';
 import { nombreDelLado, porCabeza } from './ayudantes-lados.js';
 import { cabeceraDeBloque } from './ayudantes-tablas.js';
+import { ensanchar } from './ayudantes-ancho.js';
 
 const enBloques = (definicion) => {
   const bloques = [];
@@ -24,7 +25,7 @@ export const tablaDeLados = (t, { cls, cols, blocks, cells, lead, leadAtEnd = fa
 };
 
 export const mezclaComparada = (t, definicion, filas0, total = 'Recibidas') => {
-  const { m } = t, filas = t.wide(filas0, definicion.map((r) => r.f)), T = m.bySide(filas), H = porCabeza(m);
+  const { m } = t, filas = ensanchar(t.m, filas0, definicion.map((r) => r.f)), T = m.bySide(filas), H = porCabeza(m);
   const celdas = (cumple, etiqueta) => [0, 1].map((k) => {
     const c = cumple ? T[k].filter(cumple).length : T[k].length, parte = T[k].length ? c / T[k].length : 0, n = c / H[k];
     return `<td class="mt-num ${k ? 'mt-msep' : 'mt-gsep'}">${H[k] > 1 ? decimal(n) : numero(n)}</td><td class="mt-num mt-mix-p">${enPorcentaje(parte)}</td>

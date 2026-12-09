@@ -7,12 +7,12 @@ import { SALIDA_CON_RESTO, SALIDA_JUSTO_TREINTA, SALIDA_ORDEN_DE_MODULOS, SALIDA
 
 test('Resolución de un lado: las cifras, cuánto tardan, mes a mes, en qué se va el tiempo y la ficha de los módulos', () => {
   const { m, html } = pintar();
-  assert.deepEqual([html, m.ancho], [SALIDA_DE_UN_LADO, ['month:0', 'pr:0', 'es:0', 'tj:0']]);
+  assert.deepEqual([html, m.ancho], [SALIDA_DE_UN_LADO, ['es', 'pr', 'month', 'pr', 'es', 'tj']]);
 });
 
 test('comparando empresas: las cifras de cada una, cuánto tardan y mes a mes, sin los módulos', () => {
   const { m, html } = pintar({ lados: EMPRESAS });
-  assert.deepEqual([html, m.ancho], [SALIDA_EMPRESAS, ['month:0']]);
+  assert.deepEqual([html, m.ancho], [SALIDA_EMPRESAS, ['es', 'pr', 'month']]);
 });
 
 test('una persona frente a su equipo: la media frente a sus mismos módulos y módulo a módulo', () => {

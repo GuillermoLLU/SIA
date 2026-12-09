@@ -6,6 +6,7 @@ import { cifrasDe } from './ayudantes-cifras.js';
 import { tendenciaDelMes } from './ayudantes-tendencia.js';
 import { FLECHAS } from './constantes.js';
 import { AYUDA_DEL_MES_A_MES, FILAS_DEL_MES } from './constantes-meses.js';
+import { tabla } from '../compartido/ayudantes-tablas.js';
 
 const tramo = (c, mes) => {
   const { m, k0 } = c;
@@ -79,5 +80,5 @@ export const mesAMes = (t) => {
   const { m } = t, k0 = m.monthAt(m.S.d0), k1 = m.monthAt(m.S.d1 - 1), lados = m.bySide(m.today()), cos = m.CO();
   const c = { t, m, k0, cos, meses: Array.from({ length: k1 - k0 + 1 }, (_, j) => k0 + j), comparando: m.CMP(), mesesFiscales: m.LASTM - m.monthAt(m.START_D) + 1 };
   Object.assign(c, { F: cos.map((k) => cifrasDelLado(c, lados[k])), FY: cos.map((k) => delAnoFiscal(c, lados[k])) });
-  return t.ch.card('Mes a mes', t.table(c.comparando ? 'Mes</th><th>' : 'Mes', FILAS_DEL_MES.map(([etiqueta, , , , ayuda]) => [etiqueta, ayuda]), [...filasDelMes(c), ...filasFiscales(c)].join('')), { span: 's12', tip: AYUDA_DEL_MES_A_MES });
+  return t.ch.card('Mes a mes', tabla(c.comparando ? 'Mes</th><th>' : 'Mes', FILAS_DEL_MES.map(([etiqueta, , , , ayuda]) => [etiqueta, ayuda]), [...filasDelMes(c), ...filasFiscales(c)].join('')), { span: 's12', tip: AYUDA_DEL_MES_A_MES });
 };

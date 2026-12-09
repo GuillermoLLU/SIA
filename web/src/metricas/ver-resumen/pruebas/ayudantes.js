@@ -27,7 +27,6 @@ const herramientasDePrueba = (m, ui) => ({
   grid: (...partes) => `<grid>${partes.join('')}</grid>`,
   solved: (i) => m.C.res[i] >= 0,
   resAt: (i) => (m.C.res[i] >= 0 ? m.C.res[i] : null),
-  table: (primera, cabeceras, filas) => `<tabla «${primera}» ${cabeceras.map(([l, a]) => `${l}/${a}`).join(';')}>${filas}</tabla>`,
 });
 
 export const pintar = (opciones = {}, ui = {}) => {

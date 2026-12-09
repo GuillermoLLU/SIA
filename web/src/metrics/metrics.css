@@ -239,7 +239,6 @@
 .mt-hm td.mt-hot { color: #fff; font-weight: 600; text-shadow: 0 0 2px rgba(0, 0, 0, .35); }
 .mt-hm td:hover { outline: 2px solid var(--mt-c1); }
 .mt-hm td.mt-total { cursor: default; background: none; outline: 0; }
-.mt-hours td { min-width: 30px; }
 
 /* tarjeta al pasar el ratón */
 .mt-tip { position: fixed; z-index: 50; max-width: 340px; padding: 6px 9px; font-size: 12px; white-space: pre-line; pointer-events: none; color: var(--surface); background: var(--text); }
@@ -263,19 +262,6 @@
 
 .mt-dn-go { margin: 10px 0 0; text-align: right; }
 
-/* el día en 24 horas: los turnos de fondo y una línea por serie */
-.mt-band0 { fill: color-mix(in srgb, var(--text) 3%, transparent); } .mt-band1 { fill: color-mix(in srgb, var(--text) 7%, transparent); } .mt-band2 { fill: color-mix(in srgb, var(--text) 12%, transparent); }
-.mt-l-in { --mt-l: var(--mt-low); } .mt-l-st0, .mt-l-rs0 { --mt-l: var(--mt-c0); } .mt-l-st1, .mt-l-rs1 { --mt-l: var(--mt-c1); }
-.mt-line.mt-l-in, .mt-line.mt-l-st0, .mt-line.mt-l-rs0, .mt-line.mt-l-st1, .mt-line.mt-l-rs1 { stroke: var(--mt-l); }
-.mt-line.mt-l-rs0, .mt-line.mt-l-rs1 { stroke-dasharray: 6 4; }
-.mt-dot { fill: var(--mt-l); }
-.mt-legend i.mt-key { width: 16px; height: 0; margin-right: 6px; vertical-align: middle; border-top: 2.5px solid var(--mt-l); }
-.mt-legend i.mt-key.mt-l-rs0, .mt-legend i.mt-key.mt-l-rs1 { border-top-style: dashed; }
-/* comparando SISU y SGA en una sola (Turnos): lo que entra, de puntos, con el color de cada uno */
-.mt-l-in0 { --mt-l: var(--mt-c0); } .mt-l-in1 { --mt-l: var(--mt-c1); }
-.mt-line.mt-l-in0, .mt-line.mt-l-in1 { stroke: var(--mt-l); stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
-.mt-legend i.mt-key.mt-l-in0, .mt-legend i.mt-key.mt-l-in1 { border-top-style: dotted; }
-/* cambios de turno en los mapas día × hora */
 /* tablas para cuadrar (matrix): números a la derecha, grupos con su título y la fila de total marcada */
 .mt-view .mt-mx td { text-align: right; padding-right: 9px; }
 .mt-view .mt-mx th.mt-h { text-align: right; padding-right: 9px; }
@@ -297,7 +283,6 @@
 .mt-view table.mt-fixed th, .mt-view .mt-mx th.mt-h { white-space: normal; vertical-align: bottom; }
 .mt-view tr.mt-tot td { font-weight: 700; background: var(--mt-soft); border-top: 2px solid var(--mt-line); }
 
-.mt-view .mt-hm .mt-shift { border-left: 2px solid var(--mt-low); }
 .mt-hm td:not([data-f2]) { cursor: default; }
 
 /* barras al 100 %: cómo se reparte cada fila entre unos tramos */
@@ -307,7 +292,6 @@
 .mt-split-b i { display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 11.5px; font-style: normal; font-weight: 600; color: #fff; white-space: nowrap; }
 .mt-split-n { text-align: right; color: var(--mt-low); font-variant-numeric: tabular-nums; }
 .mt-part0 { background: var(--mt-c0); } .mt-part1 { background: color-mix(in srgb, var(--mt-c0) 62%, var(--mt-card)); }
-.mt-part2 { background: color-mix(in srgb, var(--mt-c0) 36%, var(--mt-card)); } .mt-part3 { background: var(--mt-c2); }
 
 @media (max-width: 1100px) { .mt-card, .mt-s8, .mt-s6, .mt-s5, .mt-s4, .mt-s3 { grid-column: span 12; } }
 

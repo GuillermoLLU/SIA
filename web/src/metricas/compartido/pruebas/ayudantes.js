@@ -55,3 +55,5 @@ export const pasar = async (t, ms) => {
 };
 
 export const pedirAlBridge = async (ruta) => ({ progress: { ruta } });
+
+export const modeloQueEnsancha = () => ({ pedidas: [], widen(filas, dimensiones) { this.pedidas.push(dimensiones); return filas.slice(1); } });

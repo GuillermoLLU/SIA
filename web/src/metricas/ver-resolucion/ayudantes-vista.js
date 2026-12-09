@@ -5,6 +5,7 @@ import { tablaMesAMes } from './ayudantes-mes.js';
 import { tablaDeCuantoTardan } from './ayudantes-tardan.js';
 import { tablaDelTiempo } from './ayudantes-tiempo.js';
 import { seccion } from '../compartido/ayudantes-seccion.js';
+import { sinClave } from '../compartido/ayudantes-claves.js';
 
 const cifras = (t, filas) => {
   const { kpi } = t.ch, s = t.m.stats(filas), R = filas.filter(t.solved), totalDelTiempo = s.rt.reduce((a, b) => a + b, 0) || 1, hay = s.resolved > 0;
@@ -25,5 +26,5 @@ export const vistaDeResolucion = (t, filas) => {
     ch.card('Por prioridad, escalado y tarjeta', tablaDelTiempo(t, filas), { span: 's12', sub: 'Lo que pasa de media cada resuelta en cada estado, según el historial de cambios. Clic en una fila para filtrar.' }),
     seccion('¿Qué módulos tardan más?'),
     ch.card('', ch.scorecard('mo', [['Volumen', ['n']], ['Cuánto tarda', ['avg', 'd1', 'd7', 'd15', 'mx']], ['En qué se va', ['tq', 'tc', 'tv']], ['Escalado', ['vend']]],
-      { id: 'rs-mo', rows: m.rows('mo').filter(t.solved), skip: t.noK, refLabel: 'Todos los módulos', title: 'Módulos', n: ['Resueltas', 'Incidencias resueltas y su parte del total.'] }), { span: 's12' }));
+      { id: 'rs-mo', rows: m.rows('mo').filter(t.solved), skip: sinClave, refLabel: 'Todos los módulos', title: 'Módulos', n: ['Resueltas', 'Incidencias resueltas y su parte del total.'] }), { span: 's12' }));
 };

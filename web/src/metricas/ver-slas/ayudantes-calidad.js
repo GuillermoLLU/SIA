@@ -2,6 +2,7 @@ import { esc } from '../../ui/html.js';
 import { claramentePeor } from '../compartido/ayudantes-reglas.js';
 import { cabeceraDeBloque } from '../compartido/ayudantes-tablas.js';
 import { MINIMO_DE_INCIDENCIAS } from '../compartido/constantes-reglas.js';
+import { ensanchar } from '../compartido/ayudantes-ancho.js';
 
 const clic = (d, filtro) => {
   if (d[5] == null) return '';
@@ -19,7 +20,7 @@ const filasDelBloque = (t, contexto) => ([cabeza, nota, cortes]) => cortes.filte
       ${j ? '' : cabeceraDeBloque(cabeza, nota, todas.length)}<th class="mt-r mt-clk" data-f="${filtro}">${esc(nombre)}</th>${celdas(contexto, contexto.cifras(contexto.filas.filter(cumple)), filtro)}</tr>`).join('');
 
 export const tablaDeCalidad = (t, filas0, bloques, grupos, cifras) => {
-  const filas = t.wide(filas0, bloques.flatMap(([, , cortes]) => cortes.map(([, , filtro]) => filtro))), datos = grupos.flatMap(([, d]) => d);
+  const filas = ensanchar(t.m, filas0, bloques.flatMap(([, , cortes]) => cortes.map(([, , filtro]) => filtro))), datos = grupos.flatMap(([, d]) => d);
   const contexto = { filas, cifras, datos, primeras: new Set(grupos.map(([, d]) => d[0])), total: cifras(filas) };
   return `<div class="mt-tablewrap"><table class="mt-mx mt-qpivot"><colgroup><col style="width:10%"><col style="width:13%">${'<col>'.repeat(datos.length)}</colgroup><thead>
       <tr class="mt-cgrp"><th colspan="2"></th>${grupos.map(([g, d]) => `<th colspan="${d.length}">${g}</th>`).join('')}</tr>

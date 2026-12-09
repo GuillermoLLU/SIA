@@ -4,6 +4,7 @@ import { cabeceraDeBloque } from '../compartido/ayudantes-tablas.js';
 import { mediaORaya, resuelta } from './ayudantes-resolucion.js';
 import { ESTADOS } from './constantes.js';
 import { filasPorPrioridad, filasPorTarjeta } from '../compartido/ayudantes-filas.js';
+import { ensanchar } from '../compartido/ayudantes-ancho.js';
 
 const barra = (s, total) => `<div class="mt-hbar">${s.rt.map((v, k) => `<i class="mt-time${k}" style="width:${(v / total * 100).toFixed(1)}%" data-tip="${esc(`${ESTADOS[k][0]}: ${enPorcentaje(v / total, 1)} del tiempo`)}"></i>`).join('')}</div>`;
 
@@ -17,7 +18,7 @@ const filasDelBloque = (t, R, [titulo, nota, definiciones]) => definiciones.filt
       ${j ? '' : cabeceraDeBloque(titulo, nota, todas.length)}<th class="mt-r">${esc(etiqueta)}</th>${celdas(t.m, R.filter(cumple))}</tr>`).join('');
 
 export const tablaDelTiempo = (t, filas0) => {
-  const filas = t.wide(filas0, ['pr:0', 'es:0', 'tj:0']), R = filas.filter(resuelta(t.m));
+  const filas = ensanchar(t.m, filas0, ['pr:0', 'es:0', 'tj:0']), R = filas.filter(resuelta(t.m));
   const bloques = [['Prioridad', '', filasPorPrioridad(t.m)],
     ['Escalado', '', [['Sin escalar', (i) => !t.escd(i), 'es:0'], ['Escaladas', t.escd, 'es:1']]],
     ['Tarjeta', 'Una PRIO cuenta también en su SGA o SISU.', filasPorTarjeta(t.m)]];

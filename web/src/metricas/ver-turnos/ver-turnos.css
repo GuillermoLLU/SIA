@@ -1,0 +1,13 @@
+.mt-hours td { min-width: 30px; }
+.mt-band0 { fill: color-mix(in srgb, var(--text) 3%, transparent); } .mt-band1 { fill: color-mix(in srgb, var(--text) 7%, transparent); } .mt-band2 { fill: color-mix(in srgb, var(--text) 12%, transparent); }
+.mt-l-in { --mt-l: var(--mt-low); } .mt-l-st0, .mt-l-rs0 { --mt-l: var(--mt-c0); } .mt-l-st1, .mt-l-rs1 { --mt-l: var(--mt-c1); }
+.mt-line.mt-l-in, .mt-line.mt-l-st0, .mt-line.mt-l-rs0, .mt-line.mt-l-st1, .mt-line.mt-l-rs1 { stroke: var(--mt-l); }
+.mt-line.mt-l-rs0, .mt-line.mt-l-rs1 { stroke-dasharray: 6 4; }
+.mt-dot { fill: var(--mt-l); }
+.mt-legend i.mt-key { width: 16px; height: 0; margin-right: 6px; vertical-align: middle; border-top: 2.5px solid var(--mt-l); }
+.mt-legend i.mt-key.mt-l-rs0, .mt-legend i.mt-key.mt-l-rs1 { border-top-style: dashed; }
+.mt-l-in0 { --mt-l: var(--mt-c0); } .mt-l-in1 { --mt-l: var(--mt-c1); }
+.mt-line.mt-l-in0, .mt-line.mt-l-in1 { stroke: var(--mt-l); stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
+.mt-legend i.mt-key.mt-l-in0, .mt-legend i.mt-key.mt-l-in1 { border-top-style: dotted; }
+.mt-view .mt-hm .mt-shift { border-left: 2px solid var(--mt-low); }
+.mt-part2 { background: color-mix(in srgb, var(--mt-c0) 36%, var(--mt-card)); } .mt-part3 { background: var(--mt-c2); }

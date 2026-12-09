@@ -18,7 +18,7 @@ test('una fila por mes, con lo de ese mes, su filtro y su foco; el nombre en td 
   assert.equal(filasPorMes(t, [0, 1, 2], (l) => `<td>${l.join(',')}</td>`, 'td', false),
     '<tr class="mt-clk foco-month:1" data-f="month:1"><td>ene</td><td>0,1</td></tr><tr class="mt-clk foco-month:2" data-f="month:2"><td>feb</td><td></td></tr><tr class="mt-clk foco-month:3" data-f="month:3"><td>mar*</td><td>2</td></tr>');
   assert.equal(filasPorMes(t, [2], () => '', 'th', false), '<tr class="mt-clk foco-month:1" data-f="month:1"><th class="mt-r">ene</th></tr><tr class="mt-clk foco-month:2" data-f="month:2"><th class="mt-r">feb</th></tr><tr class="mt-clk foco-month:3" data-f="month:3"><th class="mt-r">mar*</th></tr>');
-  assert.deepEqual(t.anchos, [['month:0'], ['month:0']]);
+  assert.deepEqual(t.anchos, [['month'], ['month']]);
 });
 
 test('sin los meses vacíos, solo los que tienen algo', () => {

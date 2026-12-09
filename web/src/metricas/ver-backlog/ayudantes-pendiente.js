@@ -9,6 +9,7 @@ import { antigua, fueraDePlazo } from './ayudantes-plazos.js';
 import { nombresDeLosLados, notaPorPersona } from '../compartido/ayudantes-lados.js';
 import { tablaDeLados } from '../compartido/ayudantes-mezcla.js';
 import { diasDelPeriodo } from './ayudantes-filas.js';
+import { porCabeza } from '../compartido/ayudantes-lados.js';
 
 const celdas = (t, contexto) => (r) => {
   const { v, main, old } = celdasPendientes(t.m, contexto.T, contexto.H, contexto.porPersona, r), verde = (si) => (si ? 'mt-better' : '');
@@ -19,7 +20,7 @@ const celdas = (t, contexto) => (r) => {
 const atributos = (r) => `data-f${r.f.includes('|') ? '2' : ''}="${r.f}" ${r.tip ? `data-tip="${esc(r.tip)}"` : ''}`;
 
 const tablaPendiente = (t, filas, abiertas) => {
-  const contexto = { T: t.m.bySide(abiertas), porPersona: t.m.perHead(), H: t.heads() }, celdasDe = celdas(t, contexto);
+  const contexto = { T: t.m.bySide(abiertas), porPersona: t.m.perHead(), H: porCabeza(t.m) }, celdasDe = celdas(t, contexto);
   return tablaDeLados(t, { cls: 'mt-pend2', cols: '<th class="mt-num">Incidencias</th><th class="mt-num">%</th><th class="mt-num" data-tip="Lo que llevan abiertas, de media.">Antigüedad</th>',
     blocks: enBloques(filas), cells: celdasDe, lead: { label: 'Pendientes', cells: celdasDe({}) }, leadAtEnd: true, rowAttrs: atributos });
 };
@@ -46,7 +47,7 @@ const parteDe = (t, part) => (etiqueta, cumple, mejor, nota) => {
 
 export const comparandoLoPendiente = (t, hoy, filas) => {
   const { m } = t, abiertas = hoy.filter((i) => m.OPEN[i]), porPersona = m.perHead();
-  const { part, stock } = cifrasDelBacklog(m, m.bySide(filas), m.bySide(abiertas), t.heads(), porPersona, diasDelPeriodo(m) || 1), cifra = parteDe(t, part);
+  const { part, stock } = cifrasDelBacklog(m, m.bySide(filas), m.bySide(abiertas), porCabeza(t.m), porPersona, diasDelPeriodo(m) || 1), cifra = parteDe(t, part);
   return {
     kpis: [t.ch.kpiCo('Días de entrada acumulados', stock, (s) => decimal(s.v), { val: (s) => s.v, better: 'low', note: 'Lo abierto ahora entre lo que entra al día en el periodo: cuántos días de trabajo tiene acumulados cada uno. Así se compara quien recibe mucho con quien recibe poco.' }),
       cifra('Sin tocar', (i) => m.DIMS.sit.get(i) === 1, 'low', 'En Asignada y sin ningún movimiento desde que se abrieron'),
