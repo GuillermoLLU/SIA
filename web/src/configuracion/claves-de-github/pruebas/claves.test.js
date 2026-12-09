@@ -37,3 +37,10 @@ test('activar otra y quitar una, una vez cada una aunque se haga doble clic; si 
   await enLaFila(0, 'quitar-clave');
   assert.deepEqual([peticiones.map(([m, b]) => [m, b && b.github.activeId]), activa, filas().map(([, x]) => x), estado()], [[['GET', null], ['PUT', 'b'], ['PUT', 'b']], [['', 'active'], ['activa: <b>Casa</b> — aplica a los chats que abras a partir de ahora', 'settings-status ok']], ['<b>Casa</b>••••×'], ['no se pudo guardar: 423', 'settings-status bad']]);
 });
+
+test('con un nombre de más de 24 caracteres no la añade y lo dice; lo escrito se queda', async (t) => {
+  const { peticiones } = montar(t, []);
+  escribirClave('N'.repeat(3000), 'ghp_1234567890123');
+  await clic('anadir-clave');
+  assert.deepEqual([peticiones, estado(), pieza('nombre-de-la-clave').value.length, pieza('token-de-github').value], [[], ['el nombre admite como mucho 24 caracteres', 'settings-status bad'], 3000, 'ghp_1234567890123']);
+});

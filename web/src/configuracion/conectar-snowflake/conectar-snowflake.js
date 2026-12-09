@@ -1,8 +1,8 @@
 import { esUnClicDeMas } from '../../ui/doble-clic.js';
 import { setStatus } from '../../ui/dom.js';
 import { sinRepetir } from '../../ui/sin-repetir.js';
-import { usuarioDe } from './ayudantes.js';
-import { GUARDADO } from './constantes.js';
+import { demasiadoLargo, usuarioDe } from './ayudantes.js';
+import { GUARDADO, MAXIMO_DEL_USUARIO } from './constantes.js';
 
 export const montarConectarSnowflake = ({ api, configuracion }) => {
   const $ = (id) => document.getElementById(id);
@@ -12,6 +12,7 @@ export const montarConectarSnowflake = ({ api, configuracion }) => {
     try { usuario.value = usuarioDe(await api('/config')); } catch (error) { setStatus(estado, `no se pudo leer: ${error.message}`, 'bad'); }
   };
   const guardar = sinRepetir(async () => {
+    if (demasiadoLargo(usuario.value)) return setStatus(estado, `el usuario admite como mucho ${MAXIMO_DEL_USUARIO} caracteres`, 'bad');
     try {
       await api('/config', { method: 'PUT', body: { snowflake: { user: usuario.value } } });
       setStatus(estado, GUARDADO, 'ok');

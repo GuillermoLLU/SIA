@@ -21,3 +21,10 @@ test('guardar manda el usuario tal cual, una sola vez aunque se haga doble clic;
   await clic('guardar-snowflake');
   assert.deepEqual([peticiones, bien, estado('estado-de-snowflake')], [[['PUT', { snowflake: { user: 'PEPA@EXT' } }], ['PUT', { snowflake: { user: 'PEPA@EXT' } }]], ['guardado ✓ — se usa en la próxima actualización de Métricas', 'settings-status ok'], ['no se pudo guardar: 423', 'settings-status bad']]);
 });
+
+test('con un usuario de más de 200 caracteres no guarda y lo dice; el usuario se queda escrito tal cual', async (t) => {
+  const { peticiones } = montar(t, []);
+  escribir(pieza('usuario-de-snowflake'), `U${'B'.repeat(300)}Z`);
+  await clic('guardar-snowflake');
+  assert.deepEqual([peticiones, estado('estado-de-snowflake'), pieza('usuario-de-snowflake').value.length], [[], ['el usuario admite como mucho 200 caracteres', 'settings-status bad'], 302]);
+});

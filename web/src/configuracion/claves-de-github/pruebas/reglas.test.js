@@ -19,6 +19,12 @@ test('añadir: vacía o repetida no entra; sin nombre, Clave N; la primera queda
   ]);
 });
 
+test('el nombre admite como mucho 24 caracteres, sin contar los espacios de los lados', () => {
+  const ninguna = { keys: [], activeId: null };
+  assert.deepEqual([anadirClave(ninguna, { name: 'N'.repeat(25), token: 't', id: 'a' }), anadirClave(ninguna, { name: 'N'.repeat(24), token: 't', id: 'a' }).keys[0].name.length, anadirClave(ninguna, { name: ` ${'N'.repeat(24)} `, token: 't', id: 'a' }).keys[0].name.length],
+    [{ error: 'el nombre admite como mucho 24 caracteres' }, 24, 24]);
+});
+
 test('quitar: si era la activa, no queda ninguna; activar otra, o desactivar la activa', () => {
   assert.deepEqual([quitarClave(DOS, 'a'), quitarClave(DOS, 'b').message, alternarClave(DOS, 'b'), alternarClave(DOS, 'a')], [
     { keys: [DOS.keys[1]], activeId: null, message: 'quitada: Trabajo — no queda ninguna activa' }, 'quitada: <b>Casa</b>',

@@ -1,4 +1,4 @@
-import { APLICA } from './constantes.js';
+import { APLICA, MAXIMO_DEL_NOMBRE } from './constantes.js';
 
 export const tapar = (t) => (t.length > 12 ? `${t.slice(0, 7)}…${t.slice(-4)}` : '••••');
 
@@ -8,6 +8,7 @@ export const anadirClave = ({ keys, activeId }, { name, token, id }) => {
   const tok = token.trim();
   if (!tok) return { error: 'pega el token' };
   if (keys.some((k) => k.token === tok)) return { error: 'esa clave ya está guardada' };
+  if (name.trim().length > MAXIMO_DEL_NOMBRE) return { error: `el nombre admite como mucho ${MAXIMO_DEL_NOMBRE} caracteres` };
   const nombre = name.trim() || `Clave ${keys.length + 1}`, primera = !activeId;
   return { keys: [...keys, { id, name: nombre, token: tok }], activeId: primera ? id : activeId, message: `añadida: ${nombre}${primera ? ` (activa) — ${APLICA}` : ''}` };
 };
