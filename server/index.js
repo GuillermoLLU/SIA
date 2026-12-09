@@ -96,7 +96,7 @@ import { rutaVerAdjunto } from './asistente/ver-adjunto/rutas.js';
 import { rutaComprobarVersion } from './actualizaciones/comprobar-version/rutas.js';
 import { DatabaseSync } from 'node:sqlite';
 import { crearFoto } from './incidencias/compartido/foto.js';
-import { escrituraEnRemedy } from './incidencias/compartido/remedy.js';
+import { escrituraEnRemedy, lecturaDeRemedy } from './incidencias/compartido/remedy.js';
 import { abrirBorradores } from './incidencias/compartido/borradores.js';
 import { rutaCargarFoto } from './incidencias/cargar-foto/rutas.js';
 import { rutaVerMesa } from './incidencias/ver-mesa/rutas.js';
@@ -273,7 +273,11 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const vigiaDeJira = vigilarLosJira({ foto, fichero: path.join(fotos, 'jira-prueba.json'), jira: crearJira({ configuracion: jiraDeLosEscalados, fetch }), configuracion: jiraDeLosEscalados, registrar: console.warn });
   const conLaFoto = { foto, platform };
   // lo que escribe en Remedy: coger una issue y sus notas
-  const conRemedy = { foto, platform, enRemedy: escrituraEnRemedy(remedy, foto) };
+  const enRemedy = escrituraEnRemedy(remedy, foto);
+  const conRemedy = { foto, platform, enRemedy };
+  // las relaciones: lo que se lee de Remedy al momento (las relaciones, las de un grupo que la foto no tiene y las
+  // resueltas de hasta 3 meses) y relacionar en Remedy
+  const conRelaciones = { foto, platform, enRemedy, lectura: lecturaDeRemedy(remedy) };
   const conBorradores = { foto, platform, borradores: abrirBorradores(path.join(fotos, 'borradores.sqlite')) };
   // la cuenta de Copilot (Configuración → Proveedores IA): la suya, sin ninguna clave de GitHub en el entorno;
   // al iniciarla, los chats que la esperaban siguen
@@ -347,7 +351,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['GET teammates', rutaListarCompaneros(platform)],
     ['GET search', rutaBuscarIssue(conLaFoto)],
     ['POST next', rutaCogerSiguiente(conRemedy)],
-    ['GET :id', rutaVerIssue(conLaFoto)],
+    ['GET :id', rutaVerIssue(conRelaciones)],
     ['GET :id timeline', rutaVerSeguimiento(platform)],
     ['POST :id release', rutaDevolverALaCola(platform)],
     ['POST :id take', rutaPasarAMiMesa(conRemedy)],

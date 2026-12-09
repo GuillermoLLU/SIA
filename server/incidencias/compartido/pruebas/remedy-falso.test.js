@@ -7,7 +7,7 @@ import { createSessions } from '../../../entorno-falso/remedy/sessions.js';
 import { seedOf } from '../../../entorno-falso/remedy/seed.js';
 import { DEMO_ROWS } from '../../../entorno-falso/remedy/demo.js';
 import { createRemedyClient } from '../../../remedy/client.js';
-import { fotoDeRemedy } from '../remedy.js';
+import { escrituraEnRemedy, fotoDeRemedy, lecturaDeRemedy } from '../remedy.js';
 
 // La foto leída del Remedy falso de verdad, por red, con sus incidencias de prueba: así se comprueba que sus consultas
 // las entiende Helix como las escribe SIA
@@ -31,4 +31,14 @@ test('del Remedy falso, las del grupo con sus notas, su historial y su recurrenc
   assert.deepEqual([pendiente.center, pendiente.reason, pendiente.vendorTicket, pendiente.sisu, issues[1].sisu], ['900104', 'THIRD_PARTY_VENDOR_ACTION_REQD', 'SISUPAC-9001', false, true]);
   assert.deepEqual(pendiente.worklog.map(({ text }) => text), ['[ANALISIS] Falla la consulta al servicio de stock.', '[ESCALADO] Escalado a desarrollo en SISUPAC-9001.']);
   assert.deepEqual(pendiente.history.map(({ from, to }) => [from.status, to.status]), [['Assigned', 'In Progress'], ['In Progress', 'Pending']]);
+});
+
+test('del Remedy falso, relacionar una como hija de otra y leer al momento sus relaciones, sus incidencias y las resueltas', async (t) => {
+  const { remedy } = await remedyDePrueba(t);
+  const enRemedy = escrituraEnRemedy(remedy, { caducar: () => {} });
+  assert.equal(await enRemedy.relacionar('INC000000900003', 'INC000000900001'), true);
+  const lectura = lecturaDeRemedy(remedy, () => new Date('2026-12-05T10:00:00Z').getTime());
+  assert.deepEqual([...await lectura.relaciones(['INC000000900001', 'INC000000900003'])], [['INC000000900001', { parent: '', children: ['INC000000900003'] }], ['INC000000900003', { parent: 'INC000000900001', children: [] }]]);
+  assert.deepEqual([...(await lectura.incidencias(['INC000000900003'])).values()].map(({ id, parent }) => [id, parent]), [['INC000000900003', 'INC000000900001']]);
+  assert.deepEqual((await lectura.resueltas(7)).map(({ id, status }) => [id, status]), [['INC000000900005', 'RESOLVED']]);
 });

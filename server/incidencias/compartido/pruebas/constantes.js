@@ -26,3 +26,7 @@ export const INCIDENCIA_DE_REMEDY = {
   'Product Categorization Tier 1': 'AYS CENTRO', 'Product Categorization Tier 2': 'SGA', 'Product Categorization Tier 3': 'Expediciones', 'Product Name': 'EWMS',
   'Categorization Tier 1': 'OPERACIONAL', 'Categorization Tier 3': 'BUG DEL SISTEMA', 'Service Type': 'User Service Restoration', Resolution: 'Hecho', 'Vendor Ticket Number': 'SISUPAC-1', 'Child Request': 'INC8',
 };
+// las relaciones: una issue con su categorización de producto y su recurrencia, y esta (INC5)
+export const DE_RELACIONES = { center: '100297', priority: 'HIGH', status: 'ASSIGNED', sisu: false, reported: '2026-12-02 10:00', resolved: '', category: '',
+  categorization: { product: ['AYS BR', 'ECOM', 'PACKING'], productName: '', operational: '' }, parent: '', children: [], worklog: [] };
+export const ESTA = { ...DE_RELACIONES, id: 'INC5', text: 'INC5', reported: '2026-12-03 10:00' };

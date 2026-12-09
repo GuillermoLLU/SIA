@@ -55,7 +55,7 @@ export const desenlace =(promesa) => promesa.then(({ id }) => id, ({ status, mes
 export const fotoFija = () => crearFoto(FOTO_FIJA);
 
 // el cliente de Remedy (remedy/client.js) con su conexión y lo que responde cada formulario; apunta lo que se le pide y
-// lo que se le escribe, y cada escritura falla con su error de fallos (updateIncident, addWorklog), si lo tiene
+// lo que se le escribe, y cada escritura falla con su error de fallos (updateIncident, addWorklog, relate), si lo tiene
 export const remedyFalso = (formularios, conexion = { clave: 'http://remedy · ana' }, fallos = {}) => {
   const consultas = [];
   const escritas = [];
@@ -68,7 +68,7 @@ export const remedyFalso = (formularios, conexion = { clave: 'http://remedy · a
     if (fallos[como]) throw fallos[como];
     escritas.push([como, id, valores]);
   };
-  return { consultas, escritas, connection: () => conexion.clave, search, updateIncident: escribir('updateIncident'), addWorklog: escribir('addWorklog') };
+  return { consultas, escritas, connection: () => conexion.clave, search, updateIncident: escribir('updateIncident'), addWorklog: escribir('addWorklog'), relate: escribir('relate') };
 };
 
 // la escritura en Remedy de una foto, con el Remedy falso (sin conexión si la clave es null)
@@ -91,3 +91,33 @@ export const fotoQueSePoneAlDia = (t, issues, fallo) => {
     },
   };
 };
+
+// Lo que se lee de Remedy al momento (lecturaDeRemedy, de remedy.js), falso: las relaciones de cada incidencia (id →
+// { parent, children }; null, sin Remedy), unas incidencias (o el error con que falla) y las resueltas del periodo;
+// apunta lo que se le pide
+export const lecturaFalsa = ({ relaciones = {}, incidencias = [], resueltas = [] } = {}) => {
+  const pedidas = [];
+  const conRemedy = relaciones !== null;
+  return {
+    pedidas,
+    relaciones: async (numeros) => {
+      pedidas.push(['relaciones', numeros]);
+      return conRemedy ? new Map(numeros.map((numero) => [numero, { parent: '', children: [], ...relaciones[numero] }])) : null;
+    },
+    incidencias: async (numeros) => {
+      pedidas.push(['incidencias', numeros]);
+      if (incidencias instanceof Error) throw incidencias;
+      return new Map(incidencias.filter((i) => numeros.includes(i.id)).map((i) => [i.id, i]));
+    },
+    resueltas: async (dias) => {
+      pedidas.push(['resueltas', dias]);
+      return conRemedy ? resueltas : null;
+    },
+  };
+};
+
+// las relaciones de Remedy de unas incidencias (id → { parent, children }), como las da lecturaDeRemedy
+export const relacionesDe = (lista = {}) => new Map(Object.entries(lista).map(([id, relacion]) => [id, { parent: '', children: [], ...relacion }]));
+
+// una foto en memoria con esas issues, sin fichero: para las pruebas que corren también en la mutación (sin su t)
+export const fotoEnMemoria = (issues) => ({ leer: () => ({ taken: null, issues }), buscar: (id) => issues.find((i) => i.id === id) ?? null });
