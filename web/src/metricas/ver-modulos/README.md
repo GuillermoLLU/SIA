@@ -17,7 +17,7 @@ La pestaña «Módulos y focos» de Métricas: los módulos, centros y problemas
 ## De qué depende
 
 - No habla con el bridge: todo sale del modelo que le da la vista.
-- Compartido de métricas ([compartido](../compartido/)): los formatos (`numero` y `enPorcentaje`), el periodo en palabras (`periodoEnPalabras`), en el tooltip de «Del periodo», el título de cada sección (`seccion`), lo que más tiene (`losQueMas`) y la mezcla comparada (`mezclaComparada`), con su hoja.
+- Compartido de métricas ([compartido](../compartido/)): los formatos (`numero` y `enPorcentaje`), el periodo en palabras (`periodoEnPalabras`), en el tooltip de «Del periodo», el título de cada sección (`seccion`), lo que más tiene (`losQueMas`) y la mezcla comparada (`mezclaComparada`), con su hoja, y lo que no tiene clave (`sinClave`).
 - Compartido global: `ui/html.js` (`esc`); y, solo en las pruebas, `ui/pruebas/ayudantes-marcas.js` (`conMarca`) y, en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, `abrirSia`) y `E2E` (`ui/pruebas/constantes.js`), con un CSV inventado que carga en el bridge (`pruebas/ayudantes-e2e.js` y `pruebas/constantes-e2e.js`).
 
 La marca de major incident (`MAYOR`) es copia de la del modelo de `web/src/metrics`, que la calcula el bridge.

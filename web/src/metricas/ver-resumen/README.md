@@ -12,12 +12,12 @@ Comparar el periodo con otro no es esta pestaña: es [comparar-periodos](../comp
 
 ## Cómo se invoca
 
-`crearPestanaResumen(t)` devuelve la pestaña, que pinta su HTML con `(filas)`, las filas de lo que se mira. `t` son las herramientas comunes de las pestañas de Métricas (el modelo, los gráficos, la rejilla, la tabla, centrarse en una fila…), que crea la vista de Métricas. La composición (`web/src/main.js`, `montarMetricas`) se la pasa a la vista en `pestanas.resumen`.
+`crearPestanaResumen(t)` devuelve la pestaña, que pinta su HTML con `(filas)`, las filas de lo que se mira. `t` son las herramientas comunes de las pestañas de Métricas (el modelo, los gráficos, la rejilla, centrarse en una fila…), que crea la vista de Métricas. La composición (`web/src/main.js`, `montarMetricas`) se la pasa a la vista en `pestanas.resumen`.
 
 ## De qué depende
 
 - No habla con el bridge: todo sale del modelo que le da la vista.
-- Compartido de métricas ([compartido](../compartido/)): los formatos (`numero`, `decimal`, `enPorcentaje`, `duracion`, `conRaya` y `duracionConSigno`), el MTTR (`horasDe`, `mttrDe` e `idmttr`), las cifras de IA (`cifrasDeIa`), el rango en palabras (`rangoEnPalabras`), el selector de SISU y SGA (`sistemasComparados`, `deUnSistema` y `selectorDeSistemas`), la marca de reabierta (`REABIERTA`), los días de una antigua (`DIAS_PARA_VIEJA`) y los minutos de un día (`DIA`).
+- Compartido de métricas ([compartido](../compartido/)): los formatos (`numero`, `decimal`, `enPorcentaje`, `duracion`, `conRaya` y `duracionConSigno`), el MTTR (`horasDe`, `mttrDe` e `idmttr`), las cifras de IA (`cifrasDeIa`), el rango en palabras (`rangoEnPalabras`), el selector de SISU y SGA (`sistemasComparados`, `deUnSistema` y `selectorDeSistemas`), la marca de reabierta (`REABIERTA`), los días de una antigua (`DIAS_PARA_VIEJA`), los minutos de un día (`DIA`) y la tabla (`tabla`).
 - Compartido global: `ui/html.js` (`esc`); y, solo en las pruebas, `ui/pruebas/ayudantes-marcas.js` (`conMarca`) y, en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, `abrirSia`) y `E2E` (`ui/pruebas/constantes.js`), con un CSV inventado que carga en el bridge (`pruebas/ayudantes-e2e.js` y `pruebas/constantes-e2e.js`).
 
 La corona, A vigilar, el último mes y mes a mes salieron de `web/src/metrics/tabs/resumen.js` con la pestaña. [ver-backlog](../ver-backlog/) lleva su propia corona, que se pincha para filtrar por estado; la de aquí no filtra y lleva a Backlog. Las cifras de un periodo (`ayudantes-cifras.js`) también las usa [comparar-periodos](../comparar-periodos/), que lleva su copia. Lo que va fuera de plazo (abierta, sin pasar a En curso y pasado el plazo de su prioridad) y lo antiguo (más de 15 días abierta), en `ayudantes-plazos.js`, salen de `web/src/metrics/backlog.js` y de las herramientas comunes, que ya no los usaban; [ver-backlog](../ver-backlog/) lleva su copia. Las dos se aplican solo a lo abierto, así que no miran si lo está.
