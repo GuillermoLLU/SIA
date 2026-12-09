@@ -1,6 +1,6 @@
 # pintar-el-tema-guardado
 
-Las pantallas que salen al arrancar (el candado echado y el inicio de sesión) lo hacen antes de que exista la app y de que se aplique el tema. Para que no aparezcan con los colores de primer pintado, se adelantan con la copia de los colores del último tema que dejó [cambiar-de-tema](../cambiar-de-tema/). Sin copia, no pinta nada; con una copia estropeada, no pinta nada y la borra.
+Las pantallas que salen al arrancar (el candado echado y el inicio de sesión) lo hacen antes de que exista la app y de que se aplique el tema. Para que no aparezcan con los colores de primer pintado, se adelantan con la copia de los colores del último tema que dejó [cambiar-de-tema](../cambiar-de-tema/). Sin copia, no pinta nada; con una copia estropeada o que no trae los doce colores de un tema como texto, no pinta nada y la borra.
 
 ## Cómo se invoca
 
@@ -16,4 +16,4 @@ Pinta las variables con su copia de `pintarLasVariables` (`ayudantes-pintar.js`)
 
 ## Pruebas
 
-En `pruebas/`: la lógica pura (`reglas.test.js`: leer la copia, también vacía o estropeada), con mutantes (`mutantes.js`), y el pintado con el DOM simulado (`tema-guardado.test.js`). El e2e elige el oscuro, echa el candado, vuelve a abrir SIA y comprueba que la puerta sale ya con los colores del oscuro.
+En `pruebas/`: la lógica pura (`reglas.test.js`: leer la copia, también vacía o estropeada, y si trae todos los colores), con mutantes (`mutantes.js`), y el pintado con el DOM simulado (`tema-guardado.test.js`: con copia, sin ella, estropeada y sin los colores de un tema). El e2e elige el oscuro, echa el candado, vuelve a abrir SIA y comprueba que la puerta sale ya con los colores del oscuro.
