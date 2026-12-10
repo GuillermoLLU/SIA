@@ -41,7 +41,7 @@ test('una petición de servicio es la de su tipo, con o sin espacios; lo demás,
 });
 
 test('el nombre de producto simulado: cada producto con GESTION detrás de lo que trae, una vez y sin repetir lo que ya está', () => {
-  const filas = [...PRODUCTO, ['AYS BR', 'ECOM ZARA', 'PACKING', 'GESTION'], ['', '', '', 'X']];
+  const filas = [...PRODUCTO, ['AYS BR', 'ECOM ZARA', 'PACKING', 'GESTION'], ['AYS BR', 'ECOM CADENAS', 'PACKING', 'OTRO'], ['', '', '', 'X']];
   assert.deepEqual(conNombreSimulado(filas), [...filas,
     ['AYS BR', 'ECOM CADENAS', 'PACKING', 'GESTION'], ['AYS BR', 'ECOM CADENAS', 'ORDERS', 'GESTION'], ['AYS PL', 'ECOM ZARA', '', 'GESTION']]);
 });

@@ -1,6 +1,6 @@
 import { CATEGORIAS_DE_PETICION, MAX_RESUMEN, NOMBRE_DE_PRODUCTO_SIMULADO, SEPARADOR, TIPOS_DE_PETICION } from './constantes-categorizacion.js';
 
-export const esPeticion = (tipo) => TIPOS_DE_PETICION.has(String(tipo ?? '').trim());
+export const esPeticion = (tipo) => TIPOS_DE_PETICION.has(tipo?.trim());
 
 const claveDe = (fila) => JSON.stringify(fila);
 
