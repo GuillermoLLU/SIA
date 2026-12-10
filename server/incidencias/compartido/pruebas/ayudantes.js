@@ -38,9 +38,15 @@ export const servirComo = (t, ruta, quien = QUIEN) => servir(t, (req, res) => {
   return ruta(req, res, url.pathname.split('/').filter(Boolean), quien, url.searchParams);
 });
 
+// la base de borradores en una carpeta temporal: al acabar, primero se cierra y luego se borra la carpeta (en Windows,
+// un fichero abierto no se puede borrar)
 export const borradoresEn = (t) => {
-  const db = abrirBorradores(path.join(carpetaTemporal(t), 'borradores.sqlite'));
-  t.after(() => db.close());
+  const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'sia-incidencias-'));
+  const db = abrirBorradores(path.join(carpeta, 'borradores.sqlite'));
+  t.after(() => {
+    db.close();
+    fs.rmSync(carpeta, { recursive: true, force: true });
+  });
   return db;
 };
 
