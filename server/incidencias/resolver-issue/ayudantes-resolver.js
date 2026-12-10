@@ -4,6 +4,7 @@ import { conSusNotas } from '../compartido/notas-del-equipo.js';
 import { issueResoluble } from '../compartido/resoluble.js';
 import { comprobarEnvio } from './ayudantes.js';
 import { olvidarBorrador } from './ayudantes-borrador.js';
+import { grupoDelEscalado } from './ayudantes-grupo.js';
 import { camposDeResolver } from './ayudantes-campos.js';
 import { mensajeDeResolucion, notaDeRemedy, notasDelCierre, valoresDeResuelta } from './ayudantes-cierre.js';
 
@@ -28,15 +29,17 @@ const dejarNota = async ({ platform, enRemedy }, accessToken, id, nota) => {
 };
 
 // Confirmar Resolver: todo se comprueba otra vez y, si cumple, Resuelta en Remedy, la nota [RESOLUCION] y el mensaje al
-// centro como nota pública, y el borrador deja de hacer falta (si no se puede borrar, se queda) → { resolved, warning? }
+// centro como nota pública, y el borrador deja de hacer falta (si no se puede borrar, se queda). Si su escalado ya está
+// resuelto y hay más abiertas que dependen de él, cuáles, para seguir con el grupo → { resolved, group?, warning? }
 export const resolverIssue = async (piezas, quien, id, cuerpo) => {
   const issue = await conSusNotas(piezas, quien, await issueResoluble(piezas, quien, id));
   const envio = comprobarEnvio(issue, camposDeResolver(cuerpo));
   const mensaje = mensajeDeResolucion(envio, cuerpo.message);
+  const grupo = grupoDelEscalado(piezas.foto.leer().issues, issue, piezas.visto.estados, piezas.ahora());
   const resolved = await resolverEnRemedy(piezas.enRemedy, id, envio.note);
   const avisos = [];
   for (const nota of notasDelCierre(envio.note, mensaje)) avisos.push(await dejarNota(piezas, quien.accessToken, id, nota));
   intentarEnBorradores(piezas.borradores, (db) => olvidarBorrador(db, quien.user.id, id));
   const warning = avisos.filter(Boolean).join(' ');
-  return { resolved, ...(warning ? { warning } : {}) };
+  return { resolved, ...(grupo ? { group: grupo } : {}), ...(warning ? { warning } : {}) };
 };

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { avisoDeResuelta, estaBloqueado, mensajeDelInforme, respuestaDe } from '../ayudantes-cierre.js';
+import { avisoDeResuelta, estaBloqueado, mensajeDelInforme, respuestaDe, preguntaDelGrupo } from '../ayudantes-cierre.js';
 import { COMPROBADO } from './constantes.js';
 
 test('no se puede resolver si faltan notas del método', () => {
@@ -27,4 +27,13 @@ test('el mensaje del informe, sin los espacios a los lados de cada línea', () =
 
 test('tres saltos seguidos también son una sola línea en blanco', () => {
   assert.equal(mensajeDelInforme('a\n\n\nb'), 'a\n\nb');
+});
+
+test('la pregunta de seguir con el grupo: cuántas más dependen del escalado y cuáles, en su orden, escapadas', () => {
+  const una = preguntaDelGrupo({ key: 'ERA-1', issues: [{ id: 'INC2', text: 'PDA <sin> red' }] });
+  assert.deepEqual([una.title, una.okLabel, una.cancelLabel, una.centered], ['¿Seguir resolviendo el grupo?', 'Ir a la siguiente', 'No, volver a la mesa', true]);
+  assert.equal(una.bodyHTML, '<p class="iss-dlg-p">Hay 1 incidencia más que depende del mismo escalado, <b>ERA-1</b>, ya resuelto.</p>\n  <ol class="rv-grupo"><li><span class="rv-grupo-id">INC2</span> PDA &lt;sin&gt; red</li></ol>');
+  const dos = preguntaDelGrupo({ key: 'ERA<1>', issues: [{ id: 'INC2', text: 'a' }, { id: 'INC<3>', text: 'b' }] });
+  assert.match(dos.bodyHTML, /Hay 2 incidencias más que dependen del mismo escalado, <b>ERA&lt;1&gt;<\/b>/);
+  assert.match(dos.bodyHTML, /<li><span class="rv-grupo-id">INC2<\/span> a<\/li><li><span class="rv-grupo-id">INC&lt;3&gt;<\/span> b<\/li>/);
 });

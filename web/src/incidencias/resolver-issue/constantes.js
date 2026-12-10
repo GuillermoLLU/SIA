@@ -57,3 +57,5 @@ export const SE_GUARDA_SOLO = 'El borrador se guarda solo mientras escribes';
 export const ESTILO_DEL_PDF = `body { margin: 40px; font: 14px/1.5 Helvetica, Arial, sans-serif; color: #000; } h1 { font-size: 20px; } h2 { margin: 28px 0 10px; font-size: 16px; }
       h5 { margin: 14px 0 4px; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: #757575; } p { margin: 0 0 8px; white-space: pre-wrap; }
       .rv-rep-att { display: flex; align-items: center; gap: 10px; margin-top: 12px; } .rv-rep-att svg { width: 20px; height: 20px; } .rv-rep-att b { display: block; font-size: 13px; } .rv-rep-att small { font-size: 11px; color: #757575; }`;
+// al resolver una de un escalado ya resuelto del que dependen más: ¿seguir con el grupo? (Escape o «No»: a la mesa)
+export const PREGUNTA_DEL_GRUPO = { title: '¿Seguir resolviendo el grupo?', centered: true, okLabel: 'Ir a la siguiente', cancelLabel: 'No, volver a la mesa' };

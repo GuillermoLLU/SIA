@@ -4,6 +4,7 @@
 
 Si cumple:
 
+1. **El grupo del escalado:** si su escalado (el primer Jira de su número de proveedor) ya está resuelto según lo último que sabe el vigía de los escalados ([vigilar-los-jira](../vigilar-los-jira/)), las demás abiertas de la foto con ese mismo Jira, de quien sean, en el orden de la regla básica (las más antiguas de mayor prioridad primero): `group: { key, issues: [{ id, text }] }` (`ayudantes-grupo.js`, `grupoDelEscalado`, con el comparador de la cola y la regla básica del compartido). Sin escalado, con él sin resolver o sin más que dependan de él, no va.
 1. **En Remedy**, la incidencia pasa a Resuelta, con el motivo «acción adicional innecesaria» (`No Further Action Required`) y la nota de cierre como su resolución (Remedy la exige). Si Remedy no lo acepta, no se resuelve: ni notas ni se borra el borrador, y el error lo dice. Sin Remedy (con el CSV), no se escribe nada allí (`resolved: false`).
 2. **La nota `[RESOLUCION]`**, interna, con la nota de cierre (solo la deja Resolver), y **el mensaje de resolución al centro**, como nota pública: el que llega (`message`, el que se ha visto y quizá retocado en el informe) o, si no llega o va vacío, uno compuesto con lo escrito en cada pregunta (qué ha ocurrido, cómo se ha resuelto y qué se hará para que no se repita, bajo su título y sin las fichas de imagen), en forma de carta («Hola,» … «Gracias y un saludo,» y «Equipo de soporte»; en inglés si se eligió). Las dos quedan como notas del equipo en la base y, con Remedy, también como notas de trabajo; si Remedy no acepta una, se queda en SIA y se avisa (`warning`), sin error.
 3. El borrador deja de hacer falta y se borra con sus imágenes; si no se puede borrar, se queda, sin impedir resolver.
@@ -12,7 +13,7 @@ Lo que llega se valida y lo que no cuadra se rechaza en vez de arreglarlo: un ob
 
 | Respuesta | Cuándo |
 |---|---|
-| 200 `{ ok: true, sent: true, note: true, resolved, warning? }` | Resuelta (`resolved`: también en Remedy) |
+| 200 `{ ok: true, sent: true, note: true, resolved, group?, warning? }` | Resuelta (`resolved`: también en Remedy; `group`: las que dependen del mismo escalado, ya resuelto, para seguir con ellas) |
 | 400 «El borrador no es válido.» | No es un objeto, un texto no es texto o el paso no es del 1 al 5 |
 | 400 «Un texto pasa de 20.000 caracteres.» | Algún texto pasa de 20.000 |
 | 400 «Ese idioma no está.» | Otro idioma |

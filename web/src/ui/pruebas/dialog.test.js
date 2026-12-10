@@ -134,3 +134,12 @@ test('Enter no sale del diálogo, y cerrado ya no lo atiende', async (t) => {
   tecla(pieza('dialogo'), 'Enter');
   assert.deepEqual(fuera, ['Enter']);
 });
+
+test('el texto de cancelar se puede cambiar; cancelar da false', async (t) => {
+  conDom(t, DIALOGO);
+  relojDePrueba(t);
+  const respuesta = createDialogs(pieza('dialogo')).open({ title: '¿Devolverla?', okLabel: 'Sí', cancelLabel: 'No, sigue siendo mía' });
+  assert.deepEqual(botones(), [['lab-btn', 'No, sigue siendo mía'], ['lab-btn primary', 'Sí']]);
+  pieza('cancelar').click();
+  assert.equal(await respuesta, false);
+});

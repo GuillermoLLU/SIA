@@ -9,7 +9,7 @@ import { COMPLETO, METODO } from './constantes.js';
 // sin Remedy (con el CSV): lo hecho se queda en SIA
 const piezas = (t, issues, borradores = null, notas = []) => {
   const foto = fotoCon(t, issues);
-  return { foto, platform: plataformaFalsa({ platform_issue_claims: [], platform_issue_notes: notas }), borradores, enRemedy: enRemedyFalso(foto, null).enRemedy };
+  return { foto, platform: plataformaFalsa({ platform_issue_claims: [], platform_issue_notes: notas }), borradores, enRemedy: enRemedyFalso(foto, null).enRemedy, visto: { estados: new Map() }, ahora: () => new Date('2026-10-28T12:00:00') };
 };
 const RESUELTA = { status: 200, body: { ok: true, sent: true, note: true, resolved: false } };
 

@@ -1,7 +1,7 @@
 import { fadeOut, runPhases } from '../../ui/wizard.js';
 import { camposDe } from '../compartido/ayudantes-ventana.js';
 import { mostrarError } from './ayudantes-formulario.js';
-import { avisoDeResuelta } from './ayudantes-cierre.js';
+import { avisoDeResuelta, preguntaDelGrupo } from './ayudantes-cierre.js';
 import { fasesDeCierreHtml, fasesHtml, informeHtml, pdfHtml, resumenHtml } from './ayudantes-vista-informe.js';
 import { CIERRE_MS, IMPRESION_MS, PDF_BLOQUEADO } from './constantes.js';
 
@@ -91,11 +91,18 @@ const volverAlInforme = (r, f, p, error) => {
   mostrarError(f, error.message);
 };
 
+// Si dependen más del mismo escalado, ya resuelto, se pregunta si seguir con el grupo: sí lleva a la siguiente; no (o
+// Escape), a la mesa, como siempre
 const cerrarResuelta = async (r, f, hecho) => {
   f.closest('.iss-modal').classList.add('closing');
   await new Promise((listo) => { setTimeout(listo, CIERRE_MS); });
-  await r.alResolver();
+  if (!hecho.group) {
+    await r.alResolver();
+    return r.avisar(avisoDeResuelta(hecho));
+  }
   r.avisar(avisoDeResuelta(hecho));
+  if (await r.dialogos.open(preguntaDelGrupo(hecho.group)) === true) return r.alSeguirConElGrupo(hecho.group.issues[0].id);
+  return r.alResolver();
 };
 
 const hastaQueFalle = (resultado) => resultado.then((error) => error ?? new Promise(() => {}));

@@ -10,8 +10,8 @@ import { descargarPdf, generar, restaurarInforme } from './ayudantes-informe.js'
 import { restaurarNota } from './ayudantes-nota.js';
 import { moverA, saltarA, siguiente } from './ayudantes-pasos.js';
 
-export const crearResolver = (raiz, { api, dialogos, avisar, alResolver }) => {
-  const r = { raiz, api, dialogos, avisar, alResolver, abierta: null, imagenes: [], extras: [], alEscape: null, autoguardado: null, guardando: Promise.resolve(), ultimoCampo: null, generando: null, informeOriginal: '', ficha: null };
+export const crearResolver = (raiz, { api, dialogos, avisar, alResolver, alSeguirConElGrupo }) => {
+  const r = { raiz, api, dialogos, avisar, alResolver, alSeguirConElGrupo, abierta: null, imagenes: [], extras: [], alEscape: null, autoguardado: null, guardando: Promise.resolve(), ultimoCampo: null, generando: null, informeOriginal: '', ficha: null };
   const acciones = [
     ['[data-step-next]', (f) => siguiente(r, f)],
     ['[data-step-mark], [data-go]', (f, el) => saltarA(r, f, Number(el.dataset.stepMark ?? el.dataset.go))],

@@ -31,7 +31,7 @@ const boton = (marca, clase, texto, alPulsar) => {
   return elemento;
 };
 
-export const abrirDialogo = (overlay, onEscape, { title, bodyHTML, input = null, okLabel = 'Aceptar', alertOnly = false, centered = false }) => {
+export const abrirDialogo = (overlay, onEscape, { title, bodyHTML, input = null, okLabel = 'Aceptar', cancelLabel = 'Cancelar', alertOnly = false, centered = false }) => {
   const body = overlay.querySelector('#dialog-body');
   overlay.querySelector('#dialog-title').textContent = title;
   body.innerHTML = bodyHTML;
@@ -55,7 +55,7 @@ export const abrirDialogo = (overlay, onEscape, { title, bodyHTML, input = null,
     const dejarDeEscucharEscape = onEscape(cancelar);
     overlay.addEventListener('keydown', alTeclear);
     const ok = boton('aceptar', 'lab-btn primary', okLabel, aceptar);
-    overlay.querySelector('#dialog-actions').replaceChildren(...(alertOnly ? [] : [boton('cancelar', 'lab-btn', 'Cancelar', cancelar)]), ok);
+    overlay.querySelector('#dialog-actions').replaceChildren(...(alertOnly ? [] : [boton('cancelar', 'lab-btn', cancelLabel, cancelar)]), ok);
     overlay.hidden = false;
     (body.querySelector('input') ?? ok).focus();
   });

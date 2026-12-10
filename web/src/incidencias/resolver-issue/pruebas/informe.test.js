@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { pieza as enDialogo } from '../../../ui/pruebas/ayudantes-dialogo.js';
 import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
 import { RESUELTA, RESUELTA_EN_SIA } from '../constantes.js';
 import { error, generado, llamadasA, montar, pulsar, textoDe } from './ayudantes.js';
@@ -158,4 +159,34 @@ test('descargar el PDF abre el informe en una ventana de impresión; si el naveg
   ventana.open.mock.mockImplementation(() => null);
   await pulsar(f().querySelector('[data-pdf]'));
   assert.deepEqual(avisos, ['El navegador ha bloqueado la ventana del PDF.']);
+});
+
+// resolver con el grupo de un escalado ya resuelto: las fases de cierre hasta que la ventana se va
+const resueltaConGrupo = async (t) => {
+  const grupo = { key: 'ERA-1', issues: [{ id: 'INC2', text: 'Otra' }, { id: 'INC3', text: 'Y otra' }] };
+  const m = await generado(t, { 'POST /api/issues/INC1/resolve': () => ({ status: 200, body: { ok: true, sent: true, note: true, resolved: true, group: grupo } }) });
+  await pulsar(m.f().querySelector('[data-confirm-send]'));
+  t.mock.timers.tick(300);
+  await asentar();
+  for (let fase = 0; fase < 3; fase += 1) {
+    t.mock.timers.tick(1000);
+    await asentar();
+  }
+  t.mock.timers.tick(400);
+  await asentar();
+  return m;
+};
+
+test('resuelta la de un escalado ya resuelto del que dependen más: avisa y pregunta si seguir con el grupo; sí lleva a la siguiente', async (t) => {
+  const { avisos, resueltas, seguidas } = await resueltaConGrupo(t);
+  assert.deepEqual([avisos.at(-1), enDialogo('dialogo').hidden, enDialogo('titulo-del-dialogo').textContent, resueltas, seguidas], [RESUELTA, false, '¿Seguir resolviendo el grupo?', [], []]);
+  assert.match(enDialogo('cuerpo-del-dialogo').innerHTML, /Hay 2 incidencias más/);
+  await pulsar(enDialogo('aceptar'));
+  assert.deepEqual([seguidas, resueltas], [['INC2'], []]);
+});
+
+test('resuelta la de un escalado con grupo: «No, volver a la mesa» vuelve a la mesa, como siempre', async (t) => {
+  const { resueltas, seguidas } = await resueltaConGrupo(t);
+  await pulsar(enDialogo('cancelar'));
+  assert.deepEqual([seguidas, resueltas.length], [[], 1]);
 });

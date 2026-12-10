@@ -275,8 +275,9 @@ export const startBridge = async ({ env = process.env } = {}) => {
   // lo que escribe en Remedy: coger una issue y sus notas
   const conRemedy = { foto, platform, enRemedy: escrituraEnRemedy(remedy, foto) };
   const conBorradores = { foto, platform, borradores: abrirBorradores(path.join(fotos, 'borradores.sqlite')) };
-  // Resolver: con la escritura en Remedy, para resolverla allí
-  const conResolver = { ...conBorradores, enRemedy: conRemedy.enRemedy };
+  // Resolver: con la escritura en Remedy, para resolverla allí, y lo que sabe el vigía de los escalados, para seguir con
+  // las que dependen del mismo Jira ya resuelto
+  const conResolver = { ...conBorradores, enRemedy: conRemedy.enRemedy, visto: vigiaDeJira.visto, ahora: () => new Date() };
   // la cuenta de Copilot (Configuración → Proveedores IA): la suya, sin ninguna clave de GitHub en el entorno;
   // al iniciarla, los chats que la esperaban siguen
   const lanzarCopilot = crearLanzarCopilot({ spec: ordenDeCopilot, env: () => cleanEnv({ ...env }), spawn, isWin });

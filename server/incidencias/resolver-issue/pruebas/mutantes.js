@@ -3,7 +3,18 @@ const CR = '../ayudantes-resolver.js';
 const CT = ['./cierre.test.js'];
 const RT = ['./resolver.test.js'];
 
+const FG = '../ayudantes-grupo.js';
+const GT = ['./grupo.test.js'];
+
 export const MUTANTES = [
+  { fichero: FG, busca: "estados.get(clave)?.state !== 'resolved'", cambia: 'false', pruebas: GT },
+  { fichero: FG, busca: 'otra.id !== issue.id && ', cambia: '', pruebas: GT },
+  { fichero: FG, busca: 'ABIERTAS.has(otra.status) && ', cambia: '', pruebas: GT },
+  { fichero: FG, busca: '&& jiraKey(otra.vendorTicket)?.key === clave', cambia: '', pruebas: GT },
+  { fichero: FG, busca: '  if (!otras.length) return null;', cambia: '', pruebas: GT },
+  { fichero: FG, busca: '.sort(comparadorDe(REGLA_BASICA.criteria, ahora))', cambia: '', pruebas: GT },
+  { fichero: FG, busca: '({ id, text })) };', cambia: '({ id })) };', pruebas: GT },
+  { fichero: '../ayudantes-resolver.js', busca: '...(grupo ? { group: grupo } : {})', cambia: '...{}', pruebas: ['./resolver.test.js'] },
   { fichero: '../ayudantes-campos.js', busca: 'Number(cuerpo.step ?? 1)', cambia: '(cuerpo.step ?? 1)', pruebas: ['./campos.test.js'] },
   { fichero: '../ayudantes-campos.js', busca: 'valor !== \'string', cambia: 'valor === \'string', pruebas: ['./campos.test.js'] },
   { fichero: '../ayudantes-campos.js', busca: '] ?? \'', cambia: '] || \'', pruebas: ['./campos.test.js'] },

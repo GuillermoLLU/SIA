@@ -223,7 +223,7 @@ const montarLaMesa = (root) => {
   const carga = crearCarga(root, { api, avisar: toast, avisarDelFallo: toast.error, alEmpezar: () => mesa.pintar(), alCargar: () => mesa.ponerseAlDia() });
   const mirada = crearMirada(root, { api, avisar: toast, avisarDelFallo: toast.error, alMirar: () => mesa.ponerseAlDia() });
   const cogida = crearCogida(root, { api, avisar: toast, avisarDelFallo: toast.error, alCoger: () => mesa.ponerseAlDia(), abrirIssue: (id) => apertura.abrir(id) });
-  const resolver = crearResolver(root, { api, dialogos: dialogs, avisar: toast, alResolver: () => mesa.volverConLoNuevo(ventanas.cerrar) });
+  const resolver = crearResolver(root, { api, dialogos: dialogs, avisar: toast, alResolver: () => mesa.volverConLoNuevo(ventanas.cerrar), alSeguirConElGrupo: (id) => apertura.abrir(id) });
   const divisor = crearDivisor(root, { avisar: toast });
   const llamada = crearLlamada(root, { api, avisar: toast, alRegistrar: seguimiento.ponerseAlDia });
   const traspaso = crearTraspaso(root, { api, avisar: toast, alTraspasar: () => mesa.ponerseAlDia(), alAnotar: seguimiento.ponerseAlDia });

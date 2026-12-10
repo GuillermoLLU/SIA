@@ -6,12 +6,14 @@ import { resolverIssue } from '../ayudantes-resolver.js';
 import { COMPLETO, METODO } from './constantes.js';
 
 // todo de mentira y apuntando lo que se hace: la foto, la base, Remedy y la BBDD de borradores
-const piezas = ({ issues = [issue('INC1', { assignee: 'Ana López', worklog: METODO })], remedy = true, fallos = {} } = {}) => {
+const piezas = ({ issues = [issue('INC1', { assignee: 'Ana López', worklog: METODO })], remedy = true, fallos = {}, estados = new Map() } = {}) => {
   const hecho = [];
   return {
     hecho,
     piezas: {
-      foto: { buscar: (id) => issues.find((i) => i.id === id) ?? null },
+      foto: { buscar: (id) => issues.find((i) => i.id === id) ?? null, leer: () => ({ issues }) },
+      visto: { estados },
+      ahora: () => new Date('2026-10-28T12:00:00'),
       platform: { rpc: async (jwt, funcion, argumentos) => { if (funcion === 'platform_add_issue_note') hecho.push(['base', jwt, argumentos]); return []; } },
       enRemedy: {
         cambiar: async (id, valores) => { if (fallos.cambiar) throw fallos.cambiar; hecho.push(['cambiar', id, valores]); return remedy; },
@@ -69,4 +71,13 @@ test('la nota de resolución ya escrita vale si no se escribe otra, también en 
   const { piezas: p, hecho } = piezas({ issues: [issue('INC1', { assignee: 'Ana López', worklog: [...METODO, { at: '2026-10-28 11:00', who: 'ANA', text: '[RESOLUCION] Se libera' }] })] });
   await resolverIssue(p, QUIEN, 'INC1', { ...COMPLETO, note: '' });
   assert.deepEqual([hecho[0][2].Resolution, hecho[1][2].p_body], ['Se libera', 'Se libera']);
+});
+
+test('con su escalado ya resuelto, las demás que dependen de él, para seguir con el grupo; sin resolver, no', async () => {
+  const conEscalado = (id, cambios) => issue(id, { vendorTicket: 'ERA-1', status: 'PENDING', ...cambios });
+  const issues = [conEscalado('INC1', { assignee: 'Ana López', worklog: METODO }), conEscalado('INC2', { text: 'Otra' }), issue('INC3')];
+  const resuelto = piezas({ issues, estados: new Map([['ERA-1', { state: 'resolved' }]]) });
+  assert.deepEqual(await resolverIssue(resuelto.piezas, QUIEN, 'INC1', COMPLETO), { resolved: true, group: { key: 'ERA-1', issues: [{ id: 'INC2', text: 'Otra' }] } });
+  const abierto = piezas({ issues, estados: new Map([['ERA-1', { state: 'open' }]]) });
+  assert.deepEqual(await resolverIssue(abierto.piezas, QUIEN, 'INC1', COMPLETO), { resolved: true });
 });

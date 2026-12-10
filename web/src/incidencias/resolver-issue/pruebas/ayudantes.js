@@ -20,9 +20,10 @@ export const preparar = (t, rutas = {}, inicio = INICIO) => {
   const llamadas = redFalsa(t, { 'GET /api/issues/INC1/resolve': () => ({ status: 200, body: inicio }), 'PUT /api/issues/INC1/draft': () => ({ status: 200, body: { at: AT } }), ...rutas });
   const avisos = [];
   const resueltas = [];
+  const seguidas = [];
   const raiz = document.querySelector(conMarca('mesa'));
-  montado.resolver = crearResolver(raiz, { api: createApi(API_BASE, () => ({})), dialogos: createDialogs(document.querySelector(conMarca('dialogo'))), avisar: (texto) => avisos.push(texto), alResolver: () => resueltas.push(avisos.length) });
-  return { ventana, raiz, resolver: montado.resolver, llamadas, avisos, resueltas, f: () => raiz.querySelector('[data-act-form="resolve"]') };
+  montado.resolver = crearResolver(raiz, { api: createApi(API_BASE, () => ({})), dialogos: createDialogs(document.querySelector(conMarca('dialogo'))), avisar: (texto) => avisos.push(texto), alResolver: () => resueltas.push(avisos.length), alSeguirConElGrupo: (id) => seguidas.push(id) });
+  return { ventana, raiz, resolver: montado.resolver, llamadas, avisos, resueltas, seguidas, f: () => raiz.querySelector('[data-act-form="resolve"]') };
 };
 
 export const montar = async (t, { rutas = {}, inicio = INICIO, enlace = null } = {}) => {
