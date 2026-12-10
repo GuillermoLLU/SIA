@@ -1,0 +1,31 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { abrirSia } from '../../../ui/pruebas/ayudantes-e2e.js';
+import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
+import { E2E } from '../../../ui/pruebas/constantes.js';
+import { conFoto, notasEnviadas } from './ayudantes-e2e.js';
+import { NOTA_E2E, QUIEN_ESCRIBE } from './constantes-e2e.js';
+
+test('Escribir una nota en Seguimiento: sin nota dice que falta; pública y con etiqueta, con doble clic, la deja una sola vez, avisa y la barra vuelve a interna; Escape cierra un menú', E2E, async (t) => {
+  const { pagina, errores } = await abrirSia(t, { usuario: QUIEN_ESCRIBE, entorno: conFoto });
+  await pagina.click('[data-id="INC1"]');
+  await pagina.click('[data-wtab="notes"]');
+  await pagina.click(conMarca('enviar-la-nota'));
+  await pagina.waitForSelector(`${conMarca('error-de-la-nota')}:not([hidden])`);
+  await pagina.fill(conMarca('la-nota'), NOTA_E2E);
+  assert.equal(await pagina.isHidden(conMarca('error-de-la-nota')), true);
+  await pagina.click('[data-vis-pick]');
+  await pagina.click('[data-set-vis="public"]');
+  await pagina.click('[data-tag-pick]');
+  await pagina.click('[data-set-tag="ANALISIS"]');
+  const enviadas = notasEnviadas(pagina);
+  await pagina.dblclick(conMarca('enviar-la-nota'));
+  await pagina.waitForSelector(`${conMarca('aviso')}:not([hidden])`);
+  await pagina.waitForSelector('[data-note-form][data-visibility="internal"][data-tag=""]');
+  assert.equal(await pagina.inputValue(conMarca('la-nota')), '');
+  await pagina.click('[data-vis-pick]');
+  await pagina.waitForSelector('[data-vis-menu]:not([hidden])');
+  await pagina.keyboard.press('Escape');
+  await pagina.waitForSelector('[data-vis-menu]', { state: 'hidden' });
+  assert.deepEqual([enviadas, errores], [[{ body: NOTA_E2E, visibility: 'public', tag: 'ANALISIS' }], []]);
+});

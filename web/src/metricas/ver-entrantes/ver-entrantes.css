@@ -1,0 +1,13 @@
+.mt-svg .mt-hit { fill: transparent; }
+.mt-svg .mt-hit:hover { fill: color-mix(in srgb, var(--text) 6%, transparent); }
+.mt-svg rect.mt-dn-asig { fill: var(--mt-dn-asig); } .mt-svg rect.mt-dn-prov { fill: var(--mt-dn-prov); } .mt-svg rect.mt-dn-cli { fill: var(--mt-dn-cli); }
+.mt-svg rect.mt-fl-res { fill: var(--mt-c0); } i.mt-fl-res { background: var(--mt-c0); }
+.mt-view { --mt-fl-bkl: #6250d6; } :root[data-mode="dark"] .mt-view { --mt-fl-bkl: #9085e9; }
+.mt-svg rect.mt-fl-bkl { fill: var(--mt-fl-bkl); } i.mt-fl-bkl { background: var(--mt-fl-bkl); }
+.mt-fl-tg { display: inline-flex; align-items: center; padding: 1px 6px; margin: -1px -6px; font: inherit; color: inherit; background: none; border: 1px solid transparent; cursor: pointer; }
+.mt-fl-tg:hover { border-color: var(--mt-line); background: var(--mt-soft); }
+.mt-fl-tg.mt-off { opacity: .45; } .mt-fl-tg.mt-sel { font-weight: 650; border-color: var(--accent); }
+.mt-svg rect.mt-off { opacity: .25; }
+.mt-fl-tg.mt-off i { background: transparent !important; outline: 1.5px solid var(--mt-line); outline-offset: -1.5px; }
+.mt-view table.mt-led2 td.mt-warn { font-weight: 650; color: color-mix(in srgb, #c98a2b 70%, var(--text)); background: color-mix(in srgb, #c98a2b 16%, var(--mt-card)); }
+.mt-warn { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; background: color-mix(in srgb, var(--mt-bad) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--mt-bad) 40%, transparent); }

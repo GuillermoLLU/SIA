@@ -4,14 +4,14 @@
 // clic, el periodo es ese mes entero; un día fija ese extremo. Lo usan Métricas y Equipo soporte; los eventos, en period-panel.js. m: el modelo (model.js), que guarda
 // el periodo como un rango de minutos (S.d0, S.d1; d1 excluido) y lo limita a lo cargado (setPeriod). Los meses van
 // numerados desde el enero del primer año de los datos.
-import { MONTHS, dmy } from './format.js';
-import { DAY } from './rules.js';
+import { fechaCorta as dmy } from '../metricas/compartido/ayudantes-formato.js';
+import { MESES as MONTHS } from '../metricas/compartido/constantes-formato.js';
+import { DIA as DAY } from '../metricas/compartido/constantes-tiempo.js';
+import { periodoEnPalabras as periodLabel } from '../metricas/compartido/ayudantes-periodo.js';
 
 const WEEK = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 const SIDES = { from: 'Desde', to: 'Hasta' };
 
-// «01/10/2026 – 13/10/2026»
-export const periodLabel = (m) => `${dmy(m.BASE + m.S.d0 * 6e4)} – ${dmy(m.BASE + (m.S.d1 - 1) * 6e4)}`;
 // «13 días»
 export const daysLabel = (m) => { const n = Math.round((m.S.d1 - m.S.d0) / DAY); return `${n} ${n === 1 ? 'día' : 'días'}`; };
 // la cabecera del panel: «01/10/2026 – 13/10/2026 · 13 días»
@@ -44,8 +44,6 @@ export const PRESETS = [
   ['fy', 'Año fiscal', (m) => [m.START_D, m.END_D]],
   ['all', 'Todo', (m) => [m.MIN_D, m.END_D]],
 ];
-// Las que se ofrecen como fechas rápidas (quick-bar.js, presetPick): sin «Este mes» ni «Mes pasado», que se eligen en el
-// calendario (doble clic en un mes) y siguen en PRESETS para comparar periodos (cmpOptions).
 export const QUICK_PRESETS = PRESETS.filter(([k]) => k !== 'month' && k !== 'prev');
 export const presetRange = (m, key) => PRESETS.find(([k]) => k === key)?.[2](m) || null;
 // la fecha rápida que coincide con el periodo de ahora (la primera, si coinciden varias), o null
@@ -63,21 +61,6 @@ export const prevRange = (m) => {
   const a = Math.max(whole ? m.minuteOf(k0 - (k1 - k0 + 1)) : d0 - (d1 - d0), m.MIN_D), b = d0;
   return a < b ? [a, b] : null;
 };
-// «01/10/2026 – 08/10/2026» de un rango [d0, d1)
-export const rangeLabel = (m, [a, b]) => `${dmy(m.BASE + a * 6e4)} – ${dmy(m.BASE + (b - 1) * 6e4)}`;
-
-// Los periodos que se pueden comparar uno con otro (el Resumen, «Comparar»): [clave, nombre, rango [d0, d1) o null].
-// El actual (el de arriba) y el anterior (prevRange), las fechas rápidas y cada mes cargado, del más reciente al más
-// antiguo. Cada rango, limitado a lo cargado; sin datos, null.
-export const cmpOptions = (m) => {
-  const clamp = (r) => { if (!r) return null; const a = Math.max(m.MIN_D, r[0]), b = Math.min(m.END_D, r[1]); return a < b ? [a, b] : null; };
-  const months = [];
-  for (let k = m.LASTM; k >= m.monthAt(m.MIN_D); k--) months.push([`m:${k}`, m.monthName(k), wholeMonth(m, k)]);
-  return [['cur', 'Periodo actual', [m.S.d0, m.S.d1]], ['prev', 'Periodo anterior', prevRange(m)],
-    ...PRESETS.filter(([k]) => k !== 'all').map(([k, l, f]) => [`p:${k}`, l, f(m)]), ...months].map(([k, l, r]) => [k, l, clamp(r)]);
-};
-export const cmpRange = (m, key) => cmpOptions(m).find(([k]) => k === key)?.[2] ?? null;
-export const cmpName = (m, key) => cmpOptions(m).find(([k]) => k === key)?.[1] ?? key;
 
 // el día (sus 00:00) de cada extremo del periodo
 export const sideDay = (m, side) => (side === 'from' ? m.S.d0 : m.S.d1 - DAY);

@@ -1,0 +1,47 @@
+import { esc } from '../../ui/html.js';
+import { SIN_CANDADO } from './constantes.js';
+import { problemaPin } from './ayudantes-pin.js';
+
+export const cuerpoElegirPin = (largo, error) => `<p>Aún no tienes PIN. Es el que pedirá SIA para volver a mostrar la pantalla.</p>
+        <input class="settings-input" id="lock-dlg-1" data-marca="pin" type="password" inputmode="numeric" placeholder="PIN (${esc(largo)} dígitos)" autocomplete="new-password" />
+        <input class="settings-input" id="lock-dlg-2" data-marca="repetir-pin" type="password" inputmode="numeric" placeholder="repite el PIN" autocomplete="new-password" />
+        <p class="dialog-note">Podrás cambiarlo en Configuración → Seguridad.</p>
+        ${error ? `<div class="link-form-err" data-marca="motivo">${esc(error)}</div>` : ''}`;
+
+const elegirPin = async (dialogs, largo) => {
+  let error = '';
+  for (;;) {
+    if (!await dialogs.open({ title: 'Elige tu PIN de bloqueo', okLabel: 'Guardar y bloquear', centered: true, bodyHTML: cuerpoElegirPin(largo, error) })) return null;
+    const pin = document.getElementById('lock-dlg-1').value;
+    error = problemaPin(pin, document.getElementById('lock-dlg-2').value, largo);
+    if (!error) return pin;
+  }
+};
+
+const leerEstado = async (api, dialogs) => {
+  try {
+    return await api('/lock');
+  } catch (error) {
+    dialogs.alert('No se puede bloquear', error.status === 404 ? SIN_CANDADO : esc(error.message));
+    return null;
+  }
+};
+
+const echarCandado = async (api, dialogs, estado) => {
+  const pin = estado.hasKey ? null : await elegirPin(dialogs, estado.len);
+  if (!estado.hasKey && !pin) return false;
+  try {
+    await api('/lock/on', { method: 'POST', ...(pin ? { body: { key: pin } } : {}) });
+    return true;
+  } catch (error) {
+    dialogs.alert('No se pudo bloquear', esc(error.message));
+    return false;
+  }
+};
+
+export const bloquear = async ({ api, dialogs, puerta, alDesbloquear }) => {
+  const estado = await leerEstado(api, dialogs);
+  if (!estado || !(await echarCandado(api, dialogs, estado))) return;
+  await puerta.abrir({ largo: estado.len });
+  alDesbloquear();
+};

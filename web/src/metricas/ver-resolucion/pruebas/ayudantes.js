@@ -1,0 +1,52 @@
+import { crearPestanaResolucion } from '../ver-resolucion.js';
+import { COLUMNAS, LADO, MESES, NOMBRES, PRIORIDADES, TODAS, TRAMOS_DE_TIEMPO } from './constantes.js';
+
+const agrupar = (C) => (dim, filas, conFilas) => {
+  const grupos = new Map();
+  for (const i of filas) {
+    if (!grupos.has(C[dim][i])) grupos.set(C[dim][i], { k: C[dim][i], n: 0, rows: conFilas ? [] : null });
+    grupos.get(C[dim][i]).n++;
+    grupos.get(C[dim][i]).rows?.push(i);
+  }
+  return [...grupos.values()].sort((a, b) => b.n - a.n);
+};
+
+const parteDe = (filas, cumple) => (filas.length ? filas.filter(cumple).length / filas.length : null);
+
+const cifrasDe = (C) => (filas) => {
+  const r = filas.filter((i) => C.res[i] >= 0);
+  return { n: filas.length, resolved: r.length, avg: r.length ? r.reduce((s, i) => s + C.res[i], 0) / r.length : null, mx: r.length ? Math.max(...r.map((i) => C.res[i])) : null,
+    d1: parteDe(r, (i) => C.res[i] < 1440), d7: parteDe(r, (i) => C.res[i] >= 1440 && C.res[i] < 10080), d15: parteDe(r, (i) => C.res[i] >= 10080 && C.res[i] < 21600), w7: parteDe(r, (i) => C.res[i] >= 10080),
+    vend: parteDe(r, (i) => C.fl[i] & 131072), rt: [r.length * 10, r.length * 20, r.length * 5, r.length * 3, r.length] };
+};
+
+const modeloDePrueba = ({ lados = [{ company: 0 }, null], porCabeza = false, columnas = COLUMNAS, lado = LADO, meses = MESES, elegido = [] } = {}) => ({
+  C: columnas, MONTH: meses, S: { sides: lados, from: 1, to: 4 }, LASTM: 4, PRIOS: [1, 2, 9], DI: { prio: PRIORIDADES }, NAMES: () => NOMBRES, monthName: (k) => `mes ${k}`,
+  CMP: () => lados[1] !== null, perHead: () => porCabeza, heads: (k) => new Set(k ? [1, 2] : [1, 2, 3]),
+  bySide: (filas) => [filas.filter((i) => lado[i] === 0), filas.filter((i) => lado[i] === 1), []],
+  stats: cifrasDe(columnas), group: agrupar(columnas), widen(filas, dimensiones) { this.ancho = [...(this.ancho ?? []), ...dimensiones]; return filas; }, rows: () => columnas.tb.map((_, i) => i),
+  isSel: (dim, k) => elegido.includes(`${dim}:${k}`),
+  DIMS: { tb: { get: (i) => columnas.tb[i], label: (k) => TRAMOS_DE_TIEMPO[k] }, mo: { label: (k) => `Módulo ${k}` }, tj: { get: (i) => [columnas.tj[i]] } },
+});
+
+const herramientasDePrueba = (m) => ({
+  m,
+  ch: {
+    card: (titulo, cuerpo, o) => `<card «${titulo}» ${o.span} sub=«${o.sub ?? ''}»>${cuerpo}</card>`,
+    kpi: (nombre, valor, nota) => `<kpi «${nombre}» ${valor} «${nota}»>`,
+    kpis: (...partes) => `<kpis>${partes.join('')}</kpis>`,
+    kpiCo: (nombre, cifras, formato, o) => `<kpico «${nombre}» ${cifras.map((c) => `${formato(c)}·${o.val(c)}`).join(' ')} mejor=${o.better ?? ''} «${o.note}» ${(o.names ?? []).join('/')}>`,
+    scorecard: (dim, grupos, o) => `<ficha ${dim} ${o.id} ${grupos.map(([g, c]) => `${g}:${c}`).join(';')} filas=${o.rows} ${o.refLabel} ${o.title} saltos=${[0, 1].filter(o.skip)} ${o.n.join('/')}>`,
+  },
+  name: (k) => NOMBRES[k],
+  grid: (...partes) => `<grid>${partes.join('')}</grid>`,
+  ask: (pestana, texto) => `<ask ${pestana} ${texto}>`,
+  focusCls: (filtro) => `foco-${filtro}`,
+  escd: (i) => (m.C.fl[i] & 131072) !== 0,
+  solved: (i) => m.C.tb[i] < 8,
+});
+
+export const pintar = (opciones = {}, filas = TODAS) => {
+  const m = modeloDePrueba(opciones);
+  return { m, html: crearPestanaResolucion(herramientasDePrueba(m))(filas) };
+};

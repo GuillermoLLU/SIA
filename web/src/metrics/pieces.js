@@ -1,8 +1,4 @@
 // Piezas de HTML que comparten varias tablas de las Métricas (sin DOM).
-import { esc } from '../ui/html.js';
-
-// La celda del título de un bloque de filas: va en la primera fila del bloque y abarca todas las suyas.
-export const blockHead = (head, note, n) => `<th class="mt-gl" rowspan="${n}">${esc(head)}${note ? `<small>${esc(note)}</small>` : ''}</th>`;
 
 // Filas sueltas donde cada { head, note } abre un bloque → [{ head, note, rows }]; las de antes del primero, sin bloque.
 export const blocksOf = (rowsDef) => {

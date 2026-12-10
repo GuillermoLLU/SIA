@@ -20,17 +20,17 @@ el [README](../README.md).
    SQL Editor: `select platform.grant_admin('email');`.
 4. Montar la base de conocimiento (otro proyecto Supabase): ejecutar en su
    SQL Editor el esquema con una clave de dueño nueva
-   (`node server/base/schema-sql.js <clave>` lo imprime, con las skills
-   comunes) y, en el SQL Editor de la instancia,
+   (`node scripts/conocimiento/sql-de-montaje/sql-de-montaje.js <clave>` lo
+   imprime, con las skills comunes) y, en el SQL Editor de la instancia,
    `select platform.set_knowledge_base('Nombre', 'https://<ref>.supabase.co', 'sb_publishable_…', '<clave>');`.
-5. Comprobar con **`scripts/platform-tests/verify.sql`** (todo en OK).
+5. Comprobar con **`scripts/instancia/montar-instancia/verify.sql`** (todo en OK).
 
 Endurecimiento recomendado en el panel de Supabase: registro público cerrado,
 contraseñas de 6 caracteres o más, SSL obligatorio y claves legacy
 desactivadas. Las pruebas del SQL: `npm run test:platform` (Docker).
 
 Una base de conocimiento con un esquema anterior no deja ver nada hasta que
-se vuelve a ejecutar su SQL (`node server/base/schema-sql.js`).
+se vuelve a ejecutar su SQL (`scripts/conocimiento/sql-de-montaje`).
 
 ## Equipo, roles, vistas y reglas
 
@@ -74,7 +74,7 @@ Quien tiene la vista **Backlog** ve la cola del equipo de sus orígenes (SGA,
 SISU, según su conocimiento): las issues de la foto que nadie tiene (sin responsable en Remedy ni cogidas en SIA), en el
 orden de una **regla de priorización**. Una regla es un nombre y una lista
 ordenada de criterios de un catálogo cerrado (`platform.known_criteria()`; qué
-hace cada uno, en `server/issues/queue.js`): el primero manda y los demás
+hace cada uno, en `server/incidencias/compartido/constantes-criterios.js`): el primero manda y los demás
 desempatan; a igualdad, la más antigua primero. La **Regla básica**, la del
 equipo, viene de serie en `platform.priority_rules` (`builtin`): se ajusta
 en Priorización, no se borra. Las demás las crea el equipo en Configuración →

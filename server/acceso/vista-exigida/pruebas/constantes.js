@@ -1,0 +1,32 @@
+export const CON_VISTA = [
+  ['/api/admin/projects', 'GET', 'admin'],
+  ['/api/admin', 'POST', 'admin'],
+  ['/api/links', 'POST', 'links'],
+  ['/api/links/x', 'DELETE', 'links'],
+  ['/api/issues', 'GET', 'issues'],
+  ['/api/backlog', 'GET', 'backlog'],
+  ['/api/metrics', 'GET', 'metrics'],
+  ['/api/metrics/update', 'POST', 'metrics'],
+  ['/api/drafts', 'GET', 'lab'],
+  ['/api/groups/g1', 'PUT', 'lab'],
+  ['/api/skills/x', 'DELETE', 'lab'],
+  ['/api/skills/publish', 'POST', 'lab'],
+  ['/api/users', 'GET', 'people'],
+  ['/api/knowledge/bases', 'GET', 'people'],
+];
+export const SIN_VISTA = [
+  ['/api/admin/check', 'GET'],
+  ['/api/skills', 'GET'],
+  ['/api/skills/x', 'GET'],
+  ['/api/skills/x', 'PUT'],
+  ['/api/bases', 'GET'],
+  ['/api/config', 'PUT'],
+  ['/api/access/projects', 'GET'],
+  ['/api/version', 'GET'],
+  ['/api/uploads/a.png', 'GET'],
+  ['/api/constructor', 'GET'],
+  ['/api/__proto__', 'GET'],
+  ['/api/toString', 'GET'],
+  ['/api', 'GET'],
+];
+export const TODAS = ['admin', 'links', 'issues', 'backlog', 'metrics', 'lab', 'people', 'chat'];

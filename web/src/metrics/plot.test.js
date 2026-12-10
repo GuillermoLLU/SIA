@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createModel } from './model.js';
 import { data } from './fixture.js';
-import { periodSeries, monthTicks, dayTicks, lineScale, dayScale, scorecardOrder, shownRows, heatCounts, matrixCounts, groupMax, LINE_MIN } from './plot.js';
+import { periodSeries, monthTicks, dayTicks, lineScale, scorecardOrder, shownRows, heatCounts, matrixCounts, groupMax, LINE_MIN } from './plot.js';
 
 const BOX = { W: 100, H: 50, L: 10, R: 10, T: 5, B: 5 };
 
@@ -30,14 +30,6 @@ test('la escala de una gráfica: el máximo con un 10 % de aire, los puntos repa
   assert.deepEqual([x(0), x(3)], [10, 90]);
   assert.deepEqual([y(0), y(max)], [45, 5]);
   assert.equal(lineScale([null], 1, BOX).max, 1e-9 * 1.1);
-});
-
-test('la escala del día: cada hora en el centro de su franja y las franjas de los turnos', () => {
-  const { max, x, edge, band } = dayScale([{ v: [0, 5] }, { v: [1, 0] }], BOX);
-  assert.ok(Math.abs(max - 5.5) < 1e-9);
-  assert.ok(Math.abs(x(0) - (10 + 0.5 * 80 / 24)) < 1e-9);
-  assert.deepEqual([edge(0), edge(24)], [10, 90]);
-  assert.deepEqual(band(0, 12), { x: 10, width: 40 });
 });
 
 test('el orden de una ficha: lo que tiene pocas incidencias va al final al ordenar por cómo se atiende', () => {

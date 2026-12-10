@@ -1,0 +1,7 @@
+.mt-loading {
+  --mt-soft: color-mix(in srgb, var(--text) 7%, var(--mt-card));
+}
+.mt-load-steps li.mt-done { color: var(--text); }
+.mt-load-steps li.mt-done i { background: var(--accent); border-color: var(--accent); }
+.mt-load-cancel { margin-top: 14px; height: 30px; padding: 0 14px; font-size: 13px; }
+.mt-load-cancel:disabled { opacity: .6; cursor: progress; }

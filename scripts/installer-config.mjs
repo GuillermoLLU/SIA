@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseCertsConfig } from '../server/platform/config.js';
+import { parseCertsConfig } from '../server/shared/instance-config.js';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 let file = null;

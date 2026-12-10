@@ -1,0 +1,10 @@
+export const REGLA_NUEVA = { id: null, name: '', criteria: [] };
+export const DE_CODIGO = 'basic';
+export const RUTA = '/backlog/rules';
+export const SIN_NOMBRE = 'Nueva regla';
+export const CREADA = 'Regla creada';
+export const GUARDADA = 'Regla guardada';
+export const BORRADA = 'Regla borrada';
+export const AL_DEJARLA = ['Cambios sin guardar', '<p class="dlg-lead">Si cambias de regla se pierden los cambios de esta.</p>', 'Descartar cambios'];
+export const AL_BORRARLA = '<p class="dlg-lead">Quien la tenga pasará a la regla básica.</p>';
+export const BORRAR = 'Borrar';

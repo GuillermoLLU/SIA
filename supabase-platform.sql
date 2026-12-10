@@ -85,15 +85,13 @@ create schema if not exists platform;
 revoke all on schema platform from public, anon, authenticated;
 
 -- Las vistas que existen (una más = añadirla aquí, en web/src/users/views.js con su etiqueta y su
--- icono y, si abre rutas propias, en viewsForRoute de server/auth/views.js). Administrador las
+-- icono y, si abre rutas propias, en server/acceso/vista-exigida/constantes.js). Administrador las
 -- tiene siempre todas.
 create or replace function platform.known_views() returns text[]
 language sql immutable set search_path = '' as $$
   select array['chat', 'issues', 'backlog', 'metrics', 'links', 'lab', 'admin', 'people']
 $$;
 
--- Los criterios con que se ordena el backlog. Una regla de priorización es una
--- lista ordenada de ellos; qué hace cada uno, en server/issues/queue.js.
 create or replace function platform.known_criteria() returns text[]
 language sql immutable set search_path = '' as $$
   select array['recent', 'prio', 'month', 'severity', 'critical', 'high', 'medium', 'low', 'age', 'sisu', 'sga']

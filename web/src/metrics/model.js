@@ -1,29 +1,25 @@
-// Las Métricas en memoria (sin DOM): los datos que calcula el bridge
-// (server/metrics/dataset.js), lo que se deriva de cada issue, los filtros
-// y los indicadores de cualquier grupo de issues.
-import { MONTHS, DOWS, nice, title, dur } from './format.js';
+import { enEspanol as nice, comoTitulo as title, duracion as dur } from '../metricas/compartido/ayudantes-formato.js';
+import { MESES as MONTHS } from '../metricas/compartido/constantes-formato.js';
 import { SHIFTS, SHIFT_HOURS, DAYS, slotOf, weekendOf, typeOf, slotsIn, carry, shiftWork } from './shifts.js';
-import { IA_MARKS, IA_NAMES, iaKind } from './ia.js';
+import { IA_NAMES } from './ia.js';
 import { SISU_SHIFTS, SISU_SHIFT_HOURS, shiftOf as sisuShiftOf } from './sisu-shifts.js';
+import { DIAS_DE_LA_SEMANA as DOWS } from './format-constants.js';
+import { MARCAS_DE_IA as IA_MARKS } from '../metricas/compartido/constantes-ia.js';
+import { tipoDeIa as iaKind } from '../metricas/compartido/ayudantes-ia.js';
+import { REABIERTA as REOPENED } from '../metricas/compartido/constantes-marcas.js';
+import { DIAS_DE_ACTIVIDAD as ACTIVE_DAYS, EMPRESAS as COMPANIES } from '../metricas/compartido/constantes-lados.js';
+import { TARJETAS as CARDS } from '../metricas/compartido/constantes-tarjetas.js';
 
-export const COMPANIES = ['Indra', 'T-Systems', 'Sin asignar / fuera'];
-// ámbitos (server/metrics/remedy.js, SCOPE): los filtros de Remedy con los que el equipo de Indra ve su backlog
 export const SCOPE = { OUT: 0, SGA: 1, SISU: 2, REQUEST: 3 };
 // de quién son esas búsquedas: lo que cae en ellas (SGA, SISU o PRIO) y no tiene técnico es de Indra (TEAM): cuenta
 // en su lado en todas las pestañas, como en Equipo soporte
 export const SEARCH_OWNER = 0;
-// Marcas de una issue: los bits de server/metrics/remedy.js (FLAG). Las de IA, en ia.js.
-export const MAJOR = 256;
 const PRIO = 2, NO_RESOLUTION = 32768;
-export const REOPENED = 512;
 // escalada (#48): ha estado en Pendiente con motivo Third Party Vendor Action Reqd, tenga o no ticket
-export const THIRD_PARTY = 131072;
-// cerrada en Remedy con su Jira aún abierto (server/metrics/escalation.js, jiraOpen): su Tesc, hasta la resolución en
-// Remedy (resolution.js, tescOf)
-export const JIRA_OPEN = 524288;
+const THIRD_PARTY = 131072;
 export const isEscalated = (C, i) => (C.fl[i] & THIRD_PARTY) !== 0;
-// mal escalada: algún Jira suyo se descartó o pasó de un equipo a otro (server/metrics/escalation.js, misrouted)
-export const MISROUTED = 2097152, JIRA_DISCARDED = 4194304, JIRA_MOVED = 8388608;
+const MISROUTED = 2097152;
+export const JIRA_DISCARDED = 4194304, JIRA_MOVED = 8388608;
 // SISU o SGA, por el módulo (como lo reparte el equipo): estos módulos son de SISU; el resto, de SGA. Es otra cosa que
 // las tarjetas (CARDS), que salen de los filtros de Remedy.
 const SISU_MODULES = new Set(['PACKING', 'ORDERS', 'DEVOLUCION PRODUCTO', 'SORTING', 'INBOUND', 'STOCK', 'WAVES', 'PERFORMANCE', 'PICKING', 'SISU',
@@ -31,13 +27,8 @@ const SISU_MODULES = new Set(['PACKING', 'ORDERS', 'DEVOLUCION PRODUCTO', 'SORTI
 const SYSTEMS = ['SISU', 'SGA'];
 // Tarjetas: como reconoce el equipo su trabajo. SGA y SISU, por los filtros de Remedy (ámbito); PRIO, por la
 // etiqueta de priorizada por negocio, que va además de su SGA o SISU. 3: sin tarjeta.
-export const CARDS = ['SGA', 'SISU', 'PRIO', 'Sin tarjeta'];
 
-// Situación de cada issue, como la mira el equipo: abierta en curso; en Asignada sin tocar (ningún cambio de
-// estado desde que se abrió ni ticket de tercero) o devuelta a Asignada (ya se trabajó antes); en espera
-// (Pendiente) de un tercero, del cliente o por otro motivo; o cerrada.
-// Los motivos que son esperar a un tercero o al cliente vienen con los datos (server/metrics/states.js).
-export const SITUATIONS = ['En curso', 'Sin tocar', 'Devuelta a Asignada', 'Espera tercero', 'Espera cliente', 'Espera otro motivo', 'Cerrada'];
+const SITUATIONS = ['En curso', 'Sin tocar', 'Devuelta a Asignada', 'Espera tercero', 'Espera cliente', 'Espera otro motivo', 'Cerrada'];
 
 // Tramos de tiempo de resolución y de antigüedad (minutos).
 const TTR_NAMES = ['< 1 h', '1–4 h', '4–8 h', '8–24 h', '24–72 h', '72–168 h', '168–720 h', '> 720 h', 'Sin resolver'];
@@ -57,17 +48,15 @@ const SLA_NAMES = ['Dentro del SLA', 'Hasta el doble del SLA', 'Del doble a 5 ve
 // Cuándo pasa a En curso, en tramos que caen justo en los plazos del SLA (15 min, 45 min, 2 h y 8 h): lo dentro del
 // plazo de una prioridad son los tramos hasta el suyo. Sin pasar a En curso: abierta (sin empezar) o ya cerrada.
 const START_NAMES = ['≤ 15 min', '15–45 min', '45 min–2 h', '2–8 h', '8–24 h', '24–168 h', '> 168 h', 'Sin empezar', 'Cerrada sin En curso'];
-export const START_LIMITS = [15, 45, 120, 480, 1440, 10080, Infinity];
+const START_LIMITS = [15, 45, 120, 480, 1440, 10080, Infinity];
 // Calidad del trabajo y del registro: lo que se marca de cada issue (puede tener varias o ninguna).
 const QUALITY_NAMES = ['Reabierta', 'Devuelta a cola', 'Cerrada sin pasar por En curso', 'Escalada sin pasar por Pendiente',
   'Sin tipología', 'Título sin descripción', 'Cerrada sin texto de resolución', 'Ninguna'];
 
 const DAY = 1440;
-export const ACTIVE_DAYS = 30;   // el equipo de una empresa, comparando con personas: quien ha tenido actividad en estos días antes del final del periodo
 
 const quant = (arr, p) => { if (!arr.length) return null; const a = Float64Array.from(arr).sort(); return a[Math.min(a.length - 1, Math.floor(a.length * p))]; };
 const mean = (arr) => { if (!arr.length) return null; let t = 0; for (const x of arr) t += x; return t / arr.length; };
-export const share = (list, test) => { if (!list.length) return 0; let n = 0; for (const i of list) if (test(i)) n++; return n / list.length; };
 
 export const createModel = (data) => {
   const { cols: C, dict: DI, meta } = data;
@@ -158,7 +147,6 @@ export const createModel = (data) => {
     age: { name: 'Antigüedad', get: (i) => AGE_LIMITS.findIndex((l) => SNAP - C.rep[i] < l), label: (k) => AGE_NAMES[k] },
     tb: { name: 'Tiempo de resolución', get: (i) => TB[i], label: (k) => TTR_NAMES[k] },
     de: { name: 'Problema', get: (i) => C.de[i], label: (k) => DI.problem[k] || '(título sin descripción del problema)' },
-    // el problema común (server/metrics/problems.js: por el título y la descripción del centro; 0, sin clasificar)
     pc: { name: 'Problema común', get: (i) => C.pc?.[i] ?? 0, label: (k) => data.problems?.[k] || 'Sin clasificar' },
     th: { name: 'Tema', multi: true, label: (k) => data.themes[k] || 'Sin tema detectado',
       get: (i) => { const t = C.th[i], o = []; if (!t) return [data.themes.length]; for (let j = 0; j < data.themes.length; j++) if (t >> j & 1) o.push(j); return o; } },
@@ -218,7 +206,7 @@ export const createModel = (data) => {
   const CO = () => (S.sides[1] ? [0, 1] : [0]);
   const CMP = () => !!S.sides[1];
   const sideName = (k) => {
-    const s = S.sides[k], o = S.sides[1 - k];
+    const s = S.sides[k];
     if (!s) return '';
     if (s.people) {
       const n = s.people.size;
@@ -350,9 +338,9 @@ export const createModel = (data) => {
 
   // Indicadores de un grupo de issues. Tiempos en minutos; proporciones de 0 a 1.
   const stats = (list) => {
-    const ttr = [], fr = [], ip = [];
+    const ttr = [], ip = [];
     let w7 = 0, d7 = 0, d15 = 0, mx = null, crit = 0, vend = 0, reop = 0, bounce = 0, open = 0, d1 = 0;
-    let noCat = 0, noDesc = 0, noRes = 0, done = 0, slaOk = 0, slaKo = 0, noIp = 0, waitKo = 0, escDone = 0, escNoPend = 0;
+    let noCat = 0, noDesc = 0, noRes = 0, done = 0, slaOk = 0, slaKo = 0, noIp = 0, escDone = 0, escNoPend = 0;
     let doneSla = 0, doneSlaOk = 0, doneIa = 0, started = 0, sameShift = 0, resSameShift = 0;
     const rt = [0, 0, 0, 0, 0], t = [0, 0, 0], prio = new Array(DI.prio.length).fill(0), days = new Set(), inDays = new Set();
     for (const i of list) {
@@ -368,7 +356,6 @@ export const createModel = (data) => {
       }
       prio[C.pr[i]]++;
       inDays.add(Math.floor(C.rep[i] / DAY));
-      if (C.fr[i] >= 0) fr.push(C.fr[i]);
       if (OPEN[i]) open++; else { done++; if (C.fl[i] & NO_RESOLUTION) noRes++; if (C.vt[i]) { escDone++; if (!C.np[i]) escNoPend++; } }
       if (!C.k3[i]) noCat++;
       if (!C.de[i]) noDesc++;
@@ -383,15 +370,14 @@ export const createModel = (data) => {
         if (lim >= 0) { if (C.ip[i] <= lim) slaOk++; else slaKo++; }
       }
       else if (!OPEN[i]) noIp++;
-      else if (lim >= 0 && SNAP - C.rep[i] > lim) { slaKo++; waitKo++; }
+      else if (lim >= 0 && SNAP - C.rep[i] > lim) slaKo++;
       t[SIDE[i]]++;
     }
     const n = list.length || 1, R = ttr.length || 1;
     return {
       n: list.length, t, open, resolved: ttr.length,
       avg: mean(ttr), p90: quant(ttr, 0.9), d1: ttr.length ? d1 / ttr.length : 0, w7: w7 / R, d7: d7 / R, d15: d15 / R, mx,
-      fr: mean(fr),
-      sla: slaOk + slaKo ? slaOk / (slaOk + slaKo) : null, slaKo, waitKo, ip: mean(ip),
+      sla: slaOk + slaKo ? slaOk / (slaOk + slaKo) : null, slaKo, ip: mean(ip),
       crit: crit / n, vend: vend / n, reop: reop / n, bounce: bounce / n,
       noCat: noCat / n, noDesc: noDesc / n, noRes: noRes / (done || 1), done,
       noIpDone: done ? noIp / done : null,                  // de las cerradas, las que no pasaron por En curso

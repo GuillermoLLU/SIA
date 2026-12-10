@@ -1,0 +1,2 @@
+.mt-evo-picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.mt-evo-picks:empty { display: none; }

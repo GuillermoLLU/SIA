@@ -63,16 +63,30 @@ sus reglas, sus pruebas y su pantalla, sin tener que entender el resto.
 
 ## Pruebas
 
-- Todo el dominio lleva su `*.test.js` al lado (`node --test`; `npm run test:coverage` mide su cobertura); una regla
-  nueva sin prueba no entra. Las rutas se prueban con `json`/`readBody`
-  falsos y la sesión ya resuelta.
+- Cada feature lleva sus pruebas en su carpeta `pruebas/`: las unitarias en
+  `*.test.js` y las de extremo a extremo en `*.e2e.js`. Lo que aún no se ha
+  migrado lleva su `*.test.js` al lado, y en su `pruebas/` lo que ya le haya
+  añadido una rama. Una regla nueva sin prueba no entra.
+  Las rutas se prueban con `json`/`readBody` falsos y la sesión ya resuelta.
+- Cada feature prueba solo lo suyo y todo se lanza por carpetas
+  ([scripts/calidad](../scripts/calidad/)): `npm test -- carpeta…` y
+  `npm run test:e2e -- carpeta…` para sus pruebas, `npm run test:coverage --
+  carpeta…` para su cobertura (100 % de líneas, ramas y funciones) y
+  `npm run test:mutation -- carpeta…` para su mutación (ningún mutante vivo de
+  los de su `pruebas/mutantes.js`). La cobertura y la mutación ejecutan solo
+  unitarias y nunca se lanzan sobre todo el repositorio.
 - Antes de subir: `npm test` en verde (en segundos) y `cd web && npx vite build`
   sin errores. El CI (`.github/workflows/test.yml`) repite las dos cosas en
-  cada PR y en cada push a `develop` y `main`.
+  cada PR y en cada push a `develop` y `main` y, de las features que toca el
+  cambio (las que lista `scripts/calidad/afectadas`), la cobertura, la
+  mutación y los e2e.
 - Un cambio de UI se comprueba en el navegador contra
   <http://localhost:5220> (Playwright con el Chrome del sistema, revisando
   capturas y la consola) antes de abrir la PR. En Métricas, cada pestaña con un
   lado, comparando y con una persona.
+- Métricas tiene una mesa sin bridge ni sesión, con datos de prueba (`web/src/metrics/pruebas/mesa-metricas.html`):
+  `npm run mesa` la sirve en un puerto libre y dice su dirección; su e2e la recorre sola
+  (`npm run test:e2e -- web/src/metrics/pruebas`).
 - Las pruebas de SQL (`npm run test:platform`, `npm run test:rls`) necesitan
   Docker (con Rancher Desktop, `DOCKER_HOST=unix://$HOME/.rd/docker.sock`) y
   se lanzan a mano cuando se toca la base.

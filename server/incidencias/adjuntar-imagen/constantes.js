@@ -1,0 +1,18 @@
+export const MAX_IMAGEN = 15 * 1024 * 1024;
+export const MAX_IMAGENES = 10;
+export const MAX_NOMBRE = 200;
+export const EJECUTABLE = /\.(exe|com|bat|cmd|msi|scr|pif|ps1|vbs|vbe|js|jse|wsf|wsh|hta|jar|sh|lnk|reg|cpl|dll)$/i;
+export const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
+export const TIPO = /^[\w.+-]+\/[\w.+-]+$/;
+export const OCULTOS = /[\p{Cc}\p{Cf}]/u;
+export const FALTA = 'Falta el archivo.';
+export const CON_OCULTOS = 'El nombre del archivo tiene caracteres ocultos: cámbialo.';
+export const ES_EJECUTABLE = 'Ese tipo de archivo no se puede adjuntar: es un ejecutable.';
+export const MAL_LLEGADO = 'El archivo no ha llegado bien.';
+export const PESADO = 'El adjunto pasa de 15 MB: elige otro más pequeño.';
+export const NO_ES_IMAGEN = 'Solo se adjuntan imágenes.';
+export const NO_SE_VE = 'Ese archivo no es una imagen.';
+export const FIRMAS = [{ en: 0, hex: '89504e470d0a1a0a' }, { en: 0, hex: 'ffd8ff' }, { en: 0, hex: '47494638' }, { en: 8, hex: '57454250' }, { en: 4, hex: '6674797061766966' }];
+export const SVG = /^\uFEFF?\s*(?:<\?xml[^>]*>\s*)?(?:<!--[\s\S]*?-->\s*)*(?:<!DOCTYPE[^>]*>\s*)?<svg[\s>]/i;
+export const MIRAR_SVG = 1024;
+export const DEMASIADAS = `Como mucho ${MAX_IMAGENES} imágenes por resolución.`;

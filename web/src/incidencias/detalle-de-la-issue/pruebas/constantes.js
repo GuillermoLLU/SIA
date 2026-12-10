@@ -1,0 +1,1 @@
+export const ISSUE = { id: 'INC7', text: 'PDA', notes: 'La PDA no <arranca>', resolution: '', category: 'Hardware', group: 'AYS SOPORTE', assignee: 'Lola Pérez', reported: '2026-10-29 09:00', modified: '2026-10-29 11:30', vendorTicket: '', changes: [['2026-10-29 09:05', '', 'ASSIGNED'], ['2026-10-29 10:00', 'Assigned', 'In Progress']] };

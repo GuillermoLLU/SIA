@@ -6,13 +6,17 @@
 // A respecto a B (compare.js); data-cmp lleva lo que enseña
 // la tarjeta al pasar el ratón.
 import { esc } from '../ui/html.js';
-import { num, pct, dur, signedDur } from './format.js';
+import { duracion as dur, duracionConSigno as signedDur, enPorcentaje as pct, numero as num } from '../metricas/compartido/ayudantes-formato.js';
 import { compareFigure } from './compare.js';
-import { mttrOf } from './resolution.js';
-import { SHIFTS } from './shifts.js';
-import { MIN_ISSUES, DAY, clearlyWorse, trendDelta, shadeSoft, HOT } from './rules.js';
-import { blockHead, blocksOf } from './pieces.js';
-import { periodSeries, monthTicks, dayTicks, lineScale, dayScale, scorecardOrder, shownRows, heatCounts, matrixCounts, groupMax, LINE_MIN } from './plot.js';
+import { trendDelta, shadeSoft } from './rules.js';
+import { TONO_FUERTE as HOT } from '../metricas/compartido/constantes-tono.js';
+import { DIA as DAY } from '../metricas/compartido/constantes-tiempo.js';
+import { blocksOf } from './pieces.js';
+import { cabeceraDeBloque as blockHead } from '../metricas/compartido/ayudantes-tablas.js';
+import { periodSeries, monthTicks, dayTicks, lineScale, scorecardOrder, shownRows, heatCounts, matrixCounts, groupMax } from './plot.js';
+import { claramentePeor as clearlyWorse } from '../metricas/compartido/ayudantes-reglas.js';
+import { MINIMO_DE_INCIDENCIAS as MIN_ISSUES } from '../metricas/compartido/constantes-reglas.js';
+import { mttrDe as mttrOf } from '../metricas/compartido/ayudantes-mttr.js';
 
 // La rejilla de una gráfica de W de ancho con márgenes L y R: tres líneas (0, la mitad y el máximo, en y) con su cifra
 // a la izquierda, en fmt.
@@ -153,7 +157,6 @@ export const createCharts = (m, ui) => {
     escNoPend: ['Esc. sin Pendiente', 'low', (s) => s.escNoPend, 'De las cerradas con ticket de tercero, las que nunca pasaron a Pendiente.'],
     noCat: ['Sin tipología', 'low', (s) => (s.n ? s.noCat : null), 'Sin categorización 3 de Remedy.'],
     noDesc: ['Sin descripción', 'low', (s) => (s.n ? s.noDesc : null), 'El título no dice cuál es el problema.'],
-    // Escalados (con o.extra: tabs/escalados.js, withTimes): los tiempos de escalado (resolution.js, escalationTimes) y el IDMTTR
     the: ['THesc', 'low', (s) => s.esc?.the.avg ?? null, 'Media de la apertura al primer Jira.'],
     tes: ['Tesc', 'low', (s) => s.esc?.tes.avg ?? null, 'Media del Jira más antiguo a la resolución del Jira de solución o, sin resolver, a la última carga.'],
     tsr: ['Tesc-r', 'low', (s) => s.esc?.tsr.avg ?? null, 'Media de lo que lleva su Jira resuelto sin cerrarse en Remedy.'],
@@ -284,28 +287,6 @@ ${num(tot(t))} issues; MTTR: lo que llevan abiertas, de media` : tip(r.label || 
       ${o.footTop ? foot : ''}${body}${o.footTop ? '' : foot}</tbody></table></div>`;
   };
 
-  // Un día en 24 horas: una línea por serie ({ label, cls, v: 24 valores }) sobre los turnos, de fondo.
-  const day = (series, fmt = num) => {
-    const W = 1100, H = 260, L = 46, R = 12, T = 22, B = 24;
-    const { max, x, edge, y, band: bandOf } = dayScale(series, { W, H, L, R, T, B });
-    const band = (from, to, k) => { const b = bandOf(from, to); return `<rect x="${b.x.toFixed(1)}" y="${T}" width="${b.width.toFixed(1)}" height="${H - T - B}" class="mt-band${k}"/>`; };
-    const bands = band(0, 7, 2) + band(7, 15, 0) + band(15, 23, 1) + band(23, 24, 2)
-      + [[3.5, 2], [11, 0], [19, 1]].map(([h, k]) => `<text x="${edge(h).toFixed(1)}" y="${T - 8}" text-anchor="middle" class="mt-axis">${SHIFTS[k]}</text>`).join('');
-    const grid = yGrid({ W, L, R }, y, max, fmt);
-    const xs = [0, 3, 6, 9, 12, 15, 18, 21].map((h) => `<text x="${x(h)}" y="${H - 6}" text-anchor="middle" class="mt-axis">${h} h</text>`).join('');
-    const ser = series.map((s) => `<polyline class="mt-line ${s.cls}" points="${s.v.map((v, h) => `${x(h).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}"/>`
-      + s.v.map((v, h) => `<circle cx="${x(h).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3" class="mt-dot ${s.cls}" data-tip="${esc(`${s.label} · de ${h} a ${h + 1} h\n${fmt(v)}`)}"/>`).join('')).join('');
-    return `<div class="mt-legend">${series.map((s) => `<span><i class="mt-key ${s.cls}"></i>${esc(s.label)}</span>`).join('')}</div><svg viewBox="0 0 ${W} ${H}" class="mt-svg">${bands}${grid}${xs}${ser}</svg>`;
-  };
-
-  // Barras apiladas al 100 %: cómo se reparte cada fila ({ label, k: lado, v: valores }) entre unos tramos.
-  const split = (names, list) => `<div class="mt-legend">${names.map((n, j) => `<span><i class="mt-part${j}"></i>${n}</span>`).join('')}</div>`
-    + list.map((r) => {
-      const t = r.v.reduce((a, b) => a + b, 0);
-      // r.f: clic para filtrar (como los demás filtros: la elegida, destacada; las demás, apagadas)
-      return `<div class="mt-split${r.f ? ` mt-clk ${focusCls(r.f)}` : ''}"${r.f ? ` data-f="${r.f}"` : ''}><span class="mt-split-l">${r.k != null && CMP() ? `<i class="mt-sw mt-c${r.k}"></i>` : ''}${esc(r.label)}</span><span class="mt-hbar mt-split-b">${t ? r.v.map((v, j) => `<i class="mt-part${j}" style="width:${v / t * 100}%" data-tip="${esc(`${r.label}${r.k != null && CMP() ? ` · ${name(r.k)}` : ''}\n${names[j]}: ${num(v)} (${pct(v / t)})`)}">${v / t >= 0.08 ? pct(v / t) : ''}</i>`).join('') : ''}</span><span class="mt-split-n">${num(t)}</span></div>`;
-    }).join('');
-
   // Corona circular: partes de un todo (parts: [{ label, v, cls, f?, tip? }], en el orden en que se leen, desde arriba y
   // en el sentido del reloj), con el total en el centro (center: [cifra, texto]). Entre tramos, 2 px del fondo; cada
   // tramo, con su nota al pasar el ratón y, con f, clic para filtrar (con «|», por varias claves). Sin nada, un anillo vacío.
@@ -322,5 +303,5 @@ ${num(tot(t))} issues; MTTR: lo que llevan abiertas, de media` : tip(r.label || 
       <text x="60" y="58" text-anchor="middle" class="mt-dn-n">${center[0]}</text><text x="60" y="74" text-anchor="middle" class="mt-dn-l">${esc(center[1])}</text></svg>`;
   };
 
-  return { card, legend, kpi, kpis, kpiCo, diff, more, lines, heat, matrix, scorecard, day, split, donut };
+  return { card, legend, kpi, kpis, kpiCo, diff, more, lines, heat, matrix, scorecard, donut, name, focusCls };
 };

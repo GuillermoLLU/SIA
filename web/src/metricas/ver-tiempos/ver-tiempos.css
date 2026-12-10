@@ -1,0 +1,23 @@
+.mt-view { --mt-svc-pe1: #6250d6; --mt-svc-pe2: #e87ba4; --mt-svc-pp0: #2a78d6; --mt-svc-pp1: #1baf7a; --mt-svc-pp2: #eda100; --mt-svc-pp3: var(--mt-c2); }
+:root[data-mode="dark"] .mt-view { --mt-svc-pe1: #9085e9; --mt-svc-pe2: #d55181; --mt-svc-pp0: #3987e5; --mt-svc-pp1: #199e70; --mt-svc-pp2: #c98500; }
+.mt-svc-pe1 { background: var(--mt-svc-pe1); } .mt-svc-pe2 { background: var(--mt-svc-pe2); }
+.mt-svc-pp0 { background: var(--mt-svc-pp0); } .mt-svc-pp1 { background: var(--mt-svc-pp1); } .mt-svc-pp2 { background: var(--mt-svc-pp2); } .mt-svc-pp3 { background: var(--mt-svc-pp3); }
+.mt-svc-times { display: grid; gap: 22px; }
+.mt-svc-th { margin: 0 0 4px; font-size: 13px; }
+.mt-svc-row { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: center; gap: 8px; margin-top: 2px; padding: 2px 0; }
+.mt-svc-row:hover { background: var(--mt-soft); }
+.mt-svc-who { overflow: hidden; font-size: 12.5px; color: var(--mt-low); text-overflow: ellipsis; white-space: nowrap; }
+.mt-svc-track { --mt-svc-label: 84px; display: flex; align-items: center; gap: 6px; height: 22px; }
+.mt-svc-stack { display: flex; flex: none; gap: 2px; width: calc((100% - var(--mt-svc-label)) * var(--mt-at)); min-width: 2px; height: 20px; }
+.mt-svc-stack i { flex-basis: 0; min-width: 0; overflow: hidden; font-size: 11.5px; font-style: normal; font-weight: 600; line-height: 20px; text-align: center; white-space: nowrap; color: #fff; }
+.mt-svc-stack i:last-child { border-radius: 0 4px 4px 0; }
+.mt-svc-stack i.mt-svc-pp2 { color: #0b0b0b; } .mt-svc-stack i.mt-svc-pp3 { color: var(--text); }
+.mt-svc-track b { font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text); }
+.mt-svc-track em { font-size: 12px; font-style: normal; color: var(--mt-low); }
+.mt-blist-bar i { display: block; height: 10px; min-width: 2px; border-radius: 0 3px 3px 0; }
+.mt-mo-times .mt-mo-cell { width: 26%; min-width: 120px; }
+.mt-mo-bar { display: flex; height: 12px; min-width: 2px; overflow: hidden; border-radius: 0 3px 3px 0; }
+.mt-mo-bar i { display: block; height: 100%; }
+.mt-mo-times th .mt-dn-sw { margin-right: 4px; }
+.mt-pc-times td.mt-blist-bar { width: 18%; min-width: 90px; }
+.mt-pc-times td:last-child { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

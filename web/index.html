@@ -6,23 +6,20 @@
     <title>SIA</title>
     <!-- Nada se ve hasta que main.js ha cargado los estilos (si no, un instante
          de botones sin estilo al recargar); main.js marca <html class="styled">.
-         Mientras tanto, el fondo del último tema (la copia que guarda theme/apply.js) -->
+         Mientras tanto, el fondo del último tema (la copia que guarda apariencia/cambiar-de-tema/cambiar-de-tema.js) -->
     <style>html { background: #f7f7f7; } html:not(.styled) body { visibility: hidden; }</style>
     <script>try { var ui = JSON.parse(localStorage.getItem('sia-theme-ui')); if (ui && ui.bg) document.documentElement.style.background = ui.bg; } catch (e) { /* sin copia: el fondo claro */ }</script>
   </head>
   <body>
     <div class="app">
-      <!-- El dock (app/dock.js): los iconos de los paneles. El Chat, el bloqueo y la Configuración
-           están en la barra de arriba, que pulsa estos botones (ocultos). -->
       <nav class="sidebar">
         <!-- Chat -->
         <button class="nav-btn" id="nav-chat" title="Chat" aria-label="Chat">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.6-.8L3 21l1.9-5.4A8.38 8.38 0 0 1 4 11.5 8.5 8.5 0 0 1 12.5 3 8.38 8.38 0 0 1 21 11.5z"/></svg>
         </button>
-        <!-- Paneles (su icono lo pone web/src/users/views.js): la mesa, el Backlog y Métricas -->
-        <button class="nav-btn" id="nav-issues" title="Incidencias" aria-label="Incidencias" hidden></button>
-        <button class="nav-btn" id="nav-backlog" title="Backlog" aria-label="Backlog" hidden></button>
-        <button class="nav-btn" id="nav-metrics" title="Métricas" aria-label="Métricas" hidden></button>
+        <button class="nav-btn" id="nav-issues" data-marca="ir-a-la-mesa" title="Incidencias" aria-label="Incidencias" hidden></button>
+        <button class="nav-btn" id="nav-backlog" data-marca="ir-al-backlog" title="Backlog" aria-label="Backlog" hidden></button>
+        <button class="nav-btn" id="nav-metrics" data-marca="ir-a-metricas" title="Métricas" aria-label="Métricas" hidden></button>
 
         <!-- Bloquear la pantalla: tapa la ventana hasta dar el PIN; los chats siguen trabajando -->
         <button class="nav-btn" id="lock-btn" title="Bloquear pantalla" aria-label="Bloquear pantalla">
@@ -35,96 +32,94 @@
       </nav>
 
       <!-- ── Vista CHAT ── -->
-      <div class="window view" id="view-chat">
+      <div class="window view" id="view-chat" data-marca="vista-del-chat">
         <div class="chat-stack" id="chat-stack"></div>
       </div>
 
       <!-- ── Vista LABORATORIO: el editor de una skill, a pantalla completa (el catálogo vive en Configuración → Skills) ── -->
-      <div class="window view" id="view-lab" hidden>
+      <div class="window view" id="view-lab" data-marca="laboratorio" hidden>
         <!-- Editor -->
-        <div class="lab-work" id="lab-work" hidden>
+        <div class="lab-work" id="lab-work" data-marca="editor-de-skill" hidden>
           <header class="lab-head">
-            <button class="lab-back" id="lab-back" title="Volver al catálogo" aria-label="Volver">
+            <button class="lab-back" id="lab-back" data-marca="volver-al-catalogo" title="Volver al catálogo" aria-label="Volver">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
             </button>
-            <span class="lab-skill-id" id="lab-skill-id"></span>
-            <span class="lab-state" id="lab-state"></span>
+            <span class="lab-skill-id" id="lab-skill-id" data-marca="skill-abierta"></span>
+            <span class="lab-state" id="lab-state" data-marca="estado-de-la-skill"></span>
             <span class="lab-head-spacer"></span>
-            <div class="lab-scope-label"><span>Visibilidad</span><div id="lab-scope"></div></div>
-            <button class="lab-btn danger" id="lab-delete" title="Eliminar skill">
+            <div class="lab-scope-label"><span>Visibilidad</span><div id="lab-scope" data-marca="visibilidad"></div></div>
+            <button class="lab-btn danger" id="lab-delete" data-marca="eliminar-skill" title="Eliminar skill">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
             </button>
-            <button class="lab-btn" id="lab-save">Guardar borrador</button>
-            <button class="lab-btn primary" id="lab-publish">Publicar ▲</button>
+            <button class="lab-btn" id="lab-save" data-marca="guardar-borrador">Guardar borrador</button>
+            <button class="lab-btn primary" id="lab-publish" data-marca="publicar-skill">Publicar ▲</button>
           </header>
           <div class="lab-file-tabs" id="lab-file-tabs"></div>
-          <textarea class="lab-textarea" id="lab-textarea" spellcheck="false"></textarea>
+          <textarea class="lab-textarea" id="lab-textarea" data-marca="contenido-del-fichero" spellcheck="false"></textarea>
         </div>
       </div>
 
       <!-- Notas de un enlace -->
-      <div class="modal-overlay" id="link-notes-modal" hidden>
+      <div class="modal-overlay" id="link-notes-modal" data-marca="ventana-de-notas" hidden>
         <div class="modal link-modal">
           <header class="modal-head">
-            <span class="modal-title" id="link-notes-title"></span>
-            <button class="modal-close" id="link-notes-close" aria-label="Cerrar">×</button>
+            <span class="modal-title" id="link-notes-title" data-marca="titulo-de-las-notas"></span>
+            <button class="modal-close" id="link-notes-close" data-marca="cerrar-notas" aria-label="Cerrar">×</button>
           </header>
-          <div class="link-notes-body" id="link-notes-body"></div>
+          <div class="link-notes-body" id="link-notes-body" data-marca="cuerpo-de-las-notas"></div>
         </div>
       </div>
 
       <!-- Sin ninguna vista asignada (ni Chat): solo el aviso -->
       <div class="window view none-view" id="view-none" hidden><p class="none-msg">No tienes vistas asignadas. Pídelas a quien gestiona el equipo.</p></div>
-      <div class="window view iss-view" id="view-issues" hidden></div>
-      <div class="window view iss-view bl-view" id="view-backlog" hidden></div>
-      <div class="window view mt-view" id="view-metrics" hidden></div>
+      <div class="window view iss-view" id="view-issues" data-marca="vista-de-la-mesa" hidden></div>
+      <div class="window view iss-view bl-view" id="view-backlog" data-marca="vista-del-backlog" hidden></div>
+      <div class="window view mt-view" id="view-metrics" data-marca="vista-de-metricas" hidden></div>
 
       <!-- Configuración (modal) -->
-      <div class="modal-overlay" id="settings-modal" hidden>
+      <div class="modal-overlay" id="settings-modal" data-marca="ventana-de-configuracion" hidden>
         <div class="modal settings-modal">
           <header class="modal-head">
-            <button type="button" class="modal-close settings-back" id="settings-back" title="Volver" aria-label="Volver" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
-            <span class="modal-title" id="settings-title">Configuración</span>
+            <button type="button" class="modal-close settings-back" id="settings-back" data-marca="volver-en-configuracion" title="Volver" aria-label="Volver" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+            <span class="modal-title" id="settings-title" data-marca="titulo-de-configuracion">Configuración</span>
             <!-- Claro / Oscuro: enseña el modo al que se pasa -->
-            <button type="button" class="modal-close theme-toggle" id="theme-toggle">
+            <button type="button" class="modal-close theme-toggle" id="theme-toggle" data-marca="claro-u-oscuro">
               <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
               <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
             </button>
-            <button class="modal-close" id="settings-close" aria-label="Cerrar">×</button>
+            <button class="modal-close" id="settings-close" data-marca="cerrar-configuracion" aria-label="Cerrar">×</button>
           </header>
           <div class="settings-layout">
             <div class="settings-main">
               <!-- Lo primero que se ve: una caja por sección -->
-              <div class="settings-boxes" id="settings-home">
-                <button type="button" class="settings-box" data-pane="conexiones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5M9 8V2M15 8V2M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg><span>Conexiones</span></button>
-                <button type="button" class="settings-box" data-pane="proveedores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/><path d="M5 2l.6 1.6L7 4l-1.4.6L5 6l-.6-1.4L3 4l1.4-.4z"/></svg><span>Proveedores IA</span></button>
-                <button type="button" class="settings-box" data-pane="seguridad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg><span>Seguridad</span></button>
+              <div class="settings-boxes" id="settings-home" data-marca="inicio-de-configuracion">
+                <button type="button" class="settings-box" data-marca="abrir-conexiones" data-pane="conexiones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5M9 8V2M15 8V2M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg><span>Conexiones</span></button>
+                <button type="button" class="settings-box" data-marca="abrir-proveedores" data-pane="proveedores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/><path d="M5 2l.6 1.6L7 4l-1.4.6L5 6l-.6-1.4L3 4l1.4-.4z"/></svg><span>Proveedores IA</span></button>
+                <button type="button" class="settings-box" data-marca="abrir-seguridad" data-pane="seguridad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg><span>Seguridad</span></button>
                 <!-- solo con la vista people (main.js): la gestión del equipo -->
                 <button type="button" class="settings-box" data-pane="equipo" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18.5 14.2a6.5 6.5 0 0 1 3 5.8"/></svg><span>Equipo</span></button>
                 <!-- solo con la vista Backlog (main.js): las reglas de priorización -->
-                <button type="button" class="settings-box" data-pane="priorizacion" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h11"/><path d="M10 12h11"/><path d="M10 18h11"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg><span>Priorización</span></button>
+                <button type="button" class="settings-box" data-marca="abrir-priorizacion" data-pane="priorizacion" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h11"/><path d="M10 12h11"/><path d="M10 18h11"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg><span>Priorización</span></button>
                 <!-- solo con la vista y el permiso de Laboratorio (main.js) -->
-                <button type="button" class="settings-box" data-pane="skills" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v6.5L4.8 17a3 3 0 0 0 2.6 4.5h9.2a3 3 0 0 0 2.6-4.5L14 8.5V2"/><path d="M8.5 2h7"/><path d="M7 15h10"/></svg><span>Skills</span></button>
+                <button type="button" class="settings-box" data-marca="abrir-skills" data-pane="skills" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v6.5L4.8 17a3 3 0 0 0 2.6 4.5h9.2a3 3 0 0 0 2.6-4.5L14 8.5V2"/><path d="M8.5 2h7"/><path d="M7 15h10"/></svg><span>Skills</span></button>
                 <!-- solo con la Administración abierta (main.js) -->
                 <button type="button" class="settings-box" data-pane="administracion" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg><span>Administración</span></button>
               </div>
-              <!-- Priorización: las reglas (backlog/rules-view.js) -->
               <div class="settings-pane pr-pane" data-pane="priorizacion" id="settings-rules" hidden></div>
-              <!-- Equipo: la gestión de personas (users/people-view.js) -->
               <div class="settings-pane pp-pane" data-pane="equipo" id="settings-people" hidden></div>
               <!-- Skills: el catálogo (crear o abrir una pasa al editor, a pantalla completa) -->
               <div class="settings-pane" data-pane="skills" hidden>
                 <div class="lab-catalog" id="lab-catalog">
                   <header class="lab-catalog-head">
                     <div class="lab-head-row">
-                      <span class="lab-status" id="lab-status"></span>
-                      <button class="lab-btn lab-refresh" id="lab-refresh" title="Traer las últimas skills publicadas por el equipo">
+                      <span class="lab-status" id="lab-status" data-marca="aviso-del-catalogo"></span>
+                      <button class="lab-btn lab-refresh" id="lab-refresh" data-marca="traer-skills" title="Traer las últimas skills publicadas por el equipo">
                         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
                         <span>Actualizar</span>
                       </button>
                     </div>
                   </header>
-                  <div class="lab-cards" id="lab-cards"></div>
+                  <div class="lab-cards" id="lab-cards" data-marca="catalogo"></div>
                 </div>
               </div>
               <div class="settings-pane" data-pane="administracion" hidden>
@@ -135,95 +130,83 @@
                     se decide en Equipo; su contenido se consulta y se nutre desde el Chat.
                   </p>
                   <div class="settings-row">
-                    <input class="settings-input" id="project-name" type="text" maxlength="80" placeholder="Nombre del nuevo proyecto" autocomplete="off" />
+                    <input class="settings-input" id="project-name" type="text" placeholder="Nombre del nuevo proyecto" autocomplete="off" />
                     <button class="lab-btn primary" id="project-add">Crear proyecto</button>
                   </div>
                   <div class="settings-status" id="project-status"></div>
                   <ul class="token-list" id="project-list"></ul>
                 </section>
               </div>
-              <div class="settings-pane conn-pane" data-pane="conexiones" hidden>
+              <div class="settings-pane conn-pane" data-marca="conexiones" data-pane="conexiones" hidden>
                 <section class="conn-card">
                   <header class="conn-head"><span class="conn-icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.571 11.513H0a5.218 5.218 0 0 0 5.232 5.215h2.13v2.057A5.215 5.215 0 0 0 12.575 24V12.518a1.005 1.005 0 0 0-1.005-1.005zm5.723-5.756H5.736a5.215 5.215 0 0 0 5.215 5.214h2.129v2.058a5.218 5.218 0 0 0 5.215 5.214V6.758a1.001 1.001 0 0 0-1.001-1.001zM23.013 0H11.455a5.215 5.215 0 0 0 5.215 5.215h2.129v2.057A5.215 5.215 0 0 0 24 12.483V1.005A1.001 1.001 0 0 0 23.013 0Z"/></svg></span><div><h3>Jira</h3><p>Para la skill de Jira. Se guarda solo en esta máquina.</p></div></header>
-                  <label class="conn-field"><span>URL base</span><input class="settings-input" id="jira-url-input" type="text" placeholder="https://jira.miempresa.com/jira" autocomplete="off" spellcheck="false" /></label>
+                  <label class="conn-field"><span>URL base</span><input class="settings-input" id="jira-url-input" data-marca="url-de-jira" type="text" placeholder="https://jira.miempresa.com/jira" autocomplete="off" spellcheck="false" /></label>
                   <div class="conn-row">
-                    <label class="conn-field"><span>API token personal</span><input class="settings-input" id="jira-token-input" type="password" placeholder="Tu token de Jira…" autocomplete="off" /></label>
-                    <button class="lab-btn primary" id="jira-save">Guardar</button>
+                    <label class="conn-field"><span>API token personal</span><input class="settings-input" id="jira-token-input" data-marca="token-de-jira" type="password" placeholder="Tu token de Jira…" autocomplete="off" /></label>
+                    <button class="lab-btn primary" id="jira-save" data-marca="guardar-jira">Guardar</button>
                   </div>
-                  <div class="settings-status" id="jira-status"></div>
+                  <div class="settings-status" id="jira-status" data-marca="estado-de-jira"></div>
                 </section>
                 <section class="conn-card">
                   <header class="conn-head"><span class="conn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h20M12 2v20m8-6-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/></svg></span><div><h3>Snowflake</h3><p>Para traer las incidencias de Remedy a Métricas. Necesita la VPN.</p></div></header>
                   <div class="conn-row">
-                    <label class="conn-field"><span>Usuario</span><input class="settings-input" id="sf-user-input" type="text" placeholder="NOMBRE@EXT.INDITEX.COM" autocomplete="off" spellcheck="false" /></label>
-                    <button class="lab-btn primary" id="sf-save">Guardar</button>
+                    <label class="conn-field"><span>Usuario</span><input class="settings-input" id="sf-user-input" data-marca="usuario-de-snowflake" type="text" placeholder="NOMBRE@EXT.INDITEX.COM" autocomplete="off" spellcheck="false" /></label>
+                    <button class="lab-btn primary" id="sf-save" data-marca="guardar-snowflake">Guardar</button>
                   </div>
-                  <div class="settings-status" id="sf-status"></div>
+                  <div class="settings-status" id="sf-status" data-marca="estado-de-snowflake"></div>
                 </section>
                 <section class="conn-card">
                   <header class="conn-head"><span class="conn-icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></span><div><h3>GitHub</h3><p>Tokens para la skill de GitHub. El activo es el que usan los chats nuevos.</p></div></header>
-                  <ul class="token-list" id="gh-list"></ul>
+                  <ul class="token-list" id="gh-list" data-marca="claves-de-github"></ul>
                   <div class="conn-row">
-                    <label class="conn-field conn-narrow"><span>Nombre</span><input class="settings-input" id="gh-name-input" type="text" maxlength="24" placeholder="Trabajo…" autocomplete="off" /></label>
-                    <label class="conn-field"><span>Añadir un token</span><input class="settings-input" id="gh-token-input" type="password" placeholder="ghp_… token personal" autocomplete="off" /></label>
-                    <button class="lab-btn primary" id="gh-save">Añadir</button>
+                    <label class="conn-field conn-narrow"><span>Nombre</span><input class="settings-input" id="gh-name-input" data-marca="nombre-de-la-clave" type="text" placeholder="Trabajo…" autocomplete="off" /></label>
+                    <label class="conn-field"><span>Añadir un token</span><input class="settings-input" id="gh-token-input" data-marca="token-de-github" type="password" placeholder="ghp_… token personal" autocomplete="off" /></label>
+                    <button class="lab-btn primary" id="gh-save" data-marca="anadir-clave">Añadir</button>
                   </div>
-                  <div class="settings-status" id="gh-status"></div>
+                  <div class="settings-status" id="gh-status" data-marca="estado-de-github"></div>
                 </section>
               </div>
-              <!-- Proveedores IA (settings/providers-view.js): la cuenta de Copilot con la que corren los chats.
+              <!-- Proveedores IA: la cuenta de Copilot con la que corren los chats.
                    No es la clave de GitHub de Conexiones, que es para los repositorios -->
               <div class="settings-pane conn-pane" data-pane="proveedores" hidden>
                 <section class="conn-card" id="provider-copilot">
                   <header class="conn-head">
                     <span class="conn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.6 12.1c0-3.5 2.9-5.9 6.4-5.9s6.4 2.4 6.4 5.9v2.5c0 2.3-2.9 4.1-6.4 4.1s-6.4-1.8-6.4-4.1z"/><path d="M9.8 12.3v2.4M14.2 12.3v2.4"/></svg></span>
-                    <div><h3>Copilot</h3><p class="conn-sub" id="copilot-auth-status">Comprobando la sesión…</p></div>
-                    <span class="conn-badge" id="copilot-auth-badge"></span>
+                    <div><h3>Copilot</h3><p class="conn-sub" id="copilot-auth-status" data-marca="estado-de-copilot">Comprobando la sesión…</p></div>
+                    <span class="conn-badge" id="copilot-auth-badge" data-marca="insignia-de-copilot"></span>
                   </header>
-                  <div class="conn-usage" id="copilot-auth-usage" hidden><div class="conn-bar"><i></i></div><span></span></div>
+                  <div class="conn-usage" id="copilot-auth-usage" data-marca="uso-de-copilot" hidden><div class="conn-bar" data-marca="barra-de-uso"><i></i></div><span></span></div>
                   <p class="settings-hint">Es la cuenta con la que Copilot usa la IA en los chats. La clave de GitHub de Conexiones es aparte: sirve para los repositorios y Copilot nunca la toma como suya.</p>
                   <div class="conn-actions">
-                    <button class="lab-btn primary" id="copilot-login">Iniciar sesión</button>
-                    <button class="lab-btn" id="copilot-logout" hidden>Cerrar sesión</button>
+                    <button class="lab-btn primary" id="copilot-login" data-marca="entrar-en-copilot">Iniciar sesión</button>
+                    <button class="lab-btn" id="copilot-logout" data-marca="salir-de-copilot" hidden>Cerrar sesión</button>
                   </div>
-                  <div class="conn-flow" id="copilot-login-flow" hidden>
+                  <div class="conn-flow" id="copilot-login-flow" data-marca="pasos-de-entrada" hidden>
                     <ol class="conn-steps"><li>Copia este código:</li></ol>
-                    <div class="conn-code"><b id="copilot-login-code">····-····</b><button class="lab-btn" id="copilot-login-copy">Copiar</button></div>
+                    <div class="conn-code"><b id="copilot-login-code" data-marca="codigo-de-entrada">····-····</b><button class="lab-btn" id="copilot-login-copy" data-marca="copiar-codigo">Copiar</button></div>
                     <ol class="conn-steps" start="2">
-                      <li>Pégalo en GitHub y autoriza a Copilot: <a href="#" id="copilot-login-url" target="_blank" rel="noopener">abrir github.com/login/device</a>.</li>
+                      <li>Pégalo en GitHub y autoriza a Copilot: <a href="#" id="copilot-login-url" data-marca="abrir-github" target="_blank" rel="noopener">abrir github.com/login/device</a>.</li>
                       <li>Vuelve aquí: SIA lo detecta solo.</li>
                     </ol>
-                    <div class="settings-row"><button class="lab-btn" id="copilot-login-cancel">Cancelar</button></div>
+                    <div class="settings-row"><button class="lab-btn" id="copilot-login-cancel" data-marca="cancelar-entrada">Cancelar</button></div>
                   </div>
                 </section>
               </div>
-              <div class="settings-pane conn-pane" data-pane="seguridad" hidden>
-                <section class="conn-card">
-                  <header class="conn-head"><span class="conn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg></span><div><h3>Bloqueo de pantalla</h3><p>El PIN de 4 dígitos con el que se bloquea. Se guarda solo en esta máquina.</p></div></header>
-                  <div class="conn-row">
-                    <input class="settings-input" id="lock-current" type="password" inputmode="numeric" maxlength="4" placeholder="PIN actual" autocomplete="off" hidden />
-                    <input class="settings-input" id="lock-new" type="password" inputmode="numeric" maxlength="4" placeholder="PIN (4 dígitos)" autocomplete="new-password" />
-                    <input class="settings-input" id="lock-new2" type="password" inputmode="numeric" maxlength="4" placeholder="repite el PIN" autocomplete="new-password" />
-                    <button class="lab-btn primary" id="lock-save">Guardar</button>
-                  </div>
-                  <div class="settings-status" id="lock-status"></div>
-                </section>
-              </div>
+              <div class="settings-pane conn-pane" data-pane="seguridad" hidden></div>
             </div>
-            <!-- Los enlaces, para quien tenga su vista (links/links-directory.js) -->
-            <aside class="settings-links" id="settings-links" hidden>
-              <header class="dir-head"><h3>Enlaces</h3><button type="button" class="modal-close dir-refresh" title="Actualizar" aria-label="Actualizar enlaces"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></button></header>
-              <ul class="dir-list"></ul>
+            <aside class="settings-links" id="settings-links" data-marca="enlaces" hidden>
+              <header class="dir-head"><h3>Enlaces</h3><button type="button" class="modal-close dir-refresh" data-marca="recargar-enlaces" title="Actualizar" aria-label="Actualizar enlaces"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></button></header>
+              <ul class="dir-list" data-marca="lista-de-enlaces"></ul>
               <!-- Con el lápiz o «Añadir enlace», la columna ocupa todo el ancho y enseña solo esto -->
               <div class="dir-body">
                 <div class="link-edit" id="link-edit">
                   <div class="link-form">
-                    <div class="link-field"><span class="link-field-cap">Conocimiento</span><div id="link-f-project"></div></div>
+                    <div class="link-field"><span class="link-field-cap">Conocimiento</span><div id="link-f-project" data-marca="proyecto-del-enlace"></div></div>
                     <label>Título
-                      <input id="link-f-title" type="text" maxlength="120" placeholder="Jira del proyecto" />
+                      <input id="link-f-title" data-marca="titulo-del-enlace" type="text" placeholder="Jira del proyecto" />
                     </label>
                     <label>URL
-                      <input id="link-f-url" type="text" placeholder="https://…" />
+                      <input id="link-f-url" data-marca="url-del-enlace" type="text" placeholder="https://…" />
                     </label>
                     <!-- ojo: este campo es un div a propósito. Si fuera una etiqueta de
                          formulario, pulsar cualquier punto de la fila abriría el selector
@@ -231,23 +214,23 @@
                     <div class="link-field">
                       <span class="link-field-cap">Imagen <span class="link-hint">opcional — cualquier tamaño, se ajusta sola</span></span>
                       <div class="link-image-row">
-                        <div class="link-image-prev" id="link-f-image-prev"></div>
-                        <input id="link-f-image" type="file" accept="image/*" hidden />
-                        <button class="lab-btn" id="link-f-image-pick">Elegir imagen…</button>
-                        <button class="lab-btn" id="link-f-image-clear" hidden>Quitar</button>
-                        <span class="link-image-info" id="link-f-image-info"></span>
+                        <div class="link-image-prev" id="link-f-image-prev" data-marca="imagen-del-enlace"></div>
+                        <input id="link-f-image" data-marca="fichero-de-imagen" type="file" accept="image/*" hidden />
+                        <button class="lab-btn" id="link-f-image-pick" data-marca="elegir-imagen">Elegir imagen…</button>
+                        <button class="lab-btn" id="link-f-image-clear" data-marca="quitar-imagen" hidden>Quitar</button>
+                        <span class="link-image-info" id="link-f-image-info" data-marca="aviso-de-imagen"></span>
                       </div>
                     </div>
                     <label>Notas <span class="link-hint">opcional — Markdown, para dejar la forma de trabajar</span>
-                      <textarea id="link-f-notes" rows="7" spellcheck="false" placeholder="Cómo se usa esto, pasos, avisos…"></textarea>
+                      <textarea id="link-f-notes" data-marca="notas-del-enlace" rows="7" spellcheck="false" placeholder="Cómo se usa esto, pasos, avisos…"></textarea>
                     </label>
-                    <div class="link-form-err" id="link-f-err" hidden></div>
+                    <div class="link-form-err" id="link-f-err" data-marca="error-del-enlace" hidden></div>
                   </div>
                   <footer class="modal-foot">
-                    <button class="lab-btn danger" id="link-f-delete" hidden>Eliminar</button>
+                    <button class="lab-btn danger" id="link-f-delete" data-marca="eliminar-enlace" hidden>Eliminar</button>
                     <span class="modal-foot-spacer"></span>
-                    <button class="lab-btn" id="link-f-cancel">Cancelar</button>
-                    <button class="lab-btn primary" id="link-f-save">Guardar</button>
+                    <button class="lab-btn" id="link-f-cancel" data-marca="cancelar-enlace">Cancelar</button>
+                    <button class="lab-btn primary" id="link-f-save" data-marca="guardar-enlace">Guardar</button>
                   </footer>
                 </div>
               </div>
@@ -256,40 +239,20 @@
           <footer class="settings-foot">
             <!-- salir -->
             <span class="settings-session" id="settings-session"><button class="lab-btn" id="logout-btn">Cerrar sesión</button></span>
-            <span class="settings-version" id="settings-version">SIA</span>
+            <span class="settings-version" id="settings-version" data-marca="version-de-sia">SIA</span>
           </footer>
         </div>
       </div>
 
       <!-- Aviso temporal abajo a la derecha (éxitos breves) -->
-      <div class="toast" id="toast" hidden></div>
+      <div class="toast" id="toast" data-marca="aviso" hidden></div>
 
       <!-- Diálogo genérico (ui/dialog.js) -->
-      <div class="modal-overlay" id="dialog-overlay" hidden>
-        <div class="modal dialog">
-          <header class="modal-head"><span class="modal-title" id="dialog-title"></span></header>
-          <div class="modal-body" id="dialog-body"></div>
-          <footer class="dialog-actions" id="dialog-actions"></footer>
-        </div>
-      </div>
-
-      <!-- Paleta de skills (command palette) -->
-      <div class="palette-overlay" id="skills-palette" hidden>
-        <div class="palette">
-          <input class="palette-input" id="palette-input" type="text"
-                 placeholder="Buscar skill…" autocomplete="off" spellcheck="false" />
-          <ul class="palette-list" id="palette-list"></ul>
-          <div class="palette-finder">
-            <span class="finder-label">¿No sabes cuál?</span>
-            <input class="finder-input" id="palette-finder" type="text" autocomplete="off" spellcheck="false"
-                   placeholder="Describe la funcionalidad y pulsa Enter…" />
-          </div>
-          <footer class="palette-hints">
-            <span><span class="kbd">↑↓</span> navegar</span>
-            <span><span class="kbd">⏎</span> aplicar</span>
-            <span><span class="kbd">esc</span> cerrar</span>
-            <span class="palette-shortcut"><span class="kbd">⌘K</span></span>
-          </footer>
+      <div class="modal-overlay" id="dialog-overlay" data-marca="dialogo" hidden>
+        <div class="modal dialog" data-marca="caja-del-dialogo">
+          <header class="modal-head"><span class="modal-title" id="dialog-title" data-marca="titulo-del-dialogo"></span></header>
+          <div class="modal-body" id="dialog-body" data-marca="cuerpo-del-dialogo"></div>
+          <footer class="dialog-actions" id="dialog-actions" data-marca="botones-del-dialogo"></footer>
         </div>
       </div>
     </div>

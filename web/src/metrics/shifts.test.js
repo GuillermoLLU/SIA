@@ -1,4 +1,4 @@
-import test from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { slotOf, weekendOf, typeOf, slotsIn, carry, shiftWork } from './shifts.js';
 
@@ -40,4 +40,10 @@ test('el trabajo de cada turno: personas activas y acciones por persona', () => 
   assert.deepEqual([w[0].turns, w[0].actions, w[0].people, w[0].perPerson], [1, 4, 1, 3]);   // LUIS, con una sola acción, no cuenta como activo
   assert.deepEqual([w[1].turns, w[1].resolved, w[1].people], [1, 1, 0]);
   assert.equal(w[2].people, null);
+});
+
+test('cada turno tiene un tipo (0 mañana, 1 tarde, 2 noche), también los de antes del minuto 0', () => {
+  assert.equal(slotOf(at(0, 7)), 0);
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map(typeOf(() => false)), [0, 1, 2, 0, 1, 2]);
+  assert.deepEqual([-1, -2, -3].map(typeOf(() => false)), [2, 1, 0]);
 });

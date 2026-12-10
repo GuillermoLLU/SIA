@@ -1,0 +1,21 @@
+import fs from 'node:fs';
+
+export const API_BASE = 'http://bridge.test/api';
+export const PANEL = fs.readFileSync(new URL('../../../../index.html', import.meta.url), 'utf8').match(/<div class="settings-pane conn-pane" data-pane="proveedores"[\s\S]*?<\/section>\s*<\/div>/)[0];
+export const USO = { usedPercent: 15, used: 30, total: 200, resetsAt: null };
+export const ANA = { ok: true, loggedIn: true, login: 'ana', via: null, usage: USO };
+export const SIN_SESION = { ok: true, loggedIn: false, login: null, via: null, usage: null };
+export const SIN_ENTRADA = { running: false, ok: false, error: null, url: null, code: null };
+export const EN_MARCHA = { running: true, ok: false, error: null, url: 'https://github.com/login/device', code: 'AB12-CD34' };
+export const CUENTA = 'GET /api/providers/copilot';
+export const COMO_VA = 'GET /api/providers/copilot/login';
+export const ENTRAR = 'POST /api/providers/copilot/login';
+export const CANCELAR = 'POST /api/providers/copilot/cancel';
+export const SALIR = 'POST /api/providers/copilot/logout';
+export const DICHO = 'To authenticate, visit https://github.com/login/device and enter code AB12-CD34\n';
+export const FICHERO_CUENTA = 'copilot-cuenta.json';
+export const AUTORIZADO = 'copilot-autorizado';
+export const SONDEO_MS = 50;
+export const QUIEN_USA_COPILOT = { id: 'u-e2e', email: 'e2e@sia.test', name: 'Lola', views: ['chat'] };
+export const CABECERA = /\r\n\r\n(\{.*?\})(?=Content-Length|$)/g;
+export const AHORA = Date.parse('2026-11-16T10:00:00Z');

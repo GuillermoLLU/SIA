@@ -14,7 +14,7 @@
 --   * Las políticas leen esas cabeceras: los tokens dan los proyectos que
 --     conceden (access_grants); la clave de poder da permisos (power_keys).
 --   * La clave del dueño se pone al generar este SQL
---     (node server/base/schema-sql.js <clave>) y se le da a la instancia con
+--     y se le da a la instancia con
 --     platform.set_knowledge_base. Generarlo de nuevo con otra clave es la
 --     forma de cambiarla.
 
@@ -22,7 +22,7 @@
 -- La clave del dueño es un marcador que SIA sustituye al generar el SQL.
 do $$ begin
   if '__SIA_OWNER_KEY__' like '\_\_SIA\_%' then
-    raise exception 'SIA: genera el SQL con node server/base/schema-sql.js <clave-del-dueño>.';
+    raise exception 'SIA: genera el SQL con node scripts/conocimiento/sql-de-montaje/sql-de-montaje.js <clave-de-dueño>.';
   end if;
 end $$;
 

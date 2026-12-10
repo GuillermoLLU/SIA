@@ -1,0 +1,37 @@
+.composer {
+  width: 100%; max-width: 760px; margin: 0 auto 6px; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 10px 10px 10px 18px;
+  background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-float);
+  transition: border-color .15s;
+}
+.composer:focus-within { border-color: var(--text); }
+.composer.off { border-color: var(--border); }
+.cp-row { display: flex; align-items: flex-end; gap: 6px; }
+.composer textarea {
+  flex: 1; min-width: 0; resize: none; border: 0; outline: 0; background: transparent;
+  min-height: 24px; max-height: 200px; padding: 5px 0; box-sizing: content-box;
+  font: 15px/1.6 var(--font-ui); color: var(--text);
+}
+.composer textarea::placeholder { color: var(--text-low); }
+.composer textarea:disabled { color: var(--text-low); }
+.cp-files { display: flex; flex-wrap: wrap; gap: 8px; }
+.cp-files[hidden] { display: none; }
+.cp-file { display: inline-flex; align-items: center; gap: 8px; height: 36px; max-width: 260px; padding: 0 6px 0 4px; border: 1px solid var(--border); background: var(--bg); font-size: 12.5px; color: var(--text); }
+.cp-file img { width: 28px; height: 28px; object-fit: cover; display: block; }
+.cp-file-ico { width: 28px; height: 28px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--border); font: 600 9px var(--font-mono); font-style: normal; color: var(--text-low); }
+.cp-file-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-file button { width: 22px; height: 22px; border: 0; background: none; color: var(--text-low); font-size: 15px; line-height: 1; cursor: pointer; }
+.cp-file button:hover { color: var(--text); }
+.cp-clip, .cp-send, .cp-stop { flex: none; width: 34px; height: 34px; border: 0; display: grid; place-items: center; cursor: pointer; transition: color var(--motion-state), opacity var(--motion-state); }
+.cp-clip { background: transparent; color: var(--text-low); }
+.cp-clip:hover:not(:disabled) { color: var(--text); }
+.cp-clip:disabled { opacity: .4; cursor: default; }
+.cp-send[hidden], .cp-stop[hidden] { display: none; }
+.cp-send { background: var(--accent); color: var(--surface); }
+.cp-send:hover:not(:disabled) { opacity: .85; }
+.cp-send:disabled { background: var(--border); color: var(--text-low); cursor: default; }
+.cp-stop { background: transparent; color: var(--text); border: 1px solid var(--border); }
+.cp-stop:hover { border-color: var(--danger); color: var(--danger); }
+.cp-problema { margin: 0; font: 12px/1.4 var(--font-ui); color: var(--danger); }
+.cp-problema[hidden] { display: none; }

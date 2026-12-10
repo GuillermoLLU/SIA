@@ -1,0 +1,91 @@
+.inc-modal {
+  --iss-crit: var(--danger);
+  --iss-high: var(--warning);
+  --iss-sisu: var(--series2);
+  overflow-y: auto; color: var(--text);
+}
+.inc-ic { display: inline-flex; width: 16px; height: 16px; flex: none; }
+.inc-ic svg { width: 100%; height: 100%; }
+.inc-card { position: relative; z-index: 2; gap: 10px; }
+.inc-card .iss-card-h h3 { display: inline-flex; align-items: center; gap: 8px; }
+.inc-help { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--text-low); }
+.inc-search { position: relative; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px; background: var(--bg); border: 1px solid var(--border); transition: border-color var(--motion-state); }
+.inc-search:focus-within { border-color: var(--text); }
+.inc-search input { flex: 1; min-width: 0; height: 100%; font: inherit; font-size: 13.5px; color: var(--text); background: none; border: 0; outline: none; }
+.inc-search input::-webkit-search-cancel-button { cursor: pointer; }
+.inc-hits { position: absolute; left: -1px; right: -1px; top: calc(100% + 4px); z-index: 30; display: flex; flex-direction: column; padding: 6px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 14px 40px rgba(0, 0, 0, .14); animation: nt-menu-in .14s ease both; }
+.inc-hits[hidden] { display: none; }
+.inc-hit { display: grid; gap: 2px; width: 100%; padding: 8px 10px; font: inherit; text-align: left; color: var(--text); background: none; border: 0; cursor: pointer; }
+.inc-hit:hover, .inc-hit[aria-selected="true"] { background: color-mix(in srgb, var(--text) 6%, transparent); }
+.inc-id { font: 600 12.5px var(--font-mono); }
+.inc-id u { text-decoration: none; background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.inc-t { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inc-hit small { font-size: 11.5px; color: var(--text-low); }
+.inc-none { margin: 0; padding: 8px 10px; font-size: 12.5px; color: var(--text-low); }
+.iss-act-form.inc-form { width: min(1440px, 100%); height: min(860px, calc(100vh - 32px)); gap: 0; padding: 0; }
+.inc-form > header { flex: none; padding: 18px 22px 14px; border-bottom: 1px solid var(--border); }
+.inc-form > header h3 { display: inline-flex; align-items: center; gap: 8px; }
+.inc-form > header a { margin-left: auto; font: 12px var(--font-mono); color: var(--text); text-decoration: none; }
+.inc-form > header a:hover { text-decoration: underline; }
+.inc-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.inc-col { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 18px 22px 20px; scrollbar-width: thin; }
+.inc-col > * { flex: none; }
+.inc-side { min-height: 0; display: flex; flex-direction: column; border-left: 1px solid var(--border); }
+.inc-notes { flex: 1; }
+.inc-notes > .iss-sub { margin-top: 0; }
+.inc-title { margin: 0 0 4px; font-size: 15px; font-weight: 650; line-height: 1.35; }
+.inc-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 6px; }
+.inc-facts > div { min-width: 0; padding: 7px 10px; background: color-mix(in srgb, var(--bg) 60%, var(--surface)); }
+.inc-facts dt { font-size: 11px; color: var(--text-low); }
+.inc-facts dd { margin: 1px 0 0; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inc-facts dd small { font-weight: 400; color: var(--text-low); }
+.inc-facts .k-sev.CRITICAL dd { color: var(--iss-crit); }
+.inc-facts .k-sev.HIGH dd { color: var(--iss-high); }
+.inc-facts .k-origin dd { color: var(--accent); }
+.inc-facts .k-origin.sisu dd { color: var(--iss-sisu); }
+.inc-said { font-size: 13px; }
+.inc-recent { margin-top: 2px; }
+.inc-call { flex: none; display: flex; flex-direction: column; gap: 12px; padding: 16px 22px 18px; border-top: 1px solid var(--border); background: color-mix(in srgb, var(--bg) 35%, var(--surface)); }
+.inc-call .iss-field textarea { min-height: 96px; }
+.inc-call footer { display: flex; justify-content: flex-end; gap: 8px; }
+.inc-call footer [data-incoming-cancel] { margin-right: auto; }
+.nt-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.iss-feed-item { position: relative; display: grid; grid-template-columns: 28px 1fr; gap: 0 12px; padding: 0 0 14px; }
+.iss-feed-item:not(:last-child)::before { content: ""; position: absolute; left: 13px; top: 30px; bottom: 0; width: 2px; background: var(--border); }
+.iss-feed-item:last-child { padding-bottom: 4px; }
+.iss-avatar { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; font-size: 11px; font-weight: 600; letter-spacing: .02em; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border)); }
+.iss-avatar.unknown { color: var(--text-low); background: color-mix(in srgb, var(--bg) 60%, var(--surface)); border-color: var(--border); }
+.iss-feed-body { min-width: 0; padding-top: 5px; }
+.iss-feed-body header { display: flex; align-items: baseline; gap: 8px; color: var(--text-low); line-height: 1.4; }
+.iss-feed-body header b { color: var(--text); font-weight: 600; }
+.iss-feed-did { flex: 1; min-width: 0; }
+.iss-feed-body header time { flex: none; font-size: 11.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.iss-feed-body header small { font-size: 11px; }
+.iss-feed-text { margin-top: 8px; padding: 10px 12px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; color: var(--text); background: color-mix(in srgb, var(--bg) 50%, var(--surface)); border: 1px solid var(--border); border-radius: 4px; }
+.nt-tag { display: inline-block; margin-left: 10px; padding: 3px 8px; font-size: 10.5px; font-weight: 600; line-height: 1.2; letter-spacing: .06em; text-transform: uppercase; color: var(--text); background: color-mix(in srgb, var(--text) 8%, transparent); vertical-align: 1px; }
+.nt-box { position: relative; padding-right: 38px; cursor: pointer; }
+.nt-box:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.nt-box > .nt-vis { float: right; margin: 2px 0 2px 16px; }
+.nt-vis { flex: none; display: inline-flex; align-items: center; gap: 5px; margin-left: auto; font-size: 11px; color: var(--text-low); white-space: nowrap; }
+.nt-vis svg { width: 13px; height: 13px; }
+.nt-chev { position: absolute; top: 11px; right: 12px; display: inline-flex; width: 14px; height: 14px; color: var(--text-low); transition: transform .2s ease, color var(--motion-state); }
+.nt-chev svg { width: 100%; height: 100%; }
+.nt-box:hover .nt-chev { color: var(--text); }
+.nt-folded { display: flex; align-items: baseline; gap: 10px; padding-top: 8px; padding-bottom: 8px; white-space: nowrap; }
+.nt-folded .nt-vis { align-self: center; }
+.nt-folded .nt-chev { top: 50%; margin-top: -7px; transform: rotate(-90deg); }
+.nt-first { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+.nt-whole { cursor: default; }
+.nt-whole .nt-chev { display: none; }
+.nt-ev-ic { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; color: var(--text-low); background: var(--surface); border: 1.5px solid var(--border); }
+.nt-ev-ic svg { width: 14px; height: 14px; }
+.nt-call.ok .nt-ev-ic { color: var(--text); border-color: var(--text); }
+.nt-call.ko .nt-ev-ic { color: var(--iss-crit); border-color: var(--iss-crit); }
+.nt-call.ko .nt-tag { color: var(--iss-crit); background: color-mix(in srgb, var(--iss-crit) 12%, transparent); }
+.nt-phone { flex: none; margin-right: 10px; font: 12.5px var(--font-mono); color: var(--text); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) {
+  .nt-chev { transition: none; animation: none; }
+}
+.v-public > .iss-feed-body > .nt-box { background: var(--surface); border-color: var(--text); }
+.v-private > .iss-feed-body > .nt-box { background: none; border-style: dashed; }
+.v-public .nt-vis { color: var(--text); font-weight: 600; }

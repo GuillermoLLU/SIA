@@ -54,7 +54,7 @@ test('flashEmpty: el campo parpadea con el aviso en su caja, y todo se va solo',
   flashEmpty(field, box, 'Elige el equipo para seguir');
   assert.equal(old.removed, true);   // el aviso de antes, fuera
   const note = box.children[0];
-  assert.deepEqual([note.className, note.textContent, field.cls.has('blink'), field.focused], ['rv-ed-note', 'Elige el equipo para seguir', true, true]);
+  assert.deepEqual([note.className, note.attrs['data-marca'], note.textContent, field.cls.has('blink'), field.focused], ['rv-ed-note', 'aviso-de-lo-que-falta', 'Elige el equipo para seguir', true, true]);
   t.mock.timers.tick(FLASH_MS);
   assert.deepEqual([note.removed, field.cls.has('blink')], [true, false]);
 });

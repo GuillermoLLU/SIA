@@ -1,0 +1,15 @@
+export const ARGUMENTOS = ['--headless', '--no-auto-update', '--log-level', 'error', '--stdio', '--disable-builtin-mcps'];
+export const PLAZO_MS = 45_000;
+export const PROTOCOLO = 3;
+export const SIN_SESION = 'Copilot no tiene sesión iniciada';
+export const A_DESTIEMPO = 'Copilot no ha respondido a tiempo';
+export const CERRADO = 'Copilot se ha cerrado';
+export const SIN_MOTIVO = 'error de Copilot';
+export const OTRA_SESION = 'otra sesión';
+export const NEGADO = -32000;
+export const SIN_ATENDER = -32601;
+export const CABECERA = /^content-length: *(\d+)$/im;
+export const FIN_DE_CABECERA = '\r\n\r\n';
+export const PROBLEMA = /error|fatal|panic/i;
+export const AUTO = 'auto';
+export const ELIGE_POR_TI = 'elige Copilot por ti';

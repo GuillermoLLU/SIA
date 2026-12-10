@@ -1,0 +1,5 @@
+.iss-card-h .iss-refresh { display: inline-flex; align-items: center; gap: 6px; height: 26px; margin-left: 4px; padding: 0 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: 600 11px var(--font-ui); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
+.iss-card-h .iss-refresh:hover:not(:disabled) { border-color: var(--text); }
+.iss-card-h .iss-refresh svg { width: 13px; height: 13px; }
+.iss-card-h .iss-refresh.busy svg { animation: iss-spin .8s linear infinite; }
+@keyframes iss-spin { to { transform: rotate(360deg); } }

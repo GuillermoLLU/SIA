@@ -1,0 +1,14 @@
+export const NO_INSTALADO = 'Copilot no está instalado en este ordenador.';
+export const CANCELADA = 'Cancelado.';
+export const SIN_CODIGO = 'No se pudo arrancar el login.';
+export const CADUCADA = 'Se acabó el tiempo para meter el código.';
+export const ENTRAR = ['login', '--device-code'];
+export const PLAZO_MS = 15 * 60_000;
+export const ESPERA_DEL_CODIGO_MS = 8000;
+export const MAX_DICHO = 20_000;
+export const MAX_MOTIVO = 300;
+export const SIN_ENTRADA = { running: false, ok: false, error: null, url: null, code: null };
+export const MAX_PIEZAS = 4000;
+export const EVENTO = 'session.event';
+export const DE_CONTROL = /\p{Cc}+/gu;
+export const OTRO_DISPOSITIVO = 4409;

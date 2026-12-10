@@ -1,0 +1,2 @@
+.mt-hbar i { display: block; height: 100%; }
+.mt-hbar { display: flex; height: 22px; margin: 4px 0 6px; overflow: hidden; }

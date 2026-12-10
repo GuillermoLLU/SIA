@@ -1,0 +1,33 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { abrirSia } from '../../../ui/pruebas/ayudantes-e2e.js';
+import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
+import { E2E } from '../../../ui/pruebas/constantes.js';
+import { conFoto, notasEnviadas } from './ayudantes-e2e.js';
+import { ID_E2E, LO_HABLADO_E2E, QUIEN_ATIENDE, TELEFONO_E2E } from './constantes-e2e.js';
+
+test('Llamada de un centro: con pocas cifras las pide; busca la issue, la abre con sus notas, sin teléfono dice que falta y, con doble clic, deja la llamada una sola vez, cierra y avisa; Escape cierra sin guardar', E2E, async (t) => {
+  const { pagina, errores } = await abrirSia(t, { usuario: QUIEN_ATIENDE, entorno: conFoto });
+  await pagina.fill('[data-incoming-q]', 'INC');
+  await pagina.waitForSelector(conMarca('pocas-cifras'));
+  await pagina.fill('[data-incoming-q]', '27680016');
+  await pagina.click(`[data-incoming-open="${ID_E2E}"]`);
+  await pagina.waitForSelector('[data-incoming-modal] [data-note-key="r0"]');
+  await pagina.click(conMarca('guardar-la-llamada'));
+  await pagina.waitForSelector(`${conMarca('error-de-la-llamada-del-centro')}:not([hidden])`);
+  await pagina.fill(conMarca('telefono-del-centro'), TELEFONO_E2E);
+  assert.equal(await pagina.isHidden(conMarca('error-de-la-llamada-del-centro')), true);
+  await pagina.fill(conMarca('lo-que-se-hablo'), LO_HABLADO_E2E);
+  const enviadas = notasEnviadas(pagina);
+  await pagina.dblclick(conMarca('guardar-la-llamada'));
+  await pagina.waitForSelector('[data-incoming-modal]', { state: 'detached' });
+  await pagina.waitForSelector(`${conMarca('aviso')}:not([hidden])`);
+  assert.equal(await pagina.inputValue('[data-incoming-q]'), '');
+  await pagina.fill('[data-incoming-q]', '27680016');
+  await pagina.waitForSelector(`[data-incoming-open="${ID_E2E}"]`);
+  await pagina.keyboard.press('Enter');
+  await pagina.waitForSelector('[data-incoming-modal]');
+  await pagina.keyboard.press('Escape');
+  await pagina.waitForSelector('[data-incoming-modal]', { state: 'detached' });
+  assert.deepEqual([enviadas, errores], [[{ body: `${TELEFONO_E2E} ${LO_HABLADO_E2E}`, tag: 'CALLOK', visibility: 'internal' }], []]);
+});

@@ -1,0 +1,14 @@
+export const PLURALES = { CRITICAL: 'Críticas', HIGH: 'Altas', MEDIUM: 'Medias', LOW: 'Bajas' };
+export const FILTRO_DE_REABIERTAS = 'q:0';
+export const FILTRO_DE_DEVUELTAS = 'q:1';
+export const LIMITES_DE_INICIO = [15, 45, 120, 480, 1440, 10080, Infinity];
+export const MINIMO_POR_CELDA = 5;
+const PASAN_A_EN_CURSO = ['Pasan a En curso en…', [0, 1, 2, 3, 4, 5, 6]];
+export const GRUPOS_DE_INICIO = [PASAN_A_EN_CURSO, ['Sin pasar a En curso', [7, 8]]];
+export const GRUPOS_DE_INICIO_COMPARANDO = [PASAN_A_EN_CURSO, ['Sin En curso', [7, 8]]];
+export const SIN_EN_CURSO = { 7: 'Abiertas', 8: 'Cerradas' };
+export const AHORA = 'Lo que sigue abierto, a fecha de la última carga: no depende de las fechas de arriba.';
+export const HASTA_EN_CURSO = 'Media de la apertura al primer paso a En curso.';
+export const FUERA_DE_SLA = 'Empezadas tarde y abiertas que siguen sin empezar pasado el plazo.';
+export const TODAS_LAS_PRIORIDADES = 'Todas las prioridades.';
+export const FICHA = [['Volumen', ['n']], ['Empezar a tiempo', ['sla', 'slaKo', 'ip']], ['Trabajo', ['reop', 'bounce']], ['Registro', ['noIpDone', 'escNoPend', 'noCat', 'noDesc']]];

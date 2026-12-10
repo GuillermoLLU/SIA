@@ -1,0 +1,22 @@
+.mt-modal-back {
+  --mt-line: color-mix(in srgb, var(--border) 78%, var(--text));
+  --mt-card: var(--surface);
+  --mt-soft: color-mix(in srgb, var(--text) 7%, var(--mt-card));
+  --mt-bad: color-mix(in srgb, #cf3b2c 74%, var(--text));
+  --mt-low: color-mix(in srgb, var(--text-low) 72%, var(--text));
+  --mt-sel: color-mix(in srgb, var(--accent) 18%, var(--mt-card));
+  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 20px; overflow-y: auto; color: var(--text); background: rgba(15, 18, 24, .32);
+}
+.mt-btn { padding: 5px 11px; font: inherit; font-size: 13px; color: var(--text); background: var(--surface); border: 1px solid var(--mt-line); cursor: pointer; }
+.mt-btn:hover { background: var(--mt-soft); }
+.mt-modal { display: flex; flex-direction: column; width: min(540px, 100%); max-height: min(82vh, 720px); background: var(--surface); border: 1px solid var(--mt-line); box-shadow: 0 18px 48px rgba(0, 0, 0, .22); outline: none; }
+.mt-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px 12px; border-bottom: 1px solid var(--mt-line); }
+.mt-modal-head h3 { margin: 0; font-size: 15px; font-weight: 600; color: var(--text); }
+.mt-modal-x { width: 28px; height: 28px; padding: 0; font-size: 18px; line-height: 1; color: var(--mt-low); background: transparent; border: 0; cursor: pointer; }
+.mt-modal-x:hover { color: var(--text); background: var(--mt-soft); }
+.mt-modal-body { display: grid; gap: 14px; min-height: 0; padding: 18px; overflow: auto; }
+.mt-modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--mt-line); }
+.mt-modal-foot .mt-btn { height: 32px; padding: 0 14px; }
+.mt-modal-foot .mt-primary { color: var(--surface); background: var(--accent); border-color: var(--accent); }
+.mt-modal-foot .mt-primary:disabled { opacity: .45; cursor: default; }
+.mt-modal-hint { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--mt-low); }

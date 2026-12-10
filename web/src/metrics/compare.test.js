@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { compareFigure } from './compare.js';
-import { pct, dur, num, dec } from './format.js';
+import { enPorcentaje as pct, duracion as dur, numero as num } from '../metricas/compartido/ayudantes-formato.js';
+import { decimal as dec } from '../metricas/compartido/ayudantes-formato.js';
 
 const figure = (x, y, fmt, better) => compareFigure({ n: 10, v: x }, { n: 10, v: y }, (s) => fmt(s.v), (s) => s.v, better);
 

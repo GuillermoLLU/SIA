@@ -1,0 +1,55 @@
+// La config personal (dominio, sin E/S): lo que guarda ~/.sia/config.json por
+// máquina y fuera del proyecto. Credenciales de Jira y de GitHub (varias
+// claves, solo una activa, que viaja a los chats que se abran a partir de
+// entonces), el usuario de Snowflake de las Métricas, las sesiones guardadas y el
+// candado. Aquí, cómo se sanea lo que llega de la web y qué entorno
+// reciben los CLIs.
+
+export const cleanJira = (j) => ({ baseUrl: String(j?.baseUrl || '').trim(), token: String(j?.token || '').trim() });
+
+// Snowflake (Métricas): quién consulta. Sin secretos: se entra por SSO. El rol y el
+// warehouse, los de soporte si no se dice otro.
+export const SNOWFLAKE = { role: 'R_SGA_USERS', warehouse: 'COMMON_USERS_WH' };
+const field = (v, fallback = '') => String(v || '').trim().slice(0, 200) || fallback;
+export const cleanSnowflake = (s) => ({ user: field(s?.user), role: field(s?.role, SNOWFLAKE.role), warehouse: field(s?.warehouse, SNOWFLAKE.warehouse) });
+
+export const activeGithubToken = (cfg) => {
+  const g = cfg.github || {};
+  const keys = Array.isArray(g.keys) ? g.keys : [];
+  return keys.find((k) => k.id === g.activeId)?.token || '';
+};
+
+// Las credenciales personales que recibe un chat por entorno: así los CLIs las
+// usan sin que el secreto entre en la conversación.
+export const userEnv = (cfg) => {
+  const env = {};
+  const { jira } = cfg;
+  if (jira?.baseUrl) env.JIRA_BASE_URL = jira.baseUrl;
+  if (jira?.token) env.JIRA_API_TOKEN = jira.token;
+  const gh = activeGithubToken(cfg);
+  if (gh) { env.GH_TOKEN = gh; env.GITHUB_TOKEN = gh; }
+  return env;
+};
+
+// Limpia del entorno heredado los tokens de GitHub: quién manda ahí es la clave
+// activa (userEnv), no lo que llevara puesto el proceso que arrancó el bridge;
+// si no hay ninguna marcada, el chat va sin. COPILOT_GITHUB_TOKEN, además,
+// Copilot lo tomaría como su cuenta, y la suya es su login.
+export const cleanEnv = (env) => {
+  const e = { ...env };
+  for (const k of ['GH_TOKEN', 'GITHUB_TOKEN', 'COPILOT_GITHUB_TOKEN']) delete e[k];
+  return e;
+};
+
+export const migrate = (cfg) => {
+  let out = null;
+  if (cfg.users) {
+    out = { ...cfg };
+    delete out.users;
+  }
+  const g = cfg.github;
+  if (g?.token && !Array.isArray(g.keys)) {
+    out = { ...(out || cfg), github: { keys: [{ id: 'gh1', name: 'Principal', token: g.token }], activeId: 'gh1' } };
+  }
+  return out;
+};

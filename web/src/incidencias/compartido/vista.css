@@ -1,0 +1,1 @@
+.iss-view { --iss-crit: var(--danger); --iss-high: var(--warning); --iss-ok: var(--success); --iss-track: var(--border); --iss-sisu: var(--series2); --iss-mid: #e8761b; --iss-good: #c99a06; overflow-y: auto; color: var(--text); }

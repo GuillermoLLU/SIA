@@ -1,0 +1,13 @@
+export const API_BASE = 'http://bridge.test/api';
+export const HTML = '<div class="mt-view" data-marca="metricas"><div class="mt-page" data-marca="pagina-de-metricas"></div><div class="mt-tip" data-marca="globo-de-metricas"></div></div>';
+export const CUENTAS = { inserted: 2, updated: 1, unchanged: 0, kept: 0 };
+export const SIN_CAMBIOS = { inserted: 0, updated: 0, unchanged: 5, kept: 0 };
+export const MILES = { inserted: 1234, updated: 56789, unchanged: 0, kept: 0 };
+export const PERIODO = { from: '2025-01-01', to: '2026-02-28' };
+export const FUERA_DE_LA_VPN = { error: 'Estás fuera de la VPN del cliente.', code: 'vpn' };
+export const SIN_USUARIO = 'Configura tu usuario de Snowflake en Configuración → Snowflake.';
+export const NO_SE_LEEN = 'No se han podido leer los datos.';
+export const CANCELADO = 'Cancelado: no ha entrado nada nuevo.';
+export const JIRA = 'Configura Jira en ⚙️ Credenciales → Jira para medir THesc, Tesc y Tesc-r.';
+export const DATOS = { meta: { jira: { message: JIRA } } };
+export const DATOS_SIN_JIRA = { meta: {} };

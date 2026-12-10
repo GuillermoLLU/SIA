@@ -1,0 +1,39 @@
+.mt-cal-head { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--mt-line); }
+.mt-cal-head b { font-size: 13px; color: var(--text); }
+.mt-pp-title { margin: 0; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--mt-low); }
+.mt-pp { display: grid; grid-template-columns: 1fr 1fr; }
+.mt-side { min-width: 0; }
+.mt-side:first-child { padding-right: 16px; border-right: 1px solid var(--mt-line); }
+.mt-side:last-child { padding-left: 16px; }
+.mt-side-date { display: block; margin: 2px 0 10px; font-size: 17px; font-weight: 600; color: var(--text); }
+.mt-side-body { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 14px; align-items: start; }
+.mt-ynav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 13px; }
+.mt-ynav button { width: 28px; height: 28px; padding: 0; font: inherit; font-size: 16px; line-height: 1; color: var(--text); background: none; border: 0; cursor: pointer; }
+.mt-ynav button:hover:not(:disabled) { background: var(--mt-soft); }
+.mt-ynav button:disabled { opacity: .3; cursor: default; }
+.mt-months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+.mt-months button, .mt-days button { padding: 0; font: inherit; color: var(--text); background: var(--bg); border: 0; cursor: pointer; transition: background .12s, box-shadow .12s; }
+.mt-months button { height: 32px; font-size: 13px; }
+.mt-months button:hover:not(:disabled), .mt-days button:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--accent); }
+.mt-months button.mt-shown { box-shadow: inset 0 0 0 2px var(--accent); }
+.mt-months button.mt-edge, .mt-days button.mt-edge { color: var(--surface); font-weight: 600; background: var(--accent); }
+.mt-months button:disabled { color: color-mix(in srgb, var(--mt-low) 45%, transparent); background: transparent; cursor: default; }
+.mt-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.mt-days > span { padding-bottom: 2px; text-align: center; font-size: 11px; color: var(--mt-low); }
+.mt-days button { aspect-ratio: 1; font-size: 12px; }
+.mt-days button.mt-in:not(.mt-edge) { background: var(--mt-sel); }
+.mt-days button.mt-today { text-decoration: underline 2px var(--accent); text-underline-offset: 3px; }
+.mt-days button.mt-edge.mt-today { text-decoration-color: var(--surface); }
+.mt-days button:disabled { opacity: .35; cursor: default; }
+@media (max-width: 880px) {
+  .mt-pp { grid-template-columns: 1fr; }
+  .mt-side:first-child { padding: 0 0 14px; margin-bottom: 14px; border-right: 0; border-bottom: 1px solid var(--mt-line); }
+  .mt-side:last-child { padding-left: 0; }
+}
+@media (max-width: 480px) { .mt-side-body { grid-template-columns: 1fr; } }
+.mt-modal.mt-modal-wide { width: min(860px, 100%); max-height: min(88vh, 820px); }
+.mt-modal-wide .mt-modal-body { display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
+.mt-modal-wide .mt-modal-body > * { flex: none; }
+.mt-sql-cal { position: relative; z-index: 1; }
+.mt-cal-head { flex-wrap: nowrap; }
+.mt-cal-head b { white-space: nowrap; }

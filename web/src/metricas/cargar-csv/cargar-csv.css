@@ -1,0 +1,13 @@
+.mt-loading {
+  --mt-soft: color-mix(in srgb, var(--text) 7%, var(--mt-card));
+}
+.mt-load-steps li.mt-done { color: var(--text); }
+.mt-load-steps li.mt-done i { background: var(--accent); border-color: var(--accent); }
+.mt-modal-err { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--mt-bad); }
+.mt-drop { display: grid; justify-items: center; gap: 6px; padding: 30px 20px; text-align: center; font-size: 13px; color: var(--mt-low); border: 1.5px dashed var(--mt-line); cursor: pointer; transition: background .15s, border-color .15s; }
+.mt-drop svg { width: 26px; height: 26px; margin-bottom: 4px; color: var(--mt-low); }
+.mt-drop b { font-size: 14px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.mt-drop u { text-underline-offset: 2px; color: var(--text); }
+.mt-drop:hover, .mt-drop:focus-visible, .mt-drop.mt-drop-on { border-color: var(--accent); background: var(--mt-sel); outline: none; }
+.mt-load-cancel { margin-top: 14px; height: 30px; padding: 0 14px; font-size: 13px; }
+.mt-load-cancel:disabled { opacity: .6; cursor: progress; }

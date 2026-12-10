@@ -1,0 +1,2 @@
+.iss-low { font-weight: 400; color: var(--text-low); }
+.iss-sub { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-size: 12px; font-weight: 600; color: var(--text); }

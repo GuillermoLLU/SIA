@@ -1,0 +1,15 @@
+export const FOTO_VACIA = { taken: null, issues: [] };
+export const ID_DE_ISSUE = /^INC\d+$/;
+export const NO_EXISTE = 'No existe.';
+export const NO_ESTA_EN_LA_FOTO = 'Esa incidencia ya no está en la foto.';
+export const CRITICIDAD = { CRITICAL: 4, HIGH: 3, MEDIUM: 2, LOW: 1 };
+export const ABIERTAS = new Set(['ASSIGNED', 'IN_PROGRESS', 'PENDING']);
+export const ESCALABLES = new Set(['ASSIGNED', 'IN_PROGRESS', 'RESOLVED']);
+export const YA_RESUELTA = 'Esta incidencia ya está resuelta o cerrada.';
+export const YA_ESPERA = 'Esta issue ya espera a un tercero o está cerrada.';
+export const MAX_TEXTO = 20_000;
+export const TEXTO_LARGO = `Un texto pasa de ${MAX_TEXTO.toLocaleString('es-ES')} caracteres.`;
+export const BORRADOR_NO_VALIDO = 'El borrador no es válido.';
+export const SIN_BORRADORES = 'La BBDD local de borradores no está disponible.';
+export const NO_SE_GUARDA = 'No se ha podido guardar en la BBDD local de borradores.';
+export const NO_ENCONTRADO = 'no encontrado';

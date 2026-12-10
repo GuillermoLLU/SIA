@@ -1,0 +1,7 @@
+.login-card.login-password { width: min(320px, 100%); gap: 10px; opacity: 1; transform: none; }
+.login-input { height: 40px; font-size: 14px; background: var(--surface); }
+.login-go { width: 100%; height: 40px; font-size: 14px; }
+.login-password .lock-msg { margin-top: 6px; }
+.login-password.bad { animation: lock-shake 0.36s ease; }
+.login-password .lock-logo { width: 96px; height: 96px; margin-bottom: 10px; }
+.login-hint { margin: 0; font-size: 12px; color: var(--text-low); text-align: center; }

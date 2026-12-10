@@ -1,0 +1,8 @@
+export const MUTANTES = [
+  { fichero: "../ayudantes-vistas.js", busca: "export const vistasDe = (persona) => persona.views || [];", cambia: "export const vistasDe = (persona) => persona.views && [];", pruebas: ["./vistas.test.js"] },
+  { fichero: "../ayudantes-vistas.js", busca: "export const primeraVista = (persona) => destinos(persona)[0] || (puedeVer(persona, 'chat') ? 'chat' : 'none');", cambia: "export const primeraVista = (persona) => destinos(persona)[0] && (puedeVer(persona, 'chat') ? 'chat' : 'none');", pruebas: ["./vistas.test.js"] },
+  { fichero: "../ayudantes-vistas.js", busca: "export const primeraVista = (persona) => destinos(persona)[0] || (puedeVer(persona, 'chat') ? 'chat' : 'none');", cambia: "export const primeraVista = (persona) => destinos(persona)[1] || (puedeVer(persona, 'chat') ? 'chat' : 'none');", pruebas: ["./vistas.test.js"] },
+  { fichero: "../ayudantes-vistas.js", busca: "export const puedeVer = (persona, vista) => vistasDe(persona).includes(vista);", cambia: "export const puedeVer = (persona, vista) => !vistasDe(persona).includes(vista);", pruebas: ["./vistas.test.js"] },
+  { fichero: "../ayudantes-vistas.js", busca: "export const destinos = (persona) => DEL_DOCK.filter((vista) => puedeVer(persona, vista));", cambia: "export const destinos = (persona) => DEL_DOCK.filter((vista) => !puedeVer(persona, vista));", pruebas: ["./vistas.test.js"] },
+  { fichero: "../ayudantes-vistas.js", busca: "export const primeraVista = (persona) => destinos(persona)[0] || (puedeVer(persona, 'chat') ? 'chat' : 'none');", cambia: "export const primeraVista = (persona) => destinos(persona)[0] || (puedeVer(persona, 'chat') ? 'none' : 'chat');", pruebas: ["./vistas.test.js"] },
+];

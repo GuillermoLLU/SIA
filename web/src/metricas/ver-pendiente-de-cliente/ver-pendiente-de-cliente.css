@@ -1,0 +1,12 @@
+.mt-cli-g { width: 100%; table-layout: fixed; } .mt-cli-g th:first-child { width: 30%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mt-blist { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
+.mt-blist th { width: 42%; padding: 5px 8px 5px 0; overflow: hidden; font-weight: 400; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+.mt-blist td { padding: 5px 0 5px 8px; white-space: nowrap; }
+.mt-blist td.mt-num:first-of-type { width: 14%; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mt-blist td.mt-num.mt-mut { width: 12%; }
+.mt-blist-bar i { display: block; height: 10px; min-width: 2px; border-radius: 0 3px 3px 0; }
+.mt-blist tr + tr { border-top: 1px solid var(--border); }
+.mt-blist tr.mt-clk { cursor: pointer; } .mt-blist tr.mt-clk:hover { background: var(--mt-soft); }
+.mt-blist tr.mt-sel { background: var(--mt-sel); }
+.mt-jc-clear { padding: 0; font: inherit; color: var(--accent); background: none; border: 0; cursor: pointer; }
+.mt-jc-clear:hover { text-decoration: underline; }

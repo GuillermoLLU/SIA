@@ -11,11 +11,11 @@ export const SHIFT_HOURS = ['7 a 15 h', '15 a 23 h', '23 a 7 h'];
 export const DAYS = ['Laborables', 'Fin de semana'];
 const START = 7 * 60, LEN = 8 * 60, DAY = 1440;
 // una persona cuenta como activa en un turno si hace al menos esto (empezar o resolver issues)
-export const MIN_ACTIONS = 3;
+const MIN_ACTIONS = 3;
 
 export const slotOf = (min) => Math.floor((min - START) / LEN);
-export const kindOf = (slot) => ((slot % 3) + 3) % 3;
-export const startOf = (slot) => START + slot * LEN;
+const kindOf = (slot) => ((slot % 3) + 3) % 3;
+const startOf = (slot) => START + slot * LEN;
 
 // base: el 1 de enero del año, en ms (UTC). Devuelve si un turno es de fin de semana.
 export const weekendOf = (base) => {

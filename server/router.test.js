@@ -73,3 +73,47 @@ test('sin base: si la de quien llama tampoco carga, «sin base» (503); con la b
   assert.equal((await ask(make({ id: 'b1' }))).status, 200);
   assert.deepEqual(seen, ['projects']);
 });
+
+test('cada ruta de gestión solo para quien tiene su vista: sin ella, 403 y no llega a la ruta', async () => {
+  for (const [views, status, seen] of [[['metrics'], 200, ['metrics']], [['chat', 'links'], 403, []]]) {
+    const llegadas = [];
+    const router = createRouter({
+      ping: () => ({ sia: true }),
+      base: {},
+      auth: { context: async () => ({ user: { id: 'u1', views } }) },
+      lock: { locked: () => false },
+      routes: { metrics: (req, res) => { llegadas.push('metrics'); res.writeHead(200); res.end(); } },
+    });
+    const res = { status: 0, body: '', setHeader() {}, writeHead(s) { this.status = s; }, end(b) { this.body = b ?? ''; } };
+    await router({ method: 'GET', url: '/api/metrics/progress', headers: { 'x-sia-auth': 't' }, socket: { remoteAddress: '127.0.0.1' } }, res);
+    assert.equal(res.status, status);
+    assert.deepEqual(llegadas, seen);
+  }
+});
+
+for (const [url, llegadas] of [
+  ['/api/skills/faq', [['skills', ['skills', 'faq']]]],
+  ['/api/groups', [['skills', ['groups']]]],
+  ['/api/drafts', [['drafts', []]]],
+  ['/api/drafts/faq', [['drafts', ['faq']]]],
+  ['/api/access/projects', [['access', ['projects']]]],
+  ['/api/nada', []],
+]) {
+  test(`skills, groups, drafts y access llegan a su ruta con su parte, y lo que no es de nadie da 404: ${url}`, async () => {
+    const seen = [];
+    const router = createRouter({
+      ping: () => ({ sia: true }),
+      base: { current: () => ({ id: 'b1' }), clientFor: () => ({}), permsFor: async () => ({ lab: true }) },
+      auth: { context: async () => ({ user: { id: 'u1', views: ['lab'] }, accessToken: 'jwt' }) },
+      lock: { locked: () => false },
+      routes: {
+        skills: (req, res, partes) => { seen.push(['skills', partes]); res.writeHead(200); res.end('{}'); },
+        drafts: (req, res, partes) => { seen.push(['drafts', partes]); res.writeHead(200); res.end('{}'); },
+        access: (req, res, partes) => { seen.push(['access', partes]); res.writeHead(200); res.end('{}'); },
+      },
+    });
+    const res = { status: 0, setHeader() {}, writeHead(s) { this.status = s; }, end() {} };
+    await router({ method: 'GET', url, headers: { 'x-sia-auth': 't' }, socket: { remoteAddress: '127.0.0.1' } }, res);
+    assert.deepEqual([res.status, seen], [llegadas.length ? 200 : 404, llegadas]);
+  });
+}

@@ -40,6 +40,7 @@ export const flashEmpty = (el, box, text) => {
   box.querySelector('.rv-ed-note')?.remove();
   const note = box.ownerDocument.createElement('span');
   note.className = 'rv-ed-note'; note.textContent = text;
+  note.setAttribute('data-marca', 'aviso-de-lo-que-falta');
   box.append(note);
   el.classList.remove('blink'); void el.offsetWidth; el.classList.add('blink');   // reiniciar si se repite
   el.focus();

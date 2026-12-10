@@ -1,0 +1,21 @@
+.mt-stackcol { display: flex; flex-direction: column; gap: 16px; min-width: 0; } .mt-stackcol > .mt-card { flex: 0 0 auto; }
+.mt-mm-total { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 6px; font-size: 13px; color: var(--mt-low); } .mt-mm-total b { color: var(--text); } .mt-mm-total .mt-sw { margin-right: 5px; }
+.mt-svg .mt-mm-off { opacity: .35; }
+.mt-svg .mt-mm-n { font-size: 13px; font-weight: 600; fill: var(--text); }
+.mt-svg .mt-mm-t { font-size: 12px; font-weight: 600; fill: var(--mt-low); } .mt-svg .mt-mm-t.good { fill: var(--mt-good); } .mt-svg .mt-mm-t.bad { fill: var(--mt-bad); }
+.mt-view table.mt-pend2 td.mt-better { font-weight: 650; color: var(--mt-good); background: color-mix(in srgb, var(--mt-good) 9%, transparent); }
+.mt-dn.mt-dn-cmp { flex-direction: column; align-items: stretch; gap: 10px; }
+.mt-dn-rings { display: flex; justify-content: center; gap: 18px; }
+.mt-dn-fig { margin: 0; text-align: center; }
+.mt-dn-fig figcaption { margin-bottom: 4px; overflow: hidden; font-size: 12px; color: var(--mt-low); text-overflow: ellipsis; white-space: nowrap; }
+.mt-dn-legend tr.mt-dn-sum th { padding-left: 18px; font-weight: 600; color: var(--text); }
+.mt-dn-legend tr.mt-dn-head th { padding-bottom: 3px; font-size: 12px; font-weight: 600; text-align: right; }
+@media (max-width: 1100px) { .mt-stackcol { grid-column: span 12; } }
+.mt-svg .mt-hit { fill: transparent; }
+.mt-svg .mt-hit:hover { fill: color-mix(in srgb, var(--text) 6%, transparent); }
+.mt-view { --mt-pq0: #0d366b; --mt-pq1: #256abf; --mt-pq2: #5598e7; --mt-pq3: #86b6ef; --mt-pq4: var(--mt-c2); }
+:root[data-mode="dark"] .mt-view { --mt-pq0: #cde2fb; --mt-pq1: #86b6ef; --mt-pq2: #3987e5; --mt-pq3: #184f95; }
+.mt-svg rect.mt-pq0, .mt-svg rect.mt-pq1, .mt-svg rect.mt-pq2, .mt-svg rect.mt-pq3, .mt-svg rect.mt-pq4 { stroke: var(--mt-card); stroke-width: 1; }
+.mt-pq0 { fill: var(--mt-pq0); } .mt-pq1 { fill: var(--mt-pq1); } .mt-pq2 { fill: var(--mt-pq2); } .mt-pq3 { fill: var(--mt-pq3); } .mt-pq4 { fill: var(--mt-pq4); }
+i.mt-pq0 { background: var(--mt-pq0); } i.mt-pq1 { background: var(--mt-pq1); } i.mt-pq2 { background: var(--mt-pq2); } i.mt-pq3 { background: var(--mt-pq3); } i.mt-pq4 { background: var(--mt-pq4); }
+.mt-legend i.mt-trend-key { width: 18px; height: 0; vertical-align: middle; border-top: 2px dashed color-mix(in srgb, var(--text) 70%, transparent); }
