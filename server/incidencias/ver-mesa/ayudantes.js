@@ -11,5 +11,5 @@ export const siguiente = (issues, libres) => {
 
 export const puedeCoger = (mesa) => mesa.filter((issue) => EN_CURSO.has(issue.status)).length < MAX_EN_CURSO;
 
-// la del Jira que se usa
+// la del Jira que se usa: con el Sandbox encendido, el falso
 export const urlDeJira = (config) => jiraOf(config).baseUrl;

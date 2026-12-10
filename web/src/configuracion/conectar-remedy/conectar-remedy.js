@@ -5,7 +5,7 @@ import { camposDeRemedy, datosDeRemedy } from './ayudantes.js';
 import { conectado, GUARDADO, PROBANDO } from './constantes.js';
 
 // El acceso a Remedy: la URL de su API, el usuario y la contraseña. Guardar los guarda; Probar los guarda y entra con
-// ellos
+// ellos (la conexión que se prueba es la que se usa: con el sandbox encendido, la del sandbox)
 export const montarConectarRemedy = ({ api, configuracion }) => {
   const $ = (id) => document.getElementById(id);
   const url = $('remedy-url-input'), usuario = $('remedy-user-input'), contrasena = $('remedy-password-input'), estado = $('remedy-status');

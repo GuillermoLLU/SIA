@@ -3,8 +3,9 @@
 // dan un token (POST /api/jwt/login) que se guarda en memoria y se reutiliza
 // hasta que Remedy lo rechaza; entonces se vuelve a entrar una vez.
 //
-// Los rechazos de Remedy llegan a la persona con su texto, para que sepa qué le
-// falta (un permiso, un campo…).
+// Elegir el real o el falso (server/entorno-falso/remedy, npm run entorno-falso) es
+// solo la URL: los dos hablan igual. Los rechazos de Remedy llegan a la persona
+// con su texto, para que sepa qué le falta (un permiso, un campo…).
 //
 // config: () => { baseUrl, user, password } (shared/personal-config.js: cleanRemedy).
 // fetch: el de Node (se inyecta para las pruebas).
@@ -35,7 +36,7 @@ export const explain = (e, baseUrl) => {
     return fail(`Remedy: ${e.remedy}`, e.status >= 500 ? 503 : e.status);
   }
   if (/ENOTFOUND|ECONNREFUSED|ETIMEDOUT|fetch failed|CERT|certificate/i.test(`${e?.code} ${e?.message} ${e?.cause?.code}`)) {
-    return fail(`No se llega a Remedy en ${baseUrl}: comprueba la URL y la VPN.`);
+    return fail(`No se llega a Remedy en ${baseUrl}: comprueba la URL y la VPN (o que el Remedy falso esté arrancado).`);
   }
   return fail(`Remedy: ${e?.message || 'error desconocido'}`);
 };

@@ -1,6 +1,6 @@
 # cargar-foto (bridge)
 
-`POST /api/issues/csv?name=<fichero>`, con el CSV de la consulta de Remedy tal cual en el cuerpo: lo lee por trozos y guarda la foto de las issues en `<workspace>/issues/foto.json` de este ordenador; el CSV no se copia ni sale de aquí. Sin Remedy configurado, la foto sale de ese CSV, que carga a mano el equipo desde la vista Issues; con Remedy, sale de Remedy y un CSV se rechaza, porque no cambiaría nada de lo que se ve.
+`POST /api/issues/csv?name=<fichero>`, con el CSV de la consulta de Remedy tal cual en el cuerpo: lo lee por trozos y guarda la foto de las issues en `<workspace>/issues/foto.json` de este ordenador; el CSV no se copia ni sale de aquí. Sin Remedy configurado (ni el Sandbox encendido), la foto sale de ese CSV, que carga a mano el equipo desde la vista Issues; con Remedy, sale de Remedy y un CSV se rechaza, porque no cambiaría nada de lo que se ve.
 
 De cada fila saca la issue con `issueDe`, del compartido (`compartido/issue.js`): ver qué lleva en el [README de incidencias](../README.md#compartido).
 
@@ -14,7 +14,7 @@ Si el CSV no vale, lo sigue leyendo hasta el final sin procesarlo, para que quie
 | 400 «Elige un fichero .csv.» | El nombre no acaba en `.csv`, lleva rutas o pasa de 200 caracteres |
 | 400 «Ese CSV no es el de la consulta de incidencias: le falta …» | Le faltan columnas de la consulta, que se dicen |
 | 400 «Ese CSV no tiene incidencias del grupo AYS SOPORTE.» | No hay ninguna del grupo |
-| 409 «Las issues salen de Remedy (⚙️ Configuración → Conexiones): para usar un CSV, deja Remedy sin configurar.» | Hay Remedy configurado |
+| 409 «Las issues salen de Remedy (⚙️ Configuración → Conexiones): para usar un CSV, deja Remedy sin configurar y el Sandbox apagado.» | Hay Remedy configurado o el Sandbox encendido |
 | 409 «Ya se está cargando un CSV: espera a que termine.» | Hay otra carga en marcha |
 | 500 «Error interno.» | No se puede escribir la foto (el motivo, solo en el registro del bridge) |
 | 401 / 403 / 423 | Sin sesión, sin la vista Issues o con el candado echado (router) |

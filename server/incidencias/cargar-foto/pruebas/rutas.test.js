@@ -11,7 +11,7 @@ const SIN_REMEDY = remedyFalso({}, { clave: null });
 test('con Remedy conectado, un CSV se rechaza con un 409 y no guarda nada', async (t) => {
   const fichero = path.join(carpetaTemporal(t), 'foto.json');
   const url = await servirComo(t, rutaCargarFoto(fichero, remedyFalso({})));
-  assert.deepEqual([await cargar(url, 'a.csv', csvDe({})), fs.existsSync(fichero)], [{ status: 409, body: { error: 'Las issues salen de Remedy (⚙️ Configuración → Conexiones): para usar un CSV, deja Remedy sin configurar.' } }, false]);
+  assert.deepEqual([await cargar(url, 'a.csv', csvDe({})), fs.existsSync(fichero)], [{ status: 409, body: { error: 'Las issues salen de Remedy (⚙️ Configuración → Conexiones): para usar un CSV, deja Remedy sin configurar y el Sandbox apagado.' } }, false]);
 });
 
 test('carga el CSV, guarda la foto en su fichero y dice de cuándo es y cuántas tiene', async (t) => {

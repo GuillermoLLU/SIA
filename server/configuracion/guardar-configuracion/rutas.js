@@ -1,7 +1,11 @@
 import { json, readBody } from '../../shared/http.js';
-import { cambiosDe } from './ayudantes.js';
+import { cambiaElSandbox, cambiosDe } from './ayudantes.js';
 
-export const rutaGuardarConfiguracion = (almacen) => async (req, res) => {
-  almacen.patch(cambiosDe(await readBody(req), almacen.read().snowflake));
+// alCambiarElSandbox(on): al encenderlo o apagarlo (la composición, para que el vigía mire ya los Jira del otro lado)
+export const rutaGuardarConfiguracion = (almacen, alCambiarElSandbox = () => {}) => async (req, res) => {
+  const guardada = almacen.read();
+  const cambios = cambiosDe(await readBody(req), guardada.snowflake);
+  almacen.patch(cambios);
+  if (cambiaElSandbox(cambios, guardada.sandbox)) alCambiarElSandbox(cambios.sandbox.on);
   return json(res, 200, { ok: true });
 };

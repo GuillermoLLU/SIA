@@ -1,6 +1,6 @@
 # probar-remedy (bridge)
 
-`POST /api/config/remedy/check`: probar la conexión con Remedy desde Configuración → Conexiones, con la de las credenciales de la persona. Entra y lee una incidencia (`remedy/client.js`, `check`).
+`POST /api/config/remedy/check`: probar la conexión con Remedy desde Configuración → Conexiones, con la que se usa: la del sandbox si está encendido (el Remedy falso, `npm run sandbox`) o, si no, la de las credenciales de la persona. Entra y lee una incidencia (`remedy/client.js`, `check`).
 
 | Respuesta | Cuándo |
 |---|---|

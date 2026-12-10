@@ -1,6 +1,6 @@
 # conectar-remedy
 
-El acceso a Remedy, para leer y escribir las incidencias: la URL de su API, el usuario y la contraseña, que se guardan solo en esta máquina. Al abrir Configuración sale lo guardado. «Guardar» manda la URL sin espacios ni barras finales, el usuario sin espacios y la contraseña tal cual, una sola vez aunque se pulse dos veces, y el aviso dice si se guardó o por qué no. «Probar» guarda lo escrito y entra en Remedy: dice quién lee incidencias y dónde, o el motivo por el que no entra. Si no se puede leer lo guardado, también lo dice.
+El acceso a Remedy, para leer y escribir las incidencias: la URL de su API, el usuario y la contraseña, que se guardan solo en esta máquina. Al abrir Configuración sale lo guardado. «Guardar» manda la URL sin espacios ni barras finales, el usuario sin espacios y la contraseña tal cual, una sola vez aunque se pulse dos veces, y el aviso dice si se guardó o por qué no. «Probar» guarda lo escrito y entra en Remedy: dice quién lee incidencias y dónde, o el motivo por el que no entra. Lo que se prueba es la conexión que se usa: con el sandbox encendido ([usar-el-sandbox](../usar-el-sandbox/)), la del Remedy falso. Si no se puede leer lo guardado, también lo dice.
 
 ## Cómo se invoca
 

@@ -35,7 +35,7 @@ test('sin Jira configurado, mira el de prueba al empezar y, después, cada media
   assert.deepEqual([visto.estados.get('SISUPAC-1').state, visto.mirado, jira.tickets.mock.callCount()], ['discarded', '2026-11-17T11:00:00.000Z', 0]);
 });
 
-test('con Jira configurado (el de la persona), sus estados, de golpe y sin historial', async (t) => {
+test('con Jira configurado (el real o el del Sandbox), sus estados, de golpe y sin historial', async (t) => {
   const jira = jiraFalso(t, [{ key: 'SISUPAC-1', status: 'Done', resolved: '2026-11-17 08:00:00' }]);
   const { mirar, visto } = vigia(t, { foto: fotoCon(t, [pendiente('INC1', 'SISUPAC-1'), pendiente('INC2', 'TEC: SISUPAC-2')]), jira, configuracion: CON_JIRA });
   await mirar();

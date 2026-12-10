@@ -4,8 +4,8 @@ import { pedir, servir } from '../../../shared/pruebas/ayudantes.js';
 import { rutaProbarRemedy } from '../rutas.js';
 
 test('con Remedy, quién entra y dónde', async (t) => {
-  const url = await servir(t, rutaProbarRemedy({ check: async () => ({ ok: true, user: 'ana', url: 'http://remedy.test' }) }));
-  assert.deepEqual(await pedir(url, 'POST'), { status: 200, body: { ok: true, user: 'ana', url: 'http://remedy.test' } });
+  const url = await servir(t, rutaProbarRemedy({ check: async () => ({ ok: true, user: 'escritura', url: 'http://127.0.0.1:8008' }) }));
+  assert.deepEqual(await pedir(url, 'POST'), { status: 200, body: { ok: true, user: 'escritura', url: 'http://127.0.0.1:8008' } });
 });
 
 test('si no entra, su motivo con su estado; sin estado, 503', async (t) => {

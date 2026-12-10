@@ -227,7 +227,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const servidorDeConocimiento = crearServidorDeConocimiento({ execPath: process.execPath, servidor: path.join(ROOT, 'mcp', 'index.js') });
   const claveDeLosRepos = crearClaveDeLosRepos({ carpeta: workspace, isWin });
   const config = createConfigStore(path.join(home, '.sia', 'config.json'));
-  // Remedy: el de las credenciales de la persona
+  // Remedy: el de las credenciales de la persona o, con el sandbox encendido, el Remedy falso (npm run sandbox)
   const remedy = createRemedyClient({ config: () => remedyOf(config.read()), fetch });
   const candado = crearCandado(config);
   const lock = { locked: candado.echado };
@@ -266,9 +266,9 @@ export const startBridge = async ({ env = process.env } = {}) => {
   };
 
   const ficheroDeLaFoto = path.join(fotos, 'foto.json');
-  // la foto, de Remedy (el de la persona); sin él, del CSV
+  // la foto, de Remedy (el de la persona o, con el Sandbox encendido, el falso); sin él, del CSV
   const foto = crearFoto(ficheroDeLaFoto, { remedy, registrar: console.warn });
-  // los Jira de los escalados: el de la persona; sin él, los de prueba del fichero
+  // los Jira de los escalados: el de la persona o, con el Sandbox encendido, el falso; sin él, los de prueba del fichero
   const jiraDeLosEscalados = () => jiraOf(config.read());
   const vigiaDeJira = vigilarLosJira({ foto, fichero: path.join(fotos, 'jira-prueba.json'), jira: crearJira({ configuracion: jiraDeLosEscalados, fetch }), configuracion: jiraDeLosEscalados, registrar: console.warn });
   const conLaFoto = { foto, platform };
@@ -448,7 +448,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
   ]);
   const rutasConfiguracion = new Map([
     ['GET', rutaVerConfiguracion(config, version)],
-    ['PUT', rutaGuardarConfiguracion(config)],
+    ['PUT', rutaGuardarConfiguracion(config, vigiaDeJira.mirar)],
     ['POST remedy/check', rutaProbarRemedy(remedy)],
   ]);
   const routes = {
