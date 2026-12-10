@@ -1,6 +1,10 @@
-export const aplicar = (fuente, { busca, cambia }) => {
+// los saltos de línea del mutante, como los del fichero: en Windows, git puede dejarlo con CRLF
+const conSaltosDe = (fuente, texto) => (fuente.includes('\r\n') ? texto.replace(/\r?\n/g, '\r\n') : texto);
+
+export const aplicar = (fuente, mutante) => {
+  const [busca, cambia] = [conSaltosDe(fuente, mutante.busca), conSaltosDe(fuente, mutante.cambia)];
   const veces = fuente.split(busca).length - 1;
-  if (veces !== 1) throw new Error(`«${busca}» sale ${veces} veces: un mutante cambia algo que sale una sola vez.`);
+  if (veces !== 1) throw new Error(`«${mutante.busca}» sale ${veces} veces: un mutante cambia algo que sale una sola vez.`);
   return fuente.replace(busca, () => cambia);
 };
 

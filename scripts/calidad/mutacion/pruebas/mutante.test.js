@@ -29,3 +29,10 @@ test('el resumen cuenta los cazados y dice los vivos', () => {
 test('sin vivos, el resumen es una línea', () => {
   assert.deepEqual(resumen('f', [], 0), ['f: 0 de 0 mutantes cazados']);
 });
+
+test('con los saltos de línea del fichero: si usa CRLF, los del mutante también; si no, tal cual', () => {
+  assert.equal(aplicar('a\r\n  || b', { busca: 'a\n  || ', cambia: 'x\ny' }), 'x\r\nyb');
+  assert.equal(aplicar('a\n  || b', { busca: 'a\n  || ', cambia: '' }), 'b');
+  assert.equal(aplicar('a\r\nb', { busca: 'a\r\n', cambia: '' }), 'b');
+  assert.throws(() => aplicar('a\r\nb', { busca: 'c\n', cambia: '' }), { message: '«c\n» sale 0 veces: un mutante cambia algo que sale una sola vez.' });
+});

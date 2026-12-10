@@ -22,3 +22,5 @@ Las unitarias a las que apuntan los mutantes usan `test` con un nombre y una fun
 
 - Del compartido de `calidad`: `validarCarpetas`.
 - De `node:module` (`registerHooks`), con el que se marca lo que importa cada unitaria (`ganchos.js`), se recogen sus casos (`registro.js`), se carga el módulo cambiado y se cargan vacías las hojas de estilos.
+
+Si el fichero usa saltos de línea de Windows (CRLF, como los deja git en Windows), los del mutante se toman igual: un mutante escrito con `\n` vale en los dos.
