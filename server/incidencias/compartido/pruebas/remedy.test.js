@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { comoEnLaConsulta, motivoComoEnLaConsulta, consultaDeLaFoto, cuentaEnLaFoto, desdeLaSemana, detalle, familiaDe, filaDe, horaLocal, porNumero, porNumeros, trozos, vigente } from '../ayudantes-remedy.js';
-import { escrituraEnRemedy, fotoDeRemedy } from '../remedy.js';
+import { comoEnLaConsulta, motivoComoEnLaConsulta, consultaDeLaFoto, consultaDeResueltas, cuentaEnLaFoto, desdeHace, desdeLaSemana, detalle, familiaDe, filaDe, horaLocal, porNumero, porNumeros, trozos, vigente } from '../ayudantes-remedy.js';
+import { escrituraEnRemedy, fotoDeRemedy, lecturaDeRemedy } from '../remedy.js';
 import { remedyFalso } from './ayudantes.js';
 import { INCIDENCIA_DE_REMEDY } from './constantes.js';
 
@@ -104,15 +104,15 @@ const escritura = (clave, fallos) => {
   return { remedy, foto, enRemedy: escrituraEnRemedy(remedy, foto) };
 };
 
-test('escribir: cambia una incidencia o le añade una nota de trabajo y la foto caduca, para que se vea ya', async () => {
+test('escribir: cambia una incidencia, le añade una nota de trabajo o la relaciona, y la foto caduca, para que se vea ya', async () => {
   const { remedy, foto, enRemedy } = escritura('http://remedy · ana');
-  assert.deepEqual([await enRemedy.cambiar('INC1', { Assignee: 'Ana López' }), await enRemedy.anotar('INC2', { 'Detailed Description': 'Hola' })], [true, true]);
-  assert.deepEqual([remedy.escritas, foto.caducadas], [[['updateIncident', 'INC1', { Assignee: 'Ana López' }], ['addWorklog', 'INC2', { 'Detailed Description': 'Hola' }]], 2]);
+  assert.deepEqual([await enRemedy.cambiar('INC1', { Assignee: 'Ana López' }), await enRemedy.anotar('INC2', { 'Detailed Description': 'Hola' }), await enRemedy.relacionar('INC3', 'INC1')], [true, true, true]);
+  assert.deepEqual([remedy.escritas, foto.caducadas], [[['updateIncident', 'INC1', { Assignee: 'Ana López' }], ['addWorklog', 'INC2', { 'Detailed Description': 'Hola' }], ['relate', 'INC3', 'INC1']], 3]);
 });
 
 test('sin conexión con Remedy no se escribe nada y la foto sigue', async () => {
   const { remedy, foto, enRemedy } = escritura(null);
-  assert.deepEqual([await enRemedy.cambiar('INC1', {}), await enRemedy.anotar('INC1', {}), remedy.escritas, foto.caducadas], [false, false, [], 0]);
+  assert.deepEqual([await enRemedy.cambiar('INC1', {}), await enRemedy.anotar('INC1', {}), await enRemedy.relacionar('INC1', 'INC2'), remedy.escritas, foto.caducadas], [false, false, false, [], 0]);
 });
 
 test('si Remedy no lo acepta, el error llega a quien escribe y la foto sigue', async () => {
@@ -132,3 +132,49 @@ test('la fila de una incidencia de Remedy lleva su motivo de estado como en la c
   filaDe({ ...INCIDENCIA_DE_REMEDY, Status: 'Pending', Status_Reason: 'Third Party Vendor Action Reqd' }, [], [], { parent: '', children: [] }).STATUSREASON,
   'THIRD_PARTY_VENDOR_ACTION_REQD',
 ));
+
+test('las resueltas de los antecedentes: las del grupo resueltas o cerradas desde hace unos días', () => assert.deepEqual(
+  [desdeHace(new Date('2026-12-05T10:30:00Z').getTime(), 30), consultaDeResueltas('2026-11-05T10:30:00.000Z')],
+  ['2026-11-05T10:30:00.000Z', `'Assigned Group' = "AYS SOPORTE" AND ('Status' = "Resolved" OR 'Status' = "Closed") AND 'Last Resolved Date' >= "2026-11-05T10:30:00.000Z"`],
+));
+
+const CON_RECURRENCIA = {
+  'HPD:IncidentInterface': [INCIDENCIA_DE_REMEDY, { 'Incident Number': 'INC2', Status: 'Resolved', 'Last Resolved Date': iso('2026-11-20T10:00:00') }],
+  'HPD:WorkLog': [{ 'Incident Number': 'INC1', 'Submit Date': iso('2026-12-01T08:50:00'), 'Work Log Submitter': 'ana', 'Detailed Description': '[ANALISIS] Mirado' }],
+  'HPD:Associations': [{ 'Request ID01': 'INC2', 'Request ID02': 'INC1' }],
+};
+
+test('leer de Remedy al momento: las relaciones de unas incidencias, y unas incidencias con sus notas y su familia', async () => {
+  const remedy = remedyFalso(CON_RECURRENCIA);
+  const lectura = lecturaDeRemedy(remedy);
+  assert.deepEqual([...await lectura.relaciones(['INC1', 'INC2', 'INC9'])], [['INC1', { parent: '', children: ['INC2'] }], ['INC2', { parent: 'INC1', children: [] }], ['INC9', { parent: '', children: [] }]]);
+  const halladas = await lectura.incidencias(['INC1', 'INC2', 'INC9']);
+  assert.deepEqual([...halladas.keys()], ['INC1', 'INC2'], 'sin las que no existen');
+  assert.deepEqual([halladas.get('INC1').worklog.map((n) => n.text), halladas.get('INC1').children, halladas.get('INC2').parent, halladas.get('INC2').status], [['[ANALISIS] Mirado'], ['INC2'], 'INC1', 'RESOLVED']);
+});
+
+test('sin conexión no se lee nada de Remedy: las relaciones, null; las incidencias, ninguna; las resueltas, null', async () => {
+  const remedy = remedyFalso(CON_RECURRENCIA, { clave: null });
+  const lectura = lecturaDeRemedy(remedy);
+  assert.deepEqual([await lectura.relaciones(['INC1']), [...await lectura.incidencias(['INC1'])], await lectura.resueltas(90), remedy.consultas], [null, [], null, []]);
+});
+
+test('las resueltas del periodo, con su familia, valen 5 minutos por conexión y periodo', async () => {
+  const conexion = { clave: 'http://remedy · ana' };
+  const remedy = remedyFalso(CON_RECURRENCIA, conexion);
+  let ahora = new Date('2026-12-05T10:30:00Z').getTime();
+  const lectura = lecturaDeRemedy(remedy, () => ahora);
+  const resueltas = await lectura.resueltas(30);
+  assert.deepEqual([resueltas.map(({ id, parent, children }) => [id, parent, children]), remedy.consultas[0]], [
+    [['INC1', '', ['INC2']], ['INC2', 'INC1', []]], ['HPD:IncidentInterface', consultaDeResueltas('2026-11-05T10:30:00.000Z')],
+  ]);
+  const consultas = () => remedy.consultas.filter(([formulario]) => formulario === 'HPD:IncidentInterface').length;
+  ahora += 299_999;
+  assert.deepEqual([await lectura.resueltas(30), consultas()], [resueltas, 1], 'la misma, sin volver a leer');
+  await lectura.resueltas(7);
+  conexion.clave = 'http://otro · ana';
+  await lectura.resueltas(7);
+  ahora += 300_000;
+  await lectura.resueltas(7);
+  assert.equal(consultas(), 4, 'otro periodo, otra conexión o pasados 5 minutos, se vuelve a leer');
+});

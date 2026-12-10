@@ -1,5 +1,5 @@
 import { textoDe } from './ayudantes-issue.js';
-import { CADA_MS } from './constantes-remedy.js';
+import { CADA_MS, DIA_MS } from './constantes-remedy.js';
 import { ABIERTAS, DIAS_DE_RESUELTAS, GRUPO, HECHAS } from './constantes.js';
 
 const conCeros = (numero, cifras = 2) => String(numero).padStart(cifras, '0');
@@ -32,6 +32,12 @@ export const desdeLaSemana = (ahora) => {
   dia.setHours(0, 0, 0, 0);
   return dia.toISOString();
 };
+
+// desde hace unos días, contados desde ahora (en milisegundos)
+export const desdeHace = (ahora, dias) => new Date(ahora - dias * DIA_MS).toISOString();
+
+// las del grupo resueltas o cerradas desde una fecha: los antecedentes que se pueden buscar
+export const consultaDeResueltas = (desde) => `'Assigned Group' = "${GRUPO}" AND ('Status' = "Resolved" OR 'Status' = "Closed") AND 'Last Resolved Date' >= "${desde}"`;
 
 export const consultaDeLaFoto = (desde) => `'Assigned Group' = "${GRUPO}" AND ('Status' < "Resolved" OR 'Last Resolved Date' >= "${desde}")`;
 

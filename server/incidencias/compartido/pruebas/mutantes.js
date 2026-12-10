@@ -1,3 +1,6 @@
+const RM = './remedy.test.js';
+const NS = './nota-de-sia.test.js';
+
 export const MUTANTES = [
   { fichero: '../cola.js', busca: 'issue,', cambia: 'null,', pruebas: ['./cola.test.js'] },
   { fichero: '../cola.js', busca: 'cogidas)', cambia: 'null)', pruebas: ['./cola.test.js'] },
@@ -454,4 +457,22 @@ export const MUTANTES = [
   { fichero: '../notas-del-equipo.js', busca: 'a.at.localeCompare(b.at)', cambia: 'b.at.localeCompare(a.at)', pruebas: ['./notas-del-equipo.test.js'] },
   { fichero: '../notas-del-equipo.js', busca: 'rpc(accessToken', cambia: 'rpc(null', pruebas: ['./notas-del-equipo.test.js'] },
   { fichero: '../notas-del-equipo.js', busca: '{ p_issue: issue.id }', cambia: '{}', pruebas: ['./notas-del-equipo.test.js'] },
+  // lo que se lee de Remedy al momento y la nota que deja SIA
+  { fichero: '../remedy.js', busca: 'remedy.relate(hija, padre)', cambia: 'remedy.relate(padre, hija)', pruebas: [RM] },
+  { fichero: '../remedy.js', busca: '(remedy.connection() ? familias(remedy, numeros) : null)', cambia: 'familias(remedy, numeros)', pruebas: [RM] },
+  { fichero: '../remedy.js', busca: 'if (!remedy.connection()) return new Map();', cambia: '', pruebas: [RM] },
+  { fichero: '../remedy.js', busca: 'numeros.filter((numero) => incidencias.get(numero).length)', cambia: 'numeros', pruebas: [RM] },
+  { fichero: '../remedy.js', busca: 'notas.get(numero), [], familia.get(numero)', cambia: '[], [], familia.get(numero)', pruebas: [RM] },
+  { fichero: '../remedy.js', busca: 'notas.get(numero), [], familia.get(numero)', cambia: 'notas.get(numero), [], { parent: \'\', children: [] }', pruebas: [RM] },
+  { fichero: '../remedy.js', busca: 'if (!remedy.connection()) return null;', cambia: '', pruebas: [RM] },
+  { fichero: '../remedy.js', busca: 'resueltas?.dias !== dias || ', cambia: '', pruebas: [RM] },
+  { fichero: '../remedy.js', busca: ' || !vigente(resueltas, clave, ahora())', cambia: '', pruebas: [RM] },
+  { fichero: '../remedy.js', busca: 'desdeHace(ahora(), dias)', cambia: 'desdeHace(ahora(), 90)', pruebas: [RM] },
+  { fichero: '../remedy.js', busca: 'familia.get(incidencia[\'Incident Number\'])', cambia: '{ parent: \'\', children: [] }', pruebas: [RM] },
+  { fichero: '../remedy.js', busca: 'resueltas = { clave, dias, at: ahora(),', cambia: 'resueltas = { clave, dias, at: 0,', pruebas: [RM] },
+  { fichero: '../ayudantes-remedy.js', busca: 'ahora - dias * DIA_MS', cambia: 'ahora + dias * DIA_MS', pruebas: [RM] },
+  { fichero: '../ayudantes-remedy.js', busca: '(\'Status\' = "Resolved" OR \'Status\' = "Closed")', cambia: '\'Status\' = "Resolved"', pruebas: [RM] },
+  { fichero: '../nota-de-sia.js', busca: 'p_tag: etiqueta', cambia: 'p_tag: null', pruebas: [NS] },
+  { fichero: '../nota-de-sia.js', busca: '`[${etiqueta}] ${texto}`', cambia: 'texto', pruebas: [NS] },
+  { fichero: '../nota-de-sia.js', busca: 'remedy: false, warning', cambia: 'remedy: true, warning', pruebas: [NS] },
 ];
