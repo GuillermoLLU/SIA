@@ -283,7 +283,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
   // los escalados: escribir en Remedy, leer el ticket al que se une y el Jira de los escalados, en el que de momento no se
   // comenta (jiraComenta)
   const conEscalados = { ...conRemedy, lectura: lecturaDeRemedy(remedy), jira: crearJiraDeEscalados({ configuracion: jiraDeLosEscalados, fetch }), jiraComenta: () => false, jiraBase: () => jiraDeLosEscalados().baseUrl ?? '',
-    mirarLosJira: vigiaDeJira.mirar, ahora: () => new Date() };
+    mirarLosJira: vigiaDeJira.mirar, visto: vigiaDeJira.visto, ahora: () => new Date() };
   // la cuenta de Copilot (Configuración → Proveedores IA): la suya, sin ninguna clave de GitHub en el entorno;
   // al iniciarla, los chats que la esperaban siguen
   const lanzarCopilot = crearLanzarCopilot({ spec: ordenDeCopilot, env: () => cleanEnv({ ...env }), spawn, isWin });
@@ -356,7 +356,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['GET teammates', rutaListarCompaneros(platform)],
     ['GET search', rutaBuscarIssue(conLaFoto)],
     ['POST next', rutaCogerSiguiente(conRemedy)],
-    ['GET :id', rutaVerIssue(conLaFoto)],
+    ['GET :id', rutaVerIssue({ ...conLaFoto, visto: vigiaDeJira.visto })],
     ['GET :id timeline', rutaVerSeguimiento(platform)],
     ['POST :id release', rutaDevolverALaCola(platform)],
     ['POST :id take', rutaPasarAMiMesa(conRemedy)],

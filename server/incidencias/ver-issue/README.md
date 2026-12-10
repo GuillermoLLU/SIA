@@ -1,6 +1,6 @@
 # ver-issue (bridge)
 
-`GET /api/issues/:id`: una issue de la foto puesta al día (con Remedy, si ha caducado, se vuelve a leer antes) entera, con quién la tiene en SIA (`claimedBy`), las demás de su centro en breve (`sameCenter`) y su seguimiento en SIA (`timeline`: sus movimientos y las notas del equipo por orden, con el motivo de cada traspaso dentro de su movimiento; un motivo sin su movimiento, de otra hora u otra persona, se queda como nota).
+`GET /api/issues/:id`: una issue de la foto puesta al día (con Remedy, si ha caducado, se vuelve a leer antes) entera, con quién la tiene en SIA (`claimedBy`), si está Pendiente con un Jira en su número de proveedor, su escalado con lo último que sabe el vigía de los escalados (`jira`: `{ key, state, … }`; si está resuelto, la pantalla ofrece establecer el diagnóstico o reabrirlo), las demás de su centro en breve (`sameCenter`) y su seguimiento en SIA (`timeline`: sus movimientos y las notas del equipo por orden, con el motivo de cada traspaso dentro de su movimiento; un motivo sin su movimiento, de otra hora u otra persona, se queda como nota).
 
 | Respuesta | Cuándo |
 |---|---|
@@ -13,7 +13,7 @@
 
 ## Cómo se invoca
 
-`rutaVerIssue({ foto, platform })`, desde `server/index.js`, que le pasa `GET /api/issues/:id`.
+`rutaVerIssue({ foto, platform, visto })`, desde `server/index.js`, con lo que sabe el vigía de los escalados ([vigilar-los-jira](../vigilar-los-jira/)), que le pasa `GET /api/issues/:id`.
 
 ## De qué depende
 

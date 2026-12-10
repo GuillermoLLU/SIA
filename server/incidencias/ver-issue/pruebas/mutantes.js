@@ -97,7 +97,8 @@ export const MUTANTES = [
   { fichero: '../ayudantes-seguimiento.js', busca: 'fila.tag', cambia: 'null', pruebas: ['./seguimiento.test.js'] },
   { fichero: '../ayudantes-seguimiento.js', busca: 'motivo.text', cambia: 'null', pruebas: ['./seguimiento.test.js'] },
   { fichero: '../ayudantes-seguimiento.js', busca: 'return entrada;', cambia: 'return null;', pruebas: ['./seguimiento.test.js'] },
-  { fichero: '../ayudantes-issue.js', busca: '...', cambia: '', pruebas: ['./issue.test.js'] },
+  { fichero: '../ayudantes-issue.js', busca: '{ ...issue, claimedBy', cambia: '{ issue, claimedBy', pruebas: ['./issue.test.js'] },
+  { fichero: '../ayudantes-issue.js', busca: ', ...suJira(issue, visto.estados)', cambia: '', pruebas: ['./issue.test.js'] },
   { fichero: '../ayudantes-issue.js', busca: 'await ', cambia: '', pruebas: ['./issue.test.js'] },
   { fichero: '../ayudantes-issue.js', busca: '    platform.rpc(accessToken, \'platform_issue_claims', cambia: '    platform.rpc(null, \'platform_issue_claims', pruebas: ['./issue.test.js'] },
   { fichero: '../ayudantes-issue.js', busca: '    platform.rpc(accessToken, \'platform_issue_events', cambia: '    platform.rpc(null, \'platform_issue_events', pruebas: ['./issue.test.js'] },
@@ -109,4 +110,8 @@ export const MUTANTES = [
   { fichero: '../ayudantes-issue.js', busca: 'notas)', cambia: 'null)', pruebas: ['./issue.test.js'] },
   { fichero: '../ayudantes-issue.js', busca: 'platform_issue_events\', { p_issue: issue.id }),', cambia: 'platform_issue_events\', { p_issue: null }),', pruebas: ['./issue.test.js'] },
   { fichero: '../ayudantes-issue.js', busca: 'platform_issue_notes\', { p_issue: issue.id }),', cambia: 'platform_issue_notes\', { p_issue: null }),', pruebas: ['./issue.test.js'] },
+  // su Jira, con lo que sabe el vigía
+  { fichero: '../ayudantes-jira.js', busca: "issue.status === 'PENDING' ?", cambia: 'true ?', pruebas: ['./issue.test.js'] },
+  { fichero: '../ayudantes-jira.js', busca: "state: 'open', ...estados.get(clave)", cambia: "state: 'open'", pruebas: ['./issue.test.js'] },
+  { fichero: '../ayudantes-jira.js', busca: "{ key: clave, state: 'open'", cambia: "{ key: clave, state: 'x'", pruebas: ['./issue.test.js'] },
 ];
