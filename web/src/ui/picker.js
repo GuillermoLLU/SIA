@@ -6,14 +6,14 @@
 // <label>: el clic en una opción volvería a activar el botón y lo reabriría.
 import { esc } from './html.js';
 
-// groups: [{ label?, options: [{ value, label, disabled? }] }] · name, el del
+// groups: [{ label?, options: [{ value, label, disabled?, hint? }] }] (hint: qué es, como tooltip) · name, el del
 // campo oculto · inline: del ancho de lo elegido, para una barra
 export const pickerHtml = ({ id, name, value = '', placeholder = '', groups, disabled = false, inline = false }) => {
   const chosen = groups.flatMap((g) => g.options).find((o) => o.value === value);
   return `<div class="pick${inline ? ' inline' : ''}" data-pick>
       <input type="hidden" name="${esc(name)}" value="${esc(value)}">
       <button type="button" id="${esc(id)}" class="pick-btn" data-pick-btn aria-haspopup="listbox" aria-expanded="false"${disabled ? ' disabled' : ''}><span data-pick-label${chosen ? '' : ' class="pick-ph"'}>${esc(chosen ? chosen.label : placeholder)}</span></button>
-      <ul class="pick-list" role="listbox" hidden>${groups.map((g) => `${g.label ? `<li role="presentation" class="pick-group">${esc(g.label)}</li>` : ''}${g.options.map((o) => `<li role="option" data-pick-opt="${esc(o.value)}" aria-selected="${o.value === value}"${o.disabled ? ' aria-disabled="true"' : ''}>${esc(o.label)}</li>`).join('')}`).join('')}</ul>
+      <ul class="pick-list" role="listbox" hidden>${groups.map((g) => `${g.label ? `<li role="presentation" class="pick-group">${esc(g.label)}</li>` : ''}${g.options.map((o) => `<li role="option" data-pick-opt="${esc(o.value)}" aria-selected="${o.value === value}"${o.disabled ? ' aria-disabled="true"' : ''}${o.hint ? ` title="${esc(o.hint)}"` : ''}>${esc(o.label)}</li>`).join('')}`).join('')}</ul>
     </div>`;
 };
 
