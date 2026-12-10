@@ -280,9 +280,9 @@ export const startBridge = async ({ env = process.env } = {}) => {
   // lo que escribe en Remedy: coger una issue y sus notas
   const conRemedy = { foto, platform, enRemedy: escrituraEnRemedy(remedy, foto) };
   const conBorradores = { foto, platform, borradores: abrirBorradores(path.join(fotos, 'borradores.sqlite')) };
-  // los escalados: escribir en Remedy, leer el ticket al que se une y el Jira de los escalados, en el que de momento no se
-  // comenta (jiraComenta)
-  const conEscalados = { ...conRemedy, lectura: lecturaDeRemedy(remedy), jira: crearJiraDeEscalados({ configuracion: jiraDeLosEscalados, fetch }), jiraComenta: () => false, jiraBase: () => jiraDeLosEscalados().baseUrl ?? '',
+  // los escalados: escribir en Remedy, leer el ticket al que se une y el Jira de los escalados, que solo se comenta con el
+  // Sandbox encendido (el Jira falso)
+  const conEscalados = { ...conRemedy, lectura: lecturaDeRemedy(remedy), jira: crearJiraDeEscalados({ configuracion: jiraDeLosEscalados, fetch }), jiraComenta: () => Boolean(config.read().sandbox?.on), jiraBase: () => jiraDeLosEscalados().baseUrl ?? '',
     mirarLosJira: vigiaDeJira.mirar, visto: vigiaDeJira.visto, ahora: () => new Date() };
   // la cuenta de Copilot (Configuración → Proveedores IA): la suya, sin ninguna clave de GitHub en el entorno;
   // al iniciarla, los chats que la esperaban siguen
