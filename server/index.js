@@ -26,9 +26,11 @@ import { onVpn } from './shared/vpn.js';
 import { createRouter } from './router.js';
 import { rutaPorForma } from './ayudantes-composicion.js';
 import { createConfigStore } from './shared/personal-store.js';
-import { userEnv, cleanEnv, cleanSnowflake, cleanJira } from './shared/personal-config.js';
+import { userEnv, cleanEnv, cleanSnowflake, cleanJira, remedyOf } from './shared/personal-config.js';
+import { createRemedyClient } from './remedy/client.js';
 import { rutaVerConfiguracion } from './configuracion/ver-configuracion/rutas.js';
 import { rutaGuardarConfiguracion } from './configuracion/guardar-configuracion/rutas.js';
+import { rutaProbarRemedy } from './configuracion/probar-remedy/rutas.js';
 import { crearCandado } from './acceso/compartido/candado.js';
 import { rutaEstado } from './acceso/compartido/estado.js';
 import { rutaBloquear } from './acceso/bloquear/rutas.js';
@@ -224,6 +226,8 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const servidorDeConocimiento = crearServidorDeConocimiento({ execPath: process.execPath, servidor: path.join(ROOT, 'mcp', 'index.js') });
   const claveDeLosRepos = crearClaveDeLosRepos({ carpeta: workspace, isWin });
   const config = createConfigStore(path.join(home, '.sia', 'config.json'));
+  // Remedy: el de las credenciales de la persona
+  const remedy = createRemedyClient({ config: () => remedyOf(config.read()), fetch });
   const candado = crearCandado(config);
   const lock = { locked: candado.echado };
 
@@ -436,11 +440,15 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['POST clear', rutaBorrarHistorico(dependenciasDeMetricas)],
     ['GET sql', rutaConstruirSql],
   ]);
-  const rutasConfiguracion = new Map([['GET', rutaVerConfiguracion(config, version)], ['PUT', rutaGuardarConfiguracion(config)]]);
+  const rutasConfiguracion = new Map([
+    ['GET', rutaVerConfiguracion(config, version)],
+    ['PUT', rutaGuardarConfiguracion(config)],
+    ['POST remedy/check', rutaProbarRemedy(remedy)],
+  ]);
   const routes = {
     auth: (req, res, accion) => (rutasSesion.get(accion) ?? noEncontrado)(req, res),
     lock: (req, res, accion) => (rutasCandado.get(accion) ?? noEncontrado)(req, res),
-    config: (req, res) => (rutasConfiguracion.get(req.method) ?? noEncontrado)(req, res),
+    config: (req, res, partes) => (rutasConfiguracion.get(`${req.method}${partes.length ? ` ${partes.join('/')}` : ''}`) ?? noEncontrado)(req, res),
     providers: (req, res, [proveedor, accion]) => (rutasCopilot.get(`${req.method} ${proveedor}${accion === undefined ? '' : `/${accion}`}`) ?? noEncontrado)(req, res),
     users: (req, res, partes, who) => rutaDeEquipo(req, partes)(req, res, partes, who),
     knowledge: (req, res, partes, who) => (rutasConocimiento.get(`${req.method} ${partes.map((parte, i) => (i === 1 ? ':id' : parte)).join('/')}`) ?? noEncontrado)(req, res, partes, who),

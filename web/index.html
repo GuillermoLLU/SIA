@@ -148,6 +148,17 @@
                   <div class="settings-status" id="jira-status" data-marca="estado-de-jira"></div>
                 </section>
                 <section class="conn-card">
+                  <header class="conn-head"><span class="conn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6z"/><path d="M14 5v14" stroke-dasharray="2 2"/></svg></span><div><h3>Remedy</h3><p>Para leer y escribir las incidencias. Se guarda solo en esta máquina.</p></div></header>
+                  <label class="conn-field"><span>URL de la API</span><input class="settings-input" id="remedy-url-input" data-marca="url-de-remedy" type="text" placeholder="https://remedy.miempresa.com" autocomplete="off" spellcheck="false" /></label>
+                  <label class="conn-field"><span>Usuario</span><input class="settings-input" id="remedy-user-input" data-marca="usuario-de-remedy" type="text" placeholder="Tu usuario de Remedy" autocomplete="off" spellcheck="false" /></label>
+                  <div class="conn-row">
+                    <label class="conn-field"><span>Contraseña</span><input class="settings-input" id="remedy-password-input" data-marca="contrasena-de-remedy" type="password" placeholder="Tu contraseña de Remedy…" autocomplete="off" /></label>
+                    <button class="lab-btn" id="remedy-check" data-marca="probar-remedy">Probar</button>
+                    <button class="lab-btn primary" id="remedy-save" data-marca="guardar-remedy">Guardar</button>
+                  </div>
+                  <div class="settings-status" id="remedy-status" data-marca="estado-de-remedy"></div>
+                </section>
+                <section class="conn-card">
                   <header class="conn-head"><span class="conn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h20M12 2v20m8-6-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/></svg></span><div><h3>Snowflake</h3><p>Para traer las incidencias de Remedy a Métricas. Necesita la VPN.</p></div></header>
                   <div class="conn-row">
                     <label class="conn-field"><span>Usuario</span><input class="settings-input" id="sf-user-input" data-marca="usuario-de-snowflake" type="text" placeholder="NOMBRE@EXT.INDITEX.COM" autocomplete="off" spellcheck="false" /></label>

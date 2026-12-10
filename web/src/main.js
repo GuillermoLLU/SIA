@@ -41,6 +41,7 @@ import { crearSinSesion } from './asistente/sin-sesion/sin-sesion.js';
 import { montarPaletaDeSkills } from './conocimiento/paleta-de-skills/paleta-de-skills.js';
 import { montarLaVentanaDeConfiguracion } from './configuracion/ventana-de-configuracion/ventana-de-configuracion.js';
 import { montarConectarJira } from './configuracion/conectar-jira/conectar-jira.js';
+import { montarConectarRemedy } from './configuracion/conectar-remedy/conectar-remedy.js';
 import { montarConectarSnowflake } from './configuracion/conectar-snowflake/conectar-snowflake.js';
 import { montarClavesDeGithub } from './configuracion/claves-de-github/claves-de-github.js';
 import { montarCuentaDeCopilot } from './asistente/cuenta-de-copilot/cuenta-de-copilot.js';
@@ -166,6 +167,7 @@ palette = montarPaletaDeSkills({ casa: document.querySelector('.app'), hayChat: 
 /* ── Configuración ─────────────────────────────────────────────── */
 const settings = montarLaVentanaDeConfiguracion({ api });
 montarConectarJira({ api, configuracion: settings });
+montarConectarRemedy({ api, configuracion: settings });
 montarConectarSnowflake({ api, configuracion: settings });
 montarClavesDeGithub({ api, configuracion: settings });
 montarCuentaDeCopilot({ api, settings, toast, dialogs });

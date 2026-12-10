@@ -1,8 +1,9 @@
 # guardar-configuracion (bridge)
 
-`PUT /api/config { jira?, github?, snowflake? }`: guarda solo lo que viene, saneado, sin tocar lo demás del fichero; lo desconocido no se guarda. Responde `{ ok: true }`.
+`PUT /api/config { jira?, remedy?, github?, snowflake? }`: guarda solo lo que viene, saneado, sin tocar lo demás del fichero; lo desconocido no se guarda. Responde `{ ok: true }`.
 
 - **Jira**: la URL y el token, sin espacios a los lados.
+- **Remedy**: la URL de su API sin espacios ni barras finales, el usuario sin espacios (como mucho 200) y la contraseña tal cual.
 - **GitHub**: las claves con token, como mucho 20; el id, como mucho 40 caracteres, y el nombre, sin espacios y como mucho 24, o «Clave N» si no tiene; la activa tiene que existir entre ellas, o no queda ninguna.
 - **Snowflake**: solo el usuario; el rol y el warehouse se quedan como estaban en el fichero (o los de soporte), aunque lleguen otros.
 
@@ -12,7 +13,7 @@
 
 ## De qué depende
 
-- Compartido global: `shared/http.js` (`json` y `readBody`) y `shared/personal-config.js` (`cleanJira` y `cleanSnowflake`).
+- Compartido global: `shared/http.js` (`json` y `readBody`) y `shared/personal-config.js` (`cleanJira`, `cleanRemedy` y `cleanSnowflake`).
 - Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`servir` y `pedir`), `shared/pruebas/constantes.js` (`E2E`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`, `abrirBridge`).
 
 ## Pruebas

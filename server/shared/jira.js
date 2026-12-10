@@ -6,3 +6,8 @@ export const jiraKey = (text) => {
   const m = KEY.exec(text || '');
   return m ? { project: m[1], key: `${m[1]}-${m[2]}` } : null;
 };
+
+// Todas las claves de Jira de un texto, sin repetir («ITD: SISUPAC-9211; SISUARCH-1130»), sin las
+// palabras que lo parecen y no lo son (UTF-8…)
+const NOT_JIRA = /^(UTF|ISO|COVID|SHA|MD)-/;
+export const jiraKeys = (text) => [...new Set([...String(text || '').matchAll(new RegExp(KEY.source, 'g'))].map((m) => `${m[1]}-${m[2]}`).filter((k) => !NOT_JIRA.test(k)))];

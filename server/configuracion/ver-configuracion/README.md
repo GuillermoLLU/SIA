@@ -1,6 +1,6 @@
 # ver-configuracion (bridge)
 
-`GET /api/config`: lo que la web enseña de la configuración personal, `{ jira, github, snowflake, version }`. De Snowflake, el usuario y, si no hay otros guardados, el rol y el warehouse de soporte. Nunca devuelve las sesiones ni el candado.
+`GET /api/config`: lo que la web enseña de la configuración personal, `{ jira, remedy, github, snowflake, version }`. De Remedy, la URL, el usuario y la contraseña saneados. De Snowflake, el usuario y, si no hay otros guardados, el rol y el warehouse de soporte. Nunca devuelve las sesiones ni el candado.
 
 ## Cómo se invoca
 
@@ -8,7 +8,7 @@
 
 ## De qué depende
 
-- Compartido global: `shared/http.js` (`json`) y `shared/personal-config.js` (`cleanSnowflake`).
+- Compartido global: `shared/http.js` (`json`) y `shared/personal-config.js` (`cleanRemedy` y `cleanSnowflake`).
 - Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`servir` y `pedir`), `shared/pruebas/constantes.js` (`E2E`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`, `abrirBridge`).
 
 ## Pruebas

@@ -16,3 +16,8 @@ test('lo que se guarda: solo lo que viene, saneado; de Snowflake solo el usuario
     {}, { jira: { baseUrl: 'j', token: '' } }, { snowflake: { user: 'luis', role: 'R_OTRO', warehouse: 'WH_OTRO' } }, { snowflake: { user: '', role: 'R_SGA_USERS', warehouse: 'COMMON_USERS_WH' } }, { github: { keys: [], activeId: null } },
   ]);
 });
+
+test('Remedy, saneado: la URL sin barras finales y el usuario recortado', () => assert.deepEqual(
+  cambiosDe({ remedy: { baseUrl: 'http://r/', user: ' ana ', password: 'p' } }, undefined),
+  { remedy: { baseUrl: 'http://r', user: 'ana', password: 'p' } },
+));
