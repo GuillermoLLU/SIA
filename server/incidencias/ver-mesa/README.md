@@ -16,7 +16,7 @@
 ## De qué depende
 
 - La base de la instancia (`platform_issue_claims`, `platform_list_rules`, `platform_my_transfers` y `platform_my_issue_events`), por el cliente que le pasa la composición, con el JWT de quien llama.
-- Dato ajeno: la base de Jira de la persona (Configuración → Conexiones), que lee con la lectura de la configuración personal que le pasa la composición y `jiraOf` (`config/config.js`).
+- Dato ajeno: la base de Jira de la persona (Configuración → Conexiones), que lee con la lectura de la configuración personal que le pasa la composición y `jiraOf` (`shared/personal-config.js`).
 - Compartido de incidencias: la foto (`compartido/foto.js`, `crearFoto`, que le da la composición y que pone al día antes de leer), la cola (`compartido/cola.js`), las reglas (`compartido/reglas.js`), si una issue es suya (`compartido/es-mia.js`), lo de una fila (`compartido/breve.js`) y los orígenes (`compartido/origen.js`).
 - Compartido global: `shared/http.js` (`json` y `failed`) y `shared/jira.js` (`jiraKey`).
 - Compartido de incidencias, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`fotoCon`, `fotoFija`, `fotoQueSePoneAlDia`, `issue`, `plataformaFalsa`, `servirComo`), `compartido/pruebas/constantes.js` (`ANA`, `LUIS`, `QUIEN`, `TOMADA`) y el arnés de sus e2e (`compartido/pruebas/ayudantes-e2e.js`: `abrirConIncidencias`, que arranca el bridge con la foto y la instancia falsa de las issues, `plataforma-falsa.js`).

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { comoEnLaConsulta, consultaDeLaFoto, cuentaEnLaFoto, desdeLaSemana, detalle, familiaDe, filaDe, horaLocal, porNumero, porNumeros, trozos, vigente } from '../ayudantes-remedy.js';
+import { comoEnLaConsulta, motivoComoEnLaConsulta, consultaDeLaFoto, cuentaEnLaFoto, desdeLaSemana, detalle, familiaDe, filaDe, horaLocal, porNumero, porNumeros, trozos, vigente } from '../ayudantes-remedy.js';
 import { escrituraEnRemedy, fotoDeRemedy } from '../remedy.js';
 import { remedyFalso } from './ayudantes.js';
 import { INCIDENCIA_DE_REMEDY } from './constantes.js';
@@ -122,3 +122,13 @@ test('si Remedy no lo acepta, el error llega a quien escribe y la foto sigue', a
   await assert.rejects(enRemedy.anotar('INC1', {}), fallo);
   assert.equal(foto.caducadas, 0);
 });
+
+test('el motivo de estado de Helix, como en la consulta: lo que no es letra ni número, un guion bajo', () => assert.deepEqual(
+  [motivoComoEnLaConsulta(' Third Party Vendor Action Reqd '), motivoComoEnLaConsulta('Customer Follow-Up Required'), motivoComoEnLaConsulta('THIRD_PARTY_VENDOR_ACTION_REQD'), motivoComoEnLaConsulta(null), motivoComoEnLaConsulta('(Otro)')],
+  ['THIRD_PARTY_VENDOR_ACTION_REQD', 'CUSTOMER_FOLLOW_UP_REQUIRED', 'THIRD_PARTY_VENDOR_ACTION_REQD', '', 'OTRO'],
+));
+
+test('la fila de una incidencia de Remedy lleva su motivo de estado como en la consulta', () => assert.equal(
+  filaDe({ ...INCIDENCIA_DE_REMEDY, Status: 'Pending', Status_Reason: 'Third Party Vendor Action Reqd' }, [], [], { parent: '', children: [] }).STATUSREASON,
+  'THIRD_PARTY_VENDOR_ACTION_REQD',
+));

@@ -6,7 +6,7 @@
 // Los rechazos de Remedy llegan a la persona con su texto, para que sepa qué le
 // falta (un permiso, un campo…).
 //
-// config: () => { baseUrl, user, password } (config/config.js: cleanRemedy).
+// config: () => { baseUrl, user, password } (shared/personal-config.js: cleanRemedy).
 // fetch: el de Node (se inyecta para las pruebas).
 
 // Los formularios de Helix que usa SIA: las incidencias, sus notas de trabajo, su historial y los

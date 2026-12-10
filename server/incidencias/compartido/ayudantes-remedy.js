@@ -14,6 +14,10 @@ export const horaLocal = (iso) => {
 // «In Progress» → IN_PROGRESS, como en la consulta
 export const comoEnLaConsulta = (valor) => textoDe(valor).toUpperCase().replaceAll(' ', '_');
 
+// un motivo de estado de Remedy («Third Party Vendor Action Reqd», «Customer Follow-Up Required») como en la consulta
+// («THIRD_PARTY_VENDOR_ACTION_REQD», «CUSTOMER_FOLLOW_UP_REQUIRED»): lo que no es letra ni número, un guion bajo
+export const motivoComoEnLaConsulta = (valor) => textoDe(valor).toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+
 // «fecha - quién - texto | …», como WORKLOG_DETAIL (de la más reciente a la más antigua) y AUDIT_DETAIL (al revés)
 export const detalle = (entradas, recientesPrimero) => entradas
   .filter((entrada) => entrada.at)
@@ -57,7 +61,7 @@ export const filaDe = (incidencia, notas, auditoria, familia) => {
     TAGS: campo('TAGS'),
     PRIORITY: comoEnLaConsulta(incidencia.Priority),
     STATUS: comoEnLaConsulta(incidencia.Status),
-    STATUSREASON: campo('Status_Reason'),
+    STATUSREASON: motivoComoEnLaConsulta(incidencia.Status_Reason),
     ASSIGNEE: campo('Assignee'),
     ASSIGNEDGROUP: campo('Assigned Group'),
     REPORTEDDATE: horaLocal(incidencia['Reported Date']),
