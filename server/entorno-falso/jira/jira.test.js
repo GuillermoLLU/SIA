@@ -160,8 +160,14 @@ test('la página del ticket: simular al equipo (cambiar el estado, que en uno te
   const after = await (await fetch(base + '/browse/PROJA-7')).text();
   assert.ok(after.indexOf('Reclamación de soporte') < after.indexOf('Desplegado el parche'), 'el más reciente primero');
   assert.match(after, /desde SIA/);
+  // resuelto, el comentario de cierre es el último del equipo, aunque SIA haya comentado después; solo hay uno
+  assert.match(after, /<div class="c cierre"><b>Equipo de desarrollo \(Jira falso\)<\/b> <span class="st cierre" data-cierre>Comentario de cierre<\/span> <span class="meta">[^<]*<\/span><pre>Desplegado el parche<\/pre>/);
+  assert.equal(after.split('data-cierre').length, 2);
   const bad = await post('/browse/PROJA-7/transition', { to: 't-Resuelta' });
   assert.equal(bad.status, 400, 'al mismo estado, no');
+  // abierto otra vez, no hay comentario de cierre
+  await post('/browse/PROJA-7/transition', { to: 't-Abierta' });
+  assert.doesNotMatch(await (await fetch(base + '/browse/PROJA-7')).text(), /data-cierre/);
 });
 
 test('un estado sin categoría (solo en los historiales) se deduce por su nombre: pasar a «Resolved» lo resuelve, y lo que ya pasó se repara', () => {
