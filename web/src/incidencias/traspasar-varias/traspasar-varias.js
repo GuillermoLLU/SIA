@@ -1,3 +1,5 @@
+import '../compartido/codigo.css';
+import '../compartido/linea.css';
 import '../compartido/ventana.css';
 import './traspasar-varias.css';
 import { abrir, alCambiar, alEnviar, alEscribir, alPulsar, alPulsarElBoton, cerrar } from './ayudantes-pantalla.js';
