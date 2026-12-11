@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanJira, cleanSnowflake, SNOWFLAKE, activeGithubToken, userEnv, cleanEnv } from './personal-config.js';
+import { cleanJira, cleanRemedy, cleanSandbox, cleanSnowflake, jiraOf, remedyOf, SANDBOX, SNOWFLAKE, activeGithubToken, userEnv, cleanEnv } from './personal-config.js';
 
 test('cleanSnowflake: recortado; sin rol ni warehouse, los de soporte', () => {
   assert.deepEqual(cleanSnowflake({ user: ' ana@ext.inditex.com ', role: ' OTRO ' }), { user: 'ana@ext.inditex.com', role: 'OTRO', warehouse: SNOWFLAKE.warehouse });
@@ -21,4 +21,18 @@ test('userEnv: Jira y la clave de GitHub activa, nada más', () => {
 
 test('cleanEnv: fuera los tokens de GitHub heredados', () => {
   assert.deepEqual(cleanEnv({ PATH: '/bin', GH_TOKEN: 'x', GITHUB_TOKEN: 'y', COPILOT_GITHUB_TOKEN: 'z' }), { PATH: '/bin' });
+});
+
+test('cleanRemedy: la URL sin barras al final, el usuario recortado y acotado, la contraseña tal cual', () => {
+  assert.deepEqual(cleanRemedy({ baseUrl: ' http://r.test// ', user: ` ${'u'.repeat(210)} `, password: ' p ' }), { baseUrl: 'http://r.test', user: 'u'.repeat(200), password: ' p ' });
+  assert.deepEqual(cleanRemedy(undefined), { baseUrl: '', user: '', password: '' });
+});
+
+test('el sandbox: encendido solo con on: true; con él, Remedy y Jira son los del entorno de pruebas; sin él, los de la persona', () => {
+  assert.deepEqual([cleanSandbox({ on: true }), cleanSandbox({ on: 'true' }), cleanSandbox(null)], [{ on: true }, { on: false }, { on: false }]);
+  const cfg = { remedy: { baseUrl: 'http://r/', user: 'ana', password: 'x' }, jira: { baseUrl: 'http://j', token: 't' } };
+  assert.deepEqual([remedyOf(cfg), jiraOf(cfg)], [{ baseUrl: 'http://r', user: 'ana', password: 'x' }, { baseUrl: 'http://j', token: 't' }]);
+  assert.deepEqual([remedyOf({ ...cfg, sandbox: { on: true } }), jiraOf({ ...cfg, sandbox: { on: true } })], [SANDBOX.remedy, SANDBOX.jira]);
+  assert.notEqual(remedyOf({ sandbox: { on: true } }), SANDBOX.remedy, 'una copia: no se toca la del sandbox');
+  assert.deepEqual(userEnv({ ...cfg, sandbox: { on: true } }), { JIRA_BASE_URL: 'http://127.0.0.1:8009', JIRA_API_TOKEN: 'escritura' });
 });

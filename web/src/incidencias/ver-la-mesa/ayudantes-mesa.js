@@ -10,7 +10,7 @@ import { CON_SCROLL, DURA_LA_ENTRADA_MS, ENTRANDO, VENTANA_ABIERTA } from './con
 export const pintar = (m) => {
   m.alPintar();
   m.enLaMesa = true;
-  m.raiz.innerHTML = m.datos.taken ? mesaHtml(piezasDe(m)) : vaciaHtml(m.piezas.cargar());
+  m.raiz.innerHTML = m.datos.taken ? mesaHtml(piezasDe(m)) : vaciaHtml(m.piezas.cargar(m.datos.remedy));
 };
 
 export const ponerseAlDia = async (m) => {

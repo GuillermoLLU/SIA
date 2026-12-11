@@ -95,3 +95,9 @@ for (const [largo, queda] of [[6000, 6000], [6001, 6000]]) {
 }
 
 test('en la conversación se ve una línea con la issue y su título', () => assert.equal(presentar(ISSUE_COMPLETA).visible, 'Vamos a trabajar la incidencia INC7: PDA sin imagen'));
+
+test('la busca en la foto de las issues por su id; con un id que no es de una issue, ni la busca', async () => {
+  const { buscadas, abrir } = conIssue();
+  for (const issue of ['INC9', 'x;drop', 7]) await abrir(conexionFalsa(), { issue });
+  assert.deepEqual(buscadas, ['INC9']);
+});

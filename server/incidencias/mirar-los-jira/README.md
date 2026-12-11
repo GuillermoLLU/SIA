@@ -1,6 +1,6 @@
 # mirar-los-jira (bridge)
 
-`POST /api/issues/escalations/check`: «Refrescar» en Seguimiento · Equipo. Mira los Jira de los escalados en el acto, sin esperar a la media hora, y dice cuándo.
+`POST /api/issues/escalations/check`: «Refrescar» en Seguimiento · Equipo. Mira los Jira de los escalados en el acto, sin esperar a la media hora (si ya se están mirando, espera a esa mirada), y dice cuándo.
 
 | Respuesta | Cuándo |
 |---|---|
@@ -9,7 +9,7 @@
 
 ## Cómo se invoca
 
-`rutaMirarLosJira(mirar)`, desde `server/index.js`, con el `mirar` de [vigilar-los-jira](../vigilar-los-jira/), que le pasa `POST /api/issues/escalations/check`.
+`rutaMirarLosJira(mirar)`, desde `server/index.js`, con el `mirar` de [vigilar-los-jira](../vigilar-los-jira/), que espera a haber mirado, que le pasa `POST /api/issues/escalations/check`.
 
 ## De qué depende
 

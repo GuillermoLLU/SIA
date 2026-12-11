@@ -2,6 +2,8 @@
 .iss-date:hover { color: var(--text); text-decoration: underline; }
 .iss-date.stale { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; font-weight: 600; color: var(--iss-crit); background: color-mix(in srgb, var(--iss-crit) 12%, transparent); transition: background var(--motion-state); }
 .iss-date.stale:hover { color: var(--iss-crit); text-decoration: none; background: color-mix(in srgb, var(--iss-crit) 20%, transparent); }
+.iss-date-remedy { cursor: default; }
+.iss-date-remedy:hover { color: var(--text-low); text-decoration: none; }
 .iss-date svg { flex: none; width: 13px; height: 13px; }
 .iss-load { display: inline-flex; align-items: center; font-size: 13px; line-height: 20px; text-transform: uppercase; color: var(--text); cursor: pointer; white-space: nowrap; transition: color var(--motion-state); }
 .iss-load:hover { color: var(--text-low); }

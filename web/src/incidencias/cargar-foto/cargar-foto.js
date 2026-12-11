@@ -9,8 +9,8 @@ export const crearCarga = (raiz, { api, avisar, avisarDelFallo, alEmpezar, alCar
   raiz.addEventListener('change', (evento) => alCambiar(c, evento));
   window.addEventListener('focus', () => alVolver(c));
   return {
-    botonHtml: () => botonHtml(c.cargando),
-    fechaHtml: (foto) => fechaHtml(foto, c.cargando),
+    botonHtml: (remedy) => botonHtml(c.cargando, remedy),
+    fechaHtml: (foto, remedy) => fechaHtml(foto, c.cargando, remedy),
     eligiendo: () => c.eligiendo,
   };
 };

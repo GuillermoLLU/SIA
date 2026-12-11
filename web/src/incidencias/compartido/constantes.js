@@ -3,17 +3,26 @@ export const QUIEN_LA_VE = {
   internal: { nombre: 'Interna', para: 'El equipo' },
   public: { nombre: 'Pública', para: 'También el centro' },
 };
+// las que se escriben a mano desde la barra de Seguimiento (el bridge valida las mismas); incidente mayor y servicio
+// restablecido, solo en una crítica
 export const ETIQUETAS_DEL_METODO = [
   { code: 'SITUACION INICIAL', label: 'Situación inicial' },
-  { code: 'ANTECEDENTES', label: 'Antecedentes' },
+  { code: 'MAJOR INCIDENT', label: 'Incidente mayor', critica: true },
   { code: 'ANALISIS', label: 'Análisis' },
   { code: 'DIAGNOSTICO', label: 'Diagnóstico' },
-  { code: 'ACT', label: 'Actuación' },
+  { code: 'ACT', label: 'Actualización' },
   { code: 'INF', label: 'Información' },
-  { code: 'ESCALADO', label: 'Escalado' },
-  { code: 'SERVREST', label: 'Servicio restablecido' },
-  { code: 'RESOLUCION', label: 'Resolución' },
+  { code: 'SERVREST', label: 'Servicio restablecido', critica: true },
 ];
+// las que deja solo SIA al hacer lo suyo: no se escriben a mano, pero se leen con su nombre
+export const ETIQUETAS_DE_SIA = {
+  RECURRENCIA: 'Recurrencia',
+  ANTECEDENTES: 'Antecedentes',
+  ESCALADO: 'Escalado',
+  'ACTUALIZAR ESCALADO': 'Actualizar escalado',
+  'NUEVO ESCALADO': 'Nuevo escalado',
+  RESOLUCION: 'Resolución',
+};
 const TELEFONO = String.raw`\+?\d[\d\s().-]{3,}\d(?:\s?x\s?\d+)?`;
 export const TELEFONO_DELANTE = new RegExp(`^\\s*(${TELEFONO})(?=\\s|$)`);
 export const LLAMADAS = { CALLOK: true, CALLKO: false };

@@ -26,9 +26,11 @@ import { onVpn } from './shared/vpn.js';
 import { createRouter } from './router.js';
 import { rutaPorForma } from './ayudantes-composicion.js';
 import { createConfigStore } from './shared/personal-store.js';
-import { userEnv, cleanEnv, cleanSnowflake, cleanJira } from './shared/personal-config.js';
+import { userEnv, cleanEnv, cleanSnowflake, cleanJira, remedyOf, jiraOf } from './shared/personal-config.js';
+import { createRemedyClient } from './remedy/client.js';
 import { rutaVerConfiguracion } from './configuracion/ver-configuracion/rutas.js';
 import { rutaGuardarConfiguracion } from './configuracion/guardar-configuracion/rutas.js';
+import { rutaProbarRemedy } from './configuracion/probar-remedy/rutas.js';
 import { crearCandado } from './acceso/compartido/candado.js';
 import { rutaEstado } from './acceso/compartido/estado.js';
 import { rutaBloquear } from './acceso/bloquear/rutas.js';
@@ -94,6 +96,7 @@ import { rutaVerAdjunto } from './asistente/ver-adjunto/rutas.js';
 import { rutaComprobarVersion } from './actualizaciones/comprobar-version/rutas.js';
 import { DatabaseSync } from 'node:sqlite';
 import { crearFoto } from './incidencias/compartido/foto.js';
+import { escrituraEnRemedy } from './incidencias/compartido/remedy.js';
 import { abrirBorradores } from './incidencias/compartido/borradores.js';
 import { rutaCargarFoto } from './incidencias/cargar-foto/rutas.js';
 import { rutaVerMesa } from './incidencias/ver-mesa/rutas.js';
@@ -224,6 +227,8 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const servidorDeConocimiento = crearServidorDeConocimiento({ execPath: process.execPath, servidor: path.join(ROOT, 'mcp', 'index.js') });
   const claveDeLosRepos = crearClaveDeLosRepos({ carpeta: workspace, isWin });
   const config = createConfigStore(path.join(home, '.sia', 'config.json'));
+  // Remedy: el de las credenciales de la persona o, con el sandbox encendido, el Remedy falso (npm run sandbox)
+  const remedy = createRemedyClient({ config: () => remedyOf(config.read()), fetch });
   const candado = crearCandado(config);
   const lock = { locked: candado.echado };
 
@@ -261,9 +266,14 @@ export const startBridge = async ({ env = process.env } = {}) => {
   };
 
   const ficheroDeLaFoto = path.join(fotos, 'foto.json');
-  const foto = crearFoto(ficheroDeLaFoto);
-  const vigiaDeJira = vigilarLosJira({ foto, fichero: path.join(fotos, 'jira-prueba.json') });
+  // la foto, de Remedy (el de la persona o, con el Sandbox encendido, el falso); sin él, del CSV
+  const foto = crearFoto(ficheroDeLaFoto, { remedy, registrar: console.warn });
+  // los Jira de los escalados: el de la persona o, con el Sandbox encendido, el falso; sin él, los de prueba del fichero
+  const jiraDeLosEscalados = () => jiraOf(config.read());
+  const vigiaDeJira = vigilarLosJira({ foto, fichero: path.join(fotos, 'jira-prueba.json'), jira: crearJira({ configuracion: jiraDeLosEscalados, fetch }), configuracion: jiraDeLosEscalados, registrar: console.warn });
   const conLaFoto = { foto, platform };
+  // lo que escribe en Remedy: coger una issue y sus notas
+  const conRemedy = { foto, platform, enRemedy: escrituraEnRemedy(remedy, foto) };
   const conBorradores = { foto, platform, borradores: abrirBorradores(path.join(fotos, 'borradores.sqlite')) };
   // la cuenta de Copilot (Configuración → Proveedores IA): la suya, sin ninguna clave de GitHub en el entorno;
   // al iniciarla, los chats que la esperaban siguen
@@ -288,7 +298,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
   });
   const empezarChat = crearEmpezarChat({
     abrirChat: crearAbrirChat({ permiso: permisoDeChat, lanzar: lanzarChat }),
-    abrirChatDeIssue: crearAbrirChatDeIssue({ permiso: permisoDeChat, foto: ficheroDeLaFoto, abiertos, lanzar: lanzarChat, ponerseAlDia }),
+    abrirChatDeIssue: crearAbrirChatDeIssue({ permiso: permisoDeChat, buscar: foto.buscar, abiertos, lanzar: lanzarChat, ponerseAlDia }),
   });
   const seguirLosChats = crearSeguirLosChats({ abiertos, seguir: seguirConSesion });
   const atenderConexion = crearAtenderConexion({
@@ -332,17 +342,17 @@ export const startBridge = async ({ env = process.env } = {}) => {
   const rutaDeEquipo = (req, partes) => rutasRoles.get(`${req.method} ${partes[0]}${partes[1] === undefined ? '' : '/:id'}`) ?? rutasPersonas.get(`${req.method}${partes[0] === undefined ? '' : ' :id'}`) ?? noEncontrado;
   const rutasIssues = new Map([
     ['GET', rutaVerMesa({ foto, platform, visto: vigiaDeJira.visto, leerConfig: config.read })],
-    ['POST csv', rutaCargarFoto(ficheroDeLaFoto)],
+    ['POST csv', rutaCargarFoto(ficheroDeLaFoto, remedy)],
     ['POST escalations check', rutaMirarLosJira(vigiaDeJira.mirar)],
     ['GET teammates', rutaListarCompaneros(platform)],
     ['GET search', rutaBuscarIssue(conLaFoto)],
-    ['POST next', rutaCogerSiguiente(conLaFoto)],
+    ['POST next', rutaCogerSiguiente(conRemedy)],
     ['GET :id', rutaVerIssue(conLaFoto)],
     ['GET :id timeline', rutaVerSeguimiento(platform)],
     ['POST :id release', rutaDevolverALaCola(platform)],
-    ['POST :id take', rutaPasarAMiMesa(conLaFoto)],
+    ['POST :id take', rutaPasarAMiMesa(conRemedy)],
     ['POST :id transfer', rutaTraspasarIssue(conLaFoto)],
-    ['POST :id notes', rutaAnotarIssue(platform)],
+    ['POST :id notes', rutaAnotarIssue(conRemedy)],
     ['PUT :id notes :n', rutaEditarNota(platform)],
     ['GET :id resolve', rutaAbrirResolver(conBorradores)],
     ['POST :id resolve', rutaResolverIssue(conBorradores)],
@@ -436,11 +446,15 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['POST clear', rutaBorrarHistorico(dependenciasDeMetricas)],
     ['GET sql', rutaConstruirSql],
   ]);
-  const rutasConfiguracion = new Map([['GET', rutaVerConfiguracion(config, version)], ['PUT', rutaGuardarConfiguracion(config)]]);
+  const rutasConfiguracion = new Map([
+    ['GET', rutaVerConfiguracion(config, version)],
+    ['PUT', rutaGuardarConfiguracion(config, vigiaDeJira.mirar)],
+    ['POST remedy/check', rutaProbarRemedy(remedy)],
+  ]);
   const routes = {
     auth: (req, res, accion) => (rutasSesion.get(accion) ?? noEncontrado)(req, res),
     lock: (req, res, accion) => (rutasCandado.get(accion) ?? noEncontrado)(req, res),
-    config: (req, res) => (rutasConfiguracion.get(req.method) ?? noEncontrado)(req, res),
+    config: (req, res, partes) => (rutasConfiguracion.get(`${req.method}${partes.length ? ` ${partes.join('/')}` : ''}`) ?? noEncontrado)(req, res),
     providers: (req, res, [proveedor, accion]) => (rutasCopilot.get(`${req.method} ${proveedor}${accion === undefined ? '' : `/${accion}`}`) ?? noEncontrado)(req, res),
     users: (req, res, partes, who) => rutaDeEquipo(req, partes)(req, res, partes, who),
     knowledge: (req, res, partes, who) => (rutasConocimiento.get(`${req.method} ${partes.map((parte, i) => (i === 1 ? ':id' : parte)).join('/')}`) ?? noEncontrado)(req, res, partes, who),

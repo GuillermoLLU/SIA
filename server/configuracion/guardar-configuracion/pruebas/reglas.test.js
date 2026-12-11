@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cambiosDe, cleanGithub } from '../ayudantes.js';
+import { cambiaElSandbox, cambiosDe, cleanGithub } from '../ayudantes.js';
 
 test('las claves de GitHub: con token, nombre por defecto, tope de 20, id y nombre acotados y en texto, y la activa tiene que existir', () => {
   assert.deepEqual(cleanGithub({ keys: [{ token: ' t1 ' }, { id: 'w', name: ' Trabajo ', token: 't2' }, { token: '' }, { token: 5 }, null], activeId: 'w' }),
@@ -15,4 +15,9 @@ test('lo que se guarda: solo lo que viene, saneado; de Snowflake solo el usuario
   assert.deepEqual([cambiosDe({}, undefined), cambiosDe({ jira: { baseUrl: ' j ' }, theme: { id: 'dark' } }, undefined), cambiosDe({ snowflake: { user: ' luis ', role: 'R_NUEVO' } }, { role: 'R_OTRO', warehouse: 'WH_OTRO' }), cambiosDe({ snowflake: null }, undefined), cambiosDe({ github: { keys: [] } }, undefined)], [
     {}, { jira: { baseUrl: 'j', token: '' } }, { snowflake: { user: 'luis', role: 'R_OTRO', warehouse: 'WH_OTRO' } }, { snowflake: { user: '', role: 'R_SGA_USERS', warehouse: 'COMMON_USERS_WH' } }, { github: { keys: [], activeId: null } },
   ]);
+});
+
+test('Remedy y el sandbox, saneados; si lo que llega enciende o apaga el sandbox frente a lo guardado', () => {
+  assert.deepEqual(cambiosDe({ remedy: { baseUrl: 'http://r/', user: ' ana ', password: 'p' }, sandbox: { on: true } }, undefined), { remedy: { baseUrl: 'http://r', user: 'ana', password: 'p' }, sandbox: { on: true } });
+  assert.deepEqual([cambiaElSandbox({ sandbox: { on: true } }, { on: false }), cambiaElSandbox({ sandbox: { on: true } }, undefined), cambiaElSandbox({ sandbox: { on: false } }, undefined), cambiaElSandbox({ sandbox: { on: true } }, { on: true }), cambiaElSandbox({}, { on: true })], [true, true, false, false, false]);
 });

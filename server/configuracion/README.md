@@ -1,17 +1,18 @@
 # configuracion (bridge)
 
-La mitad del bridge del dominio configuracion: la configuración personal que la web enseña y guarda en Configuración → Conexiones (Jira, las claves de GitHub y el usuario de Snowflake), y la versión de SIA. La otra mitad está en [web/src/configuracion](../../web/src/configuracion/).
+La mitad del bridge del dominio configuracion: la configuración personal que la web enseña y guarda en Configuración → Conexiones (Jira, Remedy, el sandbox, las claves de GitHub y el usuario de Snowflake), probar la conexión con Remedy y la versión de SIA. La otra mitad está en [web/src/configuracion](../../web/src/configuracion/).
 
 | Feature | Ruta |
 |---|---|
 | [ver-configuracion](ver-configuracion/) | `GET /api/config` |
 | [guardar-configuracion](guardar-configuracion/) | `PUT /api/config` |
+| [probar-remedy](probar-remedy/) | `POST /api/config/remedy/check` |
 
-La composición (`server/index.js`) monta las dos en `/api/config` por su método; otro método da 404. Piden sesión, como el resto de la API (sesion-exigida, que aplica el router), aunque la configuración es de esta máquina y no de la persona.
+La composición (`server/index.js`) monta las tres en `/api/config` por su método y su ruta; otra da 404. Piden sesión, como el resto de la API (sesion-exigida, que aplica el router), aunque la configuración es de esta máquina y no de la persona.
 
 ## Compartido
 
-No tiene: lo que usan de la configuración personal es del compartido global, porque lo leen también otros dominios: el fichero (`shared/personal-store.js`) y lo que se guarda de Jira y de Snowflake (`cleanJira`, `cleanSnowflake` y `SNOWFLAKE`, en `shared/personal-config.js`).
+No tiene: lo que usan de la configuración personal es del compartido global, porque lo leen también otros dominios: el fichero (`shared/personal-store.js`) y lo que se guarda de Jira, de Remedy, del sandbox y de Snowflake (`cleanJira`, `cleanRemedy`, `cleanSandbox`, `SANDBOX`, `cleanSnowflake` y `SNOWFLAKE`, en `shared/personal-config.js`, que dice también qué Remedy y qué Jira se usan: `remedyOf` y `jiraOf`, los del sandbox si está encendido).
 
 ## Datos
 

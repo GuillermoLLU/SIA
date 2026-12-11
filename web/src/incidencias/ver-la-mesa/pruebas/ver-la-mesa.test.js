@@ -33,6 +33,12 @@ test('sin foto cargada, la mesa vacía con el botón de cargar que le dan', asyn
   assert.deepEqual([pintada(raiz), Boolean(raiz.querySelector(`${conMarca('mesa-vacia')} ${conMarca('cargar')}`))], [false, true]);
 });
 
+test('sin foto y con Remedy conectado, el botón de cargar lo sabe', async (t) => {
+  const { mesa, llamadas } = montar(t, [datos({ taken: null, remedy: true })]);
+  await mesa.ensenar();
+  assert.deepEqual(llamadas.filter(([pieza]) => pieza === 'cargar').map(([, remedy]) => remedy), [true]);
+});
+
 test('si no puede pedirla, lo dice con el motivo escapado', async (t) => {
   const { raiz, mesa } = montar(t, [new Error('<b>caída</b>')]);
   await mesa.ensenar();

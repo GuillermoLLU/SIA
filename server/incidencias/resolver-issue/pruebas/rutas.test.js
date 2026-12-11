@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pedir } from '../../../shared/pruebas/ayudantes.js';
-import { borradoresEn, fotoCon, issue, plataformaFalsa, servirComo } from '../../compartido/pruebas/ayudantes.js';
+import { borradoresEn, comoNotasDeSia, fotoCon, issue, plataformaFalsa, servirComo } from '../../compartido/pruebas/ayudantes.js';
 import { ANA } from '../../compartido/pruebas/constantes.js';
 import { rutaResolverIssue } from '../rutas.js';
 import { COMPLETO, METODO } from './constantes.js';
@@ -11,13 +11,13 @@ test('se resuelve, aún sin enviar nada a Remedy, y el borrador deja de hacer fa
   borradores.prepare("INSERT INTO resolve_drafts (user_id, issue_id, at) VALUES (?, 'INC1', 'ayer')").run(ANA.id);
   borradores.prepare("INSERT INTO resolve_draft_images (user_id, issue_id, n, name, data) VALUES (?, 'INC1', 1, 'a', CAST('x' AS BLOB))").run(ANA.id);
   borradores.prepare("INSERT INTO resolve_drafts (user_id, issue_id, at) VALUES ('otra', 'INC1', 'ayer')").run();
-  const url = await servirComo(t, rutaResolverIssue({ foto: fotoCon(t, [issue('INC1', { assignee: 'ANA LOPEZ', worklog: METODO })]), platform: plataformaFalsa({ platform_issue_claims: [] }), borradores }));
+  const url = await servirComo(t, rutaResolverIssue({ foto: fotoCon(t, [issue('INC1', { assignee: 'ANA LOPEZ', worklog: METODO })]), platform: plataformaFalsa({ platform_issue_claims: [], platform_issue_notes: [] }), borradores }));
   assert.deepEqual(await pedir(`${url}/INC1/resolve`, 'POST', COMPLETO), { status: 200, body: { ok: true, sent: false } });
   assert.deepEqual([borradores.prepare('SELECT user_id FROM resolve_drafts').all().map(({ user_id }) => user_id), borradores.prepare('SELECT COUNT(*) AS n FROM resolve_draft_images').get().n], [['otra'], 0]);
 });
 
 test('sin BBDD de borradores también se resuelve', async (t) => {
-  const url = await servirComo(t, rutaResolverIssue({ foto: fotoCon(t, [issue('INC1', { assignee: 'ANA LOPEZ', worklog: METODO })]), platform: plataformaFalsa({ platform_issue_claims: [] }), borradores: null }));
+  const url = await servirComo(t, rutaResolverIssue({ foto: fotoCon(t, [issue('INC1', { assignee: 'ANA LOPEZ', worklog: METODO })]), platform: plataformaFalsa({ platform_issue_claims: [], platform_issue_notes: [] }), borradores: null }));
   assert.deepEqual(await pedir(`${url}/INC1/resolve`, 'POST', COMPLETO), { status: 200, body: { ok: true, sent: false } });
 });
 
@@ -33,7 +33,12 @@ for (const [caso, ruta, issues, cuerpo, respuesta] of [
   ['un cuerpo que no es JSON', 'INC1', [issue('INC1')], '{', { status: 400, body: { error: 'Lo enviado no es JSON válido.' } }],
 ]) {
   test(`${caso} no se resuelve`, async (t) => {
-    const url = await servirComo(t, rutaResolverIssue({ foto: fotoCon(t, issues), platform: plataformaFalsa({ platform_issue_claims: [] }), borradores: null }));
+    const url = await servirComo(t, rutaResolverIssue({ foto: fotoCon(t, issues), platform: plataformaFalsa({ platform_issue_claims: [], platform_issue_notes: [] }), borradores: null }));
     assert.deepEqual(await pedir(`${url}/${ruta}/resolve`, 'POST', cuerpo === null ? 'null' : cuerpo), respuesta);
   });
 }
+
+test('con las notas del método escritas en SIA, también se resuelve', async (t) => {
+  const url = await servirComo(t, rutaResolverIssue({ foto: fotoCon(t, [issue('INC1', { assignee: 'ANA LOPEZ' })]), platform: plataformaFalsa({ platform_issue_claims: [], platform_issue_notes: comoNotasDeSia(METODO) }), borradores: null }));
+  assert.deepEqual(await pedir(`${url}/INC1/resolve`, 'POST', COMPLETO), { status: 200, body: { ok: true, sent: false } });
+});

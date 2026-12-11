@@ -4,13 +4,14 @@ export const MIN_CIFRAS = 5;
 export const MIN_CIFRAS_PARA_BUSCAR = 4;
 export const ESPERA_AL_ESCRIBIR_MS = 180;
 export const RECIENTES = 6;
+// el saludo de una carta en su propia línea («Hola,», «Bonjour,»)
+export const SALUDO = /^[^.!?\n]{1,20},$/;
 export const SOLO_DE_LECTURA = {
   CALLOK: 'Llamada atendida',
   CALLKO: 'Llamada sin respuesta',
   RESOLUTION: 'Resolución',
   REAP: 'Reapertura',
   TOOLS: 'Herramientas',
-  'MAJOR INCIDENT': 'Incidente mayor',
 };
 export const FALTA_EL_TELEFONO = 'Falta: el teléfono.';
 export const FALTA_LO_HABLADO = 'Falta: lo que se habló.';

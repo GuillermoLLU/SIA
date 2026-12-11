@@ -4,7 +4,8 @@ import path from 'node:path';
 import { servir } from '../../../shared/pruebas/ayudantes.js';
 import { abrirBorradores } from '../borradores.js';
 import { crearFoto } from '../foto.js';
-import { BASE_DE_LA_ISSUE, FOTO_FIJA, QUIEN, TOMADA } from './constantes.js';
+import { escrituraEnRemedy } from '../remedy.js';
+import { BASE_DE_LA_ISSUE, FILA, FOTO_FIJA, QUIEN, TOMADA } from './constantes.js';
 
 export const carpetaTemporal = (t) => {
   const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'sia-incidencias-'));
@@ -13,6 +14,8 @@ export const carpetaTemporal = (t) => {
 };
 
 export const issue = (id, cambios = {}) => ({ id, ...BASE_DE_LA_ISSUE, ...cambios });
+
+export const fila = (cambios = {}) => ({ ...FILA, ...cambios });
 
 export const fotoCon = (t, issues, taken = TOMADA) => {
   const fichero = path.join(carpetaTemporal(t), 'foto.json');
@@ -41,6 +44,50 @@ export const borradoresEn = (t) => {
   return db;
 };
 
-export const desenlace = (promesa) => promesa.then(({ id }) => id, ({ status, message }) => [status, message]);
+// unas notas de trabajo («[ETIQUETA] texto») como notas internas del equipo, como las da platform_issue_notes
+export const comoNotasDeSia = (worklog) => worklog.map(({ at, who, text }) => {
+  const [, tag, body] = text.match(/^\[(.+?)\] (.*)$/);
+  return { tag, body, visibility: 'internal', author_name: who, created_at: new Date(at.replace(' ', 'T')).toISOString(), edited_at: null };
+});
+
+export const desenlace =(promesa) => promesa.then(({ id }) => id, ({ status, message }) => [status, message]);
 
 export const fotoFija = () => crearFoto(FOTO_FIJA);
+
+// el cliente de Remedy (remedy/client.js) con su conexión y lo que responde cada formulario; apunta lo que se le pide y
+// lo que se le escribe, y cada escritura falla con su error de fallos (updateIncident, addWorklog), si lo tiene
+export const remedyFalso = (formularios, conexion = { clave: 'http://remedy · ana' }, fallos = {}) => {
+  const consultas = [];
+  const escritas = [];
+  const search = async (formulario, consulta) => {
+    consultas.push([formulario, consulta]);
+    const respuesta = formularios[formulario] ?? [];
+    return typeof respuesta === 'function' ? respuesta() : respuesta;
+  };
+  const escribir = (como) => async (id, valores) => {
+    if (fallos[como]) throw fallos[como];
+    escritas.push([como, id, valores]);
+  };
+  return { consultas, escritas, connection: () => conexion.clave, search, updateIncident: escribir('updateIncident'), addWorklog: escribir('addWorklog') };
+};
+
+// la escritura en Remedy de una foto, con el Remedy falso (sin conexión si la clave es null)
+export const enRemedyFalso = (foto, clave = 'http://remedy · ana', fallos = {}) => {
+  const remedy = remedyFalso({}, { clave }, fallos);
+  return { remedy, enRemedy: escrituraEnRemedy(remedy, foto) };
+};
+
+// una foto que se pone al día al pedírselo: hasta entonces, sin nada; si falla, con ese fallo
+export const fotoQueSePoneAlDia = (t, issues, fallo) => {
+  const alDia = fotoCon(t, issues);
+  let actual = fotoCon(t, []);
+  return {
+    leer: () => actual.leer(),
+    buscar: (id) => actual.buscar(id),
+    deRemedy: () => false,
+    alDia: async () => {
+      if (fallo) throw fallo;
+      actual = alDia;
+    },
+  };
+};

@@ -4,8 +4,9 @@ export const SOLO_DE_LECTURA = {
   RESOLUTION: 'Resolución',
   REAP: 'Reapertura',
   TOOLS: 'Herramientas',
-  'MAJOR INCIDENT': 'Incidente mayor',
 };
+// el saludo de una carta en su propia línea («Hola,», «Bonjour,»)
+export const SALUDO = /^[^.!?\n]{1,20},$/;
 export const PLAZO_PARA_EDITAR_MS = 24 * 60 * 60 * 1000;
 export const MOVIMIENTOS_FUERTES = ['transferred', 'taken', 'assigned'];
 export const SIN_RESPUESTA = 'No responden.';

@@ -20,8 +20,9 @@ export const montar = (t, respuestas = [DATOS]) => {
   };
   const api = createApi(API_BASE, () => ({}), { fetch });
   const ocupacion = { ocupada: false };
-  const mesa = crearMesa(raiz, { api, piezas: piezasQueApuntan().piezas, ocupadas: [() => ocupacion.ocupada], alPintar: () => sucesos.push('al-pintar'), alVolverConLaIssue: () => sucesos.push('volver-a-la-issue') });
-  return { raiz, mesa, sucesos, ocupacion, cola };
+  const { llamadas, piezas } = piezasQueApuntan();
+  const mesa = crearMesa(raiz, { api, piezas, ocupadas: [() => ocupacion.ocupada], alPintar: () => sucesos.push('al-pintar'), alVolverConLaIssue: () => sucesos.push('volver-a-la-issue') });
+  return { raiz, mesa, sucesos, ocupacion, cola, llamadas };
 };
 
 export const pintada = (raiz) => Boolean(raiz.querySelector(conMarca('la-mesa')));

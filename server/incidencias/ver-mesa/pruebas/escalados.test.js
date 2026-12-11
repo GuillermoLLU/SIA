@@ -40,4 +40,4 @@ for (const [enCurso, pendientes, puede] of [[0, 0, true], [4, 3, true], [5, 0, f
   test(`con ${enCurso} en curso y ${pendientes} esperando ${puede ? 'puede' : 'no puede'} coger otra`, () => assert.equal(puedeCoger([...Array.from({ length: enCurso }, (_, k) => issue(`C${k}`, { status: k % 2 ? 'ASSIGNED' : 'IN_PROGRESS' })), ...Array.from({ length: pendientes }, (_, k) => issue(`P${k}`, { status: k % 2 ? 'PENDING' : 'RESOLVED' }))]), puede));
 }
 
-test('la base de Jira de la persona, o nada', () => assert.deepEqual([urlDeJira({ jira: { baseUrl: 'https://jira' } }), urlDeJira({ jira: {} }), urlDeJira({})], ['https://jira', '', '']));
+test('la base de Jira de la persona, la del Jira falso con el Sandbox encendido, o nada', () => assert.deepEqual([urlDeJira({ jira: { baseUrl: ' https://jira ' } }), urlDeJira({ jira: { baseUrl: 'https://jira' }, sandbox: { on: true } }), urlDeJira({ jira: {} }), urlDeJira({})], ['https://jira', 'http://127.0.0.1:8009', '', '']));

@@ -20,6 +20,7 @@ export const verMesa = async ({ foto, platform, visto, leerConfig }, { user, acc
   const mesa = mesaDe(issues, user, cogidas, traspasos);
   return {
     taken,
+    remedy: foto.deRemedy(),
     free: libres.length,
     next: siguiente(issues, libres),
     maxDoing: MAX_EN_CURSO,

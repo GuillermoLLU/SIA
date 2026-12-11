@@ -21,6 +21,15 @@ test('la primera frase llega hasta su punto o hasta el fin de la línea; si sigu
   ], ['Hola…', 'Una línea…', 'Sola.', 'Sin punto', '¿Va…', 'Espera: 3.5 kg…', 'Fin!', '']);
 });
 
+test('las que deja solo SIA se leen con su nombre, y ACT es «Actualización»', () => {
+  assert.deepEqual(['RECURRENCIA', 'antecedentes', 'ESCALADO', 'actualizar  escalado', 'NUEVO ESCALADO', 'Resolución', 'ACT', 'SERVREST'].map(etiquetaDe), ['Recurrencia', 'Antecedentes', 'Escalado', 'Actualizar escalado', 'Nuevo escalado', 'Resolución', 'Actualización', 'Servicio restablecido']);
+});
+
+test('una carta al centro plegada se resume por lo que dice, no por su saludo', () => {
+  assert.deepEqual(['Hola,\n\nTe escribimos por la PDA. Ya va.\n\nUn saludo', 'Hola,\nGracias', 'Hola, te escribimos.\nAdiós', 'Hola,', 'Un saludo muy largo de verdad,\nTexto', '  Bonjour, \n Merci. '].map(primeraFrase), ['Te escribimos por la PDA…', 'Gracias', 'Hola, te escribimos…', 'Hola,', 'Un saludo muy largo de verdad…', 'Merci.']);
+  assert.deepEqual(['Hola,\nGracias', 'Hola,'].map(tieneMas), [true, false]);
+});
+
 test('tiene más si después de su primera frase queda algo', () => {
   assert.deepEqual(['Hola. Adiós', 'Sola.', ' Sola. ', 'a\nb', ''].map(tieneMas), [true, false, false, true, false]);
 });

@@ -1,7 +1,8 @@
 import { conEstado } from '../../shared/con-estado.js';
 import { csvReader } from '../../shared/csv.js';
-import { issueDe } from './ayudantes-issue.js';
-import { ABIERTAS, COLUMNAS, DIAS_DE_LECTURA, DIAS_DE_RESUELTAS, GRUPO, HECHAS } from './constantes.js';
+import { ABIERTAS, DIAS_DE_RESUELTAS, GRUPO, HECHAS } from '../compartido/constantes.js';
+import { issueDe } from '../compartido/issue.js';
+import { COLUMNAS, DIAS_DE_LECTURA } from './constantes.js';
 
 export const diaAntes = (fecha, dias) => {
   const dia = new Date(fecha);

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { barraHtml, elegidaHtml } from '../ayudantes-vista.js';
 
 test('la barra: de su issue, interna de serie, sin etiqueta, con el aviso de pública y el de lo que falta escondidos y Enviar encendido', () => {
-  const html = barraHtml('INC"1<');
+  const html = barraHtml({ id: 'INC"1<', priority: 'LOW' });
   assert.match(html, /^<form class="nt-form" data-note-form data-issue="INC&quot;1&lt;" data-visibility="internal" data-tag="" novalidate>/);
   assert.match(html, /<p class="nt-public" data-public-hint hidden><svg[^]*<\/svg>La verá el centro cuando SIA envíe por SIGLO; de momento se guarda en SIA como pública.<\/p>/);
   assert.match(html, /<p class="nt-err" data-marca="error-de-la-nota" hidden><\/p>/);
@@ -15,14 +15,16 @@ test('la barra: de su issue, interna de serie, sin etiqueta, con el aviso de pú
 });
 
 test('el menú de quién la verá: las tres, con su nombre y para quién, la interna elegida', () => {
-  const html = barraHtml('INC1');
+  const html = barraHtml({ id: 'INC1', priority: 'HIGH' });
   assert.deepEqual([...html.matchAll(/data-set-vis="(\w+)" aria-checked="(\w+)"><svg[^]*?<\/svg><b>([^<]+)<\/b><small>([^<]+)<\/small>/g)].map((m) => m.slice(1).join(':')), ['private:false:Privada:Solo tú', 'internal:true:Interna:El equipo', 'public:false:Pública:También el centro']);
 });
 
-test('el menú de etiquetas: las nueve del método, con su nombre y su código, ninguna elegida', () => {
-  const html = barraHtml('INC1');
-  const opciones = [...html.matchAll(/data-set-tag="([^"]+)" aria-checked="false"><span>([^<]+)<\/span><code>([^<]+)<\/code>/g)].map((m) => m.slice(1));
-  assert.equal(opciones.length, 9);
+const opcionesDe = (html) => [...html.matchAll(/data-set-tag="([^"]+)" aria-checked="false"><span>([^<]+)<\/span><code>([^<]+)<\/code>/g)].map((m) => m.slice(1));
+
+test('el menú de etiquetas: las del método que se escriben a mano, con su nombre y su código, ninguna elegida; las de una crítica, solo en una crítica', () => {
+  const opciones = opcionesDe(barraHtml({ id: 'INC1', priority: 'HIGH' }));
+  assert.deepEqual(opciones.map(([codigo]) => codigo), ['SITUACION INICIAL', 'ANALISIS', 'DIAGNOSTICO', 'ACT', 'INF']);
+  assert.deepEqual(opcionesDe(barraHtml({ id: 'INC1', priority: 'CRITICAL' })).map(([codigo]) => codigo), ['SITUACION INICIAL', 'MAJOR INCIDENT', 'ANALISIS', 'DIAGNOSTICO', 'ACT', 'INF', 'SERVREST']);
   assert.deepEqual(opciones[0], ['SITUACION INICIAL', 'Situación inicial', 'SITUACION INICIAL']);
   assert.ok(opciones.every(([codigo, , mostrado]) => codigo === mostrado));
 });

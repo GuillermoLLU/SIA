@@ -38,7 +38,7 @@ export const createRouter = ({ ping, base, auth, lock, routes, ensureBase = asyn
       if (parts[1] === 'issues') return routes.issues(req, res, rest, who, url.searchParams);
       if (parts[1] === 'backlog') return routes.backlog(req, res, rest, who, url.searchParams);
       if (parts[1] === 'metrics') return routes.metrics(req, res, rest, who, url.searchParams);
-      if (parts[1] === 'config') return routes.config(req, res);
+      if (parts[1] === 'config') return routes.config(req, res, rest);
       if (parts[1] === 'providers') return routes.providers(req, res, rest);
       if (parts[1] === 'upload' || parts[1] === 'uploads') return routes.uploads(req, res, parts.slice(1));
 

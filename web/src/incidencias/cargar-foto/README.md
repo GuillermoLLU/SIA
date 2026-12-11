@@ -1,6 +1,6 @@
 # cargar-foto (web)
 
-Cargar la foto de las issues con el CSV de la consulta de Remedy, hasta que SIA lea de Remedy. Se carga desde la mesa: con «Cargar CSV» cuando aún no hay incidencias, y con la fecha de los datos de la tarjeta Hoy, que también carga otro. La fecha sale en rojo, con el icono de recargar, si la foto no es de hoy.
+Cargar la foto de las issues con el CSV de la consulta de Remedy, cuando no hay Remedy conectado (con él, las issues salen de Remedy y no se ofrece: el bridge lo rechazaría con un 409). Se carga desde la mesa: con «Cargar CSV» cuando aún no hay incidencias, y con la fecha de los datos de la tarjeta Hoy, que también carga otro. La fecha sale en rojo, con el icono de recargar, si la foto no es de hoy.
 
 Las dos son una etiqueta con la entrada de fichero escondida, que propone solo `.csv`. Elegir un fichero lo sube tal cual al bridge, con su nombre. Mientras sube, las dos dicen «Cargando…» y la entrada está apagada, así que no se carga otro a la vez. Si el bridge la guarda, avisa «Foto cargada: N incidencias.»; si no (no es un `.csv`, le faltan columnas de la consulta, no trae ninguna del grupo o ya se está cargando otro), avisa en rojo con su motivo. En los dos casos, después, la mesa se pone al día. Sin fichero elegido no hace nada.
 
@@ -8,10 +8,10 @@ Mientras se elige el fichero, la mesa no se repinta sola: el fichero llegaría a
 
 ## Cómo se invoca
 
-`crearCarga(raiz, { api, avisar, avisarDelFallo, alEmpezar, alCargar })` devuelve `{ botonHtml(), fechaHtml({ date, stale }), eligiendo() }`. La composición (`web/src/main.js`) la crea al montar la mesa, con el cliente del bridge, y le pasa la raíz de la mesa, su aviso y el de los fallos, cómo repintarse al empezar a cargar (`alEmpezar`) y cómo ponerse al día al acabar (`alCargar`).
+`crearCarga(raiz, { api, avisar, avisarDelFallo, alEmpezar, alCargar })` devuelve `{ botonHtml(remedy), fechaHtml({ date, stale }, remedy), eligiendo() }`. La composición (`web/src/main.js`) la crea al montar la mesa, con el cliente del bridge, y le pasa la raíz de la mesa, su aviso y el de los fallos, cómo repintarse al empezar a cargar (`alEmpezar`) y cómo ponerse al día al acabar (`alCargar`).
 
-- `botonHtml()`: «Cargar CSV», que el panel de la mesa ([ver-la-mesa](../ver-la-mesa/)) pinta cuando aún no hay incidencias.
-- `fechaHtml({ date, stale })`: la fecha de los datos, con de cuándo es la foto y si no es de hoy, que el panel de la mesa saca de la mesa y da a la tarjeta Hoy ([ver-mi-dia](../ver-mi-dia/)) para su título.
+- `botonHtml(remedy)`: «Cargar CSV», que el panel de la mesa ([ver-la-mesa](../ver-la-mesa/)) pinta cuando aún no hay incidencias; con Remedy conectado (`remedy`, de la mesa), nada.
+- `fechaHtml({ date, stale }, remedy)`: la fecha de los datos, con de cuándo es la foto y si no es de hoy (con Remedy conectado, solo la fecha, sin cargar nada al pulsarla: los datos de Remedy se leen cada 5 minutos), que el panel de la mesa saca de la mesa y da a la tarjeta Hoy ([ver-mi-dia](../ver-mi-dia/)) para su título.
 - `eligiendo()`: si se está eligiendo un fichero, para que la mesa no se repinte sola mientras tanto.
 
 ## De qué depende

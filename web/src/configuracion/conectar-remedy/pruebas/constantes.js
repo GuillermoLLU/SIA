@@ -1,0 +1,2 @@
+export const HTML = '<input id="remedy-url-input" data-marca="url-de-remedy"><input id="remedy-user-input" data-marca="usuario-de-remedy"><input id="remedy-password-input" data-marca="contrasena-de-remedy"><button id="remedy-check" data-marca="probar-remedy"></button><button id="remedy-save" data-marca="guardar-remedy"></button><div id="remedy-status" data-marca="estado-de-remedy"></div>';
+export const CON_REMEDY = { remedy: { baseUrl: 'https://remedy.x.com', user: 'ana', password: 'p' } };

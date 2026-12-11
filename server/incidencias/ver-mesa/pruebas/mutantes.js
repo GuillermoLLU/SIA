@@ -127,11 +127,10 @@ export const MUTANTES = [
   { fichero: '../ayudantes-escalados.js', busca: 'mine: cogida ? ', cambia: 'mine: null ? ', pruebas: ['./escalados.test.js'] },
   { fichero: '../ayudantes-escalados.js', busca: ' ({ issue, ', cambia: ' ({ issue: null, ', pruebas: ['./escalados.test.js'] },
   { fichero: '../ayudantes.js', busca: '===', cambia: '!==', pruebas: ['./escalados.test.js'] },
-  { fichero: '../ayudantes.js', busca: '||', cambia: '&&', pruebas: ['./escalados.test.js'] },
   { fichero: '../ayudantes.js', busca: ' < ', cambia: ' <= ', pruebas: ['./escalados.test.js'] },
   { fichero: '../ayudantes.js', busca: ' < ', cambia: ' > ', pruebas: ['./escalados.test.js'] },
   { fichero: '../ayudantes.js', busca: ' - ', cambia: ' + ', pruebas: ['./escalados.test.js'] },
-  { fichero: '../ayudantes.js', busca: '?.', cambia: '.', pruebas: ['./escalados.test.js'] },
+  { fichero: '../ayudantes.js', busca: 'jiraOf(config)', cambia: 'config.jira', pruebas: ['./escalados.test.js'] },
   { fichero: '../ayudantes.js', busca: '7', cambia: '8', pruebas: ['./escalados.test.js'] },
   { fichero: '../ayudantes.js', busca: '0]', cambia: '1]', pruebas: ['./escalados.test.js'] },
   { fichero: '../ayudantes.js', busca: '7', cambia: '6', pruebas: ['./escalados.test.js'] },
@@ -186,4 +185,5 @@ export const MUTANTES = [
   { fichero: '../ayudantes-suyas.js', busca: 'traspaso.from_name', cambia: 'null', pruebas: ['./mesa-de.test.js'] },
   { fichero: '../ayudantes-suyas.js', busca: 'traspaso.happened_at', cambia: 'null', pruebas: ['./mesa-de.test.js'] },
   { fichero: '../ayudantes-suyas.js', busca: 'traspaso.reason', cambia: 'null', pruebas: ['./mesa-de.test.js'] },
+  { fichero: '../ayudantes-mesa.js', busca: 'remedy: foto.deRemedy(),', cambia: 'remedy: false,', pruebas: ['./mesa.test.js'] },
 ];

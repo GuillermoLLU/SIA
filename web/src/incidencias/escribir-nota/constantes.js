@@ -6,3 +6,6 @@ export const CRECE_HASTA_PX = 160;
 export const VISIBILIDADES = ['private', 'internal', 'public'];
 export const FALTA_LA_NOTA = 'Falta: la nota.';
 export const AVISO = 'Nota añadida.';
+export const TAMBIEN_EN_REMEDY = 'Nota añadida, también en Remedy.';
+export const EMPEZADA = 'Nota añadida en Remedy: la incidencia pasa a En curso.';
+export const CRITICA = 'CRITICAL';

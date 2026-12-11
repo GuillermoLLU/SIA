@@ -152,3 +152,17 @@ test('sin la barra en la mesa, un clic no falla', (t) => {
   clicar(m.raiz.querySelector(conMarca('fuera')));
   assert.equal(m.barra(), null);
 });
+
+for (const [respuesta, sucesos] of [
+  [{ id: 'n1', remedy: true }, [['anotada'], ['aviso', 'Nota añadida, también en Remedy.']]],
+  [{ id: 'n1', remedy: false, warning: 'Nota guardada en SIA, pero no en Remedy: caído' }, [['anotada'], ['aviso', 'Nota guardada en SIA, pero no en Remedy: caído']]],
+  [{ id: 'n1', remedy: true, started: true }, [['empezada', ID], ['aviso', 'Nota añadida en Remedy: la incidencia pasa a En curso.']]],
+]) {
+  test(`anotada con ${JSON.stringify(respuesta)}: ${sucesos[0][0]} y lo dice`, async (t) => {
+    const m = montar(t, { rutas: { [`POST /api/issues/${ID}/notes`]: () => ({ status: 200, body: respuesta }) } });
+    escribir(m, 'Hola');
+    mandar(m.barra());
+    await asentar();
+    assert.deepEqual(m.sucesos, sucesos);
+  });
+}
