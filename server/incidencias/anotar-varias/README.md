@@ -27,7 +27,7 @@ Recibe la lista entera y anota cada issue en la base, una a una, en el orden en 
 - Compartido de incidencias, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`issue`, `plataformaFalsa`, `servirComo`) y el arnés de sus e2e (`compartido/pruebas/ayudantes-e2e.js`: `abrirConIncidencias`).
 - Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`pedir`) y `shared/pruebas/constantes.js` (`E2E`).
 
-Qué es una lista de issues válida y no repetir ninguna (`ayudantes.js`) es igual que en [traspasar-varias](../traspasar-varias/): solo lo usan las dos, así que cada una lleva su copia; también la de sus ayudantes de prueba (`pruebas/ayudantes.js`).
+Qué es una lista de issues válida y no repetir ninguna (`ayudantes.js`) es igual que en [traspasar-varias](../traspasar-varias/): solo lo usan las dos, así que cada una lleva su copia; también los ayudantes de prueba para cortar la petición a mitad (`pruebas/ayudantes.js`: `lenta`, `pedirYCortar` y `esperarA`).
 
 ## Pruebas
 

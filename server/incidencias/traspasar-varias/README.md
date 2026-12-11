@@ -28,8 +28,8 @@ Recibe la lista entera y traspasa cada issue en la base, una a una, en el orden 
 - Compartido de incidencias, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`fotoCon`, `issue`, `plataformaFalsa`, `servirComo`), `compartido/pruebas/constantes.js` (`LUIS`) y el arnés de sus e2e (`compartido/pruebas/ayudantes-e2e.js`: `abrirConIncidencias`).
 - Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`pedir`) y `shared/pruebas/constantes.js` (`E2E`).
 
-Qué es una lista de issues válida y no repetir ninguna (`ayudantes.js`) es igual que en [anotar-varias](../anotar-varias/): solo lo usan las dos, así que cada una lleva su copia; también la de sus ayudantes de prueba (`pruebas/ayudantes.js`).
+Qué es una lista de issues válida y no repetir ninguna (`ayudantes.js`) es igual que en [anotar-varias](../anotar-varias/): solo lo usan las dos, así que cada una lleva su copia; también los ayudantes de prueba para cortar la petición a mitad (`pruebas/ayudantes.js`: `lenta`, `pedirYCortar` y `esperarA`).
 
 ## Pruebas
 
-En `pruebas/`: la lógica pura (`reglas.test.js`: lo que pide, con sus límites, y no repetir), con mutantes (`mutantes.js`); la ruta con una base falsa (`rutas.test.js`: traspasar cada una, un fallo a medias, quien pide se va a mitad y lo que no llega a la base); y el e2e, que traspasa dos issues con el bridge arrancado.
+En `pruebas/`: la lógica pura (`reglas.test.js`: lo que pide, con sus límites, y no repetir), con mutantes (`mutantes.js`); la ruta con una base falsa y dos issues en la foto (`rutas.test.js`, que la sirve con `servirCon` de `pruebas/ayudantes.js`: traspasar cada una, un fallo a medias, quien pide se va a mitad y lo que no llega a la base); y el e2e, que traspasa dos issues con el bridge arrancado.
