@@ -6,7 +6,7 @@ La tarjeta «Hoy» de la mesa, arriba en su columna de la derecha:
 - **Las resueltas de hoy**, en grande, frente al objetivo del equipo de 15 a 20 por turno, y cuántas de SGA y de SISU.
 - **La barra:** se llena con las resueltas sobre 20, hasta llenarse del todo, con una marca donde empieza el objetivo (15).
 - **Las cuentas:** las cogidas hoy en SIA, las en curso con su tope (N de 5) y las pendientes de terceros.
-- **El botón** que le dan (el de coger la siguiente).
+- **Los botones** que le dan: el de coger la siguiente y, debajo, el de traspasar varias.
 
 Sin alto, el número grande y las cuentas se aprietan.
 
