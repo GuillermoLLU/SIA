@@ -17,6 +17,8 @@ La mitad del bridge del dominio incidencias: las issues del servicio que trabaja
 | [pasar-a-mi-mesa](pasar-a-mi-mesa/) | `POST /api/issues/:id/take` |
 | [traspasar-issue](traspasar-issue/) | `POST /api/issues/:id/transfer` |
 | [anotar-issue](anotar-issue/) | `POST /api/issues/:id/notes` |
+| [traspasar-varias](traspasar-varias/) | `POST /api/issues/transfer` |
+| [anotar-varias](anotar-varias/) | `POST /api/issues/notes` |
 | [editar-nota](editar-nota/) | `PUT /api/issues/:id/notes/:nota` |
 | [abrir-resolver](abrir-resolver/) | `GET /api/issues/:id/resolve` |
 | [resolver-issue](resolver-issue/) | `POST /api/issues/:id/resolve` |
