@@ -1,0 +1,16 @@
+export const MUTANTES = [
+  { fichero: "../ayudantes.js", busca: "if (!Array.isArray(ids) || !ids.length) return SIN_ISSUES;", cambia: "if (Array.isArray(ids) || !ids.length) return SIN_ISSUES;", pruebas: ["./reglas.test.js"] },
+  { fichero: "../ayudantes.js", busca: "if (!Array.isArray(ids) || !ids.length) return SIN_ISSUES;", cambia: "if (!Array.isArray(ids) && !ids.length) return SIN_ISSUES;", pruebas: ["./reglas.test.js"] },
+  { fichero: "../ayudantes.js", busca: "if (!Array.isArray(ids) || !ids.length) return SIN_ISSUES;", cambia: "if (!Array.isArray(ids) || ids.length) return SIN_ISSUES;", pruebas: ["./reglas.test.js"] },
+  { fichero: "../ayudantes.js", busca: "if (ids.length > MAX_ISSUES) return DEMASIADAS;", cambia: "if (ids.length >= MAX_ISSUES) return DEMASIADAS;", pruebas: ["./reglas.test.js"] },
+  { fichero: "../ayudantes.js", busca: "return ids.every((id) => typeof id === 'string' && ID_DE_ISSUE.test(id)) ? null : ISSUE_RARA;", cambia: "return ids.some((id) => typeof id === 'string' && ID_DE_ISSUE.test(id)) ? null : ISSUE_RARA;", pruebas: ["./reglas.test.js"] },
+  { fichero: "../ayudantes.js", busca: "return ids.every((id) => typeof id === 'string' && ID_DE_ISSUE.test(id)) ? null : ISSUE_RARA;", cambia: "return ids.every((id) => typeof id !== 'string' && ID_DE_ISSUE.test(id)) ? null : ISSUE_RARA;", pruebas: ["./reglas.test.js"] },
+  { fichero: "../ayudantes.js", busca: "return ids.every((id) => typeof id === 'string' && ID_DE_ISSUE.test(id)) ? null : ISSUE_RARA;", cambia: "return ids.every((id) => typeof id === 'string' || ID_DE_ISSUE.test(id)) ? null : ISSUE_RARA;", pruebas: ["./reglas.test.js"] },
+  { fichero: "../ayudantes.js", busca: "return ids.every((id) => typeof id === 'string' && ID_DE_ISSUE.test(id)) ? null : ISSUE_RARA;", cambia: "return ids.every((id) => typeof id === 'string' && ID_DE_ISSUE.test(id)) ? ISSUE_RARA : null;", pruebas: ["./reglas.test.js"] },
+  { fichero: "../ayudantes.js", busca: "export const sinRepetir = (ids) => [...new Set(ids)];", cambia: "export const sinRepetir = (ids) => [...ids];", pruebas: ["./reglas.test.js"] },
+  { fichero: "../ayudantes.js", busca: "if (!conTexto(body)) return SIN_NOTA;", cambia: "if (conTexto(body)) return SIN_NOTA;", pruebas: ["./reglas.test.js"] },
+  { fichero: "../ayudantes.js", busca: "return [...body.trim()].length > MAX_NOTA ? NOTA_LARGA : null;", cambia: "return [...body.trim()].length >= MAX_NOTA ? NOTA_LARGA : null;", pruebas: ["./reglas.test.js"] },
+  { fichero: "../ayudantes.js", busca: "return [...body.trim()].length > MAX_NOTA ? NOTA_LARGA : null;", cambia: "return body.trim().length > MAX_NOTA ? NOTA_LARGA : null;", pruebas: ["./reglas.test.js"] },
+  { fichero: "../ayudantes.js", busca: "return [...body.trim()].length > MAX_NOTA ? NOTA_LARGA : null;", cambia: "return [...body].length > MAX_NOTA ? NOTA_LARGA : null;", pruebas: ["./reglas.test.js"] },
+  { fichero: "../ayudantes.js", busca: "return [...body.trim()].length > MAX_NOTA ? NOTA_LARGA : null;", cambia: "return [...body.trim()].length > MAX_NOTA ? null : NOTA_LARGA;", pruebas: ["./reglas.test.js"] },
+];

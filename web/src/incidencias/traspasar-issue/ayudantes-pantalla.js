@@ -1,9 +1,9 @@
 import { onEscape } from '../../ui/dialog.js';
 import { closePickers, openPicker } from '../../ui/picker.js';
-import { anotarEnElBridge } from '../compartido/ayudantes-bridge.js';
+import { anotarEnElBridge, companerosDelBridge } from '../compartido/ayudantes-bridge.js';
 import { conoceElOrigen, origenDe } from '../compartido/ayudantes-origen.js';
 import { camposDe, esconderError, mostrarError } from '../compartido/ayudantes-ventana.js';
-import { companerosDelBridge, traspasarEnElBridge } from './ayudantes-bridge.js';
+import { traspasarEnElBridge } from './ayudantes-bridge.js';
 import { avisoAlCompanero, avisoAlEquipo, equipoDe, faltaParaTraspasar, notaDeTraspaso } from './ayudantes-reglas.js';
 import { formularioHtml } from './ayudantes-vista.js';
 import { FORMULARIO, NO_SE_TRASPASO } from './constantes.js';
