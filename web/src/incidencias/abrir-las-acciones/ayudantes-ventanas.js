@@ -1,5 +1,5 @@
 import { pickClick } from '../../ui/picker.js';
-import { abridores, reasignarEl } from './ayudantes-abridores.js';
+import { abridores, reasignarEl, traspasarVariasEn } from './ayudantes-abridores.js';
 import { cerrar } from './ayudantes-cierre.js';
 import { deLaMesa } from './ayudantes-reglas.js';
 import { CANCELAR, DENTRO, FONDO } from './constantes.js';
@@ -14,6 +14,8 @@ export const elegir = (v, clave) => abrir(v, abridores[clave], v.laIssue());
 export const traspasar = (v, id) => abrir(v, abridores.transfer, deLaMesa(id, v.laMesa()));
 
 export const reasignar = (v, id) => abrir(v, reasignarEl, id);
+
+export const traspasarVarias = (v) => abrir(v, traspasarVariasEn);
 
 export const alApretar = (v, e) => {
   v.apretoDentro = Boolean(e.target.closest(DENTRO));
