@@ -8,7 +8,8 @@
 //   POST /rest/api/2/search                   { jql, fields: [], expand: [], startAt, maxResults, validateQuery }
 //   GET|POST /rest/api/2/issue/{clave}/comment            { body } → 201
 //   GET|POST /rest/api/2/issue/{clave}/transitions        { transition: { id } } → 204
-//   GET  /browse/{clave}  la página del ticket (para los enlaces de SIA), donde, para probar, se simula al equipo:
+//   GET  /browse/{clave}  la página del ticket (para los enlaces de SIA), con su comentario de cierre si está
+//        terminado (el último del equipo), donde, para probar, se simula al equipo:
 //   POST /browse/{clave}/transition (to) cambiar el estado · POST /browse/{clave}/comment (body) comentar
 //   GET  /  la lista
 // Los rechazos, como en Jira: su estado y { errorMessages, errors }.
@@ -53,16 +54,19 @@ const page = (title, body) => `<!doctype html><html lang="es"><head><meta charse
 .meta{color:#5e6c84}.st{display:inline-block;padding:0 6px;border-radius:3px;background:#dfe1e6;font-weight:600;font-size:12px}
 .st.done{background:#e3fcef;color:#006644}pre{white-space:pre-wrap;font:inherit;background:#f4f5f7;padding:10px;border-radius:3px}
 .c{border-top:1px solid #dfe1e6;padding:8px 0}.c.sia{background:#deebff33}
+.c.cierre{background:#e3fcef66;border-left:3px solid #36b37e;padding-left:8px}.st.cierre{background:#36b37e;color:#fff}
 .fake{background:#fffae6;padding:6px 10px;border-radius:3px}a{color:#0052cc}
 .sim{display:flex;flex-wrap:wrap;gap:16px;padding:12px;margin:16px 0;border:1px dashed #c1c7d0;border-radius:3px;background:#fafbfc}
 .sim form{display:flex;gap:8px;align-items:flex-start;flex:1;min-width:260px}.sim textarea{flex:1;min-height:60px;font:inherit}
 .sim select,.sim button{font:inherit;padding:4px 8px}.ok{background:#e3fcef;padding:6px 10px;border-radius:3px}</style></head><body>
 <p class="fake">Jira falso (entorno de pruebas de SIA)</p>${body}</body></html>`;
-// sia: los nombres de quien entra con token (SIA): sus comentarios se marcan «desde SIA»
+// sia: los nombres de quien entra con token (SIA): sus comentarios se marcan «desde SIA». En un ticket terminado, el
+// comentario de cierre, el que da el equipo de desarrollo: su último comentario (el más reciente que no es de SIA)
 const issuePage = (i, transitions, { done = '', sia = new Set() } = {}) => {
   const f = i.fields;
   const comments = [...(f.comment?.comments || [])].reverse();
   const final = f.status?.statusCategory?.key === 'done';
+  const cierre = final ? comments.find((c) => !sia.has(c.author?.name)) : null;
   return page(`${i.key} ${f.summary || ''}`, `<p><a href="/">Todos</a></p>
 ${done ? `<p class="ok">${esc(done)}</p>` : ''}
 <h1>${esc(i.key)} · ${esc(f.summary)}</h1>
@@ -77,7 +81,7 @@ ${done ? `<p class="ok">${esc(done)}</p>` : ''}
 </div>
 <pre>${esc(f.description || 'Sin descripción.')}</pre>
 <h2>Comentarios (${comments.length}), el más reciente primero</h2>
-${comments.map((c) => `<div class="c${sia.has(c.author?.name) ? ' sia' : ''}"><b>${esc(c.author?.displayName)}</b>${sia.has(c.author?.name) ? ' <span class="st">desde SIA</span>' : ''} <span class="meta">${when(c.created)}</span><pre>${esc(c.body)}</pre></div>`).join('')}`);
+${comments.map((c) => `<div class="c${sia.has(c.author?.name) ? ' sia' : ''}${c === cierre ? ' cierre' : ''}"><b>${esc(c.author?.displayName)}</b>${sia.has(c.author?.name) ? ' <span class="st">desde SIA</span>' : ''}${c === cierre ? ' <span class="st cierre" data-cierre>Comentario de cierre</span>' : ''} <span class="meta">${when(c.created)}</span><pre>${esc(c.body)}</pre></div>`).join('')}`);
 };
 
 export const createHandler = ({ jira, tokens, save }) => {
