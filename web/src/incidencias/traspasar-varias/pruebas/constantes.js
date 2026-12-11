@@ -1,7 +1,7 @@
 import { issue } from './ayudantes-issues.js';
 
 export const API_BASE = 'http://bridge.test/api';
-export const HTML = '<div data-marca="mesa"><input name="to" /><form data-act-form="otra"></form><button type="button" data-tv-mode="team">Fuera</button></div>';
+export const HTML = '<div data-marca="mesa"><input name="to" data-marca="campo-de-fuera" /><form data-act-form="otra"></form><button type="button" data-tv-mode="team" data-marca="opcion-de-fuera">Fuera</button></div>';
 export const COMPANEROS = [
   { id: 'u1', name: 'Ana <SGA>', groups: ['SGA'] },
   { id: 'u2', name: 'Luis', groups: ['sga', ' SISU '] },

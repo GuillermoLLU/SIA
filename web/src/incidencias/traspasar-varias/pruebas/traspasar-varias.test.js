@@ -7,7 +7,7 @@ import { AVISO_EQUIPO_DOS, EN_CURSO_SGA, PREFIJO_TELECO, REMEDY } from './consta
 
 test('abrir pide los compañeros y enseña en curso y escaladas tuyas, sin marcar; el botón de traspasar, apagado', async (t) => {
   const { f, llamadas } = await montar(t);
-  const grupos = [...f().querySelectorAll('.tv-group h4')].map((h) => h.textContent);
+  const grupos = [...f().querySelectorAll('[data-tv-titulo]')].map((h) => h.textContent);
   assert.deepEqual([llamadas.map(({ clave }) => clave), casillas(f()), contador(f()), grupos, modo(f())], [
     ['GET /api/issues/teammates'], ['INC1', 'INC2', 'INC3', 'INC4'], ['0', false, true], ['En curso2', 'Mis escaladas2', 'Traspasar a'], ['person', 'true', 'false', false, true],
   ]);
@@ -15,12 +15,12 @@ test('abrir pide los compañeros y enseña en curso y escaladas tuyas, sin marca
 
 test('sin nada que traspasar, cada lista lo dice', async (t) => {
   const { f } = await montar(t, { desk: [] });
-  assert.deepEqual([...f().querySelectorAll('.tv-empty')].map((p) => p.textContent), ['Nada en curso.', 'Nada esperando a otros.']);
+  assert.deepEqual([...f().querySelectorAll('[data-tv-vacio]')].map((p) => p.textContent), ['Nada en curso.', 'Nada esperando a otros.']);
 });
 
 test('una issue sin centro lo enseña con una raya; el texto va escapado', async (t) => {
   const { f } = await montar(t, { desk: [{ ...EN_CURSO_SGA, center: '', text: '<b>PDA</b>' }] });
-  assert.deepEqual([f().querySelector('.tv-row .iss-code').textContent, f().querySelector('.tv-row .iss-text').innerHTML], ['—', '&lt;b&gt;PDA&lt;/b&gt;']);
+  assert.deepEqual([f().querySelector('[data-tv-centro]').textContent, f().querySelector('[data-tv-texto]').innerHTML], ['—', '&lt;b&gt;PDA&lt;/b&gt;']);
 });
 
 test('marcar cuenta y enciende el botón; con todas marcadas, «Seleccionar todo» también; desmarcarlo las quita', async (t) => {
@@ -104,7 +104,7 @@ test('a un compañero: apaga el botón y las manda todas de una vez con el motiv
   escribir(formulario, ' Vacaciones. ');
   enviar(formulario);
   await asentar();
-  assert.deepEqual([formulario.querySelector('[type=submit]').disabled, llamadas.slice(1).map(({ clave, cuerpo }) => [clave, cuerpo]), sucesos], [true, [['POST /api/issues/transfer', { ids: ['INC1', 'INC3'], to: 'u1', comment: 'Vacaciones.' }]], []]);
+  assert.deepEqual([formulario.querySelector(conMarca('traspasar-varias')).disabled, llamadas.slice(1).map(({ clave, cuerpo }) => [clave, cuerpo]), sucesos], [true, [['POST /api/issues/transfer', { ids: ['INC1', 'INC3'], to: 'u1', comment: 'Vacaciones.' }]], []]);
   soltar();
   await asentar();
   assert.deepEqual(sucesos, [['cerrada'], ['al dia'], ['aviso', `Traspasadas 2 issues a Ana <SGA> en SIA.${REMEDY}`]]);
@@ -143,7 +143,7 @@ test('si el bridge no hace el traspaso: dice su motivo en la ventana, vuelve a e
   escribir(f(), 'Turno');
   enviar(f());
   await asentar();
-  assert.deepEqual([error(f()), f().querySelector('[type=submit]').disabled, sucesos], ['Como mucho 100 issues de una vez.', false, []]);
+  assert.deepEqual([error(f()), f().querySelector(conMarca('traspasar-varias')).disabled, sucesos], ['Como mucho 100 issues de una vez.', false, []]);
 });
 
 test('si la ventana se cierra mientras traspasa, termina igual: no vuelve a cerrar, pone al día la mesa y avisa', async (t) => {
@@ -197,8 +197,8 @@ test('el botón de la tarjeta Hoy abre la ventana una vez y se apaga mientras; s
 
 test('lo que se pulsa, escribe o envía fuera de la ventana no la toca', async (t) => {
   const { raiz, f, llamadas } = await montar(t);
-  pulsar(raiz.querySelector('[data-tv-mode="team"]:not(form [data-tv-mode])'));
-  const fuera = raiz.querySelector('input[name="to"]');
+  pulsar(raiz.querySelector(conMarca('opcion-de-fuera')));
+  const fuera = raiz.querySelector(conMarca('campo-de-fuera'));
   fuera.dispatchEvent(new window.Event('input', { bubbles: true }));
   fuera.dispatchEvent(new window.Event('change', { bubbles: true }));
   raiz.querySelector('[data-act-form="otra"]').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));

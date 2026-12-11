@@ -75,6 +75,6 @@ export const casillas = (f) => [...f.querySelectorAll('[data-tv-issue]')].map((c
 
 export const contador = (f) => [f.querySelector('[data-tv-count]').textContent, f.querySelector('[data-tv-all]').checked, f.querySelector(conMarca('traspasar-varias')).disabled];
 
-export const titulos = (f) => [...f.querySelectorAll('.tv-off')].map((fila) => fila.title);
+export const titulos = (f) => [...f.querySelectorAll('[data-tv-fila]')].filter((fila) => fila.title).map((fila) => fila.title);
 
 export const modo = (f) => [f.elements.mode.value, ...[...f.querySelectorAll('[data-tv-mode]')].map((b) => b.getAttribute('aria-pressed')), ...[...f.querySelectorAll('[data-tv-pane]')].map((p) => p.hidden)];

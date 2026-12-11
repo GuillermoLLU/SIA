@@ -6,17 +6,17 @@ import { MODOS } from './constantes-iconos.js';
 
 export const botonHtml = () => '<button type="button" class="tv-open" data-marca="abrir-traspasar-varias">Traspasar</button>';
 
-const filaHtml = (i) => `<label class="tv-row">
+const filaHtml = (i) => `<label class="tv-row" data-tv-fila>
       <input type="checkbox" data-tv-issue="${esc(i.id)}">
       <span class="tv-body">
-        <span class="iss-line">${criticidadHtml(i.priority)}<span class="iss-code">${esc(i.center || '—')}</span>${origenHtml(i)}<span class="tv-id">${esc(i.id)}</span></span>
-        <span class="iss-text">${esc(i.text)}</span>
+        <span class="iss-line">${criticidadHtml(i.priority)}<span class="iss-code" data-tv-centro>${esc(i.center || '—')}</span>${origenHtml(i)}<span class="tv-id">${esc(i.id)}</span></span>
+        <span class="iss-text" data-tv-texto>${esc(i.text)}</span>
       </span>
     </label>`;
 
 const grupoHtml = (titulo, issues, vacio) => `<section class="tv-group">
-      <h4>${titulo}<span>${issues.length}</span></h4>
-      <div class="tv-rows">${issues.length ? issues.map(filaHtml).join('') : `<p class="tv-empty">${vacio}</p>`}</div>
+      <h4 data-tv-titulo>${titulo}<span>${issues.length}</span></h4>
+      <div class="tv-rows">${issues.length ? issues.map(filaHtml).join('') : `<p class="tv-empty" data-tv-vacio>${vacio}</p>`}</div>
     </section>`;
 
 const gruposDeEquipos = () => [...new Set(EQUIPOS.map((equipo) => equipo.group))]
@@ -25,7 +25,7 @@ const gruposDeEquipos = () => [...new Set(EQUIPOS.map((equipo) => equipo.group))
 const botonDeModo = (modo) => `<button type="button" data-tv-mode="${modo}" aria-pressed="${modo === 'person'}"><i>${MODOS[modo].icon}</i>${MODOS[modo].label}</button>`;
 
 const destinoHtml = (companeros) => `<section class="tv-group tv-dest">
-      <h4>Traspasar a</h4>
+      <h4 data-tv-titulo>Traspasar a</h4>
       <div class="tv-dest-body">
         <input type="hidden" name="mode" value="person">
         <div class="tv-seg" role="group" aria-label="A quién se traspasa">${Object.keys(MODOS).map(botonDeModo).join('')}</div>
