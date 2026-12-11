@@ -1,4 +1,8 @@
 import { setTimeout as esperar } from 'node:timers/promises';
+import { fotoCon, issue, servirComo } from '../../compartido/pruebas/ayudantes.js';
+import { rutaTraspasarVarias } from '../rutas.js';
+
+export const servirCon = (t, platform) => servirComo(t, rutaTraspasarVarias({ foto: fotoCon(t, [issue('INC1'), issue('INC2', { sisu: true })]), platform }));
 
 export const lenta = (respuesta) => async () => {
   await esperar(30);

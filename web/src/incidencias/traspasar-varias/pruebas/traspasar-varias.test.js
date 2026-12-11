@@ -3,9 +3,7 @@ import assert from 'node:assert/strict';
 import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { casillas, contador, elegirCompanero, elegirEquipo, enviar, error, escribir, marcar, marcarTodo, modo, montar, pulsar, titulos } from './ayudantes.js';
-import { AVISO_EQUIPO_DOS, EN_CURSO_SGA, PREFIJO_TELECO } from './constantes.js';
-
-const REMEDY = ' Pendiente el traspaso en Remedy: aún no está integrado.';
+import { AVISO_EQUIPO_DOS, EN_CURSO_SGA, PREFIJO_TELECO, REMEDY } from './constantes.js';
 
 test('abrir pide los compañeros y enseña en curso y escaladas tuyas, sin marcar; el botón de traspasar, apagado', async (t) => {
   const { f, llamadas } = await montar(t);

@@ -23,16 +23,16 @@ export const sobraMotivo = (campos) => [...(campos.mode === 'team' ? notaDeTrasp
 
 const cuantas = (n) => (n === 1 ? '1 issue' : `${n} issues`);
 
-const hecho = (n, destino, aUnEquipo) => (aUnEquipo
-  ? `Traspaso de ${cuantas(n)} a ${destino} anotado en Seguimiento.`
-  : `${n === 1 ? 'Traspasada' : 'Traspasadas'} ${cuantas(n)} a ${destino} en SIA.`);
+export const hechoAUnCompanero = (n, nombre) => `${n === 1 ? 'Traspasada' : 'Traspasadas'} ${cuantas(n)} a ${nombre} en SIA.`;
+
+export const hechoAOtroEquipo = (n, equipo) => `Traspaso de ${cuantas(n)} a ${equipo} anotado en Seguimiento.`;
 
 const conRemedy = (texto, hechas) => (hechas ? `${texto} ${PENDIENTE_EN_REMEDY}` : texto);
 
-export const avisoDelTraspaso = (resultados, destino, aUnEquipo) => {
+export const avisoDelTraspaso = (resultados, hecho) => {
   const fallos = resultados.filter((r) => r.error);
   const hechas = resultados.length - fallos.length;
-  if (!fallos.length) return { error: false, texto: conRemedy(hecho(hechas, destino, aUnEquipo), hechas) };
+  if (!fallos.length) return { error: false, texto: conRemedy(hecho(hechas), hechas) };
   const motivos = fallos.map((r) => `${r.id}: ${r.error}`).join('; ');
   return { error: true, texto: conRemedy(`Traspasadas ${hechas} de ${resultados.length}. No se traspasaron ${motivos}`, hechas) };
 };

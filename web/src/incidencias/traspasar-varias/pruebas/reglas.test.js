@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { avisoDelTraspaso, equipoDe, faltaParaTraspasar, notaDeTraspaso, sobraMotivo, traspasables } from '../ayudantes-reglas.js';
+import { avisoDelTraspaso, equipoDe, faltaParaTraspasar, hechoAOtroEquipo, hechoAUnCompanero, notaDeTraspaso, sobraMotivo, traspasables } from '../ayudantes-reglas.js';
 import { EQUIPOS } from '../constantes.js';
 import { ASIGNADA_SISU, DESK, EN_CURSO_SGA, ESCALADA_SGA, ESCALADA_SISU, PREFIJO_TELECO, RESUELTA, SIN_COGER } from './constantes.js';
 
@@ -58,24 +58,27 @@ test('a otro equipo cuenta la nota entera, con el equipo delante', () => {
   ], [false, true]);
 });
 
-test('el aviso: a un compañero, una o varias en SIA; a otro equipo, anotado en Seguimiento; y siempre que el traspaso en Remedy queda pendiente', () => {
-  assert.deepEqual([
-    avisoDelTraspaso([{ id: 'INC1' }], 'Ana', false),
-    avisoDelTraspaso([{ id: 'INC1' }, { id: 'INC2' }, { id: 'INC3' }], 'Ana', false),
-    avisoDelTraspaso([{ id: 'INC1' }], 'Maestros', true),
-    avisoDelTraspaso([{ id: 'INC1' }, { id: 'INC2' }], 'Maestros', true),
-  ], [
-    { error: false, texto: 'Traspasada 1 issue a Ana en SIA. Pendiente el traspaso en Remedy: aún no está integrado.' },
-    { error: false, texto: 'Traspasadas 3 issues a Ana en SIA. Pendiente el traspaso en Remedy: aún no está integrado.' },
-    { error: false, texto: 'Traspaso de 1 issue a Maestros anotado en Seguimiento. Pendiente el traspaso en Remedy: aún no está integrado.' },
-    { error: false, texto: 'Traspaso de 2 issues a Maestros anotado en Seguimiento. Pendiente el traspaso en Remedy: aún no está integrado.' },
+test('lo hecho a un compañero: una o varias, en SIA', () => {
+  assert.deepEqual([hechoAUnCompanero(1, 'Ana'), hechoAUnCompanero(3, 'Ana'), hechoAUnCompanero(0, 'Ana')], ['Traspasada 1 issue a Ana en SIA.', 'Traspasadas 3 issues a Ana en SIA.', 'Traspasadas 0 issues a Ana en SIA.']);
+});
+
+test('lo hecho a otro equipo: una o varias, anotado en Seguimiento', () => {
+  assert.deepEqual([hechoAOtroEquipo(1, 'Maestros'), hechoAOtroEquipo(2, 'Maestros')], ['Traspaso de 1 issue a Maestros anotado en Seguimiento.', 'Traspaso de 2 issues a Maestros anotado en Seguimiento.']);
+});
+
+test('el aviso: lo hecho con cuántas se traspasaron, y que el traspaso en Remedy queda pendiente', () => {
+  const hecho = (n) => `Hechas ${n}.`;
+  assert.deepEqual([avisoDelTraspaso([{ id: 'INC1' }], hecho), avisoDelTraspaso([{ id: 'INC1' }, { id: 'INC2' }, { id: 'INC3' }], hecho)], [
+    { error: false, texto: 'Hechas 1. Pendiente el traspaso en Remedy: aún no está integrado.' },
+    { error: false, texto: 'Hechas 3. Pendiente el traspaso en Remedy: aún no está integrado.' },
   ]);
 });
 
 test('si alguna no se traspasa, el aviso es un fallo con cuántas sí y el motivo de cada una que no; sin ninguna hecha, no hay nada pendiente en Remedy', () => {
+  const hecho = (n) => `Hechas ${n}.`;
   assert.deepEqual([
-    avisoDelTraspaso([{ id: 'INC1' }, { id: 'INC2', error: 'No es tuya.' }, { id: 'INC3' }], 'Ana', false),
-    avisoDelTraspaso([{ id: 'INC1', error: 'Caída.' }, { id: 'INC2', error: 'No es tuya.' }], 'Maestros', true),
+    avisoDelTraspaso([{ id: 'INC1' }, { id: 'INC2', error: 'No es tuya.' }, { id: 'INC3' }], hecho),
+    avisoDelTraspaso([{ id: 'INC1', error: 'Caída.' }, { id: 'INC2', error: 'No es tuya.' }], hecho),
   ], [
     { error: true, texto: 'Traspasadas 2 de 3. No se traspasaron INC2: No es tuya. Pendiente el traspaso en Remedy: aún no está integrado.' },
     { error: true, texto: 'Traspasadas 0 de 2. No se traspasaron INC1: Caída.; INC2: No es tuya.' },

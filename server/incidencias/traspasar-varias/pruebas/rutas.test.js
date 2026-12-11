@@ -1,13 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pedir } from '../../../shared/pruebas/ayudantes.js';
-import { fotoCon, issue, plataformaFalsa, servirComo } from '../../compartido/pruebas/ayudantes.js';
+import { plataformaFalsa } from '../../compartido/pruebas/ayudantes.js';
 import { LUIS } from '../../compartido/pruebas/constantes.js';
-import { rutaTraspasarVarias } from '../rutas.js';
-import { esperarA, lenta, pedirYCortar } from './ayudantes.js';
+import { esperarA, lenta, pedirYCortar, servirCon } from './ayudantes.js';
 import { MOTIVO } from './constantes.js';
-
-const servirCon = (t, platform, issues = [issue('INC1'), issue('INC2', { sisu: true })]) => servirComo(t, rutaTraspasarVarias({ foto: fotoCon(t, issues), platform }));
 
 test('traspasa cada una en la base, una vez y en orden, con el motivo limpio y el origen de la que está en la foto', async (t) => {
   const platform = plataformaFalsa();
