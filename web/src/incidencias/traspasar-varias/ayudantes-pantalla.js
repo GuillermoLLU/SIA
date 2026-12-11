@@ -6,13 +6,13 @@ import { aOtroEquipo, aUnCompanero } from './ayudantes-bridge.js';
 import { contar, limitar, marcadas, marcarTodas } from './ayudantes-casillas.js';
 import { avisoDelTraspaso, equipoDe, faltaParaTraspasar, sobraMotivo, traspasables } from './ayudantes-reglas.js';
 import { ventanaHtml } from './ayudantes-vista.js';
-import { FORMULARIO, MOTIVO_DE_MAS, NADIE, NO_SE_ABRIO, NO_SE_TRASPASO, SIN_MARCAR } from './constantes.js';
+import { FORMULARIO, MOTIVO_DE_MAS, NO_SE_ABRIO, NO_SE_TRASPASO, SIN_MARCAR } from './constantes.js';
 
 export const abrir = async (t, mesa, alCerrar) => {
   const companeros = await companerosDelBridge(t.api);
   const { enCurso, escaladas } = traspasables(mesa.desk);
   Object.assign(t, { alCerrar, companeros, issues: [...enCurso, ...escaladas] });
-  t.raiz.insertAdjacentHTML('beforeend', ventanaHtml({ enCurso, escaladas, companeros, nadie: NADIE }));
+  t.raiz.insertAdjacentHTML('beforeend', ventanaHtml({ enCurso, escaladas, companeros }));
   t.alEscape = onEscape(() => (openPicker(t.raiz) ? closePickers(t.raiz) : alCerrar()));
 };
 
