@@ -39,13 +39,15 @@ test('la nota del traspaso a otro equipo lleva el equipo y el motivo sin espacio
   assert.equal(notaDeTraspaso(EQUIPOS[4], '  Red caída. '), `${PREFIJO_TELECO}Red caída.`);
 });
 
-test('el motivo a un compañero admite hasta 4000 caracteres sin contar los espacios de alrededor', () => {
+test('el motivo a un compañero admite hasta 4000 caracteres, contados como letras (un emoji es uno), sin los espacios de alrededor', () => {
   assert.deepEqual([
     sobraMotivo({ mode: 'person', comment: 'x' }),
     sobraMotivo({ mode: 'person', comment: 'x'.repeat(4000) }),
     sobraMotivo({ mode: 'person', comment: ` ${'x'.repeat(4000)} ` }),
     sobraMotivo({ mode: 'person', comment: 'x'.repeat(4001) }),
-  ], [false, false, false, true]);
+    sobraMotivo({ mode: 'person', comment: '😀'.repeat(4000) }),
+    sobraMotivo({ mode: 'person', comment: '😀'.repeat(4001) }),
+  ], [false, false, false, true, false, true]);
 });
 
 test('a otro equipo cuenta la nota entera, con el equipo delante', () => {

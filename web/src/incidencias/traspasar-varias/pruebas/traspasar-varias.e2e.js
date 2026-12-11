@@ -6,7 +6,7 @@ import { E2E } from '../../../ui/pruebas/constantes.js';
 import { abrirLaVentana, conFoto, notasEnviadas } from './ayudantes-e2e.js';
 import { COGIDAS, MOTIVO_E2E, NOTA_E2E, QUIEN_TRASPASA } from './constantes-e2e.js';
 
-test('Traspasar varias a otro equipo: con doble clic abre una ventana con las mías en curso y escaladas; sin motivo dice que falta; con él, con doble clic, deja una nota en cada una, cierra y avisa', E2E, async (t) => {
+test('Traspasar varias a otro equipo: con doble clic abre una ventana con las mías en curso y escaladas; sin motivo dice que falta; con él, con doble clic, manda una sola vez la nota para todas, cierra y avisa', E2E, async (t) => {
   const { pagina, errores } = await abrirSia(t, { usuario: QUIEN_TRASPASA, cogidas: COGIDAS, entorno: conFoto });
   await abrirLaVentana(pagina);
   assert.equal(await pagina.locator(conMarca('ventana-de-traspasar-varias')).count(), 1);
@@ -23,7 +23,7 @@ test('Traspasar varias a otro equipo: con doble clic abre una ventana con las m�
   await pagina.dblclick(conMarca('traspasar-varias'));
   await pagina.waitForSelector(conMarca('ventana-de-traspasar-varias'), { state: 'detached' });
   await pagina.waitForSelector(`${conMarca('aviso')}:not([hidden])`);
-  assert.deepEqual(notas, [['INC1', NOTA_E2E], ['INC2', NOTA_E2E]]);
+  assert.deepEqual(notas, [{ ids: ['INC1', 'INC2'], body: NOTA_E2E }]);
   assert.deepEqual(errores, []);
 });
 

@@ -19,7 +19,7 @@ export const faltaParaTraspasar = (campos) => destinoQueFalta(campos) ?? (/\S/.t
 
 export const notaDeTraspaso = (equipo, motivo) => `Traspasada a ${equipo.name}: ${motivo.trim()}`;
 
-export const sobraMotivo = (campos) => (campos.mode === 'team' ? notaDeTraspaso(equipoDe(campos.team), campos.comment) : campos.comment.trim()).length > MAXIMO_DEL_MOTIVO;
+export const sobraMotivo = (campos) => [...(campos.mode === 'team' ? notaDeTraspaso(equipoDe(campos.team), campos.comment) : campos.comment.trim())].length > MAXIMO_DEL_MOTIVO;
 
 const cuantas = (n) => (n === 1 ? '1 issue' : `${n} issues`);
 

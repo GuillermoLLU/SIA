@@ -17,4 +17,5 @@ export const NADIE = 'No hay más compañeros en Issues';
 export const SIN_MARCAR = 'Marca al menos una issue.';
 export const MOTIVO_DE_MAS = 'El motivo admite hasta 4.000 caracteres.';
 export const NO_SE_ABRIO = 'No se ha podido abrir el traspaso: ';
+export const NO_SE_TRASPASO = 'No se ha traspasado: ';
 export const PENDIENTE_EN_REMEDY = 'Pendiente el traspaso en Remedy: aún no está integrado.';

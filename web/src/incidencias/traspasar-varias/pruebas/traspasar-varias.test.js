@@ -83,33 +83,37 @@ test('enviar con algo que falta dice lo primero que falta y no traspasa; tocar e
   assert.deepEqual([error(f()), llamadas.length, sucesos], ['Falta: Equipo.', 1, []]);
 });
 
-test('un motivo de más de 4000 caracteres no se envía y lo dice', async (t) => {
-  const { f, llamadas } = await montar(t);
+test('un motivo de más de 4000 caracteres no se envía y lo dice; 4000 emojis caben', async (t) => {
+  const { f, llamadas } = await montar(t, { rutas: { 'POST /api/issues/transfer': () => ({ status: 200, body: { results: [{ id: 'INC1' }] } }) } });
   marcar(f(), 'INC1');
   elegirCompanero(f(), 'u1');
   escribir(f(), 'x'.repeat(4001));
   enviar(f());
   assert.deepEqual([error(f()), llamadas.length], ['El motivo admite hasta 4.000 caracteres.', 1]);
+  escribir(f(), '😀'.repeat(4000));
+  enviar(f());
+  await asentar();
+  assert.equal(llamadas.at(-1).clave, 'POST /api/issues/transfer');
 });
 
-test('a un compañero: apaga el botón y traspasa una a una con el motivo limpio; después cierra, pone al día la mesa y avisa', async (t) => {
+test('a un compañero: apaga el botón y las manda todas de una vez con el motivo limpio; después cierra, pone al día la mesa y avisa', async (t) => {
   let soltar;
   const pendiente = new Promise((listo) => { soltar = listo; });
-  const { f, llamadas, sucesos } = await montar(t, { rutas: { 'POST /api/issues/INC1/transfer': () => pendiente.then(() => ({ status: 200, body: { ok: true } })), 'POST /api/issues/INC3/transfer': () => ({ status: 200, body: { ok: true } }) } });
+  const { f, llamadas, sucesos } = await montar(t, { rutas: { 'POST /api/issues/transfer': () => pendiente.then(() => ({ status: 200, body: { results: [{ id: 'INC1' }, { id: 'INC3' }] } })) } });
   const formulario = f();
   marcarTodo(formulario);
   elegirCompanero(formulario, 'u1');
   escribir(formulario, ' Vacaciones. ');
   enviar(formulario);
   await asentar();
-  assert.deepEqual([formulario.querySelector('[type=submit]').disabled, llamadas.slice(1).map(({ clave, cuerpo }) => [clave, cuerpo]), sucesos], [true, [['POST /api/issues/INC1/transfer', { to: 'u1', comment: 'Vacaciones.' }]], []]);
+  assert.deepEqual([formulario.querySelector('[type=submit]').disabled, llamadas.slice(1).map(({ clave, cuerpo }) => [clave, cuerpo]), sucesos], [true, [['POST /api/issues/transfer', { ids: ['INC1', 'INC3'], to: 'u1', comment: 'Vacaciones.' }]], []]);
   soltar();
   await asentar();
-  assert.deepEqual([llamadas.slice(1).map(({ clave }) => clave), sucesos], [['POST /api/issues/INC1/transfer', 'POST /api/issues/INC3/transfer'], [['cerrada'], ['al dia'], ['aviso', `Traspasadas 2 issues a Ana <SGA> en SIA.${REMEDY}`]]]);
+  assert.deepEqual(sucesos, [['cerrada'], ['al dia'], ['aviso', `Traspasadas 2 issues a Ana <SGA> en SIA.${REMEDY}`]]);
 });
 
-test('a otro equipo: deja la nota del traspaso en cada una, cierra, pone al día la mesa y avisa', async (t) => {
-  const { f, llamadas, sucesos } = await montar(t, { rutas: { 'POST /api/issues/INC1/notes': () => ({ status: 200, body: {} }), 'POST /api/issues/INC4/notes': () => ({ status: 200, body: {} }) } });
+test('a otro equipo: manda la nota del traspaso para todas de una vez, cierra, pone al día la mesa y avisa', async (t) => {
+  const { f, llamadas, sucesos } = await montar(t, { rutas: { 'POST /api/issues/notes': () => ({ status: 200, body: { results: [{ id: 'INC1' }, { id: 'INC4' }] } }) } });
   marcar(f(), 'INC1');
   marcar(f(), 'INC4');
   pulsar(f().querySelector('[data-tv-mode="team"]'));
@@ -118,13 +122,13 @@ test('a otro equipo: deja la nota del traspaso en cada una, cierra, pone al día
   enviar(f());
   await asentar();
   assert.deepEqual([llamadas.slice(1).map(({ clave, cuerpo }) => [clave, cuerpo]), sucesos], [
-    [['POST /api/issues/INC1/notes', { body: `${PREFIJO_TELECO}Red caída` }], ['POST /api/issues/INC4/notes', { body: `${PREFIJO_TELECO}Red caída` }]],
+    [['POST /api/issues/notes', { ids: ['INC1', 'INC4'], body: `${PREFIJO_TELECO}Red caída` }]],
     [['cerrada'], ['al dia'], ['aviso', AVISO_EQUIPO_DOS]],
   ]);
 });
 
-test('si alguna no se traspasa, sigue con las demás, cierra y avisa en rojo de cuáles y por qué', async (t) => {
-  const { f, sucesos } = await montar(t, { rutas: { 'POST /api/issues/INC1/transfer': () => ({ status: 403, body: { error: 'Ya no es tuya.' } }), 'POST /api/issues/INC3/transfer': () => ({ status: 200, body: { ok: true } }) } });
+test('si alguna no se traspasa, cierra y avisa en rojo de cuáles y por qué', async (t) => {
+  const { f, sucesos } = await montar(t, { rutas: { 'POST /api/issues/transfer': () => ({ status: 200, body: { results: [{ id: 'INC1', error: 'Ya no es tuya.' }, { id: 'INC3' }] } }) } });
   marcar(f(), 'INC1');
   marcar(f(), 'INC3');
   elegirCompanero(f(), 'u1');
@@ -134,10 +138,20 @@ test('si alguna no se traspasa, sigue con las demás, cierra y avisa en rojo de 
   assert.deepEqual(sucesos, [['cerrada'], ['al dia'], ['fallo', `Traspasadas 1 de 2. No se traspasaron INC1: Ya no es tuya.${REMEDY}`]]);
 });
 
+test('si el bridge no hace el traspaso: dice su motivo en la ventana, vuelve a encender el botón y no cierra', async (t) => {
+  const { f, sucesos } = await montar(t, { rutas: { 'POST /api/issues/transfer': () => ({ status: 400, body: { error: 'Como mucho 100 issues de una vez.' } }) } });
+  marcar(f(), 'INC1');
+  elegirCompanero(f(), 'u1');
+  escribir(f(), 'Turno');
+  enviar(f());
+  await asentar();
+  assert.deepEqual([error(f()), f().querySelector('[type=submit]').disabled, sucesos], ['Como mucho 100 issues de una vez.', false, []]);
+});
+
 test('si la ventana se cierra mientras traspasa, termina igual: no vuelve a cerrar, pone al día la mesa y avisa', async (t) => {
   let soltar;
   const pendiente = new Promise((listo) => { soltar = listo; });
-  const { f, sucesos, cerrarLaVentana } = await montar(t, { rutas: { 'POST /api/issues/INC1/transfer': () => pendiente.then(() => ({ status: 500, body: { error: 'Caída.' } })) } });
+  const { f, sucesos, cerrarLaVentana } = await montar(t, { rutas: { 'POST /api/issues/transfer': () => pendiente.then(() => ({ status: 200, body: { results: [{ id: 'INC1' }] } })) } });
   marcar(f(), 'INC1');
   elegirCompanero(f(), 'u1');
   escribir(f(), 'Turno');
@@ -146,7 +160,22 @@ test('si la ventana se cierra mientras traspasa, termina igual: no vuelve a cerr
   cerrarLaVentana();
   soltar();
   await asentar();
-  assert.deepEqual(sucesos, [['cerrada'], ['al dia'], ['fallo', 'Traspasadas 0 de 1. No se traspasaron INC1: Caída.']]);
+  assert.deepEqual(sucesos, [['cerrada'], ['al dia'], ['aviso', `Traspasada 1 issue a Ana <SGA> en SIA.${REMEDY}`]]);
+});
+
+test('si la ventana se cierra mientras traspasa y el bridge no lo hace, el motivo sale en el aviso', async (t) => {
+  let soltar;
+  const pendiente = new Promise((listo) => { soltar = listo; });
+  const { f, sucesos, cerrarLaVentana } = await montar(t, { rutas: { 'POST /api/issues/transfer': () => pendiente.then(() => ({ status: 503, body: { error: 'La base no responde.' } })) } });
+  marcar(f(), 'INC1');
+  elegirCompanero(f(), 'u1');
+  escribir(f(), 'Turno');
+  enviar(f());
+  await asentar();
+  cerrarLaVentana();
+  soltar();
+  await asentar();
+  assert.deepEqual(sucesos, [['cerrada'], ['fallo', 'No se ha traspasado: La base no responde.']]);
 });
 
 test('el botón de la tarjeta Hoy abre la ventana una vez y se apaga mientras; si no se puede abrir, avisa con el motivo', async (t) => {

@@ -13,7 +13,7 @@ export const conFoto = (casa) => {
 export const notasEnviadas = (pagina) => {
   const notas = [];
   pagina.on('request', (peticion) => {
-    if (peticion.method() === 'POST' && peticion.url().endsWith('/notes')) notas.push([peticion.url().split('/issues/')[1].split('/')[0], peticion.postDataJSON().body]);
+    if (peticion.method() === 'POST' && peticion.url().endsWith('/notes')) notas.push(peticion.postDataJSON());
   });
   return notas;
 };
