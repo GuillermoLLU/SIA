@@ -1,26 +1,55 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { relacionadasHtml } from '../ver-relacionadas.js';
+import { conDom } from '../../../ui/pruebas/ayudantes-dom.js';
+import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
+import { crearRelacionadas } from '../ver-relacionadas.js';
 import { filasDe, otra } from './ayudantes.js';
-import { AHORA, ISSUE } from './constantes.js';
+import { AHORA, FAMILIA, ISSUE, MESA } from './constantes.js';
 
-test('las enlazadas en Remedy solo si las trae, cada una en su caja y escapada', () => {
-  assert.doesNotMatch(relacionadasHtml(ISSUE, [], AHORA), /data-marca="enlazadas"/);
-  assert.match(relacionadasHtml({ ...ISSUE, related: 'INC1 | <INC2>' }, [], AHORA), /^<h4 class="iss-sub">Enlazadas en Remedy<\/h4><p class="iss-linked" data-marca="enlazadas"><span>INC1<\/span><span>&lt;INC2&gt;<\/span><\/p>/);
+const montar = (t) => {
+  conDom(t, MESA);
+  const raiz = document.querySelector(conMarca('mesa'));
+  return { raiz, relacionadas: crearRelacionadas(raiz) };
+};
+
+const html = (t, ...argumentos) => montar(t).relacionadas.html(...argumentos);
+
+test('primero la familia de la issue, y ya no las enlazadas en Remedy sueltas', (t) => {
+  const pintado = html(t, ISSUE, [], FAMILIA, false, AHORA);
+  assert.match(pintado, /^<section class="iss-family" data-marca="familia" data-issue="INC7">/);
+  assert.doesNotMatch(pintado, /Enlazadas en Remedy|data-marca="enlazadas"/);
 });
 
-test('las del mismo centro: cuántas son y una fila por cada una', () => {
-  const html = relacionadasHtml(ISSUE, [otra(), otra({ id: 'INC9' })], AHORA);
-  assert.match(html, /<h4 class="iss-sub">Del mismo centro <span class="iss-low">· 2<\/span><\/h4>\s*<div class="iss-items" data-marca="del-mismo-centro">/);
-  assert.equal(filasDe(html), 2);
+test('las del mismo centro: cuántas son y una fila por cada una', (t) => {
+  const pintado = html(t, ISSUE, [otra(), otra({ id: 'INC9' })], null, false, AHORA);
+  assert.match(pintado, /<h4 class="iss-sub">Del mismo centro <span class="iss-low">· 2<\/span><\/h4>\s*<div class="iss-items" data-marca="del-mismo-centro">/);
+  assert.equal(filasDe(pintado), 2);
 });
 
-test('sin otras del mismo centro, lo dice', () => {
-  const html = relacionadasHtml(ISSUE, [], AHORA);
-  assert.match(html, /<span class="iss-low">· 0<\/span><\/h4>\s*<p class="iss-empty">Ninguna otra abierta de este centro\.<\/p>/);
-  assert.equal(filasDe(html), 0);
+test('sin otras del mismo centro, lo dice', (t) => {
+  const pintado = html(t, ISSUE, [], null, false, AHORA);
+  assert.match(pintado, /<span class="iss-low">· 0<\/span><\/h4>\s*<p class="iss-empty">Ninguna otra abierta de este centro\.<\/p>/);
+  assert.equal(filasDe(pintado), 0);
 });
 
-test('las parecidas, aún por conectar: lo que serán', () => {
-  assert.match(relacionadasHtml(ISSUE, [], AHORA), /<h4 class="iss-sub">Parecidas <span class="iss-badge">Por conectar<\/span><\/h4>\s*<p class="iss-pending">Incidencias de otros centros con el mismo problema y cómo se resolvieron\.<\/p>$/);
+test('las parecidas, aún por conectar: lo que serán', (t) => {
+  assert.match(html(t, ISSUE, [], null, false, AHORA), /<h4 class="iss-sub">Parecidas <span class="iss-badge">Por conectar<\/span><\/h4>\s*<p class="iss-pending">Incidencias de otros centros con el mismo problema y cómo se resolvieron\.<\/p>$/);
+});
+
+test('repintar cambia solo la familia de la issue que se pidió, ya como suya', (t) => {
+  const { raiz, relacionadas } = montar(t);
+  raiz.innerHTML = `<div data-marca="panel">${relacionadas.html(ISSUE, [otra()], null, true, AHORA)}</div>`;
+  relacionadas.repintar('INC7', FAMILIA);
+  assert.deepEqual([raiz.querySelectorAll('[data-nodo]').length, raiz.querySelectorAll(conMarca('del-mismo-centro')).length, raiz.querySelectorAll('[data-relacionar]').length], [3, 1, 1]);
+  relacionadas.repintar('INC7', null);
+  assert.deepEqual([raiz.querySelectorAll('[data-nodo]').length, raiz.querySelectorAll(conMarca('sin-familia')).length], [0, 1]);
+});
+
+test('repintar la familia de otra issue, o sin la pestaña pintada, no toca nada', (t) => {
+  const { raiz, relacionadas } = montar(t);
+  relacionadas.repintar('INC7', FAMILIA);
+  assert.equal(raiz.innerHTML, '');
+  raiz.innerHTML = relacionadas.html(ISSUE, [], null, true, AHORA);
+  relacionadas.repintar('INC1', FAMILIA);
+  assert.deepEqual([raiz.querySelectorAll('[data-nodo]').length, raiz.querySelectorAll(conMarca('sin-familia')).length], [0, 1]);
 });

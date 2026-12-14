@@ -77,7 +77,7 @@ export const ISSUES_DE_REVISION = [
   { id: 'INC000027680008', center: '101020', text: 'Lentitud al consultar stock', priority: 'MEDIUM', status: 'IN_PROGRESS', sisu: true, prio: false, dias: 2, notes: 'La consulta de stock tarda un minuto.' },
   { id: 'INC000027680009', center: '100537', text: 'Las PDA no sincronizan el inventario', priority: 'MEDIUM', status: 'PENDING', sisu: false, prio: false, dias: 4, notes: 'Las PDA no sincronizan desde la última versión.', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD', vendorTicket: 'TEC: SGAEWMSAP-4410' },
   { id: 'INC000027680010', center: '101020', text: 'Etiqueta de envío duplicada', priority: 'HIGH', status: 'PENDING', sisu: false, prio: false, dias: 6, notes: 'La etiqueta de envío sale dos veces.', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD', vendorTicket: 'TEC: WOSPAC-2087' },
-  { id: 'INC000027680011', center: '101117', text: 'Pistola de radiofrecuencia sin batería', priority: 'MEDIUM', status: 'IN_PROGRESS', sisu: true, prio: false, dias: 1, notes: 'La pistola 4 no carga.' },
+  { id: 'INC000027680011', center: '101117', text: 'Pistola de radiofrecuencia sin batería', priority: 'MEDIUM', status: 'IN_PROGRESS', sisu: true, prio: false, dias: 1, notes: 'La pistola 4 no carga.', related: 'INC000027680008' },
   { id: 'INC000027680012', center: '100998', text: 'Ubicación bloqueada en el pasillo 7', priority: 'LOW', status: 'ASSIGNED', sisu: false, prio: false, dias: 2, notes: 'La ubicación 07-12-3 sale bloqueada.' },
   { id: 'INC000027680013', center: '101020', text: 'Pedido sin sincronizar con la central', priority: 'HIGH', status: 'PENDING', sisu: true, prio: false, dias: 5, notes: 'El pedido 88123 no llega a la central.', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD' },
   { id: 'INC000027680014', center: '100813', text: 'Albarán con bultos de más', priority: 'MEDIUM', status: 'PENDING', sisu: false, prio: false, dias: 3, notes: 'El albarán suma dos bultos de más.', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD' },
@@ -88,6 +88,9 @@ export const REGLA_REPETIDA = { statusCode: 409, data: { code: '23505', message:
 export const REGLA_INEXISTENTE = { statusCode: 404, data: { code: 'P0002', message: 'Esa regla no existe.' } };
 export const BASICA_FIJA = { statusCode: 403, data: { code: '42501', message: 'La regla básica no se borra.' } };
 export const NO_ES_TUYA = { statusCode: 403, data: { code: '42501', message: 'Esa issue no es tuya.' } };
+export const YA_EN_UNA_FAMILIA = { statusCode: 409, data: { code: '23505', message: 'Ya está en una familia.' } };
+export const FAMILIAS_UNIDAS = { statusCode: 400, data: { code: '22023', message: 'Las dos ya tienen familia.' } };
+export const RELACION_INEXISTENTE = { statusCode: 404, data: { code: 'P0002', message: 'Esa relación no existe.' } };
 export const NOTA_AJENA = { statusCode: 403, data: { code: '42501', message: 'Solo puedes editar tus propias notas.' } };
 export const MARCA_DE_SESION = 'copilot-de-la-revision.sesion';
 export const USUARIO_DE_REVISION = 'revision';

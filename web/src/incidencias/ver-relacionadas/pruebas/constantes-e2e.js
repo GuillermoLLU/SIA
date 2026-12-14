@@ -3,5 +3,5 @@ const BASE = { center: 'Tienda 1', text: 'PDA sin red', priority: 'HIGH', status
 const MIA = { ...BASE, id: 'INC1', related: 'INC000000000009 | INC000000000010' };
 const DEL_MISMO_CENTRO = { ...BASE, id: 'INC2', text: 'Impresora sin papel' };
 export const FOTO = { taken: '2026-10-28T11:10:00.000Z', issues: [MIA, DEL_MISMO_CENTRO] };
-export const ENLAZADAS = 2;
+export const HIJAS = 2;
 export const DEL_CENTRO = 1;

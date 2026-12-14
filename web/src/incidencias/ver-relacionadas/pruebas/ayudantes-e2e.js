@@ -11,3 +11,9 @@ export const conFoto = (casa) => {
 };
 
 export const cuantasEn = (pagina, marca) => pagina.$eval(conMarca(marca), (lista) => lista.children.length);
+
+export const nodosDe = (pagina) => pagina.$$eval('[data-nodo]', (nodos) => ({
+  padre: nodos.filter((nodo) => nodo.dataset.papel === 'padre').map((nodo) => nodo.dataset.nodo),
+  hijas: nodos.filter((nodo) => nodo.dataset.papel === 'hija').length,
+  actual: nodos.filter((nodo) => 'actual' in nodo.dataset).map((nodo) => nodo.dataset.nodo),
+}));

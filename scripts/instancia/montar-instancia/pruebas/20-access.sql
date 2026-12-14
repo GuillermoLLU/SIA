@@ -310,6 +310,39 @@ select assert_eq((select count(*) from public.platform_issue_notes('INC1') where
 select assert_eq(public.platform_add_issue_note('INC1', 'Mía y solo mía.', 'private', 'CALLKO') > 0, true, 'cada uno tiene las suyas');
 select assert_eq((select string_agg(coalesce(tag, '-') || ':' || body, '|') from public.platform_issue_notes('INC1') where visibility = 'private'), 'CALLKO:Mía y solo mía.', 'y ve solo las suyas');
 
+select t_as(:U1);
+select expect_error('select count(*) from public.platform_issue_links()', 'sin la vista Issues no se ven las relaciones');
+select expect_error($$select public.platform_link_issues('INC5', 'INC4', 'INC5')$$, 'ni se relaciona');
+select t_as(:U2);
+select expect_error($$select public.platform_link_issues('INC5', 'INC4', 'INC5')$$, 'no se relaciona una issue que no es tuya');
+select assert_eq(public.platform_claim_next_issue(array['INC5']), 'INC5', 'agente.dos coge INC5');
+select expect_error($$select public.platform_link_issues('INC5', 'INC4', 'INC6')$$, 'solo se relaciona la issue que tratas');
+select expect_error($$select public.platform_link_issues('INC5', null, 'INC5')$$, 'sin la otra no se relaciona');
+select expect_error($$select public.platform_link_issues('INC5', 'INC5', 'INC5')$$, 'ni consigo misma');
+select expect_error($$select public.platform_link_issues('INC5', 'x; drop', 'INC5')$$, 'solo números de incidencia');
+select public.platform_link_issues('INC5', 'INC4', 'INC5');
+select assert_eq((select string_agg(parent_id || '>' || child_id, ',') from public.platform_issue_links()), 'INC4>INC5', 'la hija cuelga de su padre');
+select expect_error($$select public.platform_link_issues('INC5', 'INC4', 'INC5')$$, 'relacionar dos veces guarda una sola');
+select assert_eq(public.platform_claim_next_issue(array['INC6']), 'INC6', 'agente.dos coge INC6');
+select expect_error($$select public.platform_link_issues('INC6', 'INC6', 'INC4')$$, 'una padre no pasa a ser hija');
+select expect_error($$select public.platform_link_issues('INC6', 'INC5', 'INC6')$$, 'una hija no tiene hijas');
+select public.platform_link_issues('INC6', 'INC4', 'INC6');
+select assert_eq((select string_agg(parent_id || '>' || child_id, ',' order by child_id) from public.platform_issue_links()), 'INC4>INC5,INC4>INC6', 'dos hermanas con la misma padre');
+select t_as(:AD);
+select assert_eq((select count(*) from public.platform_issue_links()), 2::bigint, 'todo Issues ve las relaciones');
+select expect_error($$select public.platform_unlink_issues('INC6', 'INC6')$$, 'quien no la tiene no quita la relación');
+select expect_error($$select public.platform_link_issues('INC6', 'INC4', 'INC6')$$, 'ni la relaciona');
+select t_as(:U2);
+select expect_error($$select public.platform_unlink_issues('INC5', 'INC6')$$, 'solo se quita una relación de la issue que tratas');
+select public.platform_unlink_issues('INC6', 'INC6');
+select assert_eq((select string_agg(parent_id || '>' || child_id, ',') from public.platform_issue_links()), 'INC4>INC5', 'quitada, la otra sigue');
+select expect_error($$select public.platform_unlink_issues('INC6', 'INC6')$$, 'una relación que ya no existe no se quita');
+select public.platform_unlink_issues('INC5', 'INC5');
+select assert_eq((select count(*) from public.platform_issue_links()), 0::bigint, 'sin relaciones');
+select public.platform_release_issue('INC5');
+select public.platform_release_issue('INC6');
+select assert_eq((select count(*) from public.platform_issue_claims()), 0::bigint, 'todo vuelve a la cola');
+
 -- ── 6a⁴. backlog: asignar y las reglas de priorización ──
 -- Todo está libre tras 6a². Backlog lo tiene el admin (todas las vistas), que coge INC1 para las pruebas.
 select t_as(:AD);

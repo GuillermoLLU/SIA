@@ -20,6 +20,15 @@ const respuestasDe = (datos) => {
     platform_edit_issue_note: () => null,
     platform_save_rule: ({ p_rule }) => p_rule ?? REGLA_NUEVA,
     platform_delete_rule: () => null,
+    platform_issue_links: () => estado.enlaces,
+    platform_link_issues: ({ p_parent, p_child }) => {
+      estado.enlaces = [...estado.enlaces, { parent_id: p_parent, child_id: p_child }];
+      return null;
+    },
+    platform_unlink_issues: ({ p_child }) => {
+      estado.enlaces = estado.enlaces.filter((enlace) => enlace.child_id !== p_child);
+      return null;
+    },
   };
 };
 

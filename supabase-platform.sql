@@ -219,6 +219,15 @@ alter table platform.issue_notes add column if not exists tag text;
 alter table platform.issue_notes drop constraint if exists issue_notes_tag;
 alter table platform.issue_notes add constraint issue_notes_tag check (tag is null or tag ~ '^[A-Z][A-Z ]{1,29}$');
 
+create table if not exists platform.issue_links (
+  child_id    text primary key check (child_id ~ '^INC[0-9]+$'),
+  parent_id   text not null check (parent_id ~ '^INC[0-9]+$'),
+  created_by  uuid references platform.users (id) on delete set null,
+  created_at  timestamptz not null default now(),
+  constraint issue_links_not_self check (child_id <> parent_id)
+);
+create index if not exists issue_links_parent on platform.issue_links (parent_id);
+
 create table if not exists platform.priority_rules (
   id          uuid primary key default gen_random_uuid(),
   name        text not null unique check (char_length(btrim(name)) between 1 and 60),
@@ -277,6 +286,7 @@ alter table platform.roles            enable row level security;
 alter table platform.issue_claims     enable row level security;
 alter table platform.issue_events     enable row level security;
 alter table platform.issue_notes      enable row level security;
+alter table platform.issue_links      enable row level security;
 alter table platform.priority_rules  enable row level security;
 revoke all on all tables in schema platform from public, anon, authenticated;
 revoke all on all sequences in schema platform from public, anon, authenticated;
@@ -959,6 +969,47 @@ begin
   if not found then raise exception 'Esa nota no es tuya.' using errcode = '42501'; end if;
 exception
   when check_violation then raise exception 'La nota necesita texto, hasta 4.000 caracteres.' using errcode = '22023';
+end $$;
+
+drop function if exists public.platform_issue_links();
+create function public.platform_issue_links()
+returns table (parent_id text, child_id text)
+language plpgsql stable security definer set search_path = '' as $$
+#variable_conflict use_column
+begin
+  perform platform.require_view('issues');
+  return query
+    select l.parent_id, l.child_id from platform.issue_links l order by l.created_at, l.child_id;
+end $$;
+
+create or replace function public.platform_link_issues(p_issue text, p_parent text, p_child text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_me uuid := platform.require_view('issues');
+begin
+  if p_issue is null or p_parent is null or p_child is null or p_issue not in (p_parent, p_child) then
+    raise exception 'Solo se relaciona la issue que tratas.' using errcode = '22023';
+  end if;
+  if not exists (select 1 from platform.issue_claims c where c.issue_id = p_issue and c.user_id = v_me) then
+    raise exception 'Esa issue no es tuya.' using errcode = '42501';
+  end if;
+  if exists (select 1 from platform.issue_links l where l.child_id = p_parent or l.parent_id = p_child) then
+    raise exception 'Las dos ya tienen familia.' using errcode = '22023';
+  end if;
+  insert into platform.issue_links (child_id, parent_id, created_by) values (p_child, p_parent, v_me);
+exception
+  when unique_violation then raise exception 'Ya está en una familia.' using errcode = '23505';
+  when check_violation then raise exception 'Esa relación no vale.' using errcode = '23514';
+end $$;
+
+create or replace function public.platform_unlink_issues(p_issue text, p_child text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_me uuid := platform.require_view('issues');
+begin
+  if not exists (select 1 from platform.issue_claims c where c.issue_id = p_issue and c.user_id = v_me) then
+    raise exception 'Esa issue no es tuya.' using errcode = '42501';
+  end if;
+  delete from platform.issue_links l where l.child_id = p_child and p_issue in (l.child_id, l.parent_id);
+  if not found then raise exception 'Esa relación no existe.' using errcode = 'P0002'; end if;
 end $$;
 
 -- ── Asignar desde el Backlog ──────────────────────────────────────────────

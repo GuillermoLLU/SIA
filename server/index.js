@@ -111,6 +111,8 @@ import { rutaAnotarIssue } from './incidencias/anotar-issue/rutas.js';
 import { rutaTraspasarVarias } from './incidencias/traspasar-varias/rutas.js';
 import { rutaAnotarVarias } from './incidencias/anotar-varias/rutas.js';
 import { rutaEditarNota } from './incidencias/editar-nota/rutas.js';
+import { rutaRelacionarIssue } from './incidencias/relacionar-issue/rutas.js';
+import { rutaQuitarRelacion } from './incidencias/quitar-relacion/rutas.js';
 import { rutaAbrirResolver } from './incidencias/abrir-resolver/rutas.js';
 import { rutaResolverIssue } from './incidencias/resolver-issue/rutas.js';
 import { rutaGuardarBorradorDeResolver } from './incidencias/guardar-borrador-de-resolver/rutas.js';
@@ -348,6 +350,8 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['POST :id transfer', rutaTraspasarIssue(conLaFoto)],
     ['POST :id notes', rutaAnotarIssue(platform)],
     ['PUT :id notes :n', rutaEditarNota(platform)],
+    ['POST :id links', rutaRelacionarIssue(conLaFoto)],
+    ['DELETE :id links', rutaQuitarRelacion(conLaFoto)],
     ['GET :id resolve', rutaAbrirResolver(conBorradores)],
     ['POST :id resolve', rutaResolverIssue(conBorradores)],
     ['PUT :id draft', rutaGuardarBorradorDeResolver(conBorradores)],

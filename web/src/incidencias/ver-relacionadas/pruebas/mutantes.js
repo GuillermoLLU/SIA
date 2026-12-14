@@ -2,6 +2,14 @@ const R = ['./reglas.test.js'];
 const F = '../ayudantes-reglas.js';
 
 export const MUTANTES = [
-  { fichero: F, busca: "split('|')", cambia: "split(',')", pruebas: R },
-  { fichero: F, busca: 'x.trim()', cambia: 'x', pruebas: R },
+  { fichero: F, busca: 'nodo.inPhoto ?', cambia: '!nodo.inPhoto ?', pruebas: R },
+  { fichero: F, busca: 'ESTADO[nodo.status] || nodo.status', cambia: 'ESTADO[nodo.status]', pruebas: R },
+  { fichero: F, busca: 'ESTADO[nodo.status] || nodo.status', cambia: 'nodo.status', pruebas: R },
+  { fichero: F, busca: ': FUERA_DE_LA_FOTO', cambia: ': null', pruebas: R },
+  { fichero: F, busca: "nodo.center || '—'", cambia: 'nodo.center', pruebas: R },
+  { fichero: F, busca: "hija.source === 'sia' &&", cambia: "hija.source !== 'sia' &&", pruebas: R },
+  { fichero: F, busca: "hija.source === 'sia' &&", cambia: 'true &&', pruebas: R },
+  { fichero: F, busca: 'familia.parent.id === id ||', cambia: 'familia.parent.id !== id ||', pruebas: R },
+  { fichero: F, busca: ' || hija.id === id', cambia: '', pruebas: R },
+  { fichero: F, busca: '&& (familia.parent.id === id || hija.id === id)', cambia: '|| (familia.parent.id === id || hija.id === id)', pruebas: R },
 ];

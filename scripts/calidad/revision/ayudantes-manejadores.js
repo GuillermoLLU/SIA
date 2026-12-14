@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { BASICA_FIJA, BORRADO, MARTA, NO_ES_TUYA, NOTA_AJENA, ORIGENES_DE_LAS_CUENTAS, PAULA, REGLA_INEXISTENTE, REGLA_REPETIDA } from './constantes.js';
+import { BASICA_FIJA, BORRADO, FAMILIAS_UNIDAS, MARTA, NO_ES_TUYA, NOTA_AJENA, ORIGENES_DE_LAS_CUENTAS, PAULA, REGLA_INEXISTENTE, REGLA_REPETIDA, RELACION_INEXISTENTE, YA_EN_UNA_FAMILIA } from './constantes.js';
 
 const dato = (valor) => ({ statusCode: 200, data: JSON.stringify(valor) });
 
@@ -102,5 +102,23 @@ export const editarNota = (estado, yo, { p_note: id, p_body: texto }) => {
   const nota = estado.notas.find((alguna) => alguna.id === id && alguna.author_id === yo.id);
   if (!nota) return NOTA_AJENA;
   Object.assign(nota, { body: texto, edited_at: new Date().toISOString() });
+  return BORRADO;
+};
+
+export const enlaces = (estado) => dato(estado.enlaces);
+
+export const enlazar = (estado, yo, { p_issue: issue, p_parent: padre, p_child: hija }) => {
+  if (quienLaTiene(estado, issue) !== yo.id) return NO_ES_TUYA;
+  if (estado.enlaces.some((enlace) => enlace.child_id === hija)) return YA_EN_UNA_FAMILIA;
+  if (estado.enlaces.some((enlace) => enlace.child_id === padre || enlace.parent_id === hija)) return FAMILIAS_UNIDAS;
+  estado.enlaces.push({ parent_id: padre, child_id: hija });
+  return BORRADO;
+};
+
+export const desenlazar = (estado, yo, { p_issue: issue, p_child: hija }) => {
+  if (quienLaTiene(estado, issue) !== yo.id) return NO_ES_TUYA;
+  const quedan = estado.enlaces.filter((enlace) => enlace.child_id !== hija || ![enlace.child_id, enlace.parent_id].includes(issue));
+  if (quedan.length === estado.enlaces.length) return RELACION_INEXISTENTE;
+  estado.enlaces = quedan;
   return BORRADO;
 };
