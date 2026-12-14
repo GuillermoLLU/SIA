@@ -2,7 +2,9 @@ import { anunciarCuentas, anunciarUrl, arrancarBridge, esperarBridge, nuevasCuen
 
 export const abrirRevision = async (puerto) => {
   const limpiezas = [];
-  const cerrar = () => Promise.all(limpiezas.map((limpiar) => limpiar()));
+  const cerrar = async () => {
+    for (const limpiar of limpiezas.toReversed()) await limpiar();
+  };
   try {
     const ws = await parLibre();
     const cuentas = nuevasCuentas();

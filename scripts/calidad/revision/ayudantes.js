@@ -57,7 +57,11 @@ export const arrancarBridge = (ws, cuentas, limpiezas) => {
     env: { ...process.env, PATH: `${copilotFalso}${path.delimiter}${process.env.PATH}`, HOME: casa, USERPROFILE: casa, SIA_WORKSPACE: casa, SIA_PORT: String(ws), SIA_PLATFORM_URL: PLATAFORMA, SIA_REVISION_CUENTAS: JSON.stringify(cuentas) },
     stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
   });
-  limpiezas.push(() => bridge.kill());
+  const fin = new Promise((listo) => bridge.once('exit', listo));
+  limpiezas.push(() => {
+    bridge.kill();
+    return fin;
+  });
   return bridge;
 };
 

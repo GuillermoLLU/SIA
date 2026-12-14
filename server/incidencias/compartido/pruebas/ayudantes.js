@@ -6,10 +6,24 @@ import { abrirBorradores } from '../borradores.js';
 import { crearFoto } from '../foto.js';
 import { BASE_DE_LA_ISSUE, FOTO_FIJA, QUIEN, TOMADA } from './constantes.js';
 
+const carpetaNueva = () => fs.mkdtempSync(path.join(os.tmpdir(), 'sia-incidencias-'));
+
+const borrar = (carpeta) => fs.rmSync(carpeta, { recursive: true, force: true });
+
 export const carpetaTemporal = (t) => {
-  const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'sia-incidencias-'));
-  t.after(() => fs.rmSync(carpeta, { recursive: true, force: true }));
+  const carpeta = carpetaNueva();
+  t.after(() => borrar(carpeta));
   return carpeta;
+};
+
+export const abrirEnCarpeta = (t, abrir) => {
+  const carpeta = carpetaNueva();
+  const db = abrir(carpeta);
+  t.after(() => {
+    db.close();
+    borrar(carpeta);
+  });
+  return db;
 };
 
 export const issue = (id, cambios = {}) => ({ id, ...BASE_DE_LA_ISSUE, ...cambios });
@@ -35,11 +49,7 @@ export const servirComo = (t, ruta, quien = QUIEN) => servir(t, (req, res) => {
   return ruta(req, res, url.pathname.split('/').filter(Boolean), quien, url.searchParams);
 });
 
-export const borradoresEn = (t) => {
-  const db = abrirBorradores(path.join(carpetaTemporal(t), 'borradores.sqlite'));
-  t.after(() => db.close());
-  return db;
-};
+export const borradoresEn = (t) => abrirEnCarpeta(t, (carpeta) => abrirBorradores(path.join(carpeta, 'borradores.sqlite')));
 
 export const desenlace = (promesa) => promesa.then(({ id }) => id, ({ status, message }) => [status, message]);
 
