@@ -11,11 +11,11 @@ Reclamar respuesta al tercero de una issue pendiente, con el botón grande «Rec
 ## De qué depende
 
 - El bridge: `POST /api/issues/:id/notes` ([anotar-issue](../../../../server/incidencias/anotar-issue/)), por el cliente que le pasa la app.
-- Compartido de incidencias ([compartido](../compartido/)): la nota en el bridge (`ayudantes-bridge.js`), el aviso de lo que falta (`ayudantes-ventana.js`) y el fondo y los estilos del formulario de las ventanas (`ventana.css`).
+- Compartido de incidencias ([compartido](../compartido/)): a quién espera según el motivo (`TERCERO`, en `constantes.js`), la nota en el bridge (`ayudantes-bridge.js`), el aviso de lo que falta (`ayudantes-ventana.js`) y el fondo y los estilos del formulario de las ventanas (`ventana.css`).
 - Compartido global: `ui/html.js` (`esc`) y `ui/dialog.js` (`onEscape`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado), `ayudantes-red.js` (el bridge falso por red) y `ayudantes-marcas.js` (`conMarca`), y `ui/api.js` (`createApi`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con la issue pendiente en el workspace del bridge, y `ayudantes-marcas.js`.
 
-A quién se reclama según el motivo es una copia de lo que usa [acciones-de-la-issue](../acciones-de-la-issue/) para decir a quién está escalada una pendiente (`TERCERO`).
+A quién se reclama (`aQuienSeReclama`) lo usa igual [reclamar-en-la-llamada](../reclamar-en-la-llamada/), que lleva su copia.
 
 Las pruebas encuentran cada pieza por su marca `data-marca` (`ventana-de-la-reclamacion`, `lo-que-se-reclama`, `reclamar`, `error-de-la-reclamacion`); el aviso de la app, por la suya (`aviso`). El e2e no mira textos.
 
