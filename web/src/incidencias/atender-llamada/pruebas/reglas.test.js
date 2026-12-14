@@ -35,9 +35,11 @@ test('la nota de la llamada lleva el teléfono delante de lo que se habló, sin 
 
 test('el aviso dice en qué issue queda y que aún no llega a Remedy; si cambió la criticidad, que su cambio está pendiente en Remedy', () => {
   const llamada = 'Llamada registrada en el Seguimiento de INC1. Aún no llega a Remedy: irá por SIGLO cuando lo conectemos.';
-  assert.deepEqual([avisoAlGuardar('INC1', 'HIGH', 'HIGH'), avisoAlGuardar('INC1', 'HIGH', 'CRITICAL'), avisoAlGuardar('INC1', 'LOW', 'MEDIUM')], [
+  assert.deepEqual([avisoAlGuardar('INC1', 'HIGH', 'HIGH'), avisoAlGuardar('INC1', 'HIGH', 'CRITICAL'), avisoAlGuardar('INC1', 'LOW', 'MEDIUM'), avisoAlGuardar('INC1', '', ''), avisoAlGuardar('INC1', '', 'HIGH')], [
     llamada,
     `${llamada} Pendiente cambiar la criticidad a Crítica en Remedy: aún no está integrado.`,
     `${llamada} Pendiente cambiar la criticidad a Media en Remedy: aún no está integrado.`,
+    llamada,
+    `${llamada} Pendiente cambiar la criticidad a Alta en Remedy: aún no está integrado.`,
   ]);
 });
