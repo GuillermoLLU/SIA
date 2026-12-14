@@ -3,16 +3,8 @@ import assert from 'node:assert/strict';
 import { issue } from '../../compartido/pruebas/ayudantes.js';
 import { DEL_EQUIPO } from '../../compartido/pruebas/constantes.js';
 import { sugerir, unaALaVez } from '../ayudantes.js';
+import { preguntaQueContesta } from './ayudantes.js';
 import { CON_DIAGNOSTICO } from './constantes.js';
-
-const preguntaQueContesta = (respuesta) => {
-  const preguntas = [];
-  const preguntar = async (texto) => {
-    preguntas.push(texto);
-    return respuesta;
-  };
-  return { preguntar, preguntas };
-};
 
 test('con el diagnóstico, pregunta a la IA con la lista de su ticket sin NO ANALIZADA y da lo que propone', async () => {
   const ia = preguntaQueContesta('BBDD\nCae el DB2.');

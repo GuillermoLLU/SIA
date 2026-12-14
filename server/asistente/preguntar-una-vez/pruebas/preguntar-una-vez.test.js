@@ -1,13 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lanzadorFalso } from '../../compartido/pruebas/ayudantes.js';
-import { crearPreguntarUnaVez } from '../preguntar-una-vez.js';
-
-const preguntando = (texto = 'una pregunta') => {
-  const copilot = lanzadorFalso();
-  const respuesta = crearPreguntarUnaVez(copilot.lanzar)(texto);
-  return { respuesta, proceso: copilot.procesos[0] };
-};
+import { preguntando } from './ayudantes.js';
 
 test('lanza Copilot en modo de una sola respuesta, sin herramientas ni servidores, le pasa la pregunta por la entrada y da lo que contesta, sin espacios alrededor', async () => {
   const { respuesta, proceso } = preguntando('¿Qué categoría?');

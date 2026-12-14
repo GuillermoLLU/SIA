@@ -1,15 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { montar, pulsar } from './ayudantes.js';
-import { COMPLETO, CON_SIN_ANALIZAR, GUARDADO } from './constantes.js';
-
-const enElInformeCon = async (t, guardado) => {
-  const montado = await montar(t, { inicio: { ...CON_SIN_ANALIZAR, draft: { ...GUARDADO, ...COMPLETO, images: [], step: 4, ...guardado } } });
-  await pulsar(montado.f().querySelector('[data-step-next]'));
-  return montado;
-};
-
-const motivos = (f) => f.querySelector('[data-unanalyzed]');
+import { enElInformeCon, motivos, pulsar } from './ayudantes.js';
 
 test('elegir NO ANALIZADA saca por qué no se analizó; buscar otra lo esconde y deja de contar', async (t) => {
   const { f } = await enElInformeCon(t, { category: '' });

@@ -47,3 +47,5 @@ export const leerTramas = (chat) => (trozo) => {
 export const leerLineas = (chat) => (trozo) => {
   for (const linea of trozo.toString().trim().split('\n')) atender(chat, JSON.parse(linea));
 };
+
+export const salir = () => process.exit();

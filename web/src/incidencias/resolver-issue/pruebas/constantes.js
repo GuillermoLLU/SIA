@@ -33,3 +33,4 @@ export const FOTO = {
 export const NOTA_E2E = 'Se reinicia el servicio de colas de la PDA 3 y se reetiqueta el bulto que la bloqueaba.';
 export const PREGUNTA_E2E = 'La cola se paraba con un bulto sin etiqueta y ya funciona.';
 export const COPILOT_FALSO = new URL('./copilot-falso.js', import.meta.url);
+export const SUGERENCIA = 'GET /api/issues/INC1/resolve/suggestion';

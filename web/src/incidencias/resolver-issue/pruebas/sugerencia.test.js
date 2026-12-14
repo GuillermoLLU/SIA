@@ -1,17 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
-import { montar } from './ayudantes.js';
-
-const SUGERENCIA = 'GET /api/issues/INC1/resolve/suggestion';
-const aviso = (f) => f.querySelector('[data-cat-suggestion]');
-const conSugerencia = (body, status = 200) => ({ [SUGERENCIA]: () => ({ status, body }) });
-
-const sugerenciaQueTarda = () => {
-  const tarda = {};
-  tarda.rutas = { [SUGERENCIA]: () => new Promise((listo) => { tarda.contestar = (body) => listo({ status: 200, body }); }) };
-  return tarda;
-};
+import { aviso, conSugerencia, montar, sugerenciaQueTarda } from './ayudantes.js';
 
 test('sin categoría elegida, SIA propone una: queda elegida, marcada como sugerida con su porqué, y se guarda en el borrador', async (t) => {
   const { f, llamadas, resolver } = await montar(t, { rutas: conSugerencia({ category: 'operativa', reason: 'Fue un mal uso.' }) });

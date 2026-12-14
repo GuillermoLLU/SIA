@@ -1,9 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { categoriasPara, comprobarCategoria } from '../categorias.js';
-import { issue } from './ayudantes.js';
-
-const nombres = (lista) => lista.map(({ id }) => id);
+import { issue, nombres } from './ayudantes.js';
 
 test('a una petición, solo las categorías de petición, cada una con su nombre de Remedy', () => {
   const categorias = categoriasPara(issue('INC1', { service: 'USER_SERVICE_REQUEST' }));

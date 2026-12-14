@@ -1,11 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pedir } from '../../../shared/pruebas/ayudantes.js';
-import { fotoCon, issue, plataformaFalsa, servirComo } from '../../compartido/pruebas/ayudantes.js';
-import { rutaSugerirCategoria } from '../rutas.js';
+import { issue } from '../../compartido/pruebas/ayudantes.js';
+import { servirCon } from './ayudantes.js';
 import { CON_DIAGNOSTICO } from './constantes.js';
-
-const servirCon = async (t, issues, preguntar) => servirComo(t, rutaSugerirCategoria({ foto: fotoCon(t, issues), platform: plataformaFalsa({ platform_issue_claims: [], platform_issue_notes: [] }), preguntar }));
 
 test('propone la categoría de una issue mía y abierta, y aunque se pida dos veces a la vez, pregunta una sola', async (t) => {
   let preguntas = 0;

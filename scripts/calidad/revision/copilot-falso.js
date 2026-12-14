@@ -1,9 +1,8 @@
-import { enLinea, enTrama, entrar, leerLineas, leerTramas } from './ayudantes-copilot.js';
+import { enLinea, enTrama, entrar, leerLineas, leerTramas, salir } from './ayudantes-copilot.js';
 import { propuestaDe } from './ayudantes-guion.js';
 import { CODIGO_FALSO, ESPERA_DE_LA_ENTRADA_MS } from './constantes.js';
 
 const [modo] = process.argv.slice(2);
-const salir = () => process.exit();
 let leido = '';
 
 process.stdin.on('data', (trozo) => { leido += trozo; });
