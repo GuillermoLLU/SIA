@@ -12,7 +12,6 @@ export const COMPANEROS = [
 ];
 export const TRASPASADA = { ok: true };
 export const RUTAS_DEL_BRIDGE = {
-  'GET /api/issues/teammates': () => ({ status: 200, body: { teammates: COMPANEROS } }),
   'POST /api/issues/INC%201%2Fx/transfer': () => ({ status: 200, body: TRASPASADA }),
   'POST /api/issues/INC2/transfer': () => ({ status: 403, body: { error: 'Solo puedes traspasar tus incidencias.' } }),
 };

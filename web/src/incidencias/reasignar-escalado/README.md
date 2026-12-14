@@ -15,11 +15,9 @@ Reasignar el escalado de otro compañero (#136), desde Seguimiento · Equipo («
 
 - El bridge: `GET /api/issues/teammates` ([listar-companeros](../../../../server/incidencias/listar-companeros/)), `POST /api/issues/:id/take` ([pasar-a-mi-mesa](../../../../server/incidencias/pasar-a-mi-mesa/)) y `POST /api/issues/:id/notes` ([anotar-issue](../../../../server/incidencias/anotar-issue/)), por el cliente que le pasa la app.
 - Del navegador: `FormData`.
-- Compartido de incidencias ([compartido](../compartido/)): la ruta de la issue y la nota en el bridge (`ayudantes-bridge.js`), el origen del escalado y quién lo conoce (`ayudantes-origen.js`), el aviso de lo que falta y los campos de la ventana (`ayudantes-ventana.js`) y el fondo y los estilos del formulario de las ventanas (`ventana.css`).
+- Compartido de incidencias ([compartido](../compartido/)): los compañeros, la ruta de la issue y la nota en el bridge (`ayudantes-bridge.js`), el origen del escalado y quién lo conoce (`ayudantes-origen.js`), el aviso de lo que falta y los campos de la ventana (`ayudantes-ventana.js`) y el fondo y los estilos del formulario de las ventanas (`ventana.css`).
 - Compartido global: `ui/html.js` (`esc`), `ui/picker.js` (`peoplePicker`, `openPicker` y `closePickers`) y `ui/dialog.js` (`onEscape`).
 - Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado), `ayudantes-red.js` (el bridge falso por red) y `ayudantes-marcas.js` (`conMarca`), y `ui/api.js` (`createApi`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), que deja la foto con el escalado de otro en el workspace del bridge, y `ayudantes-marcas.js`.
-
-Cómo se piden los compañeros es una copia del de [traspasar-issue](../traspasar-issue/), que lo usa igual.
 
 Las pruebas encuentran cada pieza por su marca `data-marca` (`ventana-de-reasignar`, `motivo-de-reasignar`, `reasignar`, `error-de-reasignar`) o por los `data-*` del selector; el aviso de la app, por la suya (`aviso`). El e2e no mira textos. En el e2e, el Supabase falso no da compañeros, así que prueba reasignármelo a mí; a otro compañero lo prueban las unitarias.
 

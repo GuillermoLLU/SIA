@@ -23,7 +23,6 @@ export const MUTANTES = [
   { fichero: '../ayudantes-vista.js', busca: ' === grupo', cambia: ' !== grupo', pruebas: ['./vista.test.js'] },
   { fichero: '../ayudantes-vista.js', busca: ' === \'', cambia: ' !== \'', pruebas: ['./vista.test.js'] },
   { fichero: '../ayudantes-vista.js', busca: 'esc(id)', cambia: 'id', pruebas: ['./vista.test.js'] },
-  { fichero: '../ayudantes-bridge.js', busca: 'await ', cambia: '', pruebas: ['./bridge.test.js'] },
   { fichero: '../ayudantes-bridge.js', busca: 'deLaIssue(id)}/transfer', cambia: 'deLaIssue(null)}/transfer', pruebas: ['./bridge.test.js'] },
   { fichero: '../ayudantes-bridge.js', busca: '{ to', cambia: '{ to: null', pruebas: ['./bridge.test.js'] },
 ];

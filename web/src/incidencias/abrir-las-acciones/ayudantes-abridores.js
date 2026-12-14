@@ -3,6 +3,8 @@ import { AVISO_DEL_WAR_ROOM } from './constantes.js';
 
 export const reasignarEl = (v, id) => v.asistentes.reasignacion.abrir(escaladoDe(id, v.laMesa(), v.laIssue()), v.alCerrar);
 
+export const traspasarVariasEn = (v) => v.asistentes.varias.abrir(v.laMesa(), v.alCerrar);
+
 export const abridores = {
   resolve: (v, i) => v.asistentes.resolver.abrir(i.id, i.link, v.alCerrar),
   escalate: (v, i) => v.asistentes.escalador.abrir(i, i.link, v.alEscape),

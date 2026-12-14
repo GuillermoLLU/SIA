@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { AVISO_DEL_WAR_ROOM } from '../constantes.js';
 import { apretar, clicar, elemento, montar, nombrarCallbacks, pintarLaVentana, ventanaAbierta } from './ayudantes.js';
-import { ABRE, CERRADOS, DE_LA_MESA, ESCALADO, ISSUE } from './constantes.js';
+import { ABRE, CERRADOS, DE_LA_MESA, ESCALADO, ISSUE, MESA } from './constantes.js';
 
 for (const [clave, abre] of Object.entries(ABRE)) {
   test(`elegir «${clave}» cierra la ventana que hubiera y abre la suya con la issue abierta, y devuelve lo que devuelve al abrirse`, (t) => {
@@ -41,6 +41,12 @@ test('desde Seguimiento · Mías, traspasar abre el traspaso con esa issue de la
   const { sucesos, ventanas } = montar(t);
   ventanas.traspasar('INC5');
   assert.deepEqual(nombrarCallbacks(sucesos, ventanas), [...CERRADOS, ['abre', 'traspaso', DE_LA_MESA, 'cerrar']]);
+});
+
+test('desde la tarjeta Hoy, traspasar varias abre su ventana con la mesa', (t) => {
+  const { sucesos, ventanas } = montar(t);
+  ventanas.traspasarVarias();
+  assert.deepEqual(nombrarCallbacks(sucesos, ventanas), [...CERRADOS, ['abre', 'varias', MESA, 'cerrar']]);
 });
 
 test('desde Seguimiento · Equipo, reasignar abre la reasignación con ese escalado', (t) => {

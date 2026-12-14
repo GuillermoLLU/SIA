@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
-import { BASICA_FIJA, BORRADO, MARTA, NO_ES_TUYA, NOTA_AJENA, REGLA_INEXISTENTE, REGLA_REPETIDA } from './constantes.js';
+import { BASICA_FIJA, BORRADO, MARTA, NO_ES_TUYA, NOTA_AJENA, ORIGENES_DE_LAS_CUENTAS, PAULA, REGLA_INEXISTENTE, REGLA_REPETIDA } from './constantes.js';
 
 const dato = (valor) => ({ statusCode: 200, data: JSON.stringify(valor) });
 
-const personas = (estado) => [...estado.cuentas.map((cuenta) => cuenta.user), MARTA];
+const personas = (estado) => [...estado.cuentas.map((cuenta) => cuenta.user), MARTA, PAULA];
 
 const nombreDe = (estado, id) => personas(estado).find((persona) => persona.id === id)?.name ?? null;
 
@@ -49,7 +49,7 @@ export const borrarRegla = (estado, yo, { p_rule: id }) => {
   return BORRADO;
 };
 
-export const companeros = (estado) => dato(personas(estado).filter((persona) => persona === MARTA || persona.views.includes('issues')).map(({ id, name }) => ({ id, name, groups: ['SGA', 'SISU'] })));
+export const companeros = (estado) => dato(personas(estado).filter((persona) => [MARTA, PAULA].includes(persona) || persona.views.includes('issues')).map(({ id, name, groups = ORIGENES_DE_LAS_CUENTAS }) => ({ id, name, groups })));
 
 const tomar = (estado, issue, yo, accion) => {
   apuntar(estado, issue, accion, yo, { de: quienLaTiene(estado, issue), a: yo.id });

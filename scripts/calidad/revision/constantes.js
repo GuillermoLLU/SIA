@@ -62,6 +62,8 @@ export const DE_SERIE_FIJOS = { statusCode: 403, data: { code: '42501', message:
 export const BORRADO = { statusCode: 204 };
 export const DEL_BRIDGE = new URL('../../../server/index.js', import.meta.url);
 export const MARTA = { id: '00000000-0000-4000-8000-0000000000e3', name: 'Marta', groups: ['SGA', 'SISU'] };
+export const PAULA = { id: '00000000-0000-4000-8000-0000000000e4', name: 'Paula', groups: ['SGA'] };
+export const ORIGENES_DE_LAS_CUENTAS = ['SGA', 'SISU'];
 export const FOTOS = 'issues';
 export const NOTAS_DEL_METODO = ['[SITUACION INICIAL] El centro no puede leer etiquetas en el muelle 3.', '[RECURRENCIA] Ninguna abierta con el mismo síntoma.', '[ANTECEDENTES] Sin antecedentes ni Jira abierto.', '[ANALISIS] La PDA pierde la red al pasar por el túnel RFID.', '[DIAGNOSTICO] El punto de acceso del túnel se reinicia cada 10 minutos.'];
 export const ISSUES_DE_REVISION = [
@@ -75,9 +77,13 @@ export const ISSUES_DE_REVISION = [
   { id: 'INC000027680008', center: '101020', text: 'Lentitud al consultar stock', priority: 'MEDIUM', status: 'IN_PROGRESS', sisu: true, prio: false, dias: 2, notes: 'La consulta de stock tarda un minuto.' },
   { id: 'INC000027680009', center: '100537', text: 'Las PDA no sincronizan el inventario', priority: 'MEDIUM', status: 'PENDING', sisu: false, prio: false, dias: 4, notes: 'Las PDA no sincronizan desde la última versión.', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD', vendorTicket: 'TEC: SGAEWMSAP-4410' },
   { id: 'INC000027680010', center: '101020', text: 'Etiqueta de envío duplicada', priority: 'HIGH', status: 'PENDING', sisu: false, prio: false, dias: 6, notes: 'La etiqueta de envío sale dos veces.', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD', vendorTicket: 'TEC: WOSPAC-2087' },
+  { id: 'INC000027680011', center: '101117', text: 'Pistola de radiofrecuencia sin batería', priority: 'MEDIUM', status: 'IN_PROGRESS', sisu: true, prio: false, dias: 1, notes: 'La pistola 4 no carga.' },
+  { id: 'INC000027680012', center: '100998', text: 'Ubicación bloqueada en el pasillo 7', priority: 'LOW', status: 'ASSIGNED', sisu: false, prio: false, dias: 2, notes: 'La ubicación 07-12-3 sale bloqueada.' },
+  { id: 'INC000027680013', center: '101020', text: 'Pedido sin sincronizar con la central', priority: 'HIGH', status: 'PENDING', sisu: true, prio: false, dias: 5, notes: 'El pedido 88123 no llega a la central.', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD' },
+  { id: 'INC000027680014', center: '100813', text: 'Albarán con bultos de más', priority: 'MEDIUM', status: 'PENDING', sisu: false, prio: false, dias: 3, notes: 'El albarán suma dos bultos de más.', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD' },
 ];
 export const TRASPASOS_DE_REVISION = [['INC000027680005', 'marta', 'elena', 'Es de su centro: lo lleva ella.']];
-export const COGIDAS_DE_REVISION = [['INC000027680005', 'elena'], ['INC000027680006', 'marta'], ['INC000027680007', 'elena'], ['INC000027680008', 'marta'], ['INC000027680009', 'elena'], ['INC000027680010', 'marta']];
+export const COGIDAS_DE_REVISION = [['INC000027680005', 'elena'], ['INC000027680006', 'marta'], ['INC000027680007', 'elena'], ['INC000027680008', 'marta'], ['INC000027680009', 'elena'], ['INC000027680010', 'marta'], ['INC000027680011', 'elena'], ['INC000027680012', 'elena'], ['INC000027680013', 'elena'], ['INC000027680014', 'elena']];
 export const REGLA_REPETIDA = { statusCode: 409, data: { code: '23505', message: 'Ya hay una regla con ese nombre.' } };
 export const REGLA_INEXISTENTE = { statusCode: 404, data: { code: 'P0002', message: 'Esa regla no existe.' } };
 export const BASICA_FIJA = { statusCode: 403, data: { code: '42501', message: 'La regla básica no se borra.' } };

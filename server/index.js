@@ -108,6 +108,8 @@ import { rutaDevolverALaCola } from './incidencias/devolver-a-la-cola/rutas.js';
 import { rutaPasarAMiMesa } from './incidencias/pasar-a-mi-mesa/rutas.js';
 import { rutaTraspasarIssue } from './incidencias/traspasar-issue/rutas.js';
 import { rutaAnotarIssue } from './incidencias/anotar-issue/rutas.js';
+import { rutaTraspasarVarias } from './incidencias/traspasar-varias/rutas.js';
+import { rutaAnotarVarias } from './incidencias/anotar-varias/rutas.js';
 import { rutaEditarNota } from './incidencias/editar-nota/rutas.js';
 import { rutaAbrirResolver } from './incidencias/abrir-resolver/rutas.js';
 import { rutaResolverIssue } from './incidencias/resolver-issue/rutas.js';
@@ -337,6 +339,8 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['GET teammates', rutaListarCompaneros(platform)],
     ['GET search', rutaBuscarIssue(conLaFoto)],
     ['POST next', rutaCogerSiguiente(conLaFoto)],
+    ['POST transfer', rutaTraspasarVarias(conLaFoto)],
+    ['POST notes', rutaAnotarVarias(platform)],
     ['GET :id', rutaVerIssue(conLaFoto)],
     ['GET :id timeline', rutaVerSeguimiento(platform)],
     ['POST :id release', rutaDevolverALaCola(platform)],

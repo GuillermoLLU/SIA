@@ -65,6 +65,7 @@ import { crearEdicion } from './incidencias/editar-nota/editar-nota.js';
 import { crearSeguimiento } from './incidencias/ver-seguimiento/ver-seguimiento.js';
 import { crearDevolucion } from './incidencias/devolver-a-la-cola/devolver-a-la-cola.js';
 import { crearCogida } from './incidencias/coger-siguiente/coger-siguiente.js';
+import { crearTraspasoDeVarias } from './incidencias/traspasar-varias/traspasar-varias.js';
 import { crearCarga } from './incidencias/cargar-foto/cargar-foto.js';
 import { crearMirada } from './incidencias/mirar-los-jira/mirar-los-jira.js';
 import { crearSeguimientoDeEscalados } from './incidencias/seguir-escalados/seguir-escalados.js';
@@ -219,6 +220,7 @@ const montarLaMesa = (root) => {
   const carga = crearCarga(root, { api, avisar: toast, avisarDelFallo: toast.error, alEmpezar: () => mesa.pintar(), alCargar: () => mesa.ponerseAlDia() });
   const mirada = crearMirada(root, { api, avisar: toast, avisarDelFallo: toast.error, alMirar: () => mesa.ponerseAlDia() });
   const cogida = crearCogida(root, { api, avisar: toast, avisarDelFallo: toast.error, alCoger: () => mesa.ponerseAlDia(), abrirIssue: (id) => apertura.abrir(id) });
+  const traspasoDeVarias = crearTraspasoDeVarias(root, { api, avisar: toast, avisarDelFallo: toast.error, alAbrir: () => ventanas.traspasarVarias(), alTraspasar: () => mesa.ponerseAlDia() });
   const resolver = crearResolver(root, { api, dialogos: dialogs, avisar: toast, alResolver: () => mesa.volverConLoNuevo(ventanas.cerrar) });
   const divisor = crearDivisor(root, { avisar: toast });
   const llamada = crearLlamada(root, { api, avisar: toast, alRegistrar: seguimiento.ponerseAlDia });
@@ -227,11 +229,11 @@ const montarLaMesa = (root) => {
   const reclamacion = crearReclamacion(root, { api, avisar: toast, alAnotar: seguimiento.ponerseAlDia });
   const reasignacion = crearReasignacion(root, { api, yo: user, avisar: toast, alQuedarmela: (id) => mesa.ponerseAlDiaOVolverALaIssue(() => apertura.abrir(id)) });
   const escalador = crearEscalador(root, { api, dialogos: dialogs, avisar: toast, alEscalar: () => mesa.volverConLoNuevo(ventanas.cerrar) });
-  const ventanas = crearVentanas(root, { asistentes: { resolver, escalador, divisor, llamada, traspaso, reasignacion, contacto, reclamacion }, laIssue: () => apertura.abierta(), laMesa: () => mesa.datos(), entradasDeSeguimiento: seguimiento.entradas, avisar: toast });
+  const ventanas = crearVentanas(root, { asistentes: { resolver, escalador, divisor, llamada, traspaso, reasignacion, contacto, reclamacion, varias: traspasoDeVarias }, laIssue: () => apertura.abierta(), laMesa: () => mesa.datos(), entradasDeSeguimiento: seguimiento.entradas, avisar: toast });
   const acciones = crearAcciones(root, { avisarDelFallo: toast.error, alElegir: ventanas.elegir });
   const escalados = crearSeguimientoDeEscalados(root, { refrescar: mirada.boton, avisarDelFallo: toast.error, alElegir: () => mesa.pintar(), alReasignar: ventanas.reasignar, alTraspasar: ventanas.traspasar });
   const apertura = crearApertura(root, { api, pantalla, seguimiento, piezas: { barra: escritura.barraHtml, datos: datos.tarjetaHtml, detalle: detalleHtml, relacionadas: relacionadasHtml, cabecera: acciones.cabeceraHtml, cabeceraEscalada: acciones.cabeceraEscaladaHtml, grandes: acciones.grandesHtml }, alArrancarElChat: datos.plegar, abrirChat: (casa, issue) => montarChatDeIssue({ casa, issue: issue.id, origen: origenDe(issue), api, dialogos: dialogs, hablar, crearAdjuntar, alEntrar: openProviders }), laMesa: () => mesa.datos(), alAbrir: () => { mesa.dejarPorUnaIssue(); ventanas.cerrar(); cajaDeTraspaso.esconder(); }, avisarDelFallo: toast.error });
-  const mesa = crearMesa(root, { api, piezas: { cifras: cifrasHtml, enCurso: enCursoHtml, seguimiento: escalados.tarjetaHtml, resueltas: resueltasHtml, dia: diaHtml, fecha: carga.fechaHtml, boton: cogida.botonHtml, llamada: () => atencion.tarjeta, historico: historicoHtml, cargar: carga.botonHtml }, ocupadas: [carga.eligiendo, atencion.ocupada], alPintar: () => { apertura.cerrarElChat(); cajaDeTraspaso.esconder(); }, alVolverConLaIssue: pantalla.volverAEntrar });
+  const mesa = crearMesa(root, { api, piezas: { cifras: cifrasHtml, enCurso: enCursoHtml, seguimiento: escalados.tarjetaHtml, resueltas: resueltasHtml, dia: diaHtml, fecha: carga.fechaHtml, boton: (d) => `${cogida.botonHtml(d)}${traspasoDeVarias.botonHtml()}`, llamada: () => atencion.tarjeta, historico: historicoHtml, cargar: carga.botonHtml }, ocupadas: [carga.eligiendo, atencion.ocupada], alPintar: () => { apertura.cerrarElChat(); cajaDeTraspaso.esconder(); }, alVolverConLaIssue: pantalla.volverAEntrar });
   return { show: () => mesa.ensenar() };
 };
 const montarElBacklog = (root) => {

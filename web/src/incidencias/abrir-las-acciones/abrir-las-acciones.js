@@ -1,5 +1,5 @@
 import { alEscape, cerrar } from './ayudantes-cierre.js';
-import { alApretar, alPulsar, elegir, reasignar, traspasar } from './ayudantes-ventanas.js';
+import { alApretar, alPulsar, elegir, reasignar, traspasar, traspasarVarias } from './ayudantes-ventanas.js';
 
 export const crearVentanas = (raiz, { asistentes, laIssue, laMesa, entradasDeSeguimiento, avisar }) => {
   const v = { raiz, asistentes, laIssue, laMesa, entradasDeSeguimiento, avisar, apretoDentro: false };
@@ -11,6 +11,7 @@ export const crearVentanas = (raiz, { asistentes, laIssue, laMesa, entradasDeSeg
     elegir: (clave) => elegir(v, clave),
     traspasar: (id) => traspasar(v, id),
     reasignar: (id) => reasignar(v, id),
+    traspasarVarias: () => traspasarVarias(v),
     cerrar: v.alCerrar,
   };
 };

@@ -6,7 +6,7 @@ import path from 'node:path';
 import { haceDias, issueDeRevision, minutoDe, ponerFotoDeRevision } from '../ayudantes-foto.js';
 import { nuevasCuentas } from '../ayudantes.js';
 import { conSesiones } from './ayudantes.js';
-import { AHORA_DE_REVISION, ELENA_ID, LUIS_ID, MARTA_ID, REGLA_DE_SERIE } from './constantes.js';
+import { AHORA_DE_REVISION, ELENA_ID, LUIS_ID, MARTA_ID, PAULA_ID, REGLA_DE_SERIE } from './constantes.js';
 
 test('la hora al minuto, como en la foto de Remedy', () => assert.deepEqual([minutoDe(new Date('2026-01-02T03:04:59')), haceDias(AHORA_DE_REVISION, 1), haceDias(AHORA_DE_REVISION, 0, 10)], ['2026-01-02 03:04', '2026-12-02 09:00', '2026-12-03 09:50']));
 
@@ -22,17 +22,17 @@ test('la foto de la revisión y su Jira de prueba quedan en el workspace del bri
   t.after(() => fs.rmSync(casa, { recursive: true }));
   ponerFotoDeRevision(casa, AHORA_DE_REVISION);
   const foto = JSON.parse(fs.readFileSync(path.join(casa, 'issues', 'foto.json'), 'utf8'));
-  assert.deepEqual([foto.taken, foto.issues.length, foto.issues.filter(({ status }) => status === 'ASSIGNED').length, JSON.parse(fs.readFileSync(path.join(casa, 'issues', 'jira-prueba.json'), 'utf8'))], [AHORA_DE_REVISION.toISOString(), 10, 4, { 'SISUPAC-9211': { state: 'resolved', at: '2026-12-03 09:30' } }]);
+  assert.deepEqual([foto.taken, foto.issues.length, foto.issues.filter(({ status }) => status === 'ASSIGNED').length, JSON.parse(fs.readFileSync(path.join(casa, 'issues', 'jira-prueba.json'), 'utf8'))], [AHORA_DE_REVISION.toISOString(), 14, 5, { 'SISUPAC-9211': { state: 'resolved', at: '2026-12-03 09:30' } }]);
 });
 
 test('lo de las issues pide sesión', async () => assert.deepEqual(await (await conSesiones(nuevasCuentas())).sinSesion('platform_issue_claims'), { status: 401, cuerpo: { message: 'JWT inválido' } }));
 
-test('lo cogido de serie: tres de Elena y tres de Marta, que no entra', async () => {
+test('lo cogido de serie: siete de Elena y tres de Marta, que no entra', async () => {
   const { cuerpo } = await (await conSesiones(nuevasCuentas())).comoElena('platform_issue_claims');
-  assert.deepEqual(cuerpo.map(({ issue_id: issue, user_id: quien, user_name: nombre }) => [issue, quien, nombre]), [['INC000027680005', ELENA_ID, 'Elena'], ['INC000027680006', MARTA_ID, 'Marta'], ['INC000027680007', ELENA_ID, 'Elena'], ['INC000027680008', MARTA_ID, 'Marta'], ['INC000027680009', ELENA_ID, 'Elena'], ['INC000027680010', MARTA_ID, 'Marta']]);
+  assert.deepEqual(cuerpo.map(({ issue_id: issue, user_id: quien, user_name: nombre }) => [issue, quien, nombre]), [['INC000027680005', ELENA_ID, 'Elena'], ['INC000027680006', MARTA_ID, 'Marta'], ['INC000027680007', ELENA_ID, 'Elena'], ['INC000027680008', MARTA_ID, 'Marta'], ['INC000027680009', ELENA_ID, 'Elena'], ['INC000027680010', MARTA_ID, 'Marta'], ['INC000027680011', ELENA_ID, 'Elena'], ['INC000027680012', ELENA_ID, 'Elena'], ['INC000027680013', ELENA_ID, 'Elena'], ['INC000027680014', ELENA_ID, 'Elena']]);
 });
 
-test('el equipo de Issues: quien tiene la vista y Marta', async () => assert.deepEqual((await (await conSesiones(nuevasCuentas())).comoElena('platform_issue_teammates')).cuerpo, [{ id: ELENA_ID, name: 'Elena', groups: ['SGA', 'SISU'] }, { id: MARTA_ID, name: 'Marta', groups: ['SGA', 'SISU'] }]));
+test('el equipo de Issues: quien tiene la vista, con los dos orígenes, y Marta y Paula, con los suyos', async () => assert.deepEqual((await (await conSesiones(nuevasCuentas())).comoElena('platform_issue_teammates')).cuerpo, [{ id: ELENA_ID, name: 'Elena', groups: ['SGA', 'SISU'] }, { id: MARTA_ID, name: 'Marta', groups: ['SGA', 'SISU'] }, { id: PAULA_ID, name: 'Paula', groups: ['SGA'] }]));
 
 test('las reglas: la básica primero; se crean, se cambian y se borran, sin repetir nombre ni tocar la básica', async () => {
   const { comoElena } = await conSesiones(nuevasCuentas());
