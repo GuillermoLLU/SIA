@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { avisoAlGuardar, cifrasDe, esTelefono, faltaParaGuardar, listaParaGuardar, notaDeLlamada } from '../ayudantes-reglas.js';
-import { MIN_CIFRAS, NO_ES_UN_TELEFONO } from '../constantes.js';
+import { avisoAlGuardar, cifrasDe, esTelefono, faltaParaGuardar, loQueFalta, notaDeLlamada } from '../ayudantes-reglas.js';
+import { FALTA_EL_TELEFONO, FALTA_LO_HABLADO, MIN_CIFRAS, NO_ES_UN_TELEFONO } from '../constantes.js';
 
 test('las cifras de un texto son solo sus dígitos', () => {
   assert.deepEqual([cifrasDe('INC 0000-2768 a'), cifrasDe(''), cifrasDe('abc')], ['00002768', '', '']);
@@ -13,14 +13,15 @@ test('un teléfono necesita al menos cinco cifras y puede llevar prefijo, espaci
   assert.equal(MIN_CIFRAS, 5);
 });
 
-test('se puede guardar con teléfono y con lo que se habló, sin contar los espacios', () => {
+test('lo que falta para guardar es el teléfono y después lo que se habló, sin contar los espacios; con los dos, nada', () => {
   assert.deepEqual([
-    listaParaGuardar({ phone: '600111222', comment: 'Hola' }),
-    listaParaGuardar({ phone: '', comment: '' }),
-    listaParaGuardar({ phone: ' \n ', comment: 'Hola' }),
-    listaParaGuardar({ phone: '600111222', comment: ' \t ' }),
-    listaParaGuardar({ phone: 'abc', comment: 'x' }),
-  ], [true, false, false, false, true]);
+    loQueFalta({ phone: '600111222', comment: 'Hola' }),
+    loQueFalta({ phone: '', comment: '' }),
+    loQueFalta({ phone: ' \n ', comment: 'Hola' }),
+    loQueFalta({ phone: '600111222', comment: ' \t ' }),
+    loQueFalta({ phone: 'abc', comment: 'x'.repeat(4001) }),
+  ], ['', FALTA_EL_TELEFONO, FALTA_EL_TELEFONO, FALTA_LO_HABLADO, '']);
+  assert.deepEqual([FALTA_EL_TELEFONO, FALTA_LO_HABLADO], ['Falta: el teléfono.', 'Falta: lo que se habló.']);
 });
 
 test('al guardar, el teléfono tiene que valer', () => {

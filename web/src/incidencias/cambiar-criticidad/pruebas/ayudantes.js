@@ -39,3 +39,5 @@ export const enviar = (f) => {
 };
 
 export const apagado = (f) => f.querySelector(conMarca('guardar-la-criticidad')).disabled;
+
+export const falta = (f) => f.querySelector(conMarca('falta-para-guardar-la-criticidad')).textContent;

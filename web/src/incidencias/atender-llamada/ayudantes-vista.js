@@ -5,7 +5,7 @@ import { cifrasDe } from './ayudantes-reglas.js';
 import { recientesHtml } from './ayudantes-vista-notas.js';
 import { TELEFONO } from './constantes-iconos.js';
 import { ESTADO } from '../compartido/constantes.js';
-import { CRITICIDADES, ENLACE_WEB } from './constantes.js';
+import { CRITICIDADES, ENLACE_WEB, FALTA_EL_TELEFONO } from './constantes.js';
 
 const numeroMarcado = (id, cifras) => {
   const en = id.lastIndexOf(cifras);
@@ -64,7 +64,7 @@ export const ventanaHtml = ({ issue: i, recientes, total, ahora }) => `<div clas
        <label class="iss-field" for="inc-f-phone"><span>Teléfono</span><input id="inc-f-phone" name="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="El número desde el que llaman" data-marca="telefono-del-centro" /></label>
        <label class="iss-field" for="inc-f-comment"><span>Lo que se habló</span><textarea id="inc-f-comment" name="comment" rows="4" placeholder="Qué pide el centro y qué le has dicho…" data-marca="lo-que-se-hablo"></textarea></label>
        <p class="iss-act-err" data-marca="error-de-la-llamada-del-centro" hidden></p>
-       <footer><button type="button" class="lab-btn" data-incoming-cancel>Cancelar</button><span class="inc-unsaved" data-marca="cambios-sin-guardar" hidden>Cambios sin guardar</span><button type="submit" class="lab-btn primary" data-marca="guardar-la-llamada" disabled>Guardar llamada</button></footer>
+       <footer><button type="button" class="lab-btn" data-incoming-cancel>Cancelar</button><span class="inc-falta" data-marca="falta-para-guardar">${FALTA_EL_TELEFONO}</span><span class="inc-unsaved" data-marca="cambios-sin-guardar" hidden>Cambios sin guardar</span><button type="submit" class="lab-btn primary" data-marca="guardar-la-llamada" disabled>Guardar llamada</button></footer>
       </div>
      </div>
     </div>

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { asentar, pulsar, tecla } from '../../../ui/pruebas/ayudantes-dom.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
-import { NO_ES_UN_TELEFONO, NO_SE_GUARDO } from '../constantes.js';
+import { FALTA_EL_TELEFONO, FALTA_LO_HABLADO, NO_ES_UN_TELEFONO, NO_SE_GUARDO } from '../constantes.js';
 import { abrirLaVentana, clicar, criticidad, elegirCriticidad, error, guardar, montar, rellenar, resultadoAbierto } from './ayudantes.js';
 import { ID, LO_HABLADO, TELEFONO } from './constantes.js';
 
@@ -39,18 +39,19 @@ test('«Guardar llamada» se enciende solo con teléfono y con lo que se habló,
   const ventana = await abrirLaVentana(t, m);
   const boton = () => ventana.querySelector(conMarca('guardar-la-llamada'));
   const antes = m.llamadas.length;
-  assert.equal(boton().disabled, true);
+  const falta = () => ventana.querySelector(conMarca('falta-para-guardar')).textContent;
+  assert.deepEqual([boton().disabled, falta()], [true, FALTA_EL_TELEFONO]);
   rellenar(ventana, 'telefono-del-centro', '1234');
-  assert.equal(boton().disabled, true);
+  assert.deepEqual([boton().disabled, falta()], [true, FALTA_LO_HABLADO]);
   rellenar(ventana, 'lo-que-se-hablo', '   ');
-  assert.equal(boton().disabled, true);
+  assert.deepEqual([boton().disabled, falta()], [true, FALTA_LO_HABLADO]);
   rellenar(ventana, 'lo-que-se-hablo', ' Hola ');
-  assert.equal(boton().disabled, false);
+  assert.deepEqual([boton().disabled, falta()], [false, '']);
   assert.deepEqual([guardar(ventana).defaultPrevented, error(ventana)], [true, NO_ES_UN_TELEFONO]);
   await asentar();
   assert.equal(m.llamadas.length - antes, 0);
   rellenar(ventana, 'telefono-del-centro', ' ');
-  assert.deepEqual([error(ventana), boton().disabled], [null, true]);
+  assert.deepEqual([error(ventana), boton().disabled, falta()], [null, true, FALTA_EL_TELEFONO]);
 });
 
 test('cambiar la criticidad en su desplegable la marca como cambiada y avisa de cambios sin guardar; volver a la de antes lo quita', async (t) => {

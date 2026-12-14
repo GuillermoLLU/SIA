@@ -28,3 +28,5 @@ export const cambiosEnviados = (pagina) => {
   pagina.on('request', (peticion) => { if (peticion.method() !== 'GET') rutas.push(peticion.url()); });
   return rutas;
 };
+
+export const guardarApagado = (pagina) => Promise.all([pagina.isDisabled(conMarca('guardar-la-criticidad')), pagina.isVisible(conMarca('falta-para-guardar-la-criticidad'))]);

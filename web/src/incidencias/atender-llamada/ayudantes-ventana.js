@@ -6,7 +6,7 @@ import { anotarEnElBridge } from '../compartido/ayudantes-bridge.js';
 import { camposDe, mostrarError } from '../compartido/ayudantes-ventana.js';
 import { verEnElBridge } from './ayudantes-bridge.js';
 import { recientesDe } from './ayudantes-notas.js';
-import { avisoAlGuardar, faltaParaGuardar, listaParaGuardar, notaDeLlamada } from './ayudantes-reglas.js';
+import { avisoAlGuardar, faltaParaGuardar, loQueFalta, notaDeLlamada } from './ayudantes-reglas.js';
 import { notaAbiertaHtml, notaPlegadaHtml } from './ayudantes-vista-notas.js';
 import { ventanaHtml } from './ayudantes-vista.js';
 import { BUSCADOR, NO_SE_GUARDO } from './constantes.js';
@@ -80,8 +80,10 @@ const marcarLaCriticidad = (l, f, valor) => {
 
 const alEscribir = (l, ventana, evento) => {
   const f = ventana.querySelector('[data-incoming-form]');
+  const falta = loQueFalta(camposDe(f));
   ventana.querySelector('.iss-act-err').hidden = true;
-  f.querySelector('[type=submit]').disabled = !listaParaGuardar(camposDe(f));
+  f.querySelector('[data-marca="falta-para-guardar"]').textContent = falta;
+  f.querySelector('[type=submit]').disabled = Boolean(falta);
   if (evento.target.name === 'priority') marcarLaCriticidad(l, f, evento.target.value);
 };
 

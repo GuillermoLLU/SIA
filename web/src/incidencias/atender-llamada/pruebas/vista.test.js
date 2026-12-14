@@ -43,7 +43,7 @@ test('la ventana: el detalle de la issue, escapado, con su enlace a Remedy, la c
   assert.match(html, /Últimas notas <span class="iss-low">· 0<\/span><\/h4>\s*<p class="inc-none">Todavía no hay notas.<\/p>/);
   assert.match(html, /<input id="inc-f-phone" name="phone" type="tel"[^>]*data-marca="telefono-del-centro"/);
   assert.match(html, /<textarea id="inc-f-comment" name="comment"[^>]*data-marca="lo-que-se-hablo"><\/textarea>/);
-  assert.match(html, /<span class="inc-unsaved" data-marca="cambios-sin-guardar" hidden>Cambios sin guardar<\/span><button type="submit" class="lab-btn primary" data-marca="guardar-la-llamada" disabled>Guardar llamada<\/button>/);
+  assert.match(html, /<span class="inc-falta" data-marca="falta-para-guardar">Falta: el teléfono\.<\/span><span class="inc-unsaved" data-marca="cambios-sin-guardar" hidden>Cambios sin guardar<\/span><button type="submit" class="lab-btn primary" data-marca="guardar-la-llamada" disabled>Guardar llamada<\/button>/);
 });
 
 test('la ventana sin enlace web a Remedy enseña el número sin enlace: ni vacío ni otra cosa que http o https', () => {

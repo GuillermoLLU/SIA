@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
-import { apagado, elegir, enviar, escribir, montar } from './ayudantes.js';
+import { apagado, elegir, enviar, escribir, falta, montar } from './ayudantes.js';
+import { FALTA_EL_MOTIVO, FALTA_OTRA_CRITICIDAD } from '../constantes.js';
 import { MOTIVO } from './constantes.js';
 
 test('abrir pinta la ventana con su issue, la criticidad que tiene elegida, el motivo vacío y Guardar apagado', (t) => {
@@ -10,17 +11,18 @@ test('abrir pinta la ventana con su issue, la criticidad que tiene elegida, el m
   assert.deepEqual([...f().querySelectorAll('[data-pick-opt]')].map((o) => [o.dataset.pickOpt, o.getAttribute('aria-selected')]), [['CRITICAL', 'false'], ['HIGH', 'true'], ['MEDIUM', 'false'], ['LOW', 'false']]);
 });
 
-test('Guardar se enciende solo con otra criticidad y el motivo; volver a la que tenía o borrar el motivo lo apaga', (t) => {
+test('Guardar se enciende solo con otra criticidad y el motivo, y si no, dice qué falta; volver a la que tenía o borrar el motivo lo apaga', (t) => {
   const { f } = montar(t);
+  assert.deepEqual([apagado(f()), falta(f())], [true, FALTA_OTRA_CRITICIDAD]);
   escribir(f(), MOTIVO);
-  assert.equal(apagado(f()), true);
+  assert.deepEqual([apagado(f()), falta(f())], [true, FALTA_OTRA_CRITICIDAD]);
   elegir(f(), 'CRITICAL');
-  assert.equal(apagado(f()), false);
+  assert.deepEqual([apagado(f()), falta(f())], [false, '']);
   elegir(f(), 'HIGH');
-  assert.equal(apagado(f()), true);
+  assert.deepEqual([apagado(f()), falta(f())], [true, FALTA_OTRA_CRITICIDAD]);
   elegir(f(), 'LOW');
   escribir(f(), '   ');
-  assert.equal(apagado(f()), true);
+  assert.deepEqual([apagado(f()), falta(f())], [true, FALTA_EL_MOTIVO]);
 });
 
 test('guardar cierra y avisa de que el cambio de criticidad queda pendiente en Remedy', (t) => {

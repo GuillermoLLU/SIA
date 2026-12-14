@@ -1,11 +1,14 @@
 import { CRITICIDAD } from '../compartido/constantes.js';
-import { MIN_CIFRAS, NO_ES_UN_TELEFONO, TELEFONO_ENTERO } from './constantes.js';
+import { FALTA_EL_TELEFONO, FALTA_LO_HABLADO, MIN_CIFRAS, NO_ES_UN_TELEFONO, TELEFONO_ENTERO } from './constantes.js';
 
 export const cifrasDe = (texto) => texto.replaceAll(/\D/g, '');
 
 export const esTelefono = (texto) => TELEFONO_ENTERO.test(texto.trim()) && cifrasDe(texto).length >= MIN_CIFRAS;
 
-export const listaParaGuardar = ({ phone, comment }) => /\S/.test(phone) && /\S/.test(comment);
+export const loQueFalta = ({ phone, comment }) => {
+  if (!/\S/.test(phone)) return FALTA_EL_TELEFONO;
+  return /\S/.test(comment) ? '' : FALTA_LO_HABLADO;
+};
 
 export const faltaParaGuardar = ({ phone }) => (esTelefono(phone) ? undefined : NO_ES_UN_TELEFONO);
 

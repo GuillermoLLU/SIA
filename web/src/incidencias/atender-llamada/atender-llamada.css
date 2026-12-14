@@ -59,6 +59,8 @@
 .inc-call .iss-field textarea { min-height: 96px; }
 .inc-call footer { display: flex; justify-content: flex-end; gap: 8px; }
 .inc-call footer [data-incoming-cancel] { margin-right: auto; }
+.inc-falta { align-self: center; font-size: 12px; color: var(--text-low); }
+.inc-falta:empty { display: none; }
 .inc-unsaved { align-self: center; margin-right: 6px; font-size: 12px; font-weight: 600; color: var(--warning); }
 .inc-unsaved[hidden] { display: none; }
 .nt-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; font-size: 13px; }

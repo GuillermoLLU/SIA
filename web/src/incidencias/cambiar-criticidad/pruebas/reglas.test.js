@@ -1,19 +1,22 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { avisoDelCambio, listoParaGuardar } from '../ayudantes-reglas.js';
+import { avisoDelCambio, loQueFalta } from '../ayudantes-reglas.js';
+import { FALTA_EL_MOTIVO, FALTA_OTRA_CRITICIDAD } from '../constantes.js';
 
-test('se puede guardar con otra criticidad de las que hay y con el motivo, sin contar los espacios', () => {
+test('lo que falta para guardar es otra criticidad de las que hay y después el motivo, sin contar los espacios; con los dos, nada', () => {
   assert.deepEqual([
-    listoParaGuardar({ priority: 'CRITICAL', comment: 'x' }, 'HIGH'),
-    listoParaGuardar({ priority: 'LOW', comment: ' Baja ya. ' }, 'CRITICAL'),
-    listoParaGuardar({ priority: 'MEDIUM', comment: 'x'.repeat(4001) }, ''),
-    listoParaGuardar({ priority: 'HIGH', comment: 'x' }, 'HIGH'),
-    listoParaGuardar({ priority: 'CRITICAL', comment: '' }, 'HIGH'),
-    listoParaGuardar({ priority: 'CRITICAL', comment: ' \n ' }, 'HIGH'),
-    listoParaGuardar({ priority: '', comment: 'x' }, 'HIGH'),
-    listoParaGuardar({ priority: 'RARA', comment: 'x' }, 'HIGH'),
-    listoParaGuardar({ priority: 'toString', comment: 'x' }, 'HIGH'),
-  ], [true, true, true, false, false, false, false, false, false]);
+    loQueFalta({ priority: 'CRITICAL', comment: 'x' }, 'HIGH'),
+    loQueFalta({ priority: 'LOW', comment: ' Baja ya. ' }, 'CRITICAL'),
+    loQueFalta({ priority: 'MEDIUM', comment: 'x'.repeat(4001) }, ''),
+    loQueFalta({ priority: 'HIGH', comment: 'x' }, 'HIGH'),
+    loQueFalta({ priority: 'CRITICAL', comment: '' }, 'HIGH'),
+    loQueFalta({ priority: 'CRITICAL', comment: ' \n ' }, 'HIGH'),
+    loQueFalta({ priority: '', comment: 'x' }, 'HIGH'),
+    loQueFalta({ priority: 'RARA', comment: 'x' }, 'HIGH'),
+    loQueFalta({ priority: 'toString', comment: 'x' }, 'HIGH'),
+    loQueFalta({ priority: 'HIGH', comment: '' }, 'HIGH'),
+  ], ['', '', '', FALTA_OTRA_CRITICIDAD, FALTA_EL_MOTIVO, FALTA_EL_MOTIVO, FALTA_OTRA_CRITICIDAD, FALTA_OTRA_CRITICIDAD, FALTA_OTRA_CRITICIDAD, FALTA_OTRA_CRITICIDAD]);
+  assert.deepEqual([FALTA_OTRA_CRITICIDAD, FALTA_EL_MOTIVO], ['Falta: elegir otra criticidad.', 'Falta: el motivo.']);
 });
 
 test('el aviso dice qué issue y a qué criticidad, y que su cambio está pendiente en Remedy', () => {

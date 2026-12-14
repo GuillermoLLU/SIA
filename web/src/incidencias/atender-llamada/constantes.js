@@ -14,6 +14,8 @@ export const SOLO_DE_LECTURA = {
   TOOLS: 'Herramientas',
   'MAJOR INCIDENT': 'Incidente mayor',
 };
+export const FALTA_EL_TELEFONO = 'Falta: el teléfono.';
+export const FALTA_LO_HABLADO = 'Falta: lo que se habló.';
 export const NO_ES_UN_TELEFONO = 'Ese teléfono no parece un número.';
 export const NO_SE_GUARDO = 'No se ha guardado la llamada: ';
 export const SIN_RESPUESTA = 'No responden.';
