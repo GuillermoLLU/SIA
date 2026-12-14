@@ -4,7 +4,7 @@ export const RAIZ = fileURLToPath(new URL('../../../', import.meta.url));
 export const WEB = fileURLToPath(new URL('../../../web/', import.meta.url));
 export const VITE = pathToFileURL(fileURLToPath(new URL('../../../web/node_modules/vite/dist/node/index.js', import.meta.url))).href;
 export const INSTANCIA = fileURLToPath(new URL('../../../sia-instance.json', import.meta.url));
-export const SUPABASE_FALSO = fileURLToPath(new URL('./supabase-falso.js', import.meta.url));
+export const SUPABASE_FALSO = new URL('./supabase-falso.js', import.meta.url).href;
 export const COPILOT_FALSO = new URL('./copilot-falso.js', import.meta.url);
 export const CODIGO_FALSO = 'Entrada de prueba de la revisión, sin GitHub: https://revision.invalid/copilot y REVI-SION\n';
 export const CUERPO_DE_TRAMA = /\r\n\r\n(\{.*?\})(?=Content-Length|$)/g;
