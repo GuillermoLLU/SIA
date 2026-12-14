@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { enElInformeCon, motivos, pulsar } from './ayudantes.js';
 
 test('elegir NO ANALIZADA saca por qué no se analizó; buscar otra lo esconde y deja de contar', async (t) => {
@@ -23,7 +24,7 @@ test('con NO ANALIZADA y su motivo en el borrador, vuelve elegido y a la vista',
 test('generar con NO ANALIZADA sin decir por qué no arranca: señala los motivos y dice qué falta', async (t) => {
   const { f } = await enElInformeCon(t, { category: 'NO ANALIZADA', unanalyzed: '' });
   await pulsar(f().querySelector('[data-generate]'));
-  assert.deepEqual([motivos(f()).classList.contains('blink'), motivos(f()).querySelector('.rv-ed-note').textContent, f().querySelector('[data-generate]').hidden], [true, 'Elige por qué no se analizó', false]);
+  assert.deepEqual([motivos(f()).classList.contains('blink'), motivos(f()).querySelector(conMarca('aviso-de-lo-que-falta')).textContent, f().querySelector('[data-generate]').hidden], [true, 'Elige por qué no se analizó', false]);
 });
 
 test('generar con NO ANALIZADA y su motivo arranca', async (t) => {

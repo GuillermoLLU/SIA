@@ -55,9 +55,9 @@ test('buscar otra quita la marca de sugerida', async (t) => {
 
 test('si la ventana se cierra antes de que llegue, no se toca nada', async (t) => {
   const tarda = sugerenciaQueTarda();
-  const { f, raiz } = await montar(t, { rutas: tarda.rutas });
+  const { f } = await montar(t, { rutas: tarda.rutas });
   const formulario = f();
-  raiz.querySelector('.iss-modal').remove();
+  formulario.remove();
   tarda.contestar({ category: 'operativa', reason: 'x' });
   await asentar();
   assert.deepEqual([formulario.elements.category.value, formulario.querySelector('[data-cat-suggestion]').hidden], ['', true]);

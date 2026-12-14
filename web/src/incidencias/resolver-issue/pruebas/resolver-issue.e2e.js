@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { abrirSia } from '../../../ui/pruebas/ayudantes-e2e.js';
+import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { E2E } from '../../../ui/pruebas/constantes.js';
 import { abrirResolver, borradorCuando, conCopilotFalso, contar, escribirYSeguir, ponerFoto } from './ayudantes-e2e.js';
 import { NOTA_E2E, PREGUNTA_E2E, QUIEN_RESUELVE } from './constantes.js';
@@ -17,7 +18,7 @@ test('Resolver una issue mía de la mesa: los cuatro textos, la categoría que p
   await pagina.click('[data-pick-opt="NO ANALIZADA"]');
   assert.equal(await pagina.inputValue('[data-cat-search]'), 'NO ANALIZADA');
   await pagina.click('[data-generate]');
-  await pagina.locator('[data-unanalyzed] .rv-ed-note', { hasText: 'Elige por qué no se analizó' }).waitFor();
+  await pagina.waitForSelector(`[data-unanalyzed] ${conMarca('aviso-de-lo-que-falta')}`);
   await pagina.click('[name="unanalyzed"][value="sin-logs"]');
   assert.equal((await borradorCuando(pedir, (borrador) => borrador?.unanalyzed === 'sin-logs'))?.category, 'NO ANALIZADA');
   await pagina.click('[data-generate]');
