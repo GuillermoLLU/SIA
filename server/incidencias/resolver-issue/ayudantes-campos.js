@@ -1,8 +1,8 @@
 import { conEstado } from '../../shared/con-estado.js';
 import { BORRADOR_NO_VALIDO, MAX_TEXTO, TEXTO_LARGO } from '../compartido/constantes.js';
-import { MOTIVO_FUERA, MOTIVOS_SIN_ANALIZAR } from '../compartido/constantes-categorias.js';
+import { MOTIVOS_SIN_ANALIZAR } from '../compartido/constantes-categorias.js';
 import { esObjeto } from '../compartido/es-objeto.js';
-import { CAMPOS, IDIOMAS, PASOS, SIN_IDIOMA } from './constantes-campos.js';
+import { CAMPOS, IDIOMAS, MOTIVO_FUERA, PASOS, SIN_IDIOMA } from './constantes-campos.js';
 
 export const textoDe = (valor) => {
   if (typeof valor !== 'string') throw conEstado(400, BORRADOR_NO_VALIDO);

@@ -1,9 +1,8 @@
 import { conEstado } from '../../shared/con-estado.js';
 import { conTexto } from '../compartido/con-texto.js';
-import { SIN_ANALIZAR } from '../compartido/constantes-categorias.js';
 import { conLasDelEquipo } from '../compartido/notas-del-equipo.js';
 import { notasDelMetodo, ultimaDeCada } from '../compartido/notas-del-metodo.js';
-import { FALTA_EL_MOTIVO, OBLIGATORIOS } from './constantes.js';
+import { FALTA_EL_MOTIVO, OBLIGATORIOS, SIN_ANALIZAR } from './constantes.js';
 
 export const faltanNotas = (issue, ultimas) => {
   const critica = issue.priority === 'CRITICAL';
