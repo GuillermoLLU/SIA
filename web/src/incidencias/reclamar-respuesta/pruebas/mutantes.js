@@ -1,5 +1,5 @@
 export const MUTANTES = [
-  { fichero: '../ayudantes-reglas.js', busca: '? `a ${TERCEROS[issue.reason]}` : ', cambia: '? undefined : ', pruebas: ['./reglas.test.js'] },
+  { fichero: '../ayudantes-reglas.js', busca: '? `a ${TERCERO[issue.reason]}` : ', cambia: '? undefined : ', pruebas: ['./reglas.test.js'] },
   { fichero: '../ayudantes-reglas.js', busca: ' ? ', cambia: ' && false ? ', pruebas: ['./reglas.test.js'] },
   { fichero: '../ayudantes-reglas.js', busca: ' ? ', cambia: ' || true ? ', pruebas: ['./reglas.test.js'] },
   { fichero: '../ayudantes-reglas.js', busca: 'aQuienSeReclama(issue)}:', cambia: 'aQuienSeReclama(null)}:', pruebas: ['./reglas.test.js'] },

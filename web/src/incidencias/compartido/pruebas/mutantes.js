@@ -8,6 +8,18 @@ const RO = ['./origen.test.js'];
 const FO = '../ayudantes-origen.js';
 
 export const MUTANTES = [
+  { fichero: F, busca: 'Math.max(0, Math.floor(', cambia: 'Math.max(-1, Math.floor(', pruebas: R },
+  { fichero: F, busca: 'Math.floor(', cambia: 'Math.round(', pruebas: R },
+  { fichero: F, busca: 'Math.floor(', cambia: 'Math.ceil(', pruebas: R },
+  { fichero: F, busca: '/ 86400000', cambia: '/ 3600000', pruebas: R },
+  { fichero: F, busca: "issue.modified.replace(' ', 'T')", cambia: 'issue.modified', pruebas: R },
+  { fichero: F, busca: 'dias >= 7', cambia: 'dias > 7', pruebas: R },
+  { fichero: F, busca: 'dias >= 3', cambia: 'dias > 3', pruebas: R },
+  { fichero: F, busca: "'late'", cambia: "'slow'", pruebas: R },
+  { fichero: F, busca: "'slow' : 'ok'", cambia: "'ok' : 'ok'", pruebas: R },
+  { fichero: F, busca: 'dias === 1', cambia: 'dias === 0', pruebas: R },
+  { fichero: F, busca: "'día' : 'días'", cambia: "'días' : 'días'", pruebas: R },
+  { fichero: F, busca: "if (Number.isNaN(dias)) return { nivel: 'ok', texto: '—' };", cambia: '', pruebas: R },
   { fichero: F, busca: "padStart(2, '0')", cambia: "padStart(1, '0')", pruebas: R },
   { fichero: F, busca: '(s ? `', cambia: '(!s ? `', pruebas: R },
   { fichero: F, busca: 's.slice(8, 10)', cambia: 's.slice(8, 9)', pruebas: R },
@@ -19,7 +31,7 @@ export const MUTANTES = [
   { fichero: F, busca: 'fecha.getHours()', cambia: 'fecha.getMinutes()', pruebas: R },
   { fichero: F, busca: 'fecha.getMinutes()', cambia: 'fecha.getSeconds()', pruebas: R },
   { fichero: F, busca: 'minutos < 60 ?', cambia: 'minutos <= 60 ?', pruebas: R },
-  { fichero: F, busca: 'Math.max(0, ', cambia: 'Math.max(-1, ', pruebas: R },
+  { fichero: F, busca: 'Math.max(0, Math.round(', cambia: 'Math.max(-1, Math.round(', pruebas: R },
   { fichero: F, busca: 'Math.round(minutos)', cambia: 'Math.floor(minutos)', pruebas: R },
   { fichero: F, busca: 'Math.round(minutos)', cambia: 'Math.ceil(minutos)', pruebas: R },
   { fichero: F, busca: 'minutos < 1440 ?', cambia: 'minutos <= 1440 ?', pruebas: R },

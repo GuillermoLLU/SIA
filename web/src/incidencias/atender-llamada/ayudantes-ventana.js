@@ -27,6 +27,7 @@ const alClicarEnLaVentana = (l, evento, empezoDentro) => {
   if (evento.target === evento.currentTarget && !empezoDentro()) return cerrarVentana(l);
   if (pickClick(evento.currentTarget, evento.target)) return undefined;
   if (evento.target.closest('[data-incoming-cancel]')) return cerrarVentana(l);
+  if (evento.target.closest('[data-marca="reclamar-en-la-llamada"]')) return l.alReclamar(l.issue);
   const pliegue = evento.target.closest('[data-note-fold]');
   if (pliegue && evento.detail < 2) alternar(l, pliegue.closest('[data-note-key]'));
 };
@@ -100,7 +101,7 @@ const pintarVentana = (l, { issue, timeline }) => {
   const cuerpo = l.raiz.ownerDocument.body;
   cuerpo.insertAdjacentHTML('beforeend', ventanaHtml({ issue, recientes, total, ahora: new Date() }));
   const ventana = cuerpo.lastElementChild;
-  Object.assign(l, { ventana, id: issue.id, prioridad: issue.priority, recientes });
+  Object.assign(l, { ventana, issue, id: issue.id, prioridad: issue.priority, recientes });
   cablear(l, ventana);
   ajustarNotas(ventana);
   ventana.querySelector('#inc-f-phone').focus();

@@ -2,6 +2,10 @@ const R = ['./reglas.test.js'];
 const N = ['./notas.test.js'];
 
 export const MUTANTES = [
+  { fichero: '../ayudantes-reglas.js', busca: 'TERCERO[issue.reason]', cambia: 'undefined', pruebas: R },
+  { fichero: '../ayudantes-reglas.js', busca: "motivo && motivo !== 'Escalada'", cambia: 'motivo', pruebas: R },
+  { fichero: '../ayudantes-reglas.js', busca: "motivo !== 'Escalada' ?", cambia: "motivo === 'Escalada' ?", pruebas: R },
+  { fichero: '../ayudantes-reglas.js', busca: '`Escalada · ${motivo}`', cambia: "'Escalada'", pruebas: R },
   { fichero: '../ayudantes-reglas.js', busca: '/\\D/g', cambia: '/\\d/g', pruebas: R },
   { fichero: '../ayudantes-reglas.js', busca: 'texto.trim())', cambia: 'texto)', pruebas: R },
   { fichero: '../ayudantes-reglas.js', busca: ' && cifrasDe', cambia: ' || cifrasDe', pruebas: R },

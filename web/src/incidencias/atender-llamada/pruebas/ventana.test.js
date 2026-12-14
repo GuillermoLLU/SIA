@@ -142,6 +142,14 @@ test('si la mesa ya no tiene la tarjeta cuando se guarda, se guarda igual y avis
   assert.deepEqual([m.ventana(), m.avisos.length], [null, 1]);
 });
 
+test('Reclamar pide la reclamación de la issue abierta sin cerrar la ventana ni tocar la llamada', async (t) => {
+  const m = montar(t);
+  const ventana = await abrirLaVentana(t, m);
+  const antes = m.llamadas.length;
+  clicar(ventana.querySelector(conMarca('reclamar-en-la-llamada')));
+  assert.deepEqual([m.reclamadas, m.ventana() === ventana, m.llamadas.length - antes], [[ID], true, 0]);
+});
+
 test('Cancelar cierra la ventana sin guardar', async (t) => {
   const m = montar(t);
   const ventana = await abrirLaVentana(t, m);

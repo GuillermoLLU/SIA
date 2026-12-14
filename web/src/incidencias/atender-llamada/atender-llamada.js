@@ -8,8 +8,8 @@ import './atender-llamada.css';
 import { alClicar, alEscribir, alPulsarTecla, ocupada } from './ayudantes-buscador.js';
 import { TARJETA_HTML } from './constantes-vista.js';
 
-export const crearAtenderLlamada = (raiz, { api, avisar }) => {
-  const l = { raiz, api, avisar, resultados: [], activo: 0, espera: 0, pedidas: 0, abriendo: false, ventana: null, alEscape: null };
+export const crearAtenderLlamada = (raiz, { api, avisar, alReclamar }) => {
+  const l = { raiz, api, avisar, alReclamar, resultados: [], activo: 0, espera: 0, pedidas: 0, abriendo: false, ventana: null, alEscape: null };
   raiz.addEventListener('input', (evento) => alEscribir(l, evento));
   raiz.addEventListener('keydown', (evento) => alPulsarTecla(l, evento));
   raiz.addEventListener('click', (evento) => alClicar(l, evento));

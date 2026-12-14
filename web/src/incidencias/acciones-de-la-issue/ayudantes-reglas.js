@@ -1,5 +1,5 @@
-import { MOTIVO } from '../compartido/constantes.js';
-import { DE_HABLAR_CON_EL_CENTRO, GRUPOS_DEL_MENU, TERCERO } from './constantes.js';
+import { MOTIVO, TERCERO } from '../compartido/constantes.js';
+import { DE_HABLAR_CON_EL_CENTRO, GRUPOS_DEL_MENU } from './constantes.js';
 
 export const accionesDe = (issue, mia) => [
   ...(issue.status === 'PENDING' ? ['chase', ...(mia ? [] : ['reassign'])] : ['resolve', 'escalate', ...DE_HABLAR_CON_EL_CENTRO]),
@@ -20,13 +20,4 @@ export const escaladaA = (issue) => {
 export const pendienteDesde = (issue) => {
   const ultimo = [...issue.changes].reverse().find(([, , a]) => /^pending$/i.test(a));
   return ultimo ? ultimo[0] : issue.modified;
-};
-
-const diasQuieta = (issue, ahora) => Math.max(0, Math.floor((ahora - new Date(issue.modified.replace(' ', 'T'))) / 86400000));
-
-const nivel = (dias) => (dias >= 7 ? 'late' : dias >= 3 ? 'slow' : 'ok');
-
-export const quietud = (issue, ahora) => {
-  const dias = diasQuieta(issue, ahora);
-  return { nivel: nivel(dias), texto: `${dias} ${dias === 1 ? 'día' : 'días'}` };
 };
