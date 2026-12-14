@@ -71,27 +71,27 @@ const alGuardar = (l, evento) => {
   return falta ? mostrarError(f, falta) : guardar(l, f, campos);
 };
 
-const marcarLaCriticidad = (l, f, valor) => {
-  const cambiada = valor !== l.prioridad;
-  f.querySelector('.inc-sev').className = `k-sev inc-sev ${valor}${cambiada ? ' cambiada' : ''}`;
-  f.querySelector('[data-marca="criticidad-cambiada"]').hidden = !cambiada;
-  f.querySelector('[data-marca="cambios-sin-guardar"]').hidden = !cambiada;
+const marcarLaCriticidad = (l, ventana, { target }) => {
+  if (target.name !== 'priority') return;
+  const cambiada = target.value !== l.prioridad;
+  ventana.querySelector('.inc-sev').className = `k-sev inc-sev ${target.value}${cambiada ? ' cambiada' : ''}`;
+  ventana.querySelector('[data-marca="criticidad-cambiada"]').hidden = !cambiada;
+  ventana.querySelector('[data-marca="cambios-sin-guardar"]').hidden = !cambiada;
 };
 
-const alEscribir = (l, ventana, evento) => {
-  const f = ventana.querySelector('[data-incoming-form]');
-  const falta = loQueFalta(camposDe(f));
-  ventana.querySelector('.iss-act-err').hidden = true;
-  f.querySelector('[data-marca="falta-para-guardar"]').textContent = falta;
-  f.querySelector('[type=submit]').disabled = Boolean(falta);
-  if (evento.target.name === 'priority') marcarLaCriticidad(l, f, evento.target.value);
+const decirLoQueFalta = (ventana) => {
+  const falta = loQueFalta(camposDe(ventana.querySelector('[data-incoming-form]')));
+  ventana.querySelector('[data-marca="falta-para-guardar"]').textContent = falta;
+  ventana.querySelector('[type=submit]').disabled = Boolean(falta);
 };
 
 const cablear = (l, ventana) => {
   const empezoDentro = pressStartedIn(ventana, (t) => Boolean(t.closest('.inc-form')));
   ventana.addEventListener('click', (evento) => alClicarEnLaVentana(l, evento, empezoDentro));
   ventana.addEventListener('keydown', alPulsarEnLaVentana);
-  ventana.addEventListener('input', (evento) => alEscribir(l, ventana, evento));
+  ventana.addEventListener('input', () => { ventana.querySelector('.iss-act-err').hidden = true; });
+  ventana.addEventListener('input', () => decirLoQueFalta(ventana));
+  ventana.addEventListener('input', (evento) => marcarLaCriticidad(l, ventana, evento));
   ventana.addEventListener('submit', (evento) => alGuardar(l, evento));
 };
 
