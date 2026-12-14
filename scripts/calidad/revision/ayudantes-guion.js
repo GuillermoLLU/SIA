@@ -1,6 +1,11 @@
-import { ACABADO, LO_QUE_DICE, LO_QUE_PREGUNTA, OPCIONES, PREGUNTA, USUARIO_DE_REVISION } from './constantes.js';
+import { ACABADO, LO_QUE_DICE, LO_QUE_PREGUNTA, OPCIONES, PREGUNTA, PRIMERA_CATEGORIA, PROPUESTA_DE_REVISION, USUARIO_DE_REVISION } from './constantes.js';
 
 export const cuentaDe = (conSesion) => (conSesion ? { isAuthenticated: true, login: USUARIO_DE_REVISION } : { isAuthenticated: false });
+
+export const propuestaDe = (pregunta) => {
+  const primera = pregunta.match(PRIMERA_CATEGORIA);
+  return primera ? `${primera[1]}\n${PROPUESTA_DE_REVISION}\n` : 'NINGUNA\n';
+};
 
 export const conversacionDe = (n) => ({
   eventos: [

@@ -13,6 +13,8 @@ El Copilot de la revisión es falso (`copilot-falso.js`, al principio del `PATH`
 - **Cerrar sesión** quita esa marca.
 - **Con sesión, a cada mensaje del chat le contesta con un guion fijo** (`ayudantes-guion.js`), para poder revisar la conversación: una herramienta, un texto, un bloque de dos herramientas (una falla) y una pregunta con dos opciones. Al contestarla, la da por contestada con lo elegido y acaba con un texto. Detener acaba la vuelta. Cada mensaje es una vuelta nueva, con sus propios ids.
 
+- **En modo de una sola respuesta** (`-s`, la categoría de cierre que propone la IA en Resolver) contesta con la primera categoría de la lista que se le pasa y una frase de prueba (`propuestaDe`, en `ayudantes-guion.js`); sin lista, NINGUNA.
+
 Cómo habla con el bridge está en `ayudantes-copilot.js`: por tramas (`--headless`, la cuenta y los chats) o por líneas (`--acp`, cerrar la sesión).
 
 ## Cómo se invoca

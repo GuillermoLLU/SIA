@@ -15,7 +15,7 @@ export const selectorDeCategoria = (categorias, guardado) => {
                   <input type="hidden" name="category" value="${esc(elegida)}" />
                   <input type="text" class="pick-btn" id="iss-f-category" data-cat-search data-pick-btn data-pick-label role="combobox" aria-expanded="false" aria-controls="rv-cat-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Busca o elige la categoría" value="${esc(etiquetaDeCategoria(categorias, elegida))}" />
                   <ul class="pick-list" id="rv-cat-list" role="listbox" hidden>${categorias.map((categoria) => opcionHtml(categoria, elegida)).join('')}<li class="rv-catbox-none" role="presentation" hidden>Ninguna categoría coincide</li></ul>
-                </div></div>`;
+                </div><small class="rv-cat-suggestion" data-cat-suggestion aria-live="polite" hidden></small></div>`;
 };
 
 const motivoHtml = (motivo, elegido) => `<label><input type="radio" name="unanalyzed" value="${esc(motivo.id)}"${motivo.id === elegido ? ' checked' : ''} /><span>${esc(motivo.label)}</span></label>`;

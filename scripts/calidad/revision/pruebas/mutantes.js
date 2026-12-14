@@ -12,4 +12,8 @@ export const MUTANTES = [
   { fichero: G, busca: '  ACABADO,\n', cambia: '', pruebas: R },
   { fichero: G, busca: 'choices: OPCIONES } }],', cambia: 'choices: [] } }],', pruebas: R },
   { fichero: G, busca: '`acaba-${n}`', cambia: '`acaba`', pruebas: R },
+  { fichero: G, busca: 'primera ? `', cambia: '!primera ? `', pruebas: R },
+  { fichero: G, busca: '${primera[1]}', cambia: '${primera[0]}', pruebas: R },
+  { fichero: G, busca: '${PROPUESTA_DE_REVISION}', cambia: '', pruebas: R },
+  { fichero: G, busca: ': \'NINGUNA', cambia: ': \'OTRA', pruebas: R },
 ];

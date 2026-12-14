@@ -98,3 +98,5 @@ export const LO_QUE_PREGUNTA = '¿Sigo con la revisión?';
 export const LO_QUE_DICE = 'Miro dos cosas más.';
 export const ACABADO = ['session.idle', {}];
 export const PRODUCTO_DE_REVISION = { warehouse: 'AYS ALMACÉN DE REVISIÓN', sga: 'ECOM REVISIÓN', system: 'EWMS', name: 'QA0-GESTIÓN' };
+export const PRIMERA_CATEGORIA = /^- ([^:\n]+)/m;
+export const PROPUESTA_DE_REVISION = 'Propuesta de prueba de la revisión.';

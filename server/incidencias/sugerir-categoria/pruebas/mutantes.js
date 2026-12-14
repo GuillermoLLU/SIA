@@ -1,0 +1,52 @@
+const P = '../ayudantes-pregunta.js';
+const R = '../ayudantes-respuesta.js';
+const A = '../ayudantes.js';
+const PREGUNTA = ['./pregunta.test.js'];
+const RESPUESTA = ['./respuesta.test.js'];
+const SUGERIR = ['./sugerir.test.js'];
+
+export const MUTANTES = [
+  { fichero: P, busca: "(texto ?? '')", cambia: '(texto)', pruebas: PREGUNTA },
+  { fichero: P, busca: "(texto ?? '')", cambia: "(texto && '')", pruebas: PREGUNTA },
+  { fichero: P, busca: ".replaceAll('<', '‹')", cambia: '', pruebas: PREGUNTA },
+  { fichero: P, busca: '.slice(0, MAX_DATO)', cambia: '', pruebas: PREGUNTA },
+  { fichero: P, busca: '.slice(0, MAX_DATO)', cambia: '.slice(1, MAX_DATO)', pruebas: PREGUNTA },
+  { fichero: P, busca: '${nombre}: <dato>', cambia: '${nombre}: ', pruebas: PREGUNTA },
+  { fichero: P, busca: '</dato>`', cambia: '`', pruebas: PREGUNTA },
+  { fichero: P, busca: '(CRITERIOS[id] ?', cambia: '(false ?', pruebas: PREGUNTA },
+  { fichero: P, busca: '(CRITERIOS[id] ?', cambia: '(true ?', pruebas: PREGUNTA },
+  { fichero: P, busca: ': ${CRITERIOS[id]}`', cambia: '`', pruebas: PREGUNTA },
+  { fichero: P, busca: "INSTRUCCIONES, '', 'Categorías:'", cambia: "'', 'Categorías:'", pruebas: PREGUNTA },
+  { fichero: P, busca: '...categorias.map(lineaDeCategoria), ', cambia: '', pruebas: PREGUNTA },
+  { fichero: P, busca: "dato('Título', issue.text), ", cambia: '', pruebas: PREGUNTA },
+  { fichero: P, busca: "dato('Lo que dice el centro', issue.notes), ", cambia: '', pruebas: PREGUNTA },
+  { fichero: P, busca: 'ultimas.diagnosis?.text', cambia: 'ultimas.resolution?.text', pruebas: PREGUNTA },
+  { fichero: P, busca: "dato('Resolución', ultimas.resolution?.text)", cambia: "dato('Resolución', ultimas.diagnosis?.text)", pruebas: PREGUNTA },
+  { fichero: P, busca: 'diagnosis?.', cambia: 'diagnosis.', pruebas: PREGUNTA },
+  { fichero: P, busca: 'resolution?.', cambia: 'resolution.', pruebas: PREGUNTA },
+  { fichero: P, busca: ".join('\\n')", cambia: ".join(' ')", pruebas: PREGUNTA },
+  { fichero: R, busca: ".replace(BORDES, '')", cambia: '', pruebas: RESPUESTA },
+  { fichero: R, busca: '.toUpperCase()', cambia: '', pruebas: RESPUESTA },
+  { fichero: R, busca: "[primera = '', ...resto]", cambia: '[primera, ...resto]', pruebas: RESPUESTA },
+  { fichero: R, busca: ".split('\\n')", cambia: ".split('\\r')", pruebas: RESPUESTA },
+  { fichero: R, busca: '.map((linea) => linea.trim())', cambia: '', pruebas: RESPUESTA },
+  { fichero: R, busca: '.filter(Boolean)', cambia: '', pruebas: RESPUESTA },
+  { fichero: R, busca: 'id === limpia(primera)', cambia: 'id !== limpia(primera)', pruebas: RESPUESTA },
+  { fichero: R, busca: 'id === limpia(primera)', cambia: 'id === primera', pruebas: RESPUESTA },
+  { fichero: R, busca: 'categoria ? {', cambia: 'true ? {', pruebas: RESPUESTA },
+  { fichero: R, busca: 'categoria ? {', cambia: 'false ? {', pruebas: RESPUESTA },
+  { fichero: R, busca: "resto.join(' ')", cambia: "resto.join('')", pruebas: RESPUESTA },
+  { fichero: R, busca: '.slice(0, MAX_MOTIVO)', cambia: '', pruebas: RESPUESTA },
+  { fichero: R, busca: 'category: categoria.id', cambia: 'category: primera', pruebas: RESPUESTA },
+  { fichero: R, busca: 'reason: NO_DECIDE', cambia: "reason: ''", pruebas: RESPUESTA },
+  { fichero: A, busca: 'conLasDelEquipo(issue.worklog, delEquipo)', cambia: 'issue.worklog', pruebas: SUGERIR },
+  { fichero: A, busca: 'if (!ultimas.diagnosis && !ultimas.resolution) ', cambia: 'if (false) ', pruebas: SUGERIR },
+  { fichero: A, busca: 'if (!ultimas.diagnosis && !ultimas.resolution) ', cambia: 'if (true) ', pruebas: SUGERIR },
+  { fichero: A, busca: '!ultimas.diagnosis && ', cambia: '!ultimas.diagnosis || ', pruebas: SUGERIR },
+  { fichero: A, busca: 'reason: SIN_NOTAS', cambia: "reason: ''", pruebas: SUGERIR },
+  { fichero: A, busca: '.filter(({ id }) => id !== SIN_ANALIZAR)', cambia: '', pruebas: SUGERIR },
+  { fichero: A, busca: 'categoriasPara(issue)', cambia: 'categoriasPara({})', pruebas: SUGERIR },
+  { fichero: A, busca: 'reason: SIN_IA', cambia: "reason: ''", pruebas: SUGERIR },
+  { fichero: A, busca: 'if (!enCurso.has(clave)) ', cambia: '', pruebas: SUGERIR },
+  { fichero: A, busca: '.finally(() => enCurso.delete(clave))', cambia: '', pruebas: SUGERIR },
+];

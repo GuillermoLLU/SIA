@@ -36,3 +36,5 @@ Lo que llega se valida y lo que no cuadra se rechaza en vez de arreglarlo: un ob
 - Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`pedir`), `shared/pruebas/constantes.js` (`E2E`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`: `abrirBridge`), por el de incidencias.
 
 Cómo se validan los campos de Resolver (`ayudantes-campos.js` y sus constantes) está duplicado en [guardar-borrador-de-resolver](../guardar-borrador-de-resolver/): solo lo usan las dos.
+
+NO ANALIZADA (`SIN_ANALIZAR`, en `constantes.js`) la lleva también [sugerir-categoria](../sugerir-categoria/): solo la usan las dos, así que cada una lleva la suya.
