@@ -6,11 +6,13 @@ En `check`: las notas del método por orden (situación inicial; en una crítica
 
 Las notas del equipo cuentan si son internas o públicas y llevan etiqueta; una privada no, porque no la ve el equipo. Se ponen entre las de Remedy por su hora, pasada a la de este ordenador y al minuto como las de Remedy (`compartido/notas-del-equipo.js`), así que de cada etiqueta vale la más reciente, venga de donde venga.
 
-El borrador es una ayuda: si no hay BBDD de borradores o falla, Resolver se abre sin él. Un borrador de antes del idioma, del paso o de la categoría va en español, en el paso 1 y sin categoría.
+Las categorías de cierre (`categories`) son las de su tipo de ticket, con su nombre de Remedy como id y como texto: a una petición (`USER_SERVICE_REQUEST`), las de petición; a cualquier otro tipo, las de incidencia. Da también los dos motivos de NO ANALIZADA (`reasons`) y la categorización de producto que trae de Remedy (`product`), que de momento solo se ve.
+
+El borrador es una ayuda: si no hay BBDD de borradores o falla, Resolver se abre sin él. Un borrador de antes del idioma, del paso, de la categoría o del motivo va en español, en el paso 1, sin categoría y sin motivo. Una categoría guardada que no está en la lista de su ticket (por ejemplo, una de las provisionales de antes) se descarta.
 
 | Respuesta | Cuándo |
 |---|---|
-| 200 `{ check, categories, draft }` | Es suya y está abierta |
+| 200 `{ check, categories, reasons, product, draft }` | Es suya y está abierta |
 | 404 «No existe.» | El id no es el de una issue |
 | 403 «Solo puedes resolver tus incidencias.» | No es suya |
 | 404 «Esa incidencia ya no está en la foto.» | No está en la foto |
@@ -25,7 +27,7 @@ El borrador es una ayuda: si no hay BBDD de borradores o falla, Resolver se abre
 ## De qué depende
 
 - La base de la instancia (`platform_issue_claims` y `platform_issue_notes`, las notas del equipo de la issue), por el cliente que le pasa la composición, con el JWT de quien llama.
-- Compartido de incidencias: la foto (`compartido/foto.js`, `crearFoto`, que le da la composición), la BBDD local de borradores (`compartido/borradores.js`: un SQLite en `<workspace>/issues/borradores.sqlite` de este ordenador, que abre la composición y no sale de aquí), si es suya y se puede resolver (`compartido/resoluble.js`), las notas del método (`compartido/notas-del-metodo.js`), cómo se juntan con ellas las del equipo (`compartido/notas-del-equipo.js`, `conLasDelEquipo`), las categorías de cierre (`compartido/constantes-categorias.js`) y la forma del id y su aviso (`compartido/constantes.js`).
+- Compartido de incidencias: la foto (`compartido/foto.js`, `crearFoto`, que le da la composición), la BBDD local de borradores (`compartido/borradores.js`: un SQLite en `<workspace>/issues/borradores.sqlite` de este ordenador, que abre la composición y no sale de aquí), si es suya y se puede resolver (`compartido/resoluble.js`), las notas del método (`compartido/notas-del-metodo.js`), cómo se juntan con ellas las del equipo (`compartido/notas-del-equipo.js`, `conLasDelEquipo`), las categorías de cierre de su tipo (`compartido/categorias.js`, `categoriasPara` y `comprobarCategoria`, y `compartido/constantes-categorias.js`) y la forma del id y su aviso (`compartido/constantes.js`).
 - Compartido global: `shared/http.js` (`json` y `failed`).
 - Compartido de incidencias, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`borradoresEn`, `fotoCon`, `issue`, `plataformaFalsa`, `servirComo`), `compartido/pruebas/constantes.js` (`ANA`) y el arnés de sus e2e (`compartido/pruebas/ayudantes-e2e.js`: `abrirConIncidencias`, que arranca el bridge con la foto y la instancia falsa de las issues, `plataforma-falsa.js`).
 - Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`pedir`), `shared/pruebas/constantes.js` (`E2E`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`: `abrirBridge`), por el de incidencias.

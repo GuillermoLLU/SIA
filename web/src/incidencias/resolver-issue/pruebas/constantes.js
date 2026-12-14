@@ -17,7 +17,11 @@ export const IMAGENES = [{ n: 1, name: 'cola<1>.png', type: 'image/png', size: 2
 export const GUARDADO = { at: '2026-10-28T14:20:00.000Z', note: 'Mi nota [imagen1]', what: 'Lo mío [imagen2]', how: '', prevent: 'P', category: 'operativa', lang: 'en', step: 3, images: IMAGENES };
 export const COMPLETO = { note: 'n'.repeat(400), what: 'w'.repeat(250), how: 'h'.repeat(250), prevent: 'p'.repeat(250), category: 'bug' };
 export const MITAD = { note: 'n'.repeat(200), what: 'w'.repeat(125), how: 'h [imagen1] [imagen2]', prevent: '', category: '' };
-export const INICIO = { check: COMPROBADO, categories: CATEGORIAS, draft: null };
+export const MOTIVOS = [{ id: 'sin-logs', label: 'Al ir a analizar ya no había logs' }, { id: 'sin-trazas', label: 'No hay trazas <y> no se reproduce' }];
+export const PRODUCTO = { warehouse: 'AYS ES13 <Illescas>', sga: 'ECOM ZARA ES13', system: '', name: 'QA9-GESTIÓN' };
+export const CIERRE = { categorias: CATEGORIAS, motivos: MOTIVOS, producto: PRODUCTO };
+export const INICIO = { check: COMPROBADO, categories: CATEGORIAS, reasons: MOTIVOS, product: PRODUCTO, draft: null };
+export const CON_SIN_ANALIZAR = { ...INICIO, categories: [...CATEGORIAS, { id: 'NO ANALIZADA', label: 'NO ANALIZADA' }] };
 export const AT = '2026-10-28T14:21:00.000Z';
 export const DIEZ = Array.from({ length: 10 }, (vacio, i) => ({ n: i + 1, name: `i${i}.png`, size: 1 }));
 export const QUIEN_RESUELVE = { id: 'u-lola', email: 'e2e@sia.test', name: 'Lola Pérez', views: ['issues'] };

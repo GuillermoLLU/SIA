@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { issue } from '../../compartido/pruebas/ayudantes.js';
-import { comprobarCampos, comprobarEnvio, comprobarNotas, faltanNotas } from '../ayudantes.js';
+import { comprobarCampos, comprobarEnvio, comprobarMotivo, comprobarNotas, faltanNotas } from '../ayudantes.js';
 import { DEL_EQUIPO } from '../../compartido/pruebas/constantes.js';
 import { COMPLETO, METODO } from './constantes.js';
 
@@ -40,4 +40,10 @@ test('las notas del equipo cuentan para el método y su resolución vale como no
   const delEquipo = ['SITUACION INICIAL', 'RECURRENCIA', 'ANTECEDENTES', 'ANALISIS', 'DIAGNOSTICO', 'RESOLUCION'].map((tag) => ({ ...DEL_EQUIPO, tag }));
   assert.equal(comprobarEnvio(issue('INC1'), delEquipo, { ...COMPLETO, note: '' }), undefined);
   assert.throws(() => comprobarEnvio(issue('INC1'), delEquipo.map((nota) => ({ ...nota, visibility: 'private' })), COMPLETO), { status: 409 });
+});
+
+test('NO ANALIZADA pide decir por qué; con el motivo, u otra categoría, no', () => {
+  assert.throws(() => comprobarMotivo({ category: 'NO ANALIZADA', unanalyzed: '' }), { status: 400, message: 'Falta: Por qué no se analizó' });
+  assert.deepEqual([comprobarMotivo({ category: 'NO ANALIZADA', unanalyzed: 'sin-logs' }), comprobarMotivo({ category: 'BBDD', unanalyzed: '' }), comprobarMotivo({ category: '', unanalyzed: '' })], [undefined, undefined, undefined]);
+  assert.throws(() => comprobarEnvio(issue('INC1', { worklog: METODO }), [], { ...COMPLETO, category: 'NO ANALIZADA', unanalyzed: '' }), { status: 400, message: 'Falta: Por qué no se analizó' });
 });

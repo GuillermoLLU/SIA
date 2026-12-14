@@ -3,7 +3,9 @@ import { FILA } from './constantes.js';
 
 export const fila = (cambios = {}) => ({ ...FILA, ...cambios });
 
-export const csvDe = (...filas) => [COLUMNAS.join(','), ...filas.map((campos) => COLUMNAS.map((columna) => JSON.stringify(fila(campos)[columna])).join(','))].join('\n');
+export const csvCon = (columnas, ...filas) => [columnas.join(','), ...filas.map((campos) => columnas.map((columna) => JSON.stringify(fila(campos)[columna])).join(','))].join('\n');
+
+export const csvDe = (...filas) => csvCon(COLUMNAS, ...filas);
 
 export const enTrozos = async function* (...trozos) {
   yield* trozos;

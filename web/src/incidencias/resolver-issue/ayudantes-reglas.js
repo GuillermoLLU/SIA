@@ -1,4 +1,4 @@
-import { CORTA, ETIQUETA, ETIQUETAS_DE_CAMPO, EXTRACTO, FASES, MUY_CORTA, NIVELES, PASOS, PLENO, RESUMEN, SALUDOS, ULTIMO } from './constantes.js';
+import { CORTA, ETIQUETA, ETIQUETAS_DE_CAMPO, EXTRACTO, FASES, MUY_CORTA, NIVELES, PASOS, PLENO, RESUMEN, SALUDOS, SIN_ANALIZAR, ULTIMO } from './constantes.js';
 
 const conTexto = (valor) => typeof valor === 'string' && /\S/.test(valor);
 
@@ -6,6 +6,8 @@ export const faltaEnElPaso = (n, valores) => {
   const campo = PASOS[n - 1].field;
   return conTexto(valores[campo]) ? null : ETIQUETAS_DE_CAMPO[campo];
 };
+
+export const faltaElMotivo = (valores) => valores.category === SIN_ANALIZAR && !conTexto(valores.unanalyzed);
 
 export const pasoDondeSeguir = (comprobado, guardado) => {
   if (!guardado) return 1;

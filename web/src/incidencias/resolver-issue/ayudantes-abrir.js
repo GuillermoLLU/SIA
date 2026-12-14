@@ -20,9 +20,9 @@ const empezar = (r, { check, draft }) => {
   cargarMiniaturas(r, f);
 };
 
-const ventanaHtml = (id, enlace, { check, categories, draft }) => (check.missing.length
+const ventanaHtml = (id, enlace, { check, categories, reasons, product, draft }) => (check.missing.length
   ? bloqueadoHtml(id, check)
-  : formularioHtml({ id, comprobado: check, categorias: categories, guardado: draft, enlace }));
+  : formularioHtml({ id, comprobado: check, cierre: { categorias: categories, motivos: reasons, producto: product }, guardado: draft, enlace }));
 
 export const abrir = async (r, id, enlace, alCerrar) => {
   await r.guardando;

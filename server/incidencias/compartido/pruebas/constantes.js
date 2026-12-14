@@ -17,6 +17,9 @@ export const BBDD_V1 = `CREATE TABLE resolve_drafts (user_id TEXT NOT NULL, issu
 export const BBDD_V4 = `CREATE TABLE resolve_drafts (user_id TEXT NOT NULL, issue_id TEXT NOT NULL, at TEXT NOT NULL, note TEXT, what TEXT, how TEXT, prevent TEXT, lang TEXT, step INTEGER, PRIMARY KEY (user_id, issue_id));
   INSERT INTO resolve_drafts (user_id, issue_id, at, note, lang, step) VALUES ('u', 'INC1', 'ayer', 'escrito', 'en', 3);
   PRAGMA user_version = 4;`;
+export const BBDD_V5 = `CREATE TABLE resolve_drafts (user_id TEXT NOT NULL, issue_id TEXT NOT NULL, at TEXT NOT NULL, note TEXT, what TEXT, how TEXT, prevent TEXT, lang TEXT, step INTEGER, category TEXT, PRIMARY KEY (user_id, issue_id));
+  INSERT INTO resolve_drafts (user_id, issue_id, at, note, lang, step, category) VALUES ('u', 'INC1', 'ayer', 'escrito', 'en', 3, 'BBDD');
+  PRAGMA user_version = 5;`;
 export const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 export const FOTO_FIJA = fileURLToPath(new URL('./foto.json', import.meta.url));
 export const DEL_EQUIPO = { id: 1, author_id: 'u1', author_name: 'LUIS', kind: 'note', body: 'Se cayó el servicio de colas', visibility: 'internal', tag: 'DIAGNOSTICO', created_at: new Date(2026, 9, 28, 11, 20, 59).toISOString(), edited_at: null };

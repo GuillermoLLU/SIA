@@ -2,7 +2,7 @@ import { esc } from '../../ui/html.js';
 import { loaderHtml } from '../../ui/loader.js';
 import { etiquetaDeCategoria, fasesPara, pesoDe, resumenDe, saludo } from './ayudantes-reglas.js';
 import { DESHACER, FICHERO, IMAGEN, PDF, ZIP } from './constantes-iconos.js';
-import { ESTILO_DEL_PDF, FASES_DE_CIERRE, IDIOMAS, RELLENO, TEXTOS_DEL_INFORME } from './constantes.js';
+import { ESTILO_DEL_PDF, FASES_DE_CIERRE, IDIOMAS, PRODUCTO, RELLENO, SIN_ANALIZAR, TEXTOS_DEL_INFORME } from './constantes.js';
 
 const idiomasHtml = (guardado) => `<fieldset class="iss-lang"><legend>Idioma del mensaje</legend>${IDIOMAS.map((idioma) => `<label><input type="radio" name="lang" value="${idioma.key}"${(guardado?.lang ?? 'es') === idioma.key ? ' checked' : ''} /><span>${idioma.label}</span></label>`).join('')}</fieldset>`;
 
@@ -18,12 +18,23 @@ export const selectorDeCategoria = (categorias, guardado) => {
                 </div></div>`;
 };
 
-export const panelDeGenerar = (categorias, guardado) => `<div class="rv-gen" data-gen>
+const motivoHtml = (motivo, elegido) => `<label><input type="radio" name="unanalyzed" value="${esc(motivo.id)}"${motivo.id === elegido ? ' checked' : ''} /><span>${esc(motivo.label)}</span></label>`;
+
+export const motivosHtml = (motivos, guardado) => {
+  const abierto = guardado?.category === SIN_ANALIZAR;
+  return `<fieldset class="rv-unanalyzed" data-unanalyzed${abierto ? '' : ' hidden disabled'}><legend>¿Por qué no se analizó?</legend>${motivos.map((motivo) => motivoHtml(motivo, guardado?.unanalyzed)).join('')}</fieldset>`;
+};
+
+export const productoHtml = (producto) => `<div class="rv-gen-row"><span>Categorización de producto</span><dl class="rv-product" data-product>${PRODUCTO.map(([clave, nombre]) => `<dt>${nombre}</dt><dd>${esc(producto?.[clave] || '—')}</dd>`).join('')}</dl></div>`;
+
+export const panelDeGenerar = ({ categorias, motivos, producto }, guardado) => `<div class="rv-gen" data-gen>
             <section class="rv-gen-sum"><h4>Lo que has escrito</h4><ol data-summary></ol></section>
             <section class="rv-gen-opts">
               <h4 class="rv-gen-title">Preparar el informe</h4>
               <div class="rv-gen-row"><span>Idioma del mensaje al centro</span>${idiomasHtml(guardado)}</div>
               ${selectorDeCategoria(categorias, guardado)}
+              ${motivosHtml(motivos, guardado)}
+              ${productoHtml(producto)}
               <div class="rv-gen-row rv-gen-grow"><span>Otros archivos</span>
                 <label class="rv-gen-files"><input type="file" multiple data-extra />${FICHERO}<b>Añadir archivos</b><small>Opcional · informes, zips…</small></label>
                 <ul class="rv-extras" data-extra-list></ul></div>

@@ -29,7 +29,9 @@ for (const [caso, ruta, issues, cuerpo, respuesta] of [
   ['sin las notas del método', 'INC1', [issue('INC1', { assignee: 'ANA LOPEZ' })], COMPLETO, { status: 409, body: { error: 'Para escribir la nota de cierre faltan las notas: Situación inicial, Recurrencia, Antecedentes, Análisis, Diagnóstico.' } }],
   ['sin lo que se hará para que no se repita', 'INC1', [issue('INC1', { assignee: 'ANA LOPEZ', worklog: METODO })], { ...COMPLETO, prevent: ' ' }, { status: 400, body: { error: 'Falta: ¿Qué se hará para que no se repita?' } }],
   ['sin la categoría de cierre', 'INC1', [issue('INC1', { assignee: 'ANA LOPEZ', worklog: METODO })], { ...COMPLETO, category: '' }, { status: 400, body: { error: 'Falta: Categoría de cierre' } }],
-  ['con una categoría que no está en la lista', 'INC1', [issue('INC1', { assignee: 'ANA LOPEZ', worklog: METODO })], { ...COMPLETO, category: 'otra' }, { status: 400, body: { error: 'Esa categoría no está en la lista.' } }],
+  ['con una categoría que no está en la lista', 'INC1', [issue('INC1', { assignee: 'ANA LOPEZ', worklog: METODO })], { ...COMPLETO, category: 'otra' }, { status: 400, body: { error: 'Esa categoría no está en la lista de este ticket.' } }],
+  ['con una categoría de petición en una incidencia', 'INC1', [issue('INC1', { assignee: 'ANA LOPEZ', worklog: METODO, service: 'USER_SERVICE_RESTORATION' })], { ...COMPLETO, category: 'USUARIOS' }, { status: 400, body: { error: 'Esa categoría no está en la lista de este ticket.' } }],
+  ['NO ANALIZADA sin decir por qué', 'INC1', [issue('INC1', { assignee: 'ANA LOPEZ', worklog: METODO })], { ...COMPLETO, category: 'NO ANALIZADA' }, { status: 400, body: { error: 'Falta: Por qué no se analizó' } }],
   ['un cuerpo que no es JSON', 'INC1', [issue('INC1')], '{', { status: 400, body: { error: 'Lo enviado no es JSON válido.' } }],
 ]) {
   test(`${caso} no se resuelve`, async (t) => {
@@ -42,4 +44,10 @@ test('con las notas del método escritas en SIA, se resuelve', async (t) => {
   const platform = plataformaFalsa({ platform_issue_claims: [], platform_issue_notes: ['SITUACION INICIAL', 'RECURRENCIA', 'ANTECEDENTES', 'ANALISIS', 'DIAGNOSTICO'].map((tag) => ({ ...DEL_EQUIPO, tag })) });
   const url = await servirComo(t, rutaResolverIssue({ foto: fotoCon(t, [issue('INC1', { assignee: 'ANA LOPEZ' })]), platform, borradores: null }));
   assert.deepEqual([await pedir(`${url}/INC1/resolve`, 'POST', COMPLETO), platform.llamadas.at(-1).slice(1)], [{ status: 200, body: { ok: true, sent: false } }, ['platform_issue_notes', { p_issue: 'INC1' }]]);
+});
+
+test('una petición se resuelve con una categoría de petición, y NO ANALIZADA, diciendo por qué', async (t) => {
+  const issues = [issue('INC1', { assignee: 'ANA LOPEZ', worklog: METODO, service: 'USER_SERVICE_REQUEST' }), issue('INC2', { assignee: 'ANA LOPEZ', worklog: METODO })];
+  const url = await servirComo(t, rutaResolverIssue({ foto: fotoCon(t, issues), platform: plataformaFalsa({ platform_issue_claims: [], platform_issue_notes: [] }), borradores: null }));
+  assert.deepEqual([await pedir(`${url}/INC1/resolve`, 'POST', { ...COMPLETO, category: 'TAREA PROGRAMADA' }), await pedir(`${url}/INC2/resolve`, 'POST', { ...COMPLETO, category: 'NO ANALIZADA', unanalyzed: 'sin-trazas' })], [{ status: 200, body: { ok: true, sent: false } }, { status: 200, body: { ok: true, sent: false } }]);
 });

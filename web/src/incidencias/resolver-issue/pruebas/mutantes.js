@@ -234,4 +234,8 @@ export const MUTANTES = [
   { fichero: '../ayudantes-bridge.js', busca: 'PUT\', body: campos });', cambia: 'PUT\', body: null });', pruebas: ['./bridge.test.js'] },
   { fichero: '../ayudantes-bridge.js', busca: 'imagen ', cambia: 'null ', pruebas: ['./bridge.test.js'] },
   { fichero: '../ayudantes-bridge.js', busca: 'POST\', body: campos });', cambia: 'POST\', body: null });', pruebas: ['./bridge.test.js'] },
+  { fichero: '../ayudantes-reglas.js', busca: 'valores.category === SIN_ANALIZAR', cambia: 'valores.category !== SIN_ANALIZAR', pruebas: ['./reglas.test.js'] },
+  { fichero: '../ayudantes-reglas.js', busca: 'SIN_ANALIZAR && !conTexto(valores.unanalyzed)', cambia: 'SIN_ANALIZAR || !conTexto(valores.unanalyzed)', pruebas: ['./reglas.test.js'] },
+  { fichero: '../ayudantes-reglas.js', busca: '!conTexto(valores.unanalyzed)', cambia: 'conTexto(valores.unanalyzed)', pruebas: ['./reglas.test.js'] },
+  { fichero: '../ayudantes-reglas.js', busca: 'conTexto(valores.unanalyzed)', cambia: 'conTexto(valores.category)', pruebas: ['./reglas.test.js'] },
 ];

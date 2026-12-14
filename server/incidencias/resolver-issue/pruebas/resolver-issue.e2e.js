@@ -20,3 +20,12 @@ test('con las notas del método escritas en SIA se resuelve; si son privadas, no
   assert.deepEqual(await pedir('/issues/INC1/resolve', { token, metodo: 'POST', cuerpo: COMPLETO }), { status: 200, body: { ok: true, sent: false } });
   assert.equal((await pedir('/issues/INC2/resolve', { token, metodo: 'POST', cuerpo: COMPLETO })).status, 409);
 });
+
+test('NO ANALIZADA solo se resuelve diciendo por qué; una petición, solo con una categoría de petición', E2E, async (t) => {
+  const cogidas = ['INC1', 'INC2'].map((issue_id) => ({ issue_id, user_id: ANA.id }));
+  const { pedir, token } = await abrirConIncidencias(t, { issues: [issue('INC1', { worklog: METODO }), issue('INC2', { worklog: METODO, service: 'USER_SERVICE_REQUEST' })], plataforma: { cogidas } });
+  const resolver = (id, cuerpo) => pedir(`/issues/${id}/resolve`, { token, metodo: 'POST', cuerpo: { ...COMPLETO, ...cuerpo } });
+  assert.deepEqual(await resolver('INC1', { category: 'NO ANALIZADA' }), { status: 400, body: { error: 'Falta: Por qué no se analizó' } });
+  assert.deepEqual(await resolver('INC2', { category: 'BBDD' }), { status: 400, body: { error: 'Esa categoría no está en la lista de este ticket.' } });
+  assert.deepEqual([await resolver('INC1', { category: 'NO ANALIZADA', unanalyzed: 'sin-logs' }), await resolver('INC2', { category: 'USUARIOS' })], [{ status: 200, body: { ok: true, sent: false } }, { status: 200, body: { ok: true, sent: false } }]);
+});
