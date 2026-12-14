@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { issue } from '../../compartido/pruebas/ayudantes.js';
 import { comprobarResolver, corta, desde } from '../ayudantes-comprobar.js';
-import { DEL_EQUIPO, NOTAS_DE_TRABAJO, RESOLUCION } from './constantes.js';
+import { DEL_EQUIPO } from '../../compartido/pruebas/constantes.js';
+import { NOTAS_DE_TRABAJO, RESOLUCION } from './constantes.js';
 
 test('qué ocurrió sale del último diagnóstico, con o sin tilde; la [RESOLUTION] de Remedy no cuenta', () => {
   const visto = comprobarResolver(issue('INC1', { priority: 'HIGH', worklog: NOTAS_DE_TRABAJO }), []);

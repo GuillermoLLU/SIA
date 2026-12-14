@@ -2,10 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pedir } from '../../../shared/pruebas/ayudantes.js';
 import { borradoresEn, fotoCon, issue, plataformaFalsa, servirComo } from '../../compartido/pruebas/ayudantes.js';
-import { ANA } from '../../compartido/pruebas/constantes.js';
+import { ANA, DEL_EQUIPO } from '../../compartido/pruebas/constantes.js';
 import { rutaAbrirResolver } from '../rutas.js';
 import { conBorrador, piezasDeAna } from './ayudantes.js';
-import { CATEGORIAS, DEL_EQUIPO, NOTAS_DE_TRABAJO } from './constantes.js';
+import { CATEGORIAS, NOTAS_DE_TRABAJO } from './constantes.js';
 
 test('al abrir Resolver: lo que hay en Remedy y lo que falta, las categorías de cierre y mi borrador con la suya y sus imágenes', async (t) => {
   const borradores = conBorrador(borradoresEn(t));

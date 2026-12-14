@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { E2E } from '../../../shared/pruebas/constantes.js';
 import { issue } from '../../compartido/pruebas/ayudantes.js';
 import { abrirConIncidencias } from '../../compartido/pruebas/ayudantes-e2e.js';
-import { ANA } from '../../compartido/pruebas/constantes.js';
-import { CATEGORIAS, DEL_EQUIPO, NOTAS_DE_TRABAJO } from './constantes.js';
+import { ANA, DEL_EQUIPO } from '../../compartido/pruebas/constantes.js';
+import { CATEGORIAS, NOTAS_DE_TRABAJO } from './constantes.js';
 
 test('al abrir Resolver de una issue mía se ve qué hay en Remedy, qué falta (sin su categoría de Remedy), las categorías de cierre y que aún no hay borrador', E2E, async (t) => {
   const { pedir, token } = await abrirConIncidencias(t, { issues: [issue('INC1', { worklog: NOTAS_DE_TRABAJO, category: '' })], plataforma: { cogidas: [{ issue_id: 'INC1', user_id: ANA.id }] } });

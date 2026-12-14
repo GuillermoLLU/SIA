@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { issue } from '../../compartido/pruebas/ayudantes.js';
 import { comprobarCampos, comprobarEnvio, comprobarNotas, faltanNotas } from '../ayudantes.js';
-import { COMPLETO, DEL_EQUIPO, METODO } from './constantes.js';
+import { DEL_EQUIPO } from '../../compartido/pruebas/constantes.js';
+import { COMPLETO, METODO } from './constantes.js';
 
 test('con todo, se puede enviar', () => assert.equal(comprobarEnvio(issue('INC1', { worklog: METODO }), [], COMPLETO), undefined));
 

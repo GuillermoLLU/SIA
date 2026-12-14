@@ -4,7 +4,7 @@
 
 En `check`: las notas del método por orden (situación inicial; en una crítica, la evaluación de mayor incidente; recurrencia, antecedentes, análisis, diagnóstico y resolución y, en una crítica, servicio restablecido), cada una con la última de su etiqueta, con o sin tilde, sea de Remedy o del equipo; lo que falta para escribir la nota de cierre (esas notas, salvo la de resolución; la categoría que trae Remedy no cuenta, porque la de cierre se elige siempre en Resolver); con qué empieza «¿Qué ha ocurrido?» (el último diagnóstico) y «¿Cómo se ha resuelto?» (la última resolución), con de dónde sale; la nota de resolución si ya está escrita, y, si tiene ticket de proveedor, el aviso de que hay que decirle que se ha resuelto.
 
-Las notas del equipo cuentan si son internas o públicas y llevan etiqueta; una privada no, porque no la ve el equipo. Se ponen entre las de Remedy por su hora, pasada a la de este ordenador y al minuto como las de Remedy (`ayudantes-equipo.js`), así que de cada etiqueta vale la más reciente, venga de donde venga.
+Las notas del equipo cuentan si son internas o públicas y llevan etiqueta; una privada no, porque no la ve el equipo. Se ponen entre las de Remedy por su hora, pasada a la de este ordenador y al minuto como las de Remedy (`compartido/notas-del-equipo.js`), así que de cada etiqueta vale la más reciente, venga de donde venga.
 
 El borrador es una ayuda: si no hay BBDD de borradores o falla, Resolver se abre sin él. Un borrador de antes del idioma, del paso o de la categoría va en español, en el paso 1 y sin categoría.
 
@@ -25,9 +25,9 @@ El borrador es una ayuda: si no hay BBDD de borradores o falla, Resolver se abre
 ## De qué depende
 
 - La base de la instancia (`platform_issue_claims` y `platform_issue_notes`, las notas del equipo de la issue), por el cliente que le pasa la composición, con el JWT de quien llama.
-- Compartido de incidencias: la foto (`compartido/foto.js`, `crearFoto`, que le da la composición), la BBDD local de borradores (`compartido/borradores.js`: un SQLite en `<workspace>/issues/borradores.sqlite` de este ordenador, que abre la composición y no sale de aquí), si es suya y se puede resolver (`compartido/resoluble.js`), las notas del método (`compartido/notas-del-metodo.js`), las categorías de cierre (`compartido/constantes-categorias.js`) y la forma del id y su aviso (`compartido/constantes.js`).
+- Compartido de incidencias: la foto (`compartido/foto.js`, `crearFoto`, que le da la composición), la BBDD local de borradores (`compartido/borradores.js`: un SQLite en `<workspace>/issues/borradores.sqlite` de este ordenador, que abre la composición y no sale de aquí), si es suya y se puede resolver (`compartido/resoluble.js`), las notas del método (`compartido/notas-del-metodo.js`), cómo se juntan con ellas las del equipo (`compartido/notas-del-equipo.js`, `conLasDelEquipo`), las categorías de cierre (`compartido/constantes-categorias.js`) y la forma del id y su aviso (`compartido/constantes.js`).
 - Compartido global: `shared/http.js` (`json` y `failed`).
 - Compartido de incidencias, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`borradoresEn`, `fotoCon`, `issue`, `plataformaFalsa`, `servirComo`), `compartido/pruebas/constantes.js` (`ANA`) y el arnés de sus e2e (`compartido/pruebas/ayudantes-e2e.js`: `abrirConIncidencias`, que arranca el bridge con la foto y la instancia falsa de las issues, `plataforma-falsa.js`).
 - Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`pedir`), `shared/pruebas/constantes.js` (`E2E`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`: `abrirBridge`), por el de incidencias.
 
-Lo que falta para la nota de cierre se decide también en [resolver-issue](../resolver-issue/), que lo vuelve a comprobar al enviar: cada una lleva lo suyo, también su copia de cómo se juntan las notas del equipo con las de Remedy (`ayudantes-equipo.js`).
+Lo que falta para la nota de cierre se decide también en [resolver-issue](../resolver-issue/), que lo vuelve a comprobar al enviar: cada una lleva lo suyo.

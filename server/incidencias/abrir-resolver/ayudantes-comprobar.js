@@ -1,5 +1,5 @@
+import { conLasDelEquipo } from '../compartido/notas-del-equipo.js';
 import { notasDelMetodo, ultimaDeCada } from '../compartido/notas-del-metodo.js';
-import { conLasDelEquipo } from './ayudantes-equipo.js';
 
 export const corta = (cuando) => `${cuando.slice(8, 10)}/${cuando.slice(5, 7)} ${cuando.slice(11)}`;
 

@@ -9,4 +9,3 @@ export const NOTAS_DE_TRABAJO = [
   { at: '2026-10-28 11:30', who: 'REMEDY', text: '[RESOLUTION] auto' },
 ];
 export const RESOLUCION = { at: '2026-10-28 11:40', who: 'LUIS', text: '[RESOLUCION] Se libera el bulto' };
-export const DEL_EQUIPO = { id: 1, author_id: 'u1', author_name: 'LUIS', kind: 'note', body: 'Se cayó el servicio de colas', visibility: 'internal', tag: 'DIAGNOSTICO', created_at: new Date(2026, 9, 28, 11, 20, 59).toISOString(), edited_at: null };

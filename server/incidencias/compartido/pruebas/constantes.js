@@ -19,3 +19,5 @@ export const BBDD_V4 = `CREATE TABLE resolve_drafts (user_id TEXT NOT NULL, issu
   PRAGMA user_version = 4;`;
 export const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 export const FOTO_FIJA = fileURLToPath(new URL('./foto.json', import.meta.url));
+export const DEL_EQUIPO = { id: 1, author_id: 'u1', author_name: 'LUIS', kind: 'note', body: 'Se cayó el servicio de colas', visibility: 'internal', tag: 'DIAGNOSTICO', created_at: new Date(2026, 9, 28, 11, 20, 59).toISOString(), edited_at: null };
+export const NOTAS_DE_REMEDY = [{ at: '2026-10-28 10:00', who: 'ANA', text: '[SITUACION INICIAL] No sale la ola' }, { at: '2026-10-28 11:30', who: 'ANA', text: '[ANALISIS] Timeouts en el túnel' }];

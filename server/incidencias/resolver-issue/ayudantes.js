@@ -1,7 +1,7 @@
 import { conEstado } from '../../shared/con-estado.js';
 import { conTexto } from '../compartido/con-texto.js';
+import { conLasDelEquipo } from '../compartido/notas-del-equipo.js';
 import { notasDelMetodo, ultimaDeCada } from '../compartido/notas-del-metodo.js';
-import { conLasDelEquipo } from './ayudantes-equipo.js';
 import { OBLIGATORIOS } from './constantes.js';
 
 export const faltanNotas = (issue, ultimas) => {

@@ -2,9 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pedir } from '../../../shared/pruebas/ayudantes.js';
 import { borradoresEn, fotoCon, issue, plataformaFalsa, servirComo } from '../../compartido/pruebas/ayudantes.js';
-import { ANA } from '../../compartido/pruebas/constantes.js';
+import { ANA, DEL_EQUIPO } from '../../compartido/pruebas/constantes.js';
 import { rutaResolverIssue } from '../rutas.js';
-import { COMPLETO, DEL_EQUIPO, METODO } from './constantes.js';
+import { COMPLETO, METODO } from './constantes.js';
 
 test('se resuelve, aún sin enviar nada a Remedy, y el borrador deja de hacer falta', async (t) => {
   const borradores = borradoresEn(t);
