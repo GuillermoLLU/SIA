@@ -60,6 +60,7 @@ import { crearContacto } from './incidencias/contactar-centro/contactar-centro.j
 import { crearReasignacion } from './incidencias/reasignar-escalado/reasignar-escalado.js';
 import { crearReclamacion } from './incidencias/reclamar-respuesta/reclamar-respuesta.js';
 import { crearAtenderLlamada } from './incidencias/atender-llamada/atender-llamada.js';
+import { crearReclamacionEnLaLlamada } from './incidencias/reclamar-en-la-llamada/reclamar-en-la-llamada.js';
 import { crearEscritura } from './incidencias/escribir-nota/escribir-nota.js';
 import { crearEdicion } from './incidencias/editar-nota/editar-nota.js';
 import { crearSeguimiento } from './incidencias/ver-seguimiento/ver-seguimiento.js';
@@ -216,7 +217,8 @@ const montarLaMesa = (root) => {
   const escritura = crearEscritura(root, { api, avisar: toast, alAnotar: seguimiento.ponerseAlDia });
   crearDevolucion(root, { api, dialogos: dialogs, avisar: toast, avisarDelFallo: toast.error, alDevolver: () => mesa.ponerseAlDia(), issueAbierta: () => apertura.abierta() });
   crearEdicion(root, { api, avisar: toast, issueAbierta: () => apertura.abierta(), notaDe: seguimiento.entrada, alAbrir: seguimiento.abrir, alCancelar: seguimiento.repintar, alEditar: seguimiento.ponerseAlDia });
-  const atencion = crearAtenderLlamada(root, { api, avisar: toast });
+  const reclamacionEnLaLlamada = crearReclamacionEnLaLlamada(root, { avisar: toast });
+  const atencion = crearAtenderLlamada(root, { api, avisar: toast, alReclamar: reclamacionEnLaLlamada.abrir });
   const cajaDeTraspaso = crearCajaDeTraspaso(root);
   const pantalla = crearPantalla(root, { alEnsenarSeguimiento: seguimiento.alEnsenar, alVolver: () => mesa.volverAlPanel() });
   const carga = crearCarga(root, { api, avisar: toast, avisarDelFallo: toast.error, alEmpezar: () => mesa.pintar(), alCargar: () => mesa.ponerseAlDia() });

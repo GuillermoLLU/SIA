@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { avisoAlGuardar, cifrasDe, esTelefono, faltaParaGuardar, loQueFalta, notaDeLlamada } from '../ayudantes-reglas.js';
+import { avisoAlGuardar, cifrasDe, escaladaA, esTelefono, faltaParaGuardar, loQueFalta, notaDeLlamada } from '../ayudantes-reglas.js';
 import { FALTA_EL_TELEFONO, FALTA_LO_HABLADO, MIN_CIFRAS, NO_ES_UN_TELEFONO } from '../constantes.js';
 
 test('las cifras de un texto son solo sus dígitos', () => {
@@ -42,4 +42,18 @@ test('el aviso dice en qué issue queda y que aún no llega a Remedy; si cambió
     llamada,
     `${llamada} Pendiente cambiar la criticidad a Alta en Remedy: aún no está integrado.`,
   ]);
+});
+
+test('a quién está escalada: al tercero del motivo; si el motivo no es de un tercero, el motivo; si no hay motivo o es Escalada a secas, solo Escalada', () => {
+  assert.deepEqual([
+    escaladaA({ reason: 'THIRD_PARTY_VENDOR_ACTION_REQD' }),
+    escaladaA({ reason: 'CLIENT_ACTION_REQUIRED' }),
+    escaladaA({ reason: 'REQUEST_SSGG' }),
+    escaladaA({ reason: 'LOCAL_SITE_ACTION_REQUIRED' }),
+    escaladaA({ reason: 'BAD_ASSIGNMENT' }),
+    escaladaA({ reason: 'ESCALATED_ACCORDING_TO_PROCEDURE' }),
+    escaladaA({ reason: '' }),
+    escaladaA({}),
+    escaladaA({ reason: 'RARO' }),
+  ], ['Escalada a Proveedor', 'Escalada a Cliente', 'Escalada a SSGG', 'Escalada a Centro', 'Escalada · Mal asignada', 'Escalada', 'Escalada', 'Escalada', 'Escalada']);
 });

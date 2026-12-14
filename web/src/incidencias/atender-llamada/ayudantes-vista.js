@@ -1,7 +1,7 @@
 import { esc } from '../../ui/html.js';
 import { pickerHtml } from '../../ui/picker.js';
-import { cuando, hace } from '../compartido/ayudantes-fechas.js';
-import { cifrasDe } from './ayudantes-reglas.js';
+import { cuando, hace, quietud } from '../compartido/ayudantes-fechas.js';
+import { cifrasDe, escaladaA } from './ayudantes-reglas.js';
 import { recientesHtml } from './ayudantes-vista-notas.js';
 import { TELEFONO } from './constantes-iconos.js';
 import { ESTADO } from '../compartido/constantes.js';
@@ -34,6 +34,8 @@ const enlaceHtml = (i) => (ENLACE_WEB.test(i.link) ? `<a href="${esc(i.link)}" t
 
 const criticidadHtml = (i) => `${pickerHtml({ id: 'inc-f-priority', name: 'priority', value: i.priority, placeholder: i.priority || '—', groups: CRITICIDADES })}${i.prio ? '<small>priorizada</small>' : ''}`;
 
+const escaladaHtml = (i, ahora) => `<div class="inc-esc" data-marca="escalada-de-la-llamada"><span><b>${esc(escaladaA(i))}</b>${i.vendorTicket ? ` · <span class="iss-code">${esc(i.vendorTicket)}</span>` : ''} <small>· ${quietud(i, ahora).texto} sin moverse</small></span><button type="button" class="lab-btn" data-marca="reclamar-en-la-llamada">Reclamar</button></div>`;
+
 const fichaHtml = (i, ahora) => `<p class="inc-title">${esc(i.text)}</p>
       <dl class="inc-facts">
         ${datoHtml('Criticidad <em class="inc-sev-mark" data-marca="criticidad-cambiada" hidden>cambiada</em>', criticidadHtml(i), `k-sev inc-sev ${esc(i.priority || '')}`)}
@@ -51,7 +53,7 @@ const notasHtml = (recientes, total, ahora) => `<h4 class="iss-sub">Últimas not
 
 export const ventanaHtml = ({ issue: i, recientes, total, ahora }) => `<div class="iss-modal inc-modal" data-incoming-modal>
   <form class="iss-act-form inc-form" data-incoming-form novalidate>
-    <header><h3><i class="inc-ic">${TELEFONO}</i>Llamada del centro</h3>${enlaceHtml(i)}</header>
+    <header><h3><i class="inc-ic">${TELEFONO}</i>Llamada del centro</h3>${i.status === 'PENDING' ? escaladaHtml(i, ahora) : ''}${enlaceHtml(i)}</header>
     <div class="inc-body">
      <div class="inc-col">
       ${fichaHtml(i, ahora)}

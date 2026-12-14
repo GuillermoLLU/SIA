@@ -16,7 +16,7 @@ export const TIMELINE = [
   { type: 'claimed', at: '2026-12-01T09:00:00Z', by: 'Ana' },
   { type: 'note', id: 7, at: '2026-12-02 10:00', by: 'Ana', byId: 'u-ana', text: '+34 600 111 222 Dicen que ya va', tag: 'CALLOK', visibility: 'internal' },
 ];
-export const ISSUE = { id: ID, text: 'PDA <sin> red', priority: 'CRITICAL', prio: true, sisu: true, center: '101020', status: 'PENDING', claimedBy: null, assignee: 'LOLA PEREZ', reported: '2026-12-03 09:30', notes: 'Se cae la <red>', link: 'https://remedy.test/INC000027680016', worklog: WORKLOG };
+export const ISSUE = { id: ID, text: 'PDA <sin> red', priority: 'CRITICAL', prio: true, sisu: true, center: '101020', status: 'PENDING', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD', vendorTicket: 'TEC: WOSPAC-2087', claimedBy: null, assignee: 'LOLA PEREZ', reported: '2026-12-03 09:30', modified: '2026-11-27 10:00', notes: 'Se cae la <red>', link: 'https://remedy.test/INC000027680016', worklog: WORKLOG };
 export const RUTAS_DEL_BRIDGE = {
   'GET /api/issues/search': () => ({ status: 200, body: { results: RESULTADOS } }),
   'GET /api/issues/INC%201%2Fx': () => ({ status: 200, body: { issue: ISSUE, timeline: [] } }),
