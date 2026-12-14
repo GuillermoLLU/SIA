@@ -25,11 +25,14 @@ test('sin nada encontrado, lo dice con las cifras buscadas', () => {
   assert.equal(resultadosHtml([], 'INC <27680>', 0), '<p class="inc-none" data-marca="ninguna-incidencia">Ninguna incidencia con «27680» en la foto.</p>');
 });
 
-test('la ventana: el detalle de la issue, escapado, con su enlace a Remedy, y los campos de la llamada con el botón encendido', () => {
+test('la ventana: el detalle de la issue, escapado, con su enlace a Remedy, la criticidad para cambiarla y los campos de la llamada con el botón apagado', () => {
   const html = ventanaHtml({ issue: ISSUE, recientes: [], total: 0, ahora: AHORA });
   assert.match(html, /<a href="https:\/\/remedy.test\/INC000027680016" target="_blank" rel="noopener" title="Abrir en Remedy">INC000027680016 ↗<\/a>/);
   assert.match(html, /<p class="inc-title">PDA &lt;sin&gt; red<\/p>/);
-  assert.match(html, /<div class="k-sev CRITICAL"><dt>Criticidad<\/dt><dd>Crítica <small>priorizada<\/small><\/dd><\/div>/);
+  assert.match(html, /<div class="k-sev inc-sev CRITICAL"><dt>Criticidad <em class="inc-sev-mark" data-marca="criticidad-cambiada" hidden>cambiada<\/em><\/dt><dd><div class="pick" data-pick>\s*<input type="hidden" name="priority" value="CRITICAL">/);
+  assert.match(html, /id="inc-f-priority" class="pick-btn"[^>]*><span data-pick-label>Crítica<\/span><\/button>/);
+  assert.deepEqual([...html.matchAll(/data-pick-opt="(\w+)" aria-selected="(\w+)">([^<]+)</g)].map(([, valor, elegida, nombre]) => [valor, elegida, nombre]), [['CRITICAL', 'true', 'Crítica'], ['HIGH', 'false', 'Alta'], ['MEDIUM', 'false', 'Media'], ['LOW', 'false', 'Baja']]);
+  assert.match(html, /<\/div><small>priorizada<\/small><\/dd><\/div>/);
   assert.match(html, /<div class="k-origin sisu"><dt>Origen<\/dt><dd>SISU<\/dd><\/div>/);
   assert.match(html, /<div class=""><dt>Centro<\/dt><dd><span class="iss-code">101020<\/span><\/dd>/);
   assert.match(html, /<dt>Estado<\/dt><dd>Pendiente<\/dd>/);
@@ -40,7 +43,7 @@ test('la ventana: el detalle de la issue, escapado, con su enlace a Remedy, y lo
   assert.match(html, /Últimas notas <span class="iss-low">· 0<\/span><\/h4>\s*<p class="inc-none">Todavía no hay notas.<\/p>/);
   assert.match(html, /<input id="inc-f-phone" name="phone" type="tel"[^>]*data-marca="telefono-del-centro"/);
   assert.match(html, /<textarea id="inc-f-comment" name="comment"[^>]*data-marca="lo-que-se-hablo"><\/textarea>/);
-  assert.match(html, /<button type="submit" class="lab-btn primary" data-marca="guardar-la-llamada">Guardar llamada<\/button>/);
+  assert.match(html, /<span class="inc-unsaved" data-marca="cambios-sin-guardar" hidden>Cambios sin guardar<\/span><button type="submit" class="lab-btn primary" data-marca="guardar-la-llamada" disabled>Guardar llamada<\/button>/);
 });
 
 test('la ventana sin enlace web a Remedy enseña el número sin enlace: ni vacío ni otra cosa que http o https', () => {
@@ -57,15 +60,15 @@ test('la ventana dice quién la lleva en SIA, o nadie; sin prioridad, criticidad
   assert.match(enSia, /<dt>La lleva<\/dt><dd>Ana &lt;b&gt; <small>en SIA<\/small><\/dd>/);
   const nadie = ventanaHtml({ issue: { ...ISSUE, assignee: '', priority: 'RARA', prio: false, sisu: false, center: '', status: '', notes: '' }, recientes: [], total: 0, ahora: AHORA });
   assert.match(nadie, /<dt>La lleva<\/dt><dd>Nadie<\/dd>/);
-  assert.match(nadie, /<div class="k-sev RARA"><dt>Criticidad<\/dt><dd>RARA<\/dd><\/div>/);
+  assert.match(nadie, /<div class="k-sev inc-sev RARA">[^]*<span data-pick-label class="pick-ph">RARA<\/span>[^]*<\/div><\/dd><\/div>/);
   assert.match(nadie, /<div class="k-origin"><dt>Origen<\/dt><dd>SGA<\/dd><\/div>/);
   assert.match(nadie, /<dt>Centro<\/dt><dd><span class="iss-code">—<\/span><\/dd>/);
   assert.match(nadie, /<dt>Estado<\/dt><dd>—<\/dd>/);
   assert.match(nadie, /<div class="iss-notes inc-said">Sin descripción.<\/div>/);
   const sinCriticidad = ventanaHtml({ issue: { ...ISSUE, priority: undefined, prio: false, status: 'Closed' }, recientes: [], total: 0, ahora: AHORA });
-  assert.match(sinCriticidad, /<div class="k-sev "><dt>Criticidad<\/dt><dd>—<\/dd><\/div>/);
+  assert.match(sinCriticidad, /<div class="k-sev inc-sev ">[^]*<span data-pick-label class="pick-ph">—<\/span>/);
   assert.match(sinCriticidad, /<dt>Estado<\/dt><dd>Cerrada<\/dd>/);
-  assert.match(ventanaHtml({ issue: { ...ISSUE, priority: 'HIGH' }, recientes: [], total: 0, ahora: AHORA }), /<dd>Alta <small>priorizada<\/small><\/dd>/);
+  assert.match(ventanaHtml({ issue: { ...ISSUE, priority: 'HIGH' }, recientes: [], total: 0, ahora: AHORA }), /<span data-pick-label>Alta<\/span>[^]*<small>priorizada<\/small><\/dd>/);
 });
 
 test('las últimas notas dicen cuántas se enseñan de cuántas hay, en su lista, plegadas', () => {

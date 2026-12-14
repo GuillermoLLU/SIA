@@ -17,7 +17,7 @@ export const tarjetaHtml = (i, ahora) => `<section class="iss-card iss-keys" ari
       </button>
       <div class="iss-keys-fold"><div class="iss-keys-grid">
       ${estadoHtml(i)}
-      <div class="k-sev ${esc(i.priority)}"><span>Criticidad</span><b>${esc(CRITICIDAD[i.priority] || i.priority)}</b><small>${i.prio ? 'priorizada por negocio' : '&nbsp;'}</small></div>
+      <button type="button" class="k-sev k-sev-btn ${esc(i.priority)}" data-marca="cambiar-criticidad" title="Cambiar la criticidad"><span>Criticidad</span><b>${esc(CRITICIDAD[i.priority] || i.priority)}</b><small>${i.prio ? 'priorizada por negocio' : '&nbsp;'}</small></button>
       <div class="k-origin${i.sisu ? ' sisu' : ''}"><span>Origen</span><b>${i.sisu ? 'SISU' : 'SGA'}</b><small>&nbsp;</small></div>
       <div class="k-center"><span>Centro</span><b class="iss-code">${esc(i.center || '—')}</b><small>&nbsp;</small></div>
       <div class="k-link"><span>Remedy</span><b>${i.link ? `<a href="${esc(i.link)}" target="_blank" rel="noopener">Abrir ↗</a>` : '—'}</b><small>${esc(i.id)}</small></div>

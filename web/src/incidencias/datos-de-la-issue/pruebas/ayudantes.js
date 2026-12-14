@@ -6,9 +6,10 @@ import { AHORA, HTML, ISSUE } from './constantes.js';
 export const montar = (t) => {
   conDom(t, HTML);
   const raiz = document.querySelector(conMarca('mesa'));
-  const datos = crearDatos(raiz);
+  const cambios = [];
+  const datos = crearDatos(raiz, { alCambiarCriticidad: () => cambios.push('cambiar') });
   raiz.querySelector(conMarca('lateral')).innerHTML = datos.tarjetaHtml(ISSUE, AHORA);
-  return { raiz, datos, boton: () => raiz.querySelector('[data-keys-toggle]') };
+  return { raiz, datos, cambios, boton: () => raiz.querySelector('[data-keys-toggle]'), criticidad: () => raiz.querySelector(conMarca('cambiar-criticidad')) };
 };
 
 export const clicar = async (elemento, detail = 0) => {

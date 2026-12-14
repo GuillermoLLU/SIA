@@ -1,10 +1,11 @@
 import { esc } from '../../ui/html.js';
+import { pickerHtml } from '../../ui/picker.js';
 import { cuando, hace } from '../compartido/ayudantes-fechas.js';
 import { cifrasDe } from './ayudantes-reglas.js';
 import { recientesHtml } from './ayudantes-vista-notas.js';
 import { TELEFONO } from './constantes-iconos.js';
-import { CRITICIDAD, ESTADO } from '../compartido/constantes.js';
-import { ENLACE_WEB } from './constantes.js';
+import { ESTADO } from '../compartido/constantes.js';
+import { CRITICIDADES, ENLACE_WEB } from './constantes.js';
 
 const numeroMarcado = (id, cifras) => {
   const en = id.lastIndexOf(cifras);
@@ -31,9 +32,11 @@ const quienLaLleva = (i) => {
 
 const enlaceHtml = (i) => (ENLACE_WEB.test(i.link) ? `<a href="${esc(i.link)}" target="_blank" rel="noopener" title="Abrir en Remedy">${esc(i.id)} ↗</a>` : `<span>${esc(i.id)}</span>`);
 
+const criticidadHtml = (i) => `${pickerHtml({ id: 'inc-f-priority', name: 'priority', value: i.priority, placeholder: i.priority || '—', groups: CRITICIDADES })}${i.prio ? '<small>priorizada</small>' : ''}`;
+
 const fichaHtml = (i, ahora) => `<p class="inc-title">${esc(i.text)}</p>
       <dl class="inc-facts">
-        ${datoHtml('Criticidad', `${esc(CRITICIDAD[i.priority] || i.priority || '—')}${i.prio ? ' <small>priorizada</small>' : ''}`, `k-sev ${esc(i.priority || '')}`)}
+        ${datoHtml('Criticidad <em class="inc-sev-mark" data-marca="criticidad-cambiada" hidden>cambiada</em>', criticidadHtml(i), `k-sev inc-sev ${esc(i.priority || '')}`)}
         ${datoHtml('Origen', i.sisu ? 'SISU' : 'SGA', `k-origin${i.sisu ? ' sisu' : ''}`)}
         ${datoHtml('Centro', `<span class="iss-code">${esc(i.center || '—')}</span>`)}
         ${datoHtml('Estado', esc(ESTADO[i.status] || i.status || '—'))}
@@ -61,7 +64,7 @@ export const ventanaHtml = ({ issue: i, recientes, total, ahora }) => `<div clas
        <label class="iss-field" for="inc-f-phone"><span>Teléfono</span><input id="inc-f-phone" name="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="El número desde el que llaman" data-marca="telefono-del-centro" /></label>
        <label class="iss-field" for="inc-f-comment"><span>Lo que se habló</span><textarea id="inc-f-comment" name="comment" rows="4" placeholder="Qué pide el centro y qué le has dicho…" data-marca="lo-que-se-hablo"></textarea></label>
        <p class="iss-act-err" data-marca="error-de-la-llamada-del-centro" hidden></p>
-       <footer><button type="button" class="lab-btn" data-incoming-cancel>Cancelar</button><button type="submit" class="lab-btn primary" data-marca="guardar-la-llamada">Guardar llamada</button></footer>
+       <footer><button type="button" class="lab-btn" data-incoming-cancel>Cancelar</button><span class="inc-unsaved" data-marca="cambios-sin-guardar" hidden>Cambios sin guardar</span><button type="submit" class="lab-btn primary" data-marca="guardar-la-llamada" disabled>Guardar llamada</button></footer>
       </div>
      </div>
     </div>

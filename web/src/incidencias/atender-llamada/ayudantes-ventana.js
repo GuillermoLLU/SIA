@@ -1,11 +1,12 @@
 import { onEscape } from '../../ui/dialog.js';
 import { pressStartedIn } from '../../ui/dom.js';
+import { closePickers, openPicker, pickClick } from '../../ui/picker.js';
 import { ajustarNotas } from './ayudantes-ajustar.js';
 import { anotarEnElBridge } from '../compartido/ayudantes-bridge.js';
 import { camposDe, mostrarError } from '../compartido/ayudantes-ventana.js';
 import { verEnElBridge } from './ayudantes-bridge.js';
 import { recientesDe } from './ayudantes-notas.js';
-import { avisoDeLlamada, faltaParaGuardar, notaDeLlamada } from './ayudantes-reglas.js';
+import { avisoAlGuardar, faltaParaGuardar, listaParaGuardar, notaDeLlamada } from './ayudantes-reglas.js';
 import { notaAbiertaHtml, notaPlegadaHtml } from './ayudantes-vista-notas.js';
 import { ventanaHtml } from './ayudantes-vista.js';
 import { BUSCADOR, NO_SE_GUARDO } from './constantes.js';
@@ -24,6 +25,7 @@ const alternar = (l, elemento) => {
 
 const alClicarEnLaVentana = (l, evento, empezoDentro) => {
   if (evento.target === evento.currentTarget && !empezoDentro()) return cerrarVentana(l);
+  if (pickClick(evento.currentTarget, evento.target)) return undefined;
   if (evento.target.closest('[data-incoming-cancel]')) return cerrarVentana(l);
   const pliegue = evento.target.closest('[data-note-fold]');
   if (pliegue && evento.detail < 2) alternar(l, pliegue.closest('[data-note-key]'));
@@ -58,7 +60,7 @@ const guardar = async (l, f, campos) => {
   }
   if (f.isConnected) cerrarVentana(l);
   limpiarBuscador(l);
-  return l.avisar(avisoDeLlamada(id));
+  return l.avisar(avisoAlGuardar(id, l.prioridad, campos.priority));
 };
 
 const alGuardar = (l, evento) => {
@@ -69,11 +71,25 @@ const alGuardar = (l, evento) => {
   return falta ? mostrarError(f, falta) : guardar(l, f, campos);
 };
 
+const marcarLaCriticidad = (l, f, valor) => {
+  const cambiada = valor !== l.prioridad;
+  f.querySelector('.inc-sev').className = `k-sev inc-sev ${valor}${cambiada ? ' cambiada' : ''}`;
+  f.querySelector('[data-marca="criticidad-cambiada"]').hidden = !cambiada;
+  f.querySelector('[data-marca="cambios-sin-guardar"]').hidden = !cambiada;
+};
+
+const alEscribir = (l, ventana, evento) => {
+  const f = ventana.querySelector('[data-incoming-form]');
+  ventana.querySelector('.iss-act-err').hidden = true;
+  f.querySelector('[type=submit]').disabled = !listaParaGuardar(camposDe(f));
+  if (evento.target.name === 'priority') marcarLaCriticidad(l, f, evento.target.value);
+};
+
 const cablear = (l, ventana) => {
   const empezoDentro = pressStartedIn(ventana, (t) => Boolean(t.closest('.inc-form')));
   ventana.addEventListener('click', (evento) => alClicarEnLaVentana(l, evento, empezoDentro));
   ventana.addEventListener('keydown', alPulsarEnLaVentana);
-  ventana.addEventListener('input', () => { ventana.querySelector('.iss-act-err').hidden = true; });
+  ventana.addEventListener('input', (evento) => alEscribir(l, ventana, evento));
   ventana.addEventListener('submit', (evento) => alGuardar(l, evento));
 };
 
@@ -82,11 +98,11 @@ const pintarVentana = (l, { issue, timeline }) => {
   const cuerpo = l.raiz.ownerDocument.body;
   cuerpo.insertAdjacentHTML('beforeend', ventanaHtml({ issue, recientes, total, ahora: new Date() }));
   const ventana = cuerpo.lastElementChild;
-  Object.assign(l, { ventana, id: issue.id, recientes });
+  Object.assign(l, { ventana, id: issue.id, prioridad: issue.priority, recientes });
   cablear(l, ventana);
   ajustarNotas(ventana);
   ventana.querySelector('#inc-f-phone').focus();
-  l.alEscape = onEscape(() => cerrarVentana(l));
+  l.alEscape = onEscape(() => (openPicker(ventana) ? closePickers(ventana) : cerrarVentana(l)));
 };
 
 export const abrirIssue = async (l, id) => {

@@ -4,3 +4,4 @@ const ISSUE = { id: ID_E2E, center: 'Tienda 1', text: 'PDA sin red', priority: '
 export const FOTO = { taken: '2026-10-28T11:10:00.000Z', issues: [ISSUE] };
 export const TELEFONO_E2E = '+34 600 111 222';
 export const LO_HABLADO_E2E = 'Reinician la PDA 3 y vuelve a coger red.';
+export const TELEFONO_MALO_E2E = 'llámame luego';

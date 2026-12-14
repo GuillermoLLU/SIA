@@ -22,6 +22,9 @@
 .iss-keys-sum .k-origin { color: var(--accent); }
 .iss-keys-sum .k-origin.sisu { color: var(--iss-sisu); }
 .iss-keys-grid > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 8px 10px; background: color-mix(in srgb, var(--bg) 60%, var(--surface)); }
+.iss-keys-grid > .k-sev-btn { display: flex; flex-direction: column; align-items: stretch; gap: 2px; min-width: 0; padding: 8px 30px 8px 10px; font: inherit; text-align: left; background: color-mix(in srgb, var(--bg) 60%, var(--surface)); border: 0; cursor: pointer; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>"); background-repeat: no-repeat; background-position: right 10px center; transition: background-color var(--motion-state); }
+.iss-keys-grid > .k-sev-btn:hover { background-color: color-mix(in srgb, var(--bg) 80%, var(--text) 5%); }
+.iss-keys-grid > .k-sev-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .iss-keys-grid span { font-size: 11px; color: var(--text-low); }
 .iss-keys-grid b { font-size: 14px; font-weight: 650; color: var(--text); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .iss-keys-grid small { font-size: 11px; color: var(--text-low); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

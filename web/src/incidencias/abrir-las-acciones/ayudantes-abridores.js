@@ -12,6 +12,7 @@ export const abridores = {
   call: (v, i) => v.asistentes.llamada.abrir(i.id, v.entradasDeSeguimiento(), i.notes, v.alCerrar),
   contact: (v, i) => v.asistentes.contacto.abrir(i.id, v.alCerrar),
   transfer: (v, i) => v.asistentes.traspaso.abrir(i, v.alCerrar),
+  priority: (v, i) => v.asistentes.criticidad.abrir(i, v.alCerrar),
   chase: (v, i) => v.asistentes.reclamacion.abrir(i, v.alCerrar),
   reassign: (v, i) => reasignarEl(v, i.id),
   warroom: (v) => v.avisar(AVISO_DEL_WAR_ROOM),

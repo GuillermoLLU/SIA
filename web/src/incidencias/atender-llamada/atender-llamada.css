@@ -40,6 +40,16 @@
 .inc-facts dd { margin: 1px 0 0; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .inc-facts dd small { font-weight: 400; color: var(--text-low); }
 .inc-facts .k-sev.CRITICAL dd { color: var(--iss-crit); }
+.inc-facts .inc-sev { position: relative; padding: 0; }
+.inc-facts .inc-sev dt { position: relative; z-index: 1; padding: 7px 10px 0; pointer-events: none; }
+.inc-facts .inc-sev dd { overflow: visible; }
+.inc-sev .pick-btn { height: auto; margin-top: -20px; padding: 21px 30px 7px 10px; font-weight: 600; color: inherit; background-color: transparent; border: 0; background-position: right 10px center; }
+.inc-sev .pick-btn:hover, .inc-sev .pick-btn[aria-expanded="true"] { background-color: rgba(0, 0, 0, .04); }
+.inc-sev .pick-list { top: calc(100% + 2px); }
+.inc-sev .pick-list li[aria-selected="true"] { display: none; }
+.inc-facts .inc-sev.cambiada { box-shadow: inset 0 0 0 1.5px var(--warning); }
+.inc-sev-mark { margin-left: 4px; font-style: normal; font-weight: 600; color: var(--warning); }
+.inc-sev small { position: absolute; z-index: 1; top: 7px; right: 30px; pointer-events: none; }
 .inc-facts .k-sev.HIGH dd { color: var(--iss-high); }
 .inc-facts .k-origin dd { color: var(--accent); }
 .inc-facts .k-origin.sisu dd { color: var(--iss-sisu); }
@@ -49,6 +59,8 @@
 .inc-call .iss-field textarea { min-height: 96px; }
 .inc-call footer { display: flex; justify-content: flex-end; gap: 8px; }
 .inc-call footer [data-incoming-cancel] { margin-right: auto; }
+.inc-unsaved { align-self: center; margin-right: 6px; font-size: 12px; font-weight: 600; color: var(--warning); }
+.inc-unsaved[hidden] { display: none; }
 .nt-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; font-size: 13px; }
 .iss-feed-item { position: relative; display: grid; grid-template-columns: 28px 1fr; gap: 0 12px; padding: 0 0 14px; }
 .iss-feed-item:not(:last-child)::before { content: ""; position: absolute; left: 13px; top: 30px; bottom: 0; width: 2px; background: var(--border); }
