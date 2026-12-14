@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { asentar, pulsar, tecla } from '../../../ui/pruebas/ayudantes-dom.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { FALTA_EL_TELEFONO, FALTA_LO_HABLADO, NO_ES_UN_TELEFONO, NO_SE_GUARDO } from '../constantes.js';
-import { abrirLaVentana, clicar, error, guardar, montar, rellenar, resultadoAbierto } from './ayudantes.js';
+import { abrirLaVentana, clicar, criticidad, elegirCriticidad, error, guardar, montar, rellenar, resultadoAbierto } from './ayudantes.js';
 import { ID, LO_HABLADO, TELEFONO } from './constantes.js';
 
 test('pulsar un resultado abre su issue fuera de la mesa, con su detalle, sus últimas notas y el foco en el teléfono; queda ocupada', async (t) => {
@@ -34,19 +34,44 @@ test('si la issue ya no está, avisa con el motivo del bridge y no abre nada; de
   await asentar();
   assert.deepEqual([m.avisos, m.ventana(), m.llamadas.length - veces], [['Esa incidencia ya no está en la foto.', 'Esa incidencia ya no está en la foto.'], null, 1]);
 });
-test('guardar sin teléfono, sin lo que se habló o con un teléfono que no vale dice qué falta y no guarda; escribir lo esconde', async (t) => {
+test('«Guardar llamada» se enciende solo con teléfono y con lo que se habló, sin contar los espacios; con un teléfono que no vale, dice que no lo parece y no guarda', async (t) => {
   const m = montar(t);
   const ventana = await abrirLaVentana(t, m);
+  const boton = () => ventana.querySelector(conMarca('guardar-la-llamada'));
   const antes = m.llamadas.length;
-  assert.deepEqual([guardar(ventana).defaultPrevented, error(ventana)], [true, FALTA_EL_TELEFONO]);
+  const falta = () => ventana.querySelector(conMarca('falta-para-guardar')).textContent;
+  assert.deepEqual([boton().disabled, falta()], [true, FALTA_EL_TELEFONO]);
   rellenar(ventana, 'telefono-del-centro', '1234');
-  assert.equal(error(ventana), null);
-  guardar(ventana);
-  assert.equal(error(ventana), FALTA_LO_HABLADO);
+  assert.deepEqual([boton().disabled, falta()], [true, FALTA_LO_HABLADO]);
+  rellenar(ventana, 'lo-que-se-hablo', '   ');
+  assert.deepEqual([boton().disabled, falta()], [true, FALTA_LO_HABLADO]);
   rellenar(ventana, 'lo-que-se-hablo', ' Hola ');
+  assert.deepEqual([boton().disabled, falta()], [false, '']);
+  assert.deepEqual([guardar(ventana).defaultPrevented, error(ventana)], [true, NO_ES_UN_TELEFONO]);
+  await asentar();
+  assert.equal(m.llamadas.length - antes, 0);
+  rellenar(ventana, 'telefono-del-centro', ' ');
+  assert.deepEqual([error(ventana), boton().disabled, falta()], [null, true, FALTA_EL_TELEFONO]);
+});
+
+test('cambiar la criticidad en su desplegable la marca como cambiada y avisa de cambios sin guardar; volver a la de antes lo quita', async (t) => {
+  const m = montar(t);
+  const ventana = await abrirLaVentana(t, m);
+  elegirCriticidad(ventana, 'HIGH');
+  assert.deepEqual([criticidad(ventana), ventana.querySelector('[data-pick-btn]').getAttribute('aria-expanded')], [['k-sev inc-sev HIGH cambiada', false, false, 'Alta'], 'false']);
+  elegirCriticidad(ventana, 'CRITICAL');
+  assert.deepEqual(criticidad(ventana), ['k-sev inc-sev CRITICAL', true, true, 'Crítica']);
+});
+
+test('guardar con la criticidad cambiada avisa además de que su cambio queda pendiente en Remedy', async (t) => {
+  const m = montar(t);
+  const ventana = await abrirLaVentana(t, m);
+  elegirCriticidad(ventana, 'LOW');
+  rellenar(ventana, 'telefono-del-centro', TELEFONO);
+  rellenar(ventana, 'lo-que-se-hablo', LO_HABLADO);
   guardar(ventana);
   await asentar();
-  assert.deepEqual([error(ventana), m.llamadas.length - antes, ventana.querySelector(conMarca('guardar-la-llamada')).disabled], [NO_ES_UN_TELEFONO, 0, false]);
+  assert.deepEqual(m.avisos, [`Llamada registrada en el Seguimiento de ${ID}. Aún no llega a Remedy: irá por SIGLO cuando lo conectemos. Pendiente cambiar la criticidad a Baja en Remedy: aún no está integrado.`]);
 });
 
 test('guardar apaga el botón mientras deja la llamada atendida e interna en Seguimiento; después cierra, vacía el buscador y avisa', async (t) => {

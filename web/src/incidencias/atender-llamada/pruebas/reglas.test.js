@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { avisoDeLlamada, cifrasDe, esTelefono, faltaParaGuardar, notaDeLlamada } from '../ayudantes-reglas.js';
+import { avisoAlGuardar, cifrasDe, esTelefono, faltaParaGuardar, loQueFalta, notaDeLlamada } from '../ayudantes-reglas.js';
 import { FALTA_EL_TELEFONO, FALTA_LO_HABLADO, MIN_CIFRAS, NO_ES_UN_TELEFONO } from '../constantes.js';
 
 test('las cifras de un texto son solo sus dígitos', () => {
@@ -13,20 +13,33 @@ test('un teléfono necesita al menos cinco cifras y puede llevar prefijo, espaci
   assert.equal(MIN_CIFRAS, 5);
 });
 
-test('para guardar falta primero el teléfono, luego lo que se habló, y después que el teléfono valga', () => {
-  assert.equal(faltaParaGuardar({ phone: '', comment: '' }), FALTA_EL_TELEFONO);
-  assert.equal(faltaParaGuardar({ phone: ' \n ', comment: 'Hola' }), FALTA_EL_TELEFONO);
-  assert.equal(faltaParaGuardar({ phone: 'abc', comment: '' }), FALTA_LO_HABLADO);
-  assert.equal(faltaParaGuardar({ phone: '600111222', comment: ' \t ' }), FALTA_LO_HABLADO);
-  assert.equal(faltaParaGuardar({ phone: '1234', comment: 'Hola' }), NO_ES_UN_TELEFONO);
-  assert.equal(faltaParaGuardar({ phone: '12345', comment: 'Hola' }), undefined);
-  assert.deepEqual([FALTA_EL_TELEFONO, FALTA_LO_HABLADO, NO_ES_UN_TELEFONO], ['Falta: el teléfono.', 'Falta: lo que se habló.', 'Ese teléfono no parece un número.']);
+test('lo que falta para guardar es el teléfono y después lo que se habló, sin contar los espacios; con los dos, nada', () => {
+  assert.deepEqual([
+    loQueFalta({ phone: '600111222', comment: 'Hola' }),
+    loQueFalta({ phone: '', comment: '' }),
+    loQueFalta({ phone: ' \n ', comment: 'Hola' }),
+    loQueFalta({ phone: '600111222', comment: ' \t ' }),
+    loQueFalta({ phone: 'abc', comment: 'x'.repeat(4001) }),
+  ], ['', FALTA_EL_TELEFONO, FALTA_EL_TELEFONO, FALTA_LO_HABLADO, '']);
+  assert.deepEqual([FALTA_EL_TELEFONO, FALTA_LO_HABLADO], ['Falta: el teléfono.', 'Falta: lo que se habló.']);
+});
+
+test('al guardar, el teléfono tiene que valer', () => {
+  assert.deepEqual([faltaParaGuardar({ phone: '1234' }), faltaParaGuardar({ phone: 'abc' }), faltaParaGuardar({ phone: '12345' })], [NO_ES_UN_TELEFONO, NO_ES_UN_TELEFONO, undefined]);
+  assert.equal(NO_ES_UN_TELEFONO, 'Ese teléfono no parece un número.');
 });
 
 test('la nota de la llamada lleva el teléfono delante de lo que se habló, sin espacios a los lados, como llamada atendida e interna', () => {
   assert.deepEqual(notaDeLlamada({ phone: ' +34 600 111 222 ', comment: ' Reinician la PDA. ' }), { body: '+34 600 111 222 Reinician la PDA.', tag: 'CALLOK', visibility: 'internal' });
 });
 
-test('el aviso dice en qué issue queda y que aún no llega a Remedy', () => {
-  assert.equal(avisoDeLlamada('INC1'), 'Llamada registrada en el Seguimiento de INC1. Aún no llega a Remedy: irá por SIGLO cuando lo conectemos.');
+test('el aviso dice en qué issue queda y que aún no llega a Remedy; si cambió la criticidad, que su cambio está pendiente en Remedy', () => {
+  const llamada = 'Llamada registrada en el Seguimiento de INC1. Aún no llega a Remedy: irá por SIGLO cuando lo conectemos.';
+  assert.deepEqual([avisoAlGuardar('INC1', 'HIGH', 'HIGH'), avisoAlGuardar('INC1', 'HIGH', 'CRITICAL'), avisoAlGuardar('INC1', 'LOW', 'MEDIUM'), avisoAlGuardar('INC1', '', ''), avisoAlGuardar('INC1', '', 'HIGH')], [
+    llamada,
+    `${llamada} Pendiente cambiar la criticidad a Crítica en Remedy: aún no está integrado.`,
+    `${llamada} Pendiente cambiar la criticidad a Media en Remedy: aún no está integrado.`,
+    llamada,
+    `${llamada} Pendiente cambiar la criticidad a Alta en Remedy: aún no está integrado.`,
+  ]);
 });

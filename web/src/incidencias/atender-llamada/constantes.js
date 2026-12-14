@@ -1,3 +1,5 @@
+import { CRITICIDAD } from '../compartido/constantes.js';
+
 const TELEFONO = String.raw`\+?\d[\d\s().-]{3,}\d(?:\s?x\s?\d+)?`;
 export const TELEFONO_ENTERO = new RegExp(`^${TELEFONO}$`);
 export const MIN_CIFRAS = 5;
@@ -21,3 +23,4 @@ export const ENLACE_WEB = /^https?:\/\//i;
 export const BUSCADOR = '[data-incoming-q]';
 export const PLEGABLE = { 'data-note-fold': '', role: 'button', tabindex: '0', 'aria-expanded': 'false' };
 export const FLECHAS = { ArrowDown: 1, ArrowUp: -1 };
+export const CRITICIDADES = [{ options: Object.entries(CRITICIDAD).map(([value, label]) => ({ value, label })) }];

@@ -3,21 +3,22 @@ import assert from 'node:assert/strict';
 import { abrirSia } from '../../../ui/pruebas/ayudantes-e2e.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { E2E } from '../../../ui/pruebas/constantes.js';
-import { conFoto, notasEnviadas } from './ayudantes-e2e.js';
-import { ID_E2E, LO_HABLADO_E2E, QUIEN_ATIENDE, TELEFONO_E2E } from './constantes-e2e.js';
+import { abrirLaLlamada, cambiosEnviados, conFoto, elegirCriticidad, marcasDeCriticidad, notasEnviadas } from './ayudantes-e2e.js';
+import { ID_E2E, LO_HABLADO_E2E, QUIEN_ATIENDE, TELEFONO_E2E, TELEFONO_MALO_E2E } from './constantes-e2e.js';
 
-test('Llamada de un centro: con pocas cifras las pide; busca la issue, la abre con sus notas, sin teléfono dice que falta y, con doble clic, deja la llamada una sola vez, cierra y avisa; Escape cierra sin guardar', E2E, async (t) => {
+test('Llamada de un centro: con pocas cifras las pide; busca la issue, la abre con sus notas y Guardar apagado diciendo qué falta; con un teléfono que no lo es dice que falta y, con doble clic, deja la llamada una sola vez, cierra y avisa; Escape cierra sin guardar', E2E, async (t) => {
   const { pagina, errores } = await abrirSia(t, { usuario: QUIEN_ATIENDE, entorno: conFoto });
   await pagina.fill('[data-incoming-q]', 'INC');
   await pagina.waitForSelector(conMarca('pocas-cifras'));
-  await pagina.fill('[data-incoming-q]', '27680016');
-  await pagina.click(`[data-incoming-open="${ID_E2E}"]`);
-  await pagina.waitForSelector('[data-incoming-modal] [data-note-key="r0"]');
+  await abrirLaLlamada(pagina);
+  assert.deepEqual([await pagina.isDisabled(conMarca('guardar-la-llamada')), await pagina.isVisible(conMarca('falta-para-guardar'))], [true, true]);
+  await pagina.fill(conMarca('telefono-del-centro'), TELEFONO_MALO_E2E);
+  await pagina.fill(conMarca('lo-que-se-hablo'), LO_HABLADO_E2E);
+  assert.equal(await pagina.isVisible(conMarca('falta-para-guardar')), false);
   await pagina.click(conMarca('guardar-la-llamada'));
   await pagina.waitForSelector(`${conMarca('error-de-la-llamada-del-centro')}:not([hidden])`);
   await pagina.fill(conMarca('telefono-del-centro'), TELEFONO_E2E);
   assert.equal(await pagina.isHidden(conMarca('error-de-la-llamada-del-centro')), true);
-  await pagina.fill(conMarca('lo-que-se-hablo'), LO_HABLADO_E2E);
   const enviadas = notasEnviadas(pagina);
   await pagina.dblclick(conMarca('guardar-la-llamada'));
   await pagina.waitForSelector('[data-incoming-modal]', { state: 'detached' });
@@ -30,4 +31,22 @@ test('Llamada de un centro: con pocas cifras las pide; busca la issue, la abre c
   await pagina.keyboard.press('Escape');
   await pagina.waitForSelector('[data-incoming-modal]', { state: 'detached' });
   assert.deepEqual([enviadas, errores], [[{ body: `${TELEFONO_E2E} ${LO_HABLADO_E2E}`, tag: 'CALLOK', visibility: 'internal' }], []]);
+});
+
+test('Llamada de un centro: cambiar la criticidad la marca y enseña Cambios sin guardar; volver a la que tenía lo quita; al guardar la llamada avisa y no manda nada más que la nota', E2E, async (t) => {
+  const { pagina, errores } = await abrirSia(t, { usuario: QUIEN_ATIENDE, entorno: conFoto });
+  await abrirLaLlamada(pagina);
+  const estados = [await marcasDeCriticidad(pagina)];
+  await elegirCriticidad(pagina, 'CRITICAL');
+  estados.push(await marcasDeCriticidad(pagina));
+  await elegirCriticidad(pagina, 'HIGH');
+  estados.push(await marcasDeCriticidad(pagina));
+  await elegirCriticidad(pagina, 'LOW');
+  await pagina.fill(conMarca('telefono-del-centro'), TELEFONO_E2E);
+  await pagina.fill(conMarca('lo-que-se-hablo'), LO_HABLADO_E2E);
+  const cambios = cambiosEnviados(pagina);
+  await pagina.click(conMarca('guardar-la-llamada'));
+  await pagina.waitForSelector('[data-incoming-modal]', { state: 'detached' });
+  await pagina.waitForSelector(`${conMarca('aviso')}:not([hidden])`);
+  assert.deepEqual([estados, cambios, errores], [[[false, false], [true, true], [false, false]], [`issues/${ID_E2E}/notes`], []]);
 });

@@ -10,9 +10,9 @@ test('plegada, el resumen: criticidad, origen, centro y número de Remedy; despl
   assert.match(html, /<span class="iss-keys-sum"><span><i>Crit\.<\/i><b class="k-sev HIGH">Alta<\/b><\/span><span><i>Origen<\/i><b class="k-origin">SGA<\/b><\/span><span><i>Centro<\/i><b class="iss-code">100<\/b><\/span><span><i>Remedy<\/i><b>INC7<\/b><\/span><\/span>\s*<svg class="iss-keys-chev"/);
 });
 
-test('la rejilla empieza por el estado, desde cuándo, y sigue con criticidad, origen, centro, Remedy, creada, asignada, abierta y último movimiento', () => {
+test('la rejilla empieza por el estado, desde cuándo, y sigue con la criticidad, que se pulsa para cambiarla, origen, centro, Remedy, creada, asignada, abierta y último movimiento', () => {
   const html = tarjetaHtml(issue(), AHORA);
-  assert.match(html, /<div class="iss-keys-grid">\s*<div class="k-status"><span>Estado<\/span><b>Asignada<\/b><small>desde el 29\/10 09:05<\/small><\/div>\s*<div class="k-sev HIGH"><span>Criticidad<\/span><b>Alta<\/b><small>&nbsp;<\/small><\/div>/);
+  assert.match(html, /<div class="iss-keys-grid">\s*<div class="k-status"><span>Estado<\/span><b>Asignada<\/b><small>desde el 29\/10 09:05<\/small><\/div>\s*<button type="button" class="k-sev k-sev-btn HIGH" data-marca="cambiar-criticidad" title="Cambiar la criticidad"><span>Criticidad<\/span><b>Alta<\/b><small>&nbsp;<\/small><\/button>/);
   assert.match(html, /<div class="k-link"><span>Remedy<\/span><b>—<\/b><small>INC7<\/small><\/div>/);
   assert.match(html, /<div class="k-created"><span>Creada<\/span><b>29\/10 09:00<\/b><small>hace 3 h<\/small><\/div>/);
   assert.match(html, /<div class="k-claimed"><span>Asignada<\/span><b>—<\/b><small>nadie la ha cogido en SIA<\/small><\/div>/);

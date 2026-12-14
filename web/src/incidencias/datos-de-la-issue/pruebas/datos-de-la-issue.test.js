@@ -38,3 +38,11 @@ test('pulsar fuera no la toca', async (t) => {
   await clicar(m.raiz.querySelector(conMarca('fuera')));
   assert.equal(m.boton().getAttribute('aria-expanded'), 'true');
 });
+
+test('pulsar la criticidad pide cambiarla, una sola vez con un doble clic; pulsar en otro sitio de la tarjeta, no', async (t) => {
+  const m = montar(t);
+  await clicar(m.criticidad(), 1);
+  await clicar(m.criticidad(), 2);
+  await clicar(m.boton());
+  assert.deepEqual(m.cambios, ['cambiar']);
+});

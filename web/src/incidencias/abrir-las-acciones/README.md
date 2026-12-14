@@ -5,6 +5,7 @@ Las ventanas de las acciones de una issue: abrir la de la acción que se elige, 
 - **Desde la pantalla de trabajo:** al elegir una acción de la issue abierta, cierra la ventana que hubiera y abre la suya: Resolver, Escalar, Dividir, la Llamada, Contactar con el centro, Traspasar, Reclamar respuesta o Reasignar. Abrir WAR-ROOM solo avisa de que aún no está disponible.
 - **Desde Seguimiento:** «Traspasar» de una de Mías abre el traspaso de esa issue de tu mesa, y «Reasignar» de uno de Equipo, la reasignación de ese escalado.
 - **Desde la tarjeta Hoy:** «Traspasar» abre el traspaso de varias issues con la mesa.
+- **Desde los datos de la issue:** pulsar la criticidad abre el cambio de criticidad de la issue abierta.
 - **Reasignar:** con el escalado del equipo, si lo es; si no, con la issue y quien la lleva (quien la cogió en SIA o, si no, en Remedy).
 - **Cerrarla:** con Cancelar o pulsando fuera; no con el segundo clic de un doble clic ni al soltar fuera tras apretar dentro, como al seleccionar texto y pasarse. En Escalar, Escape cierra la lista de un selector abierta y, si no hay ninguna, la ventana.
 - **Los selectores** de sus formularios: abrir su lista, elegir y cerrarla al pulsar en otro sitio.
@@ -13,13 +14,13 @@ Las ventanas de las acciones de una issue: abrir la de la acción que se elige, 
 
 `crearVentanas(raiz, { asistentes, laIssue, laMesa, entradasDeSeguimiento, avisar })` devuelve `{ elegir(clave), traspasar(id), reasignar(id), traspasarVarias(), cerrar() }`. La composición (`web/src/main.js`) la crea al montar la mesa con:
 
-- `asistentes`: las ventanas de cada acción, que cierra todas antes de abrir una: [resolver-issue](../resolver-issue/), [escalar-issue](../escalar-issue/), [dividir-issue](../dividir-issue/), [registrar-llamada](../registrar-llamada/), [traspasar-issue](../traspasar-issue/), [reasignar-escalado](../reasignar-escalado/), [contactar-centro](../contactar-centro/), [reclamar-respuesta](../reclamar-respuesta/) y [traspasar-varias](../traspasar-varias/).
+- `asistentes`: las ventanas de cada acción, que cierra todas antes de abrir una: [resolver-issue](../resolver-issue/), [escalar-issue](../escalar-issue/), [dividir-issue](../dividir-issue/), [registrar-llamada](../registrar-llamada/), [traspasar-issue](../traspasar-issue/), [reasignar-escalado](../reasignar-escalado/), [contactar-centro](../contactar-centro/), [reclamar-respuesta](../reclamar-respuesta/), [traspasar-varias](../traspasar-varias/) y [cambiar-criticidad](../cambiar-criticidad/).
 - `laIssue()`: la issue abierta, el `abierta` de [abrir-la-issue](../abrir-la-issue/).
 - `laMesa()`: la mesa que tiene el panel ([ver-la-mesa](../ver-la-mesa/)), con tus issues y los escalados del equipo.
 - `entradasDeSeguimiento()`: las de la conversación ([ver-seguimiento](../ver-seguimiento/)), para que la Llamada proponga el teléfono.
 - `avisar`: el aviso de la app.
 
-Lo que devuelve lo usa la composición: `elegir(clave)` se lo da a [acciones-de-la-issue](../acciones-de-la-issue/) como `alElegir`; `traspasar(id)` y `reasignar(id)`, a [seguir-escalados](../seguir-escalados/) como `alTraspasar` y `alReasignar`; `traspasarVarias()`, a [traspasar-varias](../traspasar-varias/) como `alAbrir`; `cerrar()` al abrir una issue ([abrir-la-issue](../abrir-la-issue/)) y al volver con lo nuevo tras resolver o escalar, antes de que avisen.
+Lo que devuelve lo usa la composición: `elegir(clave)` se lo da a [acciones-de-la-issue](../acciones-de-la-issue/) como `alElegir`, y `elegir('priority')` a [datos-de-la-issue](../datos-de-la-issue/) como `alCambiarCriticidad`; `traspasar(id)` y `reasignar(id)`, a [seguir-escalados](../seguir-escalados/) como `alTraspasar` y `alReasignar`; `traspasarVarias()`, a [traspasar-varias](../traspasar-varias/) como `alAbrir`; `cerrar()` al abrir una issue ([abrir-la-issue](../abrir-la-issue/)) y al volver con lo nuevo tras resolver o escalar, antes de que avisen.
 
 ## De qué depende
 

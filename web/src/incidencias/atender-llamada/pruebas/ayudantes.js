@@ -69,3 +69,13 @@ export const medir = (caja, { visible, entera }) => {
   Object.defineProperty(primera, 'clientWidth', { value: visible });
   Object.defineProperty(primera, 'scrollWidth', { value: entera });
 };
+
+export const elegirCriticidad = (ventana, valor) => {
+  clicar(ventana.querySelector('[data-pick-btn]'));
+  clicar(ventana.querySelector(`[data-pick-opt="${valor}"]`));
+};
+
+export const criticidad = (ventana) => {
+  const caja = ventana.querySelector('[data-pick]').parentElement.parentElement;
+  return [caja.className, ventana.querySelector(conMarca('criticidad-cambiada')).hidden, ventana.querySelector(conMarca('cambios-sin-guardar')).hidden, ventana.querySelector('[data-pick-label]').textContent];
+};
