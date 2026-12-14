@@ -56,6 +56,6 @@ test('los días sin moverse: de 0 a 2 van bien, de 3 a 6 se alargan y desde 7 ha
   ]);
 });
 
-test('los días sin moverse leen la fecha de Remedy con su «T»: con dos espacios ya no es una fecha y no cuenta días', () => {
-  assert.deepEqual(quietud({ modified: '2026-10-20  11:00' }, AHORA), { nivel: 'ok', texto: 'NaN días' });
+test('los días sin moverse leen la fecha de Remedy con su «T»; sin fecha, vacía o que no lo es, no cuentan días y dan una raya', () => {
+  assert.deepEqual(['2026-10-20  11:00', '', 'ayer'].map((modified) => quietud({ modified }, AHORA)), [{ nivel: 'ok', texto: '—' }, { nivel: 'ok', texto: '—' }, { nivel: 'ok', texto: '—' }]);
 });

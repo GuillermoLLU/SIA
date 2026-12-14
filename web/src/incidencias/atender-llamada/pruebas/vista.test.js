@@ -135,11 +135,12 @@ test('abierta, una nota o una llamada sin nada que enseñar se queda sin caja; u
   assert.match(notaAbiertaHtml({ key: 'r4', at: '2026-12-01 10:00', by: 'Ana', text: '', tag: 'CALLKO', visibility: null }, AHORA), /^<li class="iss-feed-item nt-ev nt-call ko open"[^]*aria-expanded="true"><div class="nt-text">No responden.<\/div>/);
 });
 
-test('una pendiente enseña arriba a quién está escalada, escapado, con su ticket, los días sin moverse y Reclamar; sin ticket, sin él; si no está pendiente, nada', () => {
+test('una pendiente enseña arriba a quién está escalada, escapado, con su ticket, los días sin moverse y Reclamar; sin ticket o sin fecha de su último movimiento, sin ellos; si no está pendiente, nada', () => {
   const html = ventanaHtml({ issue: { ...ISSUE, vendorTicket: 'TEC: <b>X-1</b>' }, recientes: [], total: 0, ahora: AHORA });
   assert.match(html, /<\/h3><div class="inc-esc" data-marca="escalada-de-la-llamada"><span><b>Escalada a Proveedor<\/b> · <span class="iss-code">TEC: &lt;b&gt;X-1&lt;\/b&gt;<\/span> <small>· 6 días sin moverse<\/small><\/span><button type="button" class="lab-btn" data-marca="reclamar-en-la-llamada">Reclamar<\/button><\/div><a /);
   const sinTicket = ventanaHtml({ issue: { ...ISSUE, vendorTicket: '' }, recientes: [], total: 0, ahora: AHORA });
   assert.match(sinTicket, /<b>Escalada a Proveedor<\/b> <small>· 6 días sin moverse<\/small>/);
+  assert.match(ventanaHtml({ issue: { ...ISSUE, modified: '' }, recientes: [], total: 0, ahora: AHORA }), /<b>Escalada a Proveedor<\/b> · <span class="iss-code">TEC: WOSPAC-2087<\/span><\/span><button/);
   for (const status of ['ASSIGNED', 'IN_PROGRESS', 'RESOLVED', '']) {
     assert.doesNotMatch(ventanaHtml({ issue: { ...ISSUE, status }, recientes: [], total: 0, ahora: AHORA }), /data-marca="escalada-de-la-llamada"/, status);
   }

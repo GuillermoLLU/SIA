@@ -34,7 +34,7 @@ const enlaceHtml = (i) => (ENLACE_WEB.test(i.link) ? `<a href="${esc(i.link)}" t
 
 const criticidadHtml = (i) => `${pickerHtml({ id: 'inc-f-priority', name: 'priority', value: i.priority, placeholder: i.priority || '—', groups: CRITICIDADES })}${i.prio ? '<small>priorizada</small>' : ''}`;
 
-const escaladaHtml = (i, ahora) => `<div class="inc-esc" data-marca="escalada-de-la-llamada"><span><b>${esc(escaladaA(i))}</b>${i.vendorTicket ? ` · <span class="iss-code">${esc(i.vendorTicket)}</span>` : ''} <small>· ${quietud(i, ahora).texto} sin moverse</small></span><button type="button" class="lab-btn" data-marca="reclamar-en-la-llamada">Reclamar</button></div>`;
+const escaladaHtml = (i, ahora) => `<div class="inc-esc" data-marca="escalada-de-la-llamada"><span><b>${esc(escaladaA(i))}</b>${i.vendorTicket ? ` · <span class="iss-code">${esc(i.vendorTicket)}</span>` : ''}${i.modified ? ` <small>· ${quietud(i, ahora).texto} sin moverse</small>` : ''}</span><button type="button" class="lab-btn" data-marca="reclamar-en-la-llamada">Reclamar</button></div>`;
 
 const fichaHtml = (i, ahora) => `<p class="inc-title">${esc(i.text)}</p>
       <dl class="inc-facts">

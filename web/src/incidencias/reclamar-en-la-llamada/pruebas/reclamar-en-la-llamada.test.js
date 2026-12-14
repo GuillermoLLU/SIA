@@ -7,7 +7,7 @@ import { RECLAMO } from './constantes.js';
 
 test('abrir pinta la ventana en el body, encima de lo que hubiera, con el foco en qué se reclama y Enviar apagado diciendo qué falta', (t) => {
   const { ventana } = montar(t);
-  assert.deepEqual([ventana().parentElement === document.body, document.activeElement === ventana().querySelector('textarea'), estado(ventana())], [true, true, [true, FALTA_LO_QUE_SE_RECLAMA]]);
+  assert.deepEqual([ventana().parentElement === document.body, document.activeElement === ventana().querySelector(conMarca('lo-que-se-reclama-en-la-llamada')), estado(ventana())], [true, true, [true, FALTA_LO_QUE_SE_RECLAMA]]);
 });
 
 test('Enviar se enciende al escribir qué se reclama y se apaga si se borra o queda solo con espacios', (t) => {
@@ -22,7 +22,7 @@ test('enviar cierra la ventana y avisa una sola vez de que la reclamación queda
   const { ventana, avisos } = montar(t);
   escribir(ventana(), RECLAMO);
   const evento = new window.Event('submit', { bubbles: true, cancelable: true });
-  ventana().querySelector('form').dispatchEvent(evento);
+  ventana().querySelector(conMarca('formulario-de-reclamar-en-la-llamada')).dispatchEvent(evento);
   assert.deepEqual([evento.defaultPrevented, ventana(), avisos], [true, null, ['Pendiente la reclamación a Proveedor de INC000027680010: actualizar el Jira y dejar la nota en Remedy aún no está integrado.']]);
 });
 
@@ -34,9 +34,9 @@ test('Cancelar cierra sin avisar', (t) => {
 
 test('pulsar el fondo cierra; pulsar dentro, el segundo clic de un doble clic o empezar dentro y soltar en el fondo, no', (t) => {
   const { ventana, avisos } = montar(t);
-  clicar(ventana().querySelector('form'));
+  clicar(ventana().querySelector(conMarca('formulario-de-reclamar-en-la-llamada')));
   clicar(ventana(), 2);
-  apretar(ventana().querySelector('textarea'));
+  apretar(ventana().querySelector(conMarca('lo-que-se-reclama-en-la-llamada')));
   clicar(ventana());
   assert.notEqual(ventana(), null);
   apretar(ventana());

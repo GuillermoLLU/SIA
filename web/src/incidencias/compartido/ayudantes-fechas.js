@@ -25,5 +25,6 @@ const nivelDeQuietud = (dias) => (dias >= 7 ? 'late' : dias >= 3 ? 'slow' : 'ok'
 
 export const quietud = (issue, ahora) => {
   const dias = diasQuieta(issue, ahora);
+  if (Number.isNaN(dias)) return { nivel: 'ok', texto: '—' };
   return { nivel: nivelDeQuietud(dias), texto: `${dias} ${dias === 1 ? 'día' : 'días'}` };
 };

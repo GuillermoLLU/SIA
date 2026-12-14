@@ -19,6 +19,7 @@ export const MUTANTES = [
   { fichero: F, busca: "'slow' : 'ok'", cambia: "'ok' : 'ok'", pruebas: R },
   { fichero: F, busca: 'dias === 1', cambia: 'dias === 0', pruebas: R },
   { fichero: F, busca: "'día' : 'días'", cambia: "'días' : 'días'", pruebas: R },
+  { fichero: F, busca: "if (Number.isNaN(dias)) return { nivel: 'ok', texto: '—' };", cambia: '', pruebas: R },
   { fichero: F, busca: "padStart(2, '0')", cambia: "padStart(1, '0')", pruebas: R },
   { fichero: F, busca: '(s ? `', cambia: '(!s ? `', pruebas: R },
   { fichero: F, busca: 's.slice(8, 10)', cambia: 's.slice(8, 9)', pruebas: R },
