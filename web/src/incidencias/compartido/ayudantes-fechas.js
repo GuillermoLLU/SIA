@@ -18,3 +18,12 @@ export const cuandoFrenteA = (s, ahora) => {
   if (d.toDateString() === ahora.toDateString()) return `HOY ${hora}`;
   return `${dosCifras(d.getDate())}/${dosCifras(d.getMonth() + 1)}${d.getFullYear() === ahora.getFullYear() ? '' : `/${d.getFullYear()}`} ${hora}`;
 };
+
+const diasQuieta = (issue, ahora) => Math.max(0, Math.floor((ahora - new Date(issue.modified.replace(' ', 'T'))) / 86400000));
+
+const nivelDeQuietud = (dias) => (dias >= 7 ? 'late' : dias >= 3 ? 'slow' : 'ok');
+
+export const quietud = (issue, ahora) => {
+  const dias = diasQuieta(issue, ahora);
+  return { nivel: nivelDeQuietud(dias), texto: `${dias} ${dias === 1 ? 'día' : 'días'}` };
+};

@@ -1,4 +1,4 @@
-import { quietud } from './ayudantes-reglas.js';
+import { quietud } from '../compartido/ayudantes-fechas.js';
 import { CAMPANA, TRASPASAR_GRANDE } from './constantes-iconos.js';
 import { NOMBRE } from './constantes.js';
 
