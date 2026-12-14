@@ -22,7 +22,7 @@ A quién se reclama (`aQuienSeReclama`) es una copia de la de [reclamar-respuest
 
 La lógica pura (`ayudantes-reglas.js`: a quién se reclama, lo que falta y el aviso) lleva unitarias y mutantes; la ventana, unitarias con el DOM simulado y el e2e. La de Escape va en su propio fichero (`escape.test.js`), porque `onEscape` escucha en el primer documento que ve.
 
-Las pruebas encuentran cada pieza por su marca `data-marca` (`ventana-de-reclamar-en-la-llamada`, `lo-que-se-reclama-en-la-llamada`, `falta-para-reclamar`, `cancelar-la-reclamacion`, `enviar-la-reclamacion`, y en la llamada `escalada-de-la-llamada` y `reclamar-en-la-llamada`); el aviso de la app, por la suya (`aviso`). El e2e no mira textos.
+Las pruebas encuentran cada pieza por su marca `data-marca` (`ventana-de-reclamar-en-la-llamada`, `formulario-de-reclamar-en-la-llamada`, `lo-que-se-reclama-en-la-llamada`, `falta-para-reclamar`, `cancelar-la-reclamacion`, `enviar-la-reclamacion`, y en la llamada `escalada-de-la-llamada` y `reclamar-en-la-llamada`); el aviso de la app, por la suya (`aviso`). El e2e no mira textos.
 
 ## Estilos
 

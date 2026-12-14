@@ -18,7 +18,7 @@ Cancelar, Escape o pulsar el fondo cierran la ventana sin guardar; empezar a pul
 
 ## Una issue escalada
 
-Si la issue está pendiente, la cabecera enseña a quién está escalada (el tercero según el motivo; si el motivo no es de un tercero, el motivo; si no, «Escalada»), su ticket de proveedor si lo tiene, los días sin moverse y el botón «Reclamar». Pulsarlo pide la reclamación con la issue de la llamada ([reclamar-en-la-llamada](../reclamar-en-la-llamada/)), sin cerrar la ventana ni tocar lo escrito: se puede reclamar en mitad de la llamada y guardarla después.
+Si la issue está pendiente, la cabecera enseña a quién está escalada (el tercero según el motivo; si el motivo no es de un tercero, el motivo; si no, «Escalada»), su ticket de proveedor si lo tiene, los días sin moverse si se conoce su último movimiento y el botón «Reclamar». Pulsarlo pide la reclamación con la issue de la llamada ([reclamar-en-la-llamada](../reclamar-en-la-llamada/)), sin cerrar la ventana ni tocar lo escrito: se puede reclamar en mitad de la llamada y guardarla después.
 
 ## La criticidad
 
