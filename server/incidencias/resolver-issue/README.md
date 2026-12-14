@@ -1,6 +1,6 @@
 # resolver-issue (bridge)
 
-`POST /api/issues/:id/resolve { note, what, how, prevent, category, lang, step }`: confirmar Resolver. Solo sobre una issue de la foto que sea de quien llama (su responsable en Remedy o cogida por él en SIA) y aún abierta (Asignada, En curso o Pendiente): la web lo enseña así, pero el bridge no se fía de lo que le llegue (`compartido/resoluble.js`). Comprueba otra vez lo que no puede faltar, aunque se salte el paso de la pantalla: las notas del método en Remedy, la categoría de cierre y los cuatro textos (la nota interna de resolución; si ya está la de Remedy y no se escribe otra, vale esa). La categoría que trae Remedy no cuenta: la de cierre se elige siempre en Resolver. Si cumple, el borrador deja de hacer falta y se borra con sus imágenes; si no se puede borrar, se queda, sin impedir resolver. Aún no sale nada hacia Remedy (falta SIGLO).
+`POST /api/issues/:id/resolve { note, what, how, prevent, category, lang, step }`: confirmar Resolver. Solo sobre una issue de la foto que sea de quien llama (su responsable en Remedy o cogida por él en SIA) y aún abierta (Asignada, En curso o Pendiente): la web lo enseña así, pero el bridge no se fía de lo que le llegue (`compartido/resoluble.js`). Comprueba otra vez lo que no puede faltar, aunque se salte el paso de la pantalla: las notas del método, en Remedy o en las notas internas o públicas del equipo en SIA (de cada etiqueta, la más reciente), la categoría de cierre y los cuatro textos (la nota interna de resolución; si ya está la de resolución y no se escribe otra, vale esa). La categoría que trae Remedy no cuenta: la de cierre se elige siempre en Resolver. Si cumple, el borrador deja de hacer falta y se borra con sus imágenes; si no se puede borrar, se queda, sin impedir resolver. Aún no sale nada hacia Remedy (falta SIGLO).
 
 Lo que llega se valida y lo que no cuadra se rechaza en vez de arreglarlo: un objeto con los cuatro textos (lo que falta, vacío), de hasta 20.000 caracteres cada uno, la categoría de cierre (una de la lista, tal cual: `bug`, `operativa` o `usuarios`; vacía si no se dice), el idioma de la nota externa (`es` o `en`, `es` si no se dice) y el paso del 1 al 5 (el 1 si no se dice).
 
@@ -17,7 +17,7 @@ Lo que llega se valida y lo que no cuadra se rechaza en vez de arreglarlo: un ob
 | 403 «Solo puedes resolver tus incidencias.» | No es suya |
 | 404 «Esa incidencia ya no está en la foto.» | No está en la foto |
 | 409 «Esta incidencia ya está resuelta o cerrada.» | Ya no está abierta |
-| 409 «Para escribir la nota de cierre faltan en Remedy: …» | Faltan notas del método, que se dicen |
+| 409 «Para escribir la nota de cierre faltan las notas: …» | Faltan notas del método, que se dicen |
 | 401 / 403 / 423 | Sin sesión, sin la vista Issues o con el candado echado (router) |
 | Estado de la base | La base lo rechaza, con su motivo; 503 si no responde |
 
@@ -27,7 +27,7 @@ Lo que llega se valida y lo que no cuadra se rechaza en vez de arreglarlo: un ob
 
 ## De qué depende
 
-- La base de la instancia (`platform_issue_claims`), por el cliente que le pasa la composición, con el JWT de quien llama.
+- La base de la instancia (`platform_issue_claims` y `platform_issue_notes`, las notas del equipo de la issue), por el cliente que le pasa la composición, con el JWT de quien llama.
 - Compartido de incidencias: la foto (`compartido/foto.js`, `crearFoto`, que le da la composición), la BBDD local de borradores (`compartido/borradores.js`: un SQLite en `<workspace>/issues/borradores.sqlite` de este ordenador, que abre la composición y no sale de aquí), si es suya y se puede resolver (`compartido/resoluble.js`), las notas del método (`compartido/notas-del-metodo.js`), si un texto tiene algo escrito (`compartido/con-texto.js`), si lo que llega es un objeto (`compartido/es-objeto.js`), las categorías de cierre (`compartido/constantes-categorias.js`) y la forma del id y los avisos (`compartido/constantes.js`).
 - Compartido global: `shared/http.js` (`json`, `readBody` y `failed`) y `shared/con-estado.js` (`conEstado`).
 - Compartido de incidencias, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`borradoresEn`, `fotoCon`, `issue`, `plataformaFalsa`, `servirComo`), `compartido/pruebas/constantes.js` (`ANA`) y el arnés de sus e2e (`compartido/pruebas/ayudantes-e2e.js`: `abrirConIncidencias`, que arranca el bridge con la foto y la instancia falsa de las issues, `plataforma-falsa.js`).

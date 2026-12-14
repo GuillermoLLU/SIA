@@ -17,7 +17,7 @@ test('Escribir una nota en Seguimiento: sin nota dice que falta; pública y con 
   await pagina.click('[data-vis-pick]');
   await pagina.click('[data-set-vis="public"]');
   await pagina.click('[data-tag-pick]');
-  await pagina.click('[data-set-tag="ANALISIS"]');
+  await pagina.click('[data-set-tag="RECURRENCIA"]');
   const enviadas = notasEnviadas(pagina);
   await pagina.dblclick(conMarca('enviar-la-nota'));
   await pagina.waitForSelector(`${conMarca('aviso')}:not([hidden])`);
@@ -27,5 +27,5 @@ test('Escribir una nota en Seguimiento: sin nota dice que falta; pública y con 
   await pagina.waitForSelector('[data-vis-menu]:not([hidden])');
   await pagina.keyboard.press('Escape');
   await pagina.waitForSelector('[data-vis-menu]', { state: 'hidden' });
-  assert.deepEqual([enviadas, errores], [[{ body: NOTA_E2E, visibility: 'public', tag: 'ANALISIS' }], []]);
+  assert.deepEqual([enviadas, errores], [[{ body: NOTA_E2E, visibility: 'public', tag: 'RECURRENCIA' }], []]);
 });

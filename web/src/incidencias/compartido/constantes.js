@@ -5,6 +5,8 @@ export const QUIEN_LA_VE = {
 };
 export const ETIQUETAS_DEL_METODO = [
   { code: 'SITUACION INICIAL', label: 'Situación inicial' },
+  { code: 'MAJOR INCIDENT', label: 'Incidente mayor' },
+  { code: 'RECURRENCIA', label: 'Recurrencia' },
   { code: 'ANTECEDENTES', label: 'Antecedentes' },
   { code: 'ANALISIS', label: 'Análisis' },
   { code: 'DIAGNOSTICO', label: 'Diagnóstico' },

@@ -5,11 +5,11 @@ import { borradoresEn, fotoCon, issue, plataformaFalsa, servirComo } from '../..
 import { ANA } from '../../compartido/pruebas/constantes.js';
 import { rutaAbrirResolver } from '../rutas.js';
 import { conBorrador, piezasDeAna } from './ayudantes.js';
-import { CATEGORIAS, NOTAS_DE_TRABAJO } from './constantes.js';
+import { CATEGORIAS, DEL_EQUIPO, NOTAS_DE_TRABAJO } from './constantes.js';
 
 test('al abrir Resolver: lo que hay en Remedy y lo que falta, las categorías de cierre y mi borrador con la suya y sus imágenes', async (t) => {
   const borradores = conBorrador(borradoresEn(t));
-  const piezas = { foto: fotoCon(t, [issue('INC1', { assignee: 'ANA LOPEZ', worklog: NOTAS_DE_TRABAJO })]), platform: plataformaFalsa({ platform_issue_claims: [] }), borradores };
+  const piezas = { foto: fotoCon(t, [issue('INC1', { assignee: 'ANA LOPEZ', worklog: NOTAS_DE_TRABAJO })]), platform: plataformaFalsa({ platform_issue_claims: [], platform_issue_notes: [] }), borradores };
   const { status, body } = await pedir(`${await servirComo(t, rutaAbrirResolver(piezas))}/INC1/resolve`, 'GET');
   assert.deepEqual([status, body.check.missing, body.categories, body.draft], [200, [], CATEGORIAS, { at: 'ayer', note: 'n', what: 'w', how: 'h', prevent: 'p', category: 'usuarios', lang: 'en', step: 3, images: [{ n: 1, name: 'a.png', type: 'image/png', size: 3 }] }]);
 });
@@ -33,7 +33,14 @@ for (const [caso, ruta, issues, respuesta] of [
   ['una ya resuelta', 'INC1', [issue('INC1', { assignee: 'ANA LOPEZ', status: 'RESOLVED' })], { status: 409, body: { error: 'Esta incidencia ya está resuelta o cerrada.' } }],
 ]) {
   test(`${caso} no se abre`, async (t) => {
-    const url = await servirComo(t, rutaAbrirResolver({ foto: fotoCon(t, issues), platform: plataformaFalsa({ platform_issue_claims: [] }), borradores: null }));
+    const url = await servirComo(t, rutaAbrirResolver({ foto: fotoCon(t, issues), platform: plataformaFalsa({ platform_issue_claims: [], platform_issue_notes: [] }), borradores: null }));
     assert.deepEqual(await pedir(`${url}/${ruta}/resolve`, 'GET'), respuesta);
   });
 }
+
+test('las notas del equipo de la issue cuentan para el método', async (t) => {
+  const platform = plataformaFalsa({ platform_issue_claims: [], platform_issue_notes: ['SITUACION INICIAL', 'RECURRENCIA', 'ANTECEDENTES', 'ANALISIS', 'DIAGNOSTICO'].map((tag) => ({ ...DEL_EQUIPO, tag })) });
+  const url = await servirComo(t, rutaAbrirResolver({ foto: fotoCon(t, [issue('INC1', { assignee: 'ANA LOPEZ' })]), platform, borradores: null }));
+  const { status, body } = await pedir(`${url}/INC1/resolve`, 'GET');
+  assert.deepEqual([status, body.check.missing, platform.llamadas.at(-1).slice(1)], [200, [], ['platform_issue_notes', { p_issue: 'INC1' }]]);
+});

@@ -4,7 +4,6 @@ export const SOLO_DE_LECTURA = {
   RESOLUTION: 'Resolución',
   REAP: 'Reapertura',
   TOOLS: 'Herramientas',
-  'MAJOR INCIDENT': 'Incidente mayor',
 };
 export const PLAZO_PARA_EDITAR_MS = 24 * 60 * 60 * 1000;
 export const MOVIMIENTOS_FUERTES = ['transferred', 'taken', 'assigned'];

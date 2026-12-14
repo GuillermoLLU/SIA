@@ -8,4 +8,4 @@ export const conBorrador = (db) => {
   return db;
 };
 
-export const piezasDeAna = (t, borradores) => ({ foto: fotoCon(t, [issue('INC1', { assignee: 'ANA LOPEZ' })]), platform: plataformaFalsa({ platform_issue_claims: [] }), borradores });
+export const piezasDeAna = (t, borradores) => ({ foto: fotoCon(t, [issue('INC1', { assignee: 'ANA LOPEZ' })]), platform: plataformaFalsa({ platform_issue_claims: [], platform_issue_notes: [] }), borradores });

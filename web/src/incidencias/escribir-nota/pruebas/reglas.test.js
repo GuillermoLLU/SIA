@@ -6,7 +6,7 @@ import { AVISO, FALTA_LA_NOTA, VISIBILIDADES } from '../constantes.js';
 
 test('cada etiqueta del método se dice por su nombre, y su código es como lo admite la base', () => {
   assert.deepEqual(ETIQUETAS_DEL_METODO.map(({ code }) => [code, nombreDeEtiqueta(code)]), [
-    ['SITUACION INICIAL', 'Situación inicial'], ['ANTECEDENTES', 'Antecedentes'], ['ANALISIS', 'Análisis'], ['DIAGNOSTICO', 'Diagnóstico'], ['ACT', 'Actuación'],
+    ['SITUACION INICIAL', 'Situación inicial'], ['MAJOR INCIDENT', 'Incidente mayor'], ['RECURRENCIA', 'Recurrencia'], ['ANTECEDENTES', 'Antecedentes'], ['ANALISIS', 'Análisis'], ['DIAGNOSTICO', 'Diagnóstico'], ['ACT', 'Actuación'],
     ['INF', 'Información'], ['ESCALADO', 'Escalado'], ['SERVREST', 'Servicio restablecido'], ['RESOLUCION', 'Resolución'],
   ]);
   assert.ok(ETIQUETAS_DEL_METODO.every(({ code }) => /^[A-Z][A-Z ]{1,29}$/.test(code)));

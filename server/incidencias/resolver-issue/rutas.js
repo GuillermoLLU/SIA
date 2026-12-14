@@ -11,7 +11,8 @@ export const rutaResolverIssue = ({ foto, platform, borradores }) => async (req,
   try {
     const cuerpo = await readBody(req);
     const issue = await issueResoluble({ foto, platform }, quien, id);
-    comprobarEnvio(issue, camposDeResolver(cuerpo));
+    const campos = camposDeResolver(cuerpo);
+    comprobarEnvio(issue, await platform.rpc(quien.accessToken, 'platform_issue_notes', { p_issue: id }), campos);
     intentarEnBorradores(borradores, (db) => olvidarBorrador(db, quien.user.id, id));
     return json(res, 200, { ok: true, sent: false });
   } catch (error) {

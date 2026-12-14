@@ -1,16 +1,17 @@
 import { conEstado } from '../../shared/con-estado.js';
 import { conTexto } from '../compartido/con-texto.js';
 import { notasDelMetodo, ultimaDeCada } from '../compartido/notas-del-metodo.js';
+import { conLasDelEquipo } from './ayudantes-equipo.js';
 import { OBLIGATORIOS } from './constantes.js';
 
-export const faltanEnRemedy = (issue, ultimas) => {
+export const faltanNotas = (issue, ultimas) => {
   const critica = issue.priority === 'CRITICAL';
   return notasDelMetodo(critica, ['diagnosis', ...(critica ? ['restored'] : [])]).filter(({ key }) => !ultimas[key]).map(({ label }) => label);
 };
 
 export const comprobarNotas = (issue, ultimas) => {
-  const faltan = faltanEnRemedy(issue, ultimas);
-  if (faltan.length) throw conEstado(409, `Para escribir la nota de cierre faltan en Remedy: ${faltan.join(', ')}.`);
+  const faltan = faltanNotas(issue, ultimas);
+  if (faltan.length) throw conEstado(409, `Para escribir la nota de cierre faltan las notas: ${faltan.join(', ')}.`);
 };
 
 export const comprobarCampos = (campos, ultimas) => {
@@ -19,8 +20,8 @@ export const comprobarCampos = (campos, ultimas) => {
   if (vacio) throw conEstado(400, `Falta: ${vacio[1]}`);
 };
 
-export const comprobarEnvio = (issue, campos) => {
-  const ultimas = ultimaDeCada(issue.worklog);
+export const comprobarEnvio = (issue, delEquipo, campos) => {
+  const ultimas = ultimaDeCada(conLasDelEquipo(issue.worklog, delEquipo));
   comprobarNotas(issue, ultimas);
   comprobarCampos(campos, ultimas);
 };
