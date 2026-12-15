@@ -344,7 +344,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['POST next', rutaCogerSiguiente(conLaFoto)],
     ['POST transfer', rutaTraspasarVarias(conLaFoto)],
     ['POST notes', rutaAnotarVarias(platform)],
-    ['GET :id', rutaVerIssue(conLaFoto)],
+    ['GET :id', rutaVerIssue(conBorradores)],
     ['GET :id timeline', rutaVerSeguimiento(platform)],
     ['POST :id release', rutaDevolverALaCola(platform)],
     ['POST :id take', rutaPasarAMiMesa(conLaFoto)],

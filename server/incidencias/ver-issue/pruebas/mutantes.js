@@ -103,7 +103,7 @@ export const MUTANTES = [
   { fichero: '../ayudantes-issue.js', busca: '    platform.rpc(accessToken, \'platform_issue_events', cambia: '    platform.rpc(null, \'platform_issue_events', pruebas: ['./issue.test.js'] },
   { fichero: '../ayudantes-issue.js', busca: '    platform.rpc(accessToken, \'platform_issue_notes', cambia: '    platform.rpc(null, \'platform_issue_notes', pruebas: ['./issue.test.js'] },
   { fichero: '../ayudantes-issue.js', busca: '(cogidas,', cambia: '(null,', pruebas: ['./issue.test.js'] },
-  { fichero: '../ayudantes-issue.js', busca: 'issue.id)', cambia: 'null)', pruebas: ['./issue.test.js'] },
+  { fichero: '../ayudantes-issue.js', busca: 'quienLaTiene(cogidas, issue.id)', cambia: 'quienLaTiene(cogidas, null)', pruebas: ['./issue.test.js'] },
   { fichero: '../ayudantes-issue.js', busca: ' issue),', cambia: ' null),', pruebas: ['./issue.test.js'] },
   { fichero: '../ayudantes-issue.js', busca: '(movimientos,', cambia: '(null,', pruebas: ['./issue.test.js'] },
   { fichero: '../ayudantes-issue.js', busca: 'notas)', cambia: 'null)', pruebas: ['./issue.test.js'] },

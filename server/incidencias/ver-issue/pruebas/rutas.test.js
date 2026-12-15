@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pedir } from '../../../shared/pruebas/ayudantes.js';
-import { fotoCon, issue, plataformaFalsa, servirComo } from '../../compartido/pruebas/ayudantes.js';
+import { borradoresEn, fotoCon, issue, plataformaFalsa, servirComo } from '../../compartido/pruebas/ayudantes.js';
 import { LUIS } from '../../compartido/pruebas/constantes.js';
 import { rutaVerIssue } from '../rutas.js';
 import { MOVIMIENTOS, NOTAS } from './constantes.js';
@@ -26,4 +26,13 @@ for (const [caso, ruta, respuesta] of [['una que no es una issue', '/abc', { sta
 test('si la base no responde, lo dice', async (t) => {
   const url = await servirComo(t, rutaVerIssue({ foto: fotoCon(t, [issue('INC1')]), platform: plataformaFalsa({ platform_issue_claims: () => Promise.reject(Object.assign(new Error('Sin conexión.'), { status: 503 })), platform_issue_events: [], platform_issue_notes: [] }) }));
   assert.deepEqual(await pedir(`${url}/INC1`, 'GET'), { status: 503, body: { error: 'Sin conexión.' } });
+});
+
+test('con la categoría confirmada al resolver en SIA, la issue la trae con cuándo; sin ella o sin BBDD de borradores, nada', async (t) => {
+  const borradores = borradoresEn(t);
+  borradores.prepare("INSERT INTO resolved_categories (issue_id, category, user_id, at) VALUES ('INC1', 'BBDD', 'u', '2026-12-15T10:00:00.000Z')").run();
+  const piezas = { foto: fotoCon(t, [issue('INC1'), issue('INC2')]), platform: plataformaFalsa({ platform_issue_claims: [], platform_issue_events: [], platform_issue_notes: [] }) };
+  const url = await servirComo(t, rutaVerIssue({ ...piezas, borradores }));
+  const sinBBDD = await servirComo(t, rutaVerIssue({ ...piezas, borradores: null }));
+  assert.deepEqual([(await pedir(`${url}/INC1`, 'GET')).body.issue.closing, (await pedir(`${url}/INC2`, 'GET')).body.issue.closing, (await pedir(`${sinBBDD}/INC1`, 'GET')).body.issue.closing], [{ category: 'BBDD', at: '2026-12-15T10:00:00.000Z' }, null, null]);
 });

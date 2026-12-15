@@ -6,10 +6,12 @@ import { abrirConIncidencias } from '../../compartido/pruebas/ayudantes-e2e.js';
 import { ANA, DEL_EQUIPO } from '../../compartido/pruebas/constantes.js';
 import { COMPLETO, METODO } from './constantes.js';
 
-test('confirmar Resolver con todo escrito y la categoría de cierre: se da por resuelta, aún sin enviar nada a Remedy; sin la categoría, no', E2E, async (t) => {
+test('confirmar Resolver con todo escrito y la categoría de cierre: se da por resuelta, aún sin enviar nada a Remedy, y la issue trae la categoría confirmada; sin la categoría, no', E2E, async (t) => {
   const { pedir, token } = await abrirConIncidencias(t, { issues: [issue('INC1', { worklog: METODO })], plataforma: { cogidas: [{ issue_id: 'INC1', user_id: ANA.id }] } });
   assert.deepEqual(await pedir('/issues/INC1/resolve', { token, metodo: 'POST', cuerpo: { ...COMPLETO, category: '' } }), { status: 400, body: { error: 'Falta: Categoría de cierre' } });
+  assert.equal((await pedir('/issues/INC1', { token })).body.issue.closing, null);
   assert.deepEqual(await pedir('/issues/INC1/resolve', { token, metodo: 'POST', cuerpo: COMPLETO }), { status: 200, body: { ok: true, sent: false } });
+  assert.equal((await pedir('/issues/INC1', { token })).body.issue.closing.category, COMPLETO.category);
 });
 
 test('con las notas del método escritas en SIA se resuelve; si son privadas, no', E2E, async (t) => {
