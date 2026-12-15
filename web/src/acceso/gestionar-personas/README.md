@@ -9,7 +9,7 @@ El alta es la misma ficha, vacía: nombre, email, rol (Agente si lo hay), regla,
 En el alta, el nombre se escribe en mayúsculas mientras se teclea, sin mover el cursor, como el asignado de Remedy: la mesa da a cada persona las issues cuyo asignado tiene todas las palabras de su nombre. En la fila de los botones, a la izquierda, un indicador dice si se vincula con alguien de la foto de Remedy:
 
 - sin nombre y primer apellido, lo pide, en gris y sin preguntar;
-- mientras se escribe, «Buscando en Remedy…», y pregunta al bridge cuando se deja de escribir (300 ms), una sola vez por lo último escrito; una respuesta que llega después de volver a escribir no se pinta;
+- mientras se escribe, «Buscando en Remedy…», y pregunta al bridge cuando se deja de escribir (300 ms), una sola vez por lo último escrito; una respuesta que llega después de volver a escribir, o de cerrar el alta y abrir otra, no se pinta;
 - con uno, ✓ en verde: vinculado con las issues de Remedy de ese asignado;
 - con varios, ! en naranja: hay varias personas con ese nombre, que añada otro apellido, sin decir quiénes;
 - sin nadie, ! en naranja: no se vinculará ninguna issue; sin foto cargada, que no se puede comprobar; si el bridge falla, su motivo.
