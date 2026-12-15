@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { BASICA_FIJA, BORRADO, FAMILIAS_UNIDAS, MARTA, NO_ES_TUYA, NOTA_AJENA, ORIGENES_DE_LAS_CUENTAS, PAULA, REGLA_INEXISTENTE, REGLA_REPETIDA, RELACION_INEXISTENTE, YA_EN_UNA_FAMILIA } from './constantes.js';
+import { BASICA_FIJA, BORRADO, MARTA, NO_ES_TUYA, NOTA_AJENA, ORIGENES_DE_LAS_CUENTAS, PAULA, REGLA_INEXISTENTE, REGLA_REPETIDA, RELACION_INEXISTENTE, YA_EN_UNA_FAMILIA } from './constantes.js';
 
 const dato = (valor) => ({ statusCode: 200, data: JSON.stringify(valor) });
 
@@ -107,12 +107,35 @@ export const editarNota = (estado, yo, { p_note: id, p_body: texto }) => {
 
 export const enlaces = (estado) => dato(estado.enlaces);
 
-export const enlazar = (estado, yo, { p_issue: issue, p_parent: padre, p_child: hija }) => {
+const entregar = (estado, issue, a, yo, motivo) => {
+  const de = quienLaTiene(estado, issue);
+  if (de === a) return;
+  pasarA(estado, issue, a);
+  apuntar(estado, issue, de ? 'transferred' : 'assigned', yo, { de, a, motivo });
+};
+
+const enFamilia = (estado, ids) => estado.enlaces.some((enlace) => ids.includes(enlace.child_id) || ids.includes(enlace.parent_id));
+
+export const vincular = (estado, yo, { p_issue: issue, p_parent: padre, p_recurrence: recurrencia, p_background: antecedentes }) => {
   if (quienLaTiene(estado, issue) !== yo.id) return NO_ES_TUYA;
-  if (estado.enlaces.some((enlace) => enlace.child_id === hija)) return YA_EN_UNA_FAMILIA;
-  if (estado.enlaces.some((enlace) => enlace.child_id === padre || enlace.parent_id === hija)) return FAMILIAS_UNIDAS;
-  estado.enlaces.push({ parent_id: padre, child_id: hija });
-  return BORRADO;
+  if (enFamilia(estado, [issue]) || estado.enlaces.some((enlace) => enlace.child_id === padre)) return YA_EN_UNA_FAMILIA;
+  estado.enlaces.push({ parent_id: padre, child_id: issue });
+  const quien = quienLaTiene(estado, padre) ?? yo.id;
+  entregar(estado, padre, quien, yo, null);
+  nuevaNota(estado, issue, yo, { kind: 'note', body: recurrencia, visibility: 'internal', tag: 'RECURRENCIA' });
+  nuevaNota(estado, issue, yo, { kind: 'note', body: antecedentes, visibility: 'internal', tag: 'ANTECEDENTES' });
+  entregar(estado, issue, quien, yo, `Recurrencia: pasa con su padre ${padre}.`);
+  return dato(nombreDe(estado, quien));
+};
+
+export const agrupar = (estado, yo, { p_issue: issue, p_parent: padre, p_members: miembros, p_note: nota }) => {
+  if (quienLaTiene(estado, issue) !== yo.id) return NO_ES_TUYA;
+  if (enFamilia(estado, miembros)) return YA_EN_UNA_FAMILIA;
+  estado.enlaces.push(...miembros.filter((miembro) => miembro !== padre).map((miembro) => ({ parent_id: padre, child_id: miembro })));
+  const quien = quienLaTiene(estado, padre) ?? yo.id;
+  nuevaNota(estado, issue, yo, { kind: 'note', body: nota, visibility: 'internal', tag: 'RECURRENCIA' });
+  miembros.forEach((miembro) => entregar(estado, miembro, quien, yo, `Recurrencia: grupo de ${padre}.`));
+  return dato(nombreDe(estado, quien));
 };
 
 export const desenlazar = (estado, yo, { p_issue: issue, p_child: hija }) => {

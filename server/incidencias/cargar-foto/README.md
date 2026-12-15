@@ -2,7 +2,7 @@
 
 `POST /api/issues/csv?name=<fichero>`, con el CSV de la consulta de Remedy tal cual en el cuerpo: lo lee por trozos y guarda la foto de las issues en `<workspace>/issues/foto.json` de este ordenador; el CSV no se copia ni sale de aquí. Hasta leer de Remedy, la foto sale de ese CSV, que carga a mano el equipo desde la vista Issues.
 
-De cada fila (`ayudantes-issue.js`) saca la issue: el código del centro y el título del resumen (sin la criticidad escrita a mano), si viene de SISU o está priorizada por negocio (las etiquetas `SISUINC` y `PRIO`), las fechas al minuto, la categoría por niveles, los cambios de estado de la auditoría y las notas de trabajo, por orden y las 120 últimas, con las del método (`[ETIQUETA] …`) hasta 20.000 caracteres y las automáticas hasta 1000.
+De cada fila (`ayudantes-issue.js`) saca la issue: el código del centro y el título del resumen (sin la criticidad escrita a mano), si viene de SISU o está priorizada por negocio (las etiquetas `SISUINC` y `PRIO`), las fechas al minuto, la categoría por niveles y el módulo (la categorización de nivel 3, `module`), las hijas de Remedy (`related`, de `CHILDREQUEST`), los cambios de estado de la auditoría y las notas de trabajo, por orden y las 120 últimas, con las del método (`[ETIQUETA] …`) hasta 20.000 caracteres y las automáticas hasta 1000.
 
 Cuentan las del grupo AYS SOPORTE abiertas (Asignada, En curso, Pendiente) y las resueltas o cerradas en la semana anterior a la foto; las resueltas de hace más de un mes ni se guardan en memoria. La hora de la foto es la del dato más reciente del fichero. La foto se escribe en un fichero aparte y se cambia de golpe, así que quien la lee no ve una a medias.
 

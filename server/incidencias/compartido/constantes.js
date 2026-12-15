@@ -3,6 +3,7 @@ export const ID_DE_ISSUE = /^INC\d+$/;
 export const NO_EXISTE = 'No existe.';
 export const NO_ESTA_EN_LA_FOTO = 'Esa incidencia ya no está en la foto.';
 export const CRITICIDAD = { CRITICAL: 4, HIGH: 3, MEDIUM: 2, LOW: 1 };
+export const CERRADA = 'CLOSED';
 export const ABIERTAS = new Set(['ASSIGNED', 'IN_PROGRESS', 'PENDING']);
 export const ESCALABLES = new Set(['ASSIGNED', 'IN_PROGRESS', 'RESOLVED']);
 export const YA_RESUELTA = 'Esta incidencia ya está resuelta o cerrada.';

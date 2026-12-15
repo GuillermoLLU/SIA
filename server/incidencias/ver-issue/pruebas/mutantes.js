@@ -2,7 +2,7 @@ export const MUTANTES = [
   { fichero: '../ayudantes.js', busca: 'issue_id === id', cambia: 'issue_id !== id', pruebas: ['./ayudantes.test.js'] },
   { fichero: '../ayudantes.js', busca: 'center === issue', cambia: 'center !== issue', pruebas: ['./ayudantes.test.js'] },
   { fichero: '../ayudantes.js', busca: '!==', cambia: '===', pruebas: ['./ayudantes.test.js'] },
-  { fichero: '../ayudantes.js', busca: '&&', cambia: '||', pruebas: ['./ayudantes.test.js'] },
+  { fichero: '../ayudantes.js', busca: 'otra.center === issue.center && otra.id', cambia: 'otra.center === issue.center || otra.id', pruebas: ['./ayudantes.test.js'] },
   { fichero: '../ayudantes.js', busca: '? issues.filter((otra) => otra.center === issue.center && otra.id !== issue.id).map(breve) : ', cambia: '? undefined : ', pruebas: ['./ayudantes.test.js'] },
   { fichero: '../ayudantes.js', busca: ' : null;', cambia: ' : undefined;', pruebas: ['./ayudantes.test.js'] },
   { fichero: '../ayudantes.js', busca: 'null', cambia: 'undefined', pruebas: ['./ayudantes.test.js'] },
@@ -113,4 +113,9 @@ export const MUTANTES = [
   { fichero: '../ayudantes-issue.js', busca: 'familiaDe(issue.id,', cambia: 'familiaDe(null,', pruebas: ['./issue.test.js'] },
   { fichero: '../ayudantes-issue.js', busca: ' issues, enlaces)', cambia: ' issues, [])', pruebas: ['./issue.test.js'] },
   { fichero: '../ayudantes-issue.js', busca: ' issues, enlaces)', cambia: ' [], enlaces)', pruebas: ['./issue.test.js'] },
+  { fichero: '../ayudantes.js', busca: '!familia && ', cambia: '', pruebas: ['./ayudantes.test.js'] },
+  { fichero: '../ayudantes.js', busca: '.length === 0', cambia: '.length !== 0', pruebas: ['./ayudantes.test.js'] },
+  { fichero: '../ayudantes.js', busca: ' && !notas.some(', cambia: ' && notas.some(', pruebas: ['./ayudantes.test.js'] },
+  { fichero: '../ayudantes.js', busca: 'ultimaDeCada(issue.worklog)', cambia: 'ultimaDeCada([])', pruebas: ['./ayudantes.test.js'] },
+  { fichero: '../ayudantes-issue.js', busca: 'isNew: esNueva(issue, notas, family)', cambia: 'isNew: true', pruebas: ['./issue.test.js'] },
 ];

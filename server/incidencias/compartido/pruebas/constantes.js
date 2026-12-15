@@ -10,6 +10,7 @@ export const LLAMADAS = 'incidencias-falsa.json';
 export const VACIA = { cogidas: [], movimientos: [], notas: [], traspasos: [], misMovimientos: [], companeros: [], enlaces: [] };
 export const REGLA_NUEVA = '33333333-3333-4333-8333-333333333333';
 export const NOTA_NUEVA = 9;
+export const QUIEN_RECIBE = 'Luis Pérez';
 export const AHORA_COLA = new Date('2026-10-04T11:44:00');
 export const BBDD_V1 = `CREATE TABLE resolve_drafts (user_id TEXT NOT NULL, issue_id TEXT NOT NULL, at TEXT NOT NULL, note TEXT, what TEXT, how TEXT, prevent TEXT, file_name TEXT, file_type TEXT, file_data BLOB, PRIMARY KEY (user_id, issue_id));
   INSERT INTO resolve_drafts (user_id, issue_id, at, note, file_name, file_type, file_data) VALUES ('u', 'INC1', 'ayer', 'escrito', 'a.png', 'image/png', CAST('png' AS BLOB));

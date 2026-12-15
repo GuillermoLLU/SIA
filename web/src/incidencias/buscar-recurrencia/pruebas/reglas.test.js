@@ -1,0 +1,15 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { avisoDeGrupo, avisoDeVinculo, hijasEnTexto } from '../ayudantes-reglas.js';
+
+test('el aviso de vincular: con quién y en qué mesa, y lo que queda pendiente', () => {
+  assert.equal(avisoDeVinculo({ parent: 'INC2', holder: 'Luis' }), 'Vinculada a INC2 y en la mesa de Luis. El estado en Remedy y la unión al escalado quedan pendientes.');
+});
+
+test('el aviso de crear un grupo: su padre y en qué mesa', () => {
+  assert.equal(avisoDeGrupo({ parent: 'INC1', holder: 'Ana' }), 'Grupo creado con INC1 de padre, en la mesa de Ana. En Remedy queda pendiente.');
+});
+
+test('las hijas en texto: una en singular, ninguna o varias en plural', () => {
+  assert.deepEqual([hijasEnTexto(0), hijasEnTexto(1), hijasEnTexto(2), hijasEnTexto(120)], ['0 hijas', '1 hija', '2 hijas', '120 hijas']);
+});

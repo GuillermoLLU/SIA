@@ -6,7 +6,7 @@ import { FAMILIA, FUERA } from './constantes.js';
 const nodos = (html) => [...html.matchAll(/data-nodo="([^"]*)" data-papel="([^"]*)"( data-actual)?/g)].map(([, id, papel, actual]) => [id, papel, Boolean(actual)]);
 
 test('la familia: la padre remarcada arriba y sus hijas colgando, con la que se trata marcada', () => {
-  const html = familiaHtml('INC7', FAMILIA, false);
+  const html = familiaHtml('INC7', FAMILIA, false, false);
   assert.match(html, /<h4 class="iss-sub">Familia<\/h4>/);
   assert.deepEqual(nodos(html), [['INC1', 'padre', false], ['INC7', 'hija', true], ['INC&lt;8&gt;', 'hija', false]]);
   assert.match(html, /<span class="iss-code">INC1<\/span><span class="iss-node-tag is-parent">Padre<\/span><\/span>\s*<span class="iss-node-data">En curso · Centro 100537<\/span>/);
@@ -16,26 +16,26 @@ test('la familia: la padre remarcada arriba y sus hijas colgando, con la que se 
 });
 
 test('una padre fuera de la foto: su código y que está fuera de la foto', () => {
-  assert.match(familiaHtml('INC7', FUERA, false), /<span class="iss-code">INC9<\/span><span class="iss-node-tag is-parent">Padre<\/span><\/span>\s*<span class="iss-node-data">Fuera de la foto · Centro —<\/span>/);
+  assert.match(familiaHtml('INC7', FUERA, false, false), /<span class="iss-code">INC9<\/span><span class="iss-node-tag is-parent">Padre<\/span><\/span>\s*<span class="iss-node-data">Fuera de la foto · Centro —<\/span>/);
 });
 
 test('sin familia, lo dice', () => {
-  assert.match(familiaHtml('INC7', null, false), /<p class="iss-empty" data-marca="sin-familia">No está relacionada con ninguna\.<\/p>/);
-  assert.doesNotMatch(familiaHtml('INC7', null, false), /data-nodo/);
+  assert.match(familiaHtml('INC7', null, false, false), /<p class="iss-empty" data-marca="sin-familia">No está relacionada con ninguna\.<\/p>/);
+  assert.doesNotMatch(familiaHtml('INC7', null, false, false), /data-nodo/);
 });
 
-test('quien no la tiene no ve Relacionar ni Quitar', () => {
-  const html = familiaHtml('INC7', FAMILIA, false);
-  assert.doesNotMatch(html, /data-relacionar|data-quitar-relacion/);
+test('quien no la tiene no ve Buscar recurrencia ni Quitar, aunque sea nueva', () => {
+  const html = familiaHtml('INC7', FAMILIA, false, true);
+  assert.doesNotMatch(html, /data-act="recurrence"|data-quitar-relacion/);
 });
 
-test('quien la tiene ve Relacionar y Quitar solo en las relaciones de SIA que puede quitar', () => {
-  const html = familiaHtml('INC7', FAMILIA, true);
-  assert.match(html, /<form class="iss-relate" data-relacionar data-issue="INC7" novalidate>\s*<input name="with" autocomplete="off" spellcheck="false" placeholder="INC…" aria-label="Código de la incidencia que relacionar" data-marca="codigo-a-relacionar">\s*<button type="submit" class="lab-btn primary" data-marca="relacionar">Relacionar<\/button>\s*<p class="iss-relate-err" data-marca="error-de-relacionar" hidden><\/p>/);
+test('quien la tiene ve Quitar solo en las relaciones de SIA que puede quitar, y Buscar recurrencia solo si es nueva', () => {
+  const html = familiaHtml('INC7', FAMILIA, true, false);
   assert.deepEqual([...html.matchAll(/data-quitar-relacion data-issue="([^"]*)" data-child="([^"]*)" aria-label="([^"]*)">Quitar</g)].map(([, issue, hija, etiqueta]) => [issue, hija, etiqueta]), [['INC7', 'INC7', 'Quitar la relación con INC7']]);
-  assert.match(familiaHtml('INC7', null, true), /data-relacionar/);
+  assert.doesNotMatch(html, /data-act="recurrence"/);
+  assert.match(familiaHtml('INC7', null, true, true), /<div class="iss-rec-start"><button type="button" class="lab-btn primary" data-act="recurrence" data-marca="buscar-recurrencia">Buscar recurrencia<\/button><\/div>/);
 });
 
 test('un origen que no se conoce sale tal cual', () => {
-  assert.match(familiaHtml('INC1', { parent: FAMILIA.parent, children: [{ ...FAMILIA.children[0], source: 'otro' }] }, false), /data-origen="otro">otro</);
+  assert.match(familiaHtml('INC1', { parent: FAMILIA.parent, children: [{ ...FAMILIA.children[0], source: 'otro' }] }, false, false), /data-origen="otro">otro</);
 });

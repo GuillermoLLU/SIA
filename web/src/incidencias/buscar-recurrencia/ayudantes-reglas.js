@@ -1,0 +1,5 @@
+export const avisoDeVinculo = ({ parent, holder }) => `Vinculada a ${parent} y en la mesa de ${holder}. El estado en Remedy y la unión al escalado quedan pendientes.`;
+
+export const avisoDeGrupo = ({ parent, holder }) => `Grupo creado con ${parent} de padre, en la mesa de ${holder}. En Remedy queda pendiente.`;
+
+export const hijasEnTexto = (cuantas) => (cuantas === 1 ? '1 hija' : `${cuantas} hijas`);

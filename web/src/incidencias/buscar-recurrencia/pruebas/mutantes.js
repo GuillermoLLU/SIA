@@ -1,0 +1,18 @@
+const R = ['./reglas.test.js'];
+const B = ['./bridge.test.js'];
+const F = '../ayudantes-reglas.js';
+const P = '../ayudantes-bridge.js';
+
+export const MUTANTES = [
+  { fichero: F, busca: 'cuantas === 1', cambia: 'cuantas !== 1', pruebas: R },
+  { fichero: F, busca: 'cuantas === 1', cambia: 'cuantas <= 1', pruebas: R },
+  { fichero: F, busca: 'Vinculada a ${parent}', cambia: 'Vinculada a ', pruebas: R },
+  { fichero: F, busca: 'en la mesa de ${holder}. El', cambia: 'en la mesa de . El', pruebas: R },
+  { fichero: F, busca: 'Grupo creado con ${parent}', cambia: 'Grupo creado con ', pruebas: R },
+  { fichero: F, busca: 'en la mesa de ${holder}. En', cambia: 'en la mesa de . En', pruebas: R },
+  { fichero: P, busca: 'body: { parent: padre }', cambia: 'body: {}', pruebas: B },
+  { fichero: P, busca: 'body: grupo', cambia: 'body: {}', pruebas: B },
+  { fichero: P, busca: 'body: { parents: padres }', cambia: 'body: {}', pruebas: B },
+  { fichero: P, busca: '/recurrence/none`, { method: \'POST\'', cambia: '/recurrence/none`, { method: \'PUT\'', pruebas: B },
+  { fichero: P, busca: '/recurrence/join`', cambia: '/recurrence`', pruebas: B },
+];

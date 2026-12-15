@@ -982,32 +982,82 @@ begin
     select l.parent_id, l.child_id from platform.issue_links l order by l.created_at, l.child_id;
 end $$;
 
-create or replace function public.platform_link_issues(p_issue text, p_parent text, p_child text) returns void
-language plpgsql security definer set search_path = '' as $$
-declare v_me uuid := platform.require_view('issues');
+create or replace function platform.require_mine(p_user uuid, p_issue text) returns void
+language plpgsql stable set search_path = '' as $$
 begin
-  if p_issue is null or p_parent is null or p_child is null or p_issue not in (p_parent, p_child) then
-    raise exception 'Solo se relaciona la issue que tratas.' using errcode = '22023';
-  end if;
-  if not exists (select 1 from platform.issue_claims c where c.issue_id = p_issue and c.user_id = v_me) then
+  if not exists (select 1 from platform.issue_claims c where c.issue_id = p_issue and c.user_id = p_user) then
     raise exception 'Esa issue no es tuya.' using errcode = '42501';
   end if;
-  if exists (select 1 from platform.issue_links l where l.child_id = p_parent or l.parent_id = p_child) then
-    raise exception 'Las dos ya tienen familia.' using errcode = '22023';
+end $$;
+
+create or replace function platform.hand_over(p_issue text, p_to uuid, p_actor uuid, p_reason text, p_origin text) returns void
+language plpgsql set search_path = '' as $$
+declare v_from uuid; v_note bigint;
+begin
+  select c.user_id into v_from from platform.issue_claims c where c.issue_id = p_issue for update;
+  if v_from is not distinct from p_to then return; end if;
+  perform platform.require_origin(p_to, p_origin);
+  if v_from is null then
+    insert into platform.issue_claims (issue_id, user_id) values (p_issue, p_to);
+    insert into platform.issue_events (issue_id, action, actor, to_user) values (p_issue, 'assigned', p_actor, p_to);
+    return;
   end if;
-  insert into platform.issue_links (child_id, parent_id, created_by) values (p_child, p_parent, v_me);
+  update platform.issue_claims set user_id = p_to, claimed_at = now() where issue_id = p_issue;
+  insert into platform.issue_notes (issue_id, author, kind, body) values (p_issue, p_actor, 'transfer', p_reason) returning id into v_note;
+  insert into platform.issue_events (issue_id, action, actor, from_user, to_user, note_id) values (p_issue, 'transferred', p_actor, v_from, p_to, v_note);
+end $$;
+
+create or replace function public.platform_join_recurrence(p_issue text, p_parent text, p_recurrence text, p_background text, p_origins jsonb default '{}'::jsonb) returns text
+language plpgsql security definer set search_path = '' as $$
+declare v_me uuid := platform.require_view('issues'); v_holder uuid;
+begin
+  perform platform.require_mine(v_me, p_issue);
+  if exists (select 1 from platform.issue_links l where l.child_id in (p_issue, p_parent) or l.parent_id = p_issue) then
+    raise exception 'Esa incidencia ya está en una familia.' using errcode = '22023';
+  end if;
+  insert into platform.issue_links (child_id, parent_id, created_by) values (p_issue, p_parent, v_me);
+  select c.user_id into v_holder from platform.issue_claims c where c.issue_id = p_parent;
+  if v_holder is null then
+    perform platform.hand_over(p_parent, v_me, v_me, null, p_origins ->> p_parent);
+    v_holder := v_me;
+  end if;
+  insert into platform.issue_notes (issue_id, author, body, tag) values (p_issue, v_me, btrim(p_recurrence), 'RECURRENCIA'), (p_issue, v_me, btrim(p_background), 'ANTECEDENTES');
+  perform platform.hand_over(p_issue, v_holder, v_me, 'Recurrencia: pasa con su padre ' || p_parent || '.', p_origins ->> p_issue);
+  return (select u.name from platform.users u where u.id = v_holder);
 exception
-  when unique_violation then raise exception 'Ya está en una familia.' using errcode = '23505';
+  when unique_violation then raise exception 'Esa incidencia ya está en una familia.' using errcode = '23505';
   when check_violation then raise exception 'Esa relación no vale.' using errcode = '23514';
+end $$;
+
+create or replace function public.platform_create_recurrence_group(p_issue text, p_parent text, p_members text[], p_note text, p_origins jsonb default '{}'::jsonb) returns text
+language plpgsql security definer set search_path = '' as $$
+declare v_me uuid := platform.require_view('issues'); v_holder uuid; v_id text;
+begin
+  perform platform.require_mine(v_me, p_issue);
+  if cardinality(p_members) is distinct from cardinality(array(select distinct unnest(p_members))) or cardinality(p_members) < 2 or not (p_issue = any (p_members) and p_parent = any (p_members)) then
+    raise exception 'Ese grupo no vale.' using errcode = '22023';
+  end if;
+  if exists (select 1 from platform.issue_links l where l.child_id = any (p_members) or l.parent_id = any (p_members)) then
+    raise exception 'Una de ellas ya está en una familia.' using errcode = '22023';
+  end if;
+  insert into platform.issue_links (child_id, parent_id, created_by) select m, p_parent, v_me from unnest(p_members) m where m <> p_parent;
+  select c.user_id into v_holder from platform.issue_claims c where c.issue_id = p_parent;
+  v_holder := coalesce(v_holder, v_me);
+  insert into platform.issue_notes (issue_id, author, body, tag) values (p_issue, v_me, btrim(p_note), 'RECURRENCIA');
+  foreach v_id in array p_members loop
+    perform platform.hand_over(v_id, v_holder, v_me, 'Recurrencia: grupo de ' || p_parent || '.', p_origins ->> v_id);
+  end loop;
+  return (select u.name from platform.users u where u.id = v_holder);
+exception
+  when unique_violation then raise exception 'Una de ellas ya está en una familia.' using errcode = '23505';
+  when check_violation then raise exception 'Ese grupo no vale.' using errcode = '23514';
 end $$;
 
 create or replace function public.platform_unlink_issues(p_issue text, p_child text) returns void
 language plpgsql security definer set search_path = '' as $$
 declare v_me uuid := platform.require_view('issues');
 begin
-  if not exists (select 1 from platform.issue_claims c where c.issue_id = p_issue and c.user_id = v_me) then
-    raise exception 'Esa issue no es tuya.' using errcode = '42501';
-  end if;
+  perform platform.require_mine(v_me, p_issue);
   delete from platform.issue_links l where l.child_id = p_child and p_issue in (l.child_id, l.parent_id);
   if not found then raise exception 'Esa relación no existe.' using errcode = 'P0002'; end if;
 end $$;

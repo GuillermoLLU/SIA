@@ -93,10 +93,15 @@ supabase.intercept({ path: '/rest/v1/rpc/platform_issue_teammates', method: 'POS
 supabase.intercept({ path: '/rest/v1/rpc/platform_assign_issue', method: 'POST' }).reply(200, () => null).persist();
 for (const lista of ['platform_issue_events', 'platform_my_issue_events']) supabase.intercept({ path: `/rest/v1/rpc/${lista}`, method: 'POST' }).reply(200, []).persist();
 const enlaces = JSON.parse(process.env.SIA_E2E_ENLACES ?? '[]');
-const enlazar = (opciones) => {
-  const { p_parent, p_child } = JSON.parse(opciones.body);
-  enlaces.push({ parent_id: p_parent, child_id: p_child });
-  return { statusCode: 200, data: 'null' };
+const vincular = (opciones) => {
+  const { p_issue, p_parent } = JSON.parse(opciones.body);
+  enlaces.push({ parent_id: p_parent, child_id: p_issue });
+  return { statusCode: 200, data: JSON.stringify(usuario.name) };
+};
+const agrupar = (opciones) => {
+  const { p_parent, p_members } = JSON.parse(opciones.body);
+  enlaces.push(...p_members.filter((miembro) => miembro !== p_parent).map((miembro) => ({ parent_id: p_parent, child_id: miembro })));
+  return { statusCode: 200, data: JSON.stringify(usuario.name) };
 };
 const desenlazar = (opciones) => {
   const { p_child } = JSON.parse(opciones.body);
@@ -104,7 +109,8 @@ const desenlazar = (opciones) => {
   return { statusCode: 200, data: 'null' };
 };
 supabase.intercept({ path: '/rest/v1/rpc/platform_issue_links', method: 'POST' }).reply(200, () => enlaces).persist();
-supabase.intercept({ path: '/rest/v1/rpc/platform_link_issues', method: 'POST' }).reply(enlazar).persist();
+supabase.intercept({ path: '/rest/v1/rpc/platform_join_recurrence', method: 'POST' }).reply(vincular).persist();
+supabase.intercept({ path: '/rest/v1/rpc/platform_create_recurrence_group', method: 'POST' }).reply(agrupar).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_unlink_issues', method: 'POST' }).reply(desenlazar).persist();
 const base = JSON.parse(process.env.SIA_E2E_BASE ?? 'null');
 const loAsignado = () => (base ? (base.asignados ?? [{ name: null, token: null }]).map((grupo) => ({ base_id: base.id, base_name: base.name, url: BASE_LOCAL, publishable_key: 'sb_publishable_e2e0123456789abcdef', group_name: grupo.name, group_token: grupo.token, power_key: base.clave ?? null })) : []);

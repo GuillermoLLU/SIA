@@ -22,7 +22,7 @@ test('la foto de la revisión y su Jira de prueba quedan en el workspace del bri
   t.after(() => fs.rmSync(casa, { recursive: true }));
   ponerFotoDeRevision(casa, AHORA_DE_REVISION);
   const foto = JSON.parse(fs.readFileSync(path.join(casa, 'issues', 'foto.json'), 'utf8'));
-  assert.deepEqual([foto.taken, foto.issues.length, foto.issues.filter(({ status }) => status === 'ASSIGNED').length, JSON.parse(fs.readFileSync(path.join(casa, 'issues', 'jira-prueba.json'), 'utf8'))], [AHORA_DE_REVISION.toISOString(), 14, 5, { 'SISUPAC-9211': { state: 'resolved', at: '2026-12-03 09:30' } }]);
+  assert.deepEqual([foto.taken, foto.issues.length, foto.issues.filter(({ status }) => status === 'ASSIGNED').length, JSON.parse(fs.readFileSync(path.join(casa, 'issues', 'jira-prueba.json'), 'utf8'))], [AHORA_DE_REVISION.toISOString(), 16, 5, { 'SISUPAC-9211': { state: 'resolved', at: '2026-12-03 09:30' } }]);
 });
 
 test('lo de las issues pide sesión', async () => assert.deepEqual(await (await conSesiones(nuevasCuentas())).sinSesion('platform_issue_claims'), { status: 401, cuerpo: { message: 'JWT inválido' } }));
@@ -92,17 +92,19 @@ test('una issue de la revisión trae sus hijas de Remedy si las lleva; si no, ni
   assert.deepEqual([issueDeRevision({ id: 'INC1', status: 'IN_PROGRESS', dias: 1, related: 'INC2' }, AHORA_DE_REVISION).related, issueDeRevision({ id: 'INC1', status: 'IN_PROGRESS', dias: 1 }, AHORA_DE_REVISION).related], ['INC2', '']);
 });
 
-test('relacionar: solo la propia, una hija una sola vez y sin unir familias; quitar, solo la relación de la propia', async () => {
+test('vincular y agrupar: solo desde la propia y sin nada ya en familia; pasan a quien tiene la padre con sus notas; quitar, solo la relación de la propia', async () => {
   const { comoElena } = await conSesiones(nuevasCuentas());
   assert.deepEqual((await comoElena('platform_issue_links')).cuerpo, []);
-  assert.deepEqual(await comoElena('platform_link_issues', { p_issue: 'INC000027680006', p_parent: 'INC000027680005', p_child: 'INC000027680006' }), { status: 403, cuerpo: { code: '42501', message: 'Esa issue no es tuya.' } });
-  assert.equal((await comoElena('platform_link_issues', { p_issue: 'INC000027680012', p_parent: 'INC000027680011', p_child: 'INC000027680012' })).status, 204);
-  assert.deepEqual(await comoElena('platform_link_issues', { p_issue: 'INC000027680012', p_parent: 'INC000027680005', p_child: 'INC000027680012' }), { status: 409, cuerpo: { code: '23505', message: 'Ya está en una familia.' } });
-  assert.deepEqual(await comoElena('platform_link_issues', { p_issue: 'INC000027680013', p_parent: 'INC000027680012', p_child: 'INC000027680013' }), { status: 400, cuerpo: { code: '22023', message: 'Las dos ya tienen familia.' } });
-  assert.deepEqual(await comoElena('platform_link_issues', { p_issue: 'INC000027680013', p_parent: 'INC000027680013', p_child: 'INC000027680011' }), { status: 400, cuerpo: { code: '22023', message: 'Las dos ya tienen familia.' } });
-  assert.deepEqual((await comoElena('platform_issue_links')).cuerpo, [{ parent_id: 'INC000027680011', child_id: 'INC000027680012' }]);
-  assert.deepEqual(await comoElena('platform_unlink_issues', { p_issue: 'INC000027680006', p_child: 'INC000027680012' }), { status: 403, cuerpo: { code: '42501', message: 'Esa issue no es tuya.' } });
-  assert.deepEqual(await comoElena('platform_unlink_issues', { p_issue: 'INC000027680013', p_child: 'INC000027680012' }), { status: 404, cuerpo: { code: 'P0002', message: 'Esa relación no existe.' } });
-  assert.equal((await comoElena('platform_unlink_issues', { p_issue: 'INC000027680011', p_child: 'INC000027680012' })).status, 204);
-  assert.deepEqual((await comoElena('platform_issue_links')).cuerpo, []);
+  assert.deepEqual(await comoElena('platform_join_recurrence', { p_issue: 'INC000027680006', p_parent: 'INC000027680011', p_recurrence: 'r', p_background: 'a' }), { status: 403, cuerpo: { code: '42501', message: 'Esa issue no es tuya.' } });
+  assert.deepEqual(await comoElena('platform_join_recurrence', { p_issue: 'INC000027680012', p_parent: 'INC000027680010', p_recurrence: 'Recurrente con INC000027680010.', p_background: 'Sin antecedentes.' }), { status: 200, cuerpo: 'Marta' });
+  assert.deepEqual([(await comoElena('platform_issue_claims')).cuerpo.find(({ issue_id: issue }) => issue === 'INC000027680012').user_name, (await comoElena('platform_issue_notes', { p_issue: 'INC000027680012' })).cuerpo.map(({ tag, body }) => [tag, body])], ['Marta', [['RECURRENCIA', 'Recurrente con INC000027680010.'], ['ANTECEDENTES', 'Sin antecedentes.']]]);
+  assert.deepEqual(await comoElena('platform_join_recurrence', { p_issue: 'INC000027680013', p_parent: 'INC000027680012', p_recurrence: 'r', p_background: 'a' }), { status: 400, cuerpo: { code: '22023', message: 'Esa incidencia ya está en una familia.' } });
+  assert.deepEqual(await comoElena('platform_create_recurrence_group', { p_issue: 'INC000027680013', p_parent: 'INC000027680001', p_members: ['INC000027680001', 'INC000027680013', 'INC000027680014'], p_note: 'Nuevo grupo: pedido.' }), { status: 200, cuerpo: 'Elena' });
+  assert.deepEqual((await comoElena('platform_issue_claims')).cuerpo.filter(({ issue_id: issue }) => ['INC000027680001', 'INC000027680013', 'INC000027680014'].includes(issue)).map(({ issue_id: issue, user_name: nombre }) => [issue, nombre]).sort(), [['INC000027680001', 'Elena'], ['INC000027680013', 'Elena'], ['INC000027680014', 'Elena']]);
+  assert.deepEqual(await comoElena('platform_create_recurrence_group', { p_issue: 'INC000027680005', p_parent: 'INC000027680005', p_members: ['INC000027680005', 'INC000027680014'], p_note: 'x' }), { status: 400, cuerpo: { code: '22023', message: 'Esa incidencia ya está en una familia.' } });
+  assert.deepEqual((await comoElena('platform_issue_links')).cuerpo, [{ parent_id: 'INC000027680010', child_id: 'INC000027680012' }, { parent_id: 'INC000027680001', child_id: 'INC000027680013' }, { parent_id: 'INC000027680001', child_id: 'INC000027680014' }]);
+  assert.deepEqual(await comoElena('platform_unlink_issues', { p_issue: 'INC000027680012', p_child: 'INC000027680012' }), { status: 403, cuerpo: { code: '42501', message: 'Esa issue no es tuya.' } });
+  assert.deepEqual(await comoElena('platform_unlink_issues', { p_issue: 'INC000027680005', p_child: 'INC000027680013' }), { status: 404, cuerpo: { code: 'P0002', message: 'Esa relación no existe.' } });
+  assert.equal((await comoElena('platform_unlink_issues', { p_issue: 'INC000027680001', p_child: 'INC000027680013' })).status, 204);
+  assert.equal((await comoElena('platform_issue_links')).cuerpo.length, 2);
 });

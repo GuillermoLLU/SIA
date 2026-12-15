@@ -11,5 +11,5 @@ test('Las relacionadas de la issue: en su pestaña sale su familia, ella de padr
   await pagina.click('[data-list="doing"] [data-id="INC1"]');
   await pagina.click('[data-wtab="related"]');
   await pagina.waitForSelector(`[data-wpanel="related"]:not([hidden]) ${conMarca('del-mismo-centro')}`);
-  assert.deepEqual([await nodosDe(pagina), await cuantasEn(pagina, 'del-mismo-centro'), await pagina.locator('[data-relacionar]').count(), errores], [{ padre: ['INC1'], hijas: HIJAS, actual: ['INC1'] }, DEL_CENTRO, 0, []]);
+  assert.deepEqual([await nodosDe(pagina), await cuantasEn(pagina, 'del-mismo-centro'), await pagina.locator('[data-act="recurrence"]').count(), errores], [{ padre: ['INC1'], hijas: HIJAS, actual: ['INC1'] }, DEL_CENTRO, 0, []]);
 });

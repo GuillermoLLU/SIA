@@ -8,7 +8,7 @@ import { filaHtml } from './ayudantes-fila.js';
 import { familiaHtml, repintarFamilia } from './ayudantes-familia.js';
 
 export const crearRelacionadas = (raiz) => ({
-  html: (i, delMismoCentro, familia, mia, ahora) => `${familiaHtml(i.id, familia, mia)}
+  html: (i, delMismoCentro, familia, mia, nueva, ahora) => `${familiaHtml(i.id, familia, mia, nueva)}
         <h4 class="iss-sub">Del mismo centro <span class="iss-low">· ${delMismoCentro.length}</span></h4>
         ${delMismoCentro.length ? `<div class="iss-items" data-marca="del-mismo-centro">${delMismoCentro.map((x) => filaHtml(x, ahora)).join('')}</div>` : '<p class="iss-empty">Ninguna otra abierta de este centro.</p>'}
         <h4 class="iss-sub">Parecidas <span class="iss-badge">Por conectar</span></h4>

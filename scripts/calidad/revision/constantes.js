@@ -81,6 +81,8 @@ export const ISSUES_DE_REVISION = [
   { id: 'INC000027680012', center: '100998', text: 'Ubicación bloqueada en el pasillo 7', priority: 'LOW', status: 'ASSIGNED', sisu: false, prio: false, dias: 2, notes: 'La ubicación 07-12-3 sale bloqueada.' },
   { id: 'INC000027680013', center: '101020', text: 'Pedido sin sincronizar con la central', priority: 'HIGH', status: 'PENDING', sisu: true, prio: false, dias: 5, notes: 'El pedido 88123 no llega a la central.', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD' },
   { id: 'INC000027680014', center: '100813', text: 'Albarán con bultos de más', priority: 'MEDIUM', status: 'PENDING', sisu: false, prio: false, dias: 3, notes: 'El albarán suma dos bultos de más.', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD' },
+  { id: 'INC000027680015', center: '100998', text: 'Pistolas sin red tras la actualización', priority: 'HIGH', status: 'CLOSED', sisu: true, prio: false, dias: 20, notes: 'Las pistolas pierden la red tras actualizar.', related: 'INC000027680016' },
+  { id: 'INC000027680016', center: '100998', text: 'Pistola 2 sin red', priority: 'MEDIUM', status: 'CLOSED', sisu: true, prio: false, dias: 19, notes: 'La pistola 2 no conecta.' },
 ];
 export const TRASPASOS_DE_REVISION = [['INC000027680005', 'marta', 'elena', 'Es de su centro: lo lleva ella.']];
 export const COGIDAS_DE_REVISION = [['INC000027680005', 'elena'], ['INC000027680006', 'marta'], ['INC000027680007', 'elena'], ['INC000027680008', 'marta'], ['INC000027680009', 'elena'], ['INC000027680010', 'marta'], ['INC000027680011', 'elena'], ['INC000027680012', 'elena'], ['INC000027680013', 'elena'], ['INC000027680014', 'elena']];
@@ -88,8 +90,7 @@ export const REGLA_REPETIDA = { statusCode: 409, data: { code: '23505', message:
 export const REGLA_INEXISTENTE = { statusCode: 404, data: { code: 'P0002', message: 'Esa regla no existe.' } };
 export const BASICA_FIJA = { statusCode: 403, data: { code: '42501', message: 'La regla básica no se borra.' } };
 export const NO_ES_TUYA = { statusCode: 403, data: { code: '42501', message: 'Esa issue no es tuya.' } };
-export const YA_EN_UNA_FAMILIA = { statusCode: 409, data: { code: '23505', message: 'Ya está en una familia.' } };
-export const FAMILIAS_UNIDAS = { statusCode: 400, data: { code: '22023', message: 'Las dos ya tienen familia.' } };
+export const YA_EN_UNA_FAMILIA = { statusCode: 400, data: { code: '22023', message: 'Esa incidencia ya está en una familia.' } };
 export const RELACION_INEXISTENTE = { statusCode: 404, data: { code: 'P0002', message: 'Esa relación no existe.' } };
 export const NOTA_AJENA = { statusCode: 403, data: { code: '42501', message: 'Solo puedes editar tus propias notas.' } };
 export const MARCA_DE_SESION = 'copilot-de-la-revision.sesion';

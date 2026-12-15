@@ -1,0 +1,10 @@
+export const FORMULARIO = '[data-recurrencia]';
+export const NINGUNA = '[data-rec-ninguna]';
+export const SIN_RECURRENCIA = '[data-rec-sin]';
+export const CANCELAR = '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button>';
+export const PENDIENTE = 'Se guarda en SIA. El estado en Remedy, la unión al escalado de Jira y las notas en Remedy quedan pendientes hasta conectarlos.';
+export const ELIGE_LA_PADRE = 'Falta: la padre con la que vincular.';
+export const AVISO_ANTECEDENTES = 'Antecedentes anotados en Seguimiento.';
+export const SIN_PADRES = 'No hay grupos abiertos del mismo módulo.';
+export const SIN_SUELTAS = 'No hay otras incidencias abiertas del mismo módulo sin grupo.';
+export const SIN_ANTECEDENTES = 'No hay grupos cerrados del mismo centro y módulo en la foto.';
