@@ -47,7 +47,11 @@ export const lanzarRevision = (t, orden, puerto) => {
   proceso.errores = '';
   proceso.stdout.on('data', (trozo) => { proceso.salida += trozo; });
   proceso.stderr.on('data', (trozo) => { proceso.errores += trozo; });
-  t.after(() => proceso.kill('SIGTERM'));
+  const fin = new Promise((listo) => proceso.once('exit', listo));
+  t.after(async () => {
+    if (proceso.exitCode === null && proceso.signalCode === null) proceso.stdin.write('salir\n');
+    await fin;
+  });
   return proceso;
 };
 
