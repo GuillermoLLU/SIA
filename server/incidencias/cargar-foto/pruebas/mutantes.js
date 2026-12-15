@@ -169,5 +169,4 @@ export const MUTANTES = [
   { fichero: '../ayudantes-issue.js', busca: "fila.PRODUCTCATEGORIZATIONTIER3 ?? ''", cambia: "''", pruebas: ['./issue.test.js'] },
   { fichero: '../ayudantes-issue.js', busca: "fila.PRODUCTNAME ?? ''", cambia: "fila.PRODUCTNAME && ''", pruebas: ['./issue.test.js'] },
   { fichero: '../ayudantes-issue.js', busca: "fila.PRODUCTNAME ?? ''", cambia: "''", pruebas: ['./issue.test.js'] },
-  { fichero: '../ayudantes-issue.js', busca: 'incidentType: fila.CATEGORIZATIONTIER3', cambia: 'incidentType: fila.CATEGORIZATIONTIER2', pruebas: ['./issue.test.js'] },
 ];

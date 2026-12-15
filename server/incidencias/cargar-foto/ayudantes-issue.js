@@ -35,7 +35,6 @@ export const issueDe = (fila) => {
     resolved: alMinuto(fila.LASTRESOLUTIONDATE),
     notes: fila.NOTES,
     category: [fila.CATEGORIZATIONTIER1, fila.CATEGORIZATIONTIER2, fila.CATEGORIZATIONTIER3].filter(Boolean).join(' › '),
-    incidentType: fila.CATEGORIZATIONTIER3,
     service: fila.SERVICETYPE ?? '',
     product: { warehouse: fila.PRODUCTCATEGORIZATIONTIER1 ?? '', sga: fila.PRODUCTCATEGORIZATIONTIER2 ?? '', system: fila.PRODUCTCATEGORIZATIONTIER3 ?? '', name: fila.PRODUCTNAME ?? '' },
     resolution: fila.RESOLUTION,

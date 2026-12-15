@@ -4,7 +4,7 @@ La pestaña Detalle de la pantalla de trabajo de una issue, la que sale al abrir
 
 - **Lo que dice el centro**, con la fecha en que se reportó; sin descripción, «Sin descripción.».
 - **La resolución en Remedy**, solo si la trae.
-- **La ficha:** categoría, tipo de incidencia (el nivel 3 de la categorización operacional de Remedy; una raya si no lo trae, como en una foto cargada antes de guardarlo), grupo, responsable en Remedy («Nadie en Remedy» si no lo tiene), cuándo se reportó, su último cambio y, si lo tiene, el ticket del proveedor.
+- **La ficha:** categoría, grupo, responsable en Remedy («Nadie en Remedy» si no lo tiene), cuándo se reportó, su último cambio y, si lo tiene, el ticket del proveedor.
 - **El historial:** cada cambio de estado de Remedy con su hora, de qué estado a cuál (solo el nuevo si no había otro o no cambia); sin cambios, lo dice.
 
 ## Cómo se invoca
@@ -19,7 +19,7 @@ La pestaña Detalle de la pantalla de trabajo de una issue, la que sale al abrir
 
 La lógica pura (`ayudantes-reglas.js`: el nombre de un estado) lleva unitarias y mutantes; la de la fecha, en el compartido; lo demás, unitarias de lo que pinta.
 
-Las pruebas encuentran el historial y el tipo de incidencia por su marca `data-marca` (`historial` y `tipo-de-incidencia`) y la pestaña por su `data-wpanel`. El e2e solo mira el texto del tipo de incidencia, que pinta esta pieza.
+Las pruebas encuentran el historial por su marca `data-marca` (`historial`) y la pestaña por su `data-wpanel`. El e2e no mira textos.
 
 ## Estilos
 

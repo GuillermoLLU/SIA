@@ -36,7 +36,7 @@ test('una issue con todo lo que trae la fila', () => assert.deepEqual(issueDe(fi
   AUDIT_DETAIL: '2026-10-21 05:00:46.000 - X - Status: Assigned → Pending', WORKLOG_DETAIL: '2026-10-21 14:40:00.000 - ANA - Llamada',
 })), {
   id: 'INC9', center: '100537', text: 'PDA sin red', priority: 'LOW', status: 'PENDING', reason: 'Proveedor', assignee: 'ANA', group: 'AYS SOPORTE', sisu: true, prio: false,
-  reported: '2026-10-20 09:00', modified: '2026-10-21 13:10', resolved: '2026-10-21 18:30', notes: 'No va', category: 'ECOM › EWMS', incidentType: 'EWMS', service: 'USER_SERVICE_REQUEST', product: { warehouse: 'AYS ES13-ILLESCAS ECOM ZARA', sga: 'ECOM ZARA ES13', system: 'EWMS', name: 'QA9-GESTIÓN' }, resolution: 'Hecho', vendorTicket: 'TEC: SISUPAC-1', related: 'INC8', link: 'https://remedy/INC9',
+  reported: '2026-10-20 09:00', modified: '2026-10-21 13:10', resolved: '2026-10-21 18:30', notes: 'No va', category: 'ECOM › EWMS', service: 'USER_SERVICE_REQUEST', product: { warehouse: 'AYS ES13-ILLESCAS ECOM ZARA', sga: 'ECOM ZARA ES13', system: 'EWMS', name: 'QA9-GESTIÓN' }, resolution: 'Hecho', vendorTicket: 'TEC: SISUPAC-1', related: 'INC8', link: 'https://remedy/INC9',
   changes: [['2026-10-21 05:00', 'Assigned', 'Pending']], worklog: [{ at: '2026-10-21 14:40', who: 'ANA', text: 'Llamada' }],
 }));
 
@@ -69,5 +69,3 @@ for (const [texto, largo] of [['x[RESOLUCION] '.padEnd(1001, 'x'), 1000], ['[RES
 test('la categoría, por niveles', () => assert.deepEqual([issueDe(fila({ CATEGORIZATIONTIER1: 'ECOM', CATEGORIZATIONTIER2: 'ZARA', CATEGORIZATIONTIER3: 'EWMS' })).category, issueDe(fila({ CATEGORIZATIONTIER2: 'ZARA' })).category, issueDe(fila()).category], ['ECOM › ZARA › EWMS', 'ZARA', '']));
 
 test('un CSV sin el tipo ni la categorización de producto se carga igual: quedan vacíos', () => assert.deepEqual([issueDe(fila()).service, issueDe(fila()).product], ['', { warehouse: '', sga: '', system: '', name: '' }]));
-
-test('el tipo de incidencia es el nivel 3 de la categorización operacional, tal cual', () => assert.deepEqual([issueDe(fila({ CATEGORIZATIONTIER1: 'ECOM', CATEGORIZATIONTIER3: 'BUG DEL SISTEMA' })).incidentType, issueDe(fila()).incidentType], ['BUG DEL SISTEMA', '']));
