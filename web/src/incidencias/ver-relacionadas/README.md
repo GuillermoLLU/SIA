@@ -32,4 +32,4 @@ Las pruebas encuentran la familia, el grafo y su vacío por su marca `data-marca
 
 ## Estilos
 
-`ver-relacionadas.css`: el grafo (la padre, las hijas colgando con sus líneas, la marca de la que se trata, las etiquetas y Quitar), el formulario de Relacionar con su aviso, la etiqueta de «Por conectar» y el aviso de las parecidas. Los subtítulos (`.iss-sub` y `.iss-low`), la línea de la fila con sus piezas, la letra del código y el vacío vienen del compartido de incidencias (`compartido/subtitulo.css`, `compartido/linea.css`, `compartido/codigo.css` y `compartido/vacio.css`).
+`ver-relacionadas.css`: el grafo (la padre, las hijas colgando con sus líneas, la marca de la que se trata, las etiquetas y Quitar), el botón «Buscar recurrencia» centrado, la etiqueta de «Por conectar» y el aviso de las parecidas. Los subtítulos (`.iss-sub` y `.iss-low`), la línea de la fila con sus piezas, la letra del código y el vacío vienen del compartido de incidencias (`compartido/subtitulo.css`, `compartido/linea.css`, `compartido/codigo.css` y `compartido/vacio.css`).
