@@ -24,3 +24,5 @@
 - Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`pedir`), `shared/pruebas/constantes.js` (`E2E`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`: `abrirBridge`), por el de incidencias.
 
 El seguimiento (`ayudantes-seguimiento.js`) está duplicado en [ver-seguimiento](../ver-seguimiento/), y quién la tiene en SIA, en [ver-issue-del-backlog](../ver-issue-del-backlog/): cada pieza la usan solo esas dos features.
+
+La tabla de las categorías confirmadas al resolver (`resolved_categories`, en la BBDD local de borradores) la crea, si no está, cada una de las dos que la usan: [resolver-issue](../resolver-issue/), que la escribe, y [ver-issue](../ver-issue/), que la lee; cada una lleva su copia (`TABLA_DE_CIERRES`, en `constantes.js`).

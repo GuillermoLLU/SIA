@@ -9,7 +9,7 @@ import { BBDD_V1, BBDD_V4, BBDD_V5 } from './constantes.js';
 
 test('una BBDD nueva nace con sus tablas y en la última versión', (t) => {
   const db = borradoresEn(t);
-  assert.deepEqual([db.prepare('PRAGMA user_version').get().user_version, db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").all().map(({ name }) => name)], [7, ['escalate_drafts', 'resolve_draft_images', 'resolve_drafts', 'resolved_categories']]);
+  assert.deepEqual([db.prepare('PRAGMA user_version').get().user_version, db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").all().map(({ name }) => name)], [7, ['escalate_drafts', 'resolve_draft_images', 'resolve_drafts']]);
   assert.deepEqual(db.prepare('PRAGMA table_info(resolve_drafts)').all().map(({ name }) => name), ['user_id', 'issue_id', 'at', 'note', 'what', 'how', 'prevent', 'lang', 'step', 'category', 'unanalyzed', 'suggested', 'why']);
 });
 

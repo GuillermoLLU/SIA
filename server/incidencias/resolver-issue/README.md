@@ -38,3 +38,5 @@ Lo que llega se valida y lo que no cuadra se rechaza en vez de arreglarlo: un ob
 Cómo se validan los campos de Resolver (`ayudantes-campos.js` y sus constantes) está duplicado en [guardar-borrador-de-resolver](../guardar-borrador-de-resolver/): solo lo usan las dos.
 
 NO ANALIZADA (`SIN_ANALIZAR`, en `constantes.js`) la lleva también [sugerir-categoria](../sugerir-categoria/): solo la usan las dos, así que cada una lleva la suya.
+
+La tabla de las categorías confirmadas al resolver (`resolved_categories`, en la BBDD local de borradores) la crea, si no está, cada una de las dos que la usan: [resolver-issue](../resolver-issue/), que la escribe, y [ver-issue](../ver-issue/), que la lee; cada una lleva su copia (`TABLA_DE_CIERRES`, en `constantes.js`).

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { pedir } from '../../../shared/pruebas/ayudantes.js';
 import { borradoresEn, fotoCon, issue, plataformaFalsa, servirComo } from '../../compartido/pruebas/ayudantes.js';
 import { LUIS } from '../../compartido/pruebas/constantes.js';
+import { TABLA_DE_CIERRES } from '../constantes.js';
 import { rutaVerIssue } from '../rutas.js';
 import { MOVIMIENTOS, NOTAS } from './constantes.js';
 
@@ -30,6 +31,7 @@ test('si la base no responde, lo dice', async (t) => {
 
 test('con la categoría confirmada al resolver en SIA, la issue la trae con cuándo; sin ella o sin BBDD de borradores, nada', async (t) => {
   const borradores = borradoresEn(t);
+  borradores.exec(TABLA_DE_CIERRES);
   borradores.prepare("INSERT INTO resolved_categories (issue_id, category, user_id, at) VALUES ('INC1', 'BBDD', 'u', '2026-12-15T10:00:00.000Z')").run();
   const piezas = { foto: fotoCon(t, [issue('INC1'), issue('INC2')]), platform: plataformaFalsa({ platform_issue_claims: [], platform_issue_events: [], platform_issue_notes: [] }) };
   const url = await servirComo(t, rutaVerIssue({ ...piezas, borradores }));
