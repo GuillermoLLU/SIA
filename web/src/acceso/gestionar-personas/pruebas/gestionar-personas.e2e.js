@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { abrirSia } from '../../../ui/pruebas/ayudantes-e2e.js';
+import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { E2E } from '../../../ui/pruebas/constantes.js';
 import { abrirEquipo, conFotoDeRemedy, deLaBase, respuestaA } from './ayudantes-e2e.js';
 import { GESTORA } from './constantes.js';
@@ -8,12 +9,12 @@ import { GESTORA } from './constantes.js';
 test('en Configuración → Equipo se ve el equipo, con la inicial del avatar entera aunque sea un emoji; «Roles» abre su pantalla y la flecha vuelve', E2E, async (t) => {
   const { pagina, errores } = await abrirSia(t, { usuario: GESTORA });
   await abrirEquipo(pagina);
-  const yo = pagina.locator('.pp-row', { hasText: 'Gestora 😀 (tú)' });
+  const yo = pagina.locator(`${conMarca('fila-de-persona')}[data-id="${GESTORA.id}"]`);
   await yo.waitFor();
-  assert.equal(await yo.locator('.pp-av').textContent(), 'G😀');
+  assert.equal(await yo.locator(conMarca('avatar-de-la-fila')).textContent(), 'G😀');
   await pagina.click('[data-act="roles"]');
   await pagina.waitForSelector('[data-new-role]:visible');
-  await pagina.click('#settings-back');
+  await pagina.click(conMarca('volver-en-configuracion'));
   await pagina.waitForSelector('[data-roles-screen]', { state: 'hidden' });
   await yo.waitFor();
   assert.deepEqual(errores, []);
@@ -59,8 +60,8 @@ test('al dar de alta, el nombre se escribe en mayúsculas y dice si se vincula c
   await abrirEquipo(pagina);
   await pagina.click('[data-act="new"]');
   await pagina.locator('[data-new="name"]').pressSequentially('javier varela');
-  await pagina.waitForSelector('[data-marca="vinculo-con-remedy"][data-tono="aviso"]');
+  await pagina.waitForSelector(`${conMarca('vinculo-con-remedy')}[data-tono="aviso"]`);
   await pagina.locator('[data-new="name"]').pressSequentially(' gonzalez');
-  await pagina.waitForSelector('[data-marca="vinculo-con-remedy"][data-tono="ok"]');
+  await pagina.waitForSelector(`${conMarca('vinculo-con-remedy')}[data-tono="ok"]`);
   assert.deepEqual([await pagina.inputValue('[data-new="name"]'), errores], ['JAVIER VARELA GONZALEZ', []]);
 });

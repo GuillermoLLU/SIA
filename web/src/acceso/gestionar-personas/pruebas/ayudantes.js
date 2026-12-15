@@ -54,7 +54,7 @@ export const escribirEn = (campo, valor) => {
 
 export const textoDe = (elemento) => elemento.textContent.replace(/\s+/g, ' ').trim();
 
-export const filas = (raiz) => [...raiz.querySelectorAll('.pp-row:not(.hd)')].map(textoDe);
+export const filas = (raiz) => [...raiz.querySelectorAll('[data-marca="fila-de-persona"]')].map(textoDe);
 
 export const llamadasA = (llamadas, clave) => llamadas.filter((llamada) => llamada.clave === clave);
 
@@ -67,7 +67,7 @@ export const encendidas = (ficha, atributo) => [...ficha.querySelectorAll(`[${at
 
 export const abrirFichaDe = async (t, id, opciones) => {
   const montaje = await montar(t, opciones);
-  await pulsar(montaje.raiz.querySelector(`.pp-row[data-id="${id}"]`));
+  await pulsar(montaje.raiz.querySelector(`[data-marca="fila-de-persona"][data-id="${id}"]`));
   return montaje;
 };
 
@@ -85,7 +85,7 @@ export const rellenar = (ficha, nombre, email) => {
 
 export const textosSueltos = (ficha, selector) => [...ficha.querySelector(selector).childNodes].filter((nodo) => nodo.nodeType === 3 && nodo.textContent.trim());
 
-export const idsDeFilas = (raiz) => [...raiz.querySelectorAll('.pp-row:not(.hd)')].map((fila) => fila.dataset.id);
+export const idsDeFilas = (raiz) => [...raiz.querySelectorAll('[data-marca="fila-de-persona"]')].map((fila) => fila.dataset.id);
 
 export const personaDePrueba = (cambios) => ({ id: 'u1', name: 'Ana López', email: 'ana@x.com', active: true, role_id: 'r1', views: ['issues'], rule_id: null, knowledge: [{ groups: [{ id: 'g1' }] }, { groups: [{ id: 'g2' }] }], ...cambios });
 

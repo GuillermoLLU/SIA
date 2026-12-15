@@ -9,12 +9,12 @@ test('el alta: la ficha vacía con el nombre enfocado, el rol Agente con sus vis
   const { raiz, ficha, pantallas } = await abrirAlta(t);
   assert.deepEqual([ficha().hidden, raiz.classList.contains('open'), pantallas.at(-1).parent], [false, true, 'Equipo']);
   assert.equal(document.activeElement, ficha().querySelector('[data-new="name"]'));
-  assert.deepEqual([ficha().querySelector('[data-new-av]').textContent, ficha().querySelector('[data-new="name"]').value, ficha().querySelector('[data-new="email"]').value, ficha().querySelector('[data-new="email"]').type, ficha().querySelector('#pp-new-role') !== null], ['?', '', '', 'email', true]);
+  assert.deepEqual([ficha().querySelector('[data-new-av]').textContent, ficha().querySelector('[data-new="name"]').value, ficha().querySelector('[data-new="email"]').value, ficha().querySelector('[data-new="email"]').type, ficha().querySelector('[data-pick]:has(input[name="new-role"]) [data-pick-btn]') !== null], ['?', '', '', 'email', true]);
   assert.deepEqual([ficha().querySelector('input[name="new-role"]').value, ficha().querySelector('input[name="new-rule"]').value, encendidas(ficha(), 'data-new-view')], ['r-agente', 'regla-u', ['chat', 'issues']]);
-  assert.deepEqual([ficha().querySelector('[data-new="pw"]').value, ficha().querySelector('.pp-newpw .pp-k').textContent], ['AAAAA-AAAAA', 'Contraseña inicial']);
+  assert.deepEqual([ficha().querySelector('[data-new="pw"]').value, ficha().querySelector('[data-marca="contrasena-inicial"] [data-marca="titulo-de-la-clave"]').textContent], ['AAAAA-AAAAA', 'Contraseña inicial']);
   assert.deepEqual([...ficha().querySelectorAll('[data-new-g]')].map((caja) => caja.getAttribute('aria-pressed')), ['false', 'false']);
-  assert.equal(textoDe(ficha().querySelector('.pp-save')), `${SIN_APELLIDO}CancelarDar de alta`);
-  assert.equal(ficha().querySelector('.pp-save').className, 'pp-save dirty');
+  assert.equal(textoDe(ficha().querySelector('[data-marca="pie-del-alta"]')), `${SIN_APELLIDO}CancelarDar de alta`);
+  assert.equal(ficha().querySelector('[data-marca="pie-del-alta"]').className, 'pp-save dirty');
 });
 
 test('sin roles cargados, el alta parte personalizada con Chat y Enlaces rápidos', async (t) => {
@@ -28,7 +28,7 @@ test('escribir el nombre cambia la inicial; las vistas, los proyectos, el rol y 
   escribirEn(ficha().querySelector('[data-new="email"]'), 'pepe@sia.test');
   assert.equal(ficha().querySelector('[data-new-av]').textContent, 'P😀');
   await pulsar(ficha().querySelector('[data-new-view="lab"] .b-ico'));
-  assert.deepEqual([ficha().querySelector('input[name="new-role"]').value, ficha().querySelector('#pp-new-role [data-pick-label]').textContent, encendidas(ficha(), 'data-new-view')], ['', 'Personalizado', ['chat', 'issues', 'lab']]);
+  assert.deepEqual([ficha().querySelector('input[name="new-role"]').value, ficha().querySelector('[data-pick]:has(input[name="new-role"]) [data-pick-label]').textContent, encendidas(ficha(), 'data-new-view')], ['', 'Personalizado', ['chat', 'issues', 'lab']]);
   assert.deepEqual([ficha().querySelector('[data-new="name"]').value, ficha().querySelector('[data-new="email"]').value], ['PEPÉ 😀', 'pepe@sia.test']);
   assert.notEqual(document.activeElement, ficha().querySelector('[data-new="name"]'));
   await pulsar(ficha().querySelector('[data-new-g="g2"] span'));
@@ -57,18 +57,18 @@ test('dar de alta con rol: manda los datos sin espacios alrededor, avisa y abre 
   assert.deepEqual(llamadasA(llamadas, 'POST /api/users').map(({ cuerpo }) => cuerpo), [{ email: 'pepe@sia.test', name: 'PEPÉ 😀', role: 'r-agente', password: 'AAAAA-AAAAA', projects: ['g1'] }]);
   assert.equal(llamadasA(llamadas, 'PUT /api/users/u-nueva').length, 0);
   assert.deepEqual(avisos, ['PEPÉ 😀 ya puede entrar']);
-  assert.deepEqual([ficha().querySelector('h3').textContent, ficha().querySelector('[data-copy="email"]').value, ficha().querySelector('[data-copy="pw"]').value, ficha().querySelector('[data-copy="pw"]').readOnly], ['PEPÉ 😀', 'pepe@sia.test', 'AAAAA-AAAAA', true]);
-  assert.deepEqual([ficha().querySelector('.pp-newpw').title, textoDe(ficha().querySelector('.pp-newpw')), ficha().querySelector('.pp-newpw .pp-msg')], ['Pásaselos por un canal seguro', 'Datos de acceso Copiar Copiar Copiar los dos', null]);
+  assert.deepEqual([ficha().querySelector('[data-marca="nombre-de-la-ficha"]').textContent, ficha().querySelector('[data-copy="email"]').value, ficha().querySelector('[data-copy="pw"]').value, ficha().querySelector('[data-copy="pw"]').readOnly], ['PEPÉ 😀', 'pepe@sia.test', 'AAAAA-AAAAA', true]);
+  assert.deepEqual([ficha().querySelector('[data-marca="datos-de-acceso"]').title, textoDe(ficha().querySelector('[data-marca="datos-de-acceso"]')), ficha().querySelector('[data-marca="aviso-de-los-datos-de-acceso"]')], ['Pásaselos por un canal seguro', 'Datos de acceso Copiar Copiar Copiar los dos', null]);
   const copiado = [];
   conPortapapeles(t, async (texto) => copiado.push(texto));
   await pulsar(ficha().querySelector('[data-copy-of="email"]'));
   await pulsar(ficha().querySelector('[data-copy-of="pw"]'));
   await pulsar(ficha().querySelector('[data-copy-both]'));
   assert.deepEqual(copiado, ['pepe@sia.test', 'AAAAA-AAAAA', 'Email: pepe@sia.test\nContraseña: AAAAA-AAAAA']);
-  await pulsar(raiz.querySelector('.pp-newpw'));
+  await pulsar(raiz.querySelector('[data-marca="datos-de-acceso"]'));
   assert.equal(copiado.length, 3);
   vista.reset();
-  await pulsar(raiz.querySelector(`.pp-row[data-id="${NUEVA.id}"]`));
+  await pulsar(raiz.querySelector(`[data-marca="fila-de-persona"][data-id="${NUEVA.id}"]`));
   assert.equal(ficha().querySelector('[data-copy-both]'), null);
   assert.notEqual(pantallas.at(-1), null);
   await pulsar(raiz.querySelector('[data-act="new"]'));
@@ -87,12 +87,12 @@ test('dar de alta personalizada: después le pone sus vistas y su regla; el avis
   await pulsar(ficha().querySelector('[data-new-view="lab"]'));
   await pulsar(ficha().querySelector('[data-new-ok]'));
   assert.deepEqual(llamadasA(llamadas, 'PUT /api/users/u-nueva').map(({ cuerpo }) => cuerpo), [{ views: ['chat', 'issues', 'lab'], rule: 'regla-u' }]);
-  assert.equal(ficha().querySelector('.pp-newpw .pp-msg').textContent, 'Hecho, pero sin su clave.');
+  assert.equal(ficha().querySelector('[data-marca="aviso-de-los-datos-de-acceso"]').textContent, 'Hecho, pero sin su clave.');
   await pulsar(raiz.querySelector('[data-act="new"]'));
   rellenar(ficha(), 'Pepé', 'pepe@sia.test');
   await pulsar(ficha().querySelector('[data-new-view="lab"]'));
   await pulsar(ficha().querySelector('[data-new-ok]'));
-  assert.equal(ficha().querySelector('.pp-newpw .pp-msg').textContent, 'Creada, pero sin proyectos.');
+  assert.equal(ficha().querySelector('[data-marca="aviso-de-los-datos-de-acceso"]').textContent, 'Creada, pero sin proyectos.');
 });
 
 test('si el bridge no da de alta, su motivo sale en la ficha y «Dar de alta» se puede volver a pulsar; la contraseña se puede cambiar y copiar', async (t) => {
@@ -121,7 +121,7 @@ test('recargar con el alta abierta la repinta con lo escrito', async (t) => {
 test('volver desde el alta la descarta y enseña la lista; un clic en lo que no es un botón no hace nada', async (t) => {
   const { ficha, pantallas, llamadas } = await abrirAlta(t);
   rellenar(ficha(), 'Ana', 'ana@sia.test');
-  await pulsar(ficha().querySelector('.pp-id'));
+  await pulsar(ficha().querySelector('[data-marca="identidad-del-alta"]'));
   assert.deepEqual([ficha().querySelector('[data-new="name"]').value, llamadas.filter(({ clave }) => !clave.startsWith('GET')).length], ['ANA', 0]);
   pantallas.at(-1).back();
   assert.deepEqual([ficha().hidden, pantallas.at(-1)], [true, null]);
@@ -129,7 +129,7 @@ test('volver desde el alta la descarta y enseña la lista; un clic en lo que no 
 
 test('sin reglas cargadas, el alta dice «Regla básica» y no deja elegirla', async (t) => {
   const { ficha } = await abrirAlta(t, { rutas: { 'GET /api/users/rules': () => ({ status: 200, body: { rules: [] } }) } });
-  assert.deepEqual([ficha().querySelector('input[name="new-rule"]').value, ficha().querySelector('#pp-new-rule').disabled, ficha().querySelector('#pp-new-rule [data-pick-label]').textContent], ['', true, 'Regla básica']);
+  assert.deepEqual([ficha().querySelector('input[name="new-rule"]').value, ficha().querySelector('[data-pick]:has(input[name="new-rule"]) [data-pick-btn]').disabled, ficha().querySelector('[data-pick]:has(input[name="new-rule"]) [data-pick-label]').textContent], ['', true, 'Regla básica']);
 });
 
 test('sin roles ni reglas cargados, el alta personalizada pone después solo sus vistas', async (t) => {
@@ -179,7 +179,7 @@ for (const despues of [{ status: 200, body: { users: [YO] } }, { status: 503, bo
     const { ficha, avisos } = await abrirAlta(t, { rutas: { 'POST /api/users': () => ({ status: 200, body: { user: NUEVA } }), 'GET /api/users': primeroYDespues({ status: 200, body: { users: [YO] } }, despues) } });
     rellenar(ficha(), 'Pepé 😀', 'pepe@sia.test');
     await pulsar(ficha().querySelector('[data-new-ok]'));
-    assert.deepEqual([ficha().querySelector('h3').textContent, ficha().querySelector('[data-copy="pw"]').value, ficha().querySelector('input[name="role"]').value, textoDe(ficha().querySelector('.pp-access')), avisos, ficha().querySelector('[data-new-msg]')], ['PEPÉ 😀', 'AAAAA-AAAAA', 'r-agente', 'Puede entrar', ['PEPÉ 😀 ya puede entrar'], null]);
+    assert.deepEqual([ficha().querySelector('[data-marca="nombre-de-la-ficha"]').textContent, ficha().querySelector('[data-copy="pw"]').value, ficha().querySelector('input[name="role"]').value, textoDe(ficha().querySelector('[data-marca="acceso-de-la-ficha"]')), avisos, ficha().querySelector('[data-new-msg]')], ['PEPÉ 😀', 'AAAAA-AAAAA', 'r-agente', 'Puede entrar', ['PEPÉ 😀 ya puede entrar'], null]);
   });
 }
 

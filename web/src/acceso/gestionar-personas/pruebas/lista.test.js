@@ -6,33 +6,33 @@ import { ANA, LUIS, REGLAS, ROLES, YO } from './constantes.js';
 
 test('la lista: avatar, nombre (con «(tú)»), email, rol o «Personalizado», regla, proyectos y si puede entrar', async (t) => {
   const { raiz } = await montar(t);
-  assert.equal(textoDe(raiz.querySelector('.pp-row.hd')), 'PersonaRolPrioridadConocimientoAcceso');
+  assert.equal(textoDe(raiz.querySelector('[data-marca="cabecera-del-equipo"]')), 'PersonaRolPrioridadConocimientoAcceso');
   assert.deepEqual(filas(raiz), [
     'G Gestora (tú)gestora@sia.test Administrador Regla básica Sin conocimiento Puede entrar',
     'L< Luis <b>B</b>luis@sia.test Personalizado Urgencias Proyecto 1 Sin acceso',
     'AL Ana Lópezana@sia.test Agente Urgencias Proyecto 1Proyecto <2> Puede entrar',
   ]);
-  const [yo, luis, ana] = raiz.querySelectorAll('.pp-row:not(.hd)');
+  const [yo, luis, ana] = raiz.querySelectorAll('[data-marca="fila-de-persona"]');
   assert.deepEqual([yo, luis, ana].map((fila) => [fila.dataset.id, fila.className, ...[...fila.children].map((celda) => celda.className)]), [
     [YO.id, 'pp-row', 'pp-av', 'pp-who', 'pp-cell', 'pp-cell', 'pp-kn', 'pp-state on'],
     [LUIS.id, 'pp-row off', 'pp-av', 'pp-who', 'pp-cell low', 'pp-cell', 'pp-kn', 'pp-state off'],
     [ANA.id, 'pp-row', 'pp-av', 'pp-who', 'pp-cell', 'pp-cell', 'pp-kn', 'pp-state on'],
   ]);
-  assert.deepEqual([...raiz.querySelectorAll('.pp-kn')].map((celda) => [...celda.childNodes].map((etiqueta) => etiqueta.className)), [['pp-tag none'], ['pp-tag'], ['pp-tag', 'pp-tag']]);
+  assert.deepEqual([...raiz.querySelectorAll('[data-marca="conocimiento-de-la-fila"]')].map((celda) => [...celda.childNodes].map((etiqueta) => etiqueta.className)), [['pp-tag none'], ['pp-tag'], ['pp-tag', 'pp-tag']]);
   assert.equal(raiz.querySelector('[data-list]').childNodes.length, 4);
-  assert.deepEqual([raiz.querySelector('[data-chips] #pp-filter') !== null, raiz.querySelector('[data-chips] .pick').className], [true, 'pick inline']);
-  assert.equal(raiz.querySelector('.pp-who b').innerHTML, 'Gestora (tú)');
-  assert.equal(luis.querySelector('.pp-who b').innerHTML, 'Luis &lt;b&gt;B&lt;/b&gt;');
+  assert.deepEqual([raiz.querySelector('[data-chips] [data-pick]:has(input[name="filter"])') !== null, raiz.querySelector('[data-chips] [data-pick]').className], [true, 'pick inline']);
+  assert.equal(raiz.querySelector('[data-marca="nombre-de-la-fila"]').innerHTML, 'Gestora (tú)');
+  assert.equal(luis.querySelector('[data-marca="nombre-de-la-fila"]').innerHTML, 'Luis &lt;b&gt;B&lt;/b&gt;');
 });
 
 test('sin reglas cargadas, la prioridad de cada cual se lee como «Regla básica»', async (t) => {
   const { raiz } = await montar(t, { rutas: { 'GET /api/users/rules': () => ({ status: 200, body: { rules: [] } }) } });
-  assert.deepEqual([...raiz.querySelectorAll('.pp-row:not(.hd) > span:nth-child(4)')].map((celda) => celda.textContent), ['Regla básica', 'Regla básica', 'Regla básica']);
+  assert.deepEqual([...raiz.querySelectorAll('[data-marca="regla-de-la-fila"]')].map((celda) => celda.textContent), ['Regla básica', 'Regla básica', 'Regla básica']);
 });
 
 test('el esqueleto: buscador, filtro, Roles y «+ Nueva persona»; la lista, la ficha y los roles, con solo la lista a la vista', async (t) => {
   const { raiz, roles } = await montar(t);
-  assert.equal(textoDe(raiz.querySelector('.pp-tools-right')), 'Roles + Nueva persona');
+  assert.equal(textoDe(raiz.querySelector('[data-marca="botones-del-equipo"]')), 'Roles + Nueva persona');
   assert.equal(raiz.querySelector('[data-q]').placeholder, 'Buscar por nombre o email');
   assert.equal(raiz.querySelector('[data-metrics]'), null);
   assert.deepEqual([raiz.querySelector('[data-person-screen]').hidden, raiz.querySelector('[data-roles-screen]').hidden, raiz.classList.contains('open')], [true, true, false]);
@@ -70,13 +70,13 @@ test('buscar por nombre o email, sin mayúsculas ni espacios alrededor; si nadie
   escribirEn(raiz.querySelector('[data-q]'), '  ANA@ ');
   assert.deepEqual(filas(raiz).map((fila) => fila.slice(0, 2)), ['AL']);
   escribirEn(raiz.querySelector('[data-q]'), 'nadie');
-  assert.equal(raiz.querySelector('.pp-empty').textContent, 'Nadie coincide con la búsqueda.');
+  assert.equal(raiz.querySelector('[data-marca="nadie-coincide"]').textContent, 'Nadie coincide con la búsqueda.');
   for (const vacio of ['', '   ']) {
     escribirEn(raiz.querySelector('[data-q]'), 'nadie');
     escribirEn(raiz.querySelector('[data-q]'), vacio);
     assert.equal(filas(raiz).length, 3);
   }
-  assert.equal(raiz.querySelector('.pp-row.hd') !== null, true);
+  assert.equal(raiz.querySelector('[data-marca="cabecera-del-equipo"]') !== null, true);
 });
 
 test('si el equipo no se puede cargar, lo dice con el motivo; buscar no enseña a nadie y el alta parte personalizada, sin roles ni reglas', async (t) => {
@@ -86,7 +86,7 @@ test('si el equipo no se puede cargar, lo dice con el motivo; buscar no enseña 
   assert.deepEqual(filas(raiz), []);
   await pulsar(raiz.querySelector('[data-act="new"]'));
   const alta = raiz.querySelector('[data-person-screen]');
-  assert.deepEqual([alta.querySelectorAll('[data-pick]:has(input[name="new-role"]) [data-pick-opt]').length, alta.querySelector('#pp-new-rule').disabled, alta.querySelector('#pp-new-role [data-pick-label]').textContent], [0, true, 'Personalizado']);
+  assert.deepEqual([alta.querySelectorAll('[data-pick]:has(input[name="new-role"]) [data-pick-opt]').length, alta.querySelector('[data-pick]:has(input[name="new-rule"]) [data-pick-btn]').disabled, alta.querySelector('[data-pick]:has(input[name="new-role"]) [data-pick-label]').textContent], [0, true, 'Personalizado']);
 });
 
 test('«Roles» abre su sección con lo que cargó Equipo; recargar desde ella vuelve a pedir y la repinta; volver la cierra', async (t) => {
@@ -112,15 +112,15 @@ test('volver a la lista: desde la lista no hace nada; desde otra pantalla la ens
   await pulsar(raiz.querySelector('[data-act="roles"]'));
   vista.reset();
   assert.deepEqual([pantallas.at(-1), raiz.querySelector('[data-roles-screen]').hidden], [null, true]);
-  await pulsar(raiz.querySelector('.pp-row[data-id="u-luis"]'));
+  await pulsar(raiz.querySelector('[data-marca="fila-de-persona"][data-id="u-luis"]'));
   vista.reset();
   assert.deepEqual([pantallas.at(-1), raiz.querySelector('[data-person-screen]').hidden, raiz.classList.contains('open')], [null, true, false]);
 });
 
 test('un clic en la cabecera de la lista o en la barra no hace nada', async (t) => {
   const { raiz, pantallas } = await montar(t);
-  await pulsar(raiz.querySelector('.pp-row.hd'));
-  await pulsar(raiz.querySelector('.pp-tools'));
+  await pulsar(raiz.querySelector('[data-marca="cabecera-del-equipo"]'));
+  await pulsar(raiz.querySelector('[data-marca="barra-del-equipo"]'));
   assert.equal(pantallas.length, 0);
   await asentar();
 });
