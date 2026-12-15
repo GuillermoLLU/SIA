@@ -349,8 +349,18 @@ select assert_eq(public.platform_claim_next_issue(array['INC10']), 'INC10', 'el 
 select assert_eq(public.platform_claim_next_issue(array['INC11']), 'INC11', 'y INC11');
 select t_as(:U2);
 select assert_eq(public.platform_claim_next_issue(array['INC12']), 'INC12', 'agente.dos coge INC12');
-select assert_eq(public.platform_create_recurrence_group('INC12', 'INC10', array['INC12', 'INC10', 'INC11'], 'Nuevo grupo: etiquetas.'), 'Admin', 'en un grupo cuya padre tiene otro');
-select assert_eq((select string_agg(issue_id || ':' || user_name, ',' order by issue_id) from public.platform_issue_claims() where issue_id in ('INC10', 'INC11', 'INC12')), 'INC10:Admin,INC11:Admin,INC12:Admin', 'todas pasan a quien tiene la padre');
+select assert_eq(public.platform_create_recurrence_group('INC12', 'INC10', array['INC12', 'INC10', 'INC11'], 'Nuevo grupo: etiquetas.'), 'agente.dos', 'en un grupo cuya padre tiene otro, todo pasa a quien lo crea');
+select assert_eq((select string_agg(issue_id || ':' || user_name, ',' order by issue_id) from public.platform_issue_claims() where issue_id in ('INC10', 'INC11', 'INC12')), 'INC10:agente.dos,INC11:agente.dos,INC12:agente.dos', 'todas pasan a quien crea el grupo');
+select t_as(:U1);
+select expect_error('select count(*) from public.platform_issue_backgrounds()', 'sin la vista Issues no se ven los antecedentes');
+select t_as(:AD);
+select expect_error($$select public.platform_record_background('INC12', 'INC10', array['INC10', 'INC11', 'INC12'], 'a', array['INC20'])$$, 'quien no la tiene no anota antecedentes');
+select t_as(:U2);
+select expect_error($$select public.platform_record_background('INC12', 'INC10', array['INC10', 'INC11'], 'a', array['INC20'])$$, 'la que se trata está entre las anotadas');
+select expect_error($$select public.platform_record_background('INC12', 'INC10', array['INC10', 'INC12'], 'a', array['x; drop'])$$, 'solo números de incidencia');
+select public.platform_record_background('INC12', 'INC10', array['INC10', 'INC11', 'INC12'], 'Antecedentes en Remedy: INC20 (Etiquetas).', array['INC20', 'INC20']);
+select assert_eq((select string_agg(owner_id || '>' || background_id, ',') from public.platform_issue_backgrounds()), 'INC10>INC20', 'el antecedente queda una vez, en la padre del grupo');
+select assert_eq((select count(*) from public.platform_issue_notes('INC11') where tag = 'ANTECEDENTES'), 1::bigint, 'y la nota en todas las del grupo');
 select t_as(:AD);
 select assert_eq((select count(*) from public.platform_issue_links()), 5::bigint, 'todo Issues ve las relaciones');
 select expect_error($$select public.platform_unlink_issues('INC6', 'INC6')$$, 'quien no la tiene no quita la relación');
@@ -359,14 +369,14 @@ select expect_error($$select public.platform_unlink_issues('INC6', 'INC5')$$, 's
 select public.platform_unlink_issues('INC8', 'INC6');
 select expect_error($$select public.platform_unlink_issues('INC8', 'INC6')$$, 'una relación que ya no existe no se quita');
 select public.platform_unlink_issues('INC8', 'INC7');
-select t_as(:AD);
-select public.platform_unlink_issues('INC4', 'INC5');
 select public.platform_unlink_issues('INC10', 'INC11');
 select public.platform_unlink_issues('INC10', 'INC12');
+select t_as(:AD);
+select public.platform_unlink_issues('INC4', 'INC5');
 select assert_eq((select count(*) from public.platform_issue_links()), 0::bigint, 'sin relaciones');
-select public.platform_release_issue(i) from unnest(array['INC4', 'INC5', 'INC10', 'INC11', 'INC12']) i;
+select public.platform_release_issue(i) from unnest(array['INC4', 'INC5']) i;
 select t_as(:U2);
-select public.platform_release_issue(i) from unnest(array['INC6', 'INC7', 'INC8', 'INC9']) i;
+select public.platform_release_issue(i) from unnest(array['INC6', 'INC7', 'INC8', 'INC9', 'INC10', 'INC11', 'INC12']) i;
 select assert_eq((select count(*) from public.platform_issue_claims()), 0::bigint, 'todo vuelve a la cola');
 
 -- ── 6a⁴. backlog: asignar y las reglas de priorización ──

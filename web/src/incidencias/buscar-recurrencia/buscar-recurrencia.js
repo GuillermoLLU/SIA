@@ -4,8 +4,8 @@ import '../compartido/ventana.css';
 import './buscar-recurrencia.css';
 import { abrir, alEnviar, alEscribir, alPulsar, cerrar } from './ayudantes-asistente.js';
 
-export const crearBusquedaDeRecurrencia = (raiz, { api, avisar, alVincular, alCambiar, alAnotar }) => {
-  const b = { raiz, api, avisar, alVincular, alCambiar, alAnotar, alCerrar: null, alEscape: null, candidatas: null };
+export const crearBusquedaDeRecurrencia = (raiz, { api, avisar, alVincular, alCambiar, alAbrirPadre }) => {
+  const b = { raiz, api, avisar, alVincular, alCambiar, alAbrirPadre, alCerrar: null, alEscape: null, candidatas: null, padre: null };
   raiz.addEventListener('submit', (evento) => alEnviar(b, evento));
   raiz.addEventListener('click', (evento) => alPulsar(b, evento));
   raiz.addEventListener('input', alEscribir);

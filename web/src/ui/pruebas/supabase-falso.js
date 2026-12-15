@@ -112,6 +112,14 @@ supabase.intercept({ path: '/rest/v1/rpc/platform_issue_links', method: 'POST' }
 supabase.intercept({ path: '/rest/v1/rpc/platform_join_recurrence', method: 'POST' }).reply(vincular).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_create_recurrence_group', method: 'POST' }).reply(agrupar).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_unlink_issues', method: 'POST' }).reply(desenlazar).persist();
+const antecedentes = [];
+const anotarAntecedentes = (opciones) => {
+  const { p_owner, p_backgrounds } = JSON.parse(opciones.body);
+  antecedentes.push(...p_backgrounds.map((antecedente) => ({ owner_id: p_owner, background_id: antecedente })));
+  return { statusCode: 200, data: 'null' };
+};
+supabase.intercept({ path: '/rest/v1/rpc/platform_issue_backgrounds', method: 'POST' }).reply(200, () => antecedentes).persist();
+supabase.intercept({ path: '/rest/v1/rpc/platform_record_background', method: 'POST' }).reply(anotarAntecedentes).persist();
 const base = JSON.parse(process.env.SIA_E2E_BASE ?? 'null');
 const loAsignado = () => (base ? (base.asignados ?? [{ name: null, token: null }]).map((grupo) => ({ base_id: base.id, base_name: base.name, url: BASE_LOCAL, publishable_key: 'sb_publishable_e2e0123456789abcdef', group_name: grupo.name, group_token: grupo.token, power_key: base.clave ?? null })) : []);
 supabase.intercept({ path: '/rest/v1/rpc/platform_my_knowledge', method: 'POST' }).reply(200, loAsignado).persist();

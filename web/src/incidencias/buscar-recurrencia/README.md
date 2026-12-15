@@ -3,18 +3,18 @@
 El asistente «Buscar recurrencia» de una incidencia nueva tuya (sin notas del método ni familia), que guía a mano, en tres pasos, la búsqueda de la recurrencia y de los antecedentes. Se abre con el botón «Buscar recurrencia» que pinta [ver-relacionadas](../ver-relacionadas/) en la pestaña Relacionadas (`data-act="recurrence"`), como las demás ventanas de acciones. Al abrirse pide las candidatas al bridge y mientras tanto dice que está buscando; si no llegan, dice por qué.
 
 1. **Grupos existentes:** las padres abiertas de la foto, de cualquier módulo y centro, para elegir una. «Vincular» la vincula: la ventana se cierra, la mesa se pone al día (la issue pasa a quien tiene la padre) y avisa con quién y en qué mesa, y de que el estado en Remedy y la unión al escalado quedan pendientes. Sin elegir ninguna, dice que falta. «Ninguna» pasa al paso 2.
-2. **Grupo nuevo:** las abiertas sin familia del mismo módulo, para marcar las del mismo problema, y el problema que comparten. «Crear grupo» lo crea, vuelve a pintar la familia, pone al día Seguimiento, avisa con su padre y en qué mesa, y pasa al paso 3. «No hay recurrencia» deja su nota, vuelve a pintar la familia sin el botón y pasa al paso 3. Qué falta (marcar alguna o escribir el problema) lo dice el bridge.
-3. **Antecedentes:** las padres cerradas del mismo centro y módulo, para marcar las que sirven. «Terminar» deja la nota, cierra, pone al día Seguimiento y avisa.
+2. **Grupo nuevo:** las abiertas sin familia del mismo módulo, para marcar las del mismo problema, y el problema que comparten. «Crear grupo» lo crea (todas pasan a ti), vuelve a pintar la familia, pone al día Seguimiento, avisa con su padre y en qué mesa, y pasa al paso 3. «No hay recurrencia» deja su nota, vuelve a pintar la familia sin el botón y pasa al paso 3. Qué falta (marcar alguna o escribir el problema) lo dice el bridge.
+3. **Antecedentes:** las padres cerradas del mismo centro y módulo, para marcar las que sirven. «Terminar» guarda los marcados y deja su nota en todo el grupo, cierra, vuelve a pintar la familia con sus antecedentes, pone al día Seguimiento y avisa; si en este asistente se creó un grupo y la padre es otra, pone al día la mesa y abre la padre, para trabajar en ella.
 
 Sin candidatas en un paso, lo dice, y en los pasos 1 y 2 no hay Vincular ni Crear grupo. Lo que se guarda va a SIA; la ventana lo recuerda en cada paso. Mientras va una petición, sus botones se apagan y no se repite aunque se pulse varias veces; Cancelar sigue encendido. Si el bridge no lo deja, dice su motivo en la ventana y vuelve a encenderlos; escribir o marcar quita el aviso. Si la ventana se cierra mientras va (Cancelar, Escape o pulsar fuera, que los atiende [abrir-las-acciones](../abrir-las-acciones/)), se termina igual: lo hecho se queda hecho, no se pinta el paso siguiente y, si falla, avisa. Cerrar antes de terminar deja lo hecho; los antecedentes se pueden anotar después desde Seguimiento.
 
 ## Cómo se invoca
 
-`crearBusquedaDeRecurrencia(raiz, { api, avisar, alVincular, alCambiar, alAnotar })` devuelve `{ abrir(issue, alCerrar), cerrar() }`. La composición (`web/src/main.js`) la crea al montar la mesa, con el cliente del bridge y su aviso, y se la da a [abrir-las-acciones](../abrir-las-acciones/) como el asistente `recurrencia`, que la abre con la issue abierta y su forma de cerrarla, y la cierra. Además le pasa:
+`crearBusquedaDeRecurrencia(raiz, { api, avisar, alVincular, alCambiar, alAbrirPadre })` devuelve `{ abrir(issue, alCerrar), cerrar() }`. La composición (`web/src/main.js`) la crea al montar la mesa, con el cliente del bridge y su aviso, y se la da a [abrir-las-acciones](../abrir-las-acciones/) como el asistente `recurrencia`, que la abre con la issue abierta y su forma de cerrarla, y la cierra. Además le pasa:
 
 - `alVincular()`: poner la mesa al día ([ver-la-mesa](../ver-la-mesa/)).
 - `alCambiar(id, familia)`: volver a pintar la familia de la issue ([ver-relacionadas](../ver-relacionadas/), `repintar`) y poner al día Seguimiento ([ver-seguimiento](../ver-seguimiento/)).
-- `alAnotar()`: poner al día Seguimiento.
+- `alAbrirPadre(id)`: poner la mesa al día y abrir la padre ([abrir-la-issue](../abrir-la-issue/), `abrir`).
 
 ## De qué depende
 

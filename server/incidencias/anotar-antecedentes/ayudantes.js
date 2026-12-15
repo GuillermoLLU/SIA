@@ -7,3 +7,5 @@ export const problemaDeLosAntecedentes = (marcadas, antecedentes) => {
 };
 
 export const notaDeAntecedentes = (marcadas) => (marcadas.length ? `Antecedentes en Remedy: ${marcadas.map((antecedente) => `${antecedente.id} (${antecedente.text})`).join('; ')}.` : SIN_ANTECEDENTES);
+
+export const miembrosDe = (id, familia) => (familia ? [familia.parent.id, ...familia.children.map((hija) => hija.id)] : [id]);

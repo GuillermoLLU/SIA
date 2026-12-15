@@ -49,6 +49,7 @@ const vincular = (b, f) => {
 const agrupar = (b, f) => {
   const id = f.dataset.issue;
   return hacer(b, f, () => agruparEnElBridge(b.api, id, { children: marcadas(f, 'child'), problem: f.elements.problem.value }), (respuesta) => {
+    b.padre = respuesta.parent;
     b.alCambiar(id, respuesta.family);
     b.avisar(avisoDeGrupo(respuesta));
     pintarPaso(b, id, 3);
@@ -63,16 +64,21 @@ const sinRecurrencia = (b, f) => {
   });
 };
 
-const terminar = (b, f) => hacer(b, f, () => antecedentesEnElBridge(b.api, f.dataset.issue, marcadas(f, 'antecedent')), () => {
-  if (f.isConnected) b.alCerrar();
-  b.alAnotar();
-  b.avisar(AVISO_ANTECEDENTES);
-});
+const terminar = (b, f) => {
+  const id = f.dataset.issue;
+  return hacer(b, f, () => antecedentesEnElBridge(b.api, id, marcadas(f, 'antecedent')), (respuesta) => {
+    const abierta = f.isConnected;
+    if (abierta) b.alCerrar();
+    b.alCambiar(id, respuesta.family);
+    b.avisar(AVISO_ANTECEDENTES);
+    if (abierta && b.padre && b.padre !== id) b.alAbrirPadre(b.padre);
+  });
+};
 
 const ENVIAR = { 1: vincular, 2: agrupar, 3: terminar };
 
 export const abrir = async (b, issue, alCerrar) => {
-  Object.assign(b, { alCerrar, candidatas: null });
+  Object.assign(b, { alCerrar, candidatas: null, padre: null });
   b.raiz.insertAdjacentHTML('beforeend', `<div class="iss-modal" data-marca="ventana-de-la-recurrencia">${buscandoHtml(issue.id)}</div>`);
   b.alEscape = onEscape(alCerrar);
   try {

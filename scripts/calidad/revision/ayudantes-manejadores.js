@@ -132,10 +132,19 @@ export const agrupar = (estado, yo, { p_issue: issue, p_parent: padre, p_members
   if (quienLaTiene(estado, issue) !== yo.id) return NO_ES_TUYA;
   if (enFamilia(estado, miembros)) return YA_EN_UNA_FAMILIA;
   estado.enlaces.push(...miembros.filter((miembro) => miembro !== padre).map((miembro) => ({ parent_id: padre, child_id: miembro })));
-  const quien = quienLaTiene(estado, padre) ?? yo.id;
   nuevaNota(estado, issue, yo, { kind: 'note', body: nota, visibility: 'internal', tag: 'RECURRENCIA' });
-  miembros.forEach((miembro) => entregar(estado, miembro, quien, yo, `Recurrencia: grupo de ${padre}.`));
-  return dato(nombreDe(estado, quien));
+  miembros.forEach((miembro) => entregar(estado, miembro, yo.id, yo, `Recurrencia: grupo de ${padre}.`));
+  return dato(yo.name);
+};
+
+export const antecedentes = (estado) => dato(estado.antecedentes);
+
+export const anotarAntecedentes = (estado, yo, { p_issue: issue, p_owner: duena, p_members: miembros, p_body: texto, p_backgrounds: marcadas }) => {
+  if (quienLaTiene(estado, issue) !== yo.id) return NO_ES_TUYA;
+  miembros.forEach((miembro) => nuevaNota(estado, miembro, yo, { kind: 'note', body: texto, visibility: 'internal', tag: 'ANTECEDENTES' }));
+  const nuevas = marcadas.filter((marcada) => !estado.antecedentes.some((guardado) => guardado.owner_id === duena && guardado.background_id === marcada));
+  estado.antecedentes.push(...nuevas.map((marcada) => ({ owner_id: duena, background_id: marcada })));
+  return BORRADO;
 };
 
 export const desenlazar = (estado, yo, { p_issue: issue, p_child: hija }) => {

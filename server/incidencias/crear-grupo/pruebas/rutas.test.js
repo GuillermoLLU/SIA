@@ -12,13 +12,14 @@ const FOTO = [
 
 test('crea el grupo con la padre por criticidad y edad, la nota y los orígenes, y da quién la tiene y la familia', async (t) => {
   const enlaces = [[], [{ parent_id: 'INC2', child_id: 'INC1' }, { parent_id: 'INC2', child_id: 'INC3' }]];
-  const platform = plataformaFalsa({ platform_issue_links: () => enlaces.shift(), platform_issue_claims: [], platform_create_recurrence_group: 'Luis' });
+  const platform = plataformaFalsa({ platform_issue_links: () => enlaces.shift(), platform_issue_claims: [], platform_create_recurrence_group: 'Luis', platform_issue_backgrounds: [] });
   const url = await servirComo(t, rutaCrearGrupo({ foto: fotoCon(t, FOTO), platform }));
   const { status, body } = await pedir(`${url}/INC1/recurrence/group`, 'POST', { children: ['INC3', 'INC2'], problem: ' PDA sin red ' });
   assert.deepEqual([status, body.holder, body.parent, body.family.children.map(({ id }) => id)], [200, 'Luis', 'INC2', ['INC1', 'INC3']]);
   assert.deepEqual(platform.llamadas.slice(2), [
     ['jwt-de-ana', 'platform_create_recurrence_group', { p_issue: 'INC1', p_parent: 'INC2', p_members: ['INC2', 'INC3', 'INC1'], p_note: 'Nuevo grupo de incidencias recurrentes que tratan el problema: PDA sin red. Padre: INC2; hijas: INC3, INC1.', p_origins: { INC2: 'SISU', INC3: 'SGA', INC1: 'SGA' } }],
     ['jwt-de-ana', 'platform_issue_links', undefined],
+    ['jwt-de-ana', 'platform_issue_backgrounds', undefined],
   ]);
 });
 

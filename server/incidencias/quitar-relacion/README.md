@@ -17,8 +17,8 @@
 
 ## De qué depende
 
-- La base de la instancia (`platform_unlink_issues` y `platform_issue_links`), por el cliente que le pasa la composición, con el JWT de quien llama. La base comprueba que la issue es de quien llama y que es la padre o la hija de esa relación.
-- Compartido de incidencias: la foto (`compartido/foto.js`), la familia de una issue (`compartido/familia.js`) y la forma del id y sus avisos (`compartido/constantes.js`).
+- La base de la instancia (`platform_unlink_issues`, `platform_issue_links` y `platform_issue_backgrounds`), por el cliente que le pasa la composición, con el JWT de quien llama. La base comprueba que la issue es de quien llama y que es la padre o la hija de esa relación.
+- Compartido de incidencias: la foto (`compartido/foto.js`), la familia como queda (`compartido/leer-familia.js`) y la forma del id y sus avisos (`compartido/constantes.js`).
 - Compartido global: `shared/http.js` (`json`, `readBody` y `failed`).
 - Compartido de incidencias, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`fotoCon`, `issue`, `plataformaFalsa`, `servirComo`) y el arnés de sus e2e (`compartido/pruebas/ayudantes-e2e.js`: `abrirConIncidencias`, con la instancia falsa de las issues, que empieza con las relaciones que se le den en `enlaces`).
 - Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`pedir`) y `shared/pruebas/constantes.js` (`E2E`).

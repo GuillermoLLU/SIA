@@ -12,4 +12,6 @@ export const MUTANTES = [
   { fichero: F, busca: 'familia.parent.id === id ||', cambia: 'familia.parent.id !== id ||', pruebas: R },
   { fichero: F, busca: ' || hija.id === id', cambia: '', pruebas: R },
   { fichero: F, busca: '&& (familia.parent.id === id || hija.id === id)', cambia: '|| (familia.parent.id === id || hija.id === id)', pruebas: R },
+  { fichero: F, busca: 'familia.children.length ?', cambia: '!familia.children.length ?', pruebas: R },
+  { fichero: F, busca: "'padre' : 'sola'", cambia: "'sola' : 'padre'", pruebas: R },
 ];

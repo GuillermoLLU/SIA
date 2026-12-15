@@ -4,7 +4,7 @@ import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { AVISO_ANTECEDENTES, ELIGE_LA_PADRE } from '../constantes.js';
 import { clicar, enviados, escribirProblema, mandar, marcar, montar } from './ayudantes.js';
-import { CANDIDATAS, FAMILIA } from './constantes.js';
+import { CANDIDATAS, CON_ANTECEDENTES, FAMILIA } from './constantes.js';
 
 const pasoDe = (m) => m.formulario()?.dataset.paso;
 
@@ -52,7 +52,20 @@ test('Ninguna pasa al paso 2; crear el grupo manda las marcadas y el problema, r
   escribirProblema(m, 'PDA sin red');
   mandar(m.formulario());
   await asentar();
-  assert.deepEqual([enviados(m).at(-1), m.sucesos, pasoDe(m), m.raiz.querySelectorAll('input[name=antecedent]').length], [['POST /api/issues/INC1/recurrence/group', { children: ['INC3'], problem: 'PDA sin red' }], [['cambiada', 'INC1', FAMILIA], ['aviso', 'Grupo creado con INC1 de padre, en la mesa de Ana. En Remedy queda pendiente.']], '3', 1]);
+  assert.deepEqual([enviados(m).at(-1), m.sucesos, pasoDe(m), m.raiz.querySelectorAll('input[name=antecedent]').length], [['POST /api/issues/INC1/recurrence/group', { children: ['INC3'], problem: 'PDA sin red' }], [['cambiada', 'INC1', FAMILIA], ['aviso', 'Grupo creado con INC2 de padre, en la mesa de Ana. En Remedy queda pendiente.']], '3', 1]);
+});
+
+test('tras crear un grupo, terminar repinta la familia con sus antecedentes, avisa y abre la padre para trabajar en ella', async (t) => {
+  const m = await montar(t);
+  clicar(m.boton('ninguna'));
+  marcar(m, 'INC3');
+  escribirProblema(m, 'PDA sin red');
+  mandar(m.formulario());
+  await asentar();
+  marcar(m, 'INC6');
+  mandar(m.formulario());
+  await asentar();
+  assert.deepEqual(m.sucesos.slice(2), [['cerrada'], ['cambiada', 'INC1', CON_ANTECEDENTES], ['aviso', AVISO_ANTECEDENTES], ['padre', 'INC2']]);
 });
 
 test('no hay recurrencia deja la nota, quita Buscar recurrencia y pasa al paso 3', async (t) => {
@@ -63,7 +76,7 @@ test('no hay recurrencia deja la nota, quita Buscar recurrencia y pasa al paso 3
   assert.deepEqual([enviados(m).at(-1), m.sucesos, pasoDe(m)], [['POST /api/issues/INC1/recurrence/none', {}], [['cambiada', 'INC1', null]], '3']);
 });
 
-test('terminar manda los antecedentes marcados, cierra, pone al día Seguimiento y avisa', async (t) => {
+test('sin grupo, terminar manda los antecedentes marcados, cierra, repinta la familia con ellos y avisa, sin abrir ninguna padre', async (t) => {
   const m = await montar(t);
   clicar(m.boton('ninguna'));
   clicar(m.boton('sin-recurrencia'));
@@ -71,7 +84,7 @@ test('terminar manda los antecedentes marcados, cierra, pone al día Seguimiento
   marcar(m, 'INC6');
   mandar(m.formulario());
   await asentar();
-  assert.deepEqual([enviados(m).at(-1), m.sucesos.slice(1)], [['POST /api/issues/INC1/recurrence/background', { parents: ['INC6'] }], [['cerrada'], ['anotada'], ['aviso', AVISO_ANTECEDENTES]]]);
+  assert.deepEqual([enviados(m).at(-1), m.sucesos.slice(1)], [['POST /api/issues/INC1/recurrence/background', { parents: ['INC6'] }], [['cerrada'], ['cambiada', 'INC1', CON_ANTECEDENTES], ['aviso', AVISO_ANTECEDENTES]]]);
 });
 
 test('cerrada mientras termina, se termina igual; y si el bridge falla con la ventana cerrada, avisa', async (t) => {

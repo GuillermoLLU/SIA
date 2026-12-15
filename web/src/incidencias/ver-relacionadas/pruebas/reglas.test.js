@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { centroDe, estadoDe, sePuedeQuitar } from '../ayudantes-reglas.js';
+import { centroDe, estadoDe, papelDeLaRaiz, sePuedeQuitar } from '../ayudantes-reglas.js';
 
 test('el estado de un nodo: su nombre, tal cual si no se conoce, y fuera de la foto si no está', () => {
   assert.deepEqual([
@@ -26,3 +26,5 @@ for (const [caso, id, hija, puede] of [
 ]) {
   test(`quitar desde ${caso}: ${puede ? 'sí' : 'no'}`, () => assert.equal(sePuedeQuitar(id, FAMILIA, hija), puede));
 }
+
+test('el papel de la raíz: padre si tiene hijas; sola si no', () => assert.deepEqual([papelDeLaRaiz({ children: [{}] }), papelDeLaRaiz({ children: [{}, {}] }), papelDeLaRaiz({ children: [] })], ['padre', 'padre', 'sola']));

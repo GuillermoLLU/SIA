@@ -6,3 +6,5 @@ export const estadoDe = (nodo) => (nodo.inPhoto ? ESTADO[nodo.status] || nodo.st
 export const centroDe = (nodo) => nodo.center || '—';
 
 export const sePuedeQuitar = (id, familia, hija) => hija.source === 'sia' && (familia.parent.id === id || hija.id === id);
+
+export const papelDeLaRaiz = (familia) => (familia.children.length ? 'padre' : 'sola');

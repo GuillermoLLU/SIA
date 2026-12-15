@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { familiaHtml } from '../ayudantes-familia.js';
-import { FAMILIA, FUERA } from './constantes.js';
+import { CON_ANTECEDENTES, FAMILIA, FUERA } from './constantes.js';
 
 const nodos = (html) => [...html.matchAll(/data-nodo="([^"]*)" data-papel="([^"]*)"( data-actual)?/g)].map(([, id, papel, actual]) => [id, papel, Boolean(actual)]);
 
@@ -37,5 +37,19 @@ test('quien la tiene ve Quitar solo en las relaciones de SIA que puede quitar, y
 });
 
 test('un origen que no se conoce sale tal cual', () => {
-  assert.match(familiaHtml('INC1', { parent: FAMILIA.parent, children: [{ ...FAMILIA.children[0], source: 'otro' }] }, false, false), /data-origen="otro">otro</);
+  assert.match(familiaHtml('INC1', { ...FAMILIA, children: [{ ...FAMILIA.children[0], source: 'otro' }] }, false, false), /data-origen="otro">otro</);
+});
+
+test('los antecedentes: una rama aparte con cada uno marcado, su estado y su centro; sin ninguno, no hay rama', () => {
+  const html = familiaHtml('INC1', { ...FAMILIA, backgrounds: CON_ANTECEDENTES.backgrounds }, false, false);
+  assert.match(html, /<div class="iss-tree-backgrounds" data-marca="antecedentes">\s*<span class="iss-low">Antecedentes<\/span>/);
+  assert.deepEqual(nodos(html).filter(([, papel]) => papel === 'antecedente'), [['INC&lt;20&gt;', 'antecedente', false], ['INC21', 'antecedente', false]]);
+  assert.match(html, /<span class="iss-code">INC&lt;20&gt;<\/span><span class="iss-node-tag is-background">Antecedente<\/span><\/span>\s*<span class="iss-node-data">Cerrada · Centro 300<\/span>/);
+  assert.doesNotMatch(familiaHtml('INC1', FAMILIA, false, false), /data-marca="antecedentes"/);
+});
+
+test('sola con antecedentes: ella como raíz, sin marca de padre ni hijas', () => {
+  const html = familiaHtml('INC7', CON_ANTECEDENTES, true, false);
+  assert.deepEqual(nodos(html)[0], ['INC7', 'sola', true]);
+  assert.doesNotMatch(html, /is-parent|iss-tree-children/);
 });

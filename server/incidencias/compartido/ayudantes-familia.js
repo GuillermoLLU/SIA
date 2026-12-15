@@ -3,11 +3,7 @@ export const enlacesDe = (issues, deSia) => [
   ...deSia.map((fila) => ({ padre: fila.parent_id, hija: fila.child_id, origen: 'sia' })),
 ];
 
-export const padreDe = (id, enlaces) => {
-  const comoHija = enlaces.find((enlace) => enlace.hija === id);
-  if (comoHija) return comoHija.padre;
-  return enlaces.some((enlace) => enlace.padre === id) ? id : null;
-};
+export const raizDe = (id, enlaces) => enlaces.find((enlace) => enlace.hija === id)?.padre ?? id;
 
 export const hijasDe = (padre, enlaces) => {
   const vistas = new Set();

@@ -16,7 +16,7 @@
 
 ## De qué depende
 
-- La base de la instancia (`platform_issue_claims`, `platform_issue_events`, `platform_issue_notes` y `platform_issue_links`), por el cliente que le pasa la composición, con el JWT de quien llama.
+- La base de la instancia (`platform_issue_claims`, `platform_issue_events`, `platform_issue_notes`, `platform_issue_links` y `platform_issue_backgrounds`), por el cliente que le pasa la composición, con el JWT de quien llama.
 - Compartido de incidencias: la foto (`compartido/foto.js`, `crearFoto`, que le da la composición), la forma del id y los avisos (`compartido/constantes.js`), la familia de una issue (`compartido/familia.js`) y qué nota es del método (`compartido/ayudantes-notas.js` y `compartido/notas-del-metodo.js`).
 - Compartido global: `shared/http.js` (`json` y `failed`).
 - Compartido de incidencias, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`fotoCon`, `fotoFija`, `issue`, `plataformaFalsa`, `servirComo`), `compartido/pruebas/constantes.js` (`LUIS`) y el arnés de sus e2e (`compartido/pruebas/ayudantes-e2e.js`: `abrirConIncidencias`, que arranca el bridge con la foto y la instancia falsa de las issues, `plataforma-falsa.js`).

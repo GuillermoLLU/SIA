@@ -9,4 +9,7 @@ export const MUTANTES = [
   { fichero: F, busca: 'marcadas.length ?', cambia: '!marcadas.length ?', pruebas: A },
   { fichero: F, busca: ".join('; ')", cambia: ".join(', ')", pruebas: A },
   { fichero: F, busca: '(${antecedente.text})', cambia: '', pruebas: A },
+  { fichero: F, busca: 'familia ? [familia.parent.id', cambia: 'familia ? [', pruebas: A },
+  { fichero: F, busca: '...familia.children.map((hija) => hija.id)', cambia: '', pruebas: A },
+  { fichero: F, busca: ' : [id]);', cambia: ' : []);', pruebas: A },
 ];

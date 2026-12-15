@@ -19,7 +19,7 @@ export const montar = async (t, { rutas = {} } = {}) => {
     avisar: (texto) => sucesos.push(['aviso', texto]),
     alVincular: () => sucesos.push(['vinculada']),
     alCambiar: (issue, familia) => sucesos.push(['cambiada', issue, familia]),
-    alAnotar: () => sucesos.push(['anotada']),
+    alAbrirPadre: (padre) => sucesos.push(['padre', padre]),
   });
   busqueda.abrir({ id: ID }, cerrarVentana);
   await asentar();

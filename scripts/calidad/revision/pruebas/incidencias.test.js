@@ -108,3 +108,14 @@ test('vincular y agrupar: solo desde la propia y sin nada ya en familia; pasan a
   assert.equal((await comoElena('platform_unlink_issues', { p_issue: 'INC000027680001', p_child: 'INC000027680013' })).status, 204);
   assert.equal((await comoElena('platform_issue_links')).cuerpo.length, 2);
 });
+
+test('crear un grupo pasa todas a quien lo crea, aunque la padre la tenga otra; los antecedentes quedan una vez en la padre y la nota en todas', async () => {
+  const { comoElena } = await conSesiones(nuevasCuentas());
+  assert.deepEqual(await comoElena('platform_create_recurrence_group', { p_issue: 'INC000027680012', p_parent: 'INC000027680010', p_members: ['INC000027680010', 'INC000027680012'], p_note: 'Nuevo grupo: etiquetas.' }), { status: 200, cuerpo: 'Elena' });
+  assert.deepEqual((await comoElena('platform_issue_claims')).cuerpo.filter(({ issue_id: issue }) => ['INC000027680010', 'INC000027680012'].includes(issue)).map(({ user_name: nombre }) => nombre), ['Elena', 'Elena']);
+  assert.deepEqual(await comoElena('platform_record_background', { p_issue: 'INC000027680006', p_owner: 'INC000027680006', p_members: ['INC000027680006'], p_body: 'x', p_backgrounds: [] }), { status: 403, cuerpo: { code: '42501', message: 'Esa issue no es tuya.' } });
+  const anotar = { p_issue: 'INC000027680012', p_owner: 'INC000027680010', p_members: ['INC000027680010', 'INC000027680012'], p_body: 'Antecedentes en Remedy: INC000027680015 (Pistolas sin red tras la actualización).', p_backgrounds: ['INC000027680015'] };
+  assert.deepEqual([(await comoElena('platform_record_background', anotar)).status, (await comoElena('platform_record_background', anotar)).status], [204, 204]);
+  assert.deepEqual((await comoElena('platform_issue_backgrounds')).cuerpo, [{ owner_id: 'INC000027680010', background_id: 'INC000027680015' }]);
+  assert.equal((await comoElena('platform_issue_notes', { p_issue: 'INC000027680010' })).cuerpo.filter(({ tag }) => tag === 'ANTECEDENTES').length, 2);
+});

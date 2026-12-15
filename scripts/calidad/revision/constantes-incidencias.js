@@ -1,4 +1,4 @@
-import { agrupar, anotar, asignar, borrarRegla, cogerSiguiente, cogidas, companeros, desenlazar, devolver, editarNota, enlaces, guardarRegla, misMovimientos, misTraspasos, movimientos, notas, quedarse, reglas, traspasar, vincular } from './ayudantes-manejadores.js';
+import { agrupar, anotar, anotarAntecedentes, antecedentes, asignar, borrarRegla, cogerSiguiente, cogidas, companeros, desenlazar, devolver, editarNota, enlaces, guardarRegla, misMovimientos, misTraspasos, movimientos, notas, quedarse, reglas, traspasar, vincular } from './ayudantes-manejadores.js';
 
 export const MANEJADORES = {
   platform_issue_claims: cogidas,
@@ -21,4 +21,6 @@ export const MANEJADORES = {
   platform_join_recurrence: vincular,
   platform_create_recurrence_group: agrupar,
   platform_unlink_issues: desenlazar,
+  platform_issue_backgrounds: antecedentes,
+  platform_record_background: anotarAntecedentes,
 };

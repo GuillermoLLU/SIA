@@ -7,15 +7,15 @@ import { rutaQuitarRelacion } from '../rutas.js';
 const FOTO = [issue('INC1'), issue('INC2'), issue('INC3')];
 
 test('quita la relación en la base y da la familia como queda', async (t) => {
-  const platform = plataformaFalsa({ platform_unlink_issues: null, platform_issue_links: [{ parent_id: 'INC1', child_id: 'INC3' }] });
+  const platform = plataformaFalsa({ platform_unlink_issues: null, platform_issue_links: [{ parent_id: 'INC1', child_id: 'INC3' }], platform_issue_backgrounds: [] });
   const url = await servirComo(t, rutaQuitarRelacion({ foto: fotoCon(t, FOTO), platform }));
   const { status, body } = await pedir(`${url}/INC1/links`, 'DELETE', { child: 'INC2' });
   assert.deepEqual([status, body.family.children.map(({ id }) => id)], [200, ['INC3']]);
-  assert.deepEqual(platform.llamadas, [['jwt-de-ana', 'platform_unlink_issues', { p_issue: 'INC1', p_child: 'INC2' }], ['jwt-de-ana', 'platform_issue_links', undefined]]);
+  assert.deepEqual(platform.llamadas, [['jwt-de-ana', 'platform_unlink_issues', { p_issue: 'INC1', p_child: 'INC2' }], ['jwt-de-ana', 'platform_issue_links', undefined], ['jwt-de-ana', 'platform_issue_backgrounds', undefined]]);
 });
 
 test('sin más relaciones, sin familia', async (t) => {
-  const url = await servirComo(t, rutaQuitarRelacion({ foto: fotoCon(t, FOTO), platform: plataformaFalsa({ platform_issue_links: [] }) }));
+  const url = await servirComo(t, rutaQuitarRelacion({ foto: fotoCon(t, FOTO), platform: plataformaFalsa({ platform_issue_links: [], platform_issue_backgrounds: [] }) }));
   assert.deepEqual(await pedir(`${url}/INC2/links`, 'DELETE', { child: 'INC2' }), { status: 200, body: { family: null } });
 });
 

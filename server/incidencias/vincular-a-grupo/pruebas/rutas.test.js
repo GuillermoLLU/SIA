@@ -8,7 +8,7 @@ const FOTO = [issue('INC1', { module: 'EWMS' }), issue('INC2', { module: 'EWMS',
 
 test('vincula con la padre elegida, con sus notas y los orígenes, y da quién la tiene y la familia', async (t) => {
   const enlaces = [[], [{ parent_id: 'INC2', child_id: 'INC1' }]];
-  const platform = plataformaFalsa({ platform_issue_links: () => enlaces.shift(), platform_issue_claims: [], platform_issue_notes: [], platform_join_recurrence: 'Luis' });
+  const platform = plataformaFalsa({ platform_issue_links: () => enlaces.shift(), platform_issue_claims: [], platform_issue_notes: [], platform_join_recurrence: 'Luis', platform_issue_backgrounds: [] });
   const url = await servirComo(t, rutaVincularAGrupo({ foto: fotoCon(t, FOTO), platform }));
   const { status, body } = await pedir(`${url}/INC1/recurrence/join`, 'POST', { parent: 'INC2' });
   assert.deepEqual([status, body.holder, body.parent, body.family.children.map(({ id, source }) => [id, source])], [200, 'Luis', 'INC2', [['INC3', 'remedy'], ['INC1', 'sia']]]);
@@ -16,6 +16,7 @@ test('vincula con la padre elegida, con sus notas y los orígenes, y da quién l
     ['jwt-de-ana', 'platform_issue_notes', { p_issue: 'INC2' }],
     ['jwt-de-ana', 'platform_join_recurrence', { p_issue: 'INC1', p_parent: 'INC2', p_recurrence: 'Recurrente con INC2 (PDA sin red), que está escalada en SGAEWMSAP-7.', p_background: 'Pasó en 2025', p_origins: { INC1: 'SGA', INC2: 'SGA' } }],
     ['jwt-de-ana', 'platform_issue_links', undefined],
+    ['jwt-de-ana', 'platform_issue_backgrounds', undefined],
   ]);
 });
 
