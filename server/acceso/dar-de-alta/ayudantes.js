@@ -26,7 +26,7 @@ export const problemaAlta = ({ email, name, password, role, projects }) => {
   return proyectosValidos(projects) ? null : SIN_PROYECTOS;
 };
 
-export const peticionDeAlta = ({ email, name, password, role }) => ({ action: 'create', email: email.trim().toLowerCase(), name: name.trim(), password, role: role ?? null });
+export const peticionDeAlta = ({ email, name, password, role }) => ({ action: 'create', email: email.trim().toLowerCase(), name: name.trim().toUpperCase(), password, role: role ?? null });
 
 export const asignar = async (asignarProyectos, jwt, id, proyectos) => {
   if (!proyectos.length) return null;

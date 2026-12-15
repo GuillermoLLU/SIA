@@ -4,7 +4,7 @@ import { conRol, reglaDe } from './ayudantes-equipo.js';
 import { abrirFicha } from './ayudantes-ficha.js';
 import { marcadoAlta } from './ayudantes-marcado-alta.js';
 import { cargar, mostrar } from './ayudantes-pantalla.js';
-import { VISTAS_DE_ALTA } from './constantes.js';
+import { SIN_APELLIDO, VISTAS_DE_ALTA } from './constantes.js';
 
 export const pintarAlta = (e) => {
   e.ficha.innerHTML = marcadoAlta({ alta: e.alta, roles: e.roles, reglas: e.reglas, base: e.base });
@@ -19,7 +19,7 @@ export const cerrarAlta = (e) => {
 export const abrirAlta = (e) => {
   const agente = e.roles.find((rol) => rol.builtin === 'agent');
   const vacia = { role_id: null, views: [...VISTAS_DE_ALTA], rule_id: null, kn: [] };
-  e.alta = { ...(agente ? conRol(vacia, agente) : vacia), name: '', email: '', pw: claveFuerte() };
+  e.alta = { ...(agente ? conRol(vacia, agente) : vacia), name: '', email: '', pw: claveFuerte(), vinculo: { tono: '', texto: SIN_APELLIDO } };
   mostrar(e, 'new', { back: () => cerrarAlta(e), parent: 'Equipo' });
   pintarAlta(e);
 };

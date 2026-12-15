@@ -4,11 +4,11 @@ export const NUEVA = { id: '77777777-7777-4777-8777-777777777777', email: 'ana@s
 const EMAIL_MAXIMO = `${'a'.repeat(245)}@sia.test`;
 export const VALIDOS = [
   [{ email: 'a@b.c', name: 'A', password: '123456' }, { email: 'a@b.c', name: 'A', password: '123456', role: null }, []],
-  [{ email: EMAIL_MAXIMO, name: 'x'.repeat(80), password: 'p'.repeat(72), role: ROL, projects: Array.from({ length: 1000 }, () => PROYECTO) }, { email: EMAIL_MAXIMO, name: 'x'.repeat(80), password: 'p'.repeat(72), role: ROL }, Array.from({ length: 1000 }, () => PROYECTO)],
-  [{ email: '  Ana@SIA.Test ', name: '  Ana\t', password: ' clave con espacios ', role: null, projects: [] }, { email: 'ana@sia.test', name: 'Ana', password: ' clave con espacios ', role: null }, []],
+  [{ email: EMAIL_MAXIMO, name: 'x'.repeat(80), password: 'p'.repeat(72), role: ROL, projects: Array.from({ length: 1000 }, () => PROYECTO) }, { email: EMAIL_MAXIMO, name: 'X'.repeat(80), password: 'p'.repeat(72), role: ROL }, Array.from({ length: 1000 }, () => PROYECTO)],
+  [{ email: '  Ana@SIA.Test ', name: '  Ana\t', password: ' clave con espacios ', role: null, projects: [] }, { email: 'ana@sia.test', name: 'ANA', password: ' clave con espacios ', role: null }, []],
   [{ email: 'ana@sia.test', name: '😀'.repeat(80), password: '😀'.repeat(18), projects: [PROYECTO] }, { email: 'ana@sia.test', name: '😀'.repeat(80), password: '😀'.repeat(18), role: null }, [PROYECTO]],
-  [{ email: 'ana@sia.test', name: 'Ana', password: 'á'.repeat(36) }, { email: 'ana@sia.test', name: 'Ana', password: 'á'.repeat(36), role: null }, []],
-  [{ email: `  ${EMAIL_MAXIMO} `, name: ` ${'x'.repeat(80)} `, password: '123456' }, { email: EMAIL_MAXIMO, name: 'x'.repeat(80), password: '123456', role: null }, []],
+  [{ email: 'ana@sia.test', name: 'Ana', password: 'á'.repeat(36) }, { email: 'ana@sia.test', name: 'ANA', password: 'á'.repeat(36), role: null }, []],
+  [{ email: `  ${EMAIL_MAXIMO} `, name: ` ${'x'.repeat(80)} `, password: '123456' }, { email: EMAIL_MAXIMO, name: 'X'.repeat(80), password: '123456', role: null }, []],
 ];
 const EMAIL = 'Email no válido.';
 const NOMBRE = 'El nombre necesita de 1 a 80 caracteres.';
