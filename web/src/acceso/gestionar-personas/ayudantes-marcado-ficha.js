@@ -21,7 +21,7 @@ const marcadoAcciones = (borrador, preguntar) => `<div class="pp-profile-acts" d
 
 const marcadoGuardar = (sucio) => `<div class="pp-save${sucio ? ' dirty' : ''}" data-marca="pie-de-la-ficha"><span class="pp-msg" data-save-msg></span><button type="button" class="lab-btn" data-discard${sucio ? '' : ' disabled'}>Descartar</button><button type="button" class="lab-btn primary" data-save${sucio ? '' : ' disabled'}>Guardar cambios</button></div>`;
 
-const marcadoPropiedades = (borrador, propia, { roles, reglas }) => `<dl class="pp-props" data-marca="propiedades-de-la-ficha">
+const marcadoPropiedades = (borrador, propia, { roles, reglas }) => `<dl class="pp-props">
             <div><dt data-marca="etiqueta-de-propiedad">Rol</dt><dd>${pickerHtml({ id: 'pp-role', name: 'role', value: borrador.role_id || '', placeholder: 'Personalizado', disabled: propia, groups: opcionesDeRol(roles) })}</dd></div>
             <div><dt data-marca="etiqueta-de-propiedad">Prioridad</dt><dd>${pickerHtml({ id: 'pp-rule', name: 'rule', value: reglaDe(reglas, borrador)?.id || '', placeholder: 'Regla básica', disabled: propia || !reglas.length, groups: opcionesDeRegla(reglas) })}</dd></div>
             <div><dt data-marca="etiqueta-de-propiedad">Acceso</dt><dd><div class="pp-access" data-marca="acceso-de-la-ficha"><span>${borrador.active ? 'Puede entrar' : 'Sin acceso'}</span><button type="button" class="sw" role="switch" aria-checked="${borrador.active}" data-access aria-label="${borrador.active ? 'Desactivar acceso' : 'Reactivar acceso'}"${propia ? ' disabled' : ''}><span class="knob"></span></button></div></dd></div>
