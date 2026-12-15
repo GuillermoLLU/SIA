@@ -6,19 +6,31 @@ En la ficha se editan en borrador su rol, su regla, su acceso, sus vistas y sus 
 
 El alta es la misma ficha, vacía: nombre, email, rol (Agente si lo hay), regla, una contraseña inicial generada, vistas y proyectos. Al dar de alta, si queda personalizada se le ponen después sus vistas y su regla, y se abre su ficha con el email y la contraseña para copiar. «Roles» abre la pantalla de roles en su hueco.
 
+En el alta, el nombre se escribe en mayúsculas mientras se teclea, sin mover el cursor, como el asignado de Remedy: la mesa da a cada persona las issues cuyo asignado tiene todas las palabras de su nombre. En la fila de los botones, a la izquierda, un indicador dice si se vincula con alguien de la foto de Remedy:
+
+- sin nombre y primer apellido, lo pide, en gris y sin preguntar;
+- mientras se escribe, «Buscando en Remedy…», y pregunta al bridge cuando se deja de escribir (300 ms), una sola vez por lo último escrito; una respuesta que llega después de volver a escribir no se pinta;
+- con uno, ✓ en verde: vinculado con las issues de Remedy de ese asignado;
+- con varios, ! en naranja: hay varias personas con ese nombre, que añada otro apellido, sin decir quiénes;
+- sin nadie, ! en naranja: no se vinculará ninguna issue; sin foto cargada, que no se puede comprobar; si el bridge falla, su motivo.
+
+No dice cuántas issues tiene nadie ni bloquea el alta: solo avisa. Repintar el alta (al elegir rol o regla) conserva lo que dice; si no cabe, termina en puntos suspensivos y se lee entero al pasar por encima.
+
 ## Cómo se invoca
 
 `montarGestionPersonas(raiz, { api, me, toast, dialogs, onMetrics, onScreen, montarRoles })` devuelve `{ refresh, reset }`. La monta `web/src/main.js` en `#settings-people` y le pasa el cliente de la API, quién es, el aviso, los diálogos, cómo abrir Métricas del equipo (si también tiene esa vista), cómo decirle a Configuración que entra en una pantalla (para su flecha de volver) y la pantalla de roles ([gestionar-roles](../gestionar-roles/)), que monta en su hueco con lo que ha cargado. `refresh` vuelve a cargar y `reset`, al entrar en Equipo, vuelve a la lista y descarta lo que quedara abierto.
 
 ## De qué depende
 
-- Bridge: `GET /api/users` ([listar-personas](../../../../server/acceso/listar-personas/)), `POST /api/users` ([dar-de-alta](../../../../server/acceso/dar-de-alta/)), `PUT /api/users/:id` ([editar-persona](../../../../server/acceso/editar-persona/)), `DELETE /api/users/:id` ([borrar-persona](../../../../server/acceso/borrar-persona/)), `GET /api/users/roles` ([listar-roles](../../../../server/acceso/listar-roles/)) y `GET /api/users/rules` ([listar-reglas](../../../../server/acceso/listar-reglas/)).
+- Bridge: `GET /api/users` ([listar-personas](../../../../server/acceso/listar-personas/)), `POST /api/users` ([dar-de-alta](../../../../server/acceso/dar-de-alta/)), `PUT /api/users/:id` ([editar-persona](../../../../server/acceso/editar-persona/)), `DELETE /api/users/:id` ([borrar-persona](../../../../server/acceso/borrar-persona/)), `GET /api/users/roles` ([listar-roles](../../../../server/acceso/listar-roles/)), `GET /api/users/rules` ([listar-reglas](../../../../server/acceso/listar-reglas/)) y `GET /api/users/remedy?name=` ([comprobar-asignado](../../../../server/acceso/comprobar-asignado/)), para el indicador de Remedy.
 - Dato ajeno (conocimiento): la base de conocimiento y sus proyectos (`GET /api/knowledge/base`) y los proyectos de cada persona (`PUT /api/knowledge/people/:id/projects`), con su propio acceso.
 - Dato ajeno (priorización): las reglas, solo para elegir la de cada persona por su id y su nombre.
 - El catálogo de vistas con sus iconos lo lleva también [gestionar-roles](../gestionar-roles/), con su copia.
 - Compartido global: `ui/html.js` (`esc`, `svg`), `ui/initials.js` (`initials`), `ui/picker.js` (`pickerHtml`, `pickClick`) y `ui/time.js` (`ago`); y, solo en las pruebas, `ui/api.js` (`createApi`) y `ui/dialog.js` (`createDialogs`).
-- Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dialogo.js` (el reposo entre diálogos y sus piezas) y `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-red.js` (el bridge falso por red) en las unitarias, y el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) en el e2e.
+- Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dialogo.js` (el reposo entre diálogos y sus piezas), `ui/pruebas/ayudantes-dom.js` (el DOM simulado), `ayudantes-red.js` (el bridge falso por red) y `ayudantes-marcas.js` (`conMarca`) en las unitarias, y el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) en el e2e.
+
+La lógica pura del indicador (`ayudantes-reglas-vinculo.js`: si hay nombre y apellido y qué dice según lo que responde el bridge) lleva unitarias y mutantes (`pruebas/reglas-vinculo.test.js` y `pruebas/mutantes.js`); el indicador en la pantalla, unitarias con el DOM simulado y el reloj simulado (`pruebas/vinculo.test.js`); y el e2e deja una foto con dos asignados en el workspace del bridge. Las pruebas encuentran el indicador por su marca `data-marca` (`vinculo-con-remedy`) y su tono por su `data-tono`; el e2e del alta espera a la respuesta del bridge en lugar de buscar el aviso por su texto.
 
 ## Estilos
 
-`gestionar-personas.css`: la barra de herramientas, la lista, la ficha (el perfil, la cuenta, las acciones y los permisos), el alta y las cajas de vistas y de proyectos. Las piezas que también usa la pantalla de roles (las cajas de vistas, el mensaje y el botón de borrar) están además en `gestionar-roles.css`.
+`gestionar-personas.css`: la barra de herramientas, la lista, la ficha (el perfil, la cuenta, las acciones y los permisos), el alta con el indicador de Remedy en la fila de los botones y las cajas de vistas y de proyectos. Las piezas que también usa la pantalla de roles (las cajas de vistas, el mensaje y el botón de borrar) están además en `gestionar-roles.css`.

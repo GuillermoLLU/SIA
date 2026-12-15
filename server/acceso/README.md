@@ -21,6 +21,7 @@ La mitad del bridge del dominio acceso: las sesiones de quien entra en SIA y su 
 | [editar-rol](editar-rol/) | `PUT /api/users/roles/:id` |
 | [borrar-rol](borrar-rol/) | `DELETE /api/users/roles/:id` |
 | [listar-reglas](listar-reglas/) | `GET /api/users/rules` |
+| [comprobar-asignado](comprobar-asignado/) | `GET /api/users/remedy?name=` |
 | [bloquear](bloquear/) | `POST /api/lock/on` |
 | [cambiar-pin](cambiar-pin/) | `PUT /api/lock/key` |
 | [desbloquear](desbloquear/) | `POST /api/lock/off` |
