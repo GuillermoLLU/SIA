@@ -42,7 +42,7 @@ const abreSocket = (puerto, token) => new Promise((listo) => {
 });
 
 export const lanzarRevision = (t, orden, puerto) => {
-  const proceso = spawn(process.execPath, [orden, ...(puerto === undefined ? [] : [String(puerto)])], { stdio: ['ignore', 'pipe', 'pipe'] });
+  const proceso = spawn(process.execPath, [orden, ...(puerto === undefined ? [] : [String(puerto)])], { stdio: ['pipe', 'pipe', 'pipe'] });
   proceso.salida = '';
   proceso.errores = '';
   proceso.stdout.on('data', (trozo) => { proceso.salida += trozo; });

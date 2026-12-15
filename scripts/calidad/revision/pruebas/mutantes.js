@@ -16,4 +16,7 @@ export const MUTANTES = [
   { fichero: G, busca: '${primera[1]}', cambia: '${primera[0]}', pruebas: R },
   { fichero: G, busca: '${PROPUESTA_DE_REVISION}', cambia: '', pruebas: R },
   { fichero: G, busca: ': \'NINGUNA', cambia: ': \'OTRA', pruebas: R },
+  { fichero: '../ayudantes.js', busca: '.some((linea) =>', cambia: '.every((linea) =>', pruebas: ['./salir.test.js'] },
+  { fichero: '../ayudantes.js', busca: 'linea.trim() === ORDEN_DE_SALIR', cambia: 'linea === ORDEN_DE_SALIR', pruebas: ['./salir.test.js'] },
+  { fichero: '../ayudantes.js', busca: '=== ORDEN_DE_SALIR', cambia: '!== ORDEN_DE_SALIR', pruebas: ['./salir.test.js'] },
 ];

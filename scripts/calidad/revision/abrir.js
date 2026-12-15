@@ -1,4 +1,4 @@
-import { anunciarCuentas, anunciarUrl, arrancarBridge, esperarBridge, nuevasCuentas, parLibre, puertoDe, salirConSenales, servirWeb } from './ayudantes.js';
+import { anunciarCuentas, anunciarUrl, arrancarBridge, esperarBridge, nuevasCuentas, parLibre, puertoDe, salirAlPedirlo, salirConSenales, servirWeb } from './ayudantes.js';
 
 export const abrirRevision = async (puerto) => {
   const limpiezas = [];
@@ -21,6 +21,7 @@ export const revisarDesdeConsola = async (argv) => {
   try {
     const revision = await abrirRevision(puertoDe(argv));
     salirConSenales(revision.cerrar);
+    salirAlPedirlo(revision.cerrar);
     anunciarUrl(revision.url);
     anunciarCuentas(revision.cuentas);
     return 0;

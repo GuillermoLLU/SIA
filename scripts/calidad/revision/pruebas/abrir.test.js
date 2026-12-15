@@ -60,13 +60,17 @@ test('por la consola, con el puerto ocupado dice el motivo y devuelve 2', LENTA,
   assert.match(errores.mock.calls[0].arguments[0], new RegExp(String(puerto)));
 });
 
-test('por la consola, abre la revisión, anuncia la URL y las cuentas, y una señal la cierra y sale con 0', LENTA, async (t) => {
+test('por la consola, abre la revisión, anuncia la URL y las cuentas, atiende la entrada por si le piden salir, y una señal la cierra y sale con 0', LENTA, async (t) => {
   const espia = espiarArranque(t, fs, procesos);
   silenciar(t);
   const log = t.mock.method(console, 'log', () => {});
-  const antes = { SIGTERM: process.listeners('SIGTERM'), SIGINT: process.listeners('SIGINT') };
+  t.mock.method(process.stdin, 'resume', () => process.stdin);
+  const antes = { SIGTERM: process.listeners('SIGTERM'), SIGINT: process.listeners('SIGINT'), entrada: process.stdin.listeners('data') };
   const puerto = await puertoLibre();
   assert.equal(await revisarDesdeConsola(['node', 'revision.js', String(puerto)]), 0);
+  const lectores = nuevos(antes.entrada, process.stdin.listeners('data'));
+  t.after(() => lectores.forEach((lector) => process.stdin.off('data', lector)));
+  assert.equal(lectores.length, 1);
   const anadidos = { SIGTERM: nuevos(antes.SIGTERM, process.listeners('SIGTERM')), SIGINT: nuevos(antes.SIGINT, process.listeners('SIGINT')) };
   t.after(() => Object.entries(anadidos).forEach(([senal, oyentes]) => oyentes.forEach((oyente) => process.off(senal, oyente))));
   const oyente = anadidos.SIGTERM.at(-1);

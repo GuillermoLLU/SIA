@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ponerFotoDeRevision } from './ayudantes-foto.js';
-import { AUN_NO, COPILOT_FALSO, FORMA_PUERTO, PLATAFORMA, PROYECTOS_DE_ELENA, PUERTOS_BRIDGE, PUERTO_MAXIMO, PUERTO_MINIMO, RAIZ, ROL_ADMIN, SENALES, SIN_BRIDGE, SONDEOS_BRIDGE, SONDEO_MS, SUPABASE_FALSO, TODAS_LAS_VISTAS, USO, VITE, WEB } from './constantes.js';
+import { AUN_NO, COPILOT_FALSO, FORMA_PUERTO, ORDEN_DE_SALIR, PLATAFORMA, PROYECTOS_DE_ELENA, PUERTOS_BRIDGE, PUERTO_MAXIMO, PUERTO_MINIMO, RAIZ, ROL_ADMIN, SENALES, SIN_BRIDGE, SONDEOS_BRIDGE, SONDEO_MS, SUPABASE_FALSO, TODAS_LAS_VISTAS, USO, VITE, WEB } from './constantes.js';
 
 const clave = () => crypto.randomBytes(9).toString('base64url');
 
@@ -98,6 +98,20 @@ export const servirWeb = async (puerto, ws, limpiezas) => {
 
 export const salirConSenales = (cerrar) => {
   for (const senal of SENALES) process.on(senal, () => cerrar().then(() => process.exit(0)));
+};
+
+export const pideSalir = (leido) => leido.split('\n').some((linea) => linea.trim() === ORDEN_DE_SALIR);
+
+export const salirAlPedirlo = (cerrar) => {
+  let leido = '';
+  const alLeer = (trozo) => {
+    leido += trozo;
+    if (!pideSalir(leido)) return;
+    process.stdin.off('data', alLeer);
+    cerrar().then(() => process.exit(0));
+  };
+  process.stdin.on('data', alLeer);
+  process.stdin.resume();
 };
 
 const rama = () => procesos.execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: RAIZ, encoding: 'utf8' }).trim();

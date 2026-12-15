@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import procesos from 'node:child_process';
 import crypto from 'node:crypto';
-import { anunciarCuentas, anunciarUrl, arrancarBridge, esperarBridge, nuevasCuentas, parLibre, puertoDe, salirConSenales } from '../ayudantes.js';
+import { anunciarCuentas, anunciarUrl, arrancarBridge, esperarBridge, nuevasCuentas, parLibre, puertoDe, salirAlPedirlo, salirConSenales } from '../ayudantes.js';
 import { bridgeLanzado, nuevos, puertoLibre, redConOcupados, servirPing, vaciarColas } from './ayudantes.js';
 import { NO_VALIDOS, PARES, RANGO_BRIDGE, SONDEO_MS, SONDEOS, USO, VALIDOS } from './constantes.js';
 
@@ -125,4 +125,19 @@ test('anuncia cada cuenta con su clave y marca la de la contraseña por elegir',
   const log = t.mock.method(console, 'log', () => {});
   anunciarCuentas([{ email: 'a@sia.test', password: 'uno', user: {} }, { email: 'b@sia.test', password: 'dos', user: { must_change_password: true } }]);
   assert.deepEqual(log.mock.calls.map((llamada) => llamada.arguments), [['  a@sia.test · uno'], ['  b@sia.test · dos (contraseña por elegir)']]);
+});
+
+test('al escribirle salir por la entrada, aunque llegue a trozos, cierra una sola vez y sale con 0', async (t) => {
+  const antes = process.stdin.listeners('data');
+  const orden = [];
+  t.mock.method(process.stdin, 'resume', () => process.stdin);
+  const salida = t.mock.method(process, 'exit', (codigo) => { orden.push(['exit', codigo]); });
+  salirAlPedirlo(async () => { orden.push('cerrar'); });
+  const [leer] = nuevos(antes, process.stdin.listeners('data'));
+  t.after(() => process.stdin.off('data', leer));
+  leer(Buffer.from('otra cosa\nsa'));
+  assert.deepEqual(orden, []);
+  leer(Buffer.from('lir\n'));
+  await new Promise((listo) => setImmediate(listo));
+  assert.deepEqual([orden, salida.mock.callCount(), process.stdin.listeners('data').includes(leer)], [['cerrar', ['exit', 0]], 1, false]);
 });
