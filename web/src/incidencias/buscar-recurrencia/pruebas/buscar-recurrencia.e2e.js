@@ -24,8 +24,8 @@ test('Buscar recurrencia en una nueva tuya, que al principio solo enseña el bot
   await pagina.waitForSelector(conMarca('ventana-de-la-recurrencia'), { state: 'detached' });
   await pagina.waitForSelector(`${conMarca('arbol')} [data-nodo="INC5"]`);
   const familia = await pagina.$$eval('[data-nodo]', (nodos) => nodos.map((nodo) => [nodo.dataset.nodo, nodo.dataset.papel]));
-  assert.deepEqual([soloElBoton, await pagina.isVisible(conMarca('del-mismo-centro')), paso1, paso2, paso3, enviados, familia, await pagina.locator(conMarca('buscar-recurrencia')).count(), errores], [
-    true, true,
+  assert.deepEqual([soloElBoton, await pagina.locator('[data-marca="familia"].is-solo').count(), paso1, paso2, paso3, enviados, familia, await pagina.locator(conMarca('buscar-recurrencia')).count(), errores], [
+    true, 0,
     ['INC2', 'INC8'], ['INC4'], ['INC6'],
     [['group', { children: ['INC4'], problem: PROBLEMA }], ['background', { parents: ['INC6'] }]],
     [['INC4', 'padre'], ['INC5', 'hija']], 0, [],

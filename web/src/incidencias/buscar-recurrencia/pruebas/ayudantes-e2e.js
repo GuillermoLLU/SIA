@@ -23,7 +23,7 @@ export const abrirElAsistente = async (pagina) => {
   await pagina.click('[data-list="doing"] [data-id="INC5"]');
   await pagina.click('[data-wtab="related"]');
   await pagina.waitForSelector(conMarca('buscar-recurrencia'));
-  const soloElBoton = await pagina.isHidden(conMarca('resto-de-relacionadas'));
+  const soloElBoton = await pagina.locator('[data-marca="familia"].is-solo').count() === 1;
   await pagina.click(conMarca('buscar-recurrencia'));
   await pagina.waitForSelector('[data-recurrencia][data-paso="1"] [data-candidata]');
   return soloElBoton;

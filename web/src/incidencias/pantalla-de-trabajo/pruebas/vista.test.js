@@ -14,9 +14,8 @@ test('una pestaña que no existe no marca ninguna ni enseña ningún panel', () 
   assert.deepEqual([pestanasDe(html).map((p) => p.split(' ')[1]), html.match(/data-wpanel="[a-z]+" hidden/g).length], [['false', 'false', 'false'], 3]);
 });
 
-test('Relacionadas cuenta las del mismo centro, y solo ella; sin ninguna, no lleva número', () => {
-  assert.deepEqual(pestanasDe(pantallaHtml(partes({ pestana: 'detail', delMismoCentro: [{}, {}] }))), ['detail true Detalle', 'notes false Seguimiento', 'related false Relacionadas<span>2</span>']);
-  assert.deepEqual([pantallaHtml(partes({ pestana: 'detail', delMismoCentro: [{}] })), pantallaHtml(partes({ pestana: 'detail', delMismoCentro: Array(12).fill({}) })), pantallaHtml(partes({ pestana: 'detail', delMismoCentro: [] }))].map((h) => pestanasDe(h)[2]), ['related false Relacionadas<span>1</span>', 'related false Relacionadas<span>12</span>', 'related false Relacionadas']);
+test('Relacionadas no lleva número: solo su nombre', () => {
+  assert.deepEqual(pestanasDe(pantallaHtml(partes({ pestana: 'detail' }))), ['detail true Detalle', 'notes false Seguimiento', 'related false Relacionadas']);
 });
 
 test('cada panel lleva lo que le dan y solo el de la pestaña elegida está a la vista', () => {

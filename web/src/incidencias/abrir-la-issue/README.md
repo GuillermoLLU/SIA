@@ -1,6 +1,6 @@
 # abrir-la-issue (web)
 
-Abrir una issue desde la mesa: al pulsar su fila (en En curso, Resueltas, Seguimiento o Relacionadas), la pide al bridge y, al llegar, pinta su pantalla de trabajo con lo que le da cada pieza y monta su chat.
+Abrir una issue desde la mesa: al pulsar su fila (en En curso, Resueltas o Seguimiento), la pide al bridge y, al llegar, pinta su pantalla de trabajo con lo que le da cada pieza y monta su chat.
 
 - **Una vez:** mientras se abre una, pulsar otra vez una fila (o una doble pulsación) no la vuelve a pedir.
 - **Si falla:** avisa en rojo con su motivo y se queda donde estaba.
@@ -26,7 +26,7 @@ Lo que devuelve lo usa la composición: `abrir(id)` para abrir la que le toca al
 
 ## De qué depende
 
-- El bridge: una issue con las del mismo centro y su seguimiento (`GET /api/issues/:id`), con su acceso (`ayudantes-bridge.js`: `issueDelBridge`).
+- El bridge: una issue con su seguimiento, su familia y si es nueva (`GET /api/issues/:id`), con su acceso (`ayudantes-bridge.js`: `issueDelBridge`).
 - Compartido de incidencias ([compartido](../compartido/)): la ruta de una issue en el bridge (`ayudantes-bridge.js`, `deLaIssue`).
 - Compartido global, solo en las pruebas: `ui/api.js` (`createApi`, con un `fetch` falso, que hace de bridge), `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-marcas.js` (`conMarca`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), con la foto de una issue tuya en el workspace del bridge.
 

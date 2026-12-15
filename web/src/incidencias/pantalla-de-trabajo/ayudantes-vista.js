@@ -2,7 +2,7 @@ import { esc } from '../../ui/html.js';
 import { ICONO_DE_AMPLIAR } from './constantes-iconos.js';
 import { AMPLIAR, DETALLE, PENDIENTE, PESTANAS, RELACIONADAS, SEGUIMIENTO } from './constantes.js';
 
-const nombreDe = (p, pestanaDeSeguimiento, delMismoCentro) => `${p.clave === SEGUIMIENTO ? pestanaDeSeguimiento : p.nombre}${p.clave === RELACIONADAS && delMismoCentro.length ? `<span>${delMismoCentro.length}</span>` : ''}`;
+const nombreDe = (p, pestanaDeSeguimiento) => (p.clave === SEGUIMIENTO ? pestanaDeSeguimiento : p.nombre);
 
 const oculta = (clave, pestana) => (clave === pestana ? '' : ' hidden');
 
@@ -11,7 +11,7 @@ const chatHtml = () => `<aside class="iss-card iss-chat" aria-label="Resolución
       <div class="iss-chat-body" data-marca="hueco-del-chat"></div>
     </aside>`;
 
-export const pantallaHtml = ({ issue: i, delMismoCentro, pestana, pestanaDeSeguimiento, seguimiento, barra, datos, detalle, relacionadas, cabecera, grandes }) => `<div class="iss-work-page" data-marca="pantalla-de-trabajo">
+export const pantallaHtml = ({ issue: i, pestana, pestanaDeSeguimiento, seguimiento, barra, datos, detalle, relacionadas, cabecera, grandes }) => `<div class="iss-work-page" data-marca="pantalla-de-trabajo">
   <header class="iss-work-h">
     <button class="lab-btn primary" data-back>Volver al panel</button>
     <h2 title="${esc(i.text)}">${esc(i.text)}</h2>
@@ -21,7 +21,7 @@ export const pantallaHtml = ({ issue: i, delMismoCentro, pestana, pestanaDeSegui
   <div class="iss-work">
     <section class="iss-card iss-work-main">
       <div class="iss-wtabs" role="tablist">
-        ${PESTANAS.map((p) => `<button role="tab" data-wtab="${p.clave}" aria-selected="${p.clave === pestana}">${nombreDe(p, pestanaDeSeguimiento, delMismoCentro)}</button>`).join('')}
+        ${PESTANAS.map((p) => `<button role="tab" data-wtab="${p.clave}" aria-selected="${p.clave === pestana}">${nombreDe(p, pestanaDeSeguimiento)}</button>`).join('')}
       </div>
 
       <div class="iss-wpanel" data-wpanel="${DETALLE}"${oculta(DETALLE, pestana)}>

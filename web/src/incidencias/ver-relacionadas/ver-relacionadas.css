@@ -1,11 +1,16 @@
 .iss-family { display: flex; flex-direction: column; gap: 10px; }
-.iss-tree { display: flex; flex-direction: column; align-items: flex-start; }
-.iss-tree-children { display: flex; flex-direction: column; margin: 0 0 0 18px; padding: 0 0 0 18px; list-style: none; }
-.iss-tree-child { position: relative; display: flex; align-items: center; gap: 8px; padding-top: 10px; }
-.iss-tree-child::before { content: ''; position: absolute; top: 0; bottom: 0; left: -18px; border-left: 1px solid var(--border); }
-.iss-tree-child:last-child::before { bottom: calc(50% - 5px); }
-.iss-tree-child::after { content: ''; position: absolute; top: calc(50% + 5px); left: -18px; width: 18px; border-top: 1px solid var(--border); }
-.iss-node { display: flex; flex-direction: column; gap: 4px; min-width: 220px; max-width: 100%; padding: 8px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; }
+.iss-family.is-solo { flex: 1; align-items: center; justify-content: center; }
+.iss-tree { display: flex; flex-direction: column; align-items: center; }
+.iss-tree > .iss-node { position: relative; }
+.iss-tree > .iss-node::after { content: ''; position: absolute; left: 50%; bottom: -11px; height: 10px; border-left: 1px solid var(--border); }
+.iss-tree-children { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 10px 0 0; padding: 0; list-style: none; }
+.iss-tree-child { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 18px; }
+.iss-tree-child::before { content: ''; position: absolute; top: 0; left: 50%; height: 18px; border-left: 1px solid var(--border); }
+.iss-tree-child::after { content: ''; position: absolute; top: 0; left: -6px; right: -6px; border-top: 1px solid var(--border); }
+.iss-tree-child:first-child::after { left: 50%; }
+.iss-tree-child:last-child::after { right: 50%; }
+.iss-tree-child:only-child::after { display: none; }
+.iss-node { display: flex; flex-direction: column; gap: 4px; width: 220px; max-width: 100%; padding: 8px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; }
 .iss-node[data-papel="padre"] { border-width: 2px; border-color: var(--text); }
 .iss-node.is-current { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); box-shadow: inset 4px 0 0 var(--accent); }
 .iss-node-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -16,7 +21,4 @@
 .iss-node-remove { padding: 2px 8px; font: inherit; font-size: 11.5px; color: var(--text-low); background: none; border: 1px solid var(--border); border-radius: 3px; cursor: pointer; }
 .iss-node-remove:hover { color: var(--text); border-color: var(--text); }
 .iss-node-remove:disabled { opacity: 0.5; cursor: default; }
-.iss-related-rest:not([hidden]) { display: contents; }
-.iss-rec-start { display: flex; justify-content: center; padding: 8px 0; }
-.iss-badge { padding: 2px 8px; font-size: 11px; color: var(--text-low); border: 1px dashed var(--border); }
-.iss-pending { margin: 0; padding: 12px 14px; font-size: 12.5px; color: var(--text-low); background: color-mix(in srgb, var(--bg) 60%, var(--surface)); border: 1px dashed var(--border); }
+.iss-rec-start { display: flex; justify-content: center; }

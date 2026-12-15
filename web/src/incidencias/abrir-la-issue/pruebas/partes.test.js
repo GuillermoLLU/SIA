@@ -7,9 +7,9 @@ import { ABIERTA, AHORA, ISSUE } from './constantes.js';
 test('sin estar pendiente, a la pantalla le da cada pieza con lo suyo: la conversación antes que su pestaña, la barra, los datos, el detalle, las relacionadas y la cabecera con si es tuya, sin grandes; las relacionadas, con su familia', () => {
   const { llamadas, a } = aperturaQueApunta();
   const partes = partesDe(a, ABIERTA, AHORA);
-  assert.deepEqual(partes, { issue: ISSUE, delMismoCentro: ABIERTA.sameCenter, pestanaDeSeguimiento: 'pestana', seguimiento: 'mostrar', barra: 'barra', datos: 'datos', detalle: 'detalle', relacionadas: 'relacionadas', cabecera: 'cabecera', grandes: '' });
+  assert.deepEqual(partes, { issue: ISSUE, pestanaDeSeguimiento: 'pestana', seguimiento: 'mostrar', barra: 'barra', datos: 'datos', detalle: 'detalle', relacionadas: 'relacionadas', cabecera: 'cabecera', grandes: '' });
   assert.deepEqual([llamadas.map(([n]) => n), argumentosDe(llamadas, 'mostrar'), argumentosDe(llamadas, 'barra'), argumentosDe(llamadas, 'datos'), argumentosDe(llamadas, 'detalle'), argumentosDe(llamadas, 'relacionadas'), argumentosDe(llamadas, 'cabecera')], [
-    ['mostrar', 'pestana', 'barra', 'datos', 'detalle', 'relacionadas', 'cabecera'], [ISSUE, ABIERTA.timeline], ['INC1'], [ISSUE, AHORA], [ISSUE], [ISSUE, ABIERTA.sameCenter, ABIERTA.family, true, false, AHORA], [ISSUE, true],
+    ['mostrar', 'pestana', 'barra', 'datos', 'detalle', 'relacionadas', 'cabecera'], [ISSUE, ABIERTA.timeline], ['INC1'], [ISSUE, AHORA], [ISSUE], [ISSUE, ABIERTA.family, true, false], [ISSUE, true],
   ]);
 });
 
@@ -24,5 +24,5 @@ test('si no es tuya, la cabecera, las grandes y las relacionadas lo saben', () =
   const { llamadas, a } = aperturaQueApunta({ desk: [] });
   partesDe(a, ABIERTA, AHORA);
   partesDe(a, abierta({ status: 'PENDING' }), AHORA);
-  assert.deepEqual([argumentosDe(llamadas, 'cabecera')[1], argumentosDe(llamadas, 'grandes')[2], argumentosDe(llamadas, 'relacionadas')[3]], [false, false, false]);
+  assert.deepEqual([argumentosDe(llamadas, 'cabecera')[1], argumentosDe(llamadas, 'grandes')[2], argumentosDe(llamadas, 'relacionadas')[2]], [false, false, false]);
 });
