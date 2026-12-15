@@ -9,7 +9,7 @@ export const candidatasDe = (issue, issues, deSia, cogidas) => {
   const delModulo = issues.filter(delMismoModulo(issue));
   const deFicha = (otra) => ficha(otra, enlaces, cogidas);
   return {
-    parents: delModulo.filter((otra) => padres.has(otra.id) && ABIERTAS.has(otra.status)).map(deFicha),
+    parents: issues.filter((otra) => otra.id !== issue.id && padres.has(otra.id) && ABIERTAS.has(otra.status)).map(deFicha),
     loose: delModulo.filter((otra) => !enFamilia.has(otra.id) && ABIERTAS.has(otra.status)).map(deFicha),
     history: delModulo.filter((otra) => padres.has(otra.id) && otra.status === CERRADA && otra.center === issue.center).map(deFicha),
   };

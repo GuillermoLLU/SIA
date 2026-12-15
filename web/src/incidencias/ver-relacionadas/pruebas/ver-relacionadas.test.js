@@ -33,14 +33,14 @@ test('sin otras del mismo centro, lo dice', (t) => {
 });
 
 test('las parecidas, aún por conectar: lo que serán', (t) => {
-  assert.match(html(t, ISSUE, [], null, false, false, AHORA), /<h4 class="iss-sub">Parecidas <span class="iss-badge">Por conectar<\/span><\/h4>\s*<p class="iss-pending">Incidencias de otros centros con el mismo problema y cómo se resolvieron\.<\/p>$/);
+  assert.match(html(t, ISSUE, [], null, false, false, AHORA), /<h4 class="iss-sub">Parecidas <span class="iss-badge">Por conectar<\/span><\/h4>\s*<p class="iss-pending">Incidencias de otros centros con el mismo problema y cómo se resolvieron\.<\/p>\s*<\/div>$/);
 });
 
-test('repintar cambia solo la familia de la issue que se pidió, ya como suya y sin Buscar recurrencia', (t) => {
+test('repintar cambia solo la familia de la issue que se pidió, ya como suya, sin Buscar recurrencia y con el resto de la pestaña a la vista', (t) => {
   const { raiz, relacionadas } = montar(t);
   raiz.innerHTML = `<div data-marca="panel">${relacionadas.html(ISSUE, [otra()], null, true, true, AHORA)}</div>`;
   relacionadas.repintar('INC7', FAMILIA);
-  assert.deepEqual([raiz.querySelectorAll('[data-nodo]').length, raiz.querySelectorAll(conMarca('del-mismo-centro')).length, raiz.querySelectorAll(conMarca('buscar-recurrencia')).length], [3, 1, 0]);
+  assert.deepEqual([raiz.querySelectorAll('[data-nodo]').length, raiz.querySelector(conMarca('resto-de-relacionadas')).hidden, raiz.querySelectorAll(conMarca('del-mismo-centro')).length, raiz.querySelectorAll(conMarca('buscar-recurrencia')).length], [3, false, 1, 0]);
   relacionadas.repintar('INC7', null);
   assert.deepEqual([raiz.querySelectorAll('[data-nodo]').length, raiz.querySelectorAll(conMarca('sin-familia')).length], [0, 1]);
 });
@@ -51,5 +51,10 @@ test('repintar la familia de otra issue, o sin la pestaña pintada, no toca nada
   assert.equal(raiz.innerHTML, '');
   raiz.innerHTML = relacionadas.html(ISSUE, [], null, true, true, AHORA);
   relacionadas.repintar('INC1', FAMILIA);
-  assert.deepEqual([raiz.querySelectorAll('[data-nodo]').length, raiz.querySelectorAll(conMarca('sin-familia')).length], [0, 1]);
+  assert.deepEqual([raiz.querySelectorAll('[data-nodo]').length, raiz.querySelectorAll(conMarca('buscar-recurrencia')).length, raiz.querySelector(conMarca('resto-de-relacionadas')).hidden], [0, 1, true]);
+});
+
+test('nueva y tuya: solo el botón, con el resto de la pestaña escondido; si no, todo a la vista', (t) => {
+  const resto = (pintado) => /data-marca="resto-de-relacionadas" data-issue="INC7" hidden>/.test(pintado);
+  assert.deepEqual([resto(html(t, ISSUE, [], null, true, true, AHORA)), resto(html(t, ISSUE, [], null, true, false, AHORA)), resto(html(t, ISSUE, [], null, false, true, AHORA))], [true, false, false]);
 });

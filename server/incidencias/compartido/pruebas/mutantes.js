@@ -311,6 +311,7 @@ export const MUTANTES = [
   { fichero: '../ayudantes-candidatas.js', busca: 'cogida.issue_id === issue.id', cambia: 'cogida.issue_id !== issue.id', pruebas: ['./candidatas.test.js'] },
   { fichero: '../ayudantes-candidatas.js', busca: '?.user_name ?? null', cambia: '?.user_name', pruebas: ['./candidatas.test.js'] },
   { fichero: '../candidatas.js', busca: 'padres.has(otra.id) && ABIERTAS', cambia: '!padres.has(otra.id) && ABIERTAS', pruebas: ['./candidatas.test.js'] },
+  { fichero: '../candidatas.js', busca: 'otra.id !== issue.id && padres', cambia: 'padres', pruebas: ['./candidatas.test.js'] },
   { fichero: '../candidatas.js', busca: '!enFamilia.has(otra.id)', cambia: 'enFamilia.has(otra.id)', pruebas: ['./candidatas.test.js'] },
   { fichero: '../candidatas.js', busca: '...enlaces.map((enlace) => enlace.hija)', cambia: '', pruebas: ['./candidatas.test.js'] },
   { fichero: '../candidatas.js', busca: ' && ABIERTAS.has(otra.status)).map(deFicha),\n    loose', cambia: ').map(deFicha),\n    loose', pruebas: ['./candidatas.test.js'] },

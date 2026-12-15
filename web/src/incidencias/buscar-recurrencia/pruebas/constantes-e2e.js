@@ -9,6 +9,7 @@ export const FOTO = {
     { ...BASE, id: 'INC4', reported: '2026-10-20 09:00' },
     { ...BASE, id: 'INC6', status: 'CLOSED', related: 'INC7' },
     { ...BASE, id: 'INC7', status: 'CLOSED' },
+    { ...BASE, id: 'INC8', center: 'Tienda 9', module: 'OTRO', related: 'INC9' },
   ],
 };
 export const COGIDAS = [{ issue_id: 'INC5', user_id: 'u-lola', user_name: 'Lola Pérez', claimed_at: '2026-10-28T09:00:00Z' }];

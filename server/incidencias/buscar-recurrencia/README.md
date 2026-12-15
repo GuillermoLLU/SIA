@@ -1,12 +1,12 @@
 # buscar-recurrencia (bridge)
 
-`GET /api/issues/:id/recurrence`: las candidatas de los tres pasos del asistente de recurrencia de una issue, todas de la foto y del mismo módulo (la categorización de nivel 3), cada una con su ficha (código, estado, centro, texto, criticidad, fecha de alta, cuántas hijas tiene, su Jira si está escalada y quién la tiene en SIA):
+`GET /api/issues/:id/recurrence`: las candidatas de los tres pasos del asistente de recurrencia de una issue, todas de la foto, cada una con su ficha (código, estado, centro, texto, criticidad, fecha de alta, cuántas hijas tiene, su Jira si está escalada y quién la tiene en SIA):
 
-- `parents`: las padres abiertas (Asignada, En curso o Pendiente), para vincularla a un grupo.
-- `loose`: las abiertas que no están en ninguna familia, para crear un grupo nuevo.
-- `history`: las padres cerradas del mismo centro, para los antecedentes.
+- `parents`: las padres abiertas (Asignada, En curso o Pendiente) de cualquier módulo y centro, para vincularla a un grupo.
+- `loose`: las abiertas del mismo módulo (la categorización de nivel 3) que no están en ninguna familia, para crear un grupo nuevo.
+- `history`: las padres cerradas del mismo módulo y centro, para los antecedentes.
 
-Sin módulo, no hay candidatas.
+Sin módulo, solo hay padres abiertas.
 
 | Respuesta | Cuándo |
 |---|---|

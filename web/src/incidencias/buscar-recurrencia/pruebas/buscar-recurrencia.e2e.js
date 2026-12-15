@@ -6,9 +6,9 @@ import { E2E } from '../../../ui/pruebas/constantes.js';
 import { abrirElAsistente, candidatasDe, conFoto, enPaso, enviadosA } from './ayudantes-e2e.js';
 import { COGIDAS, PROBLEMA, QUIEN_BUSCA } from './constantes-e2e.js';
 
-test('Buscar recurrencia en una nueva tuya: Ninguna, crear un grupo con doble clic una sola vez, que cuelga de la más antigua, y terminar con un antecedente', E2E, async (t) => {
+test('Buscar recurrencia en una nueva tuya, que al principio solo enseña el botón: Ninguna, crear un grupo con doble clic una sola vez, que cuelga de la más antigua, y terminar con un antecedente', E2E, async (t) => {
   const { pagina, errores } = await abrirSia(t, { usuario: QUIEN_BUSCA, entorno: conFoto, cogidas: COGIDAS });
-  await abrirElAsistente(pagina);
+  const soloElBoton = await abrirElAsistente(pagina);
   const paso1 = await candidatasDe(pagina);
   await pagina.click(conMarca('ninguna'));
   await enPaso(pagina, 2);
@@ -24,8 +24,9 @@ test('Buscar recurrencia en una nueva tuya: Ninguna, crear un grupo con doble cl
   await pagina.waitForSelector(conMarca('ventana-de-la-recurrencia'), { state: 'detached' });
   await pagina.waitForSelector(`${conMarca('arbol')} [data-nodo="INC5"]`);
   const familia = await pagina.$$eval('[data-nodo]', (nodos) => nodos.map((nodo) => [nodo.dataset.nodo, nodo.dataset.papel]));
-  assert.deepEqual([paso1, paso2, paso3, enviados, familia, await pagina.locator(conMarca('buscar-recurrencia')).count(), errores], [
-    ['INC2'], ['INC4'], ['INC6'],
+  assert.deepEqual([soloElBoton, await pagina.isVisible(conMarca('del-mismo-centro')), paso1, paso2, paso3, enviados, familia, await pagina.locator(conMarca('buscar-recurrencia')).count(), errores], [
+    true, true,
+    ['INC2', 'INC8'], ['INC4'], ['INC6'],
     [['group', { children: ['INC4'], problem: PROBLEMA }], ['background', { parents: ['INC6'] }]],
     [['INC4', 'padre'], ['INC5', 'hija']], 0, [],
   ]);

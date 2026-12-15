@@ -29,11 +29,11 @@ test('quien no la tiene no ve Buscar recurrencia ni Quitar, aunque sea nueva', (
   assert.doesNotMatch(html, /data-act="recurrence"|data-quitar-relacion/);
 });
 
-test('quien la tiene ve Quitar solo en las relaciones de SIA que puede quitar, y Buscar recurrencia solo si es nueva', () => {
+test('quien la tiene ve Quitar solo en las relaciones de SIA que puede quitar, y si es nueva, solo Buscar recurrencia', () => {
   const html = familiaHtml('INC7', FAMILIA, true, false);
   assert.deepEqual([...html.matchAll(/data-quitar-relacion data-issue="([^"]*)" data-child="([^"]*)" aria-label="([^"]*)">Quitar</g)].map(([, issue, hija, etiqueta]) => [issue, hija, etiqueta]), [['INC7', 'INC7', 'Quitar la relación con INC7']]);
   assert.doesNotMatch(html, /data-act="recurrence"/);
-  assert.match(familiaHtml('INC7', null, true, true), /<div class="iss-rec-start"><button type="button" class="lab-btn primary" data-act="recurrence" data-marca="buscar-recurrencia">Buscar recurrencia<\/button><\/div>/);
+  assert.match(familiaHtml('INC7', null, true, true), /^<section class="iss-family" data-marca="familia" data-issue="INC7">\s*<div class="iss-rec-start"><button type="button" class="lab-btn primary" data-act="recurrence" data-marca="buscar-recurrencia">Buscar recurrencia<\/button><\/div>\s*<\/section>$/);
 });
 
 test('un origen que no se conoce sale tal cual', () => {

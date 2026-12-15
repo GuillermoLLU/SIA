@@ -12,7 +12,7 @@ test('el marco: su issue escapada, en qué paso va, lo que queda pendiente, el a
 
 test('paso 1: las padres para elegir una, con sus datos escapados, Ninguna y Vincular', () => {
   const html = paso1Html('INC1', [PADRE]);
-  assert.match(html, /<h4 class="iss-rec-title">Grupos existentes del mismo módulo<\/h4>/);
+  assert.match(html, /<h4 class="iss-rec-title">Grupos existentes<\/h4>/);
   assert.match(html, /<input type="radio" name="parent" value="INC2" data-candidata="INC2">/);
   assert.match(html, /<span class="iss-code">INC2<\/span><span>Pendiente · Alta · Centro 100<\/span><\/span>\s*<span class="iss-rec-text">PDA &lt;sin&gt; red<\/span>\s*<span class="iss-rec-meta">2 hijas · Escalada en SGAEWMSAP-7 · La tiene Luis<\/span>/);
   assert.match(html, /<button type="button" class="lab-btn" data-rec-ninguna data-marca="ninguna">Ninguna<\/button><button type="submit" class="lab-btn primary" data-marca="vincular">Vincular<\/button><\/footer>/);
@@ -20,7 +20,7 @@ test('paso 1: las padres para elegir una, con sus datos escapados, Ninguna y Vin
 
 test('paso 1 sin padres: lo dice y solo deja seguir', () => {
   const html = paso1Html('INC1', []);
-  assert.match(html, /<p class="iss-empty" data-marca="sin-candidatas">No hay grupos abiertos del mismo módulo\.<\/p>/);
+  assert.match(html, /<p class="iss-empty" data-marca="sin-candidatas">No hay grupos abiertos\.<\/p>/);
   assert.doesNotMatch(html, /data-marca="vincular"/);
 });
 

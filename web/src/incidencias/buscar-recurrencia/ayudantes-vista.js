@@ -4,7 +4,7 @@ import { CANCELAR, SIN_ANTECEDENTES, SIN_PADRES, SIN_SUELTAS } from './constante
 
 export const buscandoHtml = (id) => marcoHtml(id, 1, '<p class="iss-rec-wait" data-marca="buscando">Buscando en la foto…</p>', CANCELAR);
 
-export const paso1Html = (id, padres) => marcoHtml(id, 1, `<h4 class="iss-rec-title">Grupos existentes del mismo módulo</h4>
+export const paso1Html = (id, padres) => marcoHtml(id, 1, `<h4 class="iss-rec-title">Grupos existentes</h4>
       <p class="iss-rec-help">Si la incidencia es del mismo problema que un grupo, vincúlala: será su hija, pasará a quien tiene la padre y heredará sus antecedentes.</p>
       ${listaHtml(padres, 'radio', 'parent', SIN_PADRES)}`, `${CANCELAR}<button type="button" class="lab-btn" data-rec-ninguna data-marca="ninguna">Ninguna</button>${padres.length ? '<button type="submit" class="lab-btn primary" data-marca="vincular">Vincular</button>' : ''}`);
 

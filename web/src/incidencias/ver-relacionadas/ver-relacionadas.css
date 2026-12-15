@@ -16,6 +16,7 @@
 .iss-node-remove { padding: 2px 8px; font: inherit; font-size: 11.5px; color: var(--text-low); background: none; border: 1px solid var(--border); border-radius: 3px; cursor: pointer; }
 .iss-node-remove:hover { color: var(--text); border-color: var(--text); }
 .iss-node-remove:disabled { opacity: 0.5; cursor: default; }
+.iss-related-rest:not([hidden]) { display: contents; }
 .iss-rec-start { display: flex; justify-content: center; padding: 8px 0; }
 .iss-badge { padding: 2px 8px; font-size: 11px; color: var(--text-low); border: 1px dashed var(--border); }
 .iss-pending { margin: 0; padding: 12px 14px; font-size: 12.5px; color: var(--text-low); background: color-mix(in srgb, var(--bg) 60%, var(--surface)); border: 1px dashed var(--border); }

@@ -1,6 +1,6 @@
 # vincular-a-grupo (bridge)
 
-`POST /api/issues/:id/recurrence/join { parent }`: el paso 1 del asistente de recurrencia. Vincula la issue a un grupo existente: pasa a ser hija de la padre, que tiene que ser una de las padres abiertas de su módulo ([buscar-recurrencia](../buscar-recurrencia/)). En la misma operación de la base:
+`POST /api/issues/:id/recurrence/join { parent }`: el paso 1 del asistente de recurrencia. Vincula la issue a un grupo existente: pasa a ser hija de la padre, que tiene que ser una de las padres abiertas de la foto, de cualquier módulo y centro ([buscar-recurrencia](../buscar-recurrencia/)). En la misma operación de la base:
 
 - se traspasa a quien tiene la padre en SIA; si nadie la tiene, la padre se asigna a quien vincula;
 - quedan la nota [RECURRENCIA] («Recurrente con {padre} ({texto}), que está escalada en {Jira}» o «que no está escalada») y la nota [ANTECEDENTES] con los de la padre: su última nota de antecedentes de SIA, si no la de Remedy, y si no, «Sin antecedentes.»; si pasa de 4.000 caracteres, se corta con el aviso de dónde sigue.
@@ -10,7 +10,7 @@ Da quién la tiene ahora (`holder`), la padre (`parent`) y la familia como queda
 | Respuesta | Cuándo |
 |---|---|
 | 200 `{ holder, parent, family }` | Vinculada |
-| 400 «Esa padre ya no se puede vincular: vuelve a buscar.» | Sin padre, o una que no está entre las padres abiertas de su módulo |
+| 400 «Esa padre ya no se puede vincular: vuelve a buscar.» | Sin padre, o una que no está entre las padres abiertas de la foto |
 | 400 «Lo enviado no es JSON válido.» | El cuerpo no es JSON |
 | 404 «No existe.» / «Esa incidencia ya no está en la foto.» | El id no es el de una issue, o ya no está en la foto |
 | 401 / 403 / 423 | Sin sesión, sin la vista Issues o con el candado echado (router) |
