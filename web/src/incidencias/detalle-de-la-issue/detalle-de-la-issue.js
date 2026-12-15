@@ -12,6 +12,7 @@ export const detalleHtml = (i) => `<h4 class="iss-sub">Lo que dice el centro <sp
           <div><h4 class="iss-sub">Ficha</h4>
             <dl class="iss-kv">
               <dt>Categoría</dt><dd>${esc(i.category || '—')}</dd>
+              <dt>Tipo de incidencia</dt><dd data-marca="tipo-de-incidencia">${esc(i.incidentType || '—')}</dd>
               <dt>Grupo</dt><dd>${esc(i.group || '—')}</dd>
               <dt>Responsable</dt><dd>${esc(i.assignee || 'Nadie en Remedy')}</dd>
               <dt>Reportada</dt><dd>${cuando(i.reported)}</dd>
