@@ -88,12 +88,18 @@ export const servirWeb = async (puerto, ws, limpiezas) => {
   const { build, preview } = await import(VITE);
   const destino = carpetaTemporal('sia-revision-web-', limpiezas);
   await build({ root: WEB, build: { outDir: destino } });
+  const finesDeLaEntrada = process.stdin.listeners('end');
   const servidor = await preview({
     root: WEB,
     build: { outDir: destino },
     preview: { host: 'localhost', port: puerto, strictPort: true, proxy: { '/api': `http://127.0.0.1:${ws + 1}`, '^/\\?a=': `ws://127.0.0.1:${ws}` } },
   });
+  sinCerrarAlAcabarLaEntrada(finesDeLaEntrada);
   limpiezas.push(() => servidor.close());
+};
+
+export const sinCerrarAlAcabarLaEntrada = (antes) => {
+  for (const oyente of process.stdin.listeners('end')) if (!antes.includes(oyente)) process.stdin.off('end', oyente);
 };
 
 export const salirConSenales = (cerrar) => {

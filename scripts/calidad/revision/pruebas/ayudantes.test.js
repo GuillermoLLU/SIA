@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import procesos from 'node:child_process';
 import crypto from 'node:crypto';
-import { anunciarCuentas, anunciarUrl, arrancarBridge, esperarBridge, nuevasCuentas, parLibre, puertoDe, salirAlPedirlo, salirConSenales } from '../ayudantes.js';
+import { anunciarCuentas, anunciarUrl, arrancarBridge, esperarBridge, nuevasCuentas, parLibre, puertoDe, salirAlPedirlo, salirConSenales, sinCerrarAlAcabarLaEntrada } from '../ayudantes.js';
 import { bridgeLanzado, nuevos, puertoLibre, redConOcupados, servirPing, vaciarColas } from './ayudantes.js';
 import { NO_VALIDOS, PARES, RANGO_BRIDGE, SONDEO_MS, SONDEOS, USO, VALIDOS } from './constantes.js';
 
@@ -140,4 +140,15 @@ test('al escribirle salir por la entrada, aunque llegue a trozos, cierra una sol
   leer(Buffer.from('lir\n'));
   await new Promise((listo) => setImmediate(listo));
   assert.deepEqual([orden, salida.mock.callCount(), process.stdin.listeners('data').includes(leer)], [['cerrar', ['exit', 0]], 1, false]);
+});
+
+test('quita los cierres por el fin de la entrada que se pusieron después, y deja los de antes', (t) => {
+  const deAntes = () => {};
+  const nuevo = () => {};
+  process.stdin.on('end', deAntes);
+  t.after(() => process.stdin.off('end', deAntes));
+  const antes = process.stdin.listeners('end');
+  process.stdin.on('end', nuevo);
+  sinCerrarAlAcabarLaEntrada(antes);
+  assert.deepEqual([process.stdin.listeners('end').includes(deAntes), process.stdin.listeners('end').includes(nuevo)], [true, false]);
 });

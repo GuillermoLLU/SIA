@@ -8,11 +8,13 @@ import { abrirRevision, revisarDesdeConsola } from '../abrir.js';
 import { comprobarRevision, espiarArranque, libreOtraVez, nuevos, ocupar, pedir, puertoLibre, salidaDe, silenciar } from './ayudantes.js';
 import { LENTA, REVISION_BUENA, USO } from './constantes.js';
 
-test('abre SIA en un solo puerto: la web, la API y el socket por él, con las dos cuentas; al cerrar no deja nada', LENTA, async (t) => {
+test('abre SIA en un solo puerto: la web, la API y el socket por él, con las dos cuentas, sin cerrarse porque se acabe la entrada; al cerrar no deja nada', LENTA, async (t) => {
   const espia = espiarArranque(t, fs, procesos);
   silenciar(t);
   const puerto = await puertoLibre();
+  const finesDeLaEntrada = process.stdin.listeners('end');
   const revision = await abrirRevision(puerto);
+  assert.deepEqual(process.stdin.listeners('end'), finesDeLaEntrada);
   const marca = crypto.randomUUID();
   fs.writeFileSync(path.join(espia.carpetas[1], 'marca.txt'), marca);
   assert.equal((await pedir(`http://localhost:${puerto}/marca.txt`)).texto, marca);

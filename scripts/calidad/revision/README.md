@@ -23,7 +23,7 @@ Cómo habla con el bridge está en `ayudantes-copilot.js`: por tramas (`--headle
 npm run revision -- <puerto>
 ```
 
-El puerto va de 1024 a 65535; sin él, o con otro valor, dice el uso y sale con 2. Si el puerto está ocupado, dice el motivo, para el bridge, borra lo temporal y sale con 2. Al arrancar escribe la URL (`http://localhost:<puerto>/?ws=<puerto>&api=<puerto>`) con la rama del árbol y las dos cuentas. Con Ctrl+C, SIGTERM o la línea `salir` en su entrada estándar para el bridge, cierra la web, borra lo temporal y sale con 0. `salir` sirve en todos los sistemas: en Windows no hay señales y un programa que la lance no puede cerrarla bien de otra forma; si la entrada llega cerrada o vacía, no pasa nada. Si muere de golpe, el bridge sale solo: lo lanza con un canal IPC y sale cuando ese canal se corta.
+El puerto va de 1024 a 65535; sin él, o con otro valor, dice el uso y sale con 2. Si el puerto está ocupado, dice el motivo, para el bridge, borra lo temporal y sale con 2. Al arrancar escribe la URL (`http://localhost:<puerto>/?ws=<puerto>&api=<puerto>`) con la rama del árbol y las dos cuentas. Con Ctrl+C, SIGTERM o la línea `salir` en su entrada estándar para el bridge, cierra la web, borra lo temporal y sale con 0. `salir` sirve en todos los sistemas: en Windows no hay señales y un programa que la lance no puede cerrarla bien de otra forma; si la entrada llega cerrada o vacía, no pasa nada: el servidor de la web de Vite se cerraría al acabarse la entrada, y la revisión le quita ese cierre al arrancarla. Si muere de golpe, el bridge sale solo: lo lanza con un canal IPC y sale cuando ese canal se corta.
 
 ## De qué depende
 
