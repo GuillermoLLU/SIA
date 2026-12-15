@@ -8,7 +8,7 @@ Las notas del equipo cuentan si son internas o públicas y llevan etiqueta; una 
 
 Las categorías de cierre (`categories`) son las de su tipo de ticket, con su nombre de Remedy como id y como texto: a una petición (`USER_SERVICE_REQUEST`), las de petición; a cualquier otro tipo, las de incidencia. Da también los dos motivos de NO ANALIZADA (`reasons`) y la categorización de producto que trae de Remedy (`product`), que de momento solo se ve.
 
-El borrador es una ayuda: si no hay BBDD de borradores o falla, Resolver se abre sin él. Un borrador de antes del idioma, del paso, de la categoría o del motivo va en español, en el paso 1, sin categoría y sin motivo. Una categoría guardada que no está en la lista de su ticket (por ejemplo, una de las provisionales de antes) se descarta.
+El borrador es una ayuda: si no hay BBDD de borradores o falla, Resolver se abre sin él. Un borrador de antes del idioma, del paso, de la categoría, del motivo o de la propuesta de SIA va en español, en el paso 1, sin categoría, sin motivo y sin propuesta. Una categoría o una propuesta guardadas que no están en la lista de su ticket (por ejemplo, una de las provisionales de antes) se descartan. La propuesta (`suggested`) y su porqué (`why`) vuelven con el borrador para que Resolver siga marcando como sugerida la categoría mientras sea esa.
 
 | Respuesta | Cuándo |
 |---|---|

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
 import { aviso, conSugerencia, montar, sugerenciaQueTarda } from './ayudantes.js';
+import { GUARDADO, INICIO } from './constantes.js';
 
 test('sin categoría elegida, SIA propone una: queda elegida, marcada como sugerida con su porqué, y se guarda en el borrador', async (t) => {
   const { f, llamadas, resolver } = await montar(t, { rutas: conSugerencia({ category: 'operativa', reason: 'Fue un mal uso.' }) });
@@ -61,4 +62,24 @@ test('si la ventana se cierra antes de que llegue, no se toca nada', async (t) =
   tarda.contestar({ category: 'operativa', reason: 'x' });
   await asentar();
   assert.deepEqual([formulario.elements.category.value, formulario.querySelector('[data-cat-suggestion]').hidden], ['', true]);
+});
+
+test('la sugerida y su porqué se guardan con el borrador; al cambiar de categoría, dejan de ser la sugerida', async (t) => {
+  const { f, llamadas, resolver } = await montar(t, { rutas: conSugerencia({ category: 'operativa', reason: 'Fue un mal uso.' }) });
+  await asentar();
+  assert.deepEqual([f().elements.suggested.value, f().elements.why.value], ['operativa', 'Fue un mal uso.']);
+  resolver.cerrar();
+  await asentar();
+  const [guardado] = llamadas.filter(({ clave }) => clave === 'PUT /api/issues/INC1/draft').map(({ cuerpo }) => cuerpo);
+  assert.deepEqual([guardado.category, guardado.suggested, guardado.why], ['operativa', 'operativa', 'Fue un mal uso.']);
+  const busca = f().querySelector('[data-cat-search]');
+  busca.value = 'bug';
+  busca.dispatchEvent(new window.Event('input', { bubbles: true }));
+  assert.deepEqual([f().elements.suggested.value, f().elements.why.value], ['', '']);
+});
+
+test('al volver con la sugerida aún elegida, sigue marcada y no se vuelve a pedir', async (t) => {
+  const { f, llamadas } = await montar(t, { inicio: { ...INICIO, draft: { ...GUARDADO, category: 'operativa', suggested: 'operativa', why: 'Fue un mal uso.', images: [] } } });
+  await asentar();
+  assert.deepEqual([aviso(f()).hidden, aviso(f()).dataset.state, aviso(f()).textContent, llamadas.some(({ clave }) => clave.endsWith('/resolve/suggestion'))], [false, 'suggested', 'Sugerida por SIA · Fue un mal uso.', false]);
 });

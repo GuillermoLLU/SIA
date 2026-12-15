@@ -10,7 +10,9 @@ export const rutaGuardarBorradorDeResolver = ({ foto, platform, borradores }) =>
   if (!ID_DE_ISSUE.test(id)) return json(res, 404, { error: NO_EXISTE });
   try {
     const campos = camposDeResolver(await readBody(req));
-    comprobarCategoria(await issueResoluble({ foto, platform }, quien, id), campos.category);
+    const issue = await issueResoluble({ foto, platform }, quien, id);
+    comprobarCategoria(issue, campos.category);
+    comprobarCategoria(issue, campos.suggested);
     return json(res, 200, { at: escribirEnBorradores(borradores, (db) => guardarTexto(db, quien.user.id, id, campos)) });
   } catch (error) {
     return failed(json, res, error);

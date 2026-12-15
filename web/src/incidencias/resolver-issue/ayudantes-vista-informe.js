@@ -1,6 +1,6 @@
 import { esc } from '../../ui/html.js';
 import { loaderHtml } from '../../ui/loader.js';
-import { etiquetaDeCategoria, fasesPara, pesoDe, resumenDe, saludo } from './ayudantes-reglas.js';
+import { etiquetaDeCategoria, fasesPara, pesoDe, resumenDe, saludo, sigueSugerida, textoDeSugerida } from './ayudantes-reglas.js';
 import { DESHACER, FICHERO, IMAGEN, PDF, ZIP } from './constantes-iconos.js';
 import { ESTILO_DEL_PDF, FASES_DE_CIERRE, IDIOMAS, PRODUCTO, RELLENO, SIN_ANALIZAR, TEXTOS_DEL_INFORME } from './constantes.js';
 
@@ -8,14 +8,19 @@ const idiomasHtml = (guardado) => `<fieldset class="iss-lang"><legend>Idioma del
 
 const opcionHtml = (categoria, elegida) => `<li role="option" data-pick-opt="${esc(categoria.id)}" aria-selected="${categoria.id === elegida}">${esc(categoria.label)}</li>`;
 
+const avisoDeLaSugeridaHtml = (guardado, sugerida) => `<small class="rv-cat-suggestion" data-cat-suggestion aria-live="polite"${sugerida ? ` data-state="suggested">${esc(textoDeSugerida(guardado.why))}` : ' hidden>'}</small>`;
+
 export const selectorDeCategoria = (categorias, guardado) => {
   const elegida = guardado?.category ?? '';
+  const sugerida = sigueSugerida(guardado);
   return `<div class="rv-gen-row"><span>Categoría de cierre</span>
                 <div class="pick rv-catbox" data-pick data-cats>
                   <input type="hidden" name="category" value="${esc(elegida)}" />
+                  <input type="hidden" name="suggested" value="${esc(sugerida ? guardado.suggested : '')}" />
+                  <input type="hidden" name="why" value="${esc(sugerida ? guardado.why : '')}" />
                   <input type="text" class="pick-btn" id="iss-f-category" data-cat-search data-pick-btn data-pick-label role="combobox" aria-expanded="false" aria-controls="rv-cat-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Busca o elige la categoría" value="${esc(etiquetaDeCategoria(categorias, elegida))}" />
                   <ul class="pick-list" id="rv-cat-list" role="listbox" hidden>${categorias.map((categoria) => opcionHtml(categoria, elegida)).join('')}<li class="rv-catbox-none" role="presentation" hidden>Ninguna categoría coincide</li></ul>
-                </div><small class="rv-cat-suggestion" data-cat-suggestion aria-live="polite" hidden></small></div>`;
+                </div>${avisoDeLaSugeridaHtml(guardado, sugerida)}</div>`;
 };
 
 const motivoHtml = (motivo, elegido) => `<label><input type="radio" name="unanalyzed" value="${esc(motivo.id)}"${motivo.id === elegido ? ' checked' : ''} /><span>${esc(motivo.label)}</span></label>`;

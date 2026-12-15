@@ -20,9 +20,11 @@ export const camposDeResolver = (cuerpo) => {
   const textos = Object.fromEntries(CAMPOS.map((campo) => [campo, textoDe(cuerpo[campo] ?? '')]));
   const category = textoDe(cuerpo.category ?? '');
   const unanalyzed = motivoDe(cuerpo.unanalyzed);
+  const suggested = textoDe(cuerpo.suggested ?? '');
+  const why = textoDe(cuerpo.why ?? '');
   const lang = cuerpo.lang ?? 'es';
   if (!IDIOMAS.includes(lang)) throw conEstado(400, SIN_IDIOMA);
   const step = Number(cuerpo.step ?? 1);
   if (!PASOS.includes(step)) throw conEstado(400, BORRADOR_NO_VALIDO);
-  return { ...textos, category, unanalyzed, lang, step };
+  return { ...textos, category, unanalyzed, suggested, why, lang, step };
 };

@@ -134,3 +134,12 @@ test('la categorización de producto que trae de Remedy, escapada y con una raya
   assert.equal([...productoHtml(undefined).matchAll(/<dd>—<\/dd>/g)].length, 4);
   assert.match(panelDeGenerar(CIERRE, null), /data-cats>[\s\S]*data-unanalyzed hidden disabled>[\s\S]*data-product>[\s\S]*rv-gen-files/);
 });
+
+test('si la categoría guardada es la que propuso SIA, vuelve con la marca y su porqué; si la cambió, sin marca ni rastro de la sugerida', () => {
+  const sigue = selectorDeCategoria(CATEGORIAS, { category: 'bug', suggested: 'bug', why: 'Cae <x>' });
+  assert.match(sigue, /name="suggested" value="bug" \/>\s*<input type="hidden" name="why" value="Cae &lt;x&gt;" \/>/);
+  assert.match(sigue, /<small class="rv-cat-suggestion" data-cat-suggestion aria-live="polite" data-state="suggested">Sugerida por SIA · Cae &lt;x&gt;<\/small>/);
+  const cambiada = selectorDeCategoria(CATEGORIAS, { category: 'operativa', suggested: 'bug', why: 'x' });
+  assert.match(cambiada, /name="suggested" value="" \/>\s*<input type="hidden" name="why" value="" \/>/);
+  assert.match(cambiada, /data-cat-suggestion aria-live="polite" hidden><\/small>/);
+});

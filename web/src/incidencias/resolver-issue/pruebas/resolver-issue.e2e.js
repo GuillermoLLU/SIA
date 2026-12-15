@@ -13,7 +13,7 @@ test('Resolver una issue mía de la mesa: los cuatro textos, la categoría que p
   for (const campo of ['what', 'how', 'prevent']) await escribirYSeguir(pagina, campo, PREGUNTA_E2E);
   await pagina.waitForSelector('[data-cat-suggestion][data-state="suggested"]');
   assert.equal(await pagina.inputValue('[data-cat-search]'), 'ALMACENAMIENTO');
-  assert.equal((await borradorCuando(pedir, (borrador) => borrador?.category === 'ALMACENAMIENTO'))?.category, 'ALMACENAMIENTO');
+  assert.equal((await borradorCuando(pedir, (borrador) => borrador?.category === 'ALMACENAMIENTO'))?.suggested, 'ALMACENAMIENTO');
   await pagina.click('[data-cat-search]');
   await pagina.click('[data-pick-opt="NO ANALIZADA"]');
   assert.equal(await pagina.inputValue('[data-cat-search]'), 'NO ANALIZADA');
