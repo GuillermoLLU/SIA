@@ -2,7 +2,6 @@ import { conApellido, estadoDelVinculo } from './ayudantes-reglas-vinculo.js';
 import { BUSCANDO_EN_REMEDY, ESPERA_DEL_VINCULO_MS, NO_SE_COMPROBO, SIN_APELLIDO } from './constantes.js';
 
 const pintarVinculo = (e, estado) => {
-  if (!e.alta) return;
   e.alta.vinculo = estado;
   const aviso = e.ficha.querySelector('[data-marca="vinculo-con-remedy"]');
   aviso.dataset.tono = estado.tono;
@@ -10,9 +9,9 @@ const pintarVinculo = (e, estado) => {
   aviso.title = estado.texto;
 };
 
-const pedirVinculo = async (e, nombre, pedida) => {
+const pedirVinculo = async (e, nombre, pedida, alta) => {
   const estado = await e.api(`/users/remedy?name=${encodeURIComponent(nombre)}`).then(estadoDelVinculo, (error) => ({ tono: 'aviso', texto: `${NO_SE_COMPROBO}${error.message}` }));
-  if (pedida === e.pedidasDelVinculo) pintarVinculo(e, estado);
+  if (pedida === e.pedidasDelVinculo && alta === e.alta) pintarVinculo(e, estado);
 };
 
 export const enMayusculas = (campo) => {
@@ -33,5 +32,6 @@ export const comprobarElVinculo = (e, campo) => {
   }
   pintarVinculo(e, { tono: '', texto: BUSCANDO_EN_REMEDY });
   const pedida = e.pedidasDelVinculo;
-  e.esperaDelVinculo = setTimeout(() => pedirVinculo(e, nombre, pedida), ESPERA_DEL_VINCULO_MS);
+  const { alta } = e;
+  e.esperaDelVinculo = setTimeout(() => pedirVinculo(e, nombre, pedida, alta), ESPERA_DEL_VINCULO_MS);
 };

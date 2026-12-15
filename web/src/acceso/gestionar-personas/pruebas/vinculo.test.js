@@ -70,6 +70,16 @@ test('volver a la lista antes de que llegue la respuesta no pinta nada ni falla'
   assert.deepEqual([preguntas(), ficha().hidden, indicador(ficha()).slice(0, 2)], [1, true, ['', BUSCANDO_EN_REMEDY]]);
 });
 
+test('cancelar y abrir otra alta antes de que llegue la respuesta no pinta en la nueva lo de la anterior', async (t) => {
+  const { ficha, raiz, preguntas } = await abrirAltaConRemedy(t, conUno);
+  escribirNombre(ficha(), 'javier varela gonzalez');
+  ficha().querySelector('[data-new-cancel]').click();
+  raiz.querySelector('[data-act="new"]').click();
+  t.mock.timers.tick(ESPERA_DEL_VINCULO_MS);
+  await asentar();
+  assert.deepEqual([preguntas(), ficha().querySelector('[data-new="name"]').value, indicador(ficha()).slice(0, 2)], [1, '', ['', SIN_APELLIDO]]);
+});
+
 test('elegir otro rol repinta el alta y conserva lo que dice el indicador', async (t) => {
   const { ficha } = await abrirAltaConRemedy(t, conUno);
   escribirNombre(ficha(), 'javier varela gonzalez');
