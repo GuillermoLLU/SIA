@@ -3,6 +3,7 @@ import { createApi } from '../../../ui/api.js';
 import { createDialogs } from '../../../ui/dialog.js';
 import { filasDeLista } from '../ayudantes-equipo.js';
 import { asentar, conDom } from '../../../ui/pruebas/ayudantes-dom.js';
+import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { redFalsa } from '../../../ui/pruebas/ayudantes-red.js';
 import { API_BASE, CARGA, HTML, YO } from './constantes.js';
 
@@ -42,10 +43,12 @@ export const pulsar = async (elemento) => {
   await asentar();
 };
 
-export const elegir = async (raiz, nombre, valor) => {
-  raiz.querySelector(`input[name="${nombre}"]`).closest('[data-pick]').querySelector(`[data-pick-opt="${valor}"]`).click();
+export const elegir = async (raiz, marca, valor) => {
+  raiz.querySelector(`${conMarca(marca)} [data-pick-opt="${valor}"]`).click();
   await asentar();
 };
+
+export const elegido = (raiz, marca) => raiz.querySelector(`${conMarca(marca)} [data-pick-opt][aria-selected="true"]`)?.dataset.pickOpt ?? '';
 
 export const escribirEn = (campo, valor) => {
   campo.value = valor;

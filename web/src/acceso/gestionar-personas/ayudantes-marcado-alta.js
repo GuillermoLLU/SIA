@@ -13,8 +13,8 @@ export const marcadoAlta = ({ alta, roles, reglas, base }) => `
             <input class="pp-id-input" data-new="email" type="email" value="${esc(alta.email)}" placeholder="nombre@empresa.com" aria-label="Email" autocomplete="off" spellcheck="false" />
           </div>
           <dl class="pp-props">
-            <div><dt>Rol</dt><dd>${pickerHtml({ id: 'pp-new-role', name: 'new-role', value: alta.role_id || '', placeholder: 'Personalizado', groups: opcionesDeRol(roles) })}</dd></div>
-            <div><dt>Prioridad</dt><dd>${pickerHtml({ id: 'pp-new-rule', name: 'new-rule', value: reglaDe(reglas, alta)?.id || '', placeholder: 'Regla básica', disabled: !reglas.length, groups: opcionesDeRegla(reglas) })}</dd></div>
+            <div><dt>Rol</dt><dd data-marca="rol-del-alta">${pickerHtml({ id: 'pp-new-role', name: 'new-role', value: alta.role_id || '', placeholder: 'Personalizado', groups: opcionesDeRol(roles) })}</dd></div>
+            <div><dt>Prioridad</dt><dd data-marca="regla-del-alta">${pickerHtml({ id: 'pp-new-rule', name: 'new-rule', value: reglaDe(reglas, alta)?.id || '', placeholder: 'Regla básica', disabled: !reglas.length, groups: opcionesDeRegla(reglas) })}</dd></div>
           </dl>
           <div class="pp-newpw" data-marca="contrasena-inicial" title="Se le pedirá cambiarla al entrar por primera vez"><span class="pp-k" data-marca="titulo-de-la-clave">Contraseña inicial</span>${campoClave(alta.pw, 'data-new="pw"')}</div>
         </aside>

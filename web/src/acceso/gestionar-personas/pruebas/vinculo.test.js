@@ -85,6 +85,6 @@ test('elegir otro rol repinta el alta y conserva lo que dice el indicador', asyn
   escribirNombre(ficha(), 'javier varela gonzalez');
   t.mock.timers.tick(ESPERA_DEL_VINCULO_MS);
   await asentar();
-  await elegir(ficha(), 'new-role', 'r-admin');
+  await elegir(ficha(), 'rol-del-alta', 'r-admin');
   assert.deepEqual(indicador(ficha())[0], 'ok');
 });

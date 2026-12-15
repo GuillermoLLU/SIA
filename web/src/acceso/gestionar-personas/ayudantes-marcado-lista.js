@@ -6,7 +6,7 @@ import { chipsDeFiltro, nombreDeRol, proyectosDe, reglaDe } from './ayudantes-eq
 export const marcadoEsqueleto = (conMetricas) => `
     <div class="pp-tools" data-marca="barra-del-equipo">
       <input class="settings-input" data-q placeholder="Buscar por nombre o email" aria-label="Buscar persona" />
-      <span class="pp-filter" data-chips></span>
+      <span class="pp-filter" data-marca="filtro-del-equipo" data-chips></span>
       <span class="pp-tools-right" data-marca="botones-del-equipo">
         <button class="pp-switch-view" data-act="roles">Roles</button>
         ${conMetricas ? '<button class="pp-switch-view" data-metrics>Métricas equipo</button>' : ''}

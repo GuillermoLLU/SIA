@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
-import { elegir, escribirEn, filas, idsDeFilas, llamadasA, montar, pulsar, textoDe } from './ayudantes.js';
+import { elegido, elegir, escribirEn, filas, idsDeFilas, llamadasA, montar, pulsar, textoDe } from './ayudantes.js';
 import { ANA, LUIS, REGLAS, ROLES, YO } from './constantes.js';
 
 test('la lista: avatar, nombre (con «(tú)»), email, rol o «Personalizado», regla, proyectos y si puede entrar', async (t) => {
@@ -20,7 +20,7 @@ test('la lista: avatar, nombre (con «(tú)»), email, rol o «Personalizado», 
   ]);
   assert.deepEqual([...raiz.querySelectorAll('[data-marca="conocimiento-de-la-fila"]')].map((celda) => [...celda.childNodes].map((etiqueta) => etiqueta.className)), [['pp-tag none'], ['pp-tag'], ['pp-tag', 'pp-tag']]);
   assert.equal(raiz.querySelector('[data-list]').childNodes.length, 4);
-  assert.deepEqual([raiz.querySelector('[data-chips] [data-pick]:has(input[name="filter"])') !== null, raiz.querySelector('[data-chips] [data-pick]').className], [true, 'pick inline']);
+  assert.deepEqual([raiz.querySelector('[data-marca="filtro-del-equipo"] [data-pick]') !== null, raiz.querySelector('[data-chips] [data-pick]').className], [true, 'pick inline']);
   assert.equal(raiz.querySelector('[data-marca="nombre-de-la-fila"]').innerHTML, 'Gestora (tú)');
   assert.equal(luis.querySelector('[data-marca="nombre-de-la-fila"]').innerHTML, 'Luis &lt;b&gt;B&lt;/b&gt;');
 });
@@ -50,7 +50,7 @@ test('el filtro: todas, uno por rol, personalizadas, sin conocimiento y desactiv
   const { raiz } = await montar(t);
   assert.deepEqual([...raiz.querySelectorAll('[data-chips] [data-pick-opt]')].map((opcion) => [opcion.dataset.pickOpt, opcion.textContent]), [['all', 'Todas'], ['r-admin', 'Administrador'], ['r-agente', 'Agente'], ['custom', 'Personalizado'], ['none', 'Sin conocimiento'], ['off', 'Desactivadas']]);
   for (const [filtro, esperados] of [['off', [LUIS.id]], ['none', [YO.id]], ['custom', [LUIS.id]], ['r-agente', [ANA.id]], ['all', [YO.id, LUIS.id, ANA.id]]]) {
-    await elegir(raiz, 'filter', filtro);
+    await elegir(raiz, 'filtro-del-equipo', filtro);
     assert.deepEqual(idsDeFilas(raiz), esperados);
   }
 });
@@ -58,10 +58,10 @@ test('el filtro: todas, uno por rol, personalizadas, sin conocimiento y desactiv
 test('si el rol del filtro deja de existir, al recargar vuelve a «Todas»', async (t) => {
   const datos = { roles: ROLES };
   const { raiz, vista } = await montar(t, { rutas: { 'GET /api/users/roles': () => ({ status: 200, body: { roles: datos.roles } }) } });
-  await elegir(raiz, 'filter', 'r-agente');
+  await elegir(raiz, 'filtro-del-equipo', 'r-agente');
   datos.roles = [ROLES[0]];
   await vista.refresh();
-  assert.equal(raiz.querySelector('input[name="filter"]').value, 'all');
+  assert.equal(elegido(raiz, 'filtro-del-equipo'), 'all');
   assert.equal(filas(raiz).length, 3);
 });
 
@@ -86,7 +86,7 @@ test('si el equipo no se puede cargar, lo dice con el motivo; buscar no enseña 
   assert.deepEqual(filas(raiz), []);
   await pulsar(raiz.querySelector('[data-act="new"]'));
   const alta = raiz.querySelector('[data-person-screen]');
-  assert.deepEqual([alta.querySelectorAll('[data-pick]:has(input[name="new-role"]) [data-pick-opt]').length, alta.querySelector('[data-pick]:has(input[name="new-rule"]) [data-pick-btn]').disabled, alta.querySelector('[data-pick]:has(input[name="new-role"]) [data-pick-label]').textContent], [0, true, 'Personalizado']);
+  assert.deepEqual([alta.querySelectorAll('[data-marca="rol-del-alta"] [data-pick-opt]').length, alta.querySelector('[data-marca="regla-del-alta"] [data-pick-btn]').disabled, alta.querySelector('[data-marca="rol-del-alta"] [data-pick-label]').textContent], [0, true, 'Personalizado']);
 });
 
 test('«Roles» abre su sección con lo que cargó Equipo; recargar desde ella vuelve a pedir y la repinta; volver la cierra', async (t) => {

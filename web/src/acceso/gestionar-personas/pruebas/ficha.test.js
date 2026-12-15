@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
 import { dejarReposar, pieza as enDialogo, relojDePrueba } from '../../../ui/pruebas/ayudantes-dialogo.js';
-import { abrirFichaDe, conPortapapeles, elegir, encendidas, escribirEn, llamadasA, pulsar, respuestaDelBridge, textoDe, textosSueltos } from './ayudantes.js';
+import { abrirFichaDe, conPortapapeles, elegido, elegir, encendidas, escribirEn, llamadasA, pulsar, respuestaDelBridge, textoDe, textosSueltos } from './ayudantes.js';
 import { ANA, CLAVES_NUEVAS, LUIS, YO } from './constantes.js';
 
 test('la ficha de otra persona: quién es, su rol, su regla, su acceso, sus vistas y sus proyectos, con «Guardar» apagado', async (t) => {
@@ -11,9 +11,9 @@ test('la ficha de otra persona: quién es, su rol, su regla, su acceso, sus vist
   assert.equal(textoDe(ficha().querySelector('[data-marca="identidad-de-la-ficha"]')), 'L< Luis <b>B</b> luis@sia.test Último acceso nunca');
   assert.equal(ficha().querySelector('[data-marca="avatar-de-la-ficha"]').className, 'pp-av off');
   assert.deepEqual([...ficha().querySelectorAll('[data-marca="etiqueta-de-propiedad"]')].map((dt) => dt.textContent), ['Rol', 'Prioridad', 'Acceso']);
-  assert.deepEqual([ficha().querySelector('input[name="role"]').value, ficha().querySelector('[data-pick]:has(input[name="role"]) [data-pick-label]').textContent, ficha().querySelector('input[name="rule"]').value], ['', 'Personalizado', 'regla-u']);
-  assert.deepEqual([...ficha().querySelector('input[name="role"]').closest('[data-pick]').querySelectorAll('[data-pick-opt]')].map((opcion) => opcion.textContent), ['Administrador', 'Agente']);
-  assert.deepEqual([...ficha().querySelector('input[name="rule"]').closest('[data-pick]').querySelectorAll('[data-pick-opt]')].map((opcion) => [opcion.dataset.pickOpt, opcion.textContent]), [['regla-b', 'Regla básica'], ['regla-u', 'Urgencias']]);
+  assert.deepEqual([elegido(ficha(), 'rol-de-la-ficha'), ficha().querySelector('[data-marca="rol-de-la-ficha"] [data-pick-label]').textContent, elegido(ficha(), 'regla-de-la-ficha')], ['', 'Personalizado', 'regla-u']);
+  assert.deepEqual([...ficha().querySelectorAll('[data-marca="rol-de-la-ficha"] [data-pick-opt]')].map((opcion) => opcion.textContent), ['Administrador', 'Agente']);
+  assert.deepEqual([...ficha().querySelectorAll('[data-marca="regla-de-la-ficha"] [data-pick-opt]')].map((opcion) => [opcion.dataset.pickOpt, opcion.textContent]), [['regla-b', 'Regla básica'], ['regla-u', 'Urgencias']]);
   const interruptor = ficha().querySelector('[data-access]');
   assert.deepEqual([textoDe(ficha().querySelector('[data-marca="acceso-de-la-ficha"]')), interruptor.getAttribute('aria-checked'), interruptor.getAttribute('aria-label'), interruptor.disabled], ['Sin acceso', 'false', 'Reactivar acceso', false]);
   assert.deepEqual(encendidas(ficha(), 'data-view'), ['chat', 'metrics']);
@@ -23,7 +23,7 @@ test('la ficha de otra persona: quién es, su rol, su regla, su acceso, sus vist
   assert.deepEqual([interruptor.getAttributeNames(), ficha().querySelector('[data-view]').getAttributeNames(), ficha().querySelector('[data-g]').getAttributeNames()], [['type', 'class', 'role', 'aria-checked', 'data-access', 'aria-label'], ['type', 'class', 'data-view', 'aria-pressed'], ['type', 'class', 'data-g', 'aria-pressed', 'title']]);
   assert.deepEqual([...ficha().querySelectorAll('[data-view]')].map((caja) => caja.className), ['pp-box on', 'pp-box off', 'pp-box off', 'pp-box on', 'pp-box off', 'pp-box off', 'pp-box off', 'pp-box off']);
   assert.equal([...ficha().querySelectorAll('[data-view] svg, [data-g] svg')].every((icono) => icono.children.length > 0), true);
-  assert.deepEqual([ficha().querySelector('[data-g]').firstElementChild.getAttribute('stroke-width'), ficha().querySelector('[data-marca="vistas"]').childNodes.length, ficha().querySelector('[data-marca="proyectos"]').childNodes.length, ficha().querySelector('[data-pick]:has(input[name="rule"]) [data-pick-btn]').disabled], ['1.6', 8, 2, false]);
+  assert.deepEqual([ficha().querySelector('[data-g]').firstElementChild.getAttribute('stroke-width'), ficha().querySelector('[data-marca="vistas"]').childNodes.length, ficha().querySelector('[data-marca="proyectos"]').childNodes.length, ficha().querySelector('[data-marca="regla-de-la-ficha"] [data-pick-btn]').disabled], ['1.6', 8, 2, false]);
   assert.deepEqual([...ficha().querySelectorAll('[data-g]')].map((caja) => [caja.className, caja.title, textoDe(caja)]), [['pp-kb on', 'Lo ve · quitar', 'Proyecto 1'], ['pp-kb', 'No lo ve · dar', 'Proyecto <2>']]);
   assert.equal(ficha().querySelectorAll('[data-g] svg').length, 2);
   assert.deepEqual([ficha().querySelector('[data-save]').disabled, ficha().querySelector('[data-discard]').disabled, ficha().querySelector('[data-marca="pie-de-la-ficha"]').className], [true, true, 'pp-save']);
@@ -33,13 +33,13 @@ test('la ficha de otra persona: quién es, su rol, su regla, su acceso, sus vist
 
 test('la ficha de una persona activa con rol: su rol en el selector y «Puede entrar»', async (t) => {
   const { ficha } = await abrirFichaDe(t, ANA.id);
-  assert.deepEqual([ficha().querySelector('input[name="role"]').value, ficha().querySelector('[data-marca="avatar-de-la-ficha"]').className, ficha().querySelector('[data-access]').getAttribute('aria-label'), textoDe(ficha().querySelector('[data-marca="acceso-de-la-ficha"]'))], ['r-agente', 'pp-av', 'Desactivar acceso', 'Puede entrar']);
+  assert.deepEqual([elegido(ficha(), 'rol-de-la-ficha'), ficha().querySelector('[data-marca="avatar-de-la-ficha"]').className, ficha().querySelector('[data-access]').getAttribute('aria-label'), textoDe(ficha().querySelector('[data-marca="acceso-de-la-ficha"]'))], ['r-agente', 'pp-av', 'Desactivar acceso', 'Puede entrar']);
 });
 
 test('la ficha propia: «(tú)» y nada que cambiar', async (t) => {
   const { ficha } = await abrirFichaDe(t, YO.id);
   assert.equal(ficha().querySelector('[data-marca="nombre-de-la-ficha"]').textContent, 'Gestora (tú)');
-  assert.deepEqual([ficha().querySelector('[data-pick]:has(input[name="role"]) [data-pick-btn]').disabled, ficha().querySelector('[data-pick]:has(input[name="rule"]) [data-pick-btn]').disabled, ficha().querySelector('[data-access]').disabled], [true, true, true]);
+  assert.deepEqual([ficha().querySelector('[data-marca="rol-de-la-ficha"] [data-pick-btn]').disabled, ficha().querySelector('[data-marca="regla-de-la-ficha"] [data-pick-btn]').disabled, ficha().querySelector('[data-access]').disabled], [true, true, true]);
   assert.equal([...ficha().querySelectorAll('[data-view], [data-g]')].every((caja) => caja.disabled), true);
   assert.deepEqual([ficha().querySelector('[data-marca="acciones-de-la-ficha"]'), ficha().querySelector('[data-marca="pie-de-la-ficha"]')], [null, null]);
   assert.deepEqual([textosSueltos(ficha(), '[data-marca="perfil-de-la-ficha"]'), textosSueltos(ficha(), '[data-marca="permisos-de-la-ficha"]')], [[], []]);
@@ -59,13 +59,13 @@ for (const [base, aviso] of [
 
 test('sin reglas, el selector de prioridad dice «Regla básica» y no se abre', async (t) => {
   const { ficha } = await abrirFichaDe(t, LUIS.id, { rutas: { 'GET /api/users/rules': () => ({ status: 200, body: { rules: [] } }) } });
-  assert.deepEqual([ficha().querySelector('[data-pick]:has(input[name="rule"]) [data-pick-btn]').disabled, ficha().querySelector('[data-pick]:has(input[name="rule"]) [data-pick-label]').textContent, ficha().querySelector('input[name="rule"]').value], [true, 'Regla básica', '']);
+  assert.deepEqual([ficha().querySelector('[data-marca="regla-de-la-ficha"] [data-pick-btn]').disabled, ficha().querySelector('[data-marca="regla-de-la-ficha"] [data-pick-label]').textContent, elegido(ficha(), 'regla-de-la-ficha')], [true, 'Regla básica', '']);
 });
 
 test('tocar una vista la deja personalizada; un proyecto se da o se quita; el acceso se cambia; y «Guardar» se enciende', async (t) => {
   const { ficha } = await abrirFichaDe(t, ANA.id);
   await pulsar(ficha().querySelector('[data-view="lab"] .b-name'));
-  assert.deepEqual([ficha().querySelector('input[name="role"]').value, encendidas(ficha(), 'data-view')], ['', ['chat', 'issues', 'lab']]);
+  assert.deepEqual([elegido(ficha(), 'rol-de-la-ficha'), encendidas(ficha(), 'data-view')], ['', ['chat', 'issues', 'lab']]);
   await pulsar(ficha().querySelector('[data-g="g1"]'));
   await pulsar(ficha().querySelector('[data-g="g2"] span'));
   assert.deepEqual(encendidas(ficha(), 'data-g'), []);
@@ -80,17 +80,17 @@ test('tocar una vista la deja personalizada; un proyecto se da o se quita; el ac
 
 test('elegir un rol trae sus vistas y su regla; elegir el que ya tiene no cambia nada; elegir una regla la deja personalizada', async (t) => {
   const { raiz, ficha } = await abrirFichaDe(t, LUIS.id);
-  await elegir(raiz, 'role', 'r-agente');
-  assert.deepEqual([ficha().querySelector('input[name="role"]').value, encendidas(ficha(), 'data-view'), ficha().querySelector('input[name="rule"]').value], ['r-agente', ['chat', 'issues'], 'regla-u']);
+  await elegir(raiz, 'rol-de-la-ficha', 'r-agente');
+  assert.deepEqual([elegido(ficha(), 'rol-de-la-ficha'), encendidas(ficha(), 'data-view'), elegido(ficha(), 'regla-de-la-ficha')], ['r-agente', ['chat', 'issues'], 'regla-u']);
   await pulsar(ficha().querySelector('[data-view="lab"]'));
-  await elegir(raiz, 'role', 'r-agente');
+  await elegir(raiz, 'rol-de-la-ficha', 'r-agente');
   assert.deepEqual(encendidas(ficha(), 'data-view'), ['chat', 'issues']);
   await pulsar(ficha().querySelector('[data-view="lab"]'));
-  await elegir(raiz, 'rule', 'regla-u');
+  await elegir(raiz, 'regla-de-la-ficha', 'regla-u');
   assert.deepEqual(encendidas(ficha(), 'data-view'), ['chat', 'issues', 'lab']);
-  await elegir(raiz, 'role', 'r-agente');
-  await elegir(raiz, 'rule', 'regla-b');
-  assert.deepEqual([ficha().querySelector('input[name="role"]').value, ficha().querySelector('input[name="rule"]').value, encendidas(ficha(), 'data-view')], ['', 'regla-b', ['chat', 'issues']]);
+  await elegir(raiz, 'rol-de-la-ficha', 'r-agente');
+  await elegir(raiz, 'regla-de-la-ficha', 'regla-b');
+  assert.deepEqual([elegido(ficha(), 'rol-de-la-ficha'), elegido(ficha(), 'regla-de-la-ficha'), encendidas(ficha(), 'data-view')], ['', 'regla-b', ['chat', 'issues']]);
 });
 
 test('guardar manda la cuenta y los proyectos que cambian, avisa, recarga y deja la ficha al día; con doble clic, una vez', async (t) => {
@@ -256,14 +256,14 @@ test('recargar con la ficha abierta la repinta con lo nuevo; si la persona ya no
 test('elegir el rol que ya tiene no le cambia las vistas guardadas; elegir la regla que ya tiene no la deja personalizada; escribir en el buscador no toca la ficha', async (t) => {
   const distinta = { ...ANA, id: 'u-distinta', views: ['chat'] };
   const { raiz, ficha } = await abrirFichaDe(t, distinta.id, { rutas: { 'GET /api/users': () => ({ status: 200, body: { users: [YO, distinta] } }) } });
-  await elegir(raiz, 'role', 'r-agente');
+  await elegir(raiz, 'rol-de-la-ficha', 'r-agente');
   assert.deepEqual(encendidas(ficha(), 'data-view'), ['chat']);
-  await elegir(raiz, 'rule', 'regla-u');
-  assert.equal(ficha().querySelector('input[name="role"]').value, 'r-agente');
+  await elegir(raiz, 'regla-de-la-ficha', 'regla-u');
+  assert.equal(elegido(ficha(), 'rol-de-la-ficha'), 'r-agente');
   escribirEn(raiz.querySelector('[data-q]'), 'r-admin');
   escribirEn(raiz.querySelector('[data-q]'), 'regla-b');
   await asentar();
-  assert.deepEqual([ficha().querySelector('input[name="role"]').value, ficha().querySelector('input[name="rule"]').value, ficha().querySelector('[data-save]').disabled], ['r-agente', 'regla-u', true]);
+  assert.deepEqual([elegido(ficha(), 'rol-de-la-ficha'), elegido(ficha(), 'regla-de-la-ficha'), ficha().querySelector('[data-save]').disabled], ['r-agente', 'regla-u', true]);
 });
 
 test('borrar: aunque la recarga falle, sale de la ficha de quien ya no existe', async (t) => {
