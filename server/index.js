@@ -51,6 +51,7 @@ import { rutaCrearRol } from './acceso/crear-rol/rutas.js';
 import { rutaEditarRol } from './acceso/editar-rol/rutas.js';
 import { rutaBorrarRol } from './acceso/borrar-rol/rutas.js';
 import { rutaListarReglas } from './acceso/listar-reglas/rutas.js';
+import { rutaComprobarAsignado } from './acceso/comprobar-asignado/rutas.js';
 import { rutaVerBase } from './conocimiento/ver-base/rutas.js';
 import { rutaAsignarProyectos } from './conocimiento/asignar-proyectos/rutas.js';
 import { crearFijarProyectos } from './conocimiento/fijar-proyectos/fijar-proyectos.js';
@@ -324,6 +325,7 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['PUT roles/:id', rutaEditarRol(platform, revisarClaves)],
     ['DELETE roles/:id', rutaBorrarRol(platform)],
     ['GET rules', rutaListarReglas(platform)],
+    ['GET remedy', rutaComprobarAsignado(ficheroDeLaFoto)],
   ]);
   const rutasPersonas = new Map([
     ['GET', rutaListarPersonas(platform)],
