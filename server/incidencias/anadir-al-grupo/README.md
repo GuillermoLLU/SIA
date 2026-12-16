@@ -18,7 +18,7 @@ Solo se añaden las sueltas del mismo módulo de la issue (abiertas y fuera de c
 
 ## Cómo se invoca
 
-`rutaAnadirAlGrupo({ foto, platform })`, desde `server/index.js`, que le pasa `POST /api/issues/:id/recurrence/add`. La usa el asistente [buscar-recurrencia](../../../web/src/incidencias/buscar-recurrencia/) de la web, en su paso «Añadir al grupo».
+`rutaAnadirAlGrupo({ foto, platform })`, desde `server/index.js`, que le pasa `POST /api/issues/:id/recurrence/add`. La usa el asistente [anadir-al-grupo](../../../web/src/incidencias/anadir-al-grupo/) de la web.
 
 ## De qué depende
 

@@ -8,7 +8,7 @@ La pestaña Relaciones de la pantalla de trabajo de una issue: la familia de la 
 - **Sola con antecedentes** (sin familia, pero con antecedentes anotados): ella como raíz, sin la marca de padre, y su rama de antecedentes.
 - **Sin familia** y sin el botón (no es tuya o ya no es nueva): dice que no está relacionada con ninguna.
 
-Lo que hacen «Buscar recurrencia» y Quitar es de [buscar-recurrencia](../buscar-recurrencia/) (que abre [abrir-las-acciones](../abrir-las-acciones/) por su `data-act`: `recurrence` en una nueva, para buscar recurrencia, y `recurrence-add` debajo del grafo, para añadir al grupo) y de [quitar-relacion](../quitar-relacion/); esta feature solo pinta sus botones, con su issue (y, en Quitar, su hija) en sus `data-*`.
+Lo que hacen los botones es de otras features: «Buscar recurrencia» en una nueva, de [buscar-recurrencia](../buscar-recurrencia/) (`data-act="recurrence"`); «Buscar recurrencia» debajo del grafo, de [anadir-al-grupo](../anadir-al-grupo/) (`data-act="recurrence-add"`), que abre [abrir-las-acciones](../abrir-las-acciones/) por su `data-act`; y Quitar, de [quitar-relacion](../quitar-relacion/); esta feature solo pinta sus botones, con su issue (y, en Quitar, su hija) en sus `data-*`.
 
 ## Cómo se invoca
 

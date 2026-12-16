@@ -4,7 +4,7 @@ import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { AVISO_ANTECEDENTES, ELIGE_LA_PADRE } from '../constantes.js';
 import { clicar, enviados, escribirProblema, estados, mandar, marcar, montar, titulo } from './ayudantes.js';
-import { CANDIDATAS, CON_ANTECEDENTES, EN_GRUPO, FAMILIA } from './constantes.js';
+import { CANDIDATAS, CON_ANTECEDENTES, FAMILIA } from './constantes.js';
 
 const pasoDe = (m) => m.formulario()?.dataset.paso;
 
@@ -197,28 +197,4 @@ test('si se cierra antes de llegar las candidatas y llegan, no pinta nada', asyn
   soltar();
   await asentar();
   assert.deepEqual([m.formulario(), m.raiz.querySelectorAll('[data-cuerpo]').length, m.sucesos], [null, 0, [['cerrada']]]);
-});
-
-test('para añadir al grupo, se abre en Añadir al grupo, con el paso 1 hecho; añadir manda las marcadas, repinta la familia, avisa y pasa a los antecedentes, con la ventana abierta', async (t) => {
-  const m = await montar(t, { abrirCon: 'anadir', rutas: { 'GET /api/issues/INC1/recurrence': () => ({ status: 200, body: EN_GRUPO }) } });
-  const alAbrir = [pasoDe(m), titulo(m), estados(m), m.boton('crear-grupo'), m.boton('sin-recurrencia')];
-  marcar(m, 'INC3');
-  mandar(m.formulario());
-  mandar(m.formulario());
-  await asentar();
-  assert.deepEqual([...alAbrir, enviados(m).slice(1), m.sucesos, pasoDe(m), estados(m)], ['2', 'Añadir al grupo', ['hecho', 'actual', 'cerrado'], null, null, [['POST /api/issues/INC1/recurrence/add', { children: ['INC3'] }]], [['cambiada', 'INC1', FAMILIA], ['aviso', 'Añadida 1 incidencia al grupo, en la mesa de Luis. En Remedy queda pendiente.']], '3', ['hecho', 'hecho', 'actual']]);
-});
-
-test('al añadir al grupo, Seguir sin añadir pasa a los antecedentes sin guardar nada, y terminar no abre ninguna padre', async (t) => {
-  const m = await montar(t, { abrirCon: 'anadir', rutas: { 'GET /api/issues/INC1/recurrence': () => ({ status: 200, body: EN_GRUPO }) } });
-  clicar(m.boton('seguir-sin-anadir'));
-  const enLosAntecedentes = [pasoDe(m), enviados(m).length];
-  mandar(m.formulario());
-  await asentar();
-  assert.deepEqual([...enLosAntecedentes, m.sucesos], ['3', 1, [['cerrada'], ['cambiada', 'INC1', CON_ANTECEDENTES], ['aviso', AVISO_ANTECEDENTES]]]);
-});
-
-test('para buscar recurrencia, aunque la issue ya esté en un grupo, se abre en el paso 1 con sus tres pasos de siempre', async (t) => {
-  const m = await montar(t, { rutas: { 'GET /api/issues/INC1/recurrence': () => ({ status: 200, body: EN_GRUPO }) } });
-  assert.deepEqual([pasoDe(m), titulo(m), estados(m), m.boton('vincular') !== null], ['1', 'Vincular a un grupo', ['actual', 'cerrado', 'cerrado'], true]);
 });

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
-import { ENLACES, FOTO } from './constantes-e2e.js';
+import { FOTO } from './constantes-e2e.js';
 
 export const conFoto = (casa) => {
   const carpeta = path.join(casa, 'workspace', 'issues');
@@ -9,8 +9,6 @@ export const conFoto = (casa) => {
   fs.writeFileSync(path.join(carpeta, 'foto.json'), JSON.stringify(FOTO));
   return {};
 };
-
-export const conGrupo = (casa) => ({ ...conFoto(casa), SIA_E2E_ENLACES: JSON.stringify(ENLACES) });
 
 export const enviadosA = (pagina) => {
   const cuerpos = [];

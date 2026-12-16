@@ -1,0 +1,17 @@
+export const FORMULARIO = '[data-anadir-al-grupo]';
+export const IR_A_PASO = '[data-ir-a-paso]';
+export const ANADIR = '[data-anadir]';
+export const TERMINAR = '[data-terminar]';
+export const TITULO = '[data-marca="titulo-del-paso"]';
+export const SERIE = '[data-marca="pasos-de-anadir"]';
+export const ESCENARIO = '[data-marca="cuerpo-de-anadir"]';
+export const CUERPO = '[data-cuerpo]';
+export const PASOS = [{ n: 1, title: 'Vincular a un grupo' }, { n: 2, title: 'Añadir al grupo' }, { n: 3, title: 'Buscar antecedentes' }];
+export const CANCELAR = '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button>';
+export const SEGUIR_SIN_ANADIR = '<button type="button" class="lab-btn" data-ir-a-paso="3" data-marca="seguir-sin-anadir">Seguir sin añadir</button>';
+export const BOTON_DE_ANADIR = '<button type="button" class="lab-btn primary" data-anadir data-marca="anadir-al-grupo">Añadir al grupo</button>';
+export const PIE_DE_ANTECEDENTES = '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="button" class="lab-btn primary" data-terminar data-marca="terminar">Terminar</button>';
+export const PENDIENTE = 'Se guarda en SIA. El estado en Remedy, la unión al escalado de Jira y las notas en Remedy quedan pendientes hasta conectarlos.';
+export const AVISO_ANTECEDENTES = 'Antecedentes anotados en Seguimiento.';
+export const SIN_SUELTAS = 'No hay otras incidencias abiertas del mismo módulo sin grupo.';
+export const SIN_ANTECEDENTES = 'No hay grupos cerrados del mismo centro y módulo en la foto.';

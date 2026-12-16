@@ -1,0 +1,108 @@
+import { onEscape } from '../../ui/dialog.js';
+import { esconderError, mostrarError } from '../compartido/ayudantes-ventana.js';
+import { anadirEnElBridge, antecedentesEnElBridge, candidatasDelBridge } from './ayudantes-bridge.js';
+import { marcoHtml } from './ayudantes-marco.js';
+import { pasosHtml } from './ayudantes-pasos.js';
+import { avisoDeAnadir } from './ayudantes-reglas.js';
+import { cuerposHtml, pieHtml } from './ayudantes-vista.js';
+import { ANADIR, AVISO_ANTECEDENTES, CUERPO, ESCENARIO, FORMULARIO, IR_A_PASO, PASOS, SERIE, TERMINAR, TITULO } from './constantes.js';
+
+const marcadas = (f, nombre) => [...f.querySelectorAll(`input[name=${nombre}]:checked`)].map((casilla) => casilla.value);
+
+const formularioDe = (a, id) => [...a.raiz.querySelectorAll(FORMULARIO)].find((f) => f.dataset.issue === id);
+
+const pintarPaso = (a, id, paso) => {
+  const f = formularioDe(a, id);
+  if (!f) return;
+  a.visto = Math.max(a.visto, paso);
+  f.dataset.paso = String(paso);
+  f.querySelector(TITULO).textContent = PASOS[paso - 1].title;
+  f.querySelector(SERIE).outerHTML = pasosHtml(paso, a.visto, a.guardado);
+  f.querySelectorAll(CUERPO).forEach((cuerpo) => { cuerpo.hidden = cuerpo.dataset.cuerpo !== String(paso); });
+  f.querySelector('footer').innerHTML = pieHtml(paso, a.candidatas);
+  esconderError(f);
+};
+
+const encender = (f, encendidos) => f.querySelectorAll('button:not([data-act-cancel])').forEach((boton) => { boton.disabled = !encendidos; });
+
+const soltar = (f) => {
+  delete f.dataset.ocupada;
+  encender(f, true);
+};
+
+const hacer = async (a, f, peticion, despues) => {
+  f.dataset.ocupada = 'true';
+  encender(f, false);
+  let respuesta;
+  try {
+    respuesta = await peticion();
+  } catch (error) {
+    soltar(f);
+    if (f.isConnected) mostrarError(f, error.message);
+    else a.avisar(error.message);
+    return;
+  }
+  soltar(f);
+  despues(respuesta);
+};
+
+const anadir = (a, f) => {
+  const id = f.dataset.issue;
+  return hacer(a, f, () => anadirEnElBridge(a.api, id, marcadas(f, 'child')), (respuesta) => {
+    a.guardado = true;
+    a.alCambiar(id, respuesta.family);
+    a.avisar(avisoDeAnadir(respuesta));
+    pintarPaso(a, id, 3);
+  });
+};
+
+const terminar = (a, f) => {
+  const id = f.dataset.issue;
+  return hacer(a, f, () => antecedentesEnElBridge(a.api, id, marcadas(f, 'antecedent')), (respuesta) => {
+    if (f.isConnected) a.alCerrar();
+    a.alCambiar(id, respuesta.family);
+    a.avisar(AVISO_ANTECEDENTES);
+  });
+};
+
+export const abrir = async (a, issue, alCerrar) => {
+  Object.assign(a, { alCerrar, candidatas: null, visto: 2, guardado: false });
+  a.raiz.insertAdjacentHTML('beforeend', `<div class="iss-modal" data-marca="ventana-de-anadir">${marcoHtml(issue.id, a.logo)}</div>`);
+  a.alEscape = onEscape(alCerrar);
+  try {
+    a.candidatas = await candidatasDelBridge(a.api, issue.id);
+  } catch (error) {
+    const f = formularioDe(a, issue.id);
+    if (!f) return;
+    f.querySelector(ESCENARIO).innerHTML = '';
+    mostrarError(f, error.message);
+    return;
+  }
+  const f = formularioDe(a, issue.id);
+  if (!f) return;
+  f.querySelector(ESCENARIO).innerHTML = cuerposHtml(a.candidatas);
+  pintarPaso(a, issue.id, 2);
+};
+
+export const cerrar = (a) => {
+  a.alEscape?.();
+  Object.assign(a, { alCerrar: null, alEscape: null });
+};
+
+export const alEnviar = (evento) => {
+  if (evento.target.closest(FORMULARIO)) evento.preventDefault();
+};
+
+export const alPulsar = (a, evento) => {
+  const f = evento.target.closest(FORMULARIO);
+  if (!f) return;
+  const destino = evento.target.closest(IR_A_PASO);
+  if (destino && !f.dataset.ocupada) pintarPaso(a, f.dataset.issue, Number(destino.dataset.irAPaso));
+  if (evento.target.closest(ANADIR)) anadir(a, f);
+  if (evento.target.closest(TERMINAR)) terminar(a, f);
+};
+
+export const alEscribir = (evento) => {
+  const f = evento.target.closest(FORMULARIO);
+  if (f) esconderError(f);
+};
