@@ -1,6 +1,6 @@
 # quitar-relacion (web)
 
-Quitar una relación hecha en SIA desde la pestaña Relacionadas de la pantalla de trabajo de una issue tuya. El botón Quitar lo pinta [ver-relacionadas](../ver-relacionadas/) solo en las relaciones de SIA que puedes quitar; las de Remedy no lo llevan. Esta feature lo atiende.
+Quitar una relación hecha en SIA desde la pestaña Relaciones de la pantalla de trabajo de una issue tuya. El botón Quitar lo pinta [ver-relacionadas](../ver-relacionadas/) solo en las relaciones de SIA que puedes quitar; las de Remedy no lo llevan. Esta feature lo atiende.
 
 Al pulsarlo, Quitar se apaga y no vuelve a pedir nada, así que se quita una sola vez aunque se pulse varias. Si el bridge la quita, la familia de esa issue se vuelve a pintar con lo que devuelve (o el aviso de que no está relacionada con ninguna) y avisa «Relación quitada.»; si no, avisa en rojo con su motivo y vuelve a encender Quitar. No pide confirmación. Una relación quitada solo se vuelve a hacer con «Buscar recurrencia», que sale únicamente mientras la incidencia es nueva (sin familia ni notas del método); si ya tiene su nota de recurrencia, no se puede rehacer desde SIA.
 

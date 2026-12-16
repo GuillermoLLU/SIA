@@ -1,6 +1,6 @@
 # ver-relacionadas (web)
 
-La pestaña Relacionadas de la pantalla de trabajo de una issue: la familia de la incidencia en un grafo, para ver la recurrencia.
+La pestaña Relaciones de la pantalla de trabajo de una issue: la familia de la incidencia en un grafo, para ver la recurrencia.
 
 - **Nueva y tuya** (sin familia ni notas del método): la pestaña solo enseña el botón «Buscar recurrencia», centrado en horizontal y en vertical.
 - **Con familia:** la padre, remarcada con borde grueso y la etiqueta «Padre», arriba; sus hijas cuelgan de ella en una fila (si no caben, siguen debajo), cada una con su origen (Remedy o SIA). La issue que se trata lleva una segunda marca, sea padre o hija: fondo y barra de acento y la etiqueta «La que tratas». Cada nodo enseña su código, su estado y su centro; una padre que ya no está en la foto, «Fuera de la foto» y una raya por centro. Si la issue es tuya, debajo de cada relación de SIA que puedes quitar (si tratas la padre, las de todas sus hijas de SIA; si tratas una hija, la suya) va el botón Quitar. Las de Remedy no se quitan. Si el grupo tiene antecedentes, salen en una rama aparte junto al grafo, con línea discontinua: cada uno con la etiqueta «Antecedente», su estado y su centro.

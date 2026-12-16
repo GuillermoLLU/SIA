@@ -4,9 +4,9 @@ import { pantallaHtml } from '../ayudantes-vista.js';
 import { issue, partes, pestanasDe } from './ayudantes-puras.js';
 
 test('las tres pestañas, en orden, con la elegida marcada y Seguimiento con lo que le dan', () => {
-  assert.deepEqual(pestanasDe(pantallaHtml(partes({ pestana: 'detail', pestanaDeSeguimiento: 'Seguimiento<span>2</span>' }))), ['detail true Detalle', 'notes false Seguimiento<span>2</span>', 'related false Relacionadas']);
-  assert.deepEqual(pestanasDe(pantallaHtml(partes({ pestana: 'notes' }))), ['detail false Detalle', 'notes true Seguimiento', 'related false Relacionadas']);
-  assert.deepEqual(pestanasDe(pantallaHtml(partes({ pestana: 'related' }))), ['detail false Detalle', 'notes false Seguimiento', 'related true Relacionadas']);
+  assert.deepEqual(pestanasDe(pantallaHtml(partes({ pestana: 'detail', pestanaDeSeguimiento: 'Seguimiento<span>2</span>' }))), ['detail true Detalle', 'notes false Seguimiento<span>2</span>', 'related false Relaciones']);
+  assert.deepEqual(pestanasDe(pantallaHtml(partes({ pestana: 'notes' }))), ['detail false Detalle', 'notes true Seguimiento', 'related false Relaciones']);
+  assert.deepEqual(pestanasDe(pantallaHtml(partes({ pestana: 'related' }))), ['detail false Detalle', 'notes false Seguimiento', 'related true Relaciones']);
 });
 
 test('una pestaña que no existe no marca ninguna ni enseña ningún panel', () => {
@@ -14,8 +14,8 @@ test('una pestaña que no existe no marca ninguna ni enseña ningún panel', () 
   assert.deepEqual([pestanasDe(html).map((p) => p.split(' ')[1]), html.match(/data-wpanel="[a-z]+" hidden/g).length], [['false', 'false', 'false'], 3]);
 });
 
-test('Relacionadas no lleva número: solo su nombre', () => {
-  assert.deepEqual(pestanasDe(pantallaHtml(partes({ pestana: 'detail' }))), ['detail true Detalle', 'notes false Seguimiento', 'related false Relacionadas']);
+test('Relaciones no lleva número: solo su nombre', () => {
+  assert.deepEqual(pestanasDe(pantallaHtml(partes({ pestana: 'detail' }))), ['detail true Detalle', 'notes false Seguimiento', 'related false Relaciones']);
 });
 
 test('cada panel lleva lo que le dan y solo el de la pestaña elegida está a la vista', () => {
