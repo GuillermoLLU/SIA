@@ -37,9 +37,9 @@ test('sin candidatas, cada paso lo dice y el 2 no pide el problema', () => {
   assert.doesNotMatch(html, /problema-del-grupo/);
 });
 
-test('el pie de cada paso: el 1 con Ninguna y Vincular, el 2 con Atrás, No hay recurrencia y Crear grupo, y el 3 con Terminar', () => {
+test('el pie de cada paso: el 1 con Ninguna y Vincular, el 2 con No hay recurrencia y Crear grupo, sin Atrás, y el 3 con Terminar', () => {
   assert.equal(pieHtml(1, { parents: [PADRE], loose: [] }), '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="button" class="lab-btn" data-ir-a-paso="2" data-marca="ninguna">Ninguna</button><button type="submit" class="lab-btn primary" data-marca="vincular">Vincular</button>');
-  assert.equal(pieHtml(2, { parents: [], loose: [SUELTA] }), '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="button" class="lab-btn" data-ir-a-paso="1" data-marca="atras">Atrás</button><button type="button" class="lab-btn" data-rec-sin data-marca="sin-recurrencia">No hay recurrencia</button><button type="submit" class="lab-btn primary" data-marca="crear-grupo">Crear grupo</button>');
+  assert.equal(pieHtml(2, { parents: [], loose: [SUELTA] }), '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="button" class="lab-btn" data-rec-sin data-marca="sin-recurrencia">No hay recurrencia</button><button type="submit" class="lab-btn primary" data-marca="crear-grupo">Crear grupo</button>');
   assert.equal(pieHtml(3, { parents: [], loose: [], history: [CERRADA] }), '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="submit" class="lab-btn primary" data-marca="terminar">Terminar</button>');
   assert.doesNotMatch(pieHtml(1, VACIAS) + pieHtml(2, VACIAS), /vincular|crear-grupo/);
 });

@@ -151,15 +151,16 @@ test('cada paso tiene su título y la serie marca dónde se está; la ventana es
   assert.deepEqual([...paso1, titulo(m), estados(m), m.formulario() === ventana], ['Vincular a un grupo', ['actual', 'cerrado', 'cerrado'], 'Crear grupo', ['abierto', 'actual', 'cerrado'], true]);
 });
 
-test('Atrás vuelve al paso 1 y desde la serie se vuelve al 2 con lo marcado y lo escrito', async (t) => {
+test('desde la serie se vuelve al paso 1 y al 2, con lo marcado y lo escrito; no hay botón Atrás', async (t) => {
   const m = await montar(t);
   clicar(m.boton('ninguna'));
   marcar(m, 'INC3');
   escribirProblema(m, 'PDA sin red');
-  clicar(m.boton('atras'));
+  const sinAtras = m.boton('atras');
+  clicar(m.raiz.querySelector('li[data-ir-a-paso="1"] span'));
   const enElUno = [pasoDe(m), titulo(m), estados(m)];
   clicar(m.raiz.querySelector('li[data-ir-a-paso="2"] span'));
-  assert.deepEqual([...enElUno, pasoDe(m), m.raiz.querySelector('[data-candidata="INC3"]').checked, m.boton('problema-del-grupo').value, enviados(m).length], ['1', 'Vincular a un grupo', ['actual', 'abierto', 'cerrado'], '2', true, 'PDA sin red', 1]);
+  assert.deepEqual([...enElUno, pasoDe(m), m.raiz.querySelector('[data-candidata="INC3"]').checked, m.boton('problema-del-grupo').value, enviados(m).length, sinAtras], ['1', 'Vincular a un grupo', ['actual', 'abierto', 'cerrado'], '2', true, 'PDA sin red', 1, null]);
 });
 
 test('un paso aún sin ver no se abre desde la serie', async (t) => {
@@ -174,7 +175,7 @@ test('tras guardar, los pasos 1 y 2 quedan hechos y ya no se vuelve a ellos', as
   clicar(m.boton('sin-recurrencia'));
   await asentar();
   m.raiz.querySelectorAll('[data-marca="pasos-de-la-recurrencia"] li').forEach(clicar);
-  assert.deepEqual([pasoDe(m), titulo(m), estados(m), m.formulario().querySelectorAll('[data-ir-a-paso]').length, m.boton('atras')], ['3', 'Buscar antecedentes', ['hecho', 'hecho', 'actual'], 0, null]);
+  assert.deepEqual([pasoDe(m), titulo(m), estados(m), m.formulario().querySelectorAll('[data-ir-a-paso]').length], ['3', 'Buscar antecedentes', ['hecho', 'hecho', 'actual'], 0]);
 });
 
 test('mientras se guarda, la ventana enseña que carga y no se cambia de paso; al acabar, deja de cargar', async (t) => {

@@ -7,7 +7,6 @@ export const ESCENARIO = '[data-marca="cuerpo-de-la-recurrencia"]';
 export const CUERPO = '[data-cuerpo]';
 export const PASOS = [{ n: 1, title: 'Vincular a un grupo' }, { n: 2, title: 'Crear grupo' }, { n: 3, title: 'Buscar antecedentes' }];
 export const CANCELAR = '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button>';
-export const ATRAS = '<button type="button" class="lab-btn" data-ir-a-paso="1" data-marca="atras">Atrás</button>';
 export const NINGUNA = '<button type="button" class="lab-btn" data-ir-a-paso="2" data-marca="ninguna">Ninguna</button>';
 export const PENDIENTE = 'Se guarda en SIA. El estado en Remedy, la unión al escalado de Jira y las notas en Remedy quedan pendientes hasta conectarlos.';
 export const ELIGE_LA_PADRE = 'Falta: la padre con la que vincular.';

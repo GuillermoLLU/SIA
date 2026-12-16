@@ -43,14 +43,14 @@ test('Buscar recurrencia: vincular a un grupo con doble clic lo hace una sola ve
   assert.deepEqual([enviados, errores], [[['join', { parent: 'INC2' }]], []]);
 });
 
-test('Buscar recurrencia: Atrás vuelve a los grupos y, desde la serie de pasos, al grupo nuevo con lo marcado, sin guardar nada', E2E, async (t) => {
+test('Buscar recurrencia: desde la serie de pasos se vuelve a los grupos y al grupo nuevo con lo marcado, sin guardar nada', E2E, async (t) => {
   const { pagina, errores } = await abrirSia(t, { usuario: QUIEN_BUSCA, entorno: conFoto, cogidas: COGIDAS });
   await abrirElAsistente(pagina);
   const enviados = enviadosA(pagina);
   await pagina.click(conMarca('ninguna'));
   await enPaso(pagina, 2);
   await pagina.check('[data-candidata="INC4"]');
-  await pagina.click(conMarca('atras'));
+  await pagina.click('[data-recurrencia] li[data-ir-a-paso="1"]');
   await enPaso(pagina, 1);
   const enElUno = await candidatasDe(pagina);
   await pagina.click('[data-recurrencia] li[data-ir-a-paso="2"]');

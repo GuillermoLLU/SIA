@@ -1,5 +1,5 @@
 import { listaHtml } from './ayudantes-lista.js';
-import { ATRAS, CANCELAR, NINGUNA, SIN_ANTECEDENTES, SIN_PADRES, SIN_SUELTAS } from './constantes.js';
+import { CANCELAR, NINGUNA, SIN_ANTECEDENTES, SIN_PADRES, SIN_SUELTAS } from './constantes.js';
 
 const cuerpoHtml = (paso, contenido) => `<section class="iss-rec-body" data-cuerpo="${paso}"${paso === 1 ? '' : ' hidden'}>${contenido}</section>`;
 
@@ -11,6 +11,6 @@ export const cuerposHtml = ({ parents, loose, history }) => [
 
 export const pieHtml = (paso, { parents, loose }) => [
   `${CANCELAR}${NINGUNA}${parents.length ? '<button type="submit" class="lab-btn primary" data-marca="vincular">Vincular</button>' : ''}`,
-  `${CANCELAR}${ATRAS}<button type="button" class="lab-btn" data-rec-sin data-marca="sin-recurrencia">No hay recurrencia</button>${loose.length ? '<button type="submit" class="lab-btn primary" data-marca="crear-grupo">Crear grupo</button>' : ''}`,
+  `${CANCELAR}<button type="button" class="lab-btn" data-rec-sin data-marca="sin-recurrencia">No hay recurrencia</button>${loose.length ? '<button type="submit" class="lab-btn primary" data-marca="crear-grupo">Crear grupo</button>' : ''}`,
   `${CANCELAR}<button type="submit" class="lab-btn primary" data-marca="terminar">Terminar</button>`,
 ][paso - 1];
