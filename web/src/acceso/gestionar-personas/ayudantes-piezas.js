@@ -18,8 +18,8 @@ const cajaDeProyecto = (grupo, elegidos, atributo, apagado) => {
 };
 
 export const marcadoProyectos = (base, elegidos, atributo, apagado = false) => {
-  if (!base) return '<div class="pp-callout">La instancia aún no tiene base de conocimiento.</div>';
-  if (!base.groups) return `<div class="pp-callout">${esc(base.groupsError || 'La base aún no tiene su clave de poder, así que SIA no puede leer sus proyectos.')}</div>`;
-  if (!base.groups.length) return `<div class="pp-callout">«${esc(base.name)}» aún no tiene proyectos: créalos en Administración.</div>`;
-  return `<div class="pp-kbs">${base.groups.map((grupo) => cajaDeProyecto(grupo, elegidos, atributo, apagado)).join('')}</div>`;
+  if (!base) return '<div class="pp-callout" data-marca="aviso-de-conocimiento">La instancia aún no tiene base de conocimiento.</div>';
+  if (!base.groups) return `<div class="pp-callout" data-marca="aviso-de-conocimiento">${esc(base.groupsError || 'La base aún no tiene su clave de poder, así que SIA no puede leer sus proyectos.')}</div>`;
+  if (!base.groups.length) return `<div class="pp-callout" data-marca="aviso-de-conocimiento">«${esc(base.name)}» aún no tiene proyectos: créalos en Administración.</div>`;
+  return `<div class="pp-kbs" data-marca="proyectos">${base.groups.map((grupo) => cajaDeProyecto(grupo, elegidos, atributo, apagado)).join('')}</div>`;
 };

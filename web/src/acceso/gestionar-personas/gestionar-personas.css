@@ -86,6 +86,12 @@
 .pp-save { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding-top: 16px; border-top: 1px solid var(--border); }
 .pp-save .lab-btn { height: 36px; padding: 0 16px; }
 .pp-save .pp-msg { margin-right: auto; }
+.pp-save .pp-remedy { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; font-size: 12.5px; line-height: 18px; color: var(--text-low); }
+.pp-save .pp-remedy-txt { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pp-save .pp-remedy:not([data-tono=""]) { font-weight: 600; color: var(--text); }
+.pp-save .pp-remedy:not([data-tono=""])::before { flex: none; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-size: 11px; font-weight: 700; color: #fff; }
+.pp-save .pp-remedy[data-tono="ok"]::before { content: '✓'; background: var(--success); }
+.pp-save .pp-remedy[data-tono="aviso"]::before { content: '!'; background: var(--warning); }
 .pp-save:not(.dirty) .lab-btn { opacity: .45; }
 
 .pp-kbs { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 18px; }

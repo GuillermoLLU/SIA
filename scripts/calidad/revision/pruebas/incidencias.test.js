@@ -10,10 +10,11 @@ import { AHORA_DE_REVISION, ELENA_ID, LUIS_ID, MARTA_ID, PAULA_ID, REGLA_DE_SERI
 
 test('la hora al minuto, como en la foto de Remedy', () => assert.deepEqual([minutoDe(new Date('2026-01-02T03:04:59')), haceDias(AHORA_DE_REVISION, 1), haceDias(AHORA_DE_REVISION, 0, 10)], ['2026-01-02 03:04', '2026-12-02 09:00', '2026-12-03 09:50']));
 
-test('una issue de la revisión: abierta, sin responsable, con su categoría, su motivo si lo trae y, si se pide, las notas del método', () => {
+test('una issue de la revisión: abierta, sin responsable si no lo trae, con su categoría, su motivo si lo trae y, si se pide, las notas del método', () => {
   const issue = issueDeRevision({ id: 'INC1', status: 'IN_PROGRESS', dias: 1, metodo: true, text: 'x' }, AHORA_DE_REVISION);
   assert.deepEqual([issue.reported, issue.modified, issue.resolved, issue.assignee, issue.category, issue.vendorTicket, issue.worklog.map(({ at, who }) => [at, who]).slice(0, 2), issue.worklog.length], ['2026-12-02 09:00', '2026-12-02 09:00', '', '', 'ECOM › EWMS', '', [['2026-12-02 09:10', 'ELENA'], ['2026-12-02 09:11', 'ELENA']], 5]);
   assert.deepEqual([issue.reason, issueDeRevision({ id: 'INC3', status: 'PENDING', dias: 2, reason: 'THIRD_PARTY_VENDOR_ACTION_REQD' }, AHORA_DE_REVISION).reason], ['', 'THIRD_PARTY_VENDOR_ACTION_REQD']);
+  assert.equal(issueDeRevision({ id: 'INC4', status: 'IN_PROGRESS', dias: 1, assignee: 'JAVIER VARELA GONZALEZ' }, AHORA_DE_REVISION).assignee, 'JAVIER VARELA GONZALEZ');
   assert.deepEqual([issueDeRevision({ id: 'INC2', status: 'RESOLVED', dias: 0, vendorTicket: 'SISUPAC-1' }, AHORA_DE_REVISION).resolved, issueDeRevision({ id: 'INC2', status: 'RESOLVED', dias: 0 }, AHORA_DE_REVISION).worklog], ['2026-12-03 09:50', []]);
 });
 
@@ -22,7 +23,7 @@ test('la foto de la revisión y su Jira de prueba quedan en el workspace del bri
   t.after(() => fs.rmSync(casa, { recursive: true }));
   ponerFotoDeRevision(casa, AHORA_DE_REVISION);
   const foto = JSON.parse(fs.readFileSync(path.join(casa, 'issues', 'foto.json'), 'utf8'));
-  assert.deepEqual([foto.taken, foto.issues.length, foto.issues.filter(({ status }) => status === 'ASSIGNED').length, JSON.parse(fs.readFileSync(path.join(casa, 'issues', 'jira-prueba.json'), 'utf8'))], [AHORA_DE_REVISION.toISOString(), 16, 5, { 'SISUPAC-9211': { state: 'resolved', at: '2026-12-03 09:30' } }]);
+  assert.deepEqual([foto.taken, foto.issues.length, foto.issues.filter(({ status }) => status === 'ASSIGNED').length, JSON.parse(fs.readFileSync(path.join(casa, 'issues', 'jira-prueba.json'), 'utf8'))], [AHORA_DE_REVISION.toISOString(), 19, 5, { 'SISUPAC-9211': { state: 'resolved', at: '2026-12-03 09:30' } }]);
 });
 
 test('lo de las issues pide sesión', async () => assert.deepEqual(await (await conSesiones(nuevasCuentas())).sinSesion('platform_issue_claims'), { status: 401, cuerpo: { message: 'JWT inválido' } }));
@@ -114,9 +115,9 @@ test('crear un grupo pasa todas a quien lo crea, aunque la padre la tenga otra; 
   assert.deepEqual(await comoElena('platform_create_recurrence_group', { p_issue: 'INC000027680012', p_parent: 'INC000027680010', p_members: ['INC000027680010', 'INC000027680012'], p_note: 'Nuevo grupo: etiquetas.' }), { status: 200, cuerpo: 'Elena' });
   assert.deepEqual((await comoElena('platform_issue_claims')).cuerpo.filter(({ issue_id: issue }) => ['INC000027680010', 'INC000027680012'].includes(issue)).map(({ user_name: nombre }) => nombre), ['Elena', 'Elena']);
   assert.deepEqual(await comoElena('platform_record_background', { p_issue: 'INC000027680006', p_owner: 'INC000027680006', p_members: ['INC000027680006'], p_body: 'x', p_backgrounds: [] }), { status: 403, cuerpo: { code: '42501', message: 'Esa issue no es tuya.' } });
-  const anotar = { p_issue: 'INC000027680012', p_owner: 'INC000027680010', p_members: ['INC000027680010', 'INC000027680012'], p_body: 'Antecedentes en Remedy: INC000027680015 (Pistolas sin red tras la actualización).', p_backgrounds: ['INC000027680015'] };
+  const anotar = { p_issue: 'INC000027680012', p_owner: 'INC000027680010', p_members: ['INC000027680010', 'INC000027680012'], p_body: 'Antecedentes en Remedy: INC000027680018 (Pistolas sin red tras la actualización).', p_backgrounds: ['INC000027680018'] };
   assert.deepEqual([(await comoElena('platform_record_background', anotar)).status, (await comoElena('platform_record_background', anotar)).status], [204, 204]);
-  assert.deepEqual((await comoElena('platform_issue_backgrounds')).cuerpo, [{ owner_id: 'INC000027680010', background_id: 'INC000027680015' }]);
+  assert.deepEqual((await comoElena('platform_issue_backgrounds')).cuerpo, [{ owner_id: 'INC000027680010', background_id: 'INC000027680018' }]);
   assert.equal((await comoElena('platform_issue_notes', { p_issue: 'INC000027680010' })).cuerpo.filter(({ tag }) => tag === 'ANTECEDENTES').length, 2);
   assert.deepEqual((await comoElena('platform_issue_notes', { p_issue: 'INC000027680010' })).cuerpo.filter(({ tag }) => tag === 'RECURRENCIA').map(({ body }) => body), ['Nuevo grupo: etiquetas.']);
 });
