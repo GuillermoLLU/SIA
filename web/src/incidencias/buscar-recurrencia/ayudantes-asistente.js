@@ -2,8 +2,10 @@ import { onEscape } from '../../ui/dialog.js';
 import { esconderError, mostrarError } from '../compartido/ayudantes-ventana.js';
 import { agruparEnElBridge, antecedentesEnElBridge, candidatasDelBridge, sinRecurrenciaEnElBridge, vincularEnElBridge } from './ayudantes-bridge.js';
 import { avisoDeGrupo, avisoDeVinculo } from './ayudantes-reglas.js';
-import { buscandoHtml, paso1Html, paso2Html, paso3Html } from './ayudantes-vista.js';
-import { AVISO_ANTECEDENTES, ELIGE_LA_PADRE, FORMULARIO, NINGUNA, SIN_RECURRENCIA } from './constantes.js';
+import { marcoHtml } from './ayudantes-marco.js';
+import { pasosHtml } from './ayudantes-pasos.js';
+import { cuerposHtml, pieHtml } from './ayudantes-vista.js';
+import { AVISO_ANTECEDENTES, CUERPO, ELIGE_LA_PADRE, ESCENARIO, FORMULARIO, IR_A_PASO, PASOS, SERIE, SIN_RECURRENCIA, TITULO } from './constantes.js';
 
 const marcadas = (f, nombre) => [...f.querySelectorAll(`input[name=${nombre}]:checked`)].map((casilla) => casilla.value);
 
@@ -12,11 +14,21 @@ const formularioDe = (b, id) => [...b.raiz.querySelectorAll(FORMULARIO)].find((f
 const pintarPaso = (b, id, paso) => {
   const f = formularioDe(b, id);
   if (!f) return;
-  const { parents, loose, history } = b.candidatas;
-  f.outerHTML = [paso1Html(id, parents), paso2Html(id, loose), paso3Html(id, history)][paso - 1];
+  b.visto = Math.max(b.visto, paso);
+  f.dataset.paso = String(paso);
+  f.querySelector(TITULO).textContent = PASOS[paso - 1].title;
+  f.querySelector(SERIE).outerHTML = pasosHtml(paso, b.visto, b.guardado);
+  f.querySelectorAll(CUERPO).forEach((cuerpo) => { cuerpo.hidden = cuerpo.dataset.cuerpo !== String(paso); });
+  f.querySelector('footer').innerHTML = pieHtml(paso, b.candidatas);
+  esconderError(f);
 };
 
 const encender = (f, encendidos) => f.querySelectorAll('button:not([data-act-cancel])').forEach((boton) => { boton.disabled = !encendidos; });
+
+const soltar = (f) => {
+  delete f.dataset.ocupada;
+  encender(f, true);
+};
 
 const hacer = async (b, f, peticion, despues) => {
   if (f.dataset.ocupada) return;
@@ -26,12 +38,12 @@ const hacer = async (b, f, peticion, despues) => {
   try {
     respuesta = await peticion();
   } catch (error) {
-    delete f.dataset.ocupada;
-    encender(f, true);
+    soltar(f);
     if (f.isConnected) mostrarError(f, error.message);
     else b.avisar(error.message);
     return;
   }
+  soltar(f);
   despues(respuesta);
 };
 
@@ -49,7 +61,7 @@ const vincular = (b, f) => {
 const agrupar = (b, f) => {
   const id = f.dataset.issue;
   return hacer(b, f, () => agruparEnElBridge(b.api, id, { children: marcadas(f, 'child'), problem: f.elements.problem.value }), (respuesta) => {
-    b.padre = respuesta.parent;
+    Object.assign(b, { padre: respuesta.parent, guardado: true });
     b.alCambiar(id, respuesta.family);
     b.avisar(avisoDeGrupo(respuesta));
     pintarPaso(b, id, 3);
@@ -59,6 +71,7 @@ const agrupar = (b, f) => {
 const sinRecurrencia = (b, f) => {
   const id = f.dataset.issue;
   return hacer(b, f, () => sinRecurrenciaEnElBridge(b.api, id), () => {
+    b.guardado = true;
     b.alCambiar(id, null);
     pintarPaso(b, id, 3);
   });
@@ -78,16 +91,21 @@ const terminar = (b, f) => {
 const ENVIAR = { 1: vincular, 2: agrupar, 3: terminar };
 
 export const abrir = async (b, issue, alCerrar) => {
-  Object.assign(b, { alCerrar, candidatas: null, padre: null });
-  b.raiz.insertAdjacentHTML('beforeend', `<div class="iss-modal" data-marca="ventana-de-la-recurrencia">${buscandoHtml(issue.id)}</div>`);
+  Object.assign(b, { alCerrar, candidatas: null, padre: null, visto: 1, guardado: false });
+  b.raiz.insertAdjacentHTML('beforeend', `<div class="iss-modal" data-marca="ventana-de-la-recurrencia">${marcoHtml(issue.id, b.logo)}</div>`);
   b.alEscape = onEscape(alCerrar);
   try {
     b.candidatas = await candidatasDelBridge(b.api, issue.id);
   } catch (error) {
     const f = formularioDe(b, issue.id);
-    if (f) mostrarError(f, error.message);
+    if (!f) return;
+    f.querySelector(ESCENARIO).innerHTML = '';
+    mostrarError(f, error.message);
     return;
   }
+  const f = formularioDe(b, issue.id);
+  if (!f) return;
+  f.querySelector(ESCENARIO).innerHTML = cuerposHtml(b.candidatas);
   pintarPaso(b, issue.id, 1);
 };
 
@@ -106,7 +124,8 @@ export const alEnviar = (b, evento) => {
 export const alPulsar = (b, evento) => {
   const f = evento.target.closest(FORMULARIO);
   if (!f) return;
-  if (evento.target.closest(NINGUNA)) pintarPaso(b, f.dataset.issue, 2);
+  const destino = evento.target.closest(IR_A_PASO);
+  if (destino && !f.dataset.ocupada) pintarPaso(b, f.dataset.issue, Number(destino.dataset.irAPaso));
   if (evento.target.closest(SIN_RECURRENCIA)) sinRecurrencia(b, f);
 };
 

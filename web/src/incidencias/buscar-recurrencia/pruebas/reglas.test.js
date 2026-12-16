@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { avisoDeGrupo, avisoDeVinculo, hijasEnTexto } from '../ayudantes-reglas.js';
+import { avisoDeGrupo, avisoDeVinculo, estadoDelPaso, hijasEnTexto } from '../ayudantes-reglas.js';
 
 test('el aviso de vincular: con quién y en qué mesa, y lo que queda pendiente', () => {
   assert.equal(avisoDeVinculo({ parent: 'INC2', holder: 'Luis' }), 'Vinculada a INC2 y en la mesa de Luis. El estado en Remedy y la unión al escalado quedan pendientes.');
@@ -13,3 +13,16 @@ test('el aviso de crear un grupo: su padre y en qué mesa', () => {
 test('las hijas en texto: una en singular, ninguna o varias en plural', () => {
   assert.deepEqual([hijasEnTexto(0), hijasEnTexto(1), hijasEnTexto(2), hijasEnTexto(120)], ['0 hijas', '1 hija', '2 hijas', '120 hijas']);
 });
+
+for (const [caso, args, estado] of [
+  ['el paso en el que se está', [2, 2, 2, false], 'actual'],
+  ['el actual, aunque ya se haya guardado', [3, 3, 3, true], 'actual'],
+  ['uno ya visto, sin guardar nada', [1, 2, 2, false], 'abierto'],
+  ['el último visto desde uno anterior', [2, 1, 2, false], 'abierto'],
+  ['uno aún sin ver', [3, 2, 2, false], 'cerrado'],
+  ['uno sin ver desde el primero', [2, 1, 1, false], 'cerrado'],
+  ['uno anterior, con lo guardado', [1, 3, 3, true], 'hecho'],
+  ['el 2, con lo guardado', [2, 3, 3, true], 'hecho'],
+]) {
+  test(`el estado del paso: ${caso}, ${estado}`, () => assert.equal(estadoDelPaso(...args), estado));
+}

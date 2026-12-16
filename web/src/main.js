@@ -237,7 +237,7 @@ const montarLaMesa = (root) => {
   const reclamacion = crearReclamacion(root, { api, avisar: toast, alAnotar: seguimiento.ponerseAlDia });
   const reasignacion = crearReasignacion(root, { api, yo: user, avisar: toast, alQuedarmela: (id) => mesa.ponerseAlDiaOVolverALaIssue(() => apertura.abrir(id)) });
   const escalador = crearEscalador(root, { api, dialogos: dialogs, avisar: toast, alEscalar: () => mesa.volverConLoNuevo(ventanas.cerrar) });
-  const recurrencia = crearBusquedaDeRecurrencia(root, { api, avisar: toast, alVincular: () => mesa.ponerseAlDia(), alCambiar: (id, familia) => { relacionadas.repintar(id, familia); seguimiento.ponerseAlDia(); }, alAbrirPadre: async (id) => { await mesa.ponerseAlDia(); await apertura.abrir(id); } });
+  const recurrencia = crearBusquedaDeRecurrencia(root, { api, logo: LOGO_HTML, avisar: toast, alVincular: () => mesa.ponerseAlDia(), alCambiar: (id, familia) => { relacionadas.repintar(id, familia); seguimiento.ponerseAlDia(); }, alAbrirPadre: async (id) => { await mesa.ponerseAlDia(); await apertura.abrir(id); } });
   const ventanas = crearVentanas(root, { asistentes: { resolver, escalador, divisor, llamada, traspaso, reasignacion, contacto, reclamacion, recurrencia, varias: traspasoDeVarias, criticidad }, laIssue: () => apertura.abierta(), laMesa: () => mesa.datos(), entradasDeSeguimiento: seguimiento.entradas, avisar: toast });
   const acciones = crearAcciones(root, { avisarDelFallo: toast.error, alElegir: ventanas.elegir });
   const escalados = crearSeguimientoDeEscalados(root, { refrescar: mirada.boton, avisarDelFallo: toast.error, alElegir: () => mesa.pintar(), alReasignar: ventanas.reasignar, alTraspasar: ventanas.traspasar });

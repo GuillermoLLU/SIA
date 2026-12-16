@@ -3,3 +3,9 @@ export const avisoDeVinculo = ({ parent, holder }) => `Vinculada a ${parent} y e
 export const avisoDeGrupo = ({ parent, holder }) => `Grupo creado con ${parent} de padre, en la mesa de ${holder}. En Remedy queda pendiente.`;
 
 export const hijasEnTexto = (cuantas) => (cuantas === 1 ? '1 hija' : `${cuantas} hijas`);
+
+export const estadoDelPaso = (n, actual, visto, guardado) => {
+  if (n === actual) return 'actual';
+  if (guardado) return 'hecho';
+  return n <= visto ? 'abierto' : 'cerrado';
+};

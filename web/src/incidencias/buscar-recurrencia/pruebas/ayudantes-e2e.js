@@ -31,4 +31,4 @@ export const abrirElAsistente = async (pagina) => {
 
 export const enPaso = (pagina, paso) => pagina.waitForSelector(`[data-recurrencia][data-paso="${paso}"]`);
 
-export const candidatasDe = (pagina) => pagina.$$eval('[data-recurrencia] [data-candidata]', (casillas) => casillas.map((casilla) => casilla.dataset.candidata));
+export const candidatasDe = (pagina) => pagina.$$eval('[data-recurrencia] [data-cuerpo]:not([hidden]) [data-candidata]', (casillas) => casillas.map((casilla) => casilla.dataset.candidata));

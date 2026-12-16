@@ -7,6 +7,8 @@ import { clicar, enviados, escribirProblema, mandar, marcar, montar } from './ay
 import { CANDIDATAS, CON_ANTECEDENTES, FAMILIA } from './constantes.js';
 
 const pasoDe = (m) => m.formulario()?.dataset.paso;
+const estados = (m) => [...m.raiz.querySelectorAll('[data-marca="pasos-de-la-recurrencia"] li')].map((paso) => paso.dataset.estado);
+const titulo = (m) => m.boton('titulo-del-paso').textContent;
 
 test('al abrir busca las candidatas y enseña el paso 1 con las padres', async (t) => {
   const m = await montar(t);
@@ -111,7 +113,7 @@ test('cerrada antes de llegar el siguiente paso, no pinta nada y lo hecho se que
 
 test('si no llegan las candidatas, lo dice en la ventana', async (t) => {
   const m = await montar(t, { rutas: { 'GET /api/issues/INC1/recurrence': () => ({ status: 503, body: { error: 'Sin conexión.' } }) } });
-  assert.deepEqual([m.error(), m.raiz.querySelector(conMarca('buscando')) !== null], ['Sin conexión.', true]);
+  assert.deepEqual([m.error(), m.raiz.querySelector(conMarca('buscando')), m.raiz.querySelectorAll('[data-cuerpo]').length], ['Sin conexión.', null, 0]);
 });
 
 test('si se cierra antes de llegar las candidatas, no pinta ni dice nada', async (t) => {
@@ -126,9 +128,9 @@ test('si se cierra antes de llegar las candidatas, no pinta ni dice nada', async
 
 test('sin padres ni sueltas no hay Vincular ni Crear grupo, y lo dicen', async (t) => {
   const m = await montar(t, { rutas: { 'GET /api/issues/INC1/recurrence': () => ({ status: 200, body: { ...CANDIDATAS, parents: [], loose: [] } }) } });
-  const paso1 = [m.boton('vincular'), m.raiz.querySelectorAll(conMarca('sin-candidatas')).length];
+  const paso1 = [m.boton('vincular'), m.visibles(conMarca('sin-candidatas')).length];
   clicar(m.boton('ninguna'));
-  assert.deepEqual([...paso1, m.boton('crear-grupo'), m.boton('problema-del-grupo'), m.raiz.querySelectorAll(conMarca('sin-candidatas')).length], [null, 1, null, null, 1]);
+  assert.deepEqual([...paso1, m.boton('crear-grupo'), m.boton('problema-del-grupo'), m.visibles(conMarca('sin-candidatas')).length], [null, 1, null, null, 1]);
 });
 
 test('lo que se pulsa, se escribe o se envía fuera del asistente no lo toca', async (t) => {
@@ -139,4 +141,61 @@ test('lo que se pulsa, se escribe o se envía fuera del asistente no lo toca', a
   m.raiz.querySelector(conMarca('otra-caja')).dispatchEvent(new window.Event('input', { bubbles: true }));
   await asentar();
   assert.deepEqual([enviado.defaultPrevented, pasoDe(m), enviados(m).length], [false, '1', 1]);
+});
+
+test('cada paso tiene su título y la serie marca dónde se está; la ventana es la misma en todos los pasos', async (t) => {
+  const m = await montar(t);
+  const ventana = m.formulario();
+  const paso1 = [titulo(m), estados(m)];
+  clicar(m.boton('ninguna'));
+  assert.deepEqual([...paso1, titulo(m), estados(m), m.formulario() === ventana], ['Vincular a un grupo', ['actual', 'cerrado', 'cerrado'], 'Crear grupo', ['abierto', 'actual', 'cerrado'], true]);
+});
+
+test('Atrás vuelve al paso 1 y desde la serie se vuelve al 2 con lo marcado y lo escrito', async (t) => {
+  const m = await montar(t);
+  clicar(m.boton('ninguna'));
+  marcar(m, 'INC3');
+  escribirProblema(m, 'PDA sin red');
+  clicar(m.boton('atras'));
+  const enElUno = [pasoDe(m), titulo(m), estados(m)];
+  clicar(m.raiz.querySelector('li[data-ir-a-paso="2"] span'));
+  assert.deepEqual([...enElUno, pasoDe(m), m.raiz.querySelector('[data-candidata="INC3"]').checked, m.boton('problema-del-grupo').value, enviados(m).length], ['1', 'Vincular a un grupo', ['actual', 'abierto', 'cerrado'], '2', true, 'PDA sin red', 1]);
+});
+
+test('un paso aún sin ver no se abre desde la serie', async (t) => {
+  const m = await montar(t);
+  clicar(m.raiz.querySelector('[data-marca="pasos-de-la-recurrencia"] li[data-estado="cerrado"]'));
+  assert.equal(pasoDe(m), '1');
+});
+
+test('tras guardar, los pasos 1 y 2 quedan hechos y ya no se vuelve a ellos', async (t) => {
+  const m = await montar(t);
+  clicar(m.boton('ninguna'));
+  clicar(m.boton('sin-recurrencia'));
+  await asentar();
+  m.raiz.querySelectorAll('[data-marca="pasos-de-la-recurrencia"] li').forEach(clicar);
+  assert.deepEqual([pasoDe(m), titulo(m), estados(m), m.formulario().querySelectorAll('[data-ir-a-paso]').length, m.boton('atras')], ['3', 'Buscar antecedentes', ['hecho', 'hecho', 'actual'], 0, null]);
+});
+
+test('mientras se guarda, la ventana enseña que carga y no se cambia de paso; al acabar, deja de cargar', async (t) => {
+  let soltar;
+  const pendiente = new Promise((listo) => { soltar = listo; });
+  const m = await montar(t, { rutas: { 'POST /api/issues/INC1/recurrence/none': () => pendiente.then(() => ({ status: 200, body: { id: 9 } })) } });
+  clicar(m.boton('ninguna'));
+  clicar(m.boton('sin-recurrencia'));
+  clicar(m.raiz.querySelector('li[data-ir-a-paso="1"]'));
+  const cargando = [m.formulario().dataset.ocupada, pasoDe(m)];
+  soltar();
+  await asentar();
+  assert.deepEqual([...cargando, m.formulario().dataset.ocupada, m.boton('terminar').disabled, pasoDe(m)], ['true', '2', undefined, false, '3']);
+});
+
+test('si se cierra antes de llegar las candidatas y llegan, no pinta nada', async (t) => {
+  let soltar;
+  const pendiente = new Promise((listo) => { soltar = listo; });
+  const m = await montar(t, { rutas: { 'GET /api/issues/INC1/recurrence': () => pendiente.then(() => ({ status: 200, body: CANDIDATAS })) } });
+  m.cerrarVentana();
+  soltar();
+  await asentar();
+  assert.deepEqual([m.formulario(), m.raiz.querySelectorAll('[data-cuerpo]').length, m.sucesos], [null, 0, [['cerrada']]]);
 });
