@@ -1,5 +1,5 @@
-.iss-family { display: flex; flex-direction: column; gap: 10px; }
-.iss-family.is-solo { flex: 1; align-items: center; justify-content: center; }
+.iss-family { display: flex; flex: 1; flex-direction: column; gap: 10px; }
+.iss-family.is-solo { align-items: center; justify-content: center; }
 .iss-graph { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 28px; }
 .iss-tree { display: flex; flex-direction: column; align-items: center; }
 .iss-tree > .iss-node { position: relative; }
@@ -28,3 +28,4 @@
 .iss-node-remove:hover { color: var(--text); border-color: var(--text); }
 .iss-node-remove:disabled { opacity: 0.5; cursor: default; }
 .iss-rec-start { display: flex; justify-content: center; }
+.iss-rec-more { display: flex; justify-content: flex-end; margin-top: auto; padding: 12px 0 64px; }

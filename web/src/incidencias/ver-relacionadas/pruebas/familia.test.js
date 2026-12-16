@@ -33,7 +33,7 @@ test('quien no la tiene no ve Buscar recurrencia ni Quitar, aunque sea nueva', (
 test('quien la tiene ve Quitar solo en las relaciones de SIA que puede quitar y, con el grupo hecho, Buscar recurrencia debajo para buscar más; si es nueva, solo Buscar recurrencia', () => {
   const html = familiaHtml('INC7', FAMILIA, true, false);
   assert.deepEqual([...html.matchAll(/data-quitar-relacion data-issue="([^"]*)" data-child="([^"]*)" aria-label="([^"]*)">Quitar</g)].map(([, issue, hija, etiqueta]) => [issue, hija, etiqueta]), [['INC7', 'INC7', 'Quitar la relación con INC7']]);
-  assert.match(html, /<\/div>\s*<div class="iss-rec-start"><button type="button" class="lab-btn primary" data-act="recurrence-add" data-marca="buscar-mas">Buscar recurrencia<\/button><\/div>\s*<\/section>$/);
+  assert.match(html, /<\/div>\s*<div class="iss-rec-more"><button type="button" class="lab-btn primary" data-act="recurrence-add" data-marca="buscar-mas">Buscar recurrencia<\/button><\/div>\s*<\/section>$/);
   assert.doesNotMatch(familiaHtml('INC7', CON_ANTECEDENTES, true, false) + familiaHtml('INC7', null, true, false), /data-act="recurrence/);
   assert.match(familiaHtml('INC7', null, true, true), /^<section class="iss-family is-solo" data-marca="familia" data-issue="INC7">\s*<div class="iss-rec-start"><button type="button" class="lab-btn primary" data-act="recurrence" data-marca="buscar-recurrencia">Buscar recurrencia<\/button><\/div>\s*<\/section>$/);
 });
