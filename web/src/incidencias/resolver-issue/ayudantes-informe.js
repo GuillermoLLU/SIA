@@ -96,7 +96,7 @@ const volverAlInforme = (r, f, p, error) => {
 const cerrarResuelta = async (r, f) => {
   f.closest('.iss-modal').classList.add('closing');
   await new Promise((listo) => { setTimeout(listo, CIERRE_MS); });
-  await r.alResolver();
+  await r.alResolver(r.abierta);
   r.avisar(RESUELTA);
 };
 

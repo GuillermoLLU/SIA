@@ -21,6 +21,7 @@ La mitad del bridge del dominio incidencias: las issues del servicio que trabaja
 | [anotar-varias](anotar-varias/) | `POST /api/issues/notes` |
 | [editar-nota](editar-nota/) | `PUT /api/issues/:id/notes/:nota` |
 | [buscar-recurrencia](buscar-recurrencia/) | `GET /api/issues/:id/recurrence` |
+| [hijas-por-resolver](hijas-por-resolver/) | `GET /api/issues/:id/children` |
 | [vincular-a-grupo](vincular-a-grupo/) | `POST /api/issues/:id/recurrence/join` |
 | [crear-grupo](crear-grupo/) | `POST /api/issues/:id/recurrence/group` |
 | [anotar-sin-recurrencia](anotar-sin-recurrencia/) | `POST /api/issues/:id/recurrence/none` |

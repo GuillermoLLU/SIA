@@ -90,6 +90,7 @@ import { crearVentanas } from './incidencias/abrir-las-acciones/abrir-las-accion
 import { crearTraspaso } from './incidencias/traspasar-issue/traspasar-issue.js';
 import { crearEscalador } from './incidencias/escalar-issue/escalar-issue.js';
 import { crearResolver } from './incidencias/resolver-issue/resolver-issue.js';
+import { crearSeguirPorLasHijas } from './incidencias/seguir-por-las-hijas/seguir-por-las-hijas.js';
 import { mountWorkView } from './metrics/equipo/work-view.js';
 import { mountMetricsView } from './metrics/metrics-view.js';
 import { abrirConstruirSql } from './metricas/construir-sql/construir-sql.js';
@@ -229,7 +230,8 @@ const montarLaMesa = (root) => {
   const mirada = crearMirada(root, { api, avisar: toast, avisarDelFallo: toast.error, alMirar: () => mesa.ponerseAlDia() });
   const cogida = crearCogida(root, { api, avisar: toast, avisarDelFallo: toast.error, alCoger: () => mesa.ponerseAlDia(), abrirIssue: (id) => apertura.abrir(id) });
   const traspasoDeVarias = crearTraspasoDeVarias(root, { api, avisar: toast, avisarDelFallo: toast.error, alAbrir: () => ventanas.traspasarVarias(), alTraspasar: () => mesa.ponerseAlDia() });
-  const resolver = crearResolver(root, { api, dialogos: dialogs, avisar: toast, alResolver: () => mesa.volverConLoNuevo(ventanas.cerrar) });
+  const hijas = crearSeguirPorLasHijas({ api, dialogos: dialogs, avisar: toast, cerrarVentana: () => ventanas.cerrar(), abrirIssue: (id) => apertura.abrir(id), abrirResolver: () => ventanas.elegir('resolve'), alAcabar: () => mesa.volverConLoNuevo(ventanas.cerrar) });
+  const resolver = crearResolver(root, { api, dialogos: dialogs, avisar: toast, alResolver: (id) => hijas.alResolver(id) });
   const divisor = crearDivisor(root, { avisar: toast });
   const llamada = crearLlamada(root, { api, avisar: toast, alRegistrar: seguimiento.ponerseAlDia });
   const traspaso = crearTraspaso(root, { api, avisar: toast, alTraspasar: () => mesa.ponerseAlDia(), alAnotar: seguimiento.ponerseAlDia });
