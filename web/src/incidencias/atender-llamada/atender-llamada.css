@@ -103,3 +103,6 @@
 .v-public > .iss-feed-body > .nt-box { background: var(--surface); border-color: var(--text); }
 .v-private > .iss-feed-body > .nt-box { background: none; border-style: dashed; }
 .v-public .nt-vis { color: var(--text); font-weight: 600; }
+.inc-esc { display: inline-flex; align-items: center; gap: 12px; margin-left: 18px; padding: 4px 6px 4px 12px; font-size: 12.5px; border: 1px solid var(--border); border-left: 3px solid var(--warning); border-radius: 6px; background: color-mix(in srgb, var(--warning) 6%, var(--surface)); }
+.inc-esc small { color: var(--text-low); }
+.inc-esc .lab-btn { padding: 4px 12px; }

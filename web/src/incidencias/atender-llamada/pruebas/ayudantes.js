@@ -14,13 +14,15 @@ export const montar = (t, { rutas = {} } = {}) => {
   const llamadas = redFalsa(t, { ...RUTAS, ...rutas });
   const raiz = document.querySelector(conMarca('mesa'));
   const avisos = [];
-  const atencion = crearAtenderLlamada(raiz, { api: createApi(API_BASE, () => ({})), avisar: (texto) => avisos.push(texto) });
+  const reclamadas = [];
+  const atencion = crearAtenderLlamada(raiz, { api: createApi(API_BASE, () => ({})), avisar: (texto) => avisos.push(texto), alReclamar: (issue) => reclamadas.push(issue.id) });
   raiz.insertAdjacentHTML('beforeend', atencion.tarjeta);
   return {
     raiz,
     atencion,
     llamadas,
     avisos,
+    reclamadas,
     buscador: () => raiz.querySelector('[data-incoming-q]'),
     lista: () => raiz.querySelector('[data-incoming-hits]'),
     ventana: () => document.querySelector('[data-incoming-modal]'),

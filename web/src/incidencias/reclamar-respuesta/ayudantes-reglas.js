@@ -1,6 +1,6 @@
-import { TERCEROS } from './constantes.js';
+import { TERCERO } from '../compartido/constantes.js';
 
-export const aQuienSeReclama = (issue) => (TERCEROS[issue.reason] ? `a ${TERCEROS[issue.reason]}` : 'al tercero');
+export const aQuienSeReclama = (issue) => (TERCERO[issue.reason] ? `a ${TERCERO[issue.reason]}` : 'al tercero');
 
 export const notaDeReclamacion = (issue, mensaje) => `Reclamado ${aQuienSeReclama(issue)}: ${mensaje}`;
 

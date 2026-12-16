@@ -1,8 +1,7 @@
 import { esc } from '../../ui/html.js';
 import { criticidadHtml, origenHtml, traspasadaHtml } from '../compartido/ayudantes-piezas.js';
-import { cuando } from '../compartido/ayudantes-fechas.js';
 import { MOTIVO } from '../compartido/constantes.js';
-import { quietud } from './ayudantes-reglas.js';
+import { cuando, quietud } from '../compartido/ayudantes-fechas.js';
 import { ESTADO_DEL_JIRA } from './constantes.js';
 
 const quietaHtml = (i, ahora) => {

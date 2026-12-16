@@ -5,7 +5,7 @@
 Valida en la entrada, con los límites de la base y de la función:
 
 - un email de hasta 254 caracteres con la forma `algo@algo.algo`, sin espacios; se manda sin espacios alrededor y en minúsculas;
-- un nombre de 1 a 80 caracteres sin contar los espacios de alrededor, contados como la base (un emoji es uno), que se manda sin ellos;
+- un nombre de 1 a 80 caracteres sin contar los espacios de alrededor, contados como la base (un emoji es uno), que se manda sin ellos y en mayúsculas, como el asignado de Remedy, para que se vincule con sus issues en la mesa;
 - una contraseña que no sea solo espacios, de 6 caracteres o más y que no pase de 72 bytes (un acento ocupa dos y un emoji cuatro), tal cual: la autenticación de Supabase la guarda con bcrypt, que no admite más;
 - un rol que sea un id o nada;
 - unos proyectos que sean una lista de hasta 1000 ids de proyecto de la base (la huella sha256 de su token: 64 cifras hexadecimales), o nada.
@@ -28,3 +28,5 @@ Valida en la entrada, con los límites de la base y de la función:
 - Compartido global: `shared/http.js` (`json`, `readBody` y `failed`), `shared/ids.js` (`isUuid`) y `shared/aviso-de-claves.js` (`avisoDeClaves`).
 - Compartido de acceso, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`baseFalsa` y `caidaDeLaBase`) y `compartido/pruebas/constantes.js` (`GESTOR`).
 - Compartido global, solo en las pruebas: `shared/pruebas/ayudantes.js` (`pedir` y `servirConSesion`), `shared/pruebas/constantes.js` (`E2E` y `QUIEN`) y el arnés de e2e del bridge (`shared/pruebas/ayudantes-e2e.js`: `abrirBridge`, con `supabase-falso.js`).
+
+La petición a la función (`peticionDeAlta`, en `ayudantes.js`) lleva unitaria (`pruebas/peticion.test.js`) y mutante (`pruebas/mutantes.js`); lo demás, la ruta con una base falsa (`pruebas/rutas.test.js`) y el e2e (`pruebas/dar-de-alta.e2e.js`).
