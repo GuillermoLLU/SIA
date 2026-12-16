@@ -132,7 +132,7 @@ export const agrupar = (estado, yo, { p_issue: issue, p_parent: padre, p_members
   if (quienLaTiene(estado, issue) !== yo.id) return NO_ES_TUYA;
   if (enFamilia(estado, miembros)) return YA_EN_UNA_FAMILIA;
   estado.enlaces.push(...miembros.filter((miembro) => miembro !== padre).map((miembro) => ({ parent_id: padre, child_id: miembro })));
-  nuevaNota(estado, issue, yo, { kind: 'note', body: nota, visibility: 'internal', tag: 'RECURRENCIA' });
+  miembros.forEach((miembro) => nuevaNota(estado, miembro, yo, { kind: 'note', body: nota, visibility: 'internal', tag: 'RECURRENCIA' }));
   miembros.forEach((miembro) => entregar(estado, miembro, yo.id, yo, `Recurrencia: grupo de ${padre}.`));
   return dato(yo.name);
 };

@@ -2,7 +2,7 @@
 
 `POST /api/issues/:id/recurrence/group { children, problem }`: el paso 2 del asistente de recurrencia. Crea un grupo nuevo con la issue y las marcadas, que tienen que ser incidencias abiertas de su módulo sin familia ([buscar-recurrencia](../buscar-recurrencia/)), y el problema que comparten, escrito por el técnico (hasta 1.000 caracteres).
 
-La padre es la de mayor criticidad y, a igual criticidad, la más antigua (y, a la misma hora, la de código menor); las demás pasan a ser sus hijas. En la misma operación de la base, todas pasan a quien crea el grupo, aunque la padre o alguna de las marcadas las tuviera otro técnico, para que trabaje en la padre, y queda en la issue la nota [RECURRENCIA] «Nuevo grupo de incidencias recurrentes que tratan el problema: {problema}. Padre: {padre}; hijas: {hijas}.».
+La padre es la de mayor criticidad y, a igual criticidad, la más antigua (y, a la misma hora, la de código menor); las demás pasan a ser sus hijas. En la misma operación de la base, todas pasan a quien crea el grupo, aunque la padre o alguna de las marcadas las tuviera otro técnico, para que trabaje en la padre, y queda en todas las incidencias del grupo la nota [RECURRENCIA] «Nuevo grupo de incidencias recurrentes que tratan el problema: {problema}. Padre: {padre}; hijas: {hijas}.».
 
 Da quién las tiene ahora (`holder`), la padre (`parent`) y la familia como queda (`family`, con sus antecedentes).
 

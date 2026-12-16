@@ -344,6 +344,7 @@ select assert_eq(public.platform_create_recurrence_group('INC6', 'INC8', array['
 select assert_eq((select string_agg(parent_id || '>' || child_id, ',' order by child_id) from public.platform_issue_links()), 'INC4>INC5,INC8>INC6,INC8>INC7', 'las demás cuelgan de la padre');
 select assert_eq((select user_name from public.platform_issue_claims() where issue_id = 'INC8'), 'agente.dos', 'la padre sin nadie pasa a quien agrupa');
 select assert_eq((select string_agg(tag || ':' || body, '|' order by id) from public.platform_issue_notes('INC6') where tag = 'RECURRENCIA'), 'RECURRENCIA:Recurrente con INC9.|RECURRENCIA:Nuevo grupo: PDA sin red.', 'la nota del grupo queda en la que se trata');
+select assert_eq((select count(*) from unnest(array['INC7', 'INC8']) i where exists (select 1 from public.platform_issue_notes(i) n where n.tag = 'RECURRENCIA' and n.body = 'Nuevo grupo: PDA sin red.')), 2::bigint, 'y en todas las demás del grupo');
 select t_as(:AD);
 select assert_eq(public.platform_claim_next_issue(array['INC10']), 'INC10', 'el admin coge INC10');
 select assert_eq(public.platform_claim_next_issue(array['INC11']), 'INC11', 'y INC11');
