@@ -2,8 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { comoNotaDeRemedy, esDelMetodo } from '../ayudantes-notas-de-sia.js';
 import { juntarNotas } from '../notas-de-sia.js';
-
-const nota = (cambios = {}) => ({ tag: 'RECURRENCIA', body: 'Grupo de INC2', visibility: 'internal', author_name: 'Elena', created_at: '2026-12-16T09:05:30.000Z', ...cambios });
+import { notaDeSia as nota } from './ayudantes-notas-de-sia.js';
 
 for (const [caso, cambios, cuenta] of [
   ['una del método interna', {}, true],

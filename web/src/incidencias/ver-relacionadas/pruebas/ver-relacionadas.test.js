@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { conDom } from '../../../ui/pruebas/ayudantes-dom.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { crearRelacionadas } from '../ver-relacionadas.js';
+import { dobleClic } from './ayudantes.js';
 import { FAMILIA, ISSUE, MESA } from './constantes.js';
 
 const montar = (t, abrir = async () => {}) => {
@@ -41,8 +42,6 @@ test('repintar la familia de otra issue, o sin la pestaña pintada, no toca nada
   relacionadas.repintar('INC1', FAMILIA);
   assert.deepEqual([raiz.querySelectorAll('[data-nodo]').length, raiz.querySelectorAll(conMarca('buscar-recurrencia')).length], [0, 1]);
 });
-
-const dobleClic = (elemento) => elemento.dispatchEvent(new window.MouseEvent('dblclick', { bubbles: true }));
 
 test('doble clic en otra incidencia de la familia la abre, una sola vez aunque se repita mientras se abre', async (t) => {
   const pedidas = [];

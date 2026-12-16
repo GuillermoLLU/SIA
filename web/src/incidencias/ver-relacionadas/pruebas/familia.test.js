@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { familiaHtml } from '../ayudantes-familia.js';
+import { abribles } from './ayudantes.js';
 import { CON_ANTECEDENTES, FAMILIA, FUERA } from './constantes.js';
 
 const nodos = (html) => [...html.matchAll(/data-nodo="([^"]*)" data-papel="([^"]*)"( data-actual)?/g)].map(([, id, papel, actual]) => [id, papel, Boolean(actual)]);
@@ -55,6 +56,5 @@ test('sola con antecedentes: ella como raíz, sin marca de padre ni hijas', () =
 });
 
 test('las otras incidencias de la familia que están en la foto se abren con doble clic; la que tratas y las de fuera, no', () => {
-  const abribles = (html) => [...html.matchAll(/data-abrir="([^"]*)" title="Doble clic para abrirla"/g)].map(([, id]) => id);
   assert.deepEqual([abribles(familiaHtml('INC7', FAMILIA, false, false)), abribles(familiaHtml('INC7', FUERA, false, false)), abribles(familiaHtml('INC7', CON_ANTECEDENTES, false, false))], [['INC1', 'INC&lt;8&gt;'], [], ['INC&lt;20&gt;']]);
 });

@@ -59,3 +59,7 @@ export const escribirProblema = (m, texto) => {
 };
 
 export const enviados = (m) => m.llamadas.map(({ clave, cuerpo }) => [clave, cuerpo]);
+
+export const estados = (m) => [...m.raiz.querySelectorAll('[data-marca="pasos-de-la-recurrencia"] li')].map((paso) => paso.dataset.estado);
+
+export const titulo = (m) => m.boton('titulo-del-paso').textContent;

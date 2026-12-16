@@ -3,12 +3,10 @@ import assert from 'node:assert/strict';
 import { asentar } from '../../../ui/pruebas/ayudantes-dom.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { AVISO_ANTECEDENTES, ELIGE_LA_PADRE } from '../constantes.js';
-import { clicar, enviados, escribirProblema, mandar, marcar, montar } from './ayudantes.js';
+import { clicar, enviados, escribirProblema, estados, mandar, marcar, montar, titulo } from './ayudantes.js';
 import { CANDIDATAS, CON_ANTECEDENTES, FAMILIA } from './constantes.js';
 
 const pasoDe = (m) => m.formulario()?.dataset.paso;
-const estados = (m) => [...m.raiz.querySelectorAll('[data-marca="pasos-de-la-recurrencia"] li')].map((paso) => paso.dataset.estado);
-const titulo = (m) => m.boton('titulo-del-paso').textContent;
 
 test('al abrir busca las candidatas y enseña el paso 1 con las padres', async (t) => {
   const m = await montar(t);

@@ -5,7 +5,9 @@ export const HASTA_EL_ANALISIS = [
   { at: '2026-10-28 10:30', who: 'ANA', text: '[ANÁLISIS] Timeouts de 8 a 12 s en el túnel RFID' },
 ];
 
-const EN_SIA = (issue, tag, body, minuto) => ({ issue_id: issue, tag, body, visibility: 'internal', author_name: 'Ana López', created_at: `2026-10-28T${minuto}:00.000Z` });
-
 export const SOLO_LA_INICIAL = [HASTA_EL_ANALISIS[0], HASTA_EL_ANALISIS[3]];
-export const NOTAS_EN_SIA = [EN_SIA('INC1', 'RECURRENCIA', 'Grupo de INC2', '11:00'), EN_SIA('INC1', 'ANTECEDENTES', 'Sin antecedentes.', '11:01'), EN_SIA('INC1', 'CALLOK', 'Llamada', '11:02')];
+export const NOTAS_EN_SIA = [
+  { issue_id: 'INC1', tag: 'RECURRENCIA', body: 'Grupo de INC2', visibility: 'internal', author_name: 'Ana López', created_at: '2026-10-28T11:00:00.000Z' },
+  { issue_id: 'INC1', tag: 'ANTECEDENTES', body: 'Sin antecedentes.', visibility: 'internal', author_name: 'Ana López', created_at: '2026-10-28T11:01:00.000Z' },
+  { issue_id: 'INC1', tag: 'CALLOK', body: 'Llamada', visibility: 'internal', author_name: 'Ana López', created_at: '2026-10-28T11:02:00.000Z' },
+];
