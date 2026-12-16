@@ -218,7 +218,7 @@ const montarLaMesa = (root) => {
   const criticidad = crearCambioDeCriticidad(root, { avisar: toast });
   const escritura = crearEscritura(root, { api, avisar: toast, alAnotar: seguimiento.ponerseAlDia });
   crearDevolucion(root, { api, dialogos: dialogs, avisar: toast, avisarDelFallo: toast.error, alDevolver: () => mesa.ponerseAlDia(), issueAbierta: () => apertura.abierta() });
-  const relacionadas = crearRelacionadas(root);
+  const relacionadas = crearRelacionadas(root, { abrir: (id) => apertura.abrir(id), avisarDelFallo: toast.error });
   crearQuitar(root, { api, avisar: toast, avisarDelFallo: toast.error, alQuitar: relacionadas.repintar });
   crearEdicion(root, { api, avisar: toast, issueAbierta: () => apertura.abierta(), notaDe: seguimiento.entrada, alAbrir: seguimiento.abrir, alCancelar: seguimiento.repintar, alEditar: seguimiento.ponerseAlDia });
   const reclamacionEnLaLlamada = crearReclamacionEnLaLlamada(root, { avisar: toast });

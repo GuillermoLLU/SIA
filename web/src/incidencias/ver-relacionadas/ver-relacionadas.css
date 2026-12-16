@@ -12,6 +12,8 @@
 .iss-tree-child:last-child::after { right: 50%; }
 .iss-tree-child:only-child::after { display: none; }
 .iss-node { display: flex; flex-direction: column; gap: 4px; width: 220px; max-width: 100%; padding: 8px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; }
+.iss-node[data-abrir] { cursor: pointer; user-select: none; }
+.iss-node[data-abrir]:hover { border-color: var(--text); }
 .iss-node[data-papel="padre"] { border-width: 2px; border-color: var(--text); }
 .iss-node.is-current { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); box-shadow: inset 4px 0 0 var(--accent); }
 .iss-node-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }

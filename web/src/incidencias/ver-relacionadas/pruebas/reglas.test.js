@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { centroDe, estadoDe, papelDeLaRaiz, sePuedeQuitar } from '../ayudantes-reglas.js';
+import { centroDe, estadoDe, papelDeLaRaiz, sePuedeAbrir, sePuedeQuitar } from '../ayudantes-reglas.js';
 
 test('el estado de un nodo: su nombre, tal cual si no se conoce, y fuera de la foto si no está', () => {
   assert.deepEqual([
@@ -28,3 +28,10 @@ for (const [caso, id, hija, puede] of [
 }
 
 test('el papel de la raíz: padre si tiene hijas; sola si no', () => assert.deepEqual([papelDeLaRaiz({ children: [{}] }), papelDeLaRaiz({ children: [{}, {}] }), papelDeLaRaiz({ children: [] })], ['padre', 'padre', 'sola']));
+
+test('se abre con doble clic otra incidencia de la familia que está en la foto; ni la que tratas ni una fuera de la foto', () => assert.deepEqual([
+  sePuedeAbrir({ id: 'INC2', inPhoto: true }, 'INC1'),
+  sePuedeAbrir({ id: 'INC1', inPhoto: true }, 'INC1'),
+  sePuedeAbrir({ id: 'INC2', inPhoto: false }, 'INC1'),
+  sePuedeAbrir({ id: 'INC2', inPhoto: true }, ''),
+], [true, false, false, true]));

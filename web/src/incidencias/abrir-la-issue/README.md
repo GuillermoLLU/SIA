@@ -22,7 +22,7 @@ Abrir una issue desde la mesa: al pulsar su fila (en En curso, Resueltas o Segui
 - `alAbrir()`: lo que hace la composición al abrirla, con la issue ya en `abierta()`: dejar el panel, cerrar la ventana de una acción y esconder la caja de [ver-el-traspaso](../ver-el-traspaso/).
 - `avisarDelFallo(mensaje)`: el aviso en rojo.
 
-Lo que devuelve lo usa la composición: `abrir(id)` para abrir la que le toca al coger la siguiente ([coger-siguiente](../coger-siguiente/)) y volver a abrir la que me quedo con la issue abierta ([reasignar-escalado](../reasignar-escalado/)); `abierta()`, para darle la issue abierta a [devolver-a-la-cola](../devolver-a-la-cola/), [editar-nota](../editar-nota/) y [abrir-las-acciones](../abrir-las-acciones/); y `cerrarElChat()` antes de pintar el panel.
+Lo que devuelve lo usa la composición: `abrir(id)` para abrir la que le toca al coger la siguiente ([coger-siguiente](../coger-siguiente/)) volver a abrir la que me quedo con la issue abierta ([reasignar-escalado](../reasignar-escalado/)) y abrir otra incidencia de la familia con doble clic en su nodo ([ver-relacionadas](../ver-relacionadas/)); `abierta()`, para darle la issue abierta a [devolver-a-la-cola](../devolver-a-la-cola/), [editar-nota](../editar-nota/) y [abrir-las-acciones](../abrir-las-acciones/); y `cerrarElChat()` antes de pintar el panel.
 
 ## De qué depende
 

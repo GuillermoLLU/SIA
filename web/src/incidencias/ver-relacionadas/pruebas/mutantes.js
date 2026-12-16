@@ -13,5 +13,8 @@ export const MUTANTES = [
   { fichero: F, busca: ' || hija.id === id', cambia: '', pruebas: R },
   { fichero: F, busca: '&& (familia.parent.id === id || hija.id === id)', cambia: '|| (familia.parent.id === id || hija.id === id)', pruebas: R },
   { fichero: F, busca: 'familia.children.length ?', cambia: '!familia.children.length ?', pruebas: R },
+  { fichero: F, busca: 'nodo.inPhoto && nodo.id !== id', cambia: 'nodo.id !== id', pruebas: R },
+  { fichero: F, busca: 'nodo.inPhoto && nodo.id !== id', cambia: 'nodo.inPhoto', pruebas: R },
+  { fichero: F, busca: 'nodo.inPhoto && nodo.id !== id', cambia: 'nodo.inPhoto || nodo.id !== id', pruebas: R },
   { fichero: F, busca: "'padre' : 'sola'", cambia: "'sola' : 'padre'", pruebas: R },
 ];

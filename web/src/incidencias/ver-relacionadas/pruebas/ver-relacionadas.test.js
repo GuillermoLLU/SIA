@@ -5,10 +5,11 @@ import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { crearRelacionadas } from '../ver-relacionadas.js';
 import { FAMILIA, ISSUE, MESA } from './constantes.js';
 
-const montar = (t) => {
+const montar = (t, abrir = async () => {}) => {
   conDom(t, MESA);
   const raiz = document.querySelector(conMarca('mesa'));
-  return { raiz, relacionadas: crearRelacionadas(raiz) };
+  const fallos = [];
+  return { raiz, fallos, relacionadas: crearRelacionadas(raiz, { abrir, avisarDelFallo: (mensaje) => fallos.push(mensaje) }) };
 };
 
 test('la pestaña es solo la familia de la issue: ni las del mismo centro ni las parecidas', (t) => {
@@ -39,4 +40,40 @@ test('repintar la familia de otra issue, o sin la pestaña pintada, no toca nada
   raiz.innerHTML = relacionadas.html(ISSUE, null, true, true);
   relacionadas.repintar('INC1', FAMILIA);
   assert.deepEqual([raiz.querySelectorAll('[data-nodo]').length, raiz.querySelectorAll(conMarca('buscar-recurrencia')).length], [0, 1]);
+});
+
+const dobleClic = (elemento) => elemento.dispatchEvent(new window.MouseEvent('dblclick', { bubbles: true }));
+
+test('doble clic en otra incidencia de la familia la abre, una sola vez aunque se repita mientras se abre', async (t) => {
+  const pedidas = [];
+  let soltar;
+  const { raiz, relacionadas } = montar(t, (id) => { pedidas.push(id); return new Promise((resolver) => { soltar = resolver; }); });
+  raiz.innerHTML = relacionadas.html(ISSUE, FAMILIA, false, false);
+  const padre = raiz.querySelector('[data-nodo="INC1"] .iss-code');
+  dobleClic(padre);
+  dobleClic(padre);
+  soltar();
+  await new Promise(setImmediate);
+  dobleClic(padre);
+  assert.deepEqual(pedidas, ['INC1', 'INC1']);
+});
+
+test('doble clic en la que tratas o fuera de un nodo no abre nada', (t) => {
+  const pedidas = [];
+  const { raiz, relacionadas } = montar(t, async (id) => pedidas.push(id));
+  raiz.innerHTML = relacionadas.html(ISSUE, FAMILIA, false, false);
+  dobleClic(raiz.querySelector('[data-nodo="INC7"]'));
+  dobleClic(raiz.querySelector(conMarca('familia')));
+  assert.deepEqual(pedidas, []);
+});
+
+test('si no se puede abrir, avisa con su motivo y deja volver a intentarlo', async (t) => {
+  let veces = 0;
+  const { raiz, fallos, relacionadas } = montar(t, async () => { veces += 1; throw new Error('No existe.'); });
+  raiz.innerHTML = relacionadas.html(ISSUE, FAMILIA, false, false);
+  dobleClic(raiz.querySelector('[data-nodo="INC1"]'));
+  await new Promise(setImmediate);
+  dobleClic(raiz.querySelector('[data-nodo="INC1"]'));
+  await new Promise(setImmediate);
+  assert.deepEqual([fallos, veces], [['No existe.', 'No existe.'], 2]);
 });

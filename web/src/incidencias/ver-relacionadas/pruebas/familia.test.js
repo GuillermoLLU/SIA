@@ -53,3 +53,8 @@ test('sola con antecedentes: ella como raíz, sin marca de padre ni hijas', () =
   assert.deepEqual(nodos(html)[0], ['INC7', 'sola', true]);
   assert.doesNotMatch(html, /is-parent|iss-tree-children/);
 });
+
+test('las otras incidencias de la familia que están en la foto se abren con doble clic; la que tratas y las de fuera, no', () => {
+  const abribles = (html) => [...html.matchAll(/data-abrir="([^"]*)" title="Doble clic para abrirla"/g)].map(([, id]) => id);
+  assert.deepEqual([abribles(familiaHtml('INC7', FAMILIA, false, false)), abribles(familiaHtml('INC7', FUERA, false, false)), abribles(familiaHtml('INC7', CON_ANTECEDENTES, false, false))], [['INC1', 'INC&lt;8&gt;'], [], ['INC&lt;20&gt;']]);
+});

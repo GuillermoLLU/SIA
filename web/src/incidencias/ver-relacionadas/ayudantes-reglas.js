@@ -8,3 +8,5 @@ export const centroDe = (nodo) => nodo.center || '—';
 export const sePuedeQuitar = (id, familia, hija) => hija.source === 'sia' && (familia.parent.id === id || hija.id === id);
 
 export const papelDeLaRaiz = (familia) => (familia.children.length ? 'padre' : 'sola');
+
+export const sePuedeAbrir = (nodo, id) => nodo.inPhoto && nodo.id !== id;
