@@ -134,3 +134,18 @@ test('añadir al grupo: solo desde la propia y sin nada ya en familia; cuelgan d
     (await comoElena('platform_issue_notes', { p_issue: 'INC000027680004' })).cuerpo.map(({ tag, body }) => [tag, body]),
   ], [['INC000027680010', 'INC000027680010'], ['Elena', 'Elena'], [['RECURRENCIA', 'Recurrente con INC000027680010.'], ['ANTECEDENTES', 'Sin antecedentes.']]]);
 });
+
+test('vincular y añadir a una padre que no tiene nadie: la padre y las que entran pasan a quien lo hace; agrupar desde una que no es tuya no se deja', async () => {
+  const { comoElena } = await conSesiones(nuevasCuentas());
+  const notas = { p_recurrence: 'Recurrente.', p_background: 'Sin antecedentes.' };
+  const vinculada = await comoElena('platform_join_recurrence', { ...notas, p_issue: 'INC000027680012', p_parent: 'INC000027680001' });
+  const anadidas = await comoElena('platform_add_to_group', { ...notas, p_issue: 'INC000027680013', p_parent: 'INC000027680002', p_members: ['INC000027680003'] });
+  const ajena = await comoElena('platform_create_recurrence_group', { p_issue: 'INC000027680006', p_parent: 'INC000027680006', p_members: ['INC000027680006', 'INC000027680004'], p_note: 'x' });
+  const tienen = (await comoElena('platform_issue_claims')).cuerpo.filter(({ issue_id: issue }) => ['INC000027680001', 'INC000027680002', 'INC000027680003', 'INC000027680012'].includes(issue)).map(({ issue_id: issue, user_name: nombre }) => [issue, nombre]).sort();
+  assert.deepEqual([vinculada, anadidas, ajena, tienen], [
+    { status: 200, cuerpo: 'Elena' },
+    { status: 200, cuerpo: 'Elena' },
+    { status: 403, cuerpo: { code: '42501', message: 'Esa issue no es tuya.' } },
+    [['INC000027680001', 'Elena'], ['INC000027680002', 'Elena'], ['INC000027680003', 'Elena'], ['INC000027680012', 'Elena']],
+  ]);
+});
