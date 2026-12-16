@@ -137,6 +137,20 @@ export const agrupar = (estado, yo, { p_issue: issue, p_parent: padre, p_members
   return dato(yo.name);
 };
 
+export const anadirAlGrupo = (estado, yo, { p_issue: issue, p_parent: padre, p_members: miembros, p_recurrence: recurrencia, p_background: antecedentesDelGrupo }) => {
+  if (quienLaTiene(estado, issue) !== yo.id) return NO_ES_TUYA;
+  if (enFamilia(estado, miembros)) return YA_EN_UNA_FAMILIA;
+  estado.enlaces.push(...miembros.map((miembro) => ({ parent_id: padre, child_id: miembro })));
+  const quien = quienLaTiene(estado, padre) ?? yo.id;
+  entregar(estado, padre, quien, yo, null);
+  miembros.forEach((miembro) => {
+    nuevaNota(estado, miembro, yo, { kind: 'note', body: recurrencia, visibility: 'internal', tag: 'RECURRENCIA' });
+    nuevaNota(estado, miembro, yo, { kind: 'note', body: antecedentesDelGrupo, visibility: 'internal', tag: 'ANTECEDENTES' });
+    entregar(estado, miembro, quien, yo, `Recurrencia: pasa con su padre ${padre}.`);
+  });
+  return dato(nombreDe(estado, quien));
+};
+
 export const antecedentes = (estado) => dato(estado.antecedentes);
 
 export const anotarAntecedentes = (estado, yo, { p_issue: issue, p_owner: duena, p_members: miembros, p_body: texto, p_backgrounds: marcadas }) => {

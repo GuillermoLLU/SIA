@@ -39,10 +39,22 @@ test('una suelta abierta del mismo módulo es candidata a grupo; resuelta o en f
 });
 
 test('sin foto ni relaciones, ninguna candidata', () => {
-  assert.deepEqual(candidatasDe(NUEVA, [], [], []), { parents: [], loose: [], history: [] });
+  assert.deepEqual(candidatasDe(NUEVA, [], [], []), { parents: [], loose: [], history: [], group: null });
 });
 
 test('sin módulo, solo las padres abiertas; y nunca ella misma', () => {
   const sinModulo = candidatasDe(issue('INC1', { module: '' }), FOTO, [], []);
   assert.deepEqual([sinModulo.parents.map(({ id }) => id), sinModulo.loose, sinModulo.history, candidatasDe(FOTO[1], FOTO, [], []).parents.map(({ id }) => id)], [['INC2', 'INC10'], [], [], ['INC10']]);
+});
+
+test('el grupo de la issue: la ficha de su padre, sea ella la padre o una hija; sin familia o con la padre fuera de la foto, ninguno', () => {
+  const delSia = [{ parent_id: 'INC1', child_id: 'INC4' }];
+  assert.deepEqual([
+    candidatasDe(FOTO[2], FOTO, [], []).group?.id,
+    candidatasDe(NUEVA, FOTO, delSia, []).group?.children,
+    candidatasDe(FOTO[3], FOTO, delSia, []).group?.id,
+    candidatasDe(NUEVA, FOTO, [], []).group,
+    candidatasDe(FOTO[2], FOTO.slice(2), [], []).group,
+    candidatasDe(issue('INC13'), FOTO, [{ parent_id: 'INC4', child_id: 'INC13' }], [{ issue_id: 'INC4', user_name: 'Luis' }]).group?.holder,
+  ], ['INC2', 1, 'INC1', null, null, 'Luis']);
 });

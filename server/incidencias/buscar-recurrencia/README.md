@@ -5,12 +5,13 @@
 - `parents`: las padres abiertas (Asignada, En curso o Pendiente) de cualquier módulo y centro, para vincularla a un grupo.
 - `loose`: las abiertas del mismo módulo (la categorización de nivel 3) que no están en ninguna familia, para crear un grupo nuevo.
 - `history`: las padres cerradas del mismo módulo y centro, para los antecedentes.
+- `group`: si la issue ya está en un grupo, la ficha de su padre (sea ella misma o la padre de la que cuelga), para añadirle incidencias; si no, `null`.
 
 Sin módulo, solo hay padres abiertas.
 
 | Respuesta | Cuándo |
 |---|---|
-| 200 `{ parents, loose, history }` | Está en la foto |
+| 200 `{ parents, loose, history, group }` | Está en la foto |
 | 404 «No existe.» / «Esa incidencia ya no está en la foto.» | El id no es el de una issue, o ya no está en la foto |
 | 401 / 403 / 423 | Sin sesión, sin la vista Issues o con el candado echado (router) |
 | Estado de la base | La base lo rechaza, con su motivo; 503 si no responde |

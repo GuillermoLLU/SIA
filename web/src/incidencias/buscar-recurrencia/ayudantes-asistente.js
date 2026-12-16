@@ -1,11 +1,11 @@
 import { onEscape } from '../../ui/dialog.js';
 import { esconderError, mostrarError } from '../compartido/ayudantes-ventana.js';
-import { agruparEnElBridge, antecedentesEnElBridge, candidatasDelBridge, sinRecurrenciaEnElBridge, vincularEnElBridge } from './ayudantes-bridge.js';
-import { avisoDeGrupo, avisoDeVinculo } from './ayudantes-reglas.js';
+import { agruparEnElBridge, anadirEnElBridge, antecedentesEnElBridge, candidatasDelBridge, sinRecurrenciaEnElBridge, vincularEnElBridge } from './ayudantes-bridge.js';
+import { avisoDeAnadir, avisoDeGrupo, avisoDeVinculo, pasosDe, primerPaso } from './ayudantes-reglas.js';
 import { marcoHtml } from './ayudantes-marco.js';
 import { pasosHtml } from './ayudantes-pasos.js';
 import { cuerposHtml, pieHtml } from './ayudantes-vista.js';
-import { AVISO_ANTECEDENTES, CUERPO, ELIGE_LA_PADRE, ESCENARIO, FORMULARIO, IR_A_PASO, PASOS, SERIE, SIN_RECURRENCIA, TITULO } from './constantes.js';
+import { AVISO_ANTECEDENTES, CUERPO, ELIGE_LA_PADRE, ESCENARIO, FORMULARIO, IR_A_PASO, SERIE, SIN_RECURRENCIA, TITULO } from './constantes.js';
 
 const marcadas = (f, nombre) => [...f.querySelectorAll(`input[name=${nombre}]:checked`)].map((casilla) => casilla.value);
 
@@ -16,8 +16,9 @@ const pintarPaso = (b, id, paso) => {
   if (!f) return;
   b.visto = Math.max(b.visto, paso);
   f.dataset.paso = String(paso);
-  f.querySelector(TITULO).textContent = PASOS[paso - 1].title;
-  f.querySelector(SERIE).outerHTML = pasosHtml(paso, b.visto, b.guardado);
+  const pasos = pasosDe(b.candidatas.group);
+  f.querySelector(TITULO).textContent = pasos[paso - 1].title;
+  f.querySelector(SERIE).outerHTML = pasosHtml(pasos, paso, b.visto, b.guardado);
   f.querySelectorAll(CUERPO).forEach((cuerpo) => { cuerpo.hidden = cuerpo.dataset.cuerpo !== String(paso); });
   f.querySelector('footer').innerHTML = pieHtml(paso, b.candidatas);
   esconderError(f);
@@ -68,6 +69,15 @@ const agrupar = (b, f) => {
   });
 };
 
+const anadir = (b, f) => {
+  const id = f.dataset.issue;
+  return hacer(b, f, () => anadirEnElBridge(b.api, id, marcadas(f, 'child')), (respuesta) => {
+    b.alCambiar(id, respuesta.family);
+    b.avisar(avisoDeAnadir(respuesta));
+    pintarPaso(b, id, 3);
+  });
+};
+
 const sinRecurrencia = (b, f) => {
   const id = f.dataset.issue;
   return hacer(b, f, () => sinRecurrenciaEnElBridge(b.api, id), () => {
@@ -89,6 +99,7 @@ const terminar = (b, f) => {
 };
 
 const ENVIAR = { 1: vincular, 2: agrupar, 3: terminar };
+const ENVIAR_AL_ANADIR = { 2: anadir, 3: terminar };
 
 export const abrir = async (b, issue, alCerrar) => {
   Object.assign(b, { alCerrar, candidatas: null, padre: null, visto: 1, guardado: false });
@@ -105,8 +116,10 @@ export const abrir = async (b, issue, alCerrar) => {
   }
   const f = formularioDe(b, issue.id);
   if (!f) return;
+  const { group } = b.candidatas;
+  Object.assign(b, { envios: group ? ENVIAR_AL_ANADIR : ENVIAR, guardado: Boolean(group) });
   f.querySelector(ESCENARIO).innerHTML = cuerposHtml(b.candidatas);
-  pintarPaso(b, issue.id, 1);
+  pintarPaso(b, issue.id, primerPaso(group));
 };
 
 export const cerrar = (b) => {
@@ -118,7 +131,7 @@ export const alEnviar = (b, evento) => {
   const f = evento.target.closest(FORMULARIO);
   if (!f) return;
   evento.preventDefault();
-  ENVIAR[f.dataset.paso](b, f);
+  b.envios[f.dataset.paso](b, f);
 };
 
 export const alPulsar = (b, evento) => {

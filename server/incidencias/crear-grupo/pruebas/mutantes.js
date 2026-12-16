@@ -15,5 +15,4 @@ export const MUTANTES = [
   { fichero: F, busca: ' || a.id.localeCompare(b.id)', cambia: '', pruebas: A },
   { fichero: F, busca: '${problema.trim()}', cambia: '${problema}', pruebas: A },
   { fichero: F, busca: "hijas.join(', ')", cambia: "hijas.join(',')", pruebas: A },
-  { fichero: F, busca: 'origenDe(foto.buscar(id))', cambia: "'SGA'", pruebas: A },
 ];

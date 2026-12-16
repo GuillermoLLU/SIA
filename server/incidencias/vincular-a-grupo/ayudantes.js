@@ -1,4 +1,3 @@
-import { origenDe } from '../compartido/ayudantes-origen.js';
 import { claveDe } from '../compartido/ayudantes-notas.js';
 import { ultimaDeCada } from '../compartido/notas-del-metodo.js';
 import { CORTE, MAX_NOTA, SIN_ANTECEDENTES } from './constantes.js';
@@ -11,4 +10,3 @@ export const antecedentesDe = (padre, notasDeLaPadre) => notasDeLaPadre.filter((
 
 export const recortada = (texto) => (texto.length > MAX_NOTA ? `${texto.slice(0, MAX_NOTA - CORTE.length)}${CORTE}` : texto);
 
-export const origenesDe = (foto, ids) => Object.fromEntries(ids.map((id) => [id, origenDe(foto.buscar(id))]));

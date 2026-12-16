@@ -1061,6 +1061,36 @@ exception
   when check_violation then raise exception 'Ese grupo no vale.' using errcode = '23514';
 end $$;
 
+create or replace function public.platform_add_to_group(p_issue text, p_parent text, p_members text[], p_recurrence text, p_background text, p_origins jsonb default '{}'::jsonb) returns text
+language plpgsql security definer set search_path = '' as $$
+declare v_me uuid := platform.require_view('issues'); v_holder uuid; v_id text;
+begin
+  perform platform.require_mine(v_me, p_issue);
+  if cardinality(p_members) is distinct from cardinality(array(select distinct unnest(p_members))) or coalesce(cardinality(p_members), 0) not between 1 and 50 or p_parent = any (p_members) or p_issue = any (p_members) then
+    raise exception 'Esas incidencias no valen.' using errcode = '22023';
+  end if;
+  if exists (select 1 from platform.issue_links l where l.child_id = any (p_members) or l.parent_id = any (p_members)) then
+    raise exception 'Una de ellas ya está en una familia.' using errcode = '22023';
+  end if;
+  insert into platform.issue_links (child_id, parent_id, created_by) select m, p_parent, v_me from unnest(p_members) m;
+  select c.user_id into v_holder from platform.issue_claims c where c.issue_id = p_parent;
+  if v_holder is null then
+    perform platform.hand_over(p_parent, v_me, v_me, null, p_origins ->> p_parent);
+    v_holder := v_me;
+  end if;
+  insert into platform.issue_notes (issue_id, author, body, tag)
+    select m, v_me, btrim(p_recurrence), 'RECURRENCIA' from unnest(p_members) m
+    union all
+    select m, v_me, btrim(p_background), 'ANTECEDENTES' from unnest(p_members) m;
+  foreach v_id in array p_members loop
+    perform platform.hand_over(v_id, v_holder, v_me, 'Recurrencia: pasa con su padre ' || p_parent || '.', p_origins ->> v_id);
+  end loop;
+  return (select u.name from platform.users u where u.id = v_holder);
+exception
+  when unique_violation then raise exception 'Una de ellas ya está en una familia.' using errcode = '23505';
+  when check_violation then raise exception 'Esas incidencias no valen.' using errcode = '23514';
+end $$;
+
 drop function if exists public.platform_issue_backgrounds();
 create function public.platform_issue_backgrounds()
 returns table (owner_id text, background_id text)

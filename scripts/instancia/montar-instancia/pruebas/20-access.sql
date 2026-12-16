@@ -363,7 +363,22 @@ select public.platform_record_background('INC12', 'INC10', array['INC10', 'INC11
 select assert_eq((select string_agg(owner_id || '>' || background_id, ',') from public.platform_issue_backgrounds()), 'INC10>INC20', 'el antecedente queda una vez, en la padre del grupo');
 select assert_eq((select count(*) from public.platform_issue_notes('INC11') where tag = 'ANTECEDENTES'), 1::bigint, 'y la nota en todas las del grupo');
 select t_as(:AD);
-select assert_eq((select count(*) from public.platform_issue_links()), 5::bigint, 'todo Issues ve las relaciones');
+select expect_error($$select public.platform_add_to_group('INC12', 'INC10', array['INC13'], 'r', 'a')$$, 'quien no la tiene no añade al grupo');
+select t_as(:U2);
+select expect_error($$select public.platform_add_to_group('INC12', 'INC10', array[]::text[], 'r', 'a')$$, 'sin ninguna que añadir no se añade');
+select expect_error($$select public.platform_add_to_group('INC12', 'INC10', array['INC13', 'INC13'], 'r', 'a')$$, 'no se añade dos veces la misma');
+select expect_error($$select public.platform_add_to_group('INC12', 'INC10', array['INC10'], 'r', 'a')$$, 'la padre no se añade a su grupo');
+select expect_error($$select public.platform_add_to_group('INC12', 'INC10', array['INC12'], 'r', 'a')$$, 'la que se trata no se añade');
+select expect_error($$select public.platform_add_to_group('INC12', 'INC10', array['INC11'], 'r', 'a')$$, 'una que ya está en una familia no se añade');
+select expect_error($$select public.platform_add_to_group('INC12', 'INC10', array['x; drop'], 'r', 'a')$$, 'solo números de incidencia');
+select expect_error($$select public.platform_add_to_group('INC12', 'INC10', array['INC13'], '  ', 'a')$$, 'sin nota de recurrencia no se añade');
+select expect_error($$select public.platform_add_to_group('INC12', 'INC10', (select array_agg('INC' || (100 + g)) from generate_series(1, 51) g), 'r', 'a')$$, 'como mucho 50 de una vez');
+select assert_eq(public.platform_add_to_group('INC12', 'INC10', array['INC13', 'INC14'], 'Recurrente con INC10.', 'Sin antecedentes.'), 'agente.dos', 'añadir al grupo da quién tiene la padre');
+select assert_eq((select string_agg(parent_id || '>' || child_id, ',' order by child_id) from public.platform_issue_links() where parent_id = 'INC10'), 'INC10>INC11,INC10>INC12,INC10>INC13,INC10>INC14', 'las añadidas cuelgan de la padre del grupo');
+select assert_eq((select string_agg(issue_id || ':' || user_name, ',' order by issue_id) from public.platform_issue_claims() where issue_id in ('INC13', 'INC14')), 'INC13:agente.dos,INC14:agente.dos', 'y pasan a quien tiene la padre');
+select assert_eq((select string_agg(coalesce(tag, kind) || ':' || body, '|' order by id) from public.platform_issue_notes('INC14')), 'RECURRENCIA:Recurrente con INC10.|ANTECEDENTES:Sin antecedentes.|transfer:Recurrencia: pasa con su padre INC10.', 'cada una con sus notas del método y el motivo del traspaso');
+select t_as(:AD);
+select assert_eq((select count(*) from public.platform_issue_links()), 7::bigint, 'todo Issues ve las relaciones');
 select expect_error($$select public.platform_unlink_issues('INC6', 'INC6')$$, 'quien no la tiene no quita la relación');
 select t_as(:U2);
 select expect_error($$select public.platform_unlink_issues('INC6', 'INC5')$$, 'solo se quita una relación de la issue que tratas');
@@ -372,12 +387,14 @@ select expect_error($$select public.platform_unlink_issues('INC8', 'INC6')$$, 'u
 select public.platform_unlink_issues('INC8', 'INC7');
 select public.platform_unlink_issues('INC10', 'INC11');
 select public.platform_unlink_issues('INC10', 'INC12');
+select public.platform_unlink_issues('INC10', 'INC13');
+select public.platform_unlink_issues('INC10', 'INC14');
 select t_as(:AD);
 select public.platform_unlink_issues('INC4', 'INC5');
 select assert_eq((select count(*) from public.platform_issue_links()), 0::bigint, 'sin relaciones');
 select public.platform_release_issue(i) from unnest(array['INC4', 'INC5']) i;
 select t_as(:U2);
-select public.platform_release_issue(i) from unnest(array['INC6', 'INC7', 'INC8', 'INC9', 'INC10', 'INC11', 'INC12']) i;
+select public.platform_release_issue(i) from unnest(array['INC6', 'INC7', 'INC8', 'INC9', 'INC10', 'INC11', 'INC12', 'INC13', 'INC14']) i;
 select assert_eq((select count(*) from public.platform_issue_claims()), 0::bigint, 'todo vuelve a la cola');
 
 -- ── 6a⁴. backlog: asignar y las reglas de priorización ──

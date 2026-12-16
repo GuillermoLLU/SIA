@@ -14,3 +14,4 @@ export const FOTO = {
 };
 export const COGIDAS = [{ issue_id: 'INC5', user_id: 'u-lola', user_name: 'Lola Pérez', claimed_at: '2026-10-28T09:00:00Z' }];
 export const PROBLEMA = 'Las PDA pierden la red al cambiar de muelle.';
+export const ENLACES = [{ parent_id: 'INC2', child_id: 'INC5' }];

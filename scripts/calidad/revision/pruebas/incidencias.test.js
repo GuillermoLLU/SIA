@@ -120,3 +120,16 @@ test('crear un grupo pasa todas a quien lo crea, aunque la padre la tenga otra; 
   assert.equal((await comoElena('platform_issue_notes', { p_issue: 'INC000027680010' })).cuerpo.filter(({ tag }) => tag === 'ANTECEDENTES').length, 2);
   assert.deepEqual((await comoElena('platform_issue_notes', { p_issue: 'INC000027680010' })).cuerpo.filter(({ tag }) => tag === 'RECURRENCIA').map(({ body }) => body), ['Nuevo grupo: etiquetas.']);
 });
+
+test('añadir al grupo: solo desde la propia y sin nada ya en familia; cuelgan de la padre y pasan a quien la tiene, con sus notas', async () => {
+  const { comoElena } = await conSesiones(nuevasCuentas());
+  const notas = { p_parent: 'INC000027680010', p_recurrence: 'Recurrente con INC000027680010.', p_background: 'Sin antecedentes.' };
+  await comoElena('platform_create_recurrence_group', { p_issue: 'INC000027680012', p_parent: 'INC000027680010', p_members: ['INC000027680010', 'INC000027680012'], p_note: 'Nuevo grupo: etiquetas.' });
+  assert.deepEqual([await comoElena('platform_add_to_group', { ...notas, p_issue: 'INC000027680006', p_members: ['INC000027680003'] }), await comoElena('platform_add_to_group', { ...notas, p_issue: 'INC000027680012', p_members: ['INC000027680012'] })], [{ status: 403, cuerpo: { code: '42501', message: 'Esa issue no es tuya.' } }, { status: 400, cuerpo: { code: '22023', message: 'Esa incidencia ya está en una familia.' } }]);
+  assert.deepEqual(await comoElena('platform_add_to_group', { ...notas, p_issue: 'INC000027680012', p_members: ['INC000027680003', 'INC000027680004'] }), { status: 200, cuerpo: 'Elena' });
+  assert.deepEqual([
+    (await comoElena('platform_issue_links')).cuerpo.filter(({ child_id: hija }) => ['INC000027680003', 'INC000027680004'].includes(hija)).map(({ parent_id: padre }) => padre),
+    (await comoElena('platform_issue_claims')).cuerpo.filter(({ issue_id: issue }) => ['INC000027680003', 'INC000027680004'].includes(issue)).map(({ user_name: nombre }) => nombre),
+    (await comoElena('platform_issue_notes', { p_issue: 'INC000027680004' })).cuerpo.map(({ tag, body }) => [tag, body]),
+  ], [['INC000027680010', 'INC000027680010'], ['Elena', 'Elena'], [['RECURRENCIA', 'Recurrente con INC000027680010.'], ['ANTECEDENTES', 'Sin antecedentes.']]]);
+});

@@ -103,6 +103,11 @@ const agrupar = (opciones) => {
   enlaces.push(...p_members.filter((miembro) => miembro !== p_parent).map((miembro) => ({ parent_id: p_parent, child_id: miembro })));
   return { statusCode: 200, data: JSON.stringify(usuario.name) };
 };
+const anadir = (opciones) => {
+  const { p_parent, p_members } = JSON.parse(opciones.body);
+  enlaces.push(...p_members.map((miembro) => ({ parent_id: p_parent, child_id: miembro })));
+  return { statusCode: 200, data: JSON.stringify(usuario.name) };
+};
 const desenlazar = (opciones) => {
   const { p_child } = JSON.parse(opciones.body);
   enlaces.splice(0, enlaces.length, ...enlaces.filter((enlace) => enlace.child_id !== p_child));
@@ -111,6 +116,7 @@ const desenlazar = (opciones) => {
 supabase.intercept({ path: '/rest/v1/rpc/platform_issue_links', method: 'POST' }).reply(200, () => enlaces).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_join_recurrence', method: 'POST' }).reply(vincular).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_create_recurrence_group', method: 'POST' }).reply(agrupar).persist();
+supabase.intercept({ path: '/rest/v1/rpc/platform_add_to_group', method: 'POST' }).reply(anadir).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_unlink_issues', method: 'POST' }).reply(desenlazar).persist();
 const antecedentes = [];
 const anotarAntecedentes = (opciones) => {

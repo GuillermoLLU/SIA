@@ -137,7 +137,7 @@ export const MUTANTES = [
   { fichero: '../origen.js', busca: ' ? ', cambia: ' || true ? ', pruebas: ['./origen.test.js'] },
   { fichero: '../origen.js', busca: 'grupos,', cambia: 'null,', pruebas: ['./origen.test.js'] },
   { fichero: '../origen.js', busca: ' issue)', cambia: ' null)', pruebas: ['./origen.test.js'] },
-  { fichero: '../origen.js', busca: '(id)', cambia: '(null)', pruebas: ['./origen.test.js'] },
+  { fichero: '../origen.js', busca: 'const issue = foto.buscar(id)', cambia: 'const issue = foto.buscar(null)', pruebas: ['./origen.test.js'] },
   { fichero: '../origen.js', busca: 'origenDe(issue) ', cambia: 'origenDe(null) ', pruebas: ['./origen.test.js'] },
   { fichero: '../ayudantes-origen.js', busca: '===', cambia: '!==', pruebas: ['./origen.test.js'] },
   { fichero: '../ayudantes-origen.js', busca: ' || \'', cambia: ' && \'', pruebas: ['./origen.test.js'] },
@@ -336,4 +336,9 @@ export const MUTANTES = [
   { fichero: '../notas-de-sia.js', busca: '.sort((x, y) => x.at.localeCompare(y.at))', cambia: '', pruebas: ['./notas-de-sia.test.js'] },
   { fichero: '../notas-de-sia.js', busca: 'x.at.localeCompare(y.at)', cambia: 'y.at.localeCompare(x.at)', pruebas: ['./notas-de-sia.test.js'] },
   { fichero: '../notas-de-sia.js', busca: '...worklog, ', cambia: '', pruebas: ['./notas-de-sia.test.js'] },
+  { fichero: '../candidatas.js', busca: 'raizDe(issue.id, enlaces)', cambia: 'issue.id', pruebas: ['./candidatas.test.js'] },
+  { fichero: '../candidatas.js', busca: 'otra.id === raiz && padres.has(otra.id)', cambia: 'otra.id === raiz', pruebas: ['./candidatas.test.js'] },
+  { fichero: '../candidatas.js', busca: 'otra.id === raiz && padres.has(otra.id)', cambia: 'padres.has(otra.id)', pruebas: ['./candidatas.test.js'] },
+  { fichero: '../candidatas.js', busca: 'grupo ? deFicha(grupo) : null', cambia: 'null', pruebas: ['./candidatas.test.js'] },
+  { fichero: '../origen.js', busca: 'origenDe(foto.buscar(id))', cambia: "'SGA'", pruebas: ['./origen.test.js'] },
 ];

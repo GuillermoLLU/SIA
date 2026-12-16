@@ -16,5 +16,9 @@ export const MUTANTES = [
   { fichero: F, busca: 'nodo.inPhoto && nodo.id !== id', cambia: 'nodo.id !== id', pruebas: R },
   { fichero: F, busca: 'nodo.inPhoto && nodo.id !== id', cambia: 'nodo.inPhoto', pruebas: R },
   { fichero: F, busca: 'nodo.inPhoto && nodo.id !== id', cambia: 'nodo.inPhoto || nodo.id !== id', pruebas: R },
+  { fichero: F, busca: 'mia && familia !== null', cambia: 'familia !== null', pruebas: R },
+  { fichero: F, busca: 'familia !== null && familia', cambia: 'familia', pruebas: R },
+  { fichero: F, busca: 'familia.children.length > 0', cambia: 'familia.children.length > 1', pruebas: R },
+  { fichero: F, busca: 'familia.children.length > 0', cambia: 'familia.children.length >= 0', pruebas: R },
   { fichero: F, busca: "'padre' : 'sola'", cambia: "'sola' : 'padre'", pruebas: R },
 ];

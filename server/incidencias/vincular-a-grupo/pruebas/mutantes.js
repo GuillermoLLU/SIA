@@ -12,5 +12,4 @@ export const MUTANTES = [
   { fichero: F, busca: 'texto.length > MAX_NOTA', cambia: 'texto.length < MAX_NOTA', pruebas: A },
   { fichero: F, busca: 'MAX_NOTA - CORTE.length', cambia: 'MAX_NOTA', pruebas: A },
   { fichero: F, busca: '${CORTE}`', cambia: '`', pruebas: A },
-  { fichero: F, busca: 'origenDe(foto.buscar(id))', cambia: "'SGA'", pruebas: A },
 ];

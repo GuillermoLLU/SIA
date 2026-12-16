@@ -1,0 +1,9 @@
+export const SIN_GRUPO = 'Esta incidencia no está en un grupo.';
+export const GRUPO_CERRADO = 'La padre del grupo ya no está abierta: no admite más incidencias.';
+export const SIN_MARCADAS = 'Marca al menos una incidencia para añadir al grupo.';
+export const MAX_A_LA_VEZ = 50;
+export const DEMASIADAS = 'Como mucho se añaden 50 incidencias de una vez.';
+export const NO_ANADIBLE = 'Una de las marcadas ya no se puede añadir: vuelve a buscar.';
+export const SIN_ANTECEDENTES = 'Sin antecedentes.';
+export const MAX_NOTA = 4000;
+export const CORTE = ' … (sigue en los antecedentes de la padre)';

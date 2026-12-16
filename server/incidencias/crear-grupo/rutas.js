@@ -2,7 +2,8 @@ import { failed, json, readBody } from '../../shared/http.js';
 import { candidatasDe } from '../compartido/candidatas.js';
 import { ID_DE_ISSUE, NO_ESTA_EN_LA_FOTO, NO_EXISTE } from '../compartido/constantes.js';
 import { leerFamilia } from '../compartido/leer-familia.js';
-import { notaDeGrupo, origenesDe, porCriticidadYEdad, problemaDelGrupo } from './ayudantes.js';
+import { origenesDe } from '../compartido/origen.js';
+import { notaDeGrupo, porCriticidadYEdad, problemaDelGrupo } from './ayudantes.js';
 
 export const rutaCrearGrupo = ({ foto, platform }) => async (req, res, [id], { accessToken }) => {
   if (!ID_DE_ISSUE.test(id)) return json(res, 404, { error: NO_EXISTE });

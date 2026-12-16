@@ -1,4 +1,3 @@
-import { origenDe } from '../compartido/ayudantes-origen.js';
 import { conTexto } from '../compartido/con-texto.js';
 import { CRITICIDAD } from '../compartido/constantes.js';
 import { MAX_PROBLEMA, NO_AGRUPABLE, PROBLEMA_LARGO, SIN_MARCADAS, SIN_PROBLEMA } from './constantes.js';
@@ -15,4 +14,3 @@ export const porCriticidadYEdad = (a, b) => (CRITICIDAD[b.priority] ?? 0) - (CRI
 
 export const notaDeGrupo = (problema, padre, hijas) => `Nuevo grupo de incidencias recurrentes que tratan el problema: ${problema.trim()}. Padre: ${padre}; hijas: ${hijas.join(', ')}.`;
 
-export const origenesDe = (foto, ids) => Object.fromEntries(ids.map((id) => [id, origenDe(foto.buscar(id))]));

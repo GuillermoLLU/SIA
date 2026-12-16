@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { issue } from '../../compartido/pruebas/ayudantes.js';
-import { notaDeGrupo, origenesDe, porCriticidadYEdad, problemaDelGrupo } from '../ayudantes.js';
+import { notaDeGrupo, porCriticidadYEdad, problemaDelGrupo } from '../ayudantes.js';
 
 const SUELTAS = [{ id: 'INC2' }, { id: 'INC3' }];
 
@@ -34,9 +34,4 @@ test('la padre del grupo: la de mayor criticidad, a igualdad la más antigua y, 
 
 test('la nota del grupo: el problema sin espacios a los lados, la padre y las hijas', () => {
   assert.equal(notaDeGrupo('  PDA sin red ', 'INC2', ['INC1', 'INC3']), 'Nuevo grupo de incidencias recurrentes que tratan el problema: PDA sin red. Padre: INC2; hijas: INC1, INC3.');
-});
-
-test('los orígenes de cada incidencia de la foto, para la base', () => {
-  const foto = { buscar: (id) => ({ INC1: issue('INC1'), INC2: issue('INC2', { sisu: true }) })[id] };
-  assert.deepEqual([origenesDe(foto, ['INC1', 'INC2']), origenesDe(foto, [])], [{ INC1: 'SGA', INC2: 'SISU' }, {}]);
 });

@@ -2,7 +2,8 @@ import { failed, json, readBody } from '../../shared/http.js';
 import { candidatasDe } from '../compartido/candidatas.js';
 import { ID_DE_ISSUE, NO_ESTA_EN_LA_FOTO, NO_EXISTE } from '../compartido/constantes.js';
 import { leerFamilia } from '../compartido/leer-familia.js';
-import { antecedentesDe, notaDeRecurrencia, origenesDe, recortada } from './ayudantes.js';
+import { origenesDe } from '../compartido/origen.js';
+import { antecedentesDe, notaDeRecurrencia, recortada } from './ayudantes.js';
 import { NO_VINCULABLE } from './constantes.js';
 
 export const rutaVincularAGrupo = ({ foto, platform }) => async (req, res, [id], { accessToken }) => {

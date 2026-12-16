@@ -10,3 +10,5 @@ export const sePuedeQuitar = (id, familia, hija) => hija.source === 'sia' && (fa
 export const papelDeLaRaiz = (familia) => (familia.children.length ? 'padre' : 'sola');
 
 export const sePuedeAbrir = (nodo, id) => nodo.inPhoto && nodo.id !== id;
+
+export const seBuscaMas = (familia, mia) => mia && familia !== null && familia.children.length > 0;

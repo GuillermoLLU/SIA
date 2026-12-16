@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { marcoHtml } from '../ayudantes-marco.js';
 import { pasosHtml } from '../ayudantes-pasos.js';
 import { cuerposHtml, pieHtml } from '../ayudantes-vista.js';
-import { CANDIDATAS, CERRADA, LOGO, PADRE, SUELTA } from './constantes.js';
+import { PASOS, PASOS_AL_ANADIR } from '../constantes.js';
+import { CANDIDATAS, CERRADA, EN_GRUPO, LOGO, PADRE, SUELTA } from './constantes.js';
 
-const VACIAS = { parents: [], loose: [], history: [] };
+const VACIAS = { parents: [], loose: [], history: [], group: null };
 
 test('el marco: el título del paso 1, su issue escapada, la serie de pasos, el logo mientras busca, lo que queda pendiente, el aviso escondido y Cancelar', () => {
   const html = marcoHtml('INC"1', LOGO);
@@ -16,8 +17,8 @@ test('el marco: el título del paso 1, su issue escapada, la serie de pasos, el 
 });
 
 test('la serie de pasos: cada uno con su número y su nombre; el actual marcado y solo los abiertos se pulsan', () => {
-  assert.equal(pasosHtml(2, 2, false), '<ol class="iss-rec-steps" data-marca="pasos-de-la-recurrencia"><li data-estado="abierto" data-ir-a-paso="1"><i>1</i><span>Vincular a un grupo</span></li><li data-estado="actual" aria-current="step"><i>2</i><span>Crear grupo</span></li><li data-estado="cerrado"><i>3</i><span>Buscar antecedentes</span></li></ol>');
-  assert.match(pasosHtml(3, 3, true), /<li data-estado="hecho"><i>1<\/i>[\s\S]*<li data-estado="hecho"><i>2<\/i>[\s\S]*<li data-estado="actual" aria-current="step"><i>3<\/i><span>Buscar antecedentes<\/span>/);
+  assert.equal(pasosHtml(PASOS, 2, 2, false), '<ol class="iss-rec-steps" data-marca="pasos-de-la-recurrencia"><li data-estado="abierto" data-ir-a-paso="1"><i>1</i><span>Vincular a un grupo</span></li><li data-estado="actual" aria-current="step"><i>2</i><span>Crear grupo</span></li><li data-estado="cerrado"><i>3</i><span>Buscar antecedentes</span></li></ol>');
+  assert.match(pasosHtml(PASOS, 3, 3, true), /<li data-estado="hecho"><i>1<\/i>[\s\S]*<li data-estado="hecho"><i>2<\/i>[\s\S]*<li data-estado="actual" aria-current="step"><i>3<\/i><span>Buscar antecedentes<\/span>/);
 });
 
 test('los cuerpos de los tres pasos, solo el primero a la vista, cada uno con su ayuda y sus candidatas escapadas', () => {
@@ -42,4 +43,13 @@ test('el pie de cada paso: el 1 con Ninguna y Vincular, el 2 con No hay recurren
   assert.equal(pieHtml(2, { parents: [], loose: [SUELTA] }), '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="button" class="lab-btn" data-rec-sin data-marca="sin-recurrencia">No hay recurrencia</button><button type="submit" class="lab-btn primary" data-marca="crear-grupo">Crear grupo</button>');
   assert.equal(pieHtml(3, { parents: [], loose: [], history: [CERRADA] }), '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="submit" class="lab-btn primary" data-marca="terminar">Terminar</button>');
   assert.doesNotMatch(pieHtml(1, VACIAS) + pieHtml(2, VACIAS), /vincular|crear-grupo/);
+});
+
+test('en un grupo, el paso 2 es Añadir al grupo: sus sueltas para marcar, sin problema, Seguir sin añadir y Añadir al grupo', () => {
+  const cuerpos = cuerposHtml(EN_GRUPO);
+  assert.match(cuerpos, /<section class="iss-rec-body" data-cuerpo="2" hidden><p class="iss-rec-help">Marca las incidencias sin relación del mismo módulo que tienen el mismo problema para añadirlas al grupo de INC&lt;9&gt;: serán sus hijas, pasarán a quien tiene la padre y heredarán sus antecedentes\.<\/p>[\s\S]*data-candidata="INC3"/);
+  assert.doesNotMatch(cuerpos, /problema-del-grupo/);
+  assert.equal(pieHtml(2, EN_GRUPO), '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="button" class="lab-btn" data-ir-a-paso="3" data-marca="seguir-sin-anadir">Seguir sin añadir</button><button type="submit" class="lab-btn primary" data-marca="anadir-al-grupo">Añadir al grupo</button>');
+  assert.doesNotMatch(pieHtml(2, { ...EN_GRUPO, loose: [] }), /anadir-al-grupo/);
+  assert.match(pasosHtml(PASOS_AL_ANADIR, 2, 2, true), /<li data-estado="hecho"><i>1<\/i>[\s\S]*<li data-estado="actual" aria-current="step"><i>2<\/i><span>Añadir al grupo<\/span>/);
 });
