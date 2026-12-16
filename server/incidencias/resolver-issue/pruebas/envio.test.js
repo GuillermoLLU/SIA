@@ -12,7 +12,7 @@ test('lo que falta en Remedy: las notas y, en críticas, las suyas; su categorí
 });
 
 test('sin las notas no se resuelve; sin la categoría de Remedy, sí', () => {
-  assert.throws(() => comprobarNotas(issue('INC1'), { initial: {}, recurrence: {}, background: {}, analysis: {} }), { status: 409, message: 'Para escribir la nota de cierre faltan en Remedy: Diagnóstico.' });
+  assert.throws(() => comprobarNotas(issue('INC1'), { initial: {}, recurrence: {}, background: {}, analysis: {} }), { status: 409, message: 'Para escribir la nota de cierre faltan: Diagnóstico.' });
   assert.equal(comprobarEnvio(issue('INC1', { worklog: METODO, category: '' }), COMPLETO), undefined);
   assert.throws(() => comprobarEnvio(issue('INC1', { worklog: undefined }), COMPLETO), { status: 409 });
 });

@@ -29,7 +29,7 @@ export const MUTANTES = [
   { fichero: '../ayudantes.js', busca: ' ? comprobarUnir', cambia: ' && false ? comprobarUnir', pruebas: ['./envio.test.js'] },
   { fichero: '../ayudantes.js', busca: ' ? \'', cambia: ' || true ? \'', pruebas: ['./envio.test.js'] },
   { fichero: '../ayudantes.js', busca: ' ? comprobarUnir', cambia: ' || true ? comprobarUnir', pruebas: ['./envio.test.js'] },
-  { fichero: '../ayudantes.js', busca: '  if (faltan.length) throw conEstado(409, `Para escalar faltan en Remedy: ${faltan.join(\', \')}.`);', cambia: '', pruebas: ['./envio.test.js'] },
+  { fichero: '../ayudantes.js', busca: '  if (faltan.length) throw conEstado(409, `Para escalar faltan: ${faltan.join(\', \')}.`);', cambia: '', pruebas: ['./envio.test.js'] },
   { fichero: '../ayudantes.js', busca: '  if (!conTexto(campos[campos.linked === \'other\' ? \'linkedOther\' : \'linked\'])) throw conEstado(400, \'Falta: el ticket al que unirla.\');', cambia: '', pruebas: ['./envio.test.js'] },
   { fichero: '../ayudantes.js', busca: '  if (!conTexto(campos.comment)) throw conEstado(400, \'Falta: el comentario para el ticket.\');', cambia: '', pruebas: ['./envio.test.js'] },
   { fichero: '../ayudantes.js', busca: '  if (!conTexto(campos.dest) || (campos.dest === \'other\' && !conTexto(campos.destOther))) throw conEstado(400, \'Falta: a qué equipo se escala.\');', cambia: '', pruebas: ['./envio.test.js'] },
