@@ -17,7 +17,7 @@ test('carga el CSV, guarda la foto en su fichero y dice de cuándo es y cuántas
 
 for (const [caso, nombre, cuerpo, respuesta] of [
   ['un fichero que no es .csv', 'issues.txt', csvDe({}), { status: 400, body: { error: 'Elige un fichero .csv.' } }],
-  ['un CSV que no es el de la consulta', 'issues.csv', 'A,B\n1,2\n', { status: 400, body: { error: 'Ese CSV no es el de la consulta de incidencias: le falta INCIDENTNUMBER, SUMMARY, TAGS, PRIORITY, STATUS, STATUSREASON, ASSIGNEE, ASSIGNEDGROUP, REPORTEDDATE, LASTMODIFIEDDATE, LASTRESOLUTIONDATE, NOTES, CATEGORIZATIONTIER1, CATEGORIZATIONTIER2, CATEGORIZATIONTIER3, RESOLUTION, VENDORTICKETNUMBER, CHILDREQUEST, LINKREMEDY, AUDIT_DETAIL, WORKLOG_DETAIL.' } }],
+  ['un CSV que no es el de la consulta', 'issues.csv', 'A,B\n1,2\n', { status: 400, body: { error: 'Ese CSV no es el de la consulta de incidencias: le falta INCIDENTNUMBER, SUMMARY, TAGS, PRIORITY, STATUS, STATUSREASON, ASSIGNEE, ASSIGNEDGROUP, REPORTEDDATE, LASTMODIFIEDDATE, LASTRESOLUTIONDATE, NOTES, CATEGORIZATIONTIER1, CATEGORIZATIONTIER2, CATEGORIZATIONTIER3, RESOLUTION, VENDORTICKETNUMBER, CHILDREQUEST, LINKREMEDY, AUDIT_DETAIL.' } }],
   ['un CSV sin incidencias del grupo', 'issues.csv', csvDe({ ASSIGNEDGROUP: 'OTRO' }), { status: 400, body: { error: 'Ese CSV no tiene incidencias del grupo AYS SOPORTE.' } }],
 ]) {
   test(`${caso} se rechaza y no guarda nada`, async (t) => {

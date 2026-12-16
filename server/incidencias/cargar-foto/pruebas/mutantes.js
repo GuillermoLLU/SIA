@@ -62,7 +62,7 @@ export const MUTANTES = [
   { fichero: '../ayudantes-issue.js', busca: 'fila.CATEGORIZATIONTIER2', cambia: 'null', pruebas: ['./issue.test.js'] },
   { fichero: '../ayudantes-issue.js', busca: '(Boolean).', cambia: '(null).', pruebas: ['./issue.test.js'] },
   { fichero: '../ayudantes-issue.js', busca: 'fila.AUDIT_DETAIL', cambia: 'null', pruebas: ['./issue.test.js'] },
-  { fichero: '../ayudantes-issue.js', busca: 'fila.WORKLOG_DETAIL', cambia: 'null', pruebas: ['./issue.test.js'] },
+  { fichero: '../ayudantes-issue.js', busca: 'notasDeTrabajo(fila.WORKLOG_DETAIL)', cambia: 'notasDeTrabajo(null)', pruebas: ['./issue.test.js'] },
   { fichero: '../ayudantes-issue.js', busca: 'fila.INCIDENTNUMBER', cambia: 'null', pruebas: ['./issue.test.js'] },
   { fichero: '../ayudantes-issue.js', busca: ' resumen ?', cambia: ' null ?', pruebas: ['./issue.test.js'] },
   { fichero: '../ayudantes-issue.js', busca: 'fila.PRIORITY', cambia: 'null', pruebas: ['./issue.test.js'] },
@@ -169,4 +169,6 @@ export const MUTANTES = [
   { fichero: '../ayudantes-issue.js', busca: "fila.PRODUCTCATEGORIZATIONTIER3 ?? ''", cambia: "''", pruebas: ['./issue.test.js'] },
   { fichero: '../ayudantes-issue.js', busca: "fila.PRODUCTNAME ?? ''", cambia: "fila.PRODUCTNAME && ''", pruebas: ['./issue.test.js'] },
   { fichero: '../ayudantes-issue.js', busca: "fila.PRODUCTNAME ?? ''", cambia: "''", pruebas: ['./issue.test.js'] },
+  { fichero: '../ayudantes-issue.js', busca: "'WORKLOG_DETAIL' in fila ?", cambia: 'true ?', pruebas: ['./issue.test.js'] },
+  { fichero: '../ayudantes-issue.js', busca: "'WORKLOG_DETAIL' in fila ?", cambia: 'false ?', pruebas: ['./issue.test.js'] },
 ];

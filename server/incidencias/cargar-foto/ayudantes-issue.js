@@ -42,6 +42,6 @@ export const issueDe = (fila) => {
     related: fila.CHILDREQUEST,
     link: fila.LINKREMEDY,
     changes: cambiosDeEstado(fila.AUDIT_DETAIL),
-    worklog: notasDeTrabajo(fila.WORKLOG_DETAIL),
+    worklog: 'WORKLOG_DETAIL' in fila ? notasDeTrabajo(fila.WORKLOG_DETAIL) : undefined,
   };
 };

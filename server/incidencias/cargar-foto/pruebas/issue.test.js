@@ -69,3 +69,8 @@ for (const [texto, largo] of [['x[RESOLUCION] '.padEnd(1001, 'x'), 1000], ['[RES
 test('la categoría, por niveles', () => assert.deepEqual([issueDe(fila({ CATEGORIZATIONTIER1: 'ECOM', CATEGORIZATIONTIER2: 'ZARA', CATEGORIZATIONTIER3: 'EWMS' })).category, issueDe(fila({ CATEGORIZATIONTIER2: 'ZARA' })).category, issueDe(fila()).category], ['ECOM › ZARA › EWMS', 'ZARA', '']));
 
 test('un CSV sin el tipo ni la categorización de producto se carga igual: quedan vacíos', () => assert.deepEqual([issueDe(fila()).service, issueDe(fila()).product], ['', { warehouse: '', sga: '', system: '', name: '' }]));
+
+test('sin la columna de las notas de trabajo, la issue no trae notas de Remedy (ni vacías); con la columna vacía, ninguna', () => {
+  const { WORKLOG_DETAIL, ...sinNotas } = fila();
+  assert.deepEqual(['worklog' in issueDe(sinNotas), issueDe(sinNotas).worklog, issueDe(fila({ WORKLOG_DETAIL })).worklog], [true, undefined, []]);
+});
