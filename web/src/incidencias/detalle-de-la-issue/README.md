@@ -4,8 +4,9 @@ La pestaña Detalle de la pantalla de trabajo de una issue, la que sale al abrir
 
 - **Lo que dice el centro**, con la fecha en que se reportó; sin descripción, «Sin descripción.».
 - **La resolución en Remedy**, solo si la trae.
-- **La ficha:** categoría, grupo, responsable en Remedy («Nadie en Remedy» si no lo tiene), cuándo se reportó, su último cambio y, si lo tiene, el ticket del proveedor.
-- **El historial:** cada cambio de estado de Remedy con su hora, de qué estado a cuál (solo el nuevo si no había otro o no cambia); sin cambios, lo dice.
+- **La ficha:** categoría, grupo, responsable (el técnico que la tiene cogida en SIA, que da el bridge en `claimedBy`; «Nadie en SIA» si no la tiene nadie, aunque tenga responsable en Remedy), cuándo se reportó, su último cambio y, si lo tiene, el ticket del proveedor.
+
+No enseña el historial de estados de Remedy: la persona decidió quitarlo del ticket.
 
 ## Cómo se invoca
 
@@ -13,14 +14,14 @@ La pestaña Detalle de la pantalla de trabajo de una issue, la que sale al abrir
 
 ## De qué depende
 
-- Compartido de incidencias ([compartido](../compartido/)): los nombres de los estados (`constantes.js`), la fecha (`ayudantes-fechas.js`) y los estilos de los subtítulos (`subtitulo.css`) y de la caja de un texto largo (`caja-de-texto.css`).
+- Compartido de incidencias ([compartido](../compartido/)): la fecha (`ayudantes-fechas.js`) y los estilos de los subtítulos (`subtitulo.css`) y de la caja de un texto largo (`caja-de-texto.css`).
 - Compartido global: `ui/html.js` (`esc`).
-- Compartido global, solo en las pruebas: en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) y `ayudantes-marcas.js` (`conMarca`), con la foto de una issue tuya con dos cambios de estado en el workspace del bridge.
+- Compartido global, solo en las pruebas: en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) y `ayudantes-marcas.js` (`conMarca`), con la foto de una issue con otro responsable en Remedy, cogida por ti en SIA, en el workspace del bridge.
 
-La lógica pura (`ayudantes-reglas.js`: el nombre de un estado) lleva unitarias y mutantes; la de la fecha, en el compartido; lo demás, unitarias de lo que pinta.
+No toma decisiones propias, así que no lleva lógica pura ni mutantes; la fecha la da el compartido; lo que pinta lleva unitarias.
 
-Las pruebas encuentran el historial por su marca `data-marca` (`historial`) y la pestaña por su `data-wpanel`. El e2e no mira textos.
+Las pruebas encuentran el responsable por su marca `data-marca` (`responsable`) y la pestaña por su `data-wpanel`. El e2e, como prueba de la pieza dueña, comprueba el nombre del responsable.
 
 ## Estilos
 
-`detalle-de-la-issue.css`: la ficha y el historial en dos columnas (una sola en pantallas estrechas), y cada paso del historial con su hora. La lista de la ficha (`.iss-kv`) la usa también el panel del Backlog ([ver-issue-del-backlog](../ver-issue-del-backlog/)), que lleva su copia; ninguno de los dos la refina, así que las copias no se pisan. Los subtítulos (`.iss-sub` con `.iss-low`) y las cajas de texto (`.iss-notes`) vienen del compartido de incidencias (`compartido/subtitulo.css` y `compartido/caja-de-texto.css`).
+`detalle-de-la-issue.css`: la lista de la ficha, en una columna en pantallas estrechas. La lista de la ficha (`.iss-kv`) la usa también el panel del Backlog ([ver-issue-del-backlog](../ver-issue-del-backlog/)), que lleva su copia; ninguno de los dos la refina, así que las copias no se pisan. Los subtítulos (`.iss-sub` con `.iss-low`) y las cajas de texto (`.iss-notes`) vienen del compartido de incidencias (`compartido/subtitulo.css` y `compartido/caja-de-texto.css`).
