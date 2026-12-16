@@ -16,8 +16,12 @@ test('Resolver una issue mía de la mesa: los cuatro textos, la categoría que p
   assert.equal(await pagina.inputValue('[data-cat-search]'), 'ALMACENAMIENTO');
   assert.equal((await borradorCuando(pedir, (borrador) => borrador?.category === 'ALMACENAMIENTO'))?.suggested, 'ALMACENAMIENTO');
   await pagina.click('[data-cat-search]');
+  assert.equal(await pagina.isVisible(`[data-pick-opt="ALMACENAMIENTO"] ${conMarca('recomendada')}`), true);
   await pagina.click('[data-pick-opt="NO ANALIZADA"]');
   assert.equal(await pagina.inputValue('[data-cat-search]'), 'NO ANALIZADA');
+  await pagina.click('[data-cat-search]');
+  assert.equal(await pagina.isVisible(`[data-pick-opt="ALMACENAMIENTO"] ${conMarca('recomendada')}`), false);
+  await pagina.click('[data-pick-opt="NO ANALIZADA"]');
   await pagina.click('[data-generate]');
   await pagina.waitForSelector(`[data-unanalyzed] ${conMarca('aviso-de-lo-que-falta')}`);
   await pagina.click('[name="unanalyzed"][value="sin-logs"]');

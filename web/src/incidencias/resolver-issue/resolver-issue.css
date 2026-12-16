@@ -104,6 +104,7 @@ a.rv-id:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .rv-cat-suggestion { font-size: 12px; line-height: 16px; color: var(--text-low); }
 .rv-cat-badge { margin-left: 8px; padding: 1px 6px; font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--iss-ok); background: color-mix(in srgb, var(--iss-ok) 12%, transparent); }
 .rv-cat-suggestion .rv-cat-badge { margin: 0 6px 0 0; }
+.rv-gen-row:has(> [data-cat-suggestion][hidden]) .rv-cat-badge { display: none; }
 .rv-unanalyzed { position: relative; display: flex; flex-direction: column; gap: 6px; width: 100%; margin: 0; padding: 0; border: 0; }
 .rv-unanalyzed legend { margin-bottom: 4px; padding: 0; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-low); }
 .rv-unanalyzed label { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; font-size: 13px; color: var(--text); background: var(--bg); border: 1px solid var(--border); cursor: pointer; }

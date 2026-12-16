@@ -6,7 +6,7 @@ import { ESTILO_DEL_PDF, FASES_DE_CIERRE, IDIOMAS, PRODUCTO, RECOMENDADA, RELLEN
 
 const idiomasHtml = (guardado) => `<fieldset class="iss-lang"><legend>Idioma del mensaje</legend>${IDIOMAS.map((idioma) => `<label><input type="radio" name="lang" value="${idioma.key}"${(guardado?.lang ?? 'es') === idioma.key ? ' checked' : ''} /><span>${idioma.label}</span></label>`).join('')}</fieldset>`;
 
-export const insigniaHtml = () => `<em class="rv-cat-badge" data-marca="recomendada">${RECOMENDADA}</em>`;
+const insigniaHtml = () => `<em class="rv-cat-badge" data-marca="recomendada">${RECOMENDADA}</em>`;
 
 const opcionHtml = (categoria, elegida, sugerida) => `<li role="option" data-pick-opt="${esc(categoria.id)}" aria-selected="${categoria.id === elegida}">${esc(categoria.label)}${categoria.id === sugerida ? insigniaHtml() : ''}</li>`;
 
