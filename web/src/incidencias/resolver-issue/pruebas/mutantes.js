@@ -238,8 +238,6 @@ export const MUTANTES = [
   { fichero: '../ayudantes-reglas.js', busca: 'SIN_ANALIZAR && !conTexto(valores.unanalyzed)', cambia: 'SIN_ANALIZAR || !conTexto(valores.unanalyzed)', pruebas: ['./reglas.test.js'] },
   { fichero: '../ayudantes-reglas.js', busca: '!conTexto(valores.unanalyzed)', cambia: 'conTexto(valores.unanalyzed)', pruebas: ['./reglas.test.js'] },
   { fichero: '../ayudantes-reglas.js', busca: 'conTexto(valores.unanalyzed)', cambia: 'conTexto(valores.category)', pruebas: ['./reglas.test.js'] },
-  { fichero: '../ayudantes-reglas.js', busca: '(porque ? `', cambia: '(!porque ? `', pruebas: ['./reglas.test.js'] },
-  { fichero: '../ayudantes-reglas.js', busca: '${SUGERIDA} · ${porque}`', cambia: '${SUGERIDA}`', pruebas: ['./reglas.test.js'] },
   { fichero: '../ayudantes-reglas.js', busca: 'Boolean(guardado?.category) && ', cambia: '', pruebas: ['./reglas.test.js'] },
   { fichero: '../ayudantes-reglas.js', busca: 'guardado.category === guardado.suggested', cambia: 'guardado.category !== guardado.suggested', pruebas: ['./reglas.test.js'] },
   { fichero: '../ayudantes-reglas.js', busca: 'Boolean(guardado?.category) &&', cambia: 'Boolean(guardado?.category) ||', pruebas: ['./reglas.test.js'] },

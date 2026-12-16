@@ -1,14 +1,16 @@
 import { esc } from '../../ui/html.js';
 import { loaderHtml } from '../../ui/loader.js';
-import { etiquetaDeCategoria, fasesPara, pesoDe, resumenDe, saludo, sigueSugerida, textoDeSugerida } from './ayudantes-reglas.js';
+import { etiquetaDeCategoria, fasesPara, pesoDe, resumenDe, saludo, sigueSugerida } from './ayudantes-reglas.js';
 import { DESHACER, FICHERO, IMAGEN, PDF, ZIP } from './constantes-iconos.js';
-import { ESTILO_DEL_PDF, FASES_DE_CIERRE, IDIOMAS, PRODUCTO, RELLENO, SIN_ANALIZAR, TEXTOS_DEL_INFORME } from './constantes.js';
+import { ESTILO_DEL_PDF, FASES_DE_CIERRE, IDIOMAS, PRODUCTO, RECOMENDADA, RELLENO, SIN_ANALIZAR, TEXTOS_DEL_INFORME } from './constantes.js';
 
 const idiomasHtml = (guardado) => `<fieldset class="iss-lang"><legend>Idioma del mensaje</legend>${IDIOMAS.map((idioma) => `<label><input type="radio" name="lang" value="${idioma.key}"${(guardado?.lang ?? 'es') === idioma.key ? ' checked' : ''} /><span>${idioma.label}</span></label>`).join('')}</fieldset>`;
 
-const opcionHtml = (categoria, elegida) => `<li role="option" data-pick-opt="${esc(categoria.id)}" aria-selected="${categoria.id === elegida}">${esc(categoria.label)}</li>`;
+export const insigniaHtml = () => `<em class="rv-cat-badge" data-marca="recomendada">${RECOMENDADA}</em>`;
 
-const avisoDeLaSugeridaHtml = (guardado, sugerida) => `<small class="rv-cat-suggestion" data-cat-suggestion aria-live="polite"${sugerida ? ` data-state="suggested">${esc(textoDeSugerida(guardado.why))}` : ' hidden>'}</small>`;
+const opcionHtml = (categoria, elegida, sugerida) => `<li role="option" data-pick-opt="${esc(categoria.id)}" aria-selected="${categoria.id === elegida}">${esc(categoria.label)}${categoria.id === sugerida ? insigniaHtml() : ''}</li>`;
+
+const avisoDeLaSugeridaHtml = (guardado, sugerida) => `<small class="rv-cat-suggestion" data-cat-suggestion aria-live="polite"${sugerida ? ` data-state="suggested">${insigniaHtml()}${esc(guardado.why)}` : ' hidden>'}</small>`;
 
 export const selectorDeCategoria = (categorias, guardado) => {
   const elegida = guardado?.category ?? '';
@@ -19,7 +21,7 @@ export const selectorDeCategoria = (categorias, guardado) => {
                   <input type="hidden" name="suggested" value="${esc(sugerida ? guardado.suggested : '')}" />
                   <input type="hidden" name="why" value="${esc(sugerida ? guardado.why : '')}" />
                   <input type="text" class="pick-btn" id="iss-f-category" data-cat-search data-pick-btn data-pick-label role="combobox" aria-expanded="false" aria-controls="rv-cat-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Busca o elige la categoría" value="${esc(etiquetaDeCategoria(categorias, elegida))}" />
-                  <ul class="pick-list" id="rv-cat-list" role="listbox" hidden>${categorias.map((categoria) => opcionHtml(categoria, elegida)).join('')}<li class="rv-catbox-none" role="presentation" hidden>Ninguna categoría coincide</li></ul>
+                  <ul class="pick-list" id="rv-cat-list" role="listbox" hidden>${categorias.map((categoria) => opcionHtml(categoria, elegida, sugerida && guardado.suggested)).join('')}<li class="rv-catbox-none" role="presentation" hidden>Ninguna categoría coincide</li></ul>
                 </div>${avisoDeLaSugeridaHtml(guardado, sugerida)}</div>`;
 };
 

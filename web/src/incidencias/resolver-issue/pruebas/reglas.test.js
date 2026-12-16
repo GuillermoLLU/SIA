@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calidadDe, esBreve, categoriasQueCasan, corta, dejaElInforme, etiquetaDeCategoria, etiquetaDeImagen, faltaElMotivo, faltaEnElPaso, sigueSugerida, textoDeSugerida, fasesPara, imagenesDelTexto, localCorta, pasoDondeSeguir, pesoDe, resumenDe, saludo, sinImagen } from '../ayudantes-reglas.js';
+import { calidadDe, esBreve, categoriasQueCasan, corta, dejaElInforme, etiquetaDeCategoria, etiquetaDeImagen, faltaElMotivo, faltaEnElPaso, sigueSugerida, fasesPara, imagenesDelTexto, localCorta, pasoDondeSeguir, pesoDe, resumenDe, saludo, sinImagen } from '../ayudantes-reglas.js';
 import { CATEGORIAS, COMPLETO, COMPROBADO, CON_RESOLUCION, IMAGENES, MITAD } from './constantes.js';
 
 test('lo que falta para salir de cada paso: el primer campo vacío o solo con espacios; el informe pide la categoría', () => {
@@ -111,10 +111,6 @@ for (const [valores, falta] of [
 ]) {
   test(`${JSON.stringify(valores)}: ${falta ? 'falta' : 'no falta'} por qué no se analizó`, () => assert.equal(faltaElMotivo(valores), falta));
 }
-
-test('el texto de la sugerida: con su porqué, si lo tiene', () => {
-  assert.deepEqual([textoDeSugerida('Cae el DB2.'), textoDeSugerida(''), textoDeSugerida(undefined)], ['Sugerida por SIA · Cae el DB2.', 'Sugerida por SIA', 'Sugerida por SIA']);
-});
 
 for (const [guardado, sigue] of [
   [{ category: 'BBDD', suggested: 'BBDD' }, true],

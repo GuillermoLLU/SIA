@@ -6,12 +6,13 @@ import { E2E } from '../../../ui/pruebas/constantes.js';
 import { abrirResolver, borradorCuando, conCopilotFalso, contar, escribirYSeguir, ponerFoto } from './ayudantes-e2e.js';
 import { NOTA_E2E, PREGUNTA_E2E, QUIEN_RESUELVE } from './constantes.js';
 
-test('Resolver una issue mía de la mesa: los cuatro textos, la categoría que propone SIA ya elegida, cambiada en el informe por NO ANALIZADA, que pide por qué, y, con doble clic, se resuelve una sola vez', E2E, async (t) => {
+test('Resolver una issue mía de la mesa: los cuatro textos, la categoría que propone SIA ya elegida y marcada como recomendada, cambiada en el informe por NO ANALIZADA, que pide por qué, y, con doble clic, se resuelve una sola vez', E2E, async (t) => {
   const { pagina, pedir, errores } = await abrirSia(t, { usuario: QUIEN_RESUELVE, entorno: (casa) => ({ ...ponerFoto(casa), ...conCopilotFalso(casa) }) });
   await abrirResolver(pagina);
   await escribirYSeguir(pagina, 'note', NOTA_E2E);
   for (const campo of ['what', 'how', 'prevent']) await escribirYSeguir(pagina, campo, PREGUNTA_E2E);
   await pagina.waitForSelector('[data-cat-suggestion][data-state="suggested"]');
+  assert.equal(await pagina.isVisible(`[data-cat-suggestion] ${conMarca('recomendada')}`), true);
   assert.equal(await pagina.inputValue('[data-cat-search]'), 'ALMACENAMIENTO');
   assert.equal((await borradorCuando(pedir, (borrador) => borrador?.category === 'ALMACENAMIENTO'))?.suggested, 'ALMACENAMIENTO');
   await pagina.click('[data-cat-search]');

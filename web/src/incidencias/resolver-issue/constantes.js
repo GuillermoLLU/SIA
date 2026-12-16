@@ -62,6 +62,6 @@ export const SIN_ANALIZAR = 'NO ANALIZADA';
 export const FALTA_EL_MOTIVO = 'Elige por qué no se analizó';
 export const PRODUCTO = [['warehouse', 'Almacén'], ['sga', 'SGA físico'], ['system', 'Sistema'], ['name', 'Producto']];
 export const PROPONIENDO = 'SIA está proponiendo una categoría…';
-export const SUGERIDA = 'Sugerida por SIA';
+export const RECOMENDADA = 'Recomendada';
 export const SIN_PROPUESTA = 'Sin propuesta de SIA';
 export const PROPUESTA_FALLIDA = { category: null, reason: 'No se ha podido pedir.' };
