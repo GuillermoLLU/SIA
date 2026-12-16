@@ -6,18 +6,25 @@ import { ANA, DEL_EQUIPO } from '../../compartido/pruebas/constantes.js';
 import { rutaResolverIssue } from '../rutas.js';
 import { COMPLETO, METODO } from './constantes.js';
 
-test('se resuelve, aún sin enviar nada a Remedy: queda apuntada la categoría confirmada y el borrador deja de hacer falta', async (t) => {
+test('se resuelve, aún sin enviar nada a Remedy: se apunta en la base la categoría confirmada y el borrador deja de hacer falta', async (t) => {
   const borradores = borradoresEn(t);
   borradores.prepare("INSERT INTO resolve_drafts (user_id, issue_id, at) VALUES (?, 'INC1', 'ayer')").run(ANA.id);
   borradores.prepare("INSERT INTO resolve_draft_images (user_id, issue_id, n, name, data) VALUES (?, 'INC1', 1, 'a', CAST('x' AS BLOB))").run(ANA.id);
   borradores.prepare("INSERT INTO resolve_drafts (user_id, issue_id, at) VALUES ('otra', 'INC1', 'ayer')").run();
-  const url = await servirComo(t, rutaResolverIssue({ foto: fotoCon(t, [issue('INC1', { assignee: 'ANA LOPEZ', worklog: METODO })]), platform: plataformaFalsa({ platform_issue_claims: [], platform_issue_notes: [] }), borradores }));
+  const platform = plataformaFalsa({ platform_issue_claims: [], platform_issue_notes: [] });
+  const url = await servirComo(t, rutaResolverIssue({ foto: fotoCon(t, [issue('INC1', { assignee: 'ANA LOPEZ', worklog: METODO })]), platform, borradores }));
   assert.deepEqual(await pedir(`${url}/INC1/resolve`, 'POST', COMPLETO), { status: 200, body: { ok: true, sent: false } });
   assert.deepEqual([borradores.prepare('SELECT user_id FROM resolve_drafts').all().map(({ user_id }) => user_id), borradores.prepare('SELECT COUNT(*) AS n FROM resolve_draft_images').get().n], [['otra'], 0]);
-  const { category, user_id: quien, at } = borradores.prepare('SELECT * FROM resolved_categories').get();
-  assert.deepEqual([category, quien, Number.isNaN(Date.parse(at))], ['BUG DEL SISTEMA', ANA.id, false]);
-  assert.deepEqual(await pedir(`${url}/INC1/resolve`, 'POST', { ...COMPLETO, category: 'BBDD' }), { status: 200, body: { ok: true, sent: false } });
-  assert.deepEqual(borradores.prepare('SELECT category FROM resolved_categories').all().map(({ category: otra }) => otra), ['BBDD']);
+  assert.deepEqual(platform.llamadas.at(-1), ['jwt-de-ana', 'platform_close_issue', { p_issue: 'INC1', p_category: 'BUG DEL SISTEMA' }]);
+});
+
+test('si la base no apunta la categoría de cierre, no se resuelve y el borrador se queda', async (t) => {
+  const borradores = borradoresEn(t);
+  borradores.prepare("INSERT INTO resolve_drafts (user_id, issue_id, at) VALUES (?, 'INC1', 'ayer')").run(ANA.id);
+  const platform = plataformaFalsa({ platform_issue_claims: [], platform_issue_notes: [], platform_close_issue: () => Promise.reject(Object.assign(new Error('Sin conexión.'), { status: 503 })) });
+  const url = await servirComo(t, rutaResolverIssue({ foto: fotoCon(t, [issue('INC1', { assignee: 'ANA LOPEZ', worklog: METODO })]), platform, borradores }));
+  assert.deepEqual(await pedir(`${url}/INC1/resolve`, 'POST', COMPLETO), { status: 503, body: { error: 'Sin conexión.' } });
+  assert.equal(borradores.prepare('SELECT COUNT(*) AS n FROM resolve_drafts').get().n, 1);
 });
 
 test('sin BBDD de borradores también se resuelve', async (t) => {
@@ -47,7 +54,7 @@ for (const [caso, ruta, issues, cuerpo, respuesta] of [
 test('con las notas del método escritas en SIA, se resuelve', async (t) => {
   const platform = plataformaFalsa({ platform_issue_claims: [], platform_issue_notes: ['SITUACION INICIAL', 'RECURRENCIA', 'ANTECEDENTES', 'ANALISIS', 'DIAGNOSTICO'].map((tag) => ({ ...DEL_EQUIPO, tag })) });
   const url = await servirComo(t, rutaResolverIssue({ foto: fotoCon(t, [issue('INC1', { assignee: 'ANA LOPEZ' })]), platform, borradores: null }));
-  assert.deepEqual([await pedir(`${url}/INC1/resolve`, 'POST', COMPLETO), platform.llamadas.at(-1).slice(1)], [{ status: 200, body: { ok: true, sent: false } }, ['platform_issue_notes', { p_issue: 'INC1' }]]);
+  assert.deepEqual([await pedir(`${url}/INC1/resolve`, 'POST', COMPLETO), platform.llamadas.map((llamada) => llamada.slice(1)).slice(-2)], [{ status: 200, body: { ok: true, sent: false } }, [['platform_issue_notes', { p_issue: 'INC1' }], ['platform_close_issue', { p_issue: 'INC1', p_category: 'BUG DEL SISTEMA' }]]]);
 });
 
 test('una petición se resuelve con una categoría de petición, y NO ANALIZADA, diciendo por qué', async (t) => {

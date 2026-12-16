@@ -7,3 +7,4 @@ export const NOTAS = [
   { issue_id: 'INC1', id: 7, author_id: 'u1', author_name: 'Ana', kind: 'transfer', body: 'Lleva dos llamadas.', created_at: '2026-10-29T09:00:00.000Z', edited_at: null },
   { issue_id: 'INC1', id: 8, author_id: 'u2', author_name: 'Luis', kind: 'note', body: 'El centro confirma.', created_at: '2026-10-29T10:00:00+00:00', edited_at: '2026-10-29T10:30:00+00:00' },
 ];
+export const CIERRE = [{ category: 'BBDD', author_name: 'Luis Gil', closed_at: '2026-12-15T10:00:00Z' }];

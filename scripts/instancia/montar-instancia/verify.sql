@@ -16,7 +16,7 @@ expected (proname) as (values
   ('platform_list_audit'), ('platform_issue_claims'), ('platform_claim_next_issue'), ('platform_release_issue'), ('platform_my_issue_events'), ('platform_issue_teammates'),
   ('platform_transfer_issue'), ('platform_issue_events'), ('platform_issue_notes'), ('platform_add_issue_note'), ('platform_edit_issue_note'), ('platform_my_transfers'),
   ('platform_list_rules'), ('platform_save_rule'), ('platform_delete_rule'),
-  ('platform_assign_issue'), ('platform_take_issue')
+  ('platform_assign_issue'), ('platform_take_issue'), ('platform_close_issue'), ('platform_issue_closing')
 ),
 tables as (
   select c.relname, c.relrowsecurity
@@ -24,8 +24,8 @@ tables as (
   where n.nspname = 'platform' and c.relkind = 'r'
 ),
 checks (orden, comprobacion, ok, detalle) as (
-  select 1, 'Las 10 tablas existen en el esquema privado platform',
-    (select count(*) from tables where relname in ('roles', 'users', 'knowledge_bases', 'knowledge_grants', 'person_keys', 'audit_log', 'issue_claims', 'issue_events', 'issue_notes', 'priority_rules')) = 10,
+  select 1, 'Las 11 tablas existen en el esquema privado platform',
+    (select count(*) from tables where relname in ('roles', 'users', 'knowledge_bases', 'knowledge_grants', 'person_keys', 'audit_log', 'issue_claims', 'issue_events', 'issue_notes', 'issue_closings', 'priority_rules')) = 11,
     (select string_agg(relname, ', ' order by relname) from tables)
   union all
   select 2, 'No hay funciones platform_* fuera de la API',

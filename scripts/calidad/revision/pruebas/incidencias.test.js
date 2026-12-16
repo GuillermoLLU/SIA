@@ -88,3 +88,11 @@ test('las notas: la privada solo la ve quien la escribe y solo él la edita', as
   const [editada] = (await comoLuis('platform_issue_notes', { p_issue: 'INC1' })).cuerpo;
   assert.deepEqual([editada.body, typeof editada.edited_at], ['Revisado otra vez', 'string']);
 });
+
+test('la categoría de cierre confirmada: sin resolver, ninguna; al resolver, la de quien resuelve, y al volver a resolver, la última, para todos', async () => {
+  const { comoElena, comoLuis } = await conSesiones(nuevasCuentas());
+  const antes = (await comoLuis('platform_issue_closing', { p_issue: 'INC1' })).cuerpo;
+  assert.deepEqual([antes, await comoElena('platform_close_issue', { p_issue: 'INC1', p_category: 'BBDD' }), await comoLuis('platform_close_issue', { p_issue: 'INC1', p_category: 'USUARIOS' })], [[], { status: 204, cuerpo: null }, { status: 204, cuerpo: null }]);
+  const [{ category, author_name: autor, closed_at: cuando }] = (await comoElena('platform_issue_closing', { p_issue: 'INC1' })).cuerpo;
+  assert.deepEqual([category, autor, Number.isNaN(Date.parse(cuando)), (await comoElena('platform_issue_closing', { p_issue: 'INC2' })).cuerpo], ['USUARIOS', 'Luis', false, []]);
+});

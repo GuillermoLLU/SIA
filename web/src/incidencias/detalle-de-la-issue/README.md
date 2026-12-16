@@ -19,7 +19,7 @@ La pestaña Detalle de la pantalla de trabajo de una issue, la que sale al abrir
 
 La lógica pura (`ayudantes-reglas.js`: el nombre de un estado) lleva unitarias y mutantes; la de la fecha, en el compartido; lo demás, unitarias de lo que pinta.
 
-Las pruebas encuentran el historial, el tipo de incidencia y su aviso por su marca `data-marca` (`historial`, `tipo-de-incidencia` y `cambiar-en-remedy`) y la pestaña por su `data-wpanel`. El e2e de la issue resuelta deja la categoría confirmada en la BBDD local del bridge antes de arrancarlo.
+Las pruebas encuentran el historial, el tipo de incidencia y su aviso por su marca `data-marca` (`historial`, `tipo-de-incidencia` y `cambiar-en-remedy`) y la pestaña por su `data-wpanel`. El e2e de la issue resuelta hace que la base falsa devuelva la categoría confirmada (`SIA_E2E_CIERRE`).
 
 ## Estilos
 
