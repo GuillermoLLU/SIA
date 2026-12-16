@@ -8,6 +8,7 @@ export const CUERPO = '[data-cuerpo]';
 export const PASOS = [{ n: 1, title: 'Vincular a un grupo' }, { n: 2, title: 'Crear grupo' }, { n: 3, title: 'Buscar antecedentes' }];
 export const PASOS_AL_ANADIR = [{ n: 1, title: 'Vincular a un grupo' }, { n: 2, title: 'Añadir al grupo' }, { n: 3, title: 'Buscar antecedentes' }];
 export const CANCELAR = '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button>';
+export const PIE_DE_ANTECEDENTES = '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="submit" class="lab-btn primary" data-marca="terminar">Terminar</button>';
 export const SEGUIR_SIN_ANADIR = '<button type="button" class="lab-btn" data-ir-a-paso="3" data-marca="seguir-sin-anadir">Seguir sin añadir</button>';
 export const NINGUNA = '<button type="button" class="lab-btn" data-ir-a-paso="2" data-marca="ninguna">Ninguna</button>';
 export const PENDIENTE = 'Se guarda en SIA. El estado en Remedy, la unión al escalado de Jira y las notas en Remedy quedan pendientes hasta conectarlos.';

@@ -2,7 +2,7 @@
 
 Las ventanas de las acciones de una issue: abrir la de la acción que se elige, con la issue que toca, y cerrarla.
 
-- **Desde la pantalla de trabajo:** al elegir una acción de la issue abierta, cierra la ventana que hubiera y abre la suya: Resolver, Escalar, Dividir, la Llamada, Contactar con el centro, Traspasar, Reclamar respuesta, Reasignar o, desde Relaciones, Buscar recurrencia. Abrir WAR-ROOM solo avisa de que aún no está disponible.
+- **Desde la pantalla de trabajo:** al elegir una acción de la issue abierta, cierra la ventana que hubiera y abre la suya: Resolver, Escalar, Dividir, la Llamada, Contactar con el centro, Traspasar, Reclamar respuesta, Reasignar o, desde Relaciones, Buscar recurrencia (en una nueva, el asistente para buscarla; debajo del grafo de un grupo, el mismo asistente para añadirle incidencias, con su `anadir`). Abrir WAR-ROOM solo avisa de que aún no está disponible.
 - **Desde Seguimiento:** «Traspasar» de una de Mías abre el traspaso de esa issue de tu mesa, y «Reasignar» de uno de Equipo, la reasignación de ese escalado.
 - **Desde la tarjeta Hoy:** «Traspasar» abre el traspaso de varias issues con la mesa.
 - **Desde los datos de la issue:** pulsar la criticidad abre el cambio de criticidad de la issue abierta.

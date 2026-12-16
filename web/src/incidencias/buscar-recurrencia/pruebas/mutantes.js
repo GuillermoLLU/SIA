@@ -20,8 +20,6 @@ export const MUTANTES = [
   { fichero: F, busca: "added.length === 1 ?", cambia: "added.length !== 1 ?", pruebas: R },
   { fichero: F, busca: 'Añadidas ${added.length} incidencias', cambia: 'Añadidas  incidencias', pruebas: R },
   { fichero: F, busca: 'al grupo, en la mesa de ${holder}', cambia: 'al grupo, en la mesa de ', pruebas: R },
-  { fichero: F, busca: '(grupo ? PASOS_AL_ANADIR : PASOS)', cambia: '(grupo ? PASOS : PASOS_AL_ANADIR)', pruebas: R },
-  { fichero: F, busca: '(grupo ? 2 : 1)', cambia: '(grupo ? 1 : 2)', pruebas: R },
   { fichero: P, busca: '/recurrence/add`', cambia: '/recurrence`', pruebas: B },
   { fichero: P, busca: 'body: { children: hijas }', cambia: 'body: {}', pruebas: B },
   { fichero: P, busca: 'body: { parent: padre }', cambia: 'body: {}', pruebas: B },

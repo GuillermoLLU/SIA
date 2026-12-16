@@ -8,7 +8,7 @@ La pestaña Relaciones de la pantalla de trabajo de una issue: la familia de la 
 - **Sola con antecedentes** (sin familia, pero con antecedentes anotados): ella como raíz, sin la marca de padre, y su rama de antecedentes.
 - **Sin familia** y sin el botón (no es tuya o ya no es nueva): dice que no está relacionada con ninguna.
 
-Lo que hacen «Buscar recurrencia» y Quitar es de [buscar-recurrencia](../buscar-recurrencia/) (que abre [abrir-las-acciones](../abrir-las-acciones/) por su `data-act="recurrence"`) y de [quitar-relacion](../quitar-relacion/); esta feature solo pinta sus botones, con su issue (y, en Quitar, su hija) en sus `data-*`.
+Lo que hacen «Buscar recurrencia» y Quitar es de [buscar-recurrencia](../buscar-recurrencia/) (que abre [abrir-las-acciones](../abrir-las-acciones/) por su `data-act`: `recurrence` en una nueva, para buscar recurrencia, y `recurrence-add` debajo del grafo, para añadir al grupo) y de [quitar-relacion](../quitar-relacion/); esta feature solo pinta sus botones, con su issue (y, en Quitar, su hija) en sus `data-*`.
 
 ## Cómo se invoca
 
@@ -30,7 +30,7 @@ Los nodos de la familia no llevan `data-id` y un clic no abre nada; los que se p
 
 La lógica pura (`ayudantes-reglas.js`: el estado y el centro de un nodo, el papel de la raíz, si se puede quitar una relación, si un nodo se puede abrir y si se puede buscar más en el grupo) lleva unitarias y mutantes; abrir con doble clic, unitarias con el DOM simulado y el e2e; lo que pinta (`ayudantes-familia.js`, `ayudantes-contenido.js`, `ayudantes-arbol.js`, `ayudantes-tronco.js`, `ayudantes-antecedentes.js`, `ayudantes-hija.js` y `ayudantes-nodo.js`), unitarias, y repintar, unitarias con el DOM simulado.
 
-Las pruebas encuentran la familia, el grafo, sus antecedentes y su vacío por su marca `data-marca` (`familia`, `arbol`, `antecedentes`, `sin-familia`), cada nodo por su `data-nodo`, su papel (`data-papel`: `padre`, `sola`, `hija` o `antecedente`) y la marca de la que se trata (`data-actual`), «Buscar recurrencia» por su marca (`buscar-recurrencia`) o su `data-act`, Quitar por `data-quitar-relacion`, los nodos que se abren por `data-abrir` y la pestaña por su `data-wtab` y su `data-wpanel`. El e2e no mira textos.
+Las pruebas encuentran la familia, el grafo, sus antecedentes y su vacío por su marca `data-marca` (`familia`, `arbol`, `antecedentes`, `sin-familia`), cada nodo por su `data-nodo`, su papel (`data-papel`: `padre`, `sola`, `hija` o `antecedente`) y la marca de la que se trata (`data-actual`), «Buscar recurrencia» por su marca (`buscar-recurrencia` en una nueva y `buscar-mas` debajo del grafo) o su `data-act`, Quitar por `data-quitar-relacion`, los nodos que se abren por `data-abrir` y la pestaña por su `data-wtab` y su `data-wpanel`. El e2e no mira textos.
 
 ## Estilos
 

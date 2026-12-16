@@ -18,5 +18,6 @@ export const ABRE = {
   priority: ['abre', 'criticidad', ISSUE, 'cerrar'],
   chase: ['abre', 'reclamacion', ISSUE, 'cerrar'],
   recurrence: ['abre', 'recurrencia', ISSUE, 'cerrar'],
+  'recurrence-add': ['anade', 'recurrencia', ISSUE, 'cerrar'],
   reassign: ['abre', 'reasignacion', { ...ISSUE, owner: 'Lola' }, 'cerrar'],
 };

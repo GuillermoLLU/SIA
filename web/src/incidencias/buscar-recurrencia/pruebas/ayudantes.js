@@ -5,7 +5,7 @@ import { redFalsa } from '../../../ui/pruebas/ayudantes-red.js';
 import { crearBusquedaDeRecurrencia } from '../buscar-recurrencia.js';
 import { API_BASE, HTML, ID, LOGO, RUTAS } from './constantes.js';
 
-export const montar = async (t, { rutas = {} } = {}) => {
+export const montar = async (t, { rutas = {}, abrirCon = 'abrir' } = {}) => {
   conDom(t, HTML);
   const llamadas = redFalsa(t, { ...RUTAS, ...rutas });
   const raiz = document.querySelector(conMarca('mesa'));
@@ -22,7 +22,7 @@ export const montar = async (t, { rutas = {} } = {}) => {
     alCambiar: (issue, familia) => sucesos.push(['cambiada', issue, familia]),
     alAbrirPadre: (padre) => sucesos.push(['padre', padre]),
   });
-  busqueda.abrir({ id: ID }, cerrarVentana);
+  busqueda[abrirCon]({ id: ID }, cerrarVentana);
   await asentar();
   return {
     raiz,

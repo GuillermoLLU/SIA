@@ -1,11 +1,11 @@
 import { onEscape } from '../../ui/dialog.js';
 import { esconderError, mostrarError } from '../compartido/ayudantes-ventana.js';
 import { agruparEnElBridge, anadirEnElBridge, antecedentesEnElBridge, candidatasDelBridge, sinRecurrenciaEnElBridge, vincularEnElBridge } from './ayudantes-bridge.js';
-import { avisoDeAnadir, avisoDeGrupo, avisoDeVinculo, pasosDe, primerPaso } from './ayudantes-reglas.js';
+import { avisoDeAnadir, avisoDeGrupo, avisoDeVinculo } from './ayudantes-reglas.js';
 import { marcoHtml } from './ayudantes-marco.js';
 import { pasosHtml } from './ayudantes-pasos.js';
-import { cuerposHtml, pieHtml } from './ayudantes-vista.js';
-import { AVISO_ANTECEDENTES, CUERPO, ELIGE_LA_PADRE, ESCENARIO, FORMULARIO, IR_A_PASO, SERIE, SIN_RECURRENCIA, TITULO } from './constantes.js';
+import { cuerposAlAnadirHtml, cuerposHtml, pieAlAnadirHtml, pieHtml } from './ayudantes-vista.js';
+import { AVISO_ANTECEDENTES, CUERPO, ELIGE_LA_PADRE, ESCENARIO, FORMULARIO, IR_A_PASO, PASOS, PASOS_AL_ANADIR, SERIE, SIN_RECURRENCIA, TITULO } from './constantes.js';
 
 const marcadas = (f, nombre) => [...f.querySelectorAll(`input[name=${nombre}]:checked`)].map((casilla) => casilla.value);
 
@@ -16,11 +16,10 @@ const pintarPaso = (b, id, paso) => {
   if (!f) return;
   b.visto = Math.max(b.visto, paso);
   f.dataset.paso = String(paso);
-  const pasos = pasosDe(b.candidatas.group);
-  f.querySelector(TITULO).textContent = pasos[paso - 1].title;
-  f.querySelector(SERIE).outerHTML = pasosHtml(pasos, paso, b.visto, b.guardado);
+  f.querySelector(TITULO).textContent = b.modo.pasos[paso - 1].title;
+  f.querySelector(SERIE).outerHTML = pasosHtml(b.modo.pasos, paso, b.visto, b.guardado);
   f.querySelectorAll(CUERPO).forEach((cuerpo) => { cuerpo.hidden = cuerpo.dataset.cuerpo !== String(paso); });
-  f.querySelector('footer').innerHTML = pieHtml(paso, b.candidatas);
+  f.querySelector('footer').innerHTML = b.modo.pie(paso, b.candidatas);
   esconderError(f);
 };
 
@@ -98,11 +97,8 @@ const terminar = (b, f) => {
   });
 };
 
-const ENVIAR = { 1: vincular, 2: agrupar, 3: terminar };
-const ENVIAR_AL_ANADIR = { 2: anadir, 3: terminar };
-
-export const abrir = async (b, issue, alCerrar) => {
-  Object.assign(b, { alCerrar, candidatas: null, padre: null, visto: 1, guardado: false });
+const empezar = async (b, issue, alCerrar, modo) => {
+  Object.assign(b, { alCerrar, modo, candidatas: null, padre: null, visto: modo.primero, guardado: modo.guardado });
   b.raiz.insertAdjacentHTML('beforeend', `<div class="iss-modal" data-marca="ventana-de-la-recurrencia">${marcoHtml(issue.id, b.logo)}</div>`);
   b.alEscape = onEscape(alCerrar);
   try {
@@ -116,11 +112,13 @@ export const abrir = async (b, issue, alCerrar) => {
   }
   const f = formularioDe(b, issue.id);
   if (!f) return;
-  const { group } = b.candidatas;
-  Object.assign(b, { envios: group ? ENVIAR_AL_ANADIR : ENVIAR, guardado: Boolean(group) });
-  f.querySelector(ESCENARIO).innerHTML = cuerposHtml(b.candidatas);
-  pintarPaso(b, issue.id, primerPaso(group));
+  f.querySelector(ESCENARIO).innerHTML = modo.cuerpos(b.candidatas);
+  pintarPaso(b, issue.id, modo.primero);
 };
+
+export const abrir = (b, issue, alCerrar) => empezar(b, issue, alCerrar, { pasos: PASOS, cuerpos: cuerposHtml, pie: pieHtml, envios: { 1: vincular, 2: agrupar, 3: terminar }, primero: 1, guardado: false });
+
+export const abrirParaAnadir = (b, issue, alCerrar) => empezar(b, issue, alCerrar, { pasos: PASOS_AL_ANADIR, cuerpos: cuerposAlAnadirHtml, pie: pieAlAnadirHtml, envios: { 2: anadir, 3: terminar }, primero: 2, guardado: true });
 
 export const cerrar = (b) => {
   b.alEscape?.();
@@ -131,7 +129,7 @@ export const alEnviar = (b, evento) => {
   const f = evento.target.closest(FORMULARIO);
   if (!f) return;
   evento.preventDefault();
-  b.envios[f.dataset.paso](b, f);
+  b.modo.envios[f.dataset.paso](b, f);
 };
 
 export const alPulsar = (b, evento) => {

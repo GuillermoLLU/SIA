@@ -62,8 +62,8 @@ test('Buscar recurrencia en una tuya que ya está en un grupo: el botón sale de
   const { pagina, errores } = await abrirSia(t, { usuario: QUIEN_BUSCA, entorno: conGrupo, cogidas: COGIDAS });
   await pagina.click('[data-list="doing"] [data-id="INC5"]');
   await pagina.click('[data-wtab="related"]');
-  await pagina.waitForSelector(`${conMarca('arbol')} ~ * ${conMarca('buscar-recurrencia')}`);
-  await pagina.click(conMarca('buscar-recurrencia'));
+  await pagina.waitForSelector(`${conMarca('arbol')} ~ * ${conMarca('buscar-mas')}`);
+  await pagina.click(conMarca('buscar-mas'));
   await enPaso(pagina, 2);
   const sueltas = await candidatasDe(pagina);
   const enviados = enviadosA(pagina);

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { marcoHtml } from '../ayudantes-marco.js';
 import { pasosHtml } from '../ayudantes-pasos.js';
-import { cuerposHtml, pieHtml } from '../ayudantes-vista.js';
+import { cuerposAlAnadirHtml, cuerposHtml, pieAlAnadirHtml, pieHtml } from '../ayudantes-vista.js';
 import { PASOS, PASOS_AL_ANADIR } from '../constantes.js';
 import { CANDIDATAS, CERRADA, EN_GRUPO, LOGO, PADRE, SUELTA } from './constantes.js';
 
@@ -45,11 +45,15 @@ test('el pie de cada paso: el 1 con Ninguna y Vincular, el 2 con No hay recurren
   assert.doesNotMatch(pieHtml(1, VACIAS) + pieHtml(2, VACIAS), /vincular|crear-grupo/);
 });
 
-test('en un grupo, el paso 2 es Añadir al grupo: sus sueltas para marcar, sin problema, Seguir sin añadir y Añadir al grupo', () => {
-  const cuerpos = cuerposHtml(EN_GRUPO);
+test('al añadir al grupo, los cuerpos son el 2, con sus sueltas para marcar y sin problema, y el 3; el pie, Seguir sin añadir y Añadir al grupo, y luego Terminar', () => {
+  const cuerpos = cuerposAlAnadirHtml(EN_GRUPO);
+  assert.deepEqual([...cuerpos.matchAll(/data-cuerpo="(\d)"/g)].map(([, paso]) => paso), ['2', '3']);
   assert.match(cuerpos, /<section class="iss-rec-body" data-cuerpo="2" hidden><p class="iss-rec-help">Marca las incidencias sin relación del mismo módulo que tienen el mismo problema para añadirlas al grupo de INC&lt;9&gt;: serán sus hijas, pasarán a quien tiene la padre y heredarán sus antecedentes\.<\/p>[\s\S]*data-candidata="INC3"/);
   assert.doesNotMatch(cuerpos, /problema-del-grupo/);
-  assert.equal(pieHtml(2, EN_GRUPO), '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="button" class="lab-btn" data-ir-a-paso="3" data-marca="seguir-sin-anadir">Seguir sin añadir</button><button type="submit" class="lab-btn primary" data-marca="anadir-al-grupo">Añadir al grupo</button>');
-  assert.doesNotMatch(pieHtml(2, { ...EN_GRUPO, loose: [] }), /anadir-al-grupo/);
+  assert.equal(pieAlAnadirHtml(3, EN_GRUPO), pieHtml(3, EN_GRUPO));
+  assert.match(cuerposAlAnadirHtml({ ...EN_GRUPO, group: null }), /al grupo de : serán/);
+  assert.equal(pieAlAnadirHtml(2, EN_GRUPO), '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="button" class="lab-btn" data-ir-a-paso="3" data-marca="seguir-sin-anadir">Seguir sin añadir</button><button type="submit" class="lab-btn primary" data-marca="anadir-al-grupo">Añadir al grupo</button>');
+  assert.doesNotMatch(pieAlAnadirHtml(2, { ...EN_GRUPO, loose: [] }), /anadir-al-grupo/);
+  assert.doesNotMatch(cuerposHtml(EN_GRUPO) + pieHtml(2, EN_GRUPO), /anadir-al-grupo|añadirlas al grupo/);
   assert.match(pasosHtml(PASOS_AL_ANADIR, 2, 2, true), /<li data-estado="hecho"><i>1<\/i>[\s\S]*<li data-estado="actual" aria-current="step"><i>2<\/i><span>Añadir al grupo<\/span>/);
 });

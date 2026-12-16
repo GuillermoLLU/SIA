@@ -29,9 +29,9 @@ test('repintar cambia solo la familia de la issue que se pidió, ya como suya: c
   const { raiz, relacionadas } = montar(t);
   raiz.innerHTML = `<div data-marca="panel">${relacionadas.html(ISSUE, null, true, true)}</div>`;
   relacionadas.repintar('INC7', FAMILIA);
-  assert.deepEqual([raiz.querySelectorAll('[data-nodo]').length, raiz.querySelectorAll(conMarca('buscar-recurrencia')).length, raiz.querySelector(conMarca('familia')).classList.contains('is-solo')], [3, 1, false]);
+  assert.deepEqual([raiz.querySelectorAll('[data-nodo]').length, raiz.querySelectorAll(conMarca('buscar-recurrencia')).length, raiz.querySelectorAll(conMarca('buscar-mas')).length, raiz.querySelector(conMarca('familia')).classList.contains('is-solo')], [3, 0, 1, false]);
   relacionadas.repintar('INC7', null);
-  assert.deepEqual([raiz.querySelectorAll('[data-nodo]').length, raiz.querySelectorAll(conMarca('sin-familia')).length, raiz.querySelectorAll(conMarca('buscar-recurrencia')).length], [0, 1, 0]);
+  assert.deepEqual([raiz.querySelectorAll('[data-nodo]').length, raiz.querySelectorAll(conMarca('sin-familia')).length, raiz.querySelectorAll(conMarca('buscar-mas')).length], [0, 1, 0]);
 });
 
 test('repintar la familia de otra issue, o sin la pestaña pintada, no toca nada', (t) => {
