@@ -299,6 +299,7 @@ export const MUTANTES = [
   { fichero: '../ayudantes-candidatas.js', busca: 'otra.module === issue.module', cambia: 'otra.module !== issue.module', pruebas: ['./candidatas.test.js'] },
   { fichero: '../ayudantes-candidatas.js', busca: ' && otra.id !== issue.id', cambia: '', pruebas: ['./candidatas.test.js'] },
   { fichero: '../ayudantes-candidatas.js', busca: 'hijasDe(issue.id, enlaces).length', cambia: '0', pruebas: ['./candidatas.test.js'] },
+  { fichero: '../ayudantes-candidatas.js', busca: 'notes: issue.notes', cambia: "notes: ''", pruebas: ['./candidatas.test.js'] },
   { fichero: '../ayudantes-candidatas.js', busca: '?.key ?? null', cambia: '?.key', pruebas: ['./candidatas.test.js'] },
   { fichero: '../ayudantes-candidatas.js', busca: 'jiraKey(issue.vendorTicket)', cambia: 'jiraKey(null)', pruebas: ['./candidatas.test.js'] },
   { fichero: '../ayudantes-candidatas.js', busca: 'cogida.issue_id === issue.id', cambia: 'cogida.issue_id !== issue.id', pruebas: ['./candidatas.test.js'] },

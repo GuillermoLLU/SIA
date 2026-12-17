@@ -23,9 +23,9 @@ test('del mismo módulo: otra con el mismo nivel 3; sin módulo, ninguna', () =>
   assert.deepEqual([delMismoModulo(NUEVA)(issue('INC2', { module: 'EWMS' })), delMismoModulo(NUEVA)(issue('INC2', { module: 'OTRO' })), delMismoModulo(NUEVA)(NUEVA), delMismoModulo(issue('INC1', { module: '' }))(issue('INC2', { module: '' })), delMismoModulo(issue('INC1', {}))(issue('INC2', {}))], [true, false, false, false, false]);
 });
 
-test('la ficha de una candidata: lo suyo, cuántas hijas tiene, su Jira y quién la tiene', () => {
+test('la ficha de una candidata: lo suyo con sus notas, cuántas hijas tiene, su Jira y quién la tiene', () => {
   const enlaces = [{ padre: 'INC2', hija: 'INC3' }, { padre: 'INC2', hija: 'INC4' }];
-  assert.deepEqual(ficha(FOTO[1], enlaces, [{ issue_id: 'INC2', user_name: 'Luis' }]), { id: 'INC2', status: 'PENDING', center: '100537', text: 'PDA sin red', priority: 'MEDIUM', reported: '2026-10-02 10:00', children: 2, jira: 'SGAEWMSAP-4410', holder: 'Luis' });
+  assert.deepEqual(ficha(FOTO[1], enlaces, [{ issue_id: 'INC2', user_name: 'Luis' }]), { id: 'INC2', status: 'PENDING', center: '100537', text: 'PDA sin red', notes: 'No va', priority: 'MEDIUM', reported: '2026-10-02 10:00', children: 2, jira: 'SGAEWMSAP-4410', holder: 'Luis' });
   assert.deepEqual([ficha(NUEVA, [], []).children, ficha(NUEVA, [], []).jira, ficha(NUEVA, [], [{ issue_id: 'INC9', user_name: 'Luis' }]).holder], [0, null, null]);
 });
 

@@ -8,6 +8,7 @@ export const ficha = (issue, enlaces, cogidas) => ({
   status: issue.status,
   center: issue.center,
   text: issue.text,
+  notes: issue.notes,
   priority: issue.priority,
   reported: issue.reported,
   children: hijasDe(issue.id, enlaces).length,
