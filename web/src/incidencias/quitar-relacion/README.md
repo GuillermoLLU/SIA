@@ -6,7 +6,7 @@ Al pulsarla, la papelera se apaga (así que no se pide ni se quita dos veces aun
 
 ## Cómo se invoca
 
-`crearQuitar(raiz, { api, dialogos, avisar, avisarDelFallo, alQuitar })` no devuelve nada. La composición (`web/src/main.js`) la crea al montar la mesa con el cliente del bridge, los diálogos de la app (`ui/dialog.js`, para la confirmación), el aviso de la app, su aviso en rojo y, en `alQuitar(id, familia)`, el `repintar` de [ver-relacionadas](../ver-relacionadas/). La feature escucha en la raíz de la mesa el clic en Quitar, que lleva consigo el id de su issue y el de la hija.
+`crearQuitar(raiz, { api, dialogos, avisar, avisarDelFallo, alQuitar })` no devuelve nada. La composición (`web/src/main.js`) la crea al montar la mesa con el cliente del bridge, los diálogos de la app (`ui/dialog.js`, para la confirmación), el aviso de la app, su aviso en rojo y, en `alQuitar(id, familia)`, el `repintar` de [ver-relacionadas](../ver-relacionadas/). La feature escucha en la raíz de la mesa el clic en la papelera, que lleva consigo el id de su issue y el de la hija.
 
 ## De qué depende
 
