@@ -245,7 +245,7 @@ test('en el paso 2, el botón negro dice No hay recurrencia hasta marcar una y e
   assert.deepEqual([...sinMarcar, ...marcada, ...visibles(m, 'sin-recurrencia', 'crear-grupo')], [true, false, false, true, true, false]);
 });
 
-test('en el paso 3, el botón negro dice Sin antecedentes hasta marcar uno y entonces Terminar; sin marcar, termina sin antecedentes', async (t) => {
+test('en el paso 3, el botón negro dice Sin antecedentes hasta marcar uno y entonces Vincular; sin marcar, termina sin antecedentes', async (t) => {
   const m = await montar(t);
   clicar(m.boton('ninguna'));
   clicar(m.boton('sin-recurrencia'));

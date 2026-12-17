@@ -31,9 +31,9 @@ test('sin sueltas ni antecedentes, lo dicen; sin grupo, el texto no nombra ningu
   assert.match(html, /al grupo de : serán/);
 });
 
-test('los botones, en negro el de sin marcar y escondido el de con marca: en el 2, Seguir sin añadir y Añadir al grupo (sin sueltas, sin él); en el 3, Sin antecedentes y Terminar (sin cerradas, sin él)', () => {
+test('los botones, en negro el de sin marcar y escondido el de con marca: en el 2, Seguir sin añadir y Añadir al grupo (sin sueltas, sin él); en el 3, Sin antecedentes y Vincular (sin cerradas, sin él)', () => {
   assert.equal(pieHtml(2, { loose: [SUELTA], history: [] }), '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="button" class="lab-btn primary" data-ir-a-paso="3" data-sin-marcar data-marca="seguir-sin-anadir">Seguir sin añadir</button><button type="button" class="lab-btn primary" data-anadir data-con-marca data-marca="anadir-al-grupo" hidden>Añadir al grupo</button>');
   assert.equal(pieHtml(2, { loose: [], history: [] }), '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="button" class="lab-btn primary" data-ir-a-paso="3" data-sin-marcar data-marca="seguir-sin-anadir">Seguir sin añadir</button>');
-  assert.equal(pieHtml(3, { loose: [], history: [CERRADA] }), '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="button" class="lab-btn primary" data-terminar data-sin-marcar data-marca="sin-antecedentes">Sin antecedentes</button><button type="button" class="lab-btn primary" data-terminar data-con-marca data-marca="terminar" hidden>Terminar</button>');
+  assert.equal(pieHtml(3, { loose: [], history: [CERRADA] }), '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="button" class="lab-btn primary" data-terminar data-sin-marcar data-marca="sin-antecedentes">Sin antecedentes</button><button type="button" class="lab-btn primary" data-terminar data-con-marca data-marca="terminar" hidden>Vincular</button>');
   assert.equal(pieHtml(3, { loose: [], history: [] }), '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="button" class="lab-btn primary" data-terminar data-sin-marcar data-marca="sin-antecedentes">Sin antecedentes</button>');
 });

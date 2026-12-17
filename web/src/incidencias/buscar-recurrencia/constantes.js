@@ -13,7 +13,7 @@ export const VINCULAR = '<button type="submit" class="lab-btn primary" data-con-
 export const NO_HAY_RECURRENCIA = '<button type="button" class="lab-btn primary" data-rec-sin data-sin-marcar data-marca="sin-recurrencia">No hay recurrencia</button>';
 export const CREAR_GRUPO = '<button type="submit" class="lab-btn primary" data-con-marca data-marca="crear-grupo" hidden>Crear grupo</button>';
 export const NINGUN_ANTECEDENTE = '<button type="submit" class="lab-btn primary" data-sin-marcar data-marca="sin-antecedentes">Sin antecedentes</button>';
-export const TERMINAR = '<button type="submit" class="lab-btn primary" data-con-marca data-marca="terminar" hidden>Terminar</button>';
+export const TERMINAR = '<button type="submit" class="lab-btn primary" data-con-marca data-marca="terminar" hidden>Vincular</button>';
 export const SIN_MARCAR = '[data-sin-marcar]';
 export const CON_MARCA = '[data-con-marca]';
 export const FICHA_DE_PADRE = '[data-cuerpo="1"] .iss-rec-item';

@@ -12,7 +12,7 @@ export const CANCELAR = '<button type="button" class="lab-btn" data-act-cancel>C
 export const SEGUIR_SIN_ANADIR = '<button type="button" class="lab-btn primary" data-ir-a-paso="3" data-sin-marcar data-marca="seguir-sin-anadir">Seguir sin añadir</button>';
 export const BOTON_DE_ANADIR = '<button type="button" class="lab-btn primary" data-anadir data-con-marca data-marca="anadir-al-grupo" hidden>Añadir al grupo</button>';
 export const NINGUN_ANTECEDENTE = '<button type="button" class="lab-btn primary" data-terminar data-sin-marcar data-marca="sin-antecedentes">Sin antecedentes</button>';
-export const BOTON_DE_TERMINAR = '<button type="button" class="lab-btn primary" data-terminar data-con-marca data-marca="terminar" hidden>Terminar</button>';
+export const BOTON_DE_TERMINAR = '<button type="button" class="lab-btn primary" data-terminar data-con-marca data-marca="terminar" hidden>Vincular</button>';
 export const SIN_MARCAR = '[data-sin-marcar]';
 export const CON_MARCA = '[data-con-marca]';
 export const PENDIENTE = 'Se guarda en SIA. El estado en Remedy, la unión al escalado de Jira y las notas en Remedy quedan pendientes hasta conectarlos.';

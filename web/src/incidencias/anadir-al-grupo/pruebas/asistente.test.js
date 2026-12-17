@@ -162,7 +162,7 @@ test('en el 2, el botón negro dice Seguir sin añadir hasta marcar una y entonc
   assert.deepEqual([...sinMarcar, ...marcada, ...visibles(m, 'seguir-sin-anadir', 'anadir-al-grupo')], [true, false, false, true, true, false]);
 });
 
-test('en el 3, el botón negro dice Sin antecedentes hasta marcar uno y entonces Terminar; Sin antecedentes termina sin ninguno', async (t) => {
+test('en el 3, el botón negro dice Sin antecedentes hasta marcar uno y entonces Vincular; Sin antecedentes termina sin ninguno', async (t) => {
   const m = await montar(t, { primerPaso: 3 });
   const sinMarcar = visibles(m, 'sin-antecedentes', 'terminar');
   cambiar(m, 'INC6', true);
