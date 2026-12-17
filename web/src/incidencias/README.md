@@ -41,7 +41,7 @@ La mitad web del dominio incidencias: las issues del servicio que trabaja el equ
 | [atender-llamada](atender-llamada/) | «Llamada de un centro»: buscar cualquier incidencia por su número, ver su detalle y sus últimas notas, cambiar su criticidad, ver a quién está escalada y dejar lo que se habló como llamada atendida | La mesa → la tarjeta «Llamada de un centro», bajo «Hoy» |
 | [reclamar-en-la-llamada](reclamar-en-la-llamada/) | Reclamar al tercero de una issue escalada en mitad de la llamada; de momento solo avisa de que el Jira y la nota en Remedy quedan pendientes | La mesa → «Llamada de un centro» → una issue pendiente → «Reclamar» |
 | [registrar-llamada](registrar-llamada/) | Registrar una llamada al centro como nota interna: el teléfono propuesto y lo que se habló, o el intento si no responden | La pantalla de trabajo de una issue → «Otras acciones» → «Llamada» |
-| [escalar-issue](escalar-issue/) | Escalar una issue a un equipo o unirla a un ticket ya escalado: coincidencias, destino, motivo con sus archivos, lo que pide el destino y el borrador del ticket | La pantalla de trabajo de una issue → «Escalar» |
+| [escalar-issue](escalar-issue/) | Escalar una issue a un equipo o unirla a un ticket ya escalado: coincidencias, destino, motivo con sus archivos, lo que pide el destino y el borrador del ticket; o dejar registrado un escalado hecho por fuera, con su plataforma y su enlace | La pantalla de trabajo de una issue → «Escalar» |
 
 `web/src/main.js` monta cada feature con lo que necesita de la app (el cliente del bridge, los diálogos y los avisos) y enlaza lo que una provoca en otra, sin reglas ni cálculos:
 
