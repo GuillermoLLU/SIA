@@ -22,7 +22,7 @@ test('sola y sin marcar ninguna: la nota dice que no hay antecedentes y solo va 
   assert.deepEqual(platform.llamadas.find(([, funcion]) => funcion === 'platform_record_background')[2], { p_issue: 'INC1', p_owner: 'INC1', p_members: ['INC1'], p_body: 'Sin antecedentes.', p_backgrounds: [] });
 });
 
-for (const [caso, cuerpo] of [['una que no es antecedente', { parents: ['INC7'] }], ['un cuerpo vacío', 'null']]) {
+for (const [caso, cuerpo] of [['una abierta, que no es antecedente', { parents: ['INC2'] }], ['un cuerpo vacío', 'null']]) {
   test(`${caso}: lo dice y no anota`, async (t) => {
     const platform = plataformaFalsa({ platform_issue_links: [], platform_issue_claims: [], platform_issue_backgrounds: [] });
     const url = await servirComo(t, rutaAnotarAntecedentes({ foto: fotoCon(t, FOTO), platform }));

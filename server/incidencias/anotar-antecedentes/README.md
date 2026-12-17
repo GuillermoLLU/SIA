@@ -1,6 +1,6 @@
 # anotar-antecedentes (bridge)
 
-`POST /api/issues/:id/recurrence/background { parents }`: el paso 3 del asistente de recurrencia. Las marcadas tienen que ser padres cerradas de su centro y módulo ([buscar-recurrencia](../buscar-recurrencia/)). En una sola operación de la base:
+`POST /api/issues/:id/recurrence/background { parents }`: el paso 3 del asistente de recurrencia. Las marcadas tienen que ser incidencias cerradas de su módulo ([buscar-recurrencia](../buscar-recurrencia/)). En una sola operación de la base:
 
 - deja la nota interna [ANTECEDENTES] («Antecedentes en Remedy: {código} ({texto}); …» o, sin ninguna, «Sin antecedentes.») en todas las incidencias de su grupo, la padre y sus hijas, o solo en ella si no tiene familia;
 - guarda cada antecedente en la padre del grupo (o en ella, si no tiene familia), una sola vez, para que salga en el grafo de toda la familia.

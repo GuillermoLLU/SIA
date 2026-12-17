@@ -29,9 +29,9 @@ test('la ficha de una candidata: lo suyo, cuántas hijas tiene, su Jira y quién
   assert.deepEqual([ficha(NUEVA, [], []).children, ficha(NUEVA, [], []).jira, ficha(NUEVA, [], [{ issue_id: 'INC9', user_name: 'Luis' }]).holder], [0, null, null]);
 });
 
-test('las candidatas: padres abiertas de cualquier módulo y centro, y del mismo módulo, sueltas abiertas y padres cerradas del mismo centro', () => {
+test('las candidatas: padres abiertas de cualquier módulo y centro, y del mismo módulo, sueltas abiertas y todas las cerradas, de cualquier centro y estén o no en un grupo', () => {
   const { parents, loose, history } = candidatasDe(NUEVA, FOTO, [{ parent_id: 'INC4', child_id: 'INC13' }], []);
-  assert.deepEqual([parents.map(({ id, children }) => [id, children]), loose.map(({ id }) => id), history.map(({ id }) => id)], [[['INC2', 1], ['INC4', 1], ['INC10', 1]], [], ['INC6']]);
+  assert.deepEqual([parents.map(({ id, children }) => [id, children]), loose.map(({ id }) => id), history.map(({ id }) => id)], [[['INC2', 1], ['INC4', 1], ['INC10', 1]], [], ['INC6', 'INC7', 'INC8', 'INC12']]);
 });
 
 test('una suelta abierta del mismo módulo es candidata a grupo; resuelta o en familia, no', () => {

@@ -15,4 +15,4 @@ export const PIE_DE_ANTECEDENTES = '<button type="button" class="lab-btn" data-a
 export const PENDIENTE = 'Se guarda en SIA. El estado en Remedy, la unión al escalado de Jira y las notas en Remedy quedan pendientes hasta conectarlos.';
 export const AVISO_ANTECEDENTES = 'Antecedentes anotados en Seguimiento.';
 export const SIN_SUELTAS = 'No hay otras incidencias abiertas del mismo módulo sin grupo.';
-export const SIN_ANTECEDENTES = 'No hay grupos cerrados del mismo centro y módulo en la foto.';
+export const SIN_ANTECEDENTES = 'No hay incidencias cerradas del mismo módulo en la foto.';

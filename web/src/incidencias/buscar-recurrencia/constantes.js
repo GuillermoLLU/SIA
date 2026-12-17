@@ -18,4 +18,4 @@ export const ELIGE_LA_PADRE = 'Falta: la padre con la que vincular.';
 export const AVISO_ANTECEDENTES = 'Antecedentes anotados en Seguimiento.';
 export const SIN_PADRES = 'No hay grupos abiertos.';
 export const SIN_SUELTAS = 'No hay otras incidencias abiertas del mismo módulo sin grupo.';
-export const SIN_ANTECEDENTES = 'No hay grupos cerrados del mismo centro y módulo en la foto.';
+export const SIN_ANTECEDENTES = 'No hay incidencias cerradas del mismo módulo en la foto.';

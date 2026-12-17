@@ -27,7 +27,7 @@ test('los cuerpos: el 2 con las sueltas del grupo escapado para marcar, a la vis
 
 test('sin sueltas ni antecedentes, lo dicen; sin grupo, el texto no nombra ninguno', () => {
   const html = cuerposHtml({ loose: [], history: [], group: null });
-  assert.deepEqual([...html.matchAll(/<p class="iss-empty" data-marca="sin-candidatas">([^<]*)<\/p>/g)].map(([, texto]) => texto), ['No hay otras incidencias abiertas del mismo módulo sin grupo.', 'No hay grupos cerrados del mismo centro y módulo en la foto.']);
+  assert.deepEqual([...html.matchAll(/<p class="iss-empty" data-marca="sin-candidatas">([^<]*)<\/p>/g)].map(([, texto]) => texto), ['No hay otras incidencias abiertas del mismo módulo sin grupo.', 'No hay incidencias cerradas del mismo módulo en la foto.']);
   assert.match(html, /al grupo de : serán/);
 });
 

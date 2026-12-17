@@ -310,7 +310,6 @@ export const MUTANTES = [
   { fichero: '../candidatas.js', busca: ' && ABIERTAS.has(otra.status)).map(deFicha),\n    loose', cambia: ').map(deFicha),\n    loose', pruebas: ['./candidatas.test.js'] },
   { fichero: '../candidatas.js', busca: '&& ABIERTAS.has(otra.status)).map(deFicha),\n    history', cambia: ').map(deFicha),\n    history', pruebas: ['./candidatas.test.js'] },
   { fichero: '../candidatas.js', busca: 'otra.status === CERRADA', cambia: 'otra.status !== CERRADA', pruebas: ['./candidatas.test.js'] },
-  { fichero: '../candidatas.js', busca: ' && otra.center === issue.center', cambia: '', pruebas: ['./candidatas.test.js'] },
   { fichero: '../candidatas.js', busca: 'issues.filter(delMismoModulo(issue))', cambia: 'issues', pruebas: ['./candidatas.test.js'] },
   { fichero: '../candidatas.js', busca: 'enlacesDe(issues, deSia)', cambia: 'enlacesDe(issues, [])', pruebas: ['./candidatas.test.js'] },
   { fichero: '../candidatas.js', busca: 'ficha(otra, enlaces, cogidas)', cambia: 'ficha(otra, [], cogidas)', pruebas: ['./candidatas.test.js'] },

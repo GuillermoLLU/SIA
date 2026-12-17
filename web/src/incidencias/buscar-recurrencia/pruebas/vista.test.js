@@ -33,7 +33,7 @@ test('los cuerpos de los tres pasos, solo el primero a la vista, cada uno con su
 
 test('sin candidatas, cada paso lo dice y el 2 no pide el problema', () => {
   const html = cuerposHtml(VACIAS);
-  assert.deepEqual([...html.matchAll(/<p class="iss-empty" data-marca="sin-candidatas">([^<]*)<\/p>/g)].map(([, texto]) => texto), ['No hay grupos abiertos.', 'No hay otras incidencias abiertas del mismo módulo sin grupo.', 'No hay grupos cerrados del mismo centro y módulo en la foto.']);
+  assert.deepEqual([...html.matchAll(/<p class="iss-empty" data-marca="sin-candidatas">([^<]*)<\/p>/g)].map(([, texto]) => texto), ['No hay grupos abiertos.', 'No hay otras incidencias abiertas del mismo módulo sin grupo.', 'No hay incidencias cerradas del mismo módulo en la foto.']);
   assert.doesNotMatch(html, /problema-del-grupo/);
 });
 

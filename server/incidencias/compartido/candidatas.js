@@ -13,7 +13,7 @@ export const candidatasDe = (issue, issues, deSia, cogidas) => {
   return {
     parents: issues.filter((otra) => otra.id !== issue.id && padres.has(otra.id) && ABIERTAS.has(otra.status)).map(deFicha),
     loose: delModulo.filter((otra) => !enFamilia.has(otra.id) && ABIERTAS.has(otra.status)).map(deFicha),
-    history: delModulo.filter((otra) => padres.has(otra.id) && otra.status === CERRADA && otra.center === issue.center).map(deFicha),
+    history: delModulo.filter((otra) => otra.status === CERRADA).map(deFicha),
     group: grupo ? deFicha(grupo) : null,
   };
 };

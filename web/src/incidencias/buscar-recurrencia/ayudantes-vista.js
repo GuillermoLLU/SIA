@@ -6,7 +6,7 @@ const cuerpoHtml = (paso, contenido) => `<section class="iss-rec-body" data-cuer
 export const cuerposHtml = ({ parents, loose, history }) => [
   cuerpoHtml(1, `<p class="iss-rec-help">Si la incidencia es del mismo problema que un grupo abierto, vincúlala: será su hija, pasará a quien tiene la padre y heredará sus antecedentes.</p>${listaHtml(parents, 'radio', 'parent', SIN_PADRES)}`),
   cuerpoHtml(2, `<p class="iss-rec-help">Marca las incidencias sin relación del mismo módulo que tienen el mismo problema para crear un grupo nuevo: la padre será la de mayor criticidad y más antigua, y todas pasarán a ti.</p>${listaHtml(loose, 'checkbox', 'child', SIN_SUELTAS)}${loose.length ? '<label class="iss-field" for="iss-f-problem"><span>Problema que comparten</span><textarea id="iss-f-problem" name="problem" rows="3" data-marca="problema-del-grupo"></textarea></label>' : ''}`),
-  cuerpoHtml(3, `<p class="iss-rec-help">Grupos cerrados del mismo centro y módulo que ya se trataron. Marca los que sirvan de antecedente.</p>${listaHtml(history, 'checkbox', 'antecedent', SIN_ANTECEDENTES)}`),
+  cuerpoHtml(3, `<p class="iss-rec-help">Incidencias cerradas del mismo módulo que ya se trataron. Marca las que sirvan de antecedente.</p>${listaHtml(history, 'checkbox', 'antecedent', SIN_ANTECEDENTES)}`),
 ].join('');
 
 export const pieHtml = (paso, { parents, loose }) => [

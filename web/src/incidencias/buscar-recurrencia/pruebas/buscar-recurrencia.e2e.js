@@ -27,7 +27,7 @@ test('Buscar recurrencia en una tuya sin relaciones, que al principio solo enseÃ
   const familia = await pagina.$$eval('[data-nodo]', (nodos) => nodos.map((nodo) => [nodo.dataset.nodo, nodo.dataset.papel]));
   assert.deepEqual([enLaPestana, soloElBoton, await pagina.locator('[data-marca="familia"].is-solo').count(), paso1, paso2, paso3, enviados, familia, await pagina.locator(conMarca('buscar-relaciones')).count(), errores], [
     1, true, 0,
-    ['INC2', 'INC8'], ['INC4'], ['INC6'],
+    ['INC2', 'INC8'], ['INC4'], ['INC6', 'INC7'],
     [['group', { children: ['INC4'], problem: PROBLEMA }], ['background', { parents: ['INC6'] }]],
     [['INC4', 'padre'], ['INC5', 'hija'], ['INC6', 'antecedente']], 0, [],
   ]);
