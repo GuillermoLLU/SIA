@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { FALTA_EL_ENLACE, FALTA_LA_PLATAFORMA } from '../constantes.js';
 import { abrirElPanel, errorDelPanel, panelAbierto, rellenarElPanel } from './ayudantes-fuera.js';
-import { enviar, montar, pasoDe, pulsar } from './ayudantes.js';
+import { montar, pasoDe, pulsar } from './ayudantes.js';
+import { tecla } from '../../../ui/pruebas/ayudantes-dom.js';
 
 test('«Escalado por fuera» está en el pie del primer paso, al lado de «Nuevo escalado», y no en los demás', async (t) => {
   const { f } = await montar(t);
@@ -41,14 +42,17 @@ test('registrar con la plataforma y el enlace cierra la ventana y avisa de que q
   assert.deepEqual([cerradas, avisos, escaladas, llamadas.filter(({ clave }) => clave.startsWith('POST')).length], [[true], ['Pendiente registrar en Remedy el escalado por fuera de INC1: aún no está integrado.'], [], 0]);
 });
 
-test('Intro con el panel abierto registra el escalado por fuera en lugar de pasar de paso', async (t) => {
+test('Intro en un campo del panel registra el escalado por fuera sin enviar el formulario; Intro en la nota o otra tecla, no', async (t) => {
   const { f, avisos } = await montar(t);
   await abrirElPanel(f());
-  await enviar(f());
-  const sinNada = [pasoDe(f()), errorDelPanel(f())];
+  const vacio = tecla(f().querySelector(conMarca('plataforma-del-escalado-por-fuera')), 'Enter');
+  const sinNada = [vacio.defaultPrevented, pasoDe(f()), errorDelPanel(f())];
   rellenarElPanel(f(), { plataforma: 'Teams', enlace: 'TEC-1' });
-  await enviar(f());
-  assert.deepEqual([sinNada, pasoDe(f()), avisos.length], [[1, FALTA_LA_PLATAFORMA], 1, 1]);
+  const otra = tecla(f().querySelector(conMarca('enlace-del-escalado-por-fuera')), 'a');
+  const enLaNota = tecla(f().querySelector(conMarca('nota-del-escalado-por-fuera')), 'Enter');
+  const antes = avisos.length;
+  tecla(f().querySelector(conMarca('enlace-del-escalado-por-fuera')), 'Enter');
+  assert.deepEqual([sinNada, otra.defaultPrevented, enLaNota.defaultPrevented, antes, avisos.length], [[true, 1, FALTA_LA_PLATAFORMA], false, false, 0, 1]);
 });
 
 test('el segundo clic de un doble clic en «Escalado por fuera» no hace nada', async (t) => {

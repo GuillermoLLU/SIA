@@ -8,7 +8,7 @@ import { alEscribir, restaurarMotivo } from './ayudantes-cambios.js';
 import { copiar } from './ayudantes-copiar.js';
 import { cerrarDetalle } from './ayudantes-detalle.js';
 import { alEnviar, terminar } from './ayudantes-enviar.js';
-import { abrirPorFuera, alEscribirPorFuera, cerrarPorFuera, registrarPorFuera } from './ayudantes-fuera.js';
+import { abrirPorFuera, alEscribirPorFuera, alPulsarIntroPorFuera, cerrarPorFuera, registrarPorFuera } from './ayudantes-fuera.js';
 import { alElegirFicheros, alPasarFicheros, alPegar, alPulsarEnElFormulario, alSalirConFicheros, alSoltarFicheros, alSoltarUnaCoincidencia } from './ayudantes-eventos.js';
 import { quitarFichero } from './ayudantes-ficheros.js';
 import { atras, saltarA, siguiente } from './ayudantes-pasos.js';
@@ -39,6 +39,7 @@ export const crearEscalador = (raiz, { api, dialogos, avisar, alEscalar }) => {
   raiz.addEventListener('submit', (evento) => alEnviar(e, evento));
   raiz.addEventListener('input', (evento) => alEscribir(e, evento));
   raiz.addEventListener('input', alEscribirPorFuera);
+  raiz.addEventListener('keydown', (evento) => alPulsarIntroPorFuera(e, evento));
   raiz.addEventListener('paste', (evento) => alPegar(e, evento));
   raiz.addEventListener('change', (evento) => alElegirFicheros(e, evento));
   raiz.addEventListener('dragstart', (evento) => alEmpezarAArrastrar(e, evento));

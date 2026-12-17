@@ -3,7 +3,6 @@ import { escalarEnElBridge } from './ayudantes-bridge.js';
 import { guardarLoPendiente } from './ayudantes-borrador.js';
 import { fases, fundir } from './ayudantes-borrador-del-ticket.js';
 import { camposDe } from '../compartido/ayudantes-ventana.js';
-import { porFueraAbierto, registrarPorFuera } from './ayudantes-fuera.js';
 import { mostrarError } from './ayudantes-formulario.js';
 import { completo, irAlPaso, siguiente } from './ayudantes-pasos.js';
 import { esUnir, pintarPie } from './ayudantes-pie.js';
@@ -66,7 +65,6 @@ const enUnPaso = (f) => (esUnir(f) ? Number(f.dataset.step) !== FEED : Number(f.
 const preparado = (e, f) => (esUnir(f) ? completo(e, f, FEED) : 'viewing' in f.dataset);
 
 const enviar = (e, f) => {
-  if (porFueraAbierto(f)) return registrarPorFuera(e, f);
   if (enUnPaso(f)) return siguiente(e, f);
   const boton = f.querySelector('[data-confirm-send]');
   if (boton.disabled || !preparado(e, f)) return;

@@ -7,8 +7,6 @@ const panelDe = (f) => f.querySelector('[data-esc-fuera]');
 
 const valorDe = (panel, campo) => panel.querySelector(`[data-marca="${campo}-del-escalado-por-fuera"]`).value;
 
-export const porFueraAbierto = (f) => !panelDe(f).hidden;
-
 export const abrirPorFuera = (e, f) => {
   const panel = panelDe(f);
   panel.innerHTML = porFueraHtml(e.issue.id);
@@ -45,4 +43,10 @@ export const registrarPorFuera = (e, f) => {
 export const alEscribirPorFuera = (evento) => {
   const panel = evento.target.closest('[data-esc-fuera]');
   if (panel) panel.querySelector('[data-marca="error-del-escalado-por-fuera"]').hidden = true;
+};
+
+export const alPulsarIntroPorFuera = (e, evento) => {
+  if (evento.key !== 'Enter' || !evento.target.matches('[data-esc-fuera] input')) return;
+  evento.preventDefault();
+  registrarPorFuera(e, evento.target.closest('form'));
 };
