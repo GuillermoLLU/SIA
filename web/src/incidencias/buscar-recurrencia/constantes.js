@@ -16,12 +16,11 @@ export const NINGUN_ANTECEDENTE = '<button type="submit" class="lab-btn primary"
 export const TERMINAR = '<button type="submit" class="lab-btn primary" data-con-marca data-marca="terminar" hidden>Terminar</button>';
 export const SIN_MARCAR = '[data-sin-marcar]';
 export const CON_MARCA = '[data-con-marca]';
-export const FICHA_DE_PADRE = '[data-cuerpo="1"] .iss-rec-pick';
+export const FICHA_DE_PADRE = '[data-cuerpo="1"] .iss-rec-item';
 export const PADRE = '[name="parent"]';
 export const PENDIENTE = 'Se guarda en SIA. El estado en Remedy, la unión al escalado de Jira y las notas en Remedy quedan pendientes hasta conectarlos.';
 export const ELIGE_LA_PADRE = 'Falta: la padre con la que vincular.';
 export const AVISO_ANTECEDENTES = 'Antecedentes anotados en Seguimiento.';
-export const SIN_NOTAS = 'Sin notas en Remedy.';
 export const SIN_PADRES = 'No hay grupos abiertos.';
 export const SIN_SUELTAS = 'No hay otras incidencias abiertas del mismo módulo sin grupo.';
 export const SIN_ANTECEDENTES = 'No hay incidencias cerradas del mismo módulo en la foto.';
