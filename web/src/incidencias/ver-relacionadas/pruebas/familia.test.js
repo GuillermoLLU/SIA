@@ -70,3 +70,9 @@ test('las otras incidencias de la familia que están en la foto se abren con dob
 test('el icono de quitar enlace va dentro del nodo de su hija, después de sus datos', () => {
   assert.match(familiaHtml('INC7', FAMILIA, true), /data-nodo="INC7" data-papel="hija" data-actual>[\s\S]*?<span class="iss-node-data">[^<]*<\/span><button type="button" class="iss-node-remove" data-quitar-relacion/);
 });
+
+test('con antecedentes y tuya, cada antecedente lleva dentro de su nodo el icono de quitar enlace, con su issue y su antecedente escapados; sin ser tuya, ninguno', () => {
+  const html = familiaHtml('INC7', CON_ANTECEDENTES, true);
+  assert.deepEqual([...html.matchAll(/data-quitar-antecedente data-issue="([^"]*)" data-background="([^"]*)" aria-label="([^"]*)" title="Quitar el antecedente"><svg/g)].map(([, issue, antecedente, etiqueta]) => [issue, antecedente, etiqueta]), [['INC7', 'INC&lt;20&gt;', 'Quitar el antecedente INC&lt;20&gt;'], ['INC7', 'INC21', 'Quitar el antecedente INC21']]);
+  assert.doesNotMatch(familiaHtml('INC7', CON_ANTECEDENTES, false), /data-quitar-antecedente/);
+});

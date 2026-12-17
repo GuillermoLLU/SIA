@@ -1116,6 +1116,19 @@ exception
   when check_violation then raise exception 'Esos antecedentes no valen.' using errcode = '23514';
 end $$;
 
+create or replace function public.platform_remove_background(p_issue text, p_owner text, p_members text[], p_background text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_me uuid := platform.require_view('issues');
+begin
+  perform platform.require_mine(v_me, p_issue);
+  if not (p_issue = any (p_members) and p_owner = any (p_members)) then
+    raise exception 'Ese antecedente no vale.' using errcode = '22023';
+  end if;
+  delete from platform.issue_backgrounds b where b.owner_id = p_owner and b.background_id = p_background;
+  if not found then raise exception 'Ese antecedente no está en el grupo.' using errcode = 'P0002'; end if;
+  insert into platform.issue_notes (issue_id, author, body, tag) values (p_owner, v_me, 'Corrección: ' || p_background || ' ya no es antecedente; se quita la relación.', 'ACT');
+end $$;
+
 create or replace function public.platform_unlink_issues(p_issue text, p_child text) returns void
 language plpgsql security definer set search_path = '' as $$
 declare

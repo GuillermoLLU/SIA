@@ -95,6 +95,7 @@ export const BASICA_FIJA = { statusCode: 403, data: { code: '42501', message: 'L
 export const NO_ES_TUYA = { statusCode: 403, data: { code: '42501', message: 'Esa issue no es tuya.' } };
 export const YA_EN_UNA_FAMILIA = { statusCode: 400, data: { code: '22023', message: 'Esa incidencia ya está en una familia.' } };
 export const RELACION_INEXISTENTE = { statusCode: 404, data: { code: 'P0002', message: 'Esa relación no existe.' } };
+export const ANTECEDENTE_INEXISTENTE = { statusCode: 404, data: { code: 'P0002', message: 'Ese antecedente no está en el grupo.' } };
 export const NOTA_AJENA = { statusCode: 403, data: { code: '42501', message: 'Solo puedes editar tus propias notas.' } };
 export const MARCA_DE_SESION = 'copilot-de-la-revision.sesion';
 export const USUARIO_DE_REVISION = 'revision';

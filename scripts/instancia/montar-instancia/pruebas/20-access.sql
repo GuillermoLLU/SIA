@@ -363,6 +363,15 @@ select public.platform_record_background('INC12', 'INC10', array['INC10', 'INC11
 select assert_eq((select string_agg(owner_id || '>' || background_id, ',') from public.platform_issue_backgrounds()), 'INC10>INC20', 'el antecedente queda una vez, en la padre del grupo');
 select assert_eq((select count(*) from public.platform_issue_notes('INC11') where tag = 'ANTECEDENTES'), 1::bigint, 'y la nota en todas las del grupo');
 select t_as(:AD);
+select expect_error($$select public.platform_remove_background('INC12', 'INC10', array['INC10', 'INC11', 'INC12'], 'INC20')$$, 'quien no la tiene no quita antecedentes');
+select t_as(:U2);
+select expect_error($$select public.platform_remove_background('INC12', 'INC10', array['INC10', 'INC11'], 'INC20')$$, 'la que se trata está en el grupo del que se quita');
+select expect_error($$select public.platform_remove_background('INC12', 'INC10', array['INC10', 'INC12'], 'INC21')$$, 'un antecedente que no está en el grupo no se quita');
+select public.platform_remove_background('INC12', 'INC10', array['INC10', 'INC11', 'INC12'], 'INC20');
+select assert_eq((select count(*) from public.platform_issue_backgrounds()), 0::bigint, 'quitar el antecedente lo saca del grupo');
+select assert_eq((select string_agg(tag || ':' || body, '|') from public.platform_issue_notes('INC10') where tag = 'ACT'), 'ACT:Corrección: INC20 ya no es antecedente; se quita la relación.', 'y deja la nota ACT que lo corrige en la padre');
+select assert_eq((select count(*) from public.platform_issue_notes('INC12') where tag = 'ACT'), 0::bigint, 'y no en las hijas');
+select t_as(:AD);
 select expect_error($$select public.platform_add_to_group('INC12', 'INC10', array['INC13'], 'r', 'a')$$, 'quien no la tiene no añade al grupo');
 select t_as(:U2);
 select expect_error($$select public.platform_add_to_group('INC12', 'INC10', array[]::text[], 'r', 'a')$$, 'sin ninguna que añadir no se añade');

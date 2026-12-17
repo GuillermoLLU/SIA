@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { BASICA_FIJA, BORRADO, MARTA, NO_ES_TUYA, NOTA_AJENA, ORIGENES_DE_LAS_CUENTAS, PAULA, REGLA_INEXISTENTE, REGLA_REPETIDA, RELACION_INEXISTENTE, YA_EN_UNA_FAMILIA } from './constantes.js';
+import { BASICA_FIJA, BORRADO, MARTA, NO_ES_TUYA, NOTA_AJENA, ORIGENES_DE_LAS_CUENTAS, PAULA, REGLA_INEXISTENTE, REGLA_REPETIDA, RELACION_INEXISTENTE, ANTECEDENTE_INEXISTENTE, YA_EN_UNA_FAMILIA } from './constantes.js';
 
 const dato = (valor) => ({ statusCode: 200, data: JSON.stringify(valor) });
 
@@ -158,6 +158,15 @@ export const anotarAntecedentes = (estado, yo, { p_issue: issue, p_owner: duena,
   miembros.forEach((miembro) => nuevaNota(estado, miembro, yo, { kind: 'note', body: texto, visibility: 'internal', tag: 'ANTECEDENTES' }));
   const nuevas = marcadas.filter((marcada) => !estado.antecedentes.some((guardado) => guardado.owner_id === duena && guardado.background_id === marcada));
   estado.antecedentes.push(...nuevas.map((marcada) => ({ owner_id: duena, background_id: marcada })));
+  return BORRADO;
+};
+
+export const quitarAntecedente = (estado, yo, { p_issue: issue, p_owner: duena, p_background: antecedente }) => {
+  if (quienLaTiene(estado, issue) !== yo.id) return NO_ES_TUYA;
+  const guardado = estado.antecedentes.find((alguno) => alguno.owner_id === duena && alguno.background_id === antecedente);
+  if (!guardado) return ANTECEDENTE_INEXISTENTE;
+  estado.antecedentes = estado.antecedentes.filter((alguno) => alguno !== guardado);
+  nuevaNota(estado, duena, yo, { kind: 'note', body: `Corrección: ${antecedente} ya no es antecedente; se quita la relación.`, visibility: 'internal', tag: 'ACT' });
   return BORRADO;
 };
 

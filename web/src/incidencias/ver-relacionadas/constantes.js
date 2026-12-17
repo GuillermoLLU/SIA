@@ -2,7 +2,7 @@ export const FAMILIA = '[data-marca="familia"]';
 export const CONTENIDO = '[data-marca="contenido-de-la-familia"]';
 export const HUECO = '[data-marca="hueco-de-busqueda"]';
 export const ABRIR = '[data-abrir]';
-export const QUITAR = '[data-quitar-relacion]';
+export const QUITAR = '[data-quitar-relacion], [data-quitar-antecedente]';
 export const QUITAR_ENLACE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18.84 12.25 1.72-1.71a5 5 0 0 0-7.07-7.07l-1.72 1.71M5.17 11.75l-1.71 1.71a5 5 0 0 0 7.07 7.07l1.71-1.71M8 2v3M2 8h3M16 19v3M19 16h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 export const FUERA_DE_LA_FOTO = 'Fuera de la foto';
 export const SIN_FAMILIA = 'No está relacionada con ninguna.';

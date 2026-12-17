@@ -17,7 +17,7 @@ expected (proname) as (values
   ('platform_transfer_issue'), ('platform_issue_events'), ('platform_issue_notes'), ('platform_add_issue_note'), ('platform_edit_issue_note'), ('platform_my_transfers'),
   ('platform_list_rules'), ('platform_save_rule'), ('platform_delete_rule'),
   ('platform_assign_issue'), ('platform_take_issue'),
-  ('platform_issue_links'), ('platform_join_recurrence'), ('platform_create_recurrence_group'), ('platform_add_to_group'), ('platform_issue_backgrounds'), ('platform_record_background'), ('platform_unlink_issues')
+  ('platform_issue_links'), ('platform_join_recurrence'), ('platform_create_recurrence_group'), ('platform_add_to_group'), ('platform_issue_backgrounds'), ('platform_record_background'), ('platform_unlink_issues'), ('platform_remove_background')
 ),
 tables as (
   select c.relname, c.relrowsecurity

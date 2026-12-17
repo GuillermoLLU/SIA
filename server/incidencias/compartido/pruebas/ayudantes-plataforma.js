@@ -38,6 +38,10 @@ const respuestasDe = (datos) => {
       estado.antecedentes = [...estado.antecedentes, ...p_backgrounds.map((antecedente) => ({ owner_id: p_owner, background_id: antecedente }))];
       return null;
     },
+    platform_remove_background: ({ p_owner, p_background }) => {
+      estado.antecedentes = estado.antecedentes.filter((guardado) => guardado.owner_id !== p_owner || guardado.background_id !== p_background);
+      return null;
+    },
     platform_unlink_issues: ({ p_child }) => {
       estado.enlaces = estado.enlaces.filter((enlace) => enlace.child_id !== p_child);
       return null;
