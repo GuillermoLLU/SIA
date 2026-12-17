@@ -5,11 +5,19 @@ import { avisoDeGrupo, avisoDeVinculo } from './ayudantes-reglas.js';
 import { marcoHtml } from './ayudantes-marco.js';
 import { pasosHtml } from './ayudantes-pasos.js';
 import { cuerposHtml, pieHtml } from './ayudantes-vista.js';
-import { AVISO_ANTECEDENTES, CUERPO, ELIGE_LA_PADRE, ESCENARIO, FORMULARIO, IR_A_PASO, PASOS, SERIE, SIN_RECURRENCIA, TITULO } from './constantes.js';
+import { AVISO_ANTECEDENTES, BOTONES, CUERPO, ELIGE_LA_PADRE, ELEGIDA, ESCENARIO, FORMULARIO, IR_A_PASO, NINGUNA_BOTON, PASOS, SERIE, SIN_RECURRENCIA, TITULO, VINCULAR_BOTON } from './constantes.js';
 
 const marcadas = (f, nombre) => [...f.querySelectorAll(`input[name=${nombre}]:checked`)].map((casilla) => casilla.value);
 
 const formularioDe = (b, id) => [...b.raiz.querySelectorAll(FORMULARIO)].find((f) => f.dataset.issue === id);
+
+const ajustarVincular = (f) => {
+  const vincular = f.querySelector(VINCULAR_BOTON);
+  if (!vincular) return;
+  const elegida = f.querySelector(ELEGIDA) !== null;
+  vincular.hidden = !elegida;
+  f.querySelector(NINGUNA_BOTON).hidden = elegida;
+};
 
 const pintarPaso = (b, id, paso) => {
   const f = formularioDe(b, id);
@@ -19,7 +27,8 @@ const pintarPaso = (b, id, paso) => {
   f.querySelector(TITULO).textContent = PASOS[paso - 1].title;
   f.querySelector(SERIE).outerHTML = pasosHtml(paso, b.visto, b.guardado);
   f.querySelectorAll(CUERPO).forEach((cuerpo) => { cuerpo.hidden = cuerpo.dataset.cuerpo !== String(paso); });
-  f.querySelector('footer').innerHTML = pieHtml(paso, b.candidatas);
+  f.querySelector(BOTONES).innerHTML = pieHtml(paso, b.candidatas);
+  ajustarVincular(f);
   esconderError(f);
 };
 
@@ -130,6 +139,11 @@ export const alPulsar = (b, evento) => {
   const destino = evento.target.closest(IR_A_PASO);
   if (destino && !f.dataset.ocupada) pintarPaso(b, f.dataset.issue, Number(destino.dataset.irAPaso));
   if (evento.target.closest(SIN_RECURRENCIA)) sinRecurrencia(b, f);
+};
+
+export const alElegir = (evento) => {
+  const f = evento.target.closest(FORMULARIO);
+  if (f) ajustarVincular(f);
 };
 
 export const alEscribir = (evento) => {

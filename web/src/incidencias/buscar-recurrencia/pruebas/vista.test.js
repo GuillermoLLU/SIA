@@ -7,11 +7,11 @@ import { CANDIDATAS, CERRADA, LOGO, PADRE, SUELTA } from './constantes.js';
 
 const VACIAS = { parents: [], loose: [], history: [] };
 
-test('el marco: el título del paso 1, su issue escapada, la serie de pasos, el logo mientras busca, lo que queda pendiente, el aviso escondido y Cancelar', () => {
+test('el marco: el título del paso 1, su issue escapada, la serie de pasos, el logo mientras busca, lo que queda pendiente, el aviso escondido y Cancelar arriba a la derecha', () => {
   const html = marcoHtml('INC"1', LOGO);
-  assert.match(html, /^<form class="iss-act-form iss-rec" data-recurrencia data-paso="1" data-issue="INC&quot;1" novalidate>\s*<header><h3 data-marca="titulo-del-paso">Vincular a un grupo<\/h3><span>INC&quot;1<\/span><\/header>\s*<ol class="iss-rec-steps" data-marca="pasos-de-la-recurrencia">/);
+  assert.match(html, /^<form class="iss-act-form iss-rec" data-recurrencia data-paso="1" data-issue="INC&quot;1" novalidate>\s*<header><h3 data-marca="titulo-del-paso">Vincular a un grupo<\/h3><span>INC&quot;1<\/span><div class="iss-rec-actions" data-marca="botones-del-paso"><button type="button" class="lab-btn" data-act-cancel>Cancelar<\/button><\/div><\/header>\s*<ol class="iss-rec-steps" data-marca="pasos-de-la-recurrencia">/);
   assert.match(html, /<div class="iss-rec-bodies" data-marca="cuerpo-de-la-recurrencia"><div class="iss-rec-wait" data-marca="buscando"><div class="lock-logo" data-marca="logo"><\/div><\/div><\/div>\s*<div class="iss-rec-busy" data-marca="cargando"><div class="lock-logo" data-marca="logo"><\/div><\/div>/);
-  assert.match(html, /<p class="iss-act-note">Se guarda en SIA\. El estado en Remedy, la unión al escalado de Jira y las notas en Remedy quedan pendientes hasta conectarlos\.<\/p>\s*<p class="iss-act-err" data-marca="error-de-la-recurrencia" hidden><\/p>\s*<footer><button type="button" class="lab-btn" data-act-cancel>Cancelar<\/button><\/footer>/);
+  assert.match(html, /<p class="iss-act-note">Se guarda en SIA\. El estado en Remedy, la unión al escalado de Jira y las notas en Remedy quedan pendientes hasta conectarlos\.<\/p>\s*<p class="iss-act-err" data-marca="error-de-la-recurrencia" hidden><\/p>\s*<\/form>$/);
   assert.doesNotMatch(html, /Buscar recurrencia|Paso 1 de 3|iss-rec-title/);
 });
 
@@ -37,8 +37,8 @@ test('sin candidatas, cada paso lo dice y el 2 no pide el problema', () => {
   assert.doesNotMatch(html, /problema-del-grupo/);
 });
 
-test('el pie de cada paso: el 1 con Ninguna y Vincular, el 2 con No hay recurrencia y Crear grupo, sin Atrás, y el 3 con Terminar', () => {
-  assert.equal(pieHtml(1, { parents: [PADRE], loose: [] }), '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="button" class="lab-btn" data-ir-a-paso="2" data-marca="ninguna">Ninguna</button><button type="submit" class="lab-btn primary" data-marca="vincular">Vincular</button>');
+test('los botones de cada paso: el 1 con Ninguna en negro y Vincular, escondido hasta elegir, el 2 con No hay recurrencia y Crear grupo, sin Atrás, y el 3 con Terminar', () => {
+  assert.equal(pieHtml(1, { parents: [PADRE], loose: [] }), '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="button" class="lab-btn primary" data-ir-a-paso="2" data-marca="ninguna">Ninguna</button><button type="submit" class="lab-btn primary" data-marca="vincular" hidden>Vincular</button>');
   assert.equal(pieHtml(2, { parents: [], loose: [SUELTA] }), '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="button" class="lab-btn" data-rec-sin data-marca="sin-recurrencia">No hay recurrencia</button><button type="submit" class="lab-btn primary" data-marca="crear-grupo">Crear grupo</button>');
   assert.equal(pieHtml(3, { parents: [], loose: [], history: [CERRADA] }), '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="submit" class="lab-btn primary" data-marca="terminar">Terminar</button>');
   assert.doesNotMatch(pieHtml(1, VACIAS) + pieHtml(2, VACIAS), /vincular|crear-grupo/);

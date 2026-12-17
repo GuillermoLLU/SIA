@@ -94,3 +94,11 @@ test('si no se puede abrir, avisa con su motivo y deja volver a intentarlo', asy
   await new Promise(setImmediate);
   assert.deepEqual([fallos, veces], [['No existe.', 'No existe.'], 2]);
 });
+
+test('doble clic en la papelera de una hija no abre la hija', (t) => {
+  const pedidas = [];
+  const { raiz, relacionadas } = montar(t, async (id) => pedidas.push(id));
+  raiz.innerHTML = relacionadas.html({ id: 'INC1' }, FAMILIA, true);
+  dobleClic(raiz.querySelector('[data-quitar-relacion]'));
+  assert.deepEqual([raiz.querySelectorAll('[data-quitar-relacion]').length, pedidas], [1, []]);
+});

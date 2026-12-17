@@ -1,4 +1,7 @@
 .iss-act-form.iss-rec { flex: 1; width: 100%; min-height: 0; padding: 0; background: transparent; border: 0; box-shadow: none; }
+.iss-rec > header { align-items: center; }
+.iss-rec-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: 12px; }
+.iss-rec-actions [hidden] { display: none; }
 .iss-rec-help { margin: 0; font-size: 12.5px; color: var(--text-low); }
 .iss-rec-list { display: flex; flex: 1 1 auto; flex-direction: column; gap: 6px; min-height: 0; overflow-y: auto; }
 .iss-rec-item { display: flex; flex: none; align-items: flex-start; gap: 10px; padding: 8px 10px; font-size: 12.5px; border: 1px solid var(--border); border-radius: 4px; cursor: pointer; }

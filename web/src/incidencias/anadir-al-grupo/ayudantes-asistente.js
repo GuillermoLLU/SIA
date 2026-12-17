@@ -5,7 +5,7 @@ import { marcoHtml } from './ayudantes-marco.js';
 import { pasosHtml } from './ayudantes-pasos.js';
 import { avisoDeAnadir } from './ayudantes-reglas.js';
 import { cuerposHtml, pieHtml } from './ayudantes-vista.js';
-import { ANADIR, AVISO_ANTECEDENTES, CUERPO, ESCENARIO, FORMULARIO, IR_A_PASO, PASOS, SERIE, TERMINAR, TITULO } from './constantes.js';
+import { ANADIR, AVISO_ANTECEDENTES, BOTONES, CUERPO, ESCENARIO, FORMULARIO, IR_A_PASO, PASOS, SERIE, TERMINAR, TITULO } from './constantes.js';
 
 const marcadas = (f, nombre) => [...f.querySelectorAll(`input[name=${nombre}]:checked`)].map((casilla) => casilla.value);
 
@@ -19,7 +19,7 @@ const pintarPaso = (a, id, paso) => {
   f.querySelector(TITULO).textContent = PASOS[paso - 1].title;
   f.querySelector(SERIE).outerHTML = pasosHtml(paso, a.visto, a.guardado);
   f.querySelectorAll(CUERPO).forEach((cuerpo) => { cuerpo.hidden = cuerpo.dataset.cuerpo !== String(paso); });
-  f.querySelector('footer').innerHTML = pieHtml(paso, a.candidatas);
+  f.querySelector(BOTONES).innerHTML = pieHtml(paso, a.candidatas);
   esconderError(f);
 };
 

@@ -4,17 +4,18 @@ import { createApi } from '../../../ui/api.js';
 import { asentar, conDom } from '../../../ui/pruebas/ayudantes-dom.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { redFalsa } from '../../../ui/pruebas/ayudantes-red.js';
-import { AVISO } from '../constantes.js';
+import { AVISO, QUE_PASA } from '../constantes.js';
 import { crearQuitar } from '../quitar-relacion.js';
 import { API_BASE, HTML, RUTAS } from './constantes.js';
 
-const montar = (t, rutas = {}) => {
+const montar = (t, rutas = {}, acepta = true) => {
   conDom(t, HTML);
   const llamadas = redFalsa(t, { ...RUTAS, ...rutas });
   const raiz = document.querySelector(conMarca('mesa'));
   const sucesos = [];
   crearQuitar(raiz, {
     api: createApi(API_BASE, () => ({})),
+    dialogos: { confirm: async (pregunta, cuerpo, boton) => { sucesos.push(['pregunta', pregunta, cuerpo, boton]); return acepta; } },
     avisar: (texto) => sucesos.push(['aviso', texto]),
     avisarDelFallo: (texto) => sucesos.push(['fallo', texto]),
     alQuitar: (issue, familia) => sucesos.push(['quitada', issue, familia]),
@@ -31,17 +32,17 @@ test('quita una sola vez aunque se pulse varias: se apaga mientras va; después 
   clicar(m.boton());
   clicar(m.boton());
   await asentar();
-  assert.deepEqual([m.boton().disabled, m.llamadas.map(({ clave, cuerpo }) => [clave, cuerpo]), m.sucesos], [true, [['DELETE /api/issues/INC4/links', { child: 'INC7' }]], []]);
+  assert.deepEqual([m.boton().disabled, m.llamadas.map(({ clave, cuerpo }) => [clave, cuerpo]), m.sucesos], [true, [['DELETE /api/issues/INC4/links', { child: 'INC7' }]], [['pregunta', '¿Quitar la relación con INC7?', QUE_PASA, 'Quitar']]]);
   soltar();
   await asentar();
-  assert.deepEqual(m.sucesos, [['quitada', 'INC4', null], ['aviso', AVISO]]);
+  assert.deepEqual(m.sucesos.slice(1), [['quitada', 'INC4', null], ['aviso', AVISO]]);
 });
 
 test('si el bridge no la deja, avisa con su motivo y vuelve a encender Quitar', async (t) => {
   const m = montar(t, { 'DELETE /api/issues/INC4/links': () => ({ status: 403, body: { error: 'Esa issue no es tuya.' } }) });
   clicar(m.boton());
   await asentar();
-  assert.deepEqual([m.sucesos, m.boton().disabled], [[['fallo', 'Esa issue no es tuya.']], false]);
+  assert.deepEqual([m.sucesos.slice(1), m.boton().disabled], [[['fallo', 'Esa issue no es tuya.']], false]);
 });
 
 test('lo que se pulsa fuera de Quitar no lo toca', async (t) => {
@@ -49,4 +50,11 @@ test('lo que se pulsa fuera de Quitar no lo toca', async (t) => {
   clicar(m.raiz.querySelector(conMarca('otro-boton')));
   await asentar();
   assert.deepEqual([m.llamadas, m.sucesos, AVISO], [[], [], 'Relación quitada.']);
+});
+
+test('si no se confirma, no quita nada y Quitar vuelve a encenderse', async (t) => {
+  const m = montar(t, {}, false);
+  clicar(m.boton());
+  await asentar();
+  assert.deepEqual([m.llamadas, m.sucesos.map(([tipo]) => tipo), m.boton().disabled], [[], ['pregunta'], false]);
 });

@@ -1,8 +1,13 @@
 import { quitarEnElBridge } from './ayudantes-bridge.js';
-import { AVISO, BOTON } from './constantes.js';
+import { preguntaDe } from './ayudantes-reglas.js';
+import { AVISO, BOTON, QUE_PASA, QUITAR } from './constantes.js';
 
 const quitar = async (q, boton) => {
   boton.disabled = true;
+  if (!(await q.dialogos.confirm(preguntaDe(boton.dataset.child), QUE_PASA, QUITAR))) {
+    boton.disabled = false;
+    return null;
+  }
   let respuesta;
   try {
     respuesta = await quitarEnElBridge(q.api, boton.dataset.issue, boton.dataset.child);

@@ -210,3 +210,20 @@ test('se pinta en el hueco de la pestaña; sin hueco no se abre ni busca nada', 
   m.busqueda.cerrar();
   assert.deepEqual([enElHueco, m.formulario(), enviados(m).length, m.sucesos], [true, null, 1, [['cerrada'], ['salida', 'INC1']]]);
 });
+
+const elegir = (m, valor) => {
+  marcar(m, valor);
+  m.raiz.querySelector(`[data-candidata="${valor}"]`).dispatchEvent(new window.Event('change', { bubbles: true }));
+};
+
+test('en el paso 1, el botón negro dice Ninguna hasta elegir una padre y entonces Vincular; al volver desde la serie, sigue con lo elegido', async (t) => {
+  const m = await montar(t);
+  const sinElegir = [m.boton('ninguna').hidden, m.boton('vincular').hidden];
+  elegir(m, 'INC2');
+  const elegida = [m.boton('ninguna').hidden, m.boton('vincular').hidden];
+  m.boton('vincular').hidden = true;
+  clicar(m.boton('ninguna'));
+  clicar(m.raiz.querySelector('li[data-ir-a-paso="1"] span'));
+  m.raiz.querySelector('input[name=child]').dispatchEvent(new window.Event('change', { bubbles: true }));
+  assert.deepEqual([...sinElegir, ...elegida, m.boton('ninguna').hidden, m.boton('vincular').hidden], [false, true, true, false, true, false]);
+});

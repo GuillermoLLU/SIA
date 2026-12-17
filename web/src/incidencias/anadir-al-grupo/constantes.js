@@ -6,6 +6,7 @@ export const TITULO = '[data-marca="titulo-del-paso"]';
 export const SERIE = '[data-marca="pasos-de-anadir"]';
 export const ESCENARIO = '[data-marca="cuerpo-de-anadir"]';
 export const CUERPO = '[data-cuerpo]';
+export const BOTONES = '[data-marca="botones-del-paso"]';
 export const PASOS = [{ n: 1, title: 'Vincular a un grupo' }, { n: 2, title: 'Añadir al grupo' }, { n: 3, title: 'Buscar antecedentes' }];
 export const CANCELAR = '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button>';
 export const SEGUIR_SIN_ANADIR = '<button type="button" class="lab-btn" data-ir-a-paso="3" data-marca="seguir-sin-anadir">Seguir sin añadir</button>';

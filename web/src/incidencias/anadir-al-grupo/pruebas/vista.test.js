@@ -5,11 +5,11 @@ import { pasosHtml } from '../ayudantes-pasos.js';
 import { cuerposHtml, pieHtml } from '../ayudantes-vista.js';
 import { CANDIDATAS, LOGO, SUELTA } from './constantes.js';
 
-test('el marco: en Añadir al grupo, su issue escapada, la serie con el paso 1 hecho, el logo mientras busca, lo pendiente, el aviso escondido y Cancelar', () => {
+test('el marco: en Añadir al grupo, su issue escapada, la serie con el paso 1 hecho, el logo mientras busca, lo pendiente, el aviso escondido y Cancelar arriba a la derecha', () => {
   const html = marcoHtml('INC"1', LOGO);
-  assert.match(html, /^<form class="iss-act-form iss-grp" data-anadir-al-grupo data-paso="2" data-issue="INC&quot;1" novalidate>\s*<header><h3 data-marca="titulo-del-paso">Añadir al grupo<\/h3><span>INC&quot;1<\/span><\/header>\s*<ol class="iss-grp-steps" data-marca="pasos-de-anadir"><li data-estado="hecho"><i>1<\/i><span>Vincular a un grupo<\/span><\/li><li data-estado="actual" aria-current="step"><i>2<\/i><span>Añadir al grupo<\/span><\/li><li data-estado="cerrado"><i>3<\/i><span>Buscar antecedentes<\/span><\/li><\/ol>/);
+  assert.match(html, /^<form class="iss-act-form iss-grp" data-anadir-al-grupo data-paso="2" data-issue="INC&quot;1" novalidate>\s*<header><h3 data-marca="titulo-del-paso">Añadir al grupo<\/h3><span>INC&quot;1<\/span><div class="iss-grp-actions" data-marca="botones-del-paso"><button type="button" class="lab-btn" data-act-cancel>Cancelar<\/button><\/div><\/header>\s*<ol class="iss-grp-steps" data-marca="pasos-de-anadir"><li data-estado="hecho"><i>1<\/i><span>Vincular a un grupo<\/span><\/li><li data-estado="actual" aria-current="step"><i>2<\/i><span>Añadir al grupo<\/span><\/li><li data-estado="cerrado"><i>3<\/i><span>Buscar antecedentes<\/span><\/li><\/ol>/);
   assert.match(html, /<div class="iss-grp-bodies" data-marca="cuerpo-de-anadir"><div class="iss-grp-wait" data-marca="buscando"><div class="lock-logo" data-marca="logo"><\/div><\/div><\/div>\s*<div class="iss-grp-busy" data-marca="cargando"><div class="lock-logo" data-marca="logo"><\/div><\/div>/);
-  assert.match(html, /<p class="iss-act-note">Se guarda en SIA\. El estado en Remedy, la unión al escalado de Jira y las notas en Remedy quedan pendientes hasta conectarlos\.<\/p>\s*<p class="iss-act-err" data-marca="error-de-anadir" hidden><\/p>\s*<footer><button type="button" class="lab-btn" data-act-cancel>Cancelar<\/button><\/footer>/);
+  assert.match(html, /<p class="iss-act-note">Se guarda en SIA\. El estado en Remedy, la unión al escalado de Jira y las notas en Remedy quedan pendientes hasta conectarlos\.<\/p>\s*<p class="iss-act-err" data-marca="error-de-anadir" hidden><\/p>\s*<\/form>$/);
 });
 
 test('la serie tras seguir sin añadir: el 2 se puede volver a abrir', () => {

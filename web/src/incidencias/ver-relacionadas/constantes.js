@@ -2,6 +2,8 @@ export const FAMILIA = '[data-marca="familia"]';
 export const CONTENIDO = '[data-marca="contenido-de-la-familia"]';
 export const HUECO = '[data-marca="hueco-de-busqueda"]';
 export const ABRIR = '[data-abrir]';
+export const QUITAR = '[data-quitar-relacion]';
+export const PAPELERA = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M6.5 4V2.5h3V4M4.5 4l.7 9.5h5.6l.7-9.5M7 6.5v5M9 6.5v5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 export const FUERA_DE_LA_FOTO = 'Fuera de la foto';
 export const SIN_FAMILIA = 'No está relacionada con ninguna.';
 export const ORIGEN = { remedy: 'Remedy', sia: 'SIA' };
