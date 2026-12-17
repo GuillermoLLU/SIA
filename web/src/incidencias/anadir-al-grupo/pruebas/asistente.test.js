@@ -144,3 +144,41 @@ test('se pinta en el hueco de la pestaña; sin hueco no se abre ni busca nada', 
   m.anadir.cerrar();
   assert.deepEqual([enElHueco, m.formulario(), enviados(m).length, m.sucesos], [true, null, 1, [['cerrada'], ['salida', 'INC1']]]);
 });
+
+const visibles = (m, ...marcas) => marcas.map((marca) => !m.boton(marca).hidden);
+
+const cambiar = (m, valor, marcada) => {
+  const casilla = m.raiz.querySelector(`[data-candidata="${valor}"]`);
+  casilla.checked = marcada;
+  casilla.dispatchEvent(new window.Event('change', { bubbles: true }));
+};
+
+test('en el 2, el botón negro dice Seguir sin añadir hasta marcar una y entonces Añadir al grupo; al desmarcarla, vuelve', async (t) => {
+  const m = await montar(t);
+  const sinMarcar = visibles(m, 'seguir-sin-anadir', 'anadir-al-grupo');
+  cambiar(m, 'INC3', true);
+  const marcada = visibles(m, 'seguir-sin-anadir', 'anadir-al-grupo');
+  cambiar(m, 'INC3', false);
+  assert.deepEqual([...sinMarcar, ...marcada, ...visibles(m, 'seguir-sin-anadir', 'anadir-al-grupo')], [true, false, false, true, true, false]);
+});
+
+test('en el 3, el botón negro dice Sin antecedentes hasta marcar uno y entonces Terminar; Sin antecedentes termina sin ninguno', async (t) => {
+  const m = await montar(t, { primerPaso: 3 });
+  const sinMarcar = visibles(m, 'sin-antecedentes', 'terminar');
+  cambiar(m, 'INC6', true);
+  const marcado = visibles(m, 'sin-antecedentes', 'terminar');
+  cambiar(m, 'INC6', false);
+  clicar(m.boton('sin-antecedentes'));
+  await asentar();
+  assert.deepEqual([...sinMarcar, ...marcado, enviados(m).at(-1)], [true, false, false, true, ['POST /api/issues/INC1/recurrence/background', { parents: [] }]]);
+});
+
+test('lo que cambia fuera del asistente no toca sus botones', async (t) => {
+  const m = await montar(t);
+  const fuera = document.createElement('input');
+  fuera.type = 'checkbox';
+  m.raiz.append(fuera);
+  fuera.checked = true;
+  fuera.dispatchEvent(new window.Event('change', { bubbles: true }));
+  assert.deepEqual(visibles(m, 'seguir-sin-anadir', 'anadir-al-grupo'), [true, false]);
+});

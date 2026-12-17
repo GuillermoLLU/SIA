@@ -5,11 +5,17 @@ import { marcoHtml } from './ayudantes-marco.js';
 import { pasosHtml } from './ayudantes-pasos.js';
 import { avisoDeAnadir } from './ayudantes-reglas.js';
 import { cuerposHtml, pieHtml } from './ayudantes-vista.js';
-import { ANADIR, AVISO_ANTECEDENTES, BOTONES, CUERPO, ESCENARIO, FORMULARIO, IR_A_PASO, PASOS, SERIE, TERMINAR, TITULO } from './constantes.js';
+import { ANADIR, AVISO_ANTECEDENTES, BOTONES, CON_MARCA, CUERPO, ESCENARIO, FORMULARIO, IR_A_PASO, PASOS, SERIE, SIN_MARCAR, TERMINAR, TITULO } from './constantes.js';
 
 const marcadas = (f, nombre) => [...f.querySelectorAll(`input[name=${nombre}]:checked`)].map((casilla) => casilla.value);
 
 const formularioDe = (a, id) => [...a.raiz.querySelectorAll(FORMULARIO)].find((f) => f.dataset.issue === id);
+
+const ajustarBotones = (f) => {
+  const marcada = f.querySelector(`[data-cuerpo="${f.dataset.paso}"] input:checked`) !== null;
+  f.querySelectorAll(SIN_MARCAR).forEach((boton) => { boton.hidden = marcada; });
+  f.querySelectorAll(CON_MARCA).forEach((boton) => { boton.hidden = !marcada; });
+};
 
 const pintarPaso = (a, id, paso) => {
   const f = formularioDe(a, id);
@@ -20,6 +26,7 @@ const pintarPaso = (a, id, paso) => {
   f.querySelector(SERIE).outerHTML = pasosHtml(paso, a.visto, a.guardado);
   f.querySelectorAll(CUERPO).forEach((cuerpo) => { cuerpo.hidden = cuerpo.dataset.cuerpo !== String(paso); });
   f.querySelector(BOTONES).innerHTML = pieHtml(paso, a.candidatas);
+  ajustarBotones(f);
   esconderError(f);
 };
 
@@ -103,6 +110,11 @@ export const alPulsar = (a, evento) => {
   if (destino && !f.dataset.ocupada) pintarPaso(a, f.dataset.issue, Number(destino.dataset.irAPaso));
   if (evento.target.closest(ANADIR)) anadir(a, f);
   if (evento.target.closest(TERMINAR)) terminar(a, f);
+};
+
+export const alElegir = (evento) => {
+  const f = evento.target.closest(FORMULARIO);
+  if (f) ajustarBotones(f);
 };
 
 export const alEscribir = (evento) => {

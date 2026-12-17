@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { marcoHtml } from '../ayudantes-marco.js';
 import { pasosHtml } from '../ayudantes-pasos.js';
 import { cuerposHtml, pieHtml } from '../ayudantes-vista.js';
-import { CANDIDATAS, LOGO, SUELTA } from './constantes.js';
+import { CANDIDATAS, CERRADA, LOGO, SUELTA } from './constantes.js';
 
 test('el marco: en Añadir al grupo, su issue escapada, la serie con el paso 1 hecho, el logo mientras busca, lo pendiente, el aviso escondido y Cancelar arriba a la derecha', () => {
   const html = marcoHtml('INC"1', LOGO);
@@ -31,8 +31,9 @@ test('sin sueltas ni antecedentes, lo dicen; sin grupo, el texto no nombra ningu
   assert.match(html, /al grupo de : serán/);
 });
 
-test('el pie: en el 2, Seguir sin añadir y Añadir al grupo (sin sueltas, sin él); en el 3, Terminar', () => {
-  assert.equal(pieHtml(2, { loose: [SUELTA] }), '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="button" class="lab-btn" data-ir-a-paso="3" data-marca="seguir-sin-anadir">Seguir sin añadir</button><button type="button" class="lab-btn primary" data-anadir data-marca="anadir-al-grupo">Añadir al grupo</button>');
-  assert.equal(pieHtml(2, { loose: [] }), '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="button" class="lab-btn" data-ir-a-paso="3" data-marca="seguir-sin-anadir">Seguir sin añadir</button>');
-  assert.equal(pieHtml(3, { loose: [SUELTA] }), '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="button" class="lab-btn primary" data-terminar data-marca="terminar">Terminar</button>');
+test('los botones, en negro el de sin marcar y escondido el de con marca: en el 2, Seguir sin añadir y Añadir al grupo (sin sueltas, sin él); en el 3, Sin antecedentes y Terminar (sin cerradas, sin él)', () => {
+  assert.equal(pieHtml(2, { loose: [SUELTA], history: [] }), '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="button" class="lab-btn primary" data-ir-a-paso="3" data-sin-marcar data-marca="seguir-sin-anadir">Seguir sin añadir</button><button type="button" class="lab-btn primary" data-anadir data-con-marca data-marca="anadir-al-grupo" hidden>Añadir al grupo</button>');
+  assert.equal(pieHtml(2, { loose: [], history: [] }), '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="button" class="lab-btn primary" data-ir-a-paso="3" data-sin-marcar data-marca="seguir-sin-anadir">Seguir sin añadir</button>');
+  assert.equal(pieHtml(3, { loose: [], history: [CERRADA] }), '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="button" class="lab-btn primary" data-terminar data-sin-marcar data-marca="sin-antecedentes">Sin antecedentes</button><button type="button" class="lab-btn primary" data-terminar data-con-marca data-marca="terminar" hidden>Terminar</button>');
+  assert.equal(pieHtml(3, { loose: [], history: [] }), '<button type="button" class="lab-btn" data-act-cancel>Cancelar</button><button type="button" class="lab-btn primary" data-terminar data-sin-marcar data-marca="sin-antecedentes">Sin antecedentes</button>');
 });

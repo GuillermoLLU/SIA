@@ -1,5 +1,5 @@
 import { listaHtml } from './ayudantes-lista.js';
-import { CANCELAR, NINGUNA, SIN_ANTECEDENTES, SIN_PADRES, SIN_SUELTAS, VINCULAR } from './constantes.js';
+import { CANCELAR, CREAR_GRUPO, NINGUN_ANTECEDENTE, NINGUNA, NO_HAY_RECURRENCIA, SIN_ANTECEDENTES, SIN_PADRES, SIN_SUELTAS, TERMINAR, VINCULAR } from './constantes.js';
 
 const cuerpoHtml = (paso, contenido) => `<section class="iss-rec-body" data-cuerpo="${paso}"${paso === 1 ? '' : ' hidden'}>${contenido}</section>`;
 
@@ -9,8 +9,8 @@ export const cuerposHtml = ({ parents, loose, history }) => [
   cuerpoHtml(3, `<p class="iss-rec-help">Incidencias cerradas del mismo módulo que ya se trataron. Marca las que sirvan de antecedente.</p>${listaHtml(history, 'checkbox', 'antecedent', SIN_ANTECEDENTES)}`),
 ].join('');
 
-export const pieHtml = (paso, { parents, loose }) => [
+export const pieHtml = (paso, { parents, loose, history }) => [
   `${CANCELAR}${NINGUNA}${parents.length ? VINCULAR : ''}`,
-  `${CANCELAR}<button type="button" class="lab-btn" data-rec-sin data-marca="sin-recurrencia">No hay recurrencia</button>${loose.length ? '<button type="submit" class="lab-btn primary" data-marca="crear-grupo">Crear grupo</button>' : ''}`,
-  `${CANCELAR}<button type="submit" class="lab-btn primary" data-marca="terminar">Terminar</button>`,
+  `${CANCELAR}${NO_HAY_RECURRENCIA}${loose.length ? CREAR_GRUPO : ''}`,
+  `${CANCELAR}${NINGUN_ANTECEDENTE}${history.length ? TERMINAR : ''}`,
 ][paso - 1];

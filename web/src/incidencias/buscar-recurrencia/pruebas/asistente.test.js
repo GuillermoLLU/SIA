@@ -227,3 +227,65 @@ test('en el paso 1, el botón negro dice Ninguna hasta elegir una padre y entonc
   m.raiz.querySelector('input[name=child]').dispatchEvent(new window.Event('change', { bubbles: true }));
   assert.deepEqual([...sinElegir, ...elegida, m.boton('ninguna').hidden, m.boton('vincular').hidden], [false, true, true, false, true, false]);
 });
+
+const visibles = (m, ...marcas) => marcas.map((marca) => !m.boton(marca).hidden);
+
+const desmarcar = (m, valor) => {
+  m.raiz.querySelector(`[data-candidata="${valor}"]`).checked = false;
+  m.raiz.querySelector(`[data-candidata="${valor}"]`).dispatchEvent(new window.Event('change', { bubbles: true }));
+};
+
+test('en el paso 2, el botón negro dice No hay recurrencia hasta marcar una y entonces Crear grupo; al desmarcarla, vuelve a No hay recurrencia', async (t) => {
+  const m = await montar(t);
+  clicar(m.boton('ninguna'));
+  const sinMarcar = visibles(m, 'sin-recurrencia', 'crear-grupo');
+  elegir(m, 'INC3');
+  const marcada = visibles(m, 'sin-recurrencia', 'crear-grupo');
+  desmarcar(m, 'INC3');
+  assert.deepEqual([...sinMarcar, ...marcada, ...visibles(m, 'sin-recurrencia', 'crear-grupo')], [true, false, false, true, true, false]);
+});
+
+test('en el paso 3, el botón negro dice Sin antecedentes hasta marcar uno y entonces Terminar; sin marcar, termina sin antecedentes', async (t) => {
+  const m = await montar(t);
+  clicar(m.boton('ninguna'));
+  clicar(m.boton('sin-recurrencia'));
+  await asentar();
+  const sinMarcar = visibles(m, 'sin-antecedentes', 'terminar');
+  elegir(m, 'INC6');
+  const marcado = visibles(m, 'sin-antecedentes', 'terminar');
+  desmarcar(m, 'INC6');
+  mandar(m.formulario());
+  await asentar();
+  assert.deepEqual([...sinMarcar, ...marcado, enviados(m).at(-1)], [true, false, false, true, ['POST /api/issues/INC1/recurrence/background', { parents: [] }]]);
+});
+
+const pulsar = (elemento, opciones = {}) => {
+  const evento = new window.MouseEvent('click', { bubbles: true, cancelable: true, ...opciones });
+  elemento.dispatchEvent(evento);
+  return evento;
+};
+
+test('la padre elegida se desmarca al pulsar otra vez su ficha y vuelve Ninguna; ni el botón redondo, ni un doble clic,, ni un clic ya atendido la desmarcan', async (t) => {
+  const m = await montar(t);
+  const radio = m.raiz.querySelector('[data-candidata="INC2"]');
+  const ficha = radio.closest('.iss-rec-item').querySelector('.iss-code');
+
+  elegir(m, 'INC2');
+  pulsar(radio);
+  pulsar(ficha, { detail: 2 });
+  const atendido = new window.MouseEvent('click', { bubbles: true, cancelable: true });
+  atendido.preventDefault();
+  ficha.dispatchEvent(atendido);
+  const sigue = radio.checked;
+  const soltada = pulsar(ficha).defaultPrevented;
+  assert.deepEqual([sigue, soltada, radio.checked, ...visibles(m, 'ninguna', 'vincular')], [true, true, false, true, false]);
+});
+
+test('pulsar la ficha de una suelta o fuera del asistente no desmarca nada', async (t) => {
+  const m = await montar(t);
+  clicar(m.boton('ninguna'));
+  elegir(m, 'INC3');
+  const suelta = pulsar(m.raiz.querySelector('[data-candidata="INC3"]').closest('.iss-rec-item').querySelector('.iss-code')).defaultPrevented;
+  const fuera = pulsar(m.boton('ninguna-de-fuera')).defaultPrevented;
+  assert.deepEqual([suelta, fuera], [false, false]);
+});
