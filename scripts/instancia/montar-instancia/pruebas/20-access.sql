@@ -383,6 +383,8 @@ select expect_error($$select public.platform_unlink_issues('INC6', 'INC6')$$, 'q
 select t_as(:U2);
 select expect_error($$select public.platform_unlink_issues('INC6', 'INC5')$$, 'solo se quita una relación de la issue que tratas');
 select public.platform_unlink_issues('INC8', 'INC6');
+select assert_eq((select string_agg(tag || ':' || body, '|' order by id) from public.platform_issue_notes('INC6') where tag = 'ACT'), 'ACT:Corrección: ya no es hija de INC8; se quita la relación de recurrencia.', 'quitar la relación deja en la hija la nota ACT que lo corrige');
+select assert_eq((select string_agg(tag || ':' || body, '|' order by id) from public.platform_issue_notes('INC8') where tag = 'ACT'), 'ACT:Corrección: INC6 ya no es su hija; se quita la relación de recurrencia.', 'y en la padre la suya');
 select expect_error($$select public.platform_unlink_issues('INC8', 'INC6')$$, 'una relación que ya no existe no se quita');
 select public.platform_unlink_issues('INC8', 'INC7');
 select public.platform_unlink_issues('INC10', 'INC11');

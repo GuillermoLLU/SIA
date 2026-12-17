@@ -163,8 +163,10 @@ export const anotarAntecedentes = (estado, yo, { p_issue: issue, p_owner: duena,
 
 export const desenlazar = (estado, yo, { p_issue: issue, p_child: hija }) => {
   if (quienLaTiene(estado, issue) !== yo.id) return NO_ES_TUYA;
-  const quedan = estado.enlaces.filter((enlace) => enlace.child_id !== hija || ![enlace.child_id, enlace.parent_id].includes(issue));
-  if (quedan.length === estado.enlaces.length) return RELACION_INEXISTENTE;
-  estado.enlaces = quedan;
+  const enlace = estado.enlaces.find((alguno) => alguno.child_id === hija && [alguno.child_id, alguno.parent_id].includes(issue));
+  if (!enlace) return RELACION_INEXISTENTE;
+  estado.enlaces = estado.enlaces.filter((alguno) => alguno !== enlace);
+  nuevaNota(estado, hija, yo, { kind: 'note', body: `Corrección: ya no es hija de ${enlace.parent_id}; se quita la relación de recurrencia.`, visibility: 'internal', tag: 'ACT' });
+  nuevaNota(estado, enlace.parent_id, yo, { kind: 'note', body: `Corrección: ${hija} ya no es su hija; se quita la relación de recurrencia.`, visibility: 'internal', tag: 'ACT' });
   return BORRADO;
 };

@@ -93,7 +93,7 @@ test('una issue de la revisión trae sus hijas de Remedy si las lleva; si no, ni
   assert.deepEqual([issueDeRevision({ id: 'INC1', status: 'IN_PROGRESS', dias: 1, related: 'INC2' }, AHORA_DE_REVISION).related, issueDeRevision({ id: 'INC1', status: 'IN_PROGRESS', dias: 1 }, AHORA_DE_REVISION).related], ['INC2', '']);
 });
 
-test('vincular y agrupar: solo desde la propia y sin nada ya en familia; pasan a quien tiene la padre con sus notas; quitar, solo la relación de la propia', async () => {
+test('vincular y agrupar: solo desde la propia y sin nada ya en familia; pasan a quien tiene la padre con sus notas; quitar, solo la relación de la propia, con la nota ACT que lo corrige en la hija y en la padre', async () => {
   const { comoElena } = await conSesiones(nuevasCuentas());
   assert.deepEqual((await comoElena('platform_issue_links')).cuerpo, []);
   assert.deepEqual(await comoElena('platform_join_recurrence', { p_issue: 'INC000027680006', p_parent: 'INC000027680011', p_recurrence: 'r', p_background: 'a' }), { status: 403, cuerpo: { code: '42501', message: 'Esa issue no es tuya.' } });
@@ -108,6 +108,8 @@ test('vincular y agrupar: solo desde la propia y sin nada ya en familia; pasan a
   assert.deepEqual(await comoElena('platform_unlink_issues', { p_issue: 'INC000027680005', p_child: 'INC000027680013' }), { status: 404, cuerpo: { code: 'P0002', message: 'Esa relación no existe.' } });
   assert.equal((await comoElena('platform_unlink_issues', { p_issue: 'INC000027680001', p_child: 'INC000027680013' })).status, 204);
   assert.equal((await comoElena('platform_issue_links')).cuerpo.length, 2);
+  const correcciones = async (issue) => (await comoElena('platform_issue_notes', { p_issue: issue })).cuerpo.filter(({ tag }) => tag === 'ACT').map(({ body }) => body);
+  assert.deepEqual([await correcciones('INC000027680013'), await correcciones('INC000027680001')], [['Corrección: ya no es hija de INC000027680001; se quita la relación de recurrencia.'], ['Corrección: INC000027680013 ya no es su hija; se quita la relación de recurrencia.']]);
 });
 
 test('crear un grupo pasa todas a quien lo crea, aunque la padre la tenga otra; la nota de recurrencia queda en todas; los antecedentes, una vez en la padre y su nota en todas', async () => {

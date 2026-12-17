@@ -1118,11 +1118,16 @@ end $$;
 
 create or replace function public.platform_unlink_issues(p_issue text, p_child text) returns void
 language plpgsql security definer set search_path = '' as $$
-declare v_me uuid := platform.require_view('issues');
+declare
+  v_me uuid := platform.require_view('issues');
+  v_parent text;
 begin
   perform platform.require_mine(v_me, p_issue);
-  delete from platform.issue_links l where l.child_id = p_child and p_issue in (l.child_id, l.parent_id);
+  delete from platform.issue_links l where l.child_id = p_child and p_issue in (l.child_id, l.parent_id) returning l.parent_id into v_parent;
   if not found then raise exception 'Esa relación no existe.' using errcode = 'P0002'; end if;
+  insert into platform.issue_notes (issue_id, author, body, tag) values
+    (p_child, v_me, 'Corrección: ya no es hija de ' || v_parent || '; se quita la relación de recurrencia.', 'ACT'),
+    (v_parent, v_me, 'Corrección: ' || p_child || ' ya no es su hija; se quita la relación de recurrencia.', 'ACT');
 end $$;
 
 -- ── Asignar desde el Backlog ──────────────────────────────────────────────
