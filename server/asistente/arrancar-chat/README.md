@@ -22,4 +22,4 @@ Un chat es un objeto con lo que lleva (`piezas`), lo que pregunta (`preguntas`),
 - Compartido de asistente, solo en las pruebas: `compartido/pruebas/ayudantes-chat.js` (`chatFalso`) y `compartido/pruebas/ayudantes-e2e-chat.js` (`abrirChat`).
 - Compartido global, solo en las pruebas: `shared/pruebas/constantes.js` (`E2E`).
 
-El formato de los mensajes y los argumentos del modo programable son del compartido de asistente (`compartido/tramas.js` y `compartido/constantes.js`, `MODO_PROGRAMABLE`), que usan también cuenta-de-copilot y traducir-con-copilot.
+El formato de los mensajes (`tramas.js`) y los argumentos del modo programable (`constantes.js`) son los de [cuenta-de-copilot](../cuenta-de-copilot/): solo los usan las dos, así que cada una lleva lo suyo.

@@ -120,7 +120,6 @@ import { rutaCrearGrupo } from './incidencias/crear-grupo/rutas.js';
 import { rutaAnotarSinRecurrencia } from './incidencias/anotar-sin-recurrencia/rutas.js';
 import { rutaAnotarAntecedentes } from './incidencias/anotar-antecedentes/rutas.js';
 import { rutaQuitarRelacion } from './incidencias/quitar-relacion/rutas.js';
-import { rutaTraducirNota } from './incidencias/traducir-nota/rutas.js';
 import { rutaAbrirResolver } from './incidencias/abrir-resolver/rutas.js';
 import { rutaResolverIssue } from './incidencias/resolver-issue/rutas.js';
 import { rutaGuardarBorradorDeResolver } from './incidencias/guardar-borrador-de-resolver/rutas.js';
@@ -190,7 +189,6 @@ import { crearQuitarOtrasBases } from './asistente/quitar-otras-bases/quitar-otr
 import { crearLanzarCopilot } from './asistente/compartido/lanzar-copilot.js';
 import { crearEntrada } from './asistente/compartido/entrada.js';
 import { crearCuentaDeCopilot } from './asistente/cuenta-de-copilot/cuenta-de-copilot.js';
-import { crearTraducirConCopilot } from './asistente/traducir-con-copilot/traducir-con-copilot.js';
 import { rutaVerCuentaDeCopilot } from './asistente/ver-cuenta-de-copilot/rutas.js';
 import { rutaEntrarEnCopilot } from './asistente/entrar-en-copilot/rutas.js';
 import { rutaVerEntradaEnCopilot } from './asistente/ver-entrada-en-copilot/rutas.js';
@@ -282,7 +280,6 @@ export const startBridge = async ({ env = process.env } = {}) => {
   // al iniciarla, los chats que la esperaban siguen
   const lanzarCopilot = crearLanzarCopilot({ spec: ordenDeCopilot, env: () => cleanEnv({ ...env }), spawn, isWin });
   const cuentaDeCopilot = crearCuentaDeCopilot(lanzarCopilot);
-  const traducirConCopilot = crearTraducirConCopilot(lanzarCopilot);
   const entradaEnCopilot = crearEntrada({ lanzar: lanzarCopilot, alEntrar: () => seguirLosChats() });
   process.once('exit', entradaEnCopilot.cancelar);
   const enviarACopilot = crearEnviarACopilot((chat, fin) => acabarTurno(chat, fin));
@@ -369,7 +366,6 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['POST :id recurrence none', rutaAnotarSinRecurrencia(platform)],
     ['POST :id recurrence background', rutaAnotarAntecedentes(conLaFoto)],
     ['DELETE :id links', rutaQuitarRelacion(conLaFoto)],
-    ['GET :id translation', rutaTraducirNota({ foto, traducir: traducirConCopilot })],
     ['GET :id resolve', rutaAbrirResolver(conBorradores)],
     ['POST :id resolve', rutaResolverIssue(conBorradores)],
     ['PUT :id draft', rutaGuardarBorradorDeResolver(conBorradores)],

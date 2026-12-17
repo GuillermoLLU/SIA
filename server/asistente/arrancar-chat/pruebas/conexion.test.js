@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { leer } from '../../compartido/pruebas/ayudantes.js';
-import { conConexion } from './ayudantes.js';
+import { conConexion, leer } from './ayudantes.js';
 
 test('pide con su id y da la respuesta a ese id', async () => {
   const { proceso, conexion, llega } = conConexion();

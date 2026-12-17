@@ -28,7 +28,6 @@ La mitad del bridge del dominio incidencias: las issues del servicio que trabaja
 | [anotar-sin-recurrencia](anotar-sin-recurrencia/) | `POST /api/issues/:id/recurrence/none` |
 | [anotar-antecedentes](anotar-antecedentes/) | `POST /api/issues/:id/recurrence/background` |
 | [quitar-relacion](quitar-relacion/) | `DELETE /api/issues/:id/links` |
-| [traducir-nota](traducir-nota/) | `GET /api/issues/:id/translation` |
 | [abrir-resolver](abrir-resolver/) | `GET /api/issues/:id/resolve` |
 | [resolver-issue](resolver-issue/) | `POST /api/issues/:id/resolve` |
 | [guardar-borrador-de-resolver](guardar-borrador-de-resolver/) | `PUT /api/issues/:id/draft` |
@@ -72,7 +71,7 @@ La mitad del bridge del dominio incidencias: las issues del servicio que trabaja
 En `pruebas/` están sus propias pruebas, con sus mutantes, y lo que comparten las de las features:
 
 - `ayudantes.js`: la carpeta temporal (`carpetaTemporal`), una issue de prueba (`issue`), una foto con unas issues (`fotoCon`) o la foto fija de `foto.json` (`fotoFija`), la base de la instancia falsa, que apunta con qué JWT, a qué función y con qué argumentos se le llama (`plataformaFalsa`), una ruta servida con quien llama ya resuelto, como hace el router (`servirComo`), y una BBDD de borradores temporal (`borradoresEn`).
-- `ayudantes-e2e.js`: `abrirConIncidencias(t, { usuario, issues, plataforma, jira, reglas, entorno })`, el bridge de verdad (con `abrirBridge`, del compartido global) con esa foto, ese Jira de prueba y la instancia falsa de las issues (`plataforma-falsa.js`, que se carga con `--import` en el proceso del bridge sobre la del compartido global y responde a cada función de las issues con lo que se le dé y guarda las relaciones que se hacen al vincular o crear un grupo y las que se quitan mientras corre, `ayudantes-plataforma.js`); da además la dirección de la API, el HOME del bridge y a qué funciones de la base ha llamado, con qué argumentos.
+- `ayudantes-e2e.js`: `abrirConIncidencias(t, { usuario, issues, plataforma, jira, reglas })`, el bridge de verdad (con `abrirBridge`, del compartido global) con esa foto, ese Jira de prueba y la instancia falsa de las issues (`plataforma-falsa.js`, que se carga con `--import` en el proceso del bridge sobre la del compartido global y responde a cada función de las issues con lo que se le dé y guarda las relaciones que se hacen al vincular o crear un grupo y las que se quitan mientras corre, `ayudantes-plataforma.js`); da además la dirección de la API, el HOME del bridge y a qué funciones de la base ha llamado, con qué argumentos.
 - `constantes.js`: quién llama en las pruebas (Ana, con Issues y Backlog y los dos orígenes) y Luis, la base de una issue de prueba, la hora de la foto, lo que responde la instancia falsa y un PNG de verdad en base64 (`PNG`, para adjuntar-imagen, ver-imagen y quitar-imagen).
 
 ## Quién puede qué

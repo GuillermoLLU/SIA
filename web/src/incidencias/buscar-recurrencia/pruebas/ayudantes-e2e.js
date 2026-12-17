@@ -1,8 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
-import { FALSO } from './constantes-copilot.js';
 import { FOTO } from './constantes-e2e.js';
 
 export const conFoto = (casa) => {
@@ -10,14 +8,6 @@ export const conFoto = (casa) => {
   fs.mkdirSync(carpeta, { recursive: true });
   fs.writeFileSync(path.join(carpeta, 'foto.json'), JSON.stringify(FOTO));
   return {};
-};
-
-export const conFotoYCopilot = (casa) => {
-  const bin = path.join(casa, 'bin');
-  fs.mkdirSync(bin);
-  fs.writeFileSync(path.join(bin, 'copilot'), `#!${process.execPath}\nimport(${JSON.stringify(FALSO.href)});\n`, { mode: 0o755 });
-  fs.writeFileSync(path.join(bin, 'copilot.cmd'), `@"${process.execPath}" "${fileURLToPath(FALSO)}" %*\r\n`);
-  return { ...conFoto(casa), PATH: `${bin}${path.delimiter}${process.env.PATH}` };
 };
 
 export const enviadosA = (pagina) => {

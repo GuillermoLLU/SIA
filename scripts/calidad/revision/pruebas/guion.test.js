@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { contestadaDe, conversacionDe, cuentaDe, esTraduccion, traduccionDe } from '../ayudantes-guion.js';
+import { contestadaDe, conversacionDe, cuentaDe } from '../ayudantes-guion.js';
 
 test('con sesión, la cuenta es la de la revisión; sin ella, sin sesión', () => {
   assert.deepEqual([cuentaDe(true), cuentaDe(false)], [{ isAuthenticated: true, login: 'revision' }, { isAuthenticated: false }]);
@@ -36,12 +36,4 @@ test('sin nada elegido (la respuesta vacía, como la manda el bridge), la da por
     ['assistant.message', { messageId: 'acaba-1', content: 'Contestaste «». No hago nada más: es la revisión.' }],
     ['session.idle', {}],
   ]);
-});
-
-test('un encargo de traducir (el texto entre <<< y >>> al final) se reconoce; un mensaje del chat, no', () => {
-  assert.deepEqual([esTraduccion('Traduce:\n<<<\nBonjour\n>>>'), esTraduccion('Traduce:\n<<<\n\n>>>'), esTraduccion('Hola'), esTraduccion('<<<\nBonjour\n>>> y más')], [true, true, false, false]);
-});
-
-test('al encargo de traducir le contesta con el texto marcado como traducido, entero, y acaba', () => {
-  assert.deepEqual(traduccionDe('Traduce:\n<<<\nLe PDA\nne va pas.\n>>>'), [['assistant.message', { messageId: 'traduce', content: 'Traducción de la revisión: Le PDA\nne va pas.' }], ['session.idle', {}]]);
 });

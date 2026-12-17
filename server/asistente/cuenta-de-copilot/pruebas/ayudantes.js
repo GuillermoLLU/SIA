@@ -1,7 +1,14 @@
 import { lanzadorFalso } from '../../compartido/pruebas/ayudantes.js';
 import { estadoDe } from '../reglas.js';
-import { crearLector, trama } from '../../compartido/tramas.js';
+import { crearLector, trama } from '../tramas.js';
 import { AHORA, ANA } from './constantes.js';
+
+export const leer = (trozos) => {
+  const llegados = [];
+  const lector = crearLector((mensaje) => llegados.push(mensaje));
+  for (const trozo of trozos) lector(Buffer.from(trozo));
+  return llegados;
+};
 
 export const copilotQueContesta = (respuestas) => {
   const { lanzar, procesos } = lanzadorFalso();

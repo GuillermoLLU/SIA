@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { contestadaDe, conversacionDe, cuentaDe, esTraduccion, traduccionDe } from './ayudantes-guion.js';
+import { contestadaDe, conversacionDe, cuentaDe } from './ayudantes-guion.js';
 import { ACABADO, CUERPO_DE_TRAMA, MARCA_DE_SESION, PREGUNTA } from './constantes.js';
 
 const marca = () => path.join(process.env.HOME, MARCA_DE_SESION);
@@ -30,17 +30,12 @@ const conversar = (chat, { sessionId, prompt }) => {
   chat.mandar({ ...pregunta, params: { sessionId, ...pregunta.params } });
 };
 
-const traducir = (chat, { sessionId, prompt }) => {
-  chat.sesion = sessionId;
-  traduccionDe(prompt).forEach((evento) => avisar(chat, evento));
-};
-
 const seguir = (chat, { answer }) => contestadaDe(chat.vueltas, answer).forEach((evento) => avisar(chat, evento));
 
 export const atender = (chat, { id, method, params, result }) => {
   if (method === 'logout') cerrarSesion();
   if (method) responder(chat, id, method);
-  if (method === 'session.send') (esTraduccion(params.prompt) ? traducir : conversar)(chat, params);
+  if (method === 'session.send') conversar(chat, params);
   if (method === 'session.abort') avisar(chat, ACABADO);
   if (id === PREGUNTA && result) seguir(chat, result);
 };

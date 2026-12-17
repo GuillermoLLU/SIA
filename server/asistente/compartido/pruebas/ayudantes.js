@@ -1,6 +1,5 @@
 import { EventEmitter } from 'node:events';
 import { crearEntrada } from '../entrada.js';
-import { crearLector } from '../tramas.js';
 
 export const procesoFalso = () => {
   const proceso = new EventEmitter();
@@ -15,13 +14,6 @@ export const procesoFalso = () => {
       proceso.muertes += 1;
     },
   });
-};
-
-export const leer = (trozos) => {
-  const llegados = [];
-  const lector = crearLector((mensaje) => llegados.push(mensaje));
-  for (const trozo of trozos) lector(Buffer.from(trozo));
-  return llegados;
 };
 
 export const lanzadorFalso = () => {

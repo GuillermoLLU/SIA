@@ -29,8 +29,6 @@ El puerto va de 1024 a 65535; sin él, o con otro valor, dice el uso y sale con 
 - `undici` (`MockAgent`) para la base falsa, que se carga en el proceso del bridge con `--import`.
 - El PostgREST falso del compartido global del bridge (`server/shared/pruebas/postgrest-falso.js`) para las tablas de la base de conocimiento.
 
-A un encargo de traducir (el texto entre `<<<` y `>>>` al final, como el de la nota de apertura del «Ver detalle» de la recurrencia) contesta con ese texto tras «Traducción de la revisión: » y acaba, sin guion ni pregunta.
-
 El guion del Copilot falso lleva unitarias y mutantes (`pruebas/guion.test.js`); cómo atiende al bridge, unitarias (`pruebas/copilot.test.js`), y lanzado como proceso, su e2e (`pruebas/copilot.e2e.js`): entrar, chatear hasta contestar la pregunta y salir.
 
 ## Datos

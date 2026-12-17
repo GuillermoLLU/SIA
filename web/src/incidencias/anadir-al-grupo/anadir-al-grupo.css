@@ -16,7 +16,6 @@
 .iss-grp-detail summary { width: fit-content; font-weight: 500; cursor: pointer; }
 .iss-grp-detail summary:hover { text-decoration: underline; text-underline-offset: 3px; }
 .iss-grp-detail p { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.iss-grp-detail .lock-logo { width: 28px; height: 28px; }
 .iss-grp-detail small { display: block; margin-top: 6px; color: var(--text-low); }
 .iss-grp .iss-act-note { margin: 0; padding: 8px 10px; font-size: 12px; color: var(--text-low); background: color-mix(in srgb, var(--bg) 60%, var(--surface)); border: 1px dashed var(--border); }
 .iss-grp-steps { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }

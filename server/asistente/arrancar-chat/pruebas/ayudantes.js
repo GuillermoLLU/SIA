@@ -1,8 +1,15 @@
 import { procesoFalso } from '../../compartido/pruebas/ayudantes.js';
 import { crearArrancarChat } from '../arrancar-chat.js';
 import { crearConexion } from '../conexion.js';
-import { crearLector, trama } from '../../compartido/tramas.js';
+import { crearLector, trama } from '../tramas.js';
 import { CONTESTA } from './constantes.js';
+
+export const leer = (trozos) => {
+  const llegados = [];
+  const lector = crearLector((mensaje) => llegados.push(mensaje));
+  for (const trozo of trozos) lector(Buffer.from(trozo));
+  return llegados;
+};
 
 export const conConexion = () => {
   const proceso = procesoFalso();
