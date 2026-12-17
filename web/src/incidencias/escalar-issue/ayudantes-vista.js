@@ -125,7 +125,7 @@ export const formularioHtml = ({ issue, destinos, encontrados, comprobado, guard
     ${pasosHtml(modo)}
     <input type="hidden" name="step" value="1" />
     <input type="hidden" name="mode" value="${modo}" />
-    <div class="rv-body">
+    <div class="rv-body" data-marca="cuerpo-de-escalar">
       ${pasoDeCoincidencias(encontrados, valores, destinos)}
 
       ${pasoDelComentario(valores)}

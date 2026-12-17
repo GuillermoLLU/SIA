@@ -17,9 +17,9 @@ test('«Escalado por fuera» está en el pie del primer paso, al lado de «Nuevo
 test('pulsarlo abre el panel sobre el modal, con el foco en la plataforma y lo demás inerte; «Volver» lo cierra, vacío, y devuelve el foco al botón', async (t) => {
   const { f } = await montar(t);
   await abrirElPanel(f());
-  const abierto = [panelAbierto(f()), document.activeElement === f().querySelector(conMarca('plataforma-del-escalado-por-fuera')), f().querySelector('.rv-body').inert];
+  const abierto = [panelAbierto(f()), document.activeElement === f().querySelector(conMarca('plataforma-del-escalado-por-fuera')), f().querySelector(conMarca('cuerpo-de-escalar')).inert];
   await pulsar(f().querySelector(conMarca('volver-del-escalado-por-fuera')));
-  assert.deepEqual([abierto, panelAbierto(f()), f().querySelector('[data-esc-fuera]').innerHTML, f().querySelector('.rv-body').inert, document.activeElement === f().querySelector(conMarca('abrir-escalado-por-fuera'))], [[true, true, true], false, '', false, true]);
+  assert.deepEqual([abierto, panelAbierto(f()), f().querySelector('[data-esc-fuera]').innerHTML, f().querySelector(conMarca('cuerpo-de-escalar')).inert, document.activeElement === f().querySelector(conMarca('abrir-escalado-por-fuera'))], [[true, true, true], false, '', false, true]);
 });
 
 test('registrar sin la plataforma o sin el enlace dice lo primero que falta y no cierra; escribir quita el aviso', async (t) => {
