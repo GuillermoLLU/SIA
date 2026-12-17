@@ -18,5 +18,8 @@ export const CON_MARCA = '[data-con-marca]';
 export const PENDIENTE = 'Se guarda en SIA. El estado en Remedy, la unión al escalado de Jira y las notas en Remedy quedan pendientes hasta conectarlos.';
 export const AVISO_ANTECEDENTES = 'Antecedentes anotados en Seguimiento.';
 export const SIN_NOTAS = 'Sin notas en Remedy.';
+export const SIN_TRADUCIR = '<small data-marca="sin-traducir">No se ha podido traducir: va tal cual la escribió el centro.</small>';
+export const DETALLE = '[data-marca="detalle"]';
+export const POR_TRADUCIR = '[data-traducir]';
 export const SIN_SUELTAS = 'No hay otras incidencias abiertas del mismo módulo sin grupo.';
 export const SIN_ANTECEDENTES = 'No hay incidencias cerradas del mismo módulo en la foto.';

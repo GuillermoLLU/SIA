@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { anadirEnElBridge, antecedentesEnElBridge, candidatasDelBridge } from '../ayudantes-bridge.js';
+import { anadirEnElBridge, antecedentesEnElBridge, candidatasDelBridge, traduccionDelBridge } from '../ayudantes-bridge.js';
 import { conElBridge } from './ayudantes-puras.js';
 import { CABECERAS, CANDIDATAS, CON_CUERPO } from './constantes.js';
 
@@ -16,6 +16,11 @@ test('cada paso va a su ruta de la recurrencia de la issue, con el id escapado y
     { clave: 'POST /api/issues/INC%201%2Fx/recurrence/add', cabeceras: CON_CUERPO, cuerpo: { children: ['INC3', 'INC4'] }, conPlazo: false },
     { clave: 'POST /api/issues/INC%201%2Fx/recurrence/background', cabeceras: CON_CUERPO, cuerpo: { parents: ['INC6'] }, conPlazo: false },
   ]);
+});
+
+test('la traducción de la nota de una candidata se pide a su ruta, con el id escapado', async () => {
+  const { api, llamadas } = conElBridge();
+  assert.deepEqual([await traduccionDelBridge(api, ID), llamadas], [{ text: 'Hola', translated: true }, [{ clave: 'GET /api/issues/INC%201%2Fx/translation', cabeceras: CABECERAS, cuerpo: undefined, conPlazo: false }]]);
 });
 
 test('si el bridge no la deja, el error lleva su motivo', async () => {

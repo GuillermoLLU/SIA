@@ -1,11 +1,11 @@
 import { onEscape } from '../../ui/dialog.js';
 import { esconderError, mostrarError } from '../compartido/ayudantes-ventana.js';
-import { agruparEnElBridge, antecedentesEnElBridge, candidatasDelBridge, sinRecurrenciaEnElBridge, vincularEnElBridge } from './ayudantes-bridge.js';
+import { agruparEnElBridge, antecedentesEnElBridge, candidatasDelBridge, sinRecurrenciaEnElBridge, vincularEnElBridge, traduccionDelBridge } from './ayudantes-bridge.js';
 import { avisoDeGrupo, avisoDeVinculo } from './ayudantes-reglas.js';
 import { marcoHtml } from './ayudantes-marco.js';
 import { pasosHtml } from './ayudantes-pasos.js';
 import { cuerposHtml, pieHtml } from './ayudantes-vista.js';
-import { AVISO_ANTECEDENTES, BOTONES, CON_MARCA, CUERPO, ELIGE_LA_PADRE, ESCENARIO, FICHA_DE_PADRE, FORMULARIO, IR_A_PASO, PADRE, PASOS, SERIE, SIN_MARCAR, SIN_RECURRENCIA, TITULO } from './constantes.js';
+import { AVISO_ANTECEDENTES, BOTONES, CON_MARCA, CUERPO, DETALLE, ELIGE_LA_PADRE, ESCENARIO, FICHA_DE_PADRE, FORMULARIO, IR_A_PASO, PADRE, PASOS, POR_TRADUCIR, SERIE, SIN_MARCAR, SIN_RECURRENCIA, SIN_TRADUCIR, TITULO } from './constantes.js';
 
 const marcadas = (f, nombre) => [...f.querySelectorAll(`input[name=${nombre}]:checked`)].map((casilla) => casilla.value);
 
@@ -151,6 +151,22 @@ export const alSoltarLaPadre = (evento) => {
   evento.preventDefault();
   radio.checked = false;
   radio.dispatchEvent(new Event('change', { bubbles: true }));
+};
+
+export const alDesplegar = async (b, evento) => {
+  const nota = evento.target.matches(DETALLE) && evento.target.open && evento.target.closest(FORMULARIO) && evento.target.querySelector(POR_TRADUCIR);
+  if (!nota) return;
+  const id = nota.dataset.traducir;
+  delete nota.dataset.traducir;
+  nota.innerHTML = b.logo;
+  try {
+    const { text, translated } = await traduccionDelBridge(b.api, id);
+    nota.textContent = text;
+    if (!translated) nota.insertAdjacentHTML('afterend', SIN_TRADUCIR);
+  } catch (error) {
+    nota.textContent = error.message;
+    nota.dataset.traducir = id;
+  }
 };
 
 export const alEscribir = (evento) => {

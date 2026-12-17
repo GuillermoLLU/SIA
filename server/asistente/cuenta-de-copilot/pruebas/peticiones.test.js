@@ -1,9 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { procesoFalso } from '../../compartido/pruebas/ayudantes.js';
+import { leer, procesoFalso } from '../../compartido/pruebas/ayudantes.js';
 import { crearPeticiones } from '../peticiones.js';
-import { trama } from '../tramas.js';
-import { leer } from './ayudantes.js';
+import { trama } from '../../compartido/tramas.js';
 
 test('manda el método con su id y da la respuesta a ese id', async () => {
   const proceso = procesoFalso();

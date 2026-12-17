@@ -3,7 +3,7 @@ export const CABECERAS = { Authorization: 'Bearer prueba' };
 export const CON_CUERPO = { 'Content-Type': 'application/json', ...CABECERAS };
 export const ID = 'INC1';
 export const LOGO = '<div class="lock-logo" data-marca="logo"></div>';
-export const PADRE = { id: 'INC2', status: 'PENDING', priority: 'HIGH', center: '100', text: 'PDA <sin> red', children: 2, jira: 'SGAEWMSAP-7', holder: 'Luis' };
+export const PADRE = { id: 'INC2', status: 'PENDING', priority: 'HIGH', center: '100', text: 'PDA <sin> red', notes: 'Le PDA ne va pas.', children: 2, jira: 'SGAEWMSAP-7', holder: 'Luis' };
 export const SUELTA = { id: 'INC3', status: 'RARO', priority: 'RARA', center: '', text: 'Otra', children: 0, jira: null, holder: null };
 export const CERRADA = { id: 'INC6', status: 'CLOSED', priority: 'LOW', center: '100', text: 'Sorter parado', children: 1, jira: null, holder: null };
 export const CANDIDATAS = { parents: [PADRE], loose: [SUELTA], history: [CERRADA] };
@@ -18,6 +18,7 @@ export const RUTAS = {
   'POST /api/issues/INC1/recurrence/background': () => ({ status: 200, body: { family: CON_ANTECEDENTES } }),
 };
 export const RUTAS_DEL_BRIDGE = {
+  'GET /api/issues/INC%201%2Fx/translation': () => ({ status: 200, body: { text: 'Hola', translated: true } }),
   'GET /api/issues/INC%201%2Fx/recurrence': () => ({ status: 200, body: CANDIDATAS }),
   'POST /api/issues/INC%201%2Fx/recurrence/join': () => ({ status: 200, body: { holder: 'Luis' } }),
   'POST /api/issues/INC%201%2Fx/recurrence/group': () => ({ status: 200, body: { holder: 'Luis' } }),

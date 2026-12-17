@@ -289,3 +289,64 @@ test('pulsar la ficha de una suelta o fuera del asistente no desmarca nada', asy
   const fuera = pulsar(m.boton('ninguna-de-fuera')).defaultPrevented;
   assert.deepEqual([suelta, fuera], [false, false]);
 });
+
+const desplegar = (m, candidata) => {
+  const detalle = m.raiz.querySelector(`[data-candidata="${candidata}"]`).closest('.iss-rec-item').querySelector('[data-marca="detalle"]');
+  detalle.open = !detalle.open;
+  detalle.dispatchEvent(new window.Event('toggle'));
+  return detalle;
+};
+
+const notaDe = (detalle) => detalle.querySelector('[data-marca="nota-del-centro"]');
+
+test('al desplegar Ver detalle, enseña el logo mientras traduce la nota de apertura y luego la traducción; plegar y volver a desplegar no la pide otra vez', async (t) => {
+  let soltar;
+  const pendiente = new Promise((listo) => { soltar = listo; });
+  const rutas = { 'GET /api/issues/INC2/translation': () => pendiente.then(() => ({ status: 200, body: { text: 'La PDA <no> va.', translated: true } })) };
+  const m = await montar(t, { rutas });
+  const detalle = desplegar(m, 'INC2');
+  await asentar();
+  const mientras = notaDe(detalle).querySelector('[data-marca="logo"]') !== null;
+  soltar();
+  await asentar();
+  desplegar(m, 'INC2');
+  desplegar(m, 'INC2');
+  await asentar();
+  assert.deepEqual([mientras, notaDe(detalle).textContent, detalle.querySelector('[data-marca="sin-traducir"]'), enviados(m).filter(([clave]) => clave.endsWith('/translation')).length], [true, 'La PDA <no> va.', null, 1]);
+});
+
+test('si no se ha podido traducir, enseña la nota tal cual y lo dice', async (t) => {
+  const rutas = { 'GET /api/issues/INC2/translation': () => ({ status: 200, body: { text: 'Le PDA ne va pas.', translated: false } }) };
+  const m = await montar(t, { rutas });
+  const detalle = desplegar(m, 'INC2');
+  await asentar();
+  assert.deepEqual([notaDe(detalle).textContent, detalle.querySelector('[data-marca="sin-traducir"]') !== null], ['Le PDA ne va pas.', true]);
+});
+
+test('si el bridge falla, dice por qué en la nota y, al volver a desplegar, lo vuelve a intentar', async (t) => {
+  let veces = 0;
+  const rutas = { 'GET /api/issues/INC2/translation': () => (veces++ ? { status: 200, body: { text: 'Hola', translated: true } } : { status: 503, body: { error: 'El bridge no responde.' } }) };
+  const m = await montar(t, { rutas });
+  const detalle = desplegar(m, 'INC2');
+  await asentar();
+  const fallo = notaDe(detalle).textContent;
+  desplegar(m, 'INC2');
+  desplegar(m, 'INC2');
+  await asentar();
+  assert.deepEqual([fallo, notaDe(detalle).textContent], ['El bridge no responde.', 'Hola']);
+});
+
+test('plegar, desplegar una sin nota u otro desplegable fuera del asistente no pide traducciones', async (t) => {
+  const m = await montar(t);
+  const fuera = document.createElement('details');
+  fuera.setAttribute('data-marca', 'detalle');
+  fuera.innerHTML = '<p data-traducir="INC9"></p>';
+  m.raiz.append(fuera);
+  fuera.open = true;
+  fuera.dispatchEvent(new window.Event('toggle'));
+  const sinNota = m.raiz.querySelector('[data-marca="detalle"]:not(:has([data-traducir]))');
+  sinNota.open = true;
+  sinNota.dispatchEvent(new window.Event('toggle'));
+  await asentar();
+  assert.equal(enviados(m).filter(([clave]) => clave.endsWith('/translation')).length, 0);
+});

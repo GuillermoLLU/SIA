@@ -104,3 +104,5 @@ export const OPCIONES = ['Sí', 'No'];
 export const LO_QUE_PREGUNTA = '¿Sigo con la revisión?';
 export const LO_QUE_DICE = 'Miro dos cosas más.';
 export const ACABADO = ['session.idle', {}];
+export const ENCARGO_DE_TRADUCIR = /<<<\n([\s\S]*)\n>>>$/;
+export const TRADUCIDO = 'Traducción de la revisión: ';

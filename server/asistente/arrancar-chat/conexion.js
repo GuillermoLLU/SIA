@@ -1,5 +1,5 @@
 import { CERRADO, NEGADO, SIN_MOTIVO } from './constantes.js';
-import { crearLector, trama } from './tramas.js';
+import { crearLector, trama } from '../compartido/tramas.js';
 
 export const crearConexion = (proceso, alLlegar) => {
   const pendientes = new Map();

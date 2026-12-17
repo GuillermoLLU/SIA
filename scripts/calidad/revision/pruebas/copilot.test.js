@@ -96,3 +96,10 @@ test('lo que no conoce lo contesta vacío y no hace nada más', (t) => {
   atender(chat, { id: 11, method: 'models.list' });
   assert.deepEqual(mandados, [{ id: 11, result: {} }]);
 });
+
+test('un encargo de traducir: contesta, da la traducción de la revisión en su sesión y acaba, sin vuelta ni pregunta', (t) => {
+  conHomeTemporal(t);
+  const { chat, mandados } = chatQueApunta();
+  atender(chat, { id: 8, method: 'session.send', params: { sessionId: 's2', prompt: 'Traduce:\n<<<\nBonjour\n>>>' } });
+  assert.deepEqual([tiposDe(mandados), mandados[1].params.event.data.content, new Set(mandados.slice(1).map((m) => m.params.sessionId)), chat.vueltas], [['respuesta 8', 'assistant.message', 'session.idle'], 'Traducción de la revisión: Bonjour', new Set(['s2']), 0]);
+});

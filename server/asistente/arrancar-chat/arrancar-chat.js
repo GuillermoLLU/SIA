@@ -1,12 +1,12 @@
+import { MODO_PROGRAMABLE } from '../compartido/constantes.js';
 import { aTiempo, cerrar, vigilar } from './ayudantes.js';
 import { chatNuevo } from './chat-nuevo.js';
 import { crearConexion } from './conexion.js';
-import { ARGUMENTOS } from './constantes.js';
 import { preparar } from './preparar.js';
 import { repartir } from './repartir.js';
 
 export const crearArrancarChat = ({ orden, spawn, atienden }) => async ({ argumentos, cwd, env, sessionId, mcp, senal, mandar, alCambiar, alCerrar }) => {
-  const { cmd, args } = orden([...ARGUMENTOS, ...argumentos]);
+  const { cmd, args } = orden([...MODO_PROGRAMABLE, ...argumentos]);
   const proceso = spawn(cmd, args, { cwd, env, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
   const chat = chatNuevo({ sessionId, mandar, alCambiar });
   vigilar(proceso);

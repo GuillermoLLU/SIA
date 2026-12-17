@@ -13,7 +13,7 @@ const llamadasEn = (casa) => {
   return fs.existsSync(fichero) ? JSON.parse(fs.readFileSync(fichero, 'utf8')) : [];
 };
 
-export const abrirConIncidencias = async (t, { usuario = ANA, issues = [], plataforma = {}, jira = {}, reglas } = {}) => {
+export const abrirConIncidencias = async (t, { usuario = ANA, issues = [], plataforma = {}, jira = {}, reglas, entorno = () => ({}) } = {}) => {
   const casa = {};
   const bridge = await abrirBridge(t, usuario, {
     reglas,
@@ -21,7 +21,7 @@ export const abrirConIncidencias = async (t, { usuario = ANA, issues = [], plata
       casa.carpeta = carpeta;
       ponerEnLaCasa(carpeta, 'foto.json', { taken: TOMADA, issues });
       ponerEnLaCasa(carpeta, 'jira-prueba.json', jira);
-      return { NODE_OPTIONS: `--import=${PLATAFORMA_FALSA}`, SIA_E2E_INCIDENCIAS: JSON.stringify(plataforma) };
+      return { NODE_OPTIONS: `--import=${PLATAFORMA_FALSA}`, SIA_E2E_INCIDENCIAS: JSON.stringify(plataforma), ...entorno(carpeta) };
     },
   });
   const api = `http://127.0.0.1:${Number(new URL(bridge.socket).port) + 1}/api`;

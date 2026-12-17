@@ -1,5 +1,7 @@
 import { deLaIssue } from '../compartido/ayudantes-bridge.js';
 
+export const traduccionDelBridge = (api, id) => api(`${deLaIssue(id)}/translation`);
+
 export const candidatasDelBridge = (api, id) => api(`${deLaIssue(id)}/recurrence`);
 
 export const vincularEnElBridge = (api, id, padre) => api(`${deLaIssue(id)}/recurrence/join`, { method: 'POST', body: { parent: padre } });

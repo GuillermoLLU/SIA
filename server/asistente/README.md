@@ -38,6 +38,7 @@ La mitad del bridge del dominio asistente: los chats con Copilot y lo que necesi
 | [aceptar-conexion](aceptar-conexion/) | Si se acepta una conexión al socket de los chats |
 | [atender-conexion](atender-conexion/) | Cada conexión al socket: a quién va cada mensaje |
 | [saludar](saludar/) | Lo primero que recibe quien se conecta |
+| [traducir-con-copilot](traducir-con-copilot/) | Traduce un texto al español con Copilot, fuera de los chats, para traducir-nota del dominio incidencias |
 | [permiso-de-chat](permiso-de-chat/) | Si quien está en una conexión puede abrir o reengancharse a un chat |
 | [empezar-chat](empezar-chat/) | `start` en el socket: el Chat o el de una issue |
 | [abrir-chat](abrir-chat/) | Abre el Chat, para empezar-chat |
@@ -60,6 +61,8 @@ Del socket, que no admite mensajes de más de 2 MB, acepta cada conexión con ac
 
 Lo usan cuenta-de-copilot, salir-de-copilot y la entrada: `lanzar-copilot.js`: `crearLanzarCopilot({ spec, env, spawn, isWin })` → `(argumentos)`, que lanza el CLI de Copilot sin ventana y con el entorno de ese momento. Al cerrarlo se cierra también lo que haya lanzado él (el `copilot` de npm es un lanzador); en Windows se cierra solo el que se lanza.
 
+Lo usan arrancar-chat, cuenta-de-copilot y traducir-con-copilot: `tramas.js`, el formato de los mensajes del modo programable del CLI (JSON-RPC con cabecera `Content-Length`): `trama(mensaje)` y `crearLector(alLlegar)`, que junta los trozos y salta las cabeceras raras y los cuerpos rotos (`ayudantes-tramas.js`); y, en `constantes.js`, los argumentos con que se lanza en ese modo (`MODO_PROGRAMABLE`).
+
 Lo usan además arrancar-chat, enviar-a-copilot, cambiar-modelo, parar-chat y aceptar-sin-preguntar: `motivo.js`, `motivoDe(error)`, lo que se dice de un fallo de Copilot: que no está instalado o su mensaje. Va en una línea y hasta 300 caracteres (`en-una-linea.js`, `enUnaLinea(texto)`, que usan también arrancar-chat y atender-conexion).
 
 Lo usan las features de la conversación:
@@ -79,7 +82,7 @@ Lo usan entrar-en-copilot, ver-entrada-en-copilot y cancelar-entrada-en-copilot:
 
 En `pruebas/` están sus propias pruebas, con sus mutantes y lo que solo usan ellas (en `ayudantes.js`, la entrada de prueba, `conEntrada`), y lo que comparten las de las features:
 
-- El proceso falso (`procesoFalso`, en `ayudantes.js`), para cuenta-de-copilot, salir-de-copilot y arrancar-chat, y quien lo lanza (`lanzadorFalso`), para las dos primeras.
+- El proceso falso (`procesoFalso`, en `ayudantes.js`), para cuenta-de-copilot, salir-de-copilot, arrancar-chat y traducir-con-copilot; quien lo lanza (`lanzadorFalso`), para cuenta-de-copilot, salir-de-copilot y traducir-con-copilot; y el lector de lo que se le ha escrito (`leer`), para arrancar-chat, cuenta-de-copilot y traducir-con-copilot.
 - El chat falso (`chatFalso`, en `ayudantes-chat.js`), para las features de la conversación, ponerse-al-dia y comprobar-sesion, y los eventos de Copilot (`eventoDeCopilot`), para aceptar-sin-preguntar, contar-lo-que-dice, preguntar-a-la-persona y seguir-el-turno.
 - Un Copilot falso (`copilot-falso.js`, con `ayudantes-copilot.js`) que el arnés pone al principio del `PATH` (`ayudantes-e2e.js`: `abrirConCopilot`, que dice además si la entrada sigue viva o se quedó suelta al cerrar el bridge), para los e2e de las rutas de la cuenta; y, sobre él, el socket de los chats (`ayudantes-e2e-chat.js`: `abrirSocket`, y `abrirChat` con uno ya pedido), para los del socket y los de la conversación. Lo que se le dice con forma de guion (`ayudantes-guion.js`) es lo que ese Copilot manda.
 - El socket, la conexión y los chats abiertos falsos (`ayudantes-socket.js`), para las features del socket.

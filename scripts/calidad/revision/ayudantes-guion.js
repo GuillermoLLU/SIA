@@ -1,4 +1,4 @@
-import { ACABADO, LO_QUE_DICE, LO_QUE_PREGUNTA, OPCIONES, PREGUNTA, USUARIO_DE_REVISION } from './constantes.js';
+import { ACABADO, ENCARGO_DE_TRADUCIR, LO_QUE_DICE, LO_QUE_PREGUNTA, OPCIONES, PREGUNTA, TRADUCIDO, USUARIO_DE_REVISION } from './constantes.js';
 
 export const cuentaDe = (conSesion) => (conSesion ? { isAuthenticated: true, login: USUARIO_DE_REVISION } : { isAuthenticated: false });
 
@@ -16,6 +16,10 @@ export const conversacionDe = (n) => ({
   ],
   pregunta: { id: PREGUNTA, method: 'userInput.request', params: { requestId: `pide-${n}`, question: LO_QUE_PREGUNTA, choices: OPCIONES } },
 });
+
+export const esTraduccion = (prompt) => ENCARGO_DE_TRADUCIR.test(prompt);
+
+export const traduccionDe = (prompt) => [['assistant.message', { messageId: 'traduce', content: `${TRADUCIDO}${prompt.match(ENCARGO_DE_TRADUCIR)[1]}` }], ACABADO];
 
 export const contestadaDe = (n, respuesta) => [
   ['tool.execution_complete', { toolCallId: `pregunta-${n}`, success: true, result: { content: `User selected: ${respuesta}` } }],
