@@ -6,7 +6,7 @@ Abrir una issue desde la mesa: al pulsar su fila (en En curso, Resueltas o Segui
 - **Si falla:** avisa en rojo con su motivo y se queda donde estaba.
 - **Al abrirla:** cierra antes el chat de la que estaba abierta, sube la mesa arriba del todo y, si no espera a un tercero, monta el chat de la issue en su hueco. Cuando el chat arranca, lo avisa para que la tarjeta de datos se pliegue.
 - **La issue abierta:** la última que ha abierto, que da `abierta()`; ninguna hasta abrir una y, si la siguiente no se puede abrir, sigue la que estaba.
-- **Si es tuya:** la cogió alguien en SIA y está en tu mesa como cogida por ti; con eso, la cabecera, las acciones grandes y las Relaciones (Quitar y, si además es nueva, «Buscar recurrencia») enseñan lo que puedes hacer.
+- **Si es tuya:** la cogió alguien en SIA y está en tu mesa como cogida por ti; con eso, la cabecera, las acciones grandes y las Relaciones (Quitar y las cajas + para buscar y añadir relaciones) enseñan lo que puedes hacer.
 
 ## Cómo se invoca
 
@@ -26,7 +26,7 @@ Lo que devuelve lo usa la composición: `abrir(id)` para abrir la que le toca al
 
 ## De qué depende
 
-- El bridge: una issue con su seguimiento, su familia y si es nueva (`GET /api/issues/:id`), con su acceso (`ayudantes-bridge.js`: `issueDelBridge`).
+- El bridge: una issue con su seguimiento y su familia (`GET /api/issues/:id`), con su acceso (`ayudantes-bridge.js`: `issueDelBridge`).
 - Compartido de incidencias ([compartido](../compartido/)): la ruta de una issue en el bridge (`ayudantes-bridge.js`, `deLaIssue`).
 - Compartido global, solo en las pruebas: `ui/api.js` (`createApi`, con un `fetch` falso, que hace de bridge), `ui/pruebas/ayudantes-dom.js` (el DOM simulado) y `ayudantes-marcas.js` (`conMarca`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), con la foto de una issue tuya en el workspace del bridge.
 

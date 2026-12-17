@@ -22,9 +22,9 @@ export const enviadosA = (pagina) => {
 export const abrirElAsistente = async (pagina) => {
   await pagina.click('[data-list="doing"] [data-id="INC5"]');
   await pagina.click('[data-wtab="related"]');
-  await pagina.waitForSelector(conMarca('buscar-recurrencia'));
+  await pagina.waitForSelector(conMarca('buscar-relaciones'));
   const soloElBoton = await pagina.locator('[data-marca="familia"].is-solo').count() === 1;
-  await pagina.click(conMarca('buscar-recurrencia'));
+  await pagina.click(conMarca('buscar-relaciones'));
   await pagina.waitForSelector('[data-recurrencia][data-paso="1"] [data-candidata]');
   return soloElBoton;
 };

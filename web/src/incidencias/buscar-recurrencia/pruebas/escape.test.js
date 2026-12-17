@@ -8,5 +8,5 @@ test('Escape cierra la ventana; después de cerrar ya no', async (t) => {
   tecla(document, 'Escape');
   m.busqueda.cerrar();
   tecla(document, 'Escape');
-  assert.deepEqual(m.sucesos, [['cerrada']]);
+  assert.deepEqual(m.sucesos, [['cerrada'], ['salida', 'INC1']]);
 });

@@ -65,9 +65,11 @@ const terminar = (a, f) => {
   });
 };
 
-export const abrir = async (a, issue, alCerrar) => {
-  Object.assign(a, { alCerrar, candidatas: null, visto: 2, guardado: false });
-  a.raiz.insertAdjacentHTML('beforeend', `<div class="iss-modal" data-marca="ventana-de-anadir">${marcoHtml(issue.id, a.logo)}</div>`);
+export const abrir = async (a, issue, alCerrar, primerPaso) => {
+  const hueco = a.hueco(issue.id);
+  if (!hueco) return;
+  Object.assign(a, { alCerrar, abierta: issue.id, candidatas: null, visto: primerPaso, guardado: false });
+  hueco.innerHTML = marcoHtml(issue.id, a.logo);
   a.alEscape = onEscape(alCerrar);
   try {
     a.candidatas = await candidatasDelBridge(a.api, issue.id);
@@ -81,12 +83,13 @@ export const abrir = async (a, issue, alCerrar) => {
   const f = formularioDe(a, issue.id);
   if (!f) return;
   f.querySelector(ESCENARIO).innerHTML = cuerposHtml(a.candidatas);
-  pintarPaso(a, issue.id, 2);
+  pintarPaso(a, issue.id, primerPaso);
 };
 
 export const cerrar = (a) => {
   a.alEscape?.();
-  Object.assign(a, { alCerrar: null, alEscape: null });
+  if (a.abierta) a.alSalir(a.abierta);
+  Object.assign(a, { alCerrar: null, alEscape: null, abierta: null });
 };
 
 export const alEnviar = (evento) => {

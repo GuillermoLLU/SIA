@@ -1,10 +1,10 @@
 # ver-issue (bridge)
 
-`GET /api/issues/:id`: una issue de la foto entera, con quién la tiene en SIA (`claimedBy`), su seguimiento en SIA (`timeline`: sus movimientos y las notas del equipo por orden, con el motivo de cada traspaso dentro de su movimiento; un motivo sin su movimiento, de otra hora u otra persona, se queda como nota) y su familia (`family`: la padre y sus hijas, cada una con su código, su estado, su centro y si está en la foto, y cada hija con su origen, `remedy` o `sia`; `null` si no está relacionada con ninguna) y si es nueva (`isNew`: sin familia y sin ninguna nota del método, ni en Remedy ni en SIA), para el asistente de recurrencia.
+`GET /api/issues/:id`: una issue de la foto entera, con quién la tiene en SIA (`claimedBy`), su seguimiento en SIA (`timeline`: sus movimientos y las notas del equipo por orden, con el motivo de cada traspaso dentro de su movimiento; un motivo sin su movimiento, de otra hora u otra persona, se queda como nota) y su familia (`family`: la padre y sus hijas, cada una con su código, su estado, su centro y si está en la foto, y cada hija con su origen, `remedy` o `sia`; `null` si no está relacionada con ninguna).
 
 | Respuesta | Cuándo |
 |---|---|
-| 200 `{ issue, timeline, family, isNew }` | Está en la foto |
+| 200 `{ issue, timeline, family }` | Está en la foto |
 | 404 «No existe.» | El id no es el de una issue (`INC` y cifras) |
 | 404 «Esa incidencia ya no está en la foto.» | No está en la foto |
 | 401 / 403 / 423 | Sin sesión, sin la vista Issues o con el candado echado (router) |

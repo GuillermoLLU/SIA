@@ -9,7 +9,7 @@ export const CERRADA = { id: 'INC6', status: 'CLOSED', priority: 'LOW', center: 
 export const CANDIDATAS = { parents: [PADRE], loose: [SUELTA], history: [CERRADA] };
 export const FAMILIA = { parent: { id: 'INC2' }, children: [{ id: 'INC1', source: 'sia' }], backgrounds: [] };
 export const CON_ANTECEDENTES = { ...FAMILIA, backgrounds: [{ id: 'INC6' }] };
-export const HTML = '<div data-marca="mesa"><form data-marca="otro-formulario"><input data-marca="otra-caja"><button type="button" data-ir-a-paso="2" data-marca="ninguna-de-fuera">Ninguna</button></form></div>';
+export const HTML = '<div data-marca="mesa"><div data-marca="hueco"></div><form data-marca="otro-formulario"><input data-marca="otra-caja"><button type="button" data-ir-a-paso="2" data-marca="ninguna-de-fuera">Ninguna</button></form></div>';
 export const RUTAS = {
   'GET /api/issues/INC1/recurrence': () => ({ status: 200, body: CANDIDATAS }),
   'POST /api/issues/INC1/recurrence/join': () => ({ status: 200, body: { holder: 'Luis', parent: 'INC2', family: FAMILIA } }),

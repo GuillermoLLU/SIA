@@ -15,7 +15,8 @@ export const abridores = {
   priority: (v, i) => v.asistentes.criticidad.abrir(i, v.alCerrar),
   chase: (v, i) => v.asistentes.reclamacion.abrir(i, v.alCerrar),
   recurrence: (v, i) => v.asistentes.recurrencia.abrir(i, v.alCerrar),
-  'recurrence-add': (v, i) => v.asistentes.anadirAlGrupo.abrir(i, v.alCerrar),
+  'recurrence-add': (v, i) => v.asistentes.anadirAlGrupo.abrir(i, v.alCerrar, 2),
+  'recurrence-add-background': (v, i) => v.asistentes.anadirAlGrupo.abrir(i, v.alCerrar, 3),
   reassign: (v, i) => reasignarEl(v, i.id),
   warroom: (v) => v.avisar(AVISO_DEL_WAR_ROOM),
 };

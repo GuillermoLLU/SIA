@@ -1,7 +1,8 @@
 import { nodoHtml } from './ayudantes-nodo.js';
-import { MARCA_DE_ANTECEDENTE } from './constantes.js';
+import { ANADIR_ANTECEDENTES, MARCA_DE_ANTECEDENTE } from './constantes.js';
 
-export const antecedentesHtml = (id, antecedentes) => `<div class="iss-tree-backgrounds" data-marca="antecedentes">
+export const antecedentesHtml = (id, antecedentes, mia) => `<div class="iss-tree-backgrounds" data-marca="antecedentes">
         <span class="iss-low">Antecedentes</span>
         ${antecedentes.map((antecedente) => nodoHtml(antecedente, id, 'antecedente', MARCA_DE_ANTECEDENTE)).join('')}
+        ${mia ? ANADIR_ANTECEDENTES : ''}
       </div>`;

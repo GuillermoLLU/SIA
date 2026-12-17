@@ -91,8 +91,10 @@ const terminar = (b, f) => {
 const ENVIAR = { 1: vincular, 2: agrupar, 3: terminar };
 
 export const abrir = async (b, issue, alCerrar) => {
-  Object.assign(b, { alCerrar, candidatas: null, padre: null, visto: 1, guardado: false });
-  b.raiz.insertAdjacentHTML('beforeend', `<div class="iss-modal" data-marca="ventana-de-la-recurrencia">${marcoHtml(issue.id, b.logo)}</div>`);
+  const hueco = b.hueco(issue.id);
+  if (!hueco) return;
+  Object.assign(b, { alCerrar, abierta: issue.id, candidatas: null, padre: null, visto: 1, guardado: false });
+  hueco.innerHTML = marcoHtml(issue.id, b.logo);
   b.alEscape = onEscape(alCerrar);
   try {
     b.candidatas = await candidatasDelBridge(b.api, issue.id);
@@ -111,7 +113,8 @@ export const abrir = async (b, issue, alCerrar) => {
 
 export const cerrar = (b) => {
   b.alEscape?.();
-  Object.assign(b, { alCerrar: null, alEscape: null });
+  if (b.abierta) b.alSalir(b.abierta);
+  Object.assign(b, { alCerrar: null, alEscape: null, abierta: null });
 };
 
 export const alEnviar = (b, evento) => {

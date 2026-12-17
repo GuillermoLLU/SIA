@@ -12,12 +12,14 @@ export const montar = async (t, { rutas = {} } = {}) => {
   const sucesos = [];
   const cerrarVentana = () => {
     sucesos.push(['cerrada']);
-    raiz.querySelector(conMarca('ventana-de-la-recurrencia'))?.remove();
+    raiz.querySelector(conMarca('hueco')).innerHTML = '';
   };
   const busqueda = crearBusquedaDeRecurrencia(raiz, {
     api: createApi(API_BASE, () => ({})),
     logo: LOGO,
     avisar: (texto) => sucesos.push(['aviso', texto]),
+    hueco: () => raiz.querySelector(conMarca('hueco')),
+    alSalir: (id) => sucesos.push(['salida', id]),
     alVincular: () => sucesos.push(['vinculada']),
     alCambiar: (issue, familia) => sucesos.push(['cambiada', issue, familia]),
     alAbrirPadre: (padre) => sucesos.push(['padre', padre]),

@@ -73,7 +73,7 @@ test('cerrada mientras termina, se termina igual; y si el bridge falla con la ve
   m.cerrarVentana();
   m.anadir.cerrar();
   await asentar();
-  assert.deepEqual(m.sucesos, [['cerrada'], ['aviso', 'Esa issue no es tuya.']]);
+  assert.deepEqual(m.sucesos, [['cerrada'], ['salida', 'INC1'], ['aviso', 'Esa issue no es tuya.']]);
 });
 
 test('cerrada antes de llegar el siguiente paso, no pinta nada y lo hecho se queda hecho', async (t) => {
@@ -126,4 +126,21 @@ test('cerrada mientras termina y el bridge lo guarda, repinta la familia y avisa
   soltar();
   await asentar();
   assert.deepEqual(m.sucesos, [['cerrada'], ['cambiada', 'INC1', CON_ANTECEDENTES], ['aviso', AVISO_ANTECEDENTES]]);
+});
+
+test('desde la caja + de los antecedentes se abre en Buscar antecedentes, con Añadir al grupo abierto para volver', async (t) => {
+  const m = await montar(t, { primerPaso: 3 });
+  assert.deepEqual([pasoDe(m), titulo(m), estados(m), m.boton('terminar') !== null], ['3', 'Buscar antecedentes', ['hecho', 'abierto', 'actual'], true]);
+});
+
+test('se pinta en el hueco de la pestaña; sin hueco no se abre ni busca nada', async (t) => {
+  const m = await montar(t);
+  const enElHueco = m.boton('hueco').contains(m.formulario());
+  m.cerrarVentana();
+  m.anadir.cerrar();
+  m.raiz.querySelector(conMarca('hueco')).remove();
+  m.anadir.abrir({ id: 'INC1' }, m.cerrarVentana, 2);
+  await asentar();
+  m.anadir.cerrar();
+  assert.deepEqual([enElHueco, m.formulario(), enviados(m).length, m.sucesos], [true, null, 1, [['cerrada'], ['salida', 'INC1']]]);
 });

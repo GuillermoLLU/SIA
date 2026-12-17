@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { centroDe, estadoDe, papelDeLaRaiz, seBuscaMas, sePuedeAbrir, sePuedeQuitar } from '../ayudantes-reglas.js';
+import { actoDeMasHijas, centroDe, conAntecedentes, conHijas, estadoDe, papelDeLaRaiz, sePuedeAbrir, sePuedeQuitar, vaSola } from '../ayudantes-reglas.js';
 
 test('el estado de un nodo: su nombre, tal cual si no se conoce, y fuera de la foto si no está', () => {
   assert.deepEqual([
@@ -36,10 +36,10 @@ test('se abre con doble clic otra incidencia de la familia que está en la foto;
   sePuedeAbrir({ id: 'INC2', inPhoto: true }, ''),
 ], [true, false, false, true]));
 
-test('se busca más con el grupo hecho, si es tuya: con hijas sí; sin familia, solo con antecedentes o si no es tuya, no', () => assert.deepEqual([
-  seBuscaMas({ children: [{}] }, true),
-  seBuscaMas({ children: [{}, {}] }, true),
-  seBuscaMas({ children: [] }, true),
-  seBuscaMas(null, true),
-  seBuscaMas({ children: [{}] }, false),
-], [true, true, false, false, false]));
+test('va sola, con la caja + grande, sin familia y si es tuya; con familia o sin ser tuya, no', () => assert.deepEqual([vaSola(null, true), vaSola(null, false), vaSola({ children: [] }, true)], [true, false, false]));
+
+test('hay fila de hijas si tiene alguna o si es tuya, para la caja +', () => assert.deepEqual([conHijas({ children: [{}] }, false), conHijas({ children: [{}, {}] }, false), conHijas({ children: [] }, false), conHijas({ children: [] }, true)], [true, true, false, true]));
+
+test('hay rama de antecedentes si tiene alguno o si es tuya, para la caja +', () => assert.deepEqual([conAntecedentes({ backgrounds: [{}] }, false), conAntecedentes({ backgrounds: [] }, false), conAntecedentes({ backgrounds: [] }, true)], [true, false, true]));
+
+test('la caja + de las hijas añade al grupo si ya tiene hijas y, sin ninguna, busca relaciones', () => assert.deepEqual([actoDeMasHijas({ children: [{}] }), actoDeMasHijas({ children: [{}, {}] }), actoDeMasHijas({ children: [] })], ['recurrence-add', 'recurrence-add', 'recurrence']));

@@ -5,22 +5,24 @@ import { redFalsa } from '../../../ui/pruebas/ayudantes-red.js';
 import { crearAnadirAlGrupo } from '../anadir-al-grupo.js';
 import { API_BASE, HTML, ID, LOGO, RUTAS } from './constantes.js';
 
-export const montar = async (t, { rutas = {} } = {}) => {
+export const montar = async (t, { rutas = {}, primerPaso = 2 } = {}) => {
   conDom(t, HTML);
   const llamadas = redFalsa(t, { ...RUTAS, ...rutas });
   const raiz = document.querySelector(conMarca('mesa'));
   const sucesos = [];
   const cerrarVentana = () => {
     sucesos.push(['cerrada']);
-    raiz.querySelector(conMarca('ventana-de-anadir'))?.remove();
+    raiz.querySelector(conMarca('hueco')).innerHTML = '';
   };
   const anadir = crearAnadirAlGrupo(raiz, {
     api: createApi(API_BASE, () => ({})),
     logo: LOGO,
     avisar: (texto) => sucesos.push(['aviso', texto]),
+    hueco: () => raiz.querySelector(conMarca('hueco')),
+    alSalir: (id) => sucesos.push(['salida', id]),
     alCambiar: (issue, familia) => sucesos.push(['cambiada', issue, familia]),
   });
-  anadir.abrir({ id: ID }, cerrarVentana);
+  anadir.abrir({ id: ID }, cerrarVentana, primerPaso);
   await asentar();
   return {
     raiz,

@@ -94,7 +94,7 @@ test('cerrada mientras termina, se termina igual; y si el bridge falla con la ve
   m.cerrarVentana();
   m.busqueda.cerrar();
   await asentar();
-  assert.deepEqual(m.sucesos, [['cerrada'], ['aviso', 'Esa issue no es tuya.']]);
+  assert.deepEqual(m.sucesos, [['cerrada'], ['salida', 'INC1'], ['aviso', 'Esa issue no es tuya.']]);
 });
 
 test('cerrada antes de llegar el siguiente paso, no pinta nada y lo hecho se queda hecho', async (t) => {
@@ -197,4 +197,16 @@ test('si se cierra antes de llegar las candidatas y llegan, no pinta nada', asyn
   soltar();
   await asentar();
   assert.deepEqual([m.formulario(), m.raiz.querySelectorAll('[data-cuerpo]').length, m.sucesos], [null, 0, [['cerrada']]]);
+});
+
+test('se pinta en el hueco de la pestaña; sin hueco no se abre ni busca nada', async (t) => {
+  const m = await montar(t);
+  const enElHueco = m.boton('hueco').contains(m.formulario());
+  m.cerrarVentana();
+  m.busqueda.cerrar();
+  m.raiz.querySelector(conMarca('hueco')).remove();
+  m.busqueda.abrir({ id: 'INC1' }, m.cerrarVentana);
+  await asentar();
+  m.busqueda.cerrar();
+  assert.deepEqual([enElHueco, m.formulario(), enviados(m).length, m.sucesos], [true, null, 1, [['cerrada'], ['salida', 'INC1']]]);
 });

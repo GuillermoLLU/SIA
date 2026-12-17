@@ -18,6 +18,7 @@ export const ABRE = {
   priority: ['abre', 'criticidad', ISSUE, 'cerrar'],
   chase: ['abre', 'reclamacion', ISSUE, 'cerrar'],
   recurrence: ['abre', 'recurrencia', ISSUE, 'cerrar'],
-  'recurrence-add': ['abre', 'anadirAlGrupo', ISSUE, 'cerrar'],
+  'recurrence-add': ['abre', 'anadirAlGrupo', ISSUE, 'cerrar', 2],
+  'recurrence-add-background': ['abre', 'anadirAlGrupo', ISSUE, 'cerrar', 3],
   reassign: ['abre', 'reasignacion', { ...ISSUE, owner: 'Lola' }, 'cerrar'],
 };
