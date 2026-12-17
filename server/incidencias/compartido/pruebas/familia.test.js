@@ -17,6 +17,14 @@ test('las enlazadas: las de Remedy por cada «|» sin espacios ni huecos, y detr
   ]);
 });
 
+test('una relación de Remedy anulada en SIA ya no enlaza, y la fila que la anula no es una relación', () => {
+  const issues = [issue('INC1', { related: 'INC2|INC3' })];
+  assert.deepEqual(enlacesDe(issues, [{ parent_id: 'INC1', child_id: 'INC2', cut: true }, { parent_id: 'INC7', child_id: 'INC8', cut: false }, { parent_id: 'INC2', child_id: 'INC3', cut: true }]), [
+    { padre: 'INC1', hija: 'INC3', origen: 'remedy' },
+    { padre: 'INC7', hija: 'INC8', origen: 'sia' },
+  ]);
+});
+
 test('sin issues ni relaciones de SIA, ninguna enlazada', () => assert.deepEqual(enlacesDe([], []), []));
 
 test('la raíz de la familia: la padre de la que cuelga o, si no, ella misma', () => {

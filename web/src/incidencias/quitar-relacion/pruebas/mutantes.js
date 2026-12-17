@@ -7,4 +7,5 @@ export const MUTANTES = [
   { fichero: F, busca: "method: 'DELETE'", cambia: "method: 'POST'", pruebas: B },
   { fichero: F, busca: '{ child: hija }', cambia: '{ child: null }', pruebas: B },
   { fichero: '../ayudantes-reglas.js', busca: 'con ${hija}?', cambia: 'con ?', pruebas: R },
+  { fichero: '../ayudantes-reglas.js', busca: 'respuesta.remedy ?', cambia: '!respuesta.remedy ?', pruebas: R },
 ];

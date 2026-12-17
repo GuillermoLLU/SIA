@@ -10,6 +10,7 @@ export const estadoDeIncidencias = (cuentas, ahora) => {
     movimientos: TRASPASOS_DE_REVISION.map(([issue, de, a, motivo]) => ({ issue_id: issue, action: 'transferred', actor: quienes[de].id, from: quienes[de].id, to: quienes[a].id, reason: motivo, happened_at: ahora.toISOString() })),
     notas: [],
     enlaces: [],
+    anuladas: [],
     antecedentes: [],
   };
 };

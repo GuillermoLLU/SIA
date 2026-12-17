@@ -105,7 +105,7 @@ export const editarNota = (estado, yo, { p_note: id, p_body: texto }) => {
   return BORRADO;
 };
 
-export const enlaces = (estado) => dato(estado.enlaces);
+export const enlaces = (estado) => dato([...estado.enlaces, ...estado.anuladas.map((anulada) => ({ ...anulada, cut: true }))]);
 
 const entregar = (estado, issue, a, yo, motivo) => {
   const de = quienLaTiene(estado, issue);
@@ -167,6 +167,15 @@ export const quitarAntecedente = (estado, yo, { p_issue: issue, p_owner: duena, 
   if (!guardado) return ANTECEDENTE_INEXISTENTE;
   estado.antecedentes = estado.antecedentes.filter((alguno) => alguno !== guardado);
   nuevaNota(estado, duena, yo, { kind: 'note', body: `Corrección: ${antecedente} ya no es antecedente; se quita la relación.`, visibility: 'internal', tag: 'ACT' });
+  return BORRADO;
+};
+
+export const anular = (estado, yo, { p_issue: issue, p_parent: padre, p_child: hija }) => {
+  if (quienLaTiene(estado, issue) !== yo.id) return NO_ES_TUYA;
+  if (![padre, hija].includes(issue) || estado.anuladas.some((anulada) => anulada.parent_id === padre && anulada.child_id === hija)) return RELACION_INEXISTENTE;
+  estado.anuladas.push({ parent_id: padre, child_id: hija });
+  nuevaNota(estado, hija, yo, { kind: 'note', body: `Corrección: ya no es hija de ${padre}; se quita la relación de recurrencia.`, visibility: 'internal', tag: 'ACT' });
+  nuevaNota(estado, padre, yo, { kind: 'note', body: `Corrección: ${hija} ya no es su hija; se quita la relación de recurrencia.`, visibility: 'internal', tag: 'ACT' });
   return BORRADO;
 };
 

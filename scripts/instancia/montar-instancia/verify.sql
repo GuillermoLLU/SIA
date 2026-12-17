@@ -17,7 +17,7 @@ expected (proname) as (values
   ('platform_transfer_issue'), ('platform_issue_events'), ('platform_issue_notes'), ('platform_add_issue_note'), ('platform_edit_issue_note'), ('platform_my_transfers'),
   ('platform_list_rules'), ('platform_save_rule'), ('platform_delete_rule'),
   ('platform_assign_issue'), ('platform_take_issue'),
-  ('platform_issue_links'), ('platform_join_recurrence'), ('platform_create_recurrence_group'), ('platform_add_to_group'), ('platform_issue_backgrounds'), ('platform_record_background'), ('platform_unlink_issues'), ('platform_remove_background')
+  ('platform_issue_links'), ('platform_join_recurrence'), ('platform_create_recurrence_group'), ('platform_add_to_group'), ('platform_issue_backgrounds'), ('platform_record_background'), ('platform_unlink_issues'), ('platform_remove_background'), ('platform_cut_remedy_link')
 ),
 tables as (
   select c.relname, c.relrowsecurity
@@ -26,7 +26,7 @@ tables as (
 ),
 checks (orden, comprobacion, ok, detalle) as (
   select 1, 'Las 12 tablas existen en el esquema privado platform',
-    (select count(*) from tables where relname in ('roles', 'users', 'knowledge_bases', 'knowledge_grants', 'person_keys', 'audit_log', 'issue_claims', 'issue_events', 'issue_notes', 'issue_links', 'issue_backgrounds', 'priority_rules')) = 12,
+    (select count(*) from tables where relname in ('roles', 'users', 'knowledge_bases', 'knowledge_grants', 'person_keys', 'audit_log', 'issue_claims', 'issue_events', 'issue_notes', 'issue_links', 'issue_backgrounds', 'issue_link_cuts', 'priority_rules')) = 13,
     (select string_agg(relname, ', ' order by relname) from tables)
   union all
   select 2, 'No hay funciones platform_* fuera de la API',

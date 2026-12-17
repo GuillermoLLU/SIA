@@ -21,8 +21,9 @@ for (const [caso, id, hija, puede] of [
   ['la padre, una hija de SIA', 'INC1', { id: 'INC2', source: 'sia' }, true],
   ['la hija, su propia relación de SIA', 'INC2', { id: 'INC2', source: 'sia' }, true],
   ['una hermana, la de otra', 'INC3', { id: 'INC2', source: 'sia' }, false],
-  ['la padre, una hija de Remedy', 'INC1', { id: 'INC2', source: 'remedy' }, false],
-  ['la hija, su relación de Remedy', 'INC2', { id: 'INC2', source: 'remedy' }, false],
+  ['la padre, una hija de Remedy', 'INC1', { id: 'INC2', source: 'remedy' }, true],
+  ['la hija, su relación de Remedy', 'INC2', { id: 'INC2', source: 'remedy' }, true],
+  ['una hermana, la de Remedy de otra', 'INC3', { id: 'INC2', source: 'remedy' }, false],
 ]) {
   test(`quitar desde ${caso}: ${puede ? 'sí' : 'no'}`, () => assert.equal(sePuedeQuitar(id, FAMILIA, hija), puede));
 }

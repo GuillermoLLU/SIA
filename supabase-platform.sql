@@ -236,6 +236,14 @@ create table if not exists platform.issue_backgrounds (
   primary key (owner_id, background_id),
   constraint issue_backgrounds_not_self check (owner_id <> background_id)
 );
+create table if not exists platform.issue_link_cuts (
+  parent_id   text not null check (parent_id ~ '^INC[0-9]+$'),
+  child_id    text not null check (child_id ~ '^INC[0-9]+$'),
+  created_by  uuid references platform.users (id) on delete set null,
+  created_at  timestamptz not null default now(),
+  primary key (parent_id, child_id),
+  constraint issue_link_cuts_not_self check (parent_id <> child_id)
+);
 
 create table if not exists platform.priority_rules (
   id          uuid primary key default gen_random_uuid(),
@@ -297,6 +305,7 @@ alter table platform.issue_events     enable row level security;
 alter table platform.issue_notes      enable row level security;
 alter table platform.issue_links      enable row level security;
 alter table platform.issue_backgrounds enable row level security;
+alter table platform.issue_link_cuts enable row level security;
 alter table platform.priority_rules  enable row level security;
 revoke all on all tables in schema platform from public, anon, authenticated;
 revoke all on all sequences in schema platform from public, anon, authenticated;
@@ -983,13 +992,17 @@ end $$;
 
 drop function if exists public.platform_issue_links();
 create function public.platform_issue_links()
-returns table (parent_id text, child_id text)
+returns table (parent_id text, child_id text, cut boolean)
 language plpgsql stable security definer set search_path = '' as $$
 #variable_conflict use_column
 begin
   perform platform.require_view('issues');
   return query
-    select l.parent_id, l.child_id from platform.issue_links l order by l.created_at, l.child_id;
+    select r.parent_id, r.child_id, r.cut from (
+      select l.parent_id, l.child_id, false as cut, l.created_at from platform.issue_links l
+      union all
+      select c.parent_id, c.child_id, true as cut, c.created_at from platform.issue_link_cuts c
+    ) r order by r.cut, r.created_at, r.child_id;
 end $$;
 
 create or replace function platform.require_mine(p_user uuid, p_issue text) returns void
@@ -1127,6 +1140,23 @@ begin
   delete from platform.issue_backgrounds b where b.owner_id = p_owner and b.background_id = p_background;
   if not found then raise exception 'Ese antecedente no está en el grupo.' using errcode = 'P0002'; end if;
   insert into platform.issue_notes (issue_id, author, body, tag) values (p_owner, v_me, 'Corrección: ' || p_background || ' ya no es antecedente; se quita la relación.', 'ACT');
+end $$;
+
+create or replace function public.platform_cut_remedy_link(p_issue text, p_parent text, p_child text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_me uuid := platform.require_view('issues');
+begin
+  perform platform.require_mine(v_me, p_issue);
+  if p_issue not in (p_parent, p_child) then
+    raise exception 'Esa relación no es de la issue que tratas.' using errcode = '22023';
+  end if;
+  insert into platform.issue_link_cuts (parent_id, child_id, created_by) values (p_parent, p_child, v_me) on conflict do nothing;
+  if not found then raise exception 'Esa relación no existe.' using errcode = 'P0002'; end if;
+  insert into platform.issue_notes (issue_id, author, body, tag) values
+    (p_child, v_me, 'Corrección: ya no es hija de ' || p_parent || '; se quita la relación de recurrencia.', 'ACT'),
+    (p_parent, v_me, 'Corrección: ' || p_child || ' ya no es su hija; se quita la relación de recurrencia.', 'ACT');
+exception
+  when check_violation then raise exception 'Esa relación no vale.' using errcode = '22023';
 end $$;
 
 create or replace function public.platform_unlink_issues(p_issue text, p_child text) returns void

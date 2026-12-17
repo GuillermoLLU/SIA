@@ -37,7 +37,7 @@ test('sin familia y tuya: solo la caja + grande para buscar relaciones, centrada
   assert.doesNotMatch(html, /sin-familia|iss-sub/);
 });
 
-test('con familia y tuya: una caja + al final de las hijas para añadir más y otra en la rama de antecedentes, aunque no haya ninguno; el icono de quitar enlace, dentro del nodo, solo en las de SIA que puede quitar', () => {
+test('con familia y tuya: una caja + al final de las hijas para añadir más y otra en la rama de antecedentes, aunque no haya ninguno; el icono de quitar enlace, dentro del nodo, solo en las relaciones que puede quitar, de SIA o de Remedy', () => {
   const html = familiaHtml('INC7', FAMILIA, true);
   assert.deepEqual(cajas(html), [['recurrence-add', 'anadir-hijas'], ['recurrence-add-background', 'anadir-antecedentes']]);
   assert.match(html, /<li class="iss-tree-child"><button type="button" class="iss-plus" data-act="recurrence-add" data-marca="anadir-hijas" aria-label="Añadir hijas" title="Añadir hijas"><span>\+<\/span><\/button><\/li><\/ul>/);

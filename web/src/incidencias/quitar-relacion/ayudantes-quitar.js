@@ -1,6 +1,6 @@
 import { quitarEnElBridge } from './ayudantes-bridge.js';
-import { preguntaDe } from './ayudantes-reglas.js';
-import { AVISO, BOTON, QUE_PASA, QUITAR } from './constantes.js';
+import { avisoDe, preguntaDe } from './ayudantes-reglas.js';
+import { BOTON, QUE_PASA, QUITAR } from './constantes.js';
 
 const quitar = async (q, boton) => {
   boton.disabled = true;
@@ -16,7 +16,7 @@ const quitar = async (q, boton) => {
     return q.avisarDelFallo(error.message);
   }
   q.alQuitar(boton.dataset.issue, respuesta.family);
-  return q.avisar(AVISO);
+  return q.avisar(avisoDe(respuesta));
 };
 
 export const alPulsar = (q, evento) => {

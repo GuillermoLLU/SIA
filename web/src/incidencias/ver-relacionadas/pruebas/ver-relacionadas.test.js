@@ -100,7 +100,7 @@ test('doble clic en el icono de quitar enlace de una hija no abre la hija', (t) 
   const { raiz, relacionadas } = montar(t, async (id) => pedidas.push(id));
   raiz.innerHTML = relacionadas.html({ id: 'INC1' }, FAMILIA, true);
   dobleClic(raiz.querySelector('[data-quitar-relacion]'));
-  assert.deepEqual([raiz.querySelectorAll('[data-quitar-relacion]').length, pedidas], [1, []]);
+  assert.deepEqual([raiz.querySelectorAll('[data-quitar-relacion]').length, pedidas], [2, []]);
 });
 
 test('doble clic en el icono de quitar enlace de un antecedente no abre el antecedente', (t) => {

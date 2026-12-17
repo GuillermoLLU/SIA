@@ -118,6 +118,12 @@ supabase.intercept({ path: '/rest/v1/rpc/platform_join_recurrence', method: 'POS
 supabase.intercept({ path: '/rest/v1/rpc/platform_create_recurrence_group', method: 'POST' }).reply(agrupar).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_add_to_group', method: 'POST' }).reply(anadir).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_unlink_issues', method: 'POST' }).reply(desenlazar).persist();
+const anular = (opciones) => {
+  const { p_parent, p_child } = JSON.parse(opciones.body);
+  enlaces.push({ parent_id: p_parent, child_id: p_child, cut: true });
+  return { statusCode: 200, data: 'null' };
+};
+supabase.intercept({ path: '/rest/v1/rpc/platform_cut_remedy_link', method: 'POST' }).reply(anular).persist();
 const antecedentes = JSON.parse(process.env.SIA_E2E_ANTECEDENTES ?? '[]');
 const anotarAntecedentes = (opciones) => {
   const { p_owner, p_backgrounds } = JSON.parse(opciones.body);

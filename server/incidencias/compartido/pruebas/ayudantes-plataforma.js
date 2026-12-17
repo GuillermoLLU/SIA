@@ -42,6 +42,10 @@ const respuestasDe = (datos) => {
       estado.antecedentes = estado.antecedentes.filter((guardado) => guardado.owner_id !== p_owner || guardado.background_id !== p_background);
       return null;
     },
+    platform_cut_remedy_link: ({ p_parent, p_child }) => {
+      estado.enlaces = [...estado.enlaces, { parent_id: p_parent, child_id: p_child, cut: true }];
+      return null;
+    },
     platform_unlink_issues: ({ p_child }) => {
       estado.enlaces = estado.enlaces.filter((enlace) => enlace.child_id !== p_child);
       return null;
