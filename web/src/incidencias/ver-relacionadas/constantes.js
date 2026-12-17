@@ -3,7 +3,7 @@ export const CONTENIDO = '[data-marca="contenido-de-la-familia"]';
 export const HUECO = '[data-marca="hueco-de-busqueda"]';
 export const ABRIR = '[data-abrir]';
 export const QUITAR = '[data-quitar-relacion]';
-export const QUITAR_ENLACE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 9.5 5 11a2.1 2.1 0 0 1-3-3l1.5-1.5M9.5 6.5 11 5a2.1 2.1 0 0 1 3 3l-1.5 1.5M5.5 3V1.5M3 5.5H1.5M10.5 13v1.5M13 10.5h1.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+export const QUITAR_ENLACE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18.84 12.25 1.72-1.71a5 5 0 0 0-7.07-7.07l-1.72 1.71M5.17 11.75l-1.71 1.71a5 5 0 0 0 7.07 7.07l1.71-1.71M8 2v3M2 8h3M16 19v3M19 16h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 export const FUERA_DE_LA_FOTO = 'Fuera de la foto';
 export const SIN_FAMILIA = 'No está relacionada con ninguna.';
 export const BUSCAR_RELACIONES = '<button type="button" class="iss-plus is-big" data-act="recurrence" data-marca="buscar-relaciones" aria-label="Buscar relaciones" title="Buscar relaciones"><span>+</span></button>';
