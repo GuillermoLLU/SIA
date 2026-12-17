@@ -1,4 +1,13 @@
 export const MUTANTES = [
+  { fichero: '../ayudantes-reglas-fuera.js', busca: "const largo = (texto) => [...texto.trim()].length;", cambia: 'const largo = (texto) => [...texto].length;', pruebas: ['./reglas-fuera.test.js'] },
+  { fichero: '../ayudantes-reglas-fuera.js', busca: '[...texto.trim()].length', cambia: 'texto.trim().length', pruebas: ['./reglas-fuera.test.js'] },
+  { fichero: '../ayudantes-reglas-fuera.js', busca: 'if (!/\\S/.test(plataforma)) return FALTA_LA_PLATAFORMA;', cambia: 'if (!plataforma) return FALTA_LA_PLATAFORMA;', pruebas: ['./reglas-fuera.test.js'] },
+  { fichero: '../ayudantes-reglas-fuera.js', busca: 'largo(plataforma) > MAX_PLATAFORMA_POR_FUERA', cambia: 'largo(plataforma) >= MAX_PLATAFORMA_POR_FUERA', pruebas: ['./reglas-fuera.test.js'] },
+  { fichero: '../ayudantes-reglas-fuera.js', busca: 'if (!/\\S/.test(enlace)) return FALTA_EL_ENLACE;', cambia: 'if (!enlace) return FALTA_EL_ENLACE;', pruebas: ['./reglas-fuera.test.js'] },
+  { fichero: '../ayudantes-reglas-fuera.js', busca: 'largo(enlace) > MAX_ENLACE_POR_FUERA', cambia: 'largo(enlace) >= MAX_ENLACE_POR_FUERA', pruebas: ['./reglas-fuera.test.js'] },
+  { fichero: '../ayudantes-reglas-fuera.js', busca: 'largo(nota) > MAX_NOTA_POR_FUERA', cambia: 'largo(nota) >= MAX_NOTA_POR_FUERA', pruebas: ['./reglas-fuera.test.js'] },
+  { fichero: '../ayudantes-reglas-fuera.js', busca: "? NOTA_LARGA : ''", cambia: "? NOTA_LARGA : 'x'", pruebas: ['./reglas-fuera.test.js'] },
+  { fichero: '../ayudantes-reglas-fuera.js', busca: 'de ${id}: aún', cambia: 'de : aún', pruebas: ['./reglas-fuera.test.js'] },
   { fichero: '../ayudantes-bridge.js', busca: '(id))', cambia: '(null))', pruebas: ['./bridge.test.js'] },
   { fichero: '../ayudantes-bridge.js', busca: 'deLaIssue(id)}', cambia: 'deLaIssue(null)}', pruebas: ['./bridge.test.js'] },
   { fichero: '../ayudantes-bridge.js', busca: 'delEscalado(id)}/draft', cambia: 'delEscalado(null)}/draft', pruebas: ['./bridge.test.js'] },

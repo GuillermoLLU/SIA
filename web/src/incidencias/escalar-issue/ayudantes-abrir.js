@@ -67,9 +67,10 @@ export const cerrar = (e) => {
   clearTimeout(e.temporizadorDelDetalle);
   e.alEscape?.();
   e.alEscapeDelDetalle?.();
+  e.alEscapeDePorFuera?.();
   e.alCerrarse?.();
   soltarLosFicheros(e);
-  Object.assign(e, { temporizador: null, alEscape: null, alEscapeDelDetalle: null, alCerrarse: null, abierta: null, alCerrar: null, ficheros: [], vez: e.vez + 1 });
+  Object.assign(e, { temporizador: null, alEscape: null, alEscapeDelDetalle: null, alEscapeDePorFuera: null, alCerrarse: null, abierta: null, alCerrar: null, ficheros: [], vez: e.vez + 1 });
   if (e.hecho) avisarLoHecho(e);
 };
 

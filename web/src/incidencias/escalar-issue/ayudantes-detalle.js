@@ -2,7 +2,7 @@ import { onEscape } from '../../ui/dialog.js';
 import { detalleHtml } from './ayudantes-vista-ticket.js';
 import { DETALLE_MS } from './constantes.js';
 
-const inertes = (f, caja, inerte) => [...f.children].forEach((hijo) => { hijo.inert = inerte && hijo !== caja; });
+export const inertes = (f, caja, inerte) => [...f.children].forEach((hijo) => { hijo.inert = inerte && hijo !== caja; });
 
 export const cerrarDetalle = (e, f) => {
   const caja = f.querySelector('[data-esc-detail]');
