@@ -6,7 +6,7 @@ import { E2E } from '../../../ui/pruebas/constantes.js';
 import { conFotoYEnlaces, quitadasEnviadas } from './ayudantes-e2e.js';
 import { COGIDAS, QUIEN_QUITA } from './constantes-e2e.js';
 
-test('Quitar la relación de SIA de la issue tuya: solo se ofrece en la suya, no en la de Remedy; con la papelera y doble clic, tras confirmarlo, la quita una vez, avisa y se queda sin familia, con la caja + para buscar relaciones', E2E, async (t) => {
+test('Quitar la relación de SIA de la issue tuya: solo se ofrece en la suya, no en la de Remedy; con el icono de quitar enlace y doble clic, tras confirmarlo, la quita una vez, avisa y se queda sin familia, con la caja + para buscar relaciones', E2E, async (t) => {
   const { pagina, errores } = await abrirSia(t, { usuario: QUIEN_QUITA, entorno: conFotoYEnlaces, cogidas: COGIDAS });
   await pagina.click('[data-list="doing"] [data-id="INC5"]');
   await pagina.click('[data-wtab="related"]');

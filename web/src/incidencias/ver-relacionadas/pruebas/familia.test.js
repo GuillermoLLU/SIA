@@ -37,7 +37,7 @@ test('sin familia y tuya: solo la caja + grande para buscar relaciones, centrada
   assert.doesNotMatch(html, /sin-familia|iss-sub/);
 });
 
-test('con familia y tuya: una caja + al final de las hijas para añadir más y otra en la rama de antecedentes, aunque no haya ninguno; la papelera de quitar, dentro del nodo, solo en las de SIA que puede quitar', () => {
+test('con familia y tuya: una caja + al final de las hijas para añadir más y otra en la rama de antecedentes, aunque no haya ninguno; el icono de quitar enlace, dentro del nodo, solo en las de SIA que puede quitar', () => {
   const html = familiaHtml('INC7', FAMILIA, true);
   assert.deepEqual(cajas(html), [['recurrence-add', 'anadir-hijas'], ['recurrence-add-background', 'anadir-antecedentes']]);
   assert.match(html, /<li class="iss-tree-child"><button type="button" class="iss-plus" data-act="recurrence-add" data-marca="anadir-hijas" aria-label="Añadir hijas" title="Añadir hijas"><span>\+<\/span><\/button><\/li><\/ul>/);
@@ -67,6 +67,6 @@ test('las otras incidencias de la familia que están en la foto se abren con dob
   assert.deepEqual([abribles(familiaHtml('INC7', FAMILIA, false)), abribles(familiaHtml('INC7', FUERA, false)), abribles(familiaHtml('INC7', CON_ANTECEDENTES, false))], [['INC1', 'INC&lt;8&gt;'], [], ['INC&lt;20&gt;']]);
 });
 
-test('la papelera va dentro del nodo de su hija, después de sus datos', () => {
+test('el icono de quitar enlace va dentro del nodo de su hija, después de sus datos', () => {
   assert.match(familiaHtml('INC7', FAMILIA, true), /data-nodo="INC7" data-papel="hija" data-actual>[\s\S]*?<span class="iss-node-data">[^<]*<\/span><button type="button" class="iss-node-remove" data-quitar-relacion/);
 });

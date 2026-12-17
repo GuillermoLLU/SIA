@@ -95,7 +95,7 @@ test('si no se puede abrir, avisa con su motivo y deja volver a intentarlo', asy
   assert.deepEqual([fallos, veces], [['No existe.', 'No existe.'], 2]);
 });
 
-test('doble clic en la papelera de una hija no abre la hija', (t) => {
+test('doble clic en el icono de quitar enlace de una hija no abre la hija', (t) => {
   const pedidas = [];
   const { raiz, relacionadas } = montar(t, async (id) => pedidas.push(id));
   raiz.innerHTML = relacionadas.html({ id: 'INC1' }, FAMILIA, true);

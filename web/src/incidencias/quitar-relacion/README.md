@@ -1,12 +1,12 @@
 # quitar-relacion (web)
 
-Quitar una relación hecha en SIA desde la pestaña Relaciones de la pantalla de trabajo de una issue tuya. La papelera de quitar la pinta [ver-relacionadas](../ver-relacionadas/) dentro del nodo de cada relación de SIA que puedes quitar, y sale al pasar el ratón por encima; las de Remedy no la llevan. Esta feature la atiende.
+Quitar una relación hecha en SIA desde la pestaña Relaciones de la pantalla de trabajo de una issue tuya. El icono de quitar enlace (dos eslabones separados) lo pinta [ver-relacionadas](../ver-relacionadas/) dentro del nodo de cada relación de SIA que puedes quitar, y sale al pasar el ratón por encima; las de Remedy no lo llevan. Esta feature lo atiende.
 
-Al pulsarla, la papelera se apaga (así que no se pide ni se quita dos veces aunque se pulse varias) y pide confirmación: «¿Quitar la relación con {hija}?», con lo que pasa y el botón Quitar. Si no se confirma, no quita nada y la papelera vuelve a encenderse. Si el bridge la quita, la familia de esa issue se vuelve a pintar con lo que devuelve (o el aviso de que no está relacionada con ninguna) y avisa «Relación quitada.»; si no, avisa en rojo con su motivo y vuelve a encender la papelera. Una relación quitada se vuelve a hacer con la caja + de Relaciones, que sale en cualquier incidencia tuya: sin familia, para buscar relaciones, y con familia, para añadir hijas o antecedentes.
+Al pulsarlo, el icono se apaga (así que no se pide ni se quita dos veces aunque se pulse varias) y pide confirmación: «¿Quitar la relación con {hija}?», con lo que pasa y el botón Quitar. Si no se confirma, no quita nada y el icono vuelve a encenderse. Si el bridge la quita, la familia de esa issue se vuelve a pintar con lo que devuelve (o el aviso de que no está relacionada con ninguna) y avisa «Relación quitada.»; si no, avisa en rojo con su motivo y vuelve a encender el icono. Una relación quitada se vuelve a hacer con la caja + de Relaciones, que sale en cualquier incidencia tuya: sin familia, para buscar relaciones, y con familia, para añadir hijas o antecedentes.
 
 ## Cómo se invoca
 
-`crearQuitar(raiz, { api, dialogos, avisar, avisarDelFallo, alQuitar })` no devuelve nada. La composición (`web/src/main.js`) la crea al montar la mesa con el cliente del bridge, los diálogos de la app (`ui/dialog.js`, para la confirmación), el aviso de la app, su aviso en rojo y, en `alQuitar(id, familia)`, el `repintar` de [ver-relacionadas](../ver-relacionadas/). La feature escucha en la raíz de la mesa el clic en la papelera, que lleva consigo el id de su issue y el de la hija.
+`crearQuitar(raiz, { api, dialogos, avisar, avisarDelFallo, alQuitar })` no devuelve nada. La composición (`web/src/main.js`) la crea al montar la mesa con el cliente del bridge, los diálogos de la app (`ui/dialog.js`, para la confirmación), el aviso de la app, su aviso en rojo y, en `alQuitar(id, familia)`, el `repintar` de [ver-relacionadas](../ver-relacionadas/). La feature escucha en la raíz de la mesa el clic en el icono de quitar enlace, que lleva consigo el id de su issue y el de la hija.
 
 ## De qué depende
 
@@ -14,10 +14,10 @@ Al pulsarla, la papelera se apaga (así que no se pide ni se quita dos veces aun
 - Compartido de incidencias ([compartido](../compartido/)): la ruta de la issue en el bridge (`ayudantes-bridge.js`, `deLaIssue`).
 - Compartido global, solo en las pruebas: `ui/api.js` (`createApi`), `ui/pruebas/ayudantes-dom.js` (el DOM simulado), `ayudantes-red.js` (el bridge falso por red) y `ayudantes-marcas.js` (`conMarca`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), con la foto en el workspace del bridge, la issue tuya cogida (`cogidas`) y su relación de SIA en `SIA_E2E_ENLACES`.
 
-La lógica pura (`ayudantes-reglas.js`: la pregunta de la confirmación) y el acceso al bridge (`ayudantes-bridge.js`) llevan unitarias y mutantes; quitar, confirmar, no repetir y el fallo, unitarias con el DOM simulado y los diálogos falsos, y el e2e quita de verdad con la papelera y doble clic, tras confirmar, y comprueba que solo se ofrece en la relación de SIA.
+La lógica pura (`ayudantes-reglas.js`: la pregunta de la confirmación) y el acceso al bridge (`ayudantes-bridge.js`) llevan unitarias y mutantes; quitar, confirmar, no repetir y el fallo, unitarias con el DOM simulado y los diálogos falsos, y el e2e quita de verdad con el icono de quitar enlace y doble clic, tras confirmar, y comprueba que solo se ofrece en la relación de SIA.
 
-Las pruebas encuentran la papelera por `data-quitar-relacion` y su `data-child`, el botón de confirmar del diálogo por su marca (`aceptar`), el grafo y su vacío por su marca `data-marca` (`arbol`, `sin-familia`) y el aviso de la app por la suya (`aviso`). El e2e no mira textos.
+Las pruebas encuentran el icono de quitar enlace por `data-quitar-relacion` y su `data-child`, el botón de confirmar del diálogo por su marca (`aceptar`), el grafo y su vacío por su marca `data-marca` (`arbol`, `sin-familia`) y el aviso de la app por la suya (`aviso`). El e2e no mira textos.
 
 ## Estilos
 
-No lleva hoja propia: la papelera la pinta y la viste [ver-relacionadas](../ver-relacionadas/).
+No lleva hoja propia: el icono lo pinta y lo viste [ver-relacionadas](../ver-relacionadas/).

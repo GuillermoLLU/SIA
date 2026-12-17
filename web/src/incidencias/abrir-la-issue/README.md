@@ -6,7 +6,7 @@ Abrir una issue desde la mesa: al pulsar su fila (en En curso, Resueltas o Segui
 - **Si falla:** avisa en rojo con su motivo y se queda donde estaba.
 - **Al abrirla:** cierra antes el chat de la que estaba abierta, sube la mesa arriba del todo y, si no espera a un tercero, monta el chat de la issue en su hueco. Cuando el chat arranca, lo avisa para que la tarjeta de datos se pliegue.
 - **La issue abierta:** la última que ha abierto, que da `abierta()`; ninguna hasta abrir una y, si la siguiente no se puede abrir, sigue la que estaba.
-- **Si es tuya:** la cogió alguien en SIA y está en tu mesa como cogida por ti; con eso, la cabecera, las acciones grandes y las Relaciones (la papelera de quitar y las cajas + para buscar y añadir relaciones) enseñan lo que puedes hacer.
+- **Si es tuya:** la cogió alguien en SIA y está en tu mesa como cogida por ti; con eso, la cabecera, las acciones grandes y las Relaciones (el icono de quitar enlace y las cajas + para buscar y añadir relaciones) enseñan lo que puedes hacer.
 
 ## Cómo se invoca
 
