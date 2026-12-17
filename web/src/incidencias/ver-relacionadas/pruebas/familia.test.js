@@ -7,13 +7,13 @@ import { CON_ANTECEDENTES, FAMILIA, FUERA } from './constantes.js';
 const nodos = (html) => [...html.matchAll(/data-nodo="([^"]*)" data-papel="([^"]*)"( data-actual)?/g)].map(([, id, papel, actual]) => [id, papel, Boolean(actual)]);
 const cajas = (html) => [...html.matchAll(/class="iss-plus[^"]*" data-act="([^"]*)" data-marca="([^"]*)"/g)].map(([, acto, marca]) => [acto, marca]);
 
-test('la familia: la padre remarcada arriba y sus hijas colgando, con la que se trata marcada', () => {
+test('la familia: la padre remarcada arriba y sus hijas colgando, sin origen, con la que se trata marcada sin etiqueta', () => {
   const html = familiaHtml('INC7', FAMILIA, false);
   assert.match(html, /<h4 class="iss-sub">Familia<\/h4>/);
   assert.deepEqual(nodos(html), [['INC1', 'padre', false], ['INC7', 'hija', true], ['INC&lt;8&gt;', 'hija', false]]);
   assert.match(html, /<span class="iss-code">INC1<\/span><span class="iss-node-tag is-parent">Padre<\/span><\/span>\s*<span class="iss-node-data">En curso · Centro 100537<\/span>/);
-  assert.match(html, /<span class="iss-code">INC7<\/span><span class="iss-node-tag" data-origen="sia">SIA<\/span><span class="iss-node-tag is-current">La que tratas<\/span><\/span>\s*<span class="iss-node-data">Asignada · Centro —<\/span>/);
-  assert.match(html, /<span class="iss-code">INC&lt;8&gt;<\/span><span class="iss-node-tag" data-origen="remedy">Remedy<\/span><\/span>\s*<span class="iss-node-data">Pendiente · Centro 200<\/span>/);
+  assert.match(html, /<span class="iss-code">INC7<\/span><\/span>\s*<span class="iss-node-data">Asignada · Centro —<\/span>/);
+  assert.match(html, /<span class="iss-code">INC&lt;8&gt;<\/span><\/span>\s*<span class="iss-node-data">Pendiente · Centro 200<\/span>/);
   assert.equal((html.match(/class="iss-node is-current"/g) || []).length, 1);
 });
 
@@ -47,10 +47,6 @@ test('con familia y tuya: una caja + al final de las hijas para añadir más y o
 
 test('quien no la tiene no ve las cajas + ni Quitar', () => {
   assert.doesNotMatch(familiaHtml('INC7', { ...FAMILIA, backgrounds: CON_ANTECEDENTES.backgrounds }, false), /iss-plus|data-quitar-relacion/);
-});
-
-test('un origen que no se conoce sale tal cual', () => {
-  assert.match(familiaHtml('INC1', { ...FAMILIA, children: [{ ...FAMILIA.children[0], source: 'otro' }] }, false), /data-origen="otro">otro</);
 });
 
 test('los antecedentes: una rama aparte con cada uno marcado, su estado y su centro; sin ninguno y sin ser tuya, no hay rama', () => {
