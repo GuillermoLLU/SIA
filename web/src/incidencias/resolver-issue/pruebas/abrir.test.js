@@ -4,9 +4,9 @@ import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { montar, pasoDe, preparar, pulsar, visibles } from './ayudantes.js';
 import { BLOQUEADO, COMPLETO, GUARDADO, INICIO } from './constantes.js';
 
-test('abrir Resolver: pide al bridge lo de la issue y, sin categoría, su propuesta; enseña el primer paso, con el foco en la nota y los demás pasos aún sin alcanzar', async (t) => {
+test('abrir Resolver: pide al bridge lo de la issue y enseña el primer paso, con el foco en la nota y los demás pasos aún sin alcanzar', async (t) => {
   const { raiz, llamadas, f } = await montar(t);
-  assert.deepEqual(llamadas.map((llamada) => llamada.clave), ['GET /api/issues/INC1/resolve', 'GET /api/issues/INC1/resolve/suggestion']);
+  assert.deepEqual(llamadas.map((llamada) => llamada.clave), ['GET /api/issues/INC1/resolve']);
   assert.equal(raiz.querySelectorAll('.iss-modal').length, 1);
   assert.deepEqual([pasoDe(f()), visibles(f()), document.activeElement.dataset.ed], [1, [1], 'note']);
   assert.deepEqual([...f().querySelectorAll('[data-step-mark]')].map((marca) => marca.classList.contains('locked')), [false, true, true, true, true]);

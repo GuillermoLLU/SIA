@@ -4,7 +4,7 @@ export const RAIZ = fileURLToPath(new URL('../../../', import.meta.url));
 export const WEB = fileURLToPath(new URL('../../../web/', import.meta.url));
 export const VITE = pathToFileURL(fileURLToPath(new URL('../../../web/node_modules/vite/dist/node/index.js', import.meta.url))).href;
 export const INSTANCIA = fileURLToPath(new URL('../../../sia-instance.json', import.meta.url));
-export const SUPABASE_FALSO = new URL('./supabase-falso.js', import.meta.url).href;
+export const SUPABASE_FALSO = fileURLToPath(new URL('./supabase-falso.js', import.meta.url));
 export const COPILOT_FALSO = new URL('./copilot-falso.js', import.meta.url);
 export const CODIGO_FALSO = 'Entrada de prueba de la revisión, sin GitHub: https://revision.invalid/copilot y REVI-SION\n';
 export const CUERPO_DE_TRAMA = /\r\n\r\n(\{.*?\})(?=Content-Length|$)/g;
@@ -13,7 +13,7 @@ export const PUERTO_MINIMO = 1024;
 export const PUERTO_MAXIMO = 65535;
 export const USO = 'Di el puerto donde servir SIA, entre 1024 y 65535: npm run revision -- <puerto>.';
 export const PUERTOS_BRIDGE = { desde: 30_000, hasta: 39_998 };
-export const SONDEOS_BRIDGE = 600;
+export const SONDEOS_BRIDGE = 150;
 export const SONDEO_MS = 100;
 export const SIN_BRIDGE = 'El bridge de revisión no arrancó.';
 export const AUN_NO = 'ECONNREFUSED';
@@ -78,7 +78,7 @@ export const ISSUES_DE_REVISION = [
   { id: 'INC000027680009', center: '100537', text: 'Las PDA no sincronizan el inventario', priority: 'MEDIUM', status: 'PENDING', sisu: false, prio: false, dias: 4, notes: 'Las PDA no sincronizan desde la última versión.', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD', vendorTicket: 'TEC: SGAEWMSAP-4410' },
   { id: 'INC000027680010', center: '101020', text: 'Etiqueta de envío duplicada', priority: 'HIGH', status: 'PENDING', sisu: false, prio: false, dias: 6, notes: 'La etiqueta de envío sale dos veces.', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD', vendorTicket: 'TEC: WOSPAC-2087' },
   { id: 'INC000027680011', center: '101117', text: 'Pistola de radiofrecuencia sin batería', priority: 'MEDIUM', status: 'IN_PROGRESS', sisu: true, prio: false, dias: 1, notes: 'La pistola 4 no carga.' },
-  { id: 'INC000027680012', center: '100998', text: 'Ubicación bloqueada en el pasillo 7', priority: 'LOW', status: 'ASSIGNED', sisu: false, prio: false, dias: 2, notes: 'La ubicación 07-12-3 sale bloqueada.', service: 'USER_SERVICE_REQUEST' },
+  { id: 'INC000027680012', center: '100998', text: 'Ubicación bloqueada en el pasillo 7', priority: 'LOW', status: 'ASSIGNED', sisu: false, prio: false, dias: 2, notes: 'La ubicación 07-12-3 sale bloqueada.' },
   { id: 'INC000027680013', center: '101020', text: 'Pedido sin sincronizar con la central', priority: 'HIGH', status: 'PENDING', sisu: true, prio: false, dias: 5, notes: 'El pedido 88123 no llega a la central.', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD' },
   { id: 'INC000027680014', center: '100813', text: 'Albarán con bultos de más', priority: 'MEDIUM', status: 'PENDING', sisu: false, prio: false, dias: 3, notes: 'El albarán suma dos bultos de más.', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD' },
   { id: 'INC000027680015', center: '100813', text: 'Escáner del muelle 1 sin conexión', priority: 'MEDIUM', status: 'IN_PROGRESS', sisu: false, prio: false, dias: 2, notes: 'El escáner 1 no conecta con el SGA.', assignee: 'JAVIER VARELA GONZALEZ' },
@@ -100,7 +100,3 @@ export const OPCIONES = ['Sí', 'No'];
 export const LO_QUE_PREGUNTA = '¿Sigo con la revisión?';
 export const LO_QUE_DICE = 'Miro dos cosas más.';
 export const ACABADO = ['session.idle', {}];
-export const PRODUCTO_DE_REVISION = { warehouse: 'AYS ALMACÉN DE REVISIÓN', sga: 'ECOM REVISIÓN', system: 'EWMS', name: 'QA0-GESTIÓN' };
-export const PRIMERA_CATEGORIA = /^- ([^:\n]+)/m;
-export const PROPUESTA_DE_REVISION = 'Propuesta de prueba de la revisión.';
-export const ORDEN_DE_SALIR = 'salir';

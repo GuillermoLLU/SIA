@@ -113,7 +113,6 @@ import { rutaTraspasarVarias } from './incidencias/traspasar-varias/rutas.js';
 import { rutaAnotarVarias } from './incidencias/anotar-varias/rutas.js';
 import { rutaEditarNota } from './incidencias/editar-nota/rutas.js';
 import { rutaAbrirResolver } from './incidencias/abrir-resolver/rutas.js';
-import { rutaSugerirCategoria } from './incidencias/sugerir-categoria/rutas.js';
 import { rutaResolverIssue } from './incidencias/resolver-issue/rutas.js';
 import { rutaGuardarBorradorDeResolver } from './incidencias/guardar-borrador-de-resolver/rutas.js';
 import { rutaAdjuntarImagen } from './incidencias/adjuntar-imagen/rutas.js';
@@ -180,7 +179,6 @@ import { crearRinconDeLaBase } from './asistente/rincon-de-la-base/rincon-de-la-
 import { crearCarpetaDelChat } from './asistente/carpeta-del-chat/carpeta-del-chat.js';
 import { crearQuitarOtrasBases } from './asistente/quitar-otras-bases/quitar-otras-bases.js';
 import { crearLanzarCopilot } from './asistente/compartido/lanzar-copilot.js';
-import { crearPreguntarUnaVez } from './asistente/preguntar-una-vez/preguntar-una-vez.js';
 import { crearEntrada } from './asistente/compartido/entrada.js';
 import { crearCuentaDeCopilot } from './asistente/cuenta-de-copilot/cuenta-de-copilot.js';
 import { rutaVerCuentaDeCopilot } from './asistente/ver-cuenta-de-copilot/rutas.js';
@@ -274,7 +272,6 @@ export const startBridge = async ({ env = process.env } = {}) => {
   // al iniciarla, los chats que la esperaban siguen
   const lanzarCopilot = crearLanzarCopilot({ spec: ordenDeCopilot, env: () => cleanEnv({ ...env }), spawn, isWin });
   const cuentaDeCopilot = crearCuentaDeCopilot(lanzarCopilot);
-  const preguntarACopilot = crearPreguntarUnaVez(lanzarCopilot);
   const entradaEnCopilot = crearEntrada({ lanzar: lanzarCopilot, alEntrar: () => seguirLosChats() });
   process.once('exit', entradaEnCopilot.cancelar);
   const enviarACopilot = crearEnviarACopilot((chat, fin) => acabarTurno(chat, fin));
@@ -354,7 +351,6 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['POST :id notes', rutaAnotarIssue(platform)],
     ['PUT :id notes :n', rutaEditarNota(platform)],
     ['GET :id resolve', rutaAbrirResolver(conBorradores)],
-    ['GET :id resolve suggestion', rutaSugerirCategoria({ ...conLaFoto, preguntar: preguntarACopilot })],
     ['POST :id resolve', rutaResolverIssue(conBorradores)],
     ['PUT :id draft', rutaGuardarBorradorDeResolver(conBorradores)],
     ['PUT :id draft file', rutaAdjuntarImagen(conBorradores)],

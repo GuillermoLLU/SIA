@@ -104,10 +104,3 @@ export const editarNota = (estado, yo, { p_note: id, p_body: texto }) => {
   Object.assign(nota, { body: texto, edited_at: new Date().toISOString() });
   return BORRADO;
 };
-
-export const cierre = (estado, yo, { p_issue: issue }) => dato(estado.cierres.filter((uno) => uno.issue_id === issue).map(({ category, author_name: autor, closed_at: cuando }) => ({ category, author_name: autor, closed_at: cuando })));
-
-export const cerrar = (estado, yo, { p_issue: issue, p_category: categoria }) => {
-  estado.cierres = [...estado.cierres.filter((uno) => uno.issue_id !== issue), { issue_id: issue, category: categoria, author_name: yo.name, closed_at: new Date().toISOString() }];
-  return BORRADO;
-};

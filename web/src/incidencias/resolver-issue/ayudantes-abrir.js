@@ -5,7 +5,6 @@ import { formulario } from './ayudantes-formulario.js';
 import { cargarMiniaturas } from './ayudantes-imagenes.js';
 import { bloquearMarcas, enfocarEn, irAlPaso } from './ayudantes-pasos.js';
 import { pasoDondeSeguir } from './ayudantes-reglas.js';
-import { sugerirCategoria } from './ayudantes-sugerencia.js';
 import { bloqueadoHtml, formularioHtml } from './ayudantes-vista.js';
 import { CON_AYUDA } from './constantes.js';
 
@@ -19,12 +18,11 @@ const empezar = (r, { check, draft }) => {
   const f = formulario(r);
   entrar(r, f, pasoDondeSeguir(check, draft));
   cargarMiniaturas(r, f);
-  sugerirCategoria(r, f, r.abierta);
 };
 
-const ventanaHtml = (id, enlace, { check, categories, reasons, product, draft }) => (check.missing.length
+const ventanaHtml = (id, enlace, { check, categories, draft }) => (check.missing.length
   ? bloqueadoHtml(id, check)
-  : formularioHtml({ id, comprobado: check, cierre: { categorias: categories, motivos: reasons, producto: product }, guardado: draft, enlace }));
+  : formularioHtml({ id, comprobado: check, categorias: categories, guardado: draft, enlace }));
 
 export const abrir = async (r, id, enlace, alCerrar) => {
   await r.guardando;
