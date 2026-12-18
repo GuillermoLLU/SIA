@@ -1,12 +1,11 @@
 import { conEstado } from '../../shared/con-estado.js';
 import { conTexto } from '../compartido/con-texto.js';
-import { conLasDelEquipo } from '../compartido/notas-del-equipo.js';
 import { notasDelMetodo, ultimaDeCada } from '../compartido/notas-del-metodo.js';
 
-export const comprobarNotas = (issue, delEquipo) => {
-  const ultimas = ultimaDeCada(conLasDelEquipo(issue.worklog, delEquipo));
+export const comprobarNotas = (issue) => {
+  const ultimas = ultimaDeCada(issue.worklog);
   const faltan = notasDelMetodo(issue.priority === 'CRITICAL').filter(({ key }) => !ultimas[key]).map(({ label }) => label);
-  if (faltan.length) throw conEstado(409, `Para escalar faltan las notas: ${faltan.join(', ')}.`);
+  if (faltan.length) throw conEstado(409, `Para escalar faltan: ${faltan.join(', ')}.`);
 };
 
 export const comprobarUnir = (campos) => {
@@ -19,7 +18,7 @@ export const comprobarEscalado = (campos) => {
   if (!conTexto(campos.reason)) throw conEstado(400, 'Falta: qué pasa.');
 };
 
-export const comprobarEnvio = (issue, delEquipo, campos) => {
-  comprobarNotas(issue, delEquipo);
+export const comprobarEnvio = (issue, campos) => {
+  comprobarNotas(issue);
   (campos.mode === 'link' ? comprobarUnir : comprobarEscalado)(campos);
 };

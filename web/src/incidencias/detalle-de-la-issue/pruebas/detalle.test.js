@@ -28,9 +28,3 @@ test('sin categoría ni grupo, una raya; si nadie la tiene en SIA, lo dice aunqu
 test('el detalle no tiene historial', () => {
   assert.doesNotMatch(detalleHtml(issue({ changes: [['2026-10-29 09:05', '', 'ASSIGNED']] })), /Historial|historial|iss-tl/);
 });
-
-test('el tipo de incidencia solo después de resolver en SIA: la categoría confirmada, escapada', () => {
-  assert.match(detalleHtml(issue({ closing: { category: 'BBDD <x>', at: '2026-12-15T10:00:00.000Z' } })), /<dt>Categoría<\/dt><dd>Hardware<\/dd>\s*<dt>Tipo de incidencia<\/dt><dd data-marca="tipo-de-incidencia">BBDD &lt;x&gt;<\/dd>\s*<dt>Grupo<\/dt>/);
-  assert.doesNotMatch(detalleHtml(issue({ closing: null })), /Tipo de incidencia/);
-  assert.doesNotMatch(detalleHtml(issue()), /Tipo de incidencia/);
-});

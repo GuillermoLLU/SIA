@@ -4,7 +4,7 @@ La pestaña Detalle de la pantalla de trabajo de una issue, la que sale al abrir
 
 - **Lo que dice el centro**, con la fecha en que se reportó; sin descripción, «Sin descripción.».
 - **La resolución en Remedy**, solo si la trae.
-- **La ficha:** categoría; el tipo de incidencia solo después de resolverla en SIA, con la categoría de cierre confirmada (el aviso de cambiarla también en Remedy lo da Resolver al resolver); grupo, responsable (el técnico que la tiene cogida en SIA, que da el bridge en `claimedBy`; «Nadie en SIA» si no la tiene nadie, aunque tenga responsable en Remedy), cuándo se reportó, su último cambio y, si lo tiene, el ticket del proveedor.
+- **La ficha:** categoría, grupo, responsable (el técnico que la tiene cogida en SIA, que da el bridge en `claimedBy`; «Nadie en SIA» si no la tiene nadie, aunque tenga responsable en Remedy), cuándo se reportó, su último cambio y, si lo tiene, el ticket del proveedor.
 
 No enseña el historial de estados de Remedy: la persona decidió quitarlo del ticket.
 
@@ -20,7 +20,7 @@ No enseña el historial de estados de Remedy: la persona decidió quitarlo del t
 
 No toma decisiones propias, así que no lleva lógica pura ni mutantes; la fecha la da el compartido; lo que pinta lleva unitarias.
 
-Las pruebas encuentran el responsable y el tipo de incidencia por su marca `data-marca` (`responsable` y `tipo-de-incidencia`) y la pestaña por su `data-wpanel`. El e2e, como prueba de la pieza dueña, comprueba el nombre del responsable y, en la issue resuelta, que la base falsa devuelve la categoría confirmada (`SIA_E2E_CIERRE`).
+Las pruebas encuentran el responsable por su marca `data-marca` (`responsable`) y la pestaña por su `data-wpanel`. El e2e, como prueba de la pieza dueña, comprueba el nombre del responsable.
 
 ## Estilos
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { atender, enLinea, enTrama, entrar, leerLineas, leerTramas, salir } from '../ayudantes-copilot.js';
+import { atender, enLinea, enTrama, entrar, leerLineas, leerTramas } from '../ayudantes-copilot.js';
 import { chatQueApunta, conHomeTemporal, tiposDe } from './ayudantes.js';
 
 test('sin sesión lo dice; al entrar la tiene; al salir, la pierde y contesta', (t) => {
@@ -95,10 +95,4 @@ test('lo que no conoce lo contesta vacío y no hace nada más', (t) => {
   const { chat, mandados } = chatQueApunta();
   atender(chat, { id: 11, method: 'models.list' });
   assert.deepEqual(mandados, [{ id: 11, result: {} }]);
-});
-
-test('salir acaba el Copilot falso', (t) => {
-  const fin = t.mock.method(process, 'exit', () => {});
-  salir();
-  assert.equal(fin.mock.callCount(), 1);
 });

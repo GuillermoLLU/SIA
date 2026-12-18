@@ -10,12 +10,11 @@ import { AHORA_DE_REVISION, ELENA_ID, LUIS_ID, MARTA_ID, PAULA_ID, REGLA_DE_SERI
 
 test('la hora al minuto, como en la foto de Remedy', () => assert.deepEqual([minutoDe(new Date('2026-01-02T03:04:59')), haceDias(AHORA_DE_REVISION, 1), haceDias(AHORA_DE_REVISION, 0, 10)], ['2026-01-02 03:04', '2026-12-02 09:00', '2026-12-03 09:50']));
 
-test('una issue de la revisión: abierta, sin responsable si no lo trae, con su categoría, su tipo (incidencia si no se dice) y su categorización de producto, su motivo si lo trae y, si se pide, las notas del método', () => {
+test('una issue de la revisión: abierta, sin responsable si no lo trae, con su categoría, su motivo si lo trae y, si se pide, las notas del método', () => {
   const issue = issueDeRevision({ id: 'INC1', status: 'IN_PROGRESS', dias: 1, metodo: true, text: 'x' }, AHORA_DE_REVISION);
   assert.deepEqual([issue.reported, issue.modified, issue.resolved, issue.assignee, issue.category, issue.vendorTicket, issue.worklog.map(({ at, who }) => [at, who]).slice(0, 2), issue.worklog.length], ['2026-12-02 09:00', '2026-12-02 09:00', '', '', 'ECOM › EWMS', '', [['2026-12-02 09:10', 'ELENA'], ['2026-12-02 09:11', 'ELENA']], 5]);
   assert.deepEqual([issue.reason, issueDeRevision({ id: 'INC3', status: 'PENDING', dias: 2, reason: 'THIRD_PARTY_VENDOR_ACTION_REQD' }, AHORA_DE_REVISION).reason], ['', 'THIRD_PARTY_VENDOR_ACTION_REQD']);
   assert.equal(issueDeRevision({ id: 'INC4', status: 'IN_PROGRESS', dias: 1, assignee: 'JAVIER VARELA GONZALEZ' }, AHORA_DE_REVISION).assignee, 'JAVIER VARELA GONZALEZ');
-  assert.deepEqual([issue.service, issueDeRevision({ id: 'INC4', status: 'ASSIGNED', dias: 2, service: 'USER_SERVICE_REQUEST' }, AHORA_DE_REVISION).service, issue.product.system], ['USER_SERVICE_RESTORATION', 'USER_SERVICE_REQUEST', 'EWMS']);
   assert.deepEqual([issueDeRevision({ id: 'INC2', status: 'RESOLVED', dias: 0, vendorTicket: 'SISUPAC-1' }, AHORA_DE_REVISION).resolved, issueDeRevision({ id: 'INC2', status: 'RESOLVED', dias: 0 }, AHORA_DE_REVISION).worklog], ['2026-12-03 09:50', []]);
 });
 
@@ -92,12 +91,4 @@ test('las notas: la privada solo la ve quien la escribe y solo él la edita', as
 
 test('una issue de la revisión trae sus hijas de Remedy si las lleva; si no, ninguna', () => {
   assert.deepEqual([issueDeRevision({ id: 'INC1', status: 'IN_PROGRESS', dias: 1, related: 'INC2' }, AHORA_DE_REVISION).related, issueDeRevision({ id: 'INC1', status: 'IN_PROGRESS', dias: 1 }, AHORA_DE_REVISION).related], ['INC2', '']);
-});
-
-test('la categoría de cierre confirmada: sin resolver, ninguna; al resolver, la de quien resuelve, y al volver a resolver, la última, para todos', async () => {
-  const { comoElena, comoLuis } = await conSesiones(nuevasCuentas());
-  const antes = (await comoLuis('platform_issue_closing', { p_issue: 'INC1' })).cuerpo;
-  assert.deepEqual([antes, await comoElena('platform_close_issue', { p_issue: 'INC1', p_category: 'BBDD' }), await comoLuis('platform_close_issue', { p_issue: 'INC1', p_category: 'USUARIOS' })], [[], { status: 204, cuerpo: null }, { status: 204, cuerpo: null }]);
-  const [{ category, author_name: autor, closed_at: cuando }] = (await comoElena('platform_issue_closing', { p_issue: 'INC1' })).cuerpo;
-  assert.deepEqual([category, autor, Number.isNaN(Date.parse(cuando)), (await comoElena('platform_issue_closing', { p_issue: 'INC2' })).cuerpo], ['USUARIOS', 'Luis', false, []]);
 });

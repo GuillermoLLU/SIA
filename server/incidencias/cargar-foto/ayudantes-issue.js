@@ -36,13 +36,11 @@ export const issueDe = (fila) => {
     notes: fila.NOTES,
     category: [fila.CATEGORIZATIONTIER1, fila.CATEGORIZATIONTIER2, fila.CATEGORIZATIONTIER3].filter(Boolean).join(' › '),
     module: fila.CATEGORIZATIONTIER3,
-    service: fila.SERVICETYPE ?? '',
-    product: { warehouse: fila.PRODUCTCATEGORIZATIONTIER1 ?? '', sga: fila.PRODUCTCATEGORIZATIONTIER2 ?? '', system: fila.PRODUCTCATEGORIZATIONTIER3 ?? '', name: fila.PRODUCTNAME ?? '' },
     resolution: fila.RESOLUTION,
     vendorTicket: fila.VENDORTICKETNUMBER,
     related: fila.CHILDREQUEST,
     link: fila.LINKREMEDY,
     changes: cambiosDeEstado(fila.AUDIT_DETAIL),
-    worklog: 'WORKLOG_DETAIL' in fila ? notasDeTrabajo(fila.WORKLOG_DETAIL) : undefined,
+    worklog: notasDeTrabajo(fila.WORKLOG_DETAIL),
   };
 };

@@ -8,11 +8,11 @@ import { MOVIMIENTOS, NOTAS } from './constantes.js';
 
 test('una issue entera: quién la tiene, su seguimiento en SIA y su familia', async (t) => {
   const foto = fotoCon(t, [issue('INC1', { related: 'INC3' }), issue('INC2'), issue('INC3', { center: '999' })]);
-  const platform = plataformaFalsa({ platform_issue_claims: [{ issue_id: 'INC1', user_id: LUIS.id, user_name: LUIS.name, claimed_at: '2026-10-06T08:00:00Z' }], platform_issue_events: MOVIMIENTOS, platform_issue_notes: NOTAS, platform_issue_closing: [] });
+  const platform = plataformaFalsa({ platform_issue_claims: [{ issue_id: 'INC1', user_id: LUIS.id, user_name: LUIS.name, claimed_at: '2026-10-06T08:00:00Z' }], platform_issue_events: MOVIMIENTOS, platform_issue_notes: NOTAS });
   const url = await servirComo(t, rutaVerIssue({ foto, platform }));
   const { status, body } = await pedir(`${url}/INC1`, 'GET');
   assert.deepEqual([status, body.issue.notes, body.issue.claimedBy, body.sameCenter, body.timeline.map(({ type }) => type), body.family.children.map(({ id, center }) => [id, center])], [200, 'No va', { id: LUIS.id, name: LUIS.name, at: '2026-10-06T08:00:00Z' }, undefined, ['claimed', 'transferred', 'note', 'released'], [['INC3', '999']]]);
-  assert.deepEqual(platform.llamadas.map(([jwt, funcion, argumentos]) => [jwt, funcion, argumentos]), [['jwt-de-ana', 'platform_issue_claims', undefined], ['jwt-de-ana', 'platform_issue_events', { p_issue: 'INC1' }], ['jwt-de-ana', 'platform_issue_notes', { p_issue: 'INC1' }], ['jwt-de-ana', 'platform_issue_closing', { p_issue: 'INC1' }]]);
+  assert.deepEqual(platform.llamadas.map(([jwt, funcion, argumentos]) => [jwt, funcion, argumentos]), [['jwt-de-ana', 'platform_issue_claims', undefined], ['jwt-de-ana', 'platform_issue_events', { p_issue: 'INC1' }], ['jwt-de-ana', 'platform_issue_notes', { p_issue: 'INC1' }]]);
 });
 
 for (const [caso, ruta, respuesta] of [['una que no es una issue', '/abc', { status: 404, body: { error: 'No existe.' } }], ['una que ya no está en la foto', '/INC9', { status: 404, body: { error: 'Esa incidencia ya no está en la foto.' } }]]) {
@@ -24,6 +24,6 @@ for (const [caso, ruta, respuesta] of [['una que no es una issue', '/abc', { sta
 }
 
 test('si la base no responde, lo dice', async (t) => {
-  const url = await servirComo(t, rutaVerIssue({ foto: fotoCon(t, [issue('INC1')]), platform: plataformaFalsa({ platform_issue_claims: () => Promise.reject(Object.assign(new Error('Sin conexión.'), { status: 503 })), platform_issue_events: [], platform_issue_notes: [], platform_issue_closing: [] }) }));
+  const url = await servirComo(t, rutaVerIssue({ foto: fotoCon(t, [issue('INC1')]), platform: plataformaFalsa({ platform_issue_claims: () => Promise.reject(Object.assign(new Error('Sin conexión.'), { status: 503 })), platform_issue_events: [], platform_issue_notes: [] }) }));
   assert.deepEqual(await pedir(`${url}/INC1`, 'GET'), { status: 503, body: { error: 'Sin conexión.' } });
 });

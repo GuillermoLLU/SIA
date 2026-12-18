@@ -7,7 +7,6 @@ La mitad del bridge del dominio asistente: los chats con Copilot y lo que necesi
 | [subir-adjunto](subir-adjunto/) | `POST /api/upload` |
 | [ver-adjunto](ver-adjunto/) | `GET /api/uploads/:nombre` |
 | [cuenta-de-copilot](cuenta-de-copilot/) | La cuenta con la que corre Copilot y lo gastado, para su ruta, avisar-del-fallo y comprobar-sesion |
-| [preguntar-una-vez](preguntar-una-vez/) | Una sola pregunta a Copilot fuera de los chats, para sugerir-categoria del dominio incidencias |
 | [ver-cuenta-de-copilot](ver-cuenta-de-copilot/) | `GET /api/providers/copilot` |
 | [entrar-en-copilot](entrar-en-copilot/) | `POST /api/providers/copilot/login` |
 | [ver-entrada-en-copilot](ver-entrada-en-copilot/) | `GET /api/providers/copilot/login` |
@@ -49,7 +48,7 @@ La mitad del bridge del dominio asistente: los chats con Copilot y lo que necesi
 | [comprobar-sesion](comprobar-sesion/) | `auth-check` en el socket |
 | [seguir-los-chats](seguir-los-chats/) | Todos los chats que esperaban la sesión de Copilot, al entrar |
 
-`server/index.js` reparte `/api/upload`, `/api/uploads` y `/api/providers` por método y forma de la ruta a la de cada feature; lo que no es de ninguna da 404. Las de adjuntos las crea con la carpeta de adjuntos del workspace, que vacía al arrancar. Para la cuenta crea cómo se lanza Copilot (con orden-de-copilot y el entorno sin claves de GitHub), que da a cuenta-de-copilot, a salir-de-copilot, a la entrada y a preguntar-una-vez, que pasa a sugerir-categoria, del dominio incidencias, como la forma de preguntarle a la IA; la cuenta se la da a su ruta, a avisar-del-fallo y a comprobar-sesion, y la entrada, a sus tres rutas. Cuando una entrada acaba bien llama a seguir-los-chats; al cerrar SIA, cancela la que haya a medias (no si se mata el proceso a la fuerza).
+`server/index.js` reparte `/api/upload`, `/api/uploads` y `/api/providers` por método y forma de la ruta a la de cada feature; lo que no es de ninguna da 404. Las de adjuntos las crea con la carpeta de adjuntos del workspace, que vacía al arrancar. Para la cuenta crea cómo se lanza Copilot (con orden-de-copilot y el entorno sin claves de GitHub), que da a cuenta-de-copilot, a salir-de-copilot y a la entrada; la cuenta se la da a su ruta, a avisar-del-fallo y a comprobar-sesion, y la entrada, a sus tres rutas. Cuando una entrada acaba bien llama a seguir-los-chats; al cerrar SIA, cancela la que haya a medias (no si se mata el proceso a la fuerza).
 
 De las carpetas del workspace, crea la de las bases con rincon-de-la-base, y de ella la de las skills de cada una, que da a carpeta-del-chat y a las skills de conocimiento. A lanzar-chat le da si Copilot está (encontrar-copilot), servidor-de-conocimiento, el entorno (clave-de-los-repos) y carpeta-del-chat; a carpeta-del-chat y a sincronizar-skills, renombrar-servidor. A quitar-otras-bases la llama cuando cambia la base en uso.
 

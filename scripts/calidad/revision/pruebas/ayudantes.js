@@ -42,16 +42,12 @@ const abreSocket = (puerto, token) => new Promise((listo) => {
 });
 
 export const lanzarRevision = (t, orden, puerto) => {
-  const proceso = spawn(process.execPath, [orden, ...(puerto === undefined ? [] : [String(puerto)])], { stdio: ['pipe', 'pipe', 'pipe'] });
+  const proceso = spawn(process.execPath, [orden, ...(puerto === undefined ? [] : [String(puerto)])], { stdio: ['ignore', 'pipe', 'pipe'] });
   proceso.salida = '';
   proceso.errores = '';
   proceso.stdout.on('data', (trozo) => { proceso.salida += trozo; });
   proceso.stderr.on('data', (trozo) => { proceso.errores += trozo; });
-  const fin = new Promise((listo) => proceso.once('exit', listo));
-  t.after(async () => {
-    if (proceso.exitCode === null && proceso.signalCode === null) proceso.stdin.write('salir\n');
-    await fin;
-  });
+  t.after(() => proceso.kill('SIGTERM'));
   return proceso;
 };
 

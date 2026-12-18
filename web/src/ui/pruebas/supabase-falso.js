@@ -88,8 +88,6 @@ supabase.intercept({ path: '/rest/v1/rpc/platform_release_issue', method: 'POST'
 supabase.intercept({ path: '/rest/v1/rpc/platform_add_issue_note', method: 'POST' }).reply(200, () => '00000000-0000-4000-8000-000000000001').persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_issue_notes', method: 'POST' }).reply(200, () => JSON.parse(process.env.SIA_E2E_NOTAS)).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_edit_issue_note', method: 'POST' }).reply(200, () => null).persist();
-supabase.intercept({ path: '/rest/v1/rpc/platform_close_issue', method: 'POST' }).reply(200, () => null).persist();
-supabase.intercept({ path: '/rest/v1/rpc/platform_issue_closing', method: 'POST' }).reply(200, () => JSON.parse(process.env.SIA_E2E_CIERRE ?? '[]')).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_my_transfers', method: 'POST' }).reply(200, () => JSON.parse(process.env.SIA_E2E_TRASPASOS ?? '[]')).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_issue_teammates', method: 'POST' }).reply(200, () => JSON.parse(process.env.SIA_E2E_COMPANEROS ?? '[]')).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_assign_issue', method: 'POST' }).reply(200, () => null).persist();

@@ -310,21 +310,6 @@ select assert_eq((select count(*) from public.platform_issue_notes('INC1') where
 select assert_eq(public.platform_add_issue_note('INC1', 'Mía y solo mía.', 'private', 'CALLKO') > 0, true, 'cada uno tiene las suyas');
 select assert_eq((select string_agg(coalesce(tag, '-') || ':' || body, '|') from public.platform_issue_notes('INC1') where visibility = 'private'), 'CALLKO:Mía y solo mía.', 'y ve solo las suyas');
 
-select t_as(:U1);
-select expect_error($$select public.platform_close_issue('INC1', 'ERROR DE USUARIO')$$, 'sin la vista Issues no se apunta el cierre');
-select expect_error($$select count(*) from public.platform_issue_closing('INC1')$$, 'ni se lee');
-select t_as(:U2);
-select assert_eq((select count(*) from public.platform_issue_closing('INC1')), 0::bigint, 'sin resolver en SIA: sin categoría de cierre');
-select expect_error($$select public.platform_close_issue('INC1', '   ')$$, 'una categoría vacía no vale');
-select expect_error($$select public.platform_close_issue('INC1', repeat('A', 61))$$, 'ni de más de 60 caracteres');
-select expect_error($$select public.platform_close_issue('x; drop', 'ERROR DE USUARIO')$$, 'solo números de incidencia');
-select public.platform_close_issue('INC1', '  ERROR DE USUARIO  ');
-select assert_eq((select category || ':' || author_name from public.platform_issue_closing('INC1')), 'ERROR DE USUARIO:agente.dos', 'se apunta la categoría confirmada, con quien resolvió');
-select t_as(:AD);
-select public.platform_close_issue('INC1', 'CONSULTA GENERICA');
-select assert_eq((select category || ':' || author_name from public.platform_issue_closing('INC1')), 'CONSULTA GENERICA:Admin', 'al volver a resolverla vale la última, para todos');
-select assert_eq((select count(*) from public.platform_issue_closing('INC2')), 0::bigint, 'cada issue, su cierre');
-
 -- ── 6a⁴. backlog: asignar y las reglas de priorización ──
 -- Todo está libre tras 6a². Backlog lo tiene el admin (todas las vistas), que coge INC1 para las pruebas.
 select t_as(:AD);

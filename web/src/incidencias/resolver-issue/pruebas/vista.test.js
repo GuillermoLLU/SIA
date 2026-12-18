@@ -2,11 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { bloqueadoHtml, formularioHtml, marcaHecha, medidorHtml, referenciaHtml } from '../ayudantes-vista.js';
 import { aHtml, fichaHtml, muelleHtml } from '../ayudantes-vista-imagenes.js';
-import { cargandoHtml, extrasHtml, fasesDeCierreHtml, fasesHtml, informeHtml, motivosHtml, panelDeGenerar, pdfHtml, productoHtml, resumenHtml, selectorDeCategoria } from '../ayudantes-vista-informe.js';
-import { BLOQUEADO, CATEGORIAS, CIERRE, COMPROBADO, CON_RESOLUCION, DIEZ, GUARDADO, IMAGENES, MITAD, MOTIVOS, PRODUCTO, RESOLUCION } from './constantes.js';
+import { cargandoHtml, extrasHtml, fasesDeCierreHtml, fasesHtml, informeHtml, panelDeGenerar, pdfHtml, resumenHtml, selectorDeCategoria } from '../ayudantes-vista-informe.js';
+import { BLOQUEADO, CATEGORIAS, COMPROBADO, CON_RESOLUCION, DIEZ, GUARDADO, IMAGENES, MITAD, RESOLUCION } from './constantes.js';
 
 test('la ventana: título, identificador (enlace al ticket si lo hay, escapado), los pasos agrupados y solo el primero a la vista', () => {
-  const html = formularioHtml({ id: 'INC<1>', comprobado: COMPROBADO, cierre: CIERRE, guardado: null, enlace: null });
+  const html = formularioHtml({ id: 'INC<1>', comprobado: COMPROBADO, categorias: CATEGORIAS, guardado: null, enlace: null });
   assert.match(html, /^<form class="iss-act-form rv" data-act-form="resolve" data-step="1" novalidate>\s*<header class="rv-head"><h3>Resolver incidencia<\/h3><span class="rv-id">INC&lt;1&gt;<\/span><\/header>/);
   assert.match(html, /<ol class="rv-steps"><li data-step-mark="1" aria-current="step"><i>1<\/i><span>Nota interna<\/span><\/li><li class="rv-steps-group"><ol><li data-step-mark="2"><i>2<\/i><span>Causa<\/span><\/li><li data-step-mark="3"><i>3<\/i><span>Solución<\/span><\/li><li data-step-mark="4"><i>4<\/i><span>Prevención<\/span><\/li><\/ol><b>Mensaje al centro<\/b><\/li><li class="rv-steps-link"><\/li><li data-step-mark="5" class="last"><i>5<\/i><span>Informe<\/span><\/li><\/ol>/);
   assert.match(html, /<input type="hidden" name="step" value="1" \/>/);
@@ -18,11 +18,11 @@ test('la ventana: título, identificador (enlace al ticket si lo hay, escapado),
 });
 
 test('cada pregunta parte de lo que propone Remedy o de lo guardado, escapado, con su barra y las imágenes que nombra', () => {
-  const nueva = formularioHtml({ id: 'INC1', comprobado: COMPROBADO, cierre: CIERRE, guardado: null, enlace: null });
+  const nueva = formularioHtml({ id: 'INC1', comprobado: COMPROBADO, categorias: CATEGORIAS, guardado: null, enlace: null });
   assert.match(nueva, /data-ed="what" role="textbox" aria-multiline="true">Cola &lt;llena&gt;<\/div><input type="hidden" name="what" value="Cola &lt;llena&gt;" \/><div class="rv-meter" data-meter="what" data-level="low"/);
   assert.match(nueva, /data-ed="how" role="textbox" aria-multiline="true"><\/div><input type="hidden" name="how" value="" \/>/);
   assert.match(nueva, /data-ed="note" role="textbox" aria-multiline="true"><\/div>/);
-  const guardada = formularioHtml({ id: 'INC1', comprobado: COMPROBADO, cierre: CIERRE, guardado: GUARDADO, enlace: null });
+  const guardada = formularioHtml({ id: 'INC1', comprobado: COMPROBADO, categorias: CATEGORIAS, guardado: GUARDADO, enlace: null });
   assert.match(guardada, /data-ed="what"[^>]*>Lo mío <span class="rv-chip" contenteditable="false" draggable="true" data-n="2">\[imagen2\]<\/span><\/div>/);
   assert.match(guardada, /data-rstep="2" hidden>[\s\S]*?<aside class="rv-dock" data-images data-for="what">[\s\S]*?data-img="2"[\s\S]*?<\/aside>/);
   assert.doesNotMatch(guardada.match(/data-rstep="2" hidden>[\s\S]*?<\/aside>/)[0], /data-img="1"/);
@@ -31,29 +31,29 @@ test('cada pregunta parte de lo que propone Remedy o de lo guardado, escapado, c
 });
 
 test('con la nota de resolución ya en Remedy: se parte de ella con su marca; si el borrador la cambió, la marca pasa a restaurar', () => {
-  const sinCambios = formularioHtml({ id: 'INC1', comprobado: CON_RESOLUCION, cierre: CIERRE, guardado: null, enlace: null });
+  const sinCambios = formularioHtml({ id: 'INC1', comprobado: CON_RESOLUCION, categorias: CATEGORIAS, guardado: null, enlace: null });
   assert.match(sinCambios, /<b>Nota interna de resolución<\/b><button type="button" class="rv-done" data-restore-note data-original="Se libera" disabled>/);
   assert.match(sinCambios, /data-ed="note"[^>]*>Se libera<\/div>/);
-  const cambiada = formularioHtml({ id: 'INC1', comprobado: CON_RESOLUCION, cierre: CIERRE, guardado: GUARDADO, enlace: null });
+  const cambiada = formularioHtml({ id: 'INC1', comprobado: CON_RESOLUCION, categorias: CATEGORIAS, guardado: GUARDADO, enlace: null });
   assert.match(cambiada, /class="rv-done changed" data-restore-note data-original="Se libera"><span/);
   assert.equal(marcaHecha({ at: '2026-10-28 11:40', who: 'A<b>', text: 'x"y' }, false), '<button type="button" class="rv-done" data-restore-note data-original="x&quot;y" disabled><span data-done><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Se completó el 28/10 11:40 por A&lt;b&gt;</span><span data-restore><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M3 13a9 9 0 1 0 3-7.3L3 8"/></svg>Restaurar la nota de A&lt;b&gt;</span></button>');
   assert.match(marcaHecha(RESOLUCION, true), /^<button type="button" class="rv-done changed" data-restore-note data-original="Se libera"><span data-done>/);
 });
 
 test('el informe: los avisos solo si los hay, el panel, el proceso escondido y el pie', () => {
-  assert.match(formularioHtml({ id: 'INC1', comprobado: CON_RESOLUCION, cierre: CIERRE, guardado: null, enlace: null }), /<ul class="rv-warn" data-warn hidden><li>Tiene el ticket de proveedor SISUPAC-1: avisa de que se ha resuelto.<\/li><\/ul>/);
-  const html = formularioHtml({ id: 'INC1', comprobado: { ...COMPROBADO, warnings: [] }, cierre: CIERRE, guardado: null, enlace: null });
+  assert.match(formularioHtml({ id: 'INC1', comprobado: CON_RESOLUCION, categorias: CATEGORIAS, guardado: null, enlace: null }), /<ul class="rv-warn" data-warn hidden><li>Tiene el ticket de proveedor SISUPAC-1: avisa de que se ha resuelto.<\/li><\/ul>/);
+  const html = formularioHtml({ id: 'INC1', comprobado: { ...COMPROBADO, warnings: [] }, categorias: CATEGORIAS, guardado: null, enlace: null });
   assert.doesNotMatch(html, /rv-warn/);
   assert.match(html, /<section class="rv-step rv-step-one" data-rstep="5" hidden>\s*<div class="rv-cap rv-cap-center" data-gen-cap hidden><b data-gen-title><\/b><em data-gen-state hidden><\/em><\/div>/);
   assert.match(html, /<div class="ld" data-loader hidden>/);
   assert.match(cargandoHtml(), /^<div class="ld" data-loader hidden>[\s\S]*Redactando el informe/);
-  assert.match(formularioHtml({ id: 'INC1', comprobado: { ...COMPROBADO, warnings: ['<b>'] }, cierre: CIERRE, guardado: null, enlace: null }), /<li>&lt;b&gt;<\/li>/);
+  assert.match(formularioHtml({ id: 'INC1', comprobado: { ...COMPROBADO, warnings: ['<b>'] }, categorias: CATEGORIAS, guardado: null, enlace: null }), /<li>&lt;b&gt;<\/li>/);
 });
 
 test('el panel de preparar: el idioma (el del borrador o español), la categoría con búsqueda y otros archivos', () => {
-  const nuevo = panelDeGenerar(CIERRE, null);
+  const nuevo = panelDeGenerar(CATEGORIAS, null);
   assert.match(nuevo, /value="es" checked \/><span>Español<\/span><\/label><label><input type="radio" name="lang" value="en" \/><span>English<\/span>/);
-  assert.match(panelDeGenerar(CIERRE, GUARDADO), /value="es" \/><span>Español<\/span><\/label><label><input type="radio" name="lang" value="en" checked \/>/);
+  assert.match(panelDeGenerar(CATEGORIAS, GUARDADO), /value="es" \/><span>Español<\/span><\/label><label><input type="radio" name="lang" value="en" checked \/>/);
   assert.match(nuevo, /<label class="rv-gen-files"><input type="file" multiple data-extra \/>/);
   assert.match(selectorDeCategoria(CATEGORIAS, null), /<input type="hidden" name="category" value="" \/>[\s\S]*placeholder="Busca o elige la categoría" value="" \/>/);
   const elegida = selectorDeCategoria(CATEGORIAS, { category: 'usuarios' });
@@ -121,28 +121,4 @@ test('otros archivos, con su peso y quitar; y el PDF con su título escapado', (
   assert.equal(extrasHtml([{ name: 'in<f>.zip', size: 3000 }]), '<li><span>in&lt;f&gt;.zip</span><small>3 KB</small><button type="button" class="rv-img-x" data-extra-drop="0" aria-label="Quitar in&lt;f&gt;.zip">×</button></li>');
   assert.match(extrasHtml([{ name: 'a', size: 1 }, { name: 'b', size: 1 }]), /data-extra-drop="1"/);
   assert.match(pdfHtml('Informe <1>', '<p>x</p>'), /^<head><meta charset="utf-8"><title>Informe &lt;1&gt;<\/title><style>[\s\S]*<\/style><\/head><body><h1>Informe &lt;1&gt;<\/h1><p>x<\/p><\/body>$/);
-});
-
-test('por qué no se analizó: escondido y fuera del envío salvo con NO ANALIZADA, con el motivo guardado elegido y escapado', () => {
-  assert.match(motivosHtml(MOTIVOS, null), /^<fieldset class="rv-unanalyzed" data-unanalyzed hidden disabled><legend>¿Por qué no se analizó\?<\/legend><label><input type="radio" name="unanalyzed" value="sin-logs" \/><span>Al ir a analizar ya no había logs<\/span><\/label><label><input type="radio" name="unanalyzed" value="sin-trazas" \/><span>No hay trazas &lt;y&gt; no se reproduce<\/span><\/label><\/fieldset>$/);
-  assert.match(motivosHtml(MOTIVOS, { category: 'NO ANALIZADA', unanalyzed: 'sin-trazas' }), /^<fieldset class="rv-unanalyzed" data-unanalyzed><legend>[\s\S]*value="sin-logs" \/>[\s\S]*value="sin-trazas" checked \/>/);
-  assert.match(motivosHtml(MOTIVOS, { category: 'BBDD', unanalyzed: 'sin-logs' }), /data-unanalyzed hidden disabled>/);
-});
-
-test('la categorización de producto que trae de Remedy, escapada y con una raya donde no hay nada', () => {
-  assert.equal(productoHtml(PRODUCTO), '<div class="rv-gen-row"><span>Categorización de producto</span><dl class="rv-product" data-product><dt>Almacén</dt><dd>AYS ES13 &lt;Illescas&gt;</dd><dt>SGA físico</dt><dd>ECOM ZARA ES13</dd><dt>Sistema</dt><dd>—</dd><dt>Producto</dt><dd>QA9-GESTIÓN</dd></dl></div>');
-  assert.equal([...productoHtml(undefined).matchAll(/<dd>—<\/dd>/g)].length, 4);
-  assert.match(panelDeGenerar(CIERRE, null), /data-cats>[\s\S]*data-unanalyzed hidden disabled>[\s\S]*data-product>[\s\S]*rv-gen-files/);
-});
-
-test('si la categoría guardada es la que propuso SIA, vuelve con la etiqueta «Recomendada» en su opción y en el aviso, con su porqué; si la cambió, sin etiqueta ni rastro de la sugerida', () => {
-  const sigue = selectorDeCategoria(CATEGORIAS, { category: 'bug', suggested: 'bug', why: 'Cae <x>' });
-  assert.match(sigue, /name="suggested" value="bug" \/>\s*<input type="hidden" name="why" value="Cae &lt;x&gt;" \/>/);
-  assert.match(sigue, /<small class="rv-cat-suggestion" data-cat-suggestion aria-live="polite" data-state="suggested"><em class="rv-cat-badge" data-marca="recomendada">Recomendada<\/em>Cae &lt;x&gt;<\/small>/);
-  assert.match(sigue, /data-pick-opt="bug" aria-selected="true">[^<]+<em class="rv-cat-badge" data-marca="recomendada">Recomendada<\/em><\/li>/);
-  assert.equal([...sigue.matchAll(/data-marca="recomendada"/g)].length, 2);
-  const cambiada = selectorDeCategoria(CATEGORIAS, { category: 'operativa', suggested: 'bug', why: 'x' });
-  assert.match(cambiada, /name="suggested" value="" \/>\s*<input type="hidden" name="why" value="" \/>/);
-  assert.match(cambiada, /data-cat-suggestion aria-live="polite" hidden><\/small>/);
-  assert.doesNotMatch(cambiada, /recomendada/);
 });
