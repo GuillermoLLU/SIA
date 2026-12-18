@@ -31,6 +31,7 @@ const botonesDelPie = (f, n) => {
   const siguiente = f.querySelector('[data-step-next]');
   const enviar = f.querySelector('[data-confirm-send]');
   const destino = siguienteDe(modo, n);
+  f.querySelector('[data-marca="abrir-escalado-por-fuera"]').hidden = n !== 1;
   siguiente.hidden = !destino;
   if (destino) siguiente.innerHTML = textoDeSiguiente(f, n, destino);
   enviar.hidden = !((n === ULTIMO && 'viewing' in f.dataset) || n === FEED);

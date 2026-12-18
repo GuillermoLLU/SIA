@@ -20,3 +20,9 @@ export const contarEnvios = (pagina) => {
   pagina.on('request', (peticion) => { if (peticion.method() === 'POST' && peticion.url().endsWith('/issues/INC1/escalate')) cuerpos.push(peticion.postDataJSON()); });
   return cuerpos;
 };
+
+export const peticionesQueCambian = (pagina) => {
+  const rutas = [];
+  pagina.on('request', (peticion) => { if (!['GET', 'PUT'].includes(peticion.method())) rutas.push(`${peticion.method()} ${new URL(peticion.url()).pathname}`); });
+  return rutas;
+};

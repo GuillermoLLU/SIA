@@ -303,3 +303,10 @@ a.rv-id:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .iss-esc-ticket span { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-low); }
 .iss-esc-ticket code { font-size: 15px; font-weight: 600; }
 .iss-field textarea:disabled { opacity: .55; cursor: not-allowed; }
+.iss-esc footer .rv-fuera { display: inline-flex; align-items: center; gap: 8px; padding: 0 18px; }
+.iss-esc footer .rv-fuera svg { width: 15px; height: 15px; }
+.iss-esc-fuera { gap: 18px; }
+.iss-esc-fuera-p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--text-low); }
+.iss-esc-fuera-nota { flex: 1; display: flex; flex-direction: column; min-height: 160px; }
+.iss-esc-fuera-nota textarea { flex: 1; min-height: 0; resize: none; }
+.iss-esc-fuera-pie { display: flex; justify-content: flex-end; }
