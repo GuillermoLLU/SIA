@@ -38,9 +38,3 @@ test('un cambio sin estado nuevo, vacío o ausente, se queda solo con su hora', 
   const html = detalleHtml(issue({ changes: [['2026-10-29 09:05', 'Assigned', ''], ['2026-10-29 10:00', '', undefined]] }));
   assert.match(html, /<ol class="iss-tl" data-marca="historial"><li><time>29\/10 09:05<\/time>Asignada → <\/li><li><time>29\/10 10:00<\/time><\/li><\/ol>/);
 });
-
-test('el tipo de incidencia solo después de resolver en SIA: la categoría confirmada, escapada', () => {
-  assert.match(detalleHtml(issue({ closing: { category: 'BBDD <x>', at: '2026-12-15T10:00:00.000Z' } })), /<dt>Categoría<\/dt><dd>Hardware<\/dd>\s*<dt>Tipo de incidencia<\/dt><dd data-marca="tipo-de-incidencia">BBDD &lt;x&gt;<\/dd>\s*<dt>Grupo<\/dt>/);
-  assert.doesNotMatch(detalleHtml(issue({ closing: null })), /Tipo de incidencia/);
-  assert.doesNotMatch(detalleHtml(issue()), /Tipo de incidencia/);
-});

@@ -11,8 +11,7 @@ export const rutaEscalarIssue = ({ foto, platform, borradores }) => async (req, 
   try {
     const cuerpo = await readBody(req);
     const issue = await issueEscalable({ foto, platform }, quien, id);
-    const campos = camposDeEscalar(cuerpo);
-    comprobarEnvio(issue, await platform.rpc(quien.accessToken, 'platform_issue_notes', { p_issue: id }), campos);
+    comprobarEnvio(issue, camposDeEscalar(cuerpo));
     intentarEnBorradores(borradores, (db) => olvidarBorrador(db, quien.user.id, id));
     return json(res, 200, { ok: true, sent: false });
   } catch (error) {

@@ -12,5 +12,3 @@ export const NOTAS = [
 export const NOTA_POR_CLAVE = new Map(NOTAS.map((nota) => [nota.key, nota]));
 
 export const ETIQUETA = /^\s*\[([^\]]+)\]\s*/;
-
-export const VISIBLES = ['internal', 'public'];

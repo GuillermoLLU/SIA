@@ -1,22 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { COPILOT_FALSO, FOTO } from './constantes.js';
+import { FOTO } from './constantes.js';
 
 export const ponerFoto = (casa) => {
   const carpeta = path.join(casa, 'workspace', 'issues');
   fs.mkdirSync(carpeta, { recursive: true });
   fs.writeFileSync(path.join(carpeta, 'foto.json'), JSON.stringify(FOTO));
   return {};
-};
-
-export const conCopilotFalso = (casa) => {
-  const carpeta = path.join(casa, 'copilot-falso');
-  const guion = fileURLToPath(COPILOT_FALSO);
-  fs.mkdirSync(carpeta, { recursive: true });
-  fs.writeFileSync(path.join(carpeta, 'copilot.cmd'), `@"${process.execPath}" "${guion}" %*\r\n`);
-  fs.writeFileSync(path.join(carpeta, 'copilot'), `#!/bin/sh\nexec "${process.execPath}" "${guion}" "$@"\n`, { mode: 0o755 });
-  return { PATH: `${carpeta}${path.delimiter}${process.env.PATH}` };
 };
 
 export const abrirResolver = async (pagina) => {

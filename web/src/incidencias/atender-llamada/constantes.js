@@ -12,6 +12,7 @@ export const SOLO_DE_LECTURA = {
   RESOLUTION: 'Resolución',
   REAP: 'Reapertura',
   TOOLS: 'Herramientas',
+  'MAJOR INCIDENT': 'Incidente mayor',
 };
 export const FALTA_EL_TELEFONO = 'Falta: el teléfono.';
 export const FALTA_LO_HABLADO = 'Falta: lo que se habló.';

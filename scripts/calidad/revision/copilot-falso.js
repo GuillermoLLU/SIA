@@ -1,12 +1,9 @@
-import { enLinea, enTrama, entrar, leerLineas, leerTramas, salir } from './ayudantes-copilot.js';
-import { propuestaDe } from './ayudantes-guion.js';
+import { enLinea, enTrama, entrar, leerLineas, leerTramas } from './ayudantes-copilot.js';
 import { CODIGO_FALSO, ESPERA_DE_LA_ENTRADA_MS } from './constantes.js';
 
 const [modo] = process.argv.slice(2);
-let leido = '';
 
-process.stdin.on('data', (trozo) => { leido += trozo; });
-process.stdin.on('end', () => (modo === '-s' ? process.stdout.write(propuestaDe(leido), salir) : salir()));
+process.stdin.on('end', () => process.exit());
 process.stdin.resume();
 if (modo === '--headless') process.stdin.on('data', leerTramas({ mandar: enTrama, vueltas: 0, sesion: null }));
 if (modo === '--acp') process.stdin.on('data', leerLineas({ mandar: enLinea, vueltas: 0, sesion: null }));

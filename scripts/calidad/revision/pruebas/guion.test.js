@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { contestadaDe, conversacionDe, cuentaDe, propuestaDe } from '../ayudantes-guion.js';
+import { contestadaDe, conversacionDe, cuentaDe } from '../ayudantes-guion.js';
 
 test('con sesión, la cuenta es la de la revisión; sin ella, sin sesión', () => {
   assert.deepEqual([cuentaDe(true), cuentaDe(false)], [{ isAuthenticated: true, login: 'revision' }, { isAuthenticated: false }]);
@@ -35,11 +35,5 @@ test('sin nada elegido (la respuesta vacía, como la manda el bridge), la da por
     ['tool.execution_complete', { toolCallId: 'pregunta-1', success: true, result: { content: 'User selected: ' } }],
     ['assistant.message', { messageId: 'acaba-1', content: 'Contestaste «». No hago nada más: es la revisión.' }],
     ['session.idle', {}],
-  ]);
-});
-
-test('en modo de una sola respuesta propone la primera categoría de la lista que le dan, con su porqué; sin lista, ninguna', () => {
-  assert.deepEqual([propuestaDe('Elige.\nCategorías:\n- BBDD: la base\n- SERVIDOR: el servidor\n'), propuestaDe('- USUARIOS\n'), propuestaDe('Sin lista'), propuestaDe('')], [
-    'BBDD\nPropuesta de prueba de la revisión.\n', 'USUARIOS\nPropuesta de prueba de la revisión.\n', 'NINGUNA\n', 'NINGUNA\n',
   ]);
 });

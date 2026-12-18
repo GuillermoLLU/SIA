@@ -4,7 +4,7 @@ import { createDialogs } from '../../../ui/dialog.js';
 import { asentar, conDom } from '../../../ui/pruebas/ayudantes-dom.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { redFalsa } from '../../../ui/pruebas/ayudantes-red.js';
-import { API_BASE, AT, COMPLETO, CON_SIN_ANALIZAR, GUARDADO, HTML, INICIO, SUGERENCIA } from './constantes.js';
+import { API_BASE, AT, COMPLETO, GUARDADO, HTML, INICIO } from './constantes.js';
 
 export const preparar = (t, rutas = {}, inicio = INICIO) => {
   const montado = {};
@@ -103,24 +103,6 @@ export const enElInforme = async (t, categoria = '') => {
   const montado = await montar(t, { inicio: { ...INICIO, draft: { ...GUARDADO, ...COMPLETO, category: categoria, images: [], step: 4 } } });
   await pulsar(montado.f().querySelector('[data-step-next]'));
   return montado;
-};
-
-export const enElInformeCon = async (t, guardado) => {
-  const montado = await montar(t, { inicio: { ...CON_SIN_ANALIZAR, draft: { ...GUARDADO, ...COMPLETO, images: [], step: 4, ...guardado } } });
-  await pulsar(montado.f().querySelector('[data-step-next]'));
-  return montado;
-};
-
-export const motivos = (f) => f.querySelector('[data-unanalyzed]');
-
-export const aviso = (f) => f.querySelector('[data-cat-suggestion]');
-
-export const conSugerencia = (body, status = 200) => ({ [SUGERENCIA]: () => ({ status, body }) });
-
-export const sugerenciaQueTarda = () => {
-  const tarda = {};
-  tarda.rutas = { [SUGERENCIA]: () => new Promise((listo) => { tarda.contestar = (body) => listo({ status: 200, body }); }) };
-  return tarda;
 };
 
 export const opcionesVisibles = (f) => [...f.querySelectorAll('[data-pick-opt]')].filter((opcion) => !opcion.hidden).map((opcion) => opcion.dataset.pickOpt);

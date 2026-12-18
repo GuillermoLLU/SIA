@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { FOTOS, ISSUES_DE_REVISION, NOTAS_DEL_METODO, PRODUCTO_DE_REVISION } from './constantes.js';
+import { FOTOS, ISSUES_DE_REVISION, NOTAS_DEL_METODO } from './constantes.js';
 
 const dosCifras = (numero) => String(numero).padStart(2, '0');
 
@@ -8,7 +8,7 @@ export const minutoDe = (fecha) => `${fecha.getFullYear()}-${dosCifras(fecha.get
 
 export const haceDias = (ahora, dias, minutos = 60) => minutoDe(new Date(ahora.getTime() - dias * 86_400_000 - minutos * 60_000));
 
-export const issueDeRevision = ({ dias, metodo, vendorTicket = '', reason = '', assignee = '', service = 'USER_SERVICE_RESTORATION', ...datos }, ahora) => ({
+export const issueDeRevision = ({ dias, metodo, vendorTicket = '', reason = '', assignee = '', ...datos }, ahora) => ({
   ...datos,
   reason,
   assignee,
@@ -17,8 +17,6 @@ export const issueDeRevision = ({ dias, metodo, vendorTicket = '', reason = '', 
   modified: haceDias(ahora, dias),
   resolved: datos.status === 'RESOLVED' ? haceDias(ahora, 0, 10) : '',
   category: 'ECOM › EWMS',
-  service,
-  product: PRODUCTO_DE_REVISION,
   resolution: '',
   vendorTicket,
   related: '',

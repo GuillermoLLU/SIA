@@ -48,7 +48,7 @@ export const IMPRESION_MS = 300;
 export const GIF_VACIO = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 export const FORMULARIO = '[data-act-form="resolve"]';
 export const SOLO_IMAGENES = 'Solo se adjuntan imágenes.';
-export const RESUELTA = 'Informe enviado e incidencia resuelta. Cambia también en Remedy la categoría de cierre: SIA aún no la envía (falta conectar SIGLO).';
+export const RESUELTA = 'Informe enviado e incidencia resuelta. De momento no sale hacia Remedy (falta conectar SIGLO).';
 export const SIN_INFORME = 'Falta el mensaje al centro: escríbelo o vuelve al texto de la IA.';
 export const DEMASIADAS = `Como mucho ${MAX_IMAGENES} imágenes por resolución.`;
 export const MUY_GRANDE = 'Una imagen pasa de 15 MB: elige otra más pequeña.';
@@ -58,10 +58,3 @@ export const SE_GUARDA_SOLO = 'El borrador se guarda solo mientras escribes';
 export const ESTILO_DEL_PDF = `body { margin: 40px; font: 14px/1.5 Helvetica, Arial, sans-serif; color: #000; } h1 { font-size: 20px; } h2 { margin: 28px 0 10px; font-size: 16px; }
       h5 { margin: 14px 0 4px; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: #757575; } p { margin: 0 0 8px; white-space: pre-wrap; }
       .rv-rep-att { display: flex; align-items: center; gap: 10px; margin-top: 12px; } .rv-rep-att svg { width: 20px; height: 20px; } .rv-rep-att b { display: block; font-size: 13px; } .rv-rep-att small { font-size: 11px; color: #757575; }`;
-export const SIN_ANALIZAR = 'NO ANALIZADA';
-export const FALTA_EL_MOTIVO = 'Elige por qué no se analizó';
-export const PRODUCTO = [['warehouse', 'Almacén'], ['sga', 'SGA físico'], ['system', 'Sistema'], ['name', 'Producto']];
-export const PROPONIENDO = 'SIA está proponiendo una categoría…';
-export const RECOMENDADA = 'Recomendada';
-export const SIN_PROPUESTA = 'Sin propuesta de SIA';
-export const PROPUESTA_FALLIDA = { category: null, reason: 'No se ha podido pedir.' };
