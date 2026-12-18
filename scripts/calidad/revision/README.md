@@ -21,7 +21,7 @@ Cómo habla con el bridge está en `ayudantes-copilot.js`: por tramas (`--headle
 npm run revision -- <puerto>
 ```
 
-El puerto va de 1024 a 65535; sin él, o con otro valor, dice el uso y sale con 2. Si el puerto está ocupado, dice el motivo, para el bridge, borra lo temporal y sale con 2. Al arrancar escribe la URL (`http://localhost:<puerto>/?ws=<puerto>&api=<puerto>`) con la rama del árbol y las dos cuentas. Con Ctrl+C o SIGTERM para el bridge, cierra la web, borra lo temporal y sale con 0. Si muere de golpe, el bridge sale solo: lo lanza con un canal IPC y sale cuando ese canal se corta.
+El puerto va de 1024 a 65535; sin él, o con otro valor, dice el uso y sale con 2. Si el puerto está ocupado, dice el motivo, para el bridge, borra lo temporal y sale con 2. Al arrancar escribe la URL (`http://localhost:<puerto>/?ws=<puerto>&api=<puerto>`) con la rama del árbol y las dos cuentas. Con Ctrl+C o SIGTERM para el bridge, cierra la web, borra lo temporal y sale con 0; la carpeta del bridge se borra cuando el bridge ya ha salido, porque en Windows no se puede borrar mientras la tiene abierta. El bridge se carga con la base falsa por su URL `file:`, que Windows exige para `--import`. Si muere de golpe, el bridge sale solo: lo lanza con un canal IPC y sale cuando ese canal se corta.
 
 ## De qué depende
 

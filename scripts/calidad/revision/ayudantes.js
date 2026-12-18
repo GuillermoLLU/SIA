@@ -1,5 +1,6 @@
 import procesos from 'node:child_process';
 import crypto from 'node:crypto';
+import { once } from 'node:events';
 import fs from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
@@ -40,6 +41,18 @@ const carpetaTemporal = (prefijo, limpiezas) => {
   return carpeta;
 };
 
+const pararElBridge = async (bridge) => {
+  if (!bridge || bridge.exitCode !== null || bridge.signalCode !== null) return;
+  const parado = once(bridge, 'exit');
+  bridge.kill();
+  await parado;
+};
+
+const pararYBorrar = async (lanzado, casa) => {
+  await pararElBridge(lanzado.bridge);
+  fs.rmSync(casa, { recursive: true, maxRetries: 10 });
+};
+
 const ponerCopilotFalso = (casa) => {
   const carpeta = path.join(casa, 'bin');
   fs.mkdirSync(carpeta);
@@ -49,16 +62,17 @@ const ponerCopilotFalso = (casa) => {
 };
 
 export const arrancarBridge = (ws, cuentas, limpiezas) => {
-  const casa = carpetaTemporal('sia-revision-', limpiezas);
+  const casa = fs.mkdtempSync(path.join(os.tmpdir(), 'sia-revision-'));
+  const lanzado = {};
+  limpiezas.push(() => pararYBorrar(lanzado, casa));
   const copilotFalso = ponerCopilotFalso(casa);
   ponerFotoDeRevision(casa, new Date());
-  const bridge = procesos.spawn(process.execPath, ['--import', SUPABASE_FALSO, 'server/index.js'], {
+  lanzado.bridge = procesos.spawn(process.execPath, ['--import', SUPABASE_FALSO, 'server/index.js'], {
     cwd: RAIZ,
     env: { ...process.env, PATH: `${copilotFalso}${path.delimiter}${process.env.PATH}`, HOME: casa, USERPROFILE: casa, SIA_WORKSPACE: casa, SIA_PORT: String(ws), SIA_PLATFORM_URL: PLATAFORMA, SIA_REVISION_CUENTAS: JSON.stringify(cuentas) },
     stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
   });
-  limpiezas.push(() => bridge.kill());
-  return bridge;
+  return lanzado.bridge;
 };
 
 const responde = async (api) => {
