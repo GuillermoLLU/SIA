@@ -54,3 +54,5 @@ export const borradoresEn = (t) => abrirEnCarpeta(t, (carpeta) => abrirBorradore
 export const desenlace = (promesa) => promesa.then(({ id }) => id, ({ status, message }) => [status, message]);
 
 export const fotoFija = () => crearFoto(FOTO_FIJA);
+
+export const nombres = (lista) => lista.map(({ id }) => id);

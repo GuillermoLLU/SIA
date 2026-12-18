@@ -36,10 +36,11 @@ test('las resueltas de hace más de un mes no se guardan aunque la foto sea de e
   assert.deepEqual(foto.cerrar().issues.map(({ id }) => id), ['INC2']);
 });
 
-test('sin las columnas de la consulta, 400 con las que faltan', () => {
+test('sin las columnas de la consulta, 400 con las que faltan; las notas de trabajo no hacen falta', () => {
   const { WORKLOG_DETAIL, AUDIT_DETAIL, ...sinDos } = fila();
   assert.deepEqual([WORKLOG_DETAIL, AUDIT_DETAIL], ['', '']);
-  assert.throws(() => crearFotoDelCsv(AHORA).anadir({ ...sinDos, ASSIGNEDGROUP: 'OTRO' }), { status: 400, message: 'Ese CSV no es el de la consulta de incidencias: le falta AUDIT_DETAIL, WORKLOG_DETAIL.' });
+  assert.throws(() => crearFotoDelCsv(AHORA).anadir({ ...sinDos, ASSIGNEDGROUP: 'OTRO' }), { status: 400, message: 'Ese CSV no es el de la consulta de incidencias: le falta AUDIT_DETAIL.' });
+  assert.doesNotThrow(() => crearFotoDelCsv(AHORA).anadir({ ...sinDos, AUDIT_DETAIL }));
 });
 
 test('sin incidencias del grupo, 400', () => {

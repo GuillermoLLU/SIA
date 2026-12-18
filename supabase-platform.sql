@@ -219,6 +219,13 @@ alter table platform.issue_notes add column if not exists tag text;
 alter table platform.issue_notes drop constraint if exists issue_notes_tag;
 alter table platform.issue_notes add constraint issue_notes_tag check (tag is null or tag ~ '^[A-Z][A-Z ]{1,29}$');
 
+create table if not exists platform.issue_closings (
+  issue_id   text primary key check (issue_id ~ '^INC[0-9]+$'),
+  category   text not null check (char_length(btrim(category)) between 1 and 60),
+  author     uuid references platform.users (id) on delete set null,
+  closed_at  timestamptz not null default now()
+);
+
 create table if not exists platform.priority_rules (
   id          uuid primary key default gen_random_uuid(),
   name        text not null unique check (char_length(btrim(name)) between 1 and 60),
@@ -277,6 +284,7 @@ alter table platform.roles            enable row level security;
 alter table platform.issue_claims     enable row level security;
 alter table platform.issue_events     enable row level security;
 alter table platform.issue_notes      enable row level security;
+alter table platform.issue_closings   enable row level security;
 alter table platform.priority_rules  enable row level security;
 revoke all on all tables in schema platform from public, anon, authenticated;
 revoke all on all sequences in schema platform from public, anon, authenticated;
@@ -948,6 +956,30 @@ begin
   return v_id;
 exception
   when check_violation then raise exception 'La nota necesita texto, hasta 4.000 caracteres.' using errcode = '22023';
+end $$;
+
+drop function if exists public.platform_issue_closing(text);
+create function public.platform_issue_closing(p_issue text)
+returns table (category text, author_name text, closed_at timestamptz)
+language plpgsql stable security definer set search_path = '' as $$
+#variable_conflict use_column
+begin
+  perform platform.require_view('issues');
+  return query
+    select c.category, u.name, c.closed_at
+    from platform.issue_closings c left join platform.users u on u.id = c.author
+    where c.issue_id = p_issue;
+end $$;
+
+create or replace function public.platform_close_issue(p_issue text, p_category text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_me uuid := platform.require_view('issues');
+begin
+  if p_issue !~ '^INC[0-9]+$' then raise exception 'Esa issue no existe.' using errcode = 'P0002'; end if;
+  insert into platform.issue_closings (issue_id, category, author) values (p_issue, btrim(p_category), v_me)
+    on conflict (issue_id) do update set category = excluded.category, author = excluded.author, closed_at = now();
+exception
+  when check_violation or not_null_violation then raise exception 'La categoría de cierre necesita texto, hasta 60 caracteres.' using errcode = '22023';
 end $$;
 
 -- Editar una nota propia.

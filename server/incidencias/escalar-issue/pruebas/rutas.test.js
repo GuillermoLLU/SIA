@@ -2,20 +2,20 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pedir } from '../../../shared/pruebas/ayudantes.js';
 import { borradoresEn, fotoCon, issue, plataformaFalsa, servirComo } from '../../compartido/pruebas/ayudantes.js';
-import { ANA } from '../../compartido/pruebas/constantes.js';
+import { ANA, DEL_EQUIPO } from '../../compartido/pruebas/constantes.js';
 import { rutaEscalarIssue } from '../rutas.js';
 import { ESCALADO, HASTA_EL_ANALISIS } from './constantes.js';
 
 test('se escala, aún sin enviar nada a Remedy, y el borrador deja de hacer falta', async (t) => {
   const borradores = borradoresEn(t);
   borradores.prepare("INSERT INTO escalate_drafts (user_id, issue_id, at, fields) VALUES (?, 'INC1', 'ayer', '{}'), ('otra', 'INC1', 'ayer', '{}')").run(ANA.id);
-  const url = await servirComo(t, rutaEscalarIssue({ foto: fotoCon(t, [issue('INC1', { assignee: 'ANA LOPEZ', worklog: HASTA_EL_ANALISIS })]), platform: plataformaFalsa({ platform_issue_notes: [], platform_issue_claims: [] }), borradores }));
+  const url = await servirComo(t, rutaEscalarIssue({ foto: fotoCon(t, [issue('INC1', { assignee: 'ANA LOPEZ', worklog: HASTA_EL_ANALISIS })]), platform: plataformaFalsa({ platform_issue_claims: [], platform_issue_notes: [] }), borradores }));
   assert.deepEqual(await pedir(`${url}/INC1/escalate`, 'POST', ESCALADO), { status: 200, body: { ok: true, sent: false } });
   assert.deepEqual(borradores.prepare('SELECT user_id FROM escalate_drafts').all().map(({ user_id }) => user_id), ['otra']);
 });
 
 test('sin BBDD de borradores también se escala', async (t) => {
-  const url = await servirComo(t, rutaEscalarIssue({ foto: fotoCon(t, [issue('INC1', { assignee: 'ANA LOPEZ', worklog: HASTA_EL_ANALISIS })]), platform: plataformaFalsa({ platform_issue_notes: [], platform_issue_claims: [] }), borradores: null }));
+  const url = await servirComo(t, rutaEscalarIssue({ foto: fotoCon(t, [issue('INC1', { assignee: 'ANA LOPEZ', worklog: HASTA_EL_ANALISIS })]), platform: plataformaFalsa({ platform_issue_claims: [], platform_issue_notes: [] }), borradores: null }));
   assert.deepEqual(await pedir(`${url}/INC1/escalate`, 'POST', ESCALADO), { status: 200, body: { ok: true, sent: false } });
 });
 
@@ -28,12 +28,13 @@ for (const [caso, ruta, issues, cuerpo, respuesta] of [
   ['un cuerpo que no es JSON', 'INC1', [issue('INC1')], '{', { status: 400, body: { error: 'Lo enviado no es JSON válido.' } }],
 ]) {
   test(`${caso}: no se escala`, async (t) => {
-    const url = await servirComo(t, rutaEscalarIssue({ foto: fotoCon(t, issues), platform: plataformaFalsa({ platform_issue_notes: [], platform_issue_claims: [] }), borradores: null }));
+    const url = await servirComo(t, rutaEscalarIssue({ foto: fotoCon(t, issues), platform: plataformaFalsa({ platform_issue_claims: [], platform_issue_notes: [] }), borradores: null }));
     assert.deepEqual(await pedir(`${url}/${ruta}/escalate`, 'POST', cuerpo), respuesta);
   });
 }
 
-test('las notas de recurrencia y antecedentes guardadas en SIA cuentan para escalar', async (t) => {
-  const url = await servirComo(t, rutaEscalarIssue({ foto: fotoCon(t, [issue('INC1', { assignee: 'ANA LOPEZ', worklog: [HASTA_EL_ANALISIS[0], HASTA_EL_ANALISIS[3]] })]), platform: plataformaFalsa({ platform_issue_notes: [{ tag: 'RECURRENCIA', body: 'Grupo de INC2', visibility: 'internal', author_name: 'Ana López', created_at: '2026-10-28T11:00:00.000Z' }, { tag: 'ANTECEDENTES', body: 'Sin antecedentes.', visibility: 'internal', author_name: 'Ana López', created_at: '2026-10-28T11:01:00.000Z' }], platform_issue_claims: [] }), borradores: null }));
-  assert.deepEqual(await pedir(`${url}/INC1/escalate`, 'POST', ESCALADO), { status: 200, body: { ok: true, sent: false } });
+test('con las notas del método escritas en SIA, se escala', async (t) => {
+  const platform = plataformaFalsa({ platform_issue_claims: [], platform_issue_notes: ['SITUACION INICIAL', 'RECURRENCIA', 'ANTECEDENTES', 'ANALISIS'].map((tag) => ({ ...DEL_EQUIPO, tag })) });
+  const url = await servirComo(t, rutaEscalarIssue({ foto: fotoCon(t, [issue('INC1', { assignee: 'ANA LOPEZ' })]), platform, borradores: null }));
+  assert.deepEqual([await pedir(`${url}/INC1/escalate`, 'POST', ESCALADO), platform.llamadas.at(-1).slice(1)], [{ status: 200, body: { ok: true, sent: false } }, ['platform_issue_notes', { p_issue: 'INC1' }]]);
 });
