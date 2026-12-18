@@ -43,3 +43,4 @@ export const RUTAS_DEL_BRIDGE = {
   'POST /api/issues/INC1/escalate': () => ({ status: 200, body: ESCALADO }),
   'POST /api/issues/INC2/escalate': () => ({ status: 409, body: { error: 'Ya está escalada' } }),
 };
+export const POR_FUERA = { plataforma: 'Correo', enlace: 'TEC-1234', nota: '' };

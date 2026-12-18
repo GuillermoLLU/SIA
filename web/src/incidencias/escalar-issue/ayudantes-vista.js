@@ -4,7 +4,7 @@ import { valoresDeInicio } from './ayudantes-reglas.js';
 import { calidadDe, corta, localCorta } from './ayudantes-textos.js';
 import { ticketDe } from './ayudantes-tickets.js';
 import { aHtml, coincidenciaHtml, destinosHtml, requisitosHtml } from './ayudantes-vista-pasos.js';
-import { AVISO, BUSCAR, DESHACER, FALTA, FICHERO, HECHO } from './constantes-iconos.js';
+import { AVISO, BUSCAR, DESHACER, EXTERNO, FALTA, FICHERO, HECHO } from './constantes-iconos.js';
 import { FEED, FLUJOS, PASOS, PLENO, SE_GUARDA_SOLO, ULTIMO } from './constantes.js';
 
 export const medidorHtml = (texto, campo) => {
@@ -111,6 +111,7 @@ const pasoDelResumen = () => `<section class="rv-step rv-step-one" data-rstep="$
 const pieHtml = (guardado) => `<footer>
       <small class="iss-autosave" data-autosave>${guardado ? `Borrador guardado ${localCorta(guardado.at)}` : SE_GUARDA_SOLO}</small>
       <button type="button" class="lab-btn rv-back" data-step-back hidden>Atrás</button>
+      <button type="button" class="lab-btn rv-fuera" data-marca="abrir-escalado-por-fuera" title="Ya está escalado por otro canal: registrarlo en Remedy">${EXTERNO}Escalado por fuera</button>
       <button type="button" class="lab-btn primary rv-next" data-step-next>${PASOS[1].title}</button>
       <button type="submit" class="lab-btn primary rv-next" data-confirm-send hidden>Crear escalado</button>
       <button type="button" class="lab-btn primary rv-next" data-esc-close hidden>Cerrar</button>
@@ -124,7 +125,7 @@ export const formularioHtml = ({ issue, destinos, encontrados, comprobado, guard
     ${pasosHtml(modo)}
     <input type="hidden" name="step" value="1" />
     <input type="hidden" name="mode" value="${modo}" />
-    <div class="rv-body">
+    <div class="rv-body" data-marca="cuerpo-de-escalar">
       ${pasoDeCoincidencias(encontrados, valores, destinos)}
 
       ${pasoDelComentario(valores)}
@@ -140,5 +141,6 @@ export const formularioHtml = ({ issue, destinos, encontrados, comprobado, guard
     <p class="iss-act-err" data-marca="error-de-escalar" hidden></p>
     ${pieHtml(guardado)}
     <section class="iss-esc-detail" data-esc-detail hidden></section>
+    <section class="iss-esc-detail iss-esc-fuera" data-esc-fuera aria-label="Escalado por fuera" hidden></section>
   </form>`;
 };
