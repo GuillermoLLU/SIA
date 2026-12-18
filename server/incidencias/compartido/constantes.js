@@ -14,3 +14,4 @@ export const BORRADOR_NO_VALIDO = 'El borrador no es válido.';
 export const SIN_BORRADORES = 'La BBDD local de borradores no está disponible.';
 export const NO_SE_GUARDA = 'No se ha podido guardar en la BBDD local de borradores.';
 export const NO_ENCONTRADO = 'no encontrado';
+export const NO_ES_TUYA = 'Esa issue no es tuya.';

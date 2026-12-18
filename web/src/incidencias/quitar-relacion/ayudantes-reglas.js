@@ -1,5 +1,6 @@
-import { AVISO, AVISO_DE_REMEDY } from './constantes.js';
+import { faltaQuitarEnRemedy } from '../compartido/ayudantes-remedy.js';
+import { AVISO } from './constantes.js';
 
 export const preguntaDe = (hija) => `¿Quitar la relación con ${hija}?`;
 
-export const avisoDe = (respuesta) => (respuesta.remedy ? AVISO_DE_REMEDY : AVISO);
+export const avisoDe = (respuesta) => `${AVISO} ${faltaQuitarEnRemedy(respuesta.remedy)}`;

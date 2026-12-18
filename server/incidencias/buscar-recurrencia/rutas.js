@@ -7,8 +7,7 @@ export const rutaBuscarRecurrencia = ({ foto, platform }) => async (req, res, [i
   const issue = foto.buscar(id);
   if (!issue) return json(res, 404, { error: NO_ESTA_EN_LA_FOTO });
   try {
-    const [enlaces, cogidas] = await Promise.all([platform.rpc(accessToken, 'platform_issue_links'), platform.rpc(accessToken, 'platform_issue_claims')]);
-    return json(res, 200, candidatasDe(issue, foto.leer().issues, enlaces, cogidas));
+    return json(res, 200, candidatasDe(issue, foto.leer().issues, await platform.rpc(accessToken, 'platform_issue_claims')));
   } catch (error) {
     return failed(json, res, error);
   }

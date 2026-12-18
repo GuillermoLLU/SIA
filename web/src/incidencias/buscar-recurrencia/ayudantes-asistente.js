@@ -1,4 +1,5 @@
 import { onEscape } from '../../ui/dialog.js';
+import { AVISO_DE_REMEDY_MS } from '../compartido/constantes.js';
 import { esconderError, mostrarError } from '../compartido/ayudantes-ventana.js';
 import { agruparEnElBridge, antecedentesEnElBridge, candidatasDelBridge, sinRecurrenciaEnElBridge, vincularEnElBridge } from './ayudantes-bridge.js';
 import { avisoDeGrupo, avisoDeVinculo } from './ayudantes-reglas.js';
@@ -61,7 +62,7 @@ const vincular = (b, f) => {
   return hacer(b, f, () => vincularEnElBridge(b.api, id, padre), (respuesta) => {
     if (f.isConnected) b.alCerrar();
     b.alVincular();
-    b.avisar(avisoDeVinculo(respuesta));
+    b.avisar(avisoDeVinculo(respuesta), AVISO_DE_REMEDY_MS);
   });
 };
 
@@ -70,7 +71,7 @@ const agrupar = (b, f) => {
   return hacer(b, f, () => agruparEnElBridge(b.api, id, { children: marcadas(f, 'child'), problem: f.elements.problem.value }), (respuesta) => {
     Object.assign(b, { padre: respuesta.parent, guardado: true });
     b.alCambiar(id, respuesta.family);
-    b.avisar(avisoDeGrupo(respuesta));
+    b.avisar(avisoDeGrupo(respuesta), AVISO_DE_REMEDY_MS);
     pintarPaso(b, id, 3);
   });
 };

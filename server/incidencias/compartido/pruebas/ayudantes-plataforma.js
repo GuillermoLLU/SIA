@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { LLAMADAS, NOTA_NUEVA, QUIEN_RECIBE, REGLA_NUEVA, VACIA } from './constantes.js';
+import { LLAMADAS, NOTA_NUEVA, REGLA_NUEVA, VACIA } from './constantes.js';
 
 const respuestasDe = (datos) => {
   const estado = { ...VACIA, ...datos };
@@ -20,36 +20,6 @@ const respuestasDe = (datos) => {
     platform_edit_issue_note: () => null,
     platform_save_rule: ({ p_rule }) => p_rule ?? REGLA_NUEVA,
     platform_delete_rule: () => null,
-    platform_issue_links: () => estado.enlaces,
-    platform_join_recurrence: ({ p_issue, p_parent }) => {
-      estado.enlaces = [...estado.enlaces, { parent_id: p_parent, child_id: p_issue }];
-      return QUIEN_RECIBE;
-    },
-    platform_create_recurrence_group: ({ p_parent, p_members }) => {
-      estado.enlaces = [...estado.enlaces, ...p_members.filter((miembro) => miembro !== p_parent).map((miembro) => ({ parent_id: p_parent, child_id: miembro }))];
-      return QUIEN_RECIBE;
-    },
-    platform_add_to_group: ({ p_parent, p_members }) => {
-      estado.enlaces = [...estado.enlaces, ...p_members.map((miembro) => ({ parent_id: p_parent, child_id: miembro }))];
-      return QUIEN_RECIBE;
-    },
-    platform_issue_backgrounds: () => estado.antecedentes,
-    platform_record_background: ({ p_owner, p_backgrounds }) => {
-      estado.antecedentes = [...estado.antecedentes, ...p_backgrounds.map((antecedente) => ({ owner_id: p_owner, background_id: antecedente }))];
-      return null;
-    },
-    platform_remove_background: ({ p_owner, p_background }) => {
-      estado.antecedentes = estado.antecedentes.filter((guardado) => guardado.owner_id !== p_owner || guardado.background_id !== p_background);
-      return null;
-    },
-    platform_cut_remedy_link: ({ p_parent, p_child }) => {
-      estado.enlaces = [...estado.enlaces, { parent_id: p_parent, child_id: p_child, cut: true }];
-      return null;
-    },
-    platform_unlink_issues: ({ p_child }) => {
-      estado.enlaces = estado.enlaces.filter((enlace) => enlace.child_id !== p_child);
-      return null;
-    },
   };
 };
 

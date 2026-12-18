@@ -77,7 +77,6 @@ import { crearRelacionadas } from './incidencias/ver-relacionadas/ver-relacionad
 import { crearBusquedaDeRecurrencia } from './incidencias/buscar-recurrencia/buscar-recurrencia.js';
 import { crearAnadirAlGrupo } from './incidencias/anadir-al-grupo/anadir-al-grupo.js';
 import { crearQuitar } from './incidencias/quitar-relacion/quitar-relacion.js';
-import { crearQuitarAntecedente } from './incidencias/quitar-antecedente/quitar-antecedente.js';
 import { crearAcciones } from './incidencias/acciones-de-la-issue/acciones-de-la-issue.js';
 import { crearPantalla } from './incidencias/pantalla-de-trabajo/pantalla-de-trabajo.js';
 import { cifrasHtml } from './incidencias/ver-mis-cifras/ver-mis-cifras.js';
@@ -223,7 +222,6 @@ const montarLaMesa = (root) => {
   crearDevolucion(root, { api, dialogos: dialogs, avisar: toast, avisarDelFallo: toast.error, alDevolver: () => mesa.ponerseAlDia(), issueAbierta: () => apertura.abierta() });
   const relacionadas = crearRelacionadas(root, { abrir: (id) => apertura.abrir(id), avisarDelFallo: toast.error });
   crearQuitar(root, { api, dialogos: dialogs, avisar: toast, avisarDelFallo: toast.error, alQuitar: (id, familia) => { relacionadas.repintar(id, familia); seguimiento.ponerseAlDia(); } });
-  crearQuitarAntecedente(root, { api, dialogos: dialogs, avisar: toast, avisarDelFallo: toast.error, alQuitar: (id, familia) => { relacionadas.repintar(id, familia); seguimiento.ponerseAlDia(); } });
   crearEdicion(root, { api, avisar: toast, issueAbierta: () => apertura.abierta(), notaDe: seguimiento.entrada, alAbrir: seguimiento.abrir, alCancelar: seguimiento.repintar, alEditar: seguimiento.ponerseAlDia });
   const reclamacionEnLaLlamada = crearReclamacionEnLaLlamada(root, { avisar: toast });
   const atencion = crearAtenderLlamada(root, { api, avisar: toast, alReclamar: reclamacionEnLaLlamada.abrir });

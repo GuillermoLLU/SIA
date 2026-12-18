@@ -1,3 +1,4 @@
+import { AVISO_DE_REMEDY_MS } from '../compartido/constantes.js';
 import { quitarEnElBridge } from './ayudantes-bridge.js';
 import { avisoDe, preguntaDe } from './ayudantes-reglas.js';
 import { BOTON, QUE_PASA, QUITAR } from './constantes.js';
@@ -16,7 +17,7 @@ const quitar = async (q, boton) => {
     return q.avisarDelFallo(error.message);
   }
   q.alQuitar(boton.dataset.issue, respuesta.family);
-  return q.avisar(avisoDe(respuesta));
+  return q.avisar(avisoDe(respuesta), AVISO_DE_REMEDY_MS);
 };
 
 export const alPulsar = (q, evento) => {

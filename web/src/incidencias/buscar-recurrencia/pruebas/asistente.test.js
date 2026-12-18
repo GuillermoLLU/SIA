@@ -25,7 +25,7 @@ test('vincular sin elegir la padre dice que falta y no vincula; escribir o elegi
 test('vincular va una sola vez aunque se envíe dos: cierra, avisa y pone la mesa al día', async (t) => {
   let soltar;
   const pendiente = new Promise((listo) => { soltar = listo; });
-  const m = await montar(t, { rutas: { 'POST /api/issues/INC1/recurrence/join': () => pendiente.then(() => ({ status: 200, body: { holder: 'Luis', parent: 'INC2', family: FAMILIA } })) } });
+  const m = await montar(t, { rutas: { 'POST /api/issues/INC1/recurrence/join': () => pendiente.then(() => ({ status: 200, body: { holder: 'Luis', parent: 'INC2', family: FAMILIA, remedy: [{ parent: 'INC2', child: 'INC1' }] } })) } });
   marcar(m, 'INC2');
   mandar(m.formulario());
   mandar(m.formulario());
@@ -33,7 +33,7 @@ test('vincular va una sola vez aunque se envíe dos: cierra, avisa y pone la mes
   assert.deepEqual([m.boton('vincular').disabled, m.raiz.querySelector('[data-act-cancel]').disabled, enviados(m).slice(1)], [true, false, [['POST /api/issues/INC1/recurrence/join', { parent: 'INC2' }]]]);
   soltar();
   await asentar();
-  assert.deepEqual(m.sucesos, [['cerrada'], ['vinculada'], ['aviso', 'Vinculada a INC2 y en la mesa de Luis. El estado en Remedy y la unión al escalado quedan pendientes.']]);
+  assert.deepEqual(m.sucesos, [['cerrada'], ['vinculada'], ['aviso', 'Vinculada a INC2 y en la mesa de Luis. Falta establecer la relación en Remedy: INC1 como hija de INC2.']]);
 });
 
 test('si el bridge no la deja vincular, dice por qué y vuelve a encender', async (t) => {
@@ -52,7 +52,7 @@ test('Ninguna pasa al paso 2; crear el grupo manda las marcadas y el problema, r
   escribirProblema(m, 'PDA sin red');
   mandar(m.formulario());
   await asentar();
-  assert.deepEqual([enviados(m).at(-1), m.sucesos, pasoDe(m), m.raiz.querySelectorAll('input[name=antecedent]').length], [['POST /api/issues/INC1/recurrence/group', { children: ['INC3'], problem: 'PDA sin red' }], [['cambiada', 'INC1', FAMILIA], ['aviso', 'Grupo creado con INC2 de padre, en la mesa de Ana. En Remedy queda pendiente.']], '3', 1]);
+  assert.deepEqual([enviados(m).at(-1), m.sucesos, pasoDe(m), m.raiz.querySelectorAll('input[name=antecedent]').length], [['POST /api/issues/INC1/recurrence/group', { children: ['INC3'], problem: 'PDA sin red' }], [['cambiada', 'INC1', FAMILIA], ['aviso', 'Grupo creado con INC2 de padre, en la mesa de Ana. Falta establecer la relación en Remedy: INC3 como hija de INC2.']], '3', 1]);
 });
 
 test('tras crear un grupo, terminar repinta la familia con sus antecedentes, avisa y abre la padre para trabajar en ella', async (t) => {

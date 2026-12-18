@@ -4,7 +4,7 @@ import { conDom } from '../../../ui/pruebas/ayudantes-dom.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { crearRelacionadas } from '../ver-relacionadas.js';
 import { dobleClic } from './ayudantes.js';
-import { CON_ANTECEDENTES, FAMILIA, ISSUE, MESA } from './constantes.js';
+import { FAMILIA, ISSUE, MESA } from './constantes.js';
 
 const montar = (t, abrir = async () => {}) => {
   conDom(t, MESA);
@@ -101,12 +101,4 @@ test('doble clic en el icono de quitar enlace de una hija no abre la hija', (t) 
   raiz.innerHTML = relacionadas.html({ id: 'INC1' }, FAMILIA, true);
   dobleClic(raiz.querySelector('[data-quitar-relacion]'));
   assert.deepEqual([raiz.querySelectorAll('[data-quitar-relacion]').length, pedidas], [2, []]);
-});
-
-test('doble clic en el icono de quitar enlace de un antecedente no abre el antecedente', (t) => {
-  const pedidas = [];
-  const { raiz, relacionadas } = montar(t, async (id) => pedidas.push(id));
-  raiz.innerHTML = relacionadas.html({ id: 'INC7' }, CON_ANTECEDENTES, true);
-  dobleClic(raiz.querySelector('[data-quitar-antecedente]'));
-  assert.deepEqual([raiz.querySelectorAll('[data-quitar-antecedente]').length, pedidas], [2, []]);
 });

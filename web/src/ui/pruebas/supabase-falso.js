@@ -92,52 +92,7 @@ supabase.intercept({ path: '/rest/v1/rpc/platform_my_transfers', method: 'POST' 
 supabase.intercept({ path: '/rest/v1/rpc/platform_issue_teammates', method: 'POST' }).reply(200, () => JSON.parse(process.env.SIA_E2E_COMPANEROS ?? '[]')).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_assign_issue', method: 'POST' }).reply(200, () => null).persist();
 for (const lista of ['platform_issue_events', 'platform_my_issue_events']) supabase.intercept({ path: `/rest/v1/rpc/${lista}`, method: 'POST' }).reply(200, []).persist();
-const enlaces = JSON.parse(process.env.SIA_E2E_ENLACES ?? '[]');
-const vincular = (opciones) => {
-  const { p_issue, p_parent } = JSON.parse(opciones.body);
-  enlaces.push({ parent_id: p_parent, child_id: p_issue });
-  return { statusCode: 200, data: JSON.stringify(usuario.name) };
-};
-const agrupar = (opciones) => {
-  const { p_parent, p_members } = JSON.parse(opciones.body);
-  enlaces.push(...p_members.filter((miembro) => miembro !== p_parent).map((miembro) => ({ parent_id: p_parent, child_id: miembro })));
-  return { statusCode: 200, data: JSON.stringify(usuario.name) };
-};
-const anadir = (opciones) => {
-  const { p_parent, p_members } = JSON.parse(opciones.body);
-  enlaces.push(...p_members.map((miembro) => ({ parent_id: p_parent, child_id: miembro })));
-  return { statusCode: 200, data: JSON.stringify(usuario.name) };
-};
-const desenlazar = (opciones) => {
-  const { p_child } = JSON.parse(opciones.body);
-  enlaces.splice(0, enlaces.length, ...enlaces.filter((enlace) => enlace.child_id !== p_child));
-  return { statusCode: 200, data: 'null' };
-};
-supabase.intercept({ path: '/rest/v1/rpc/platform_issue_links', method: 'POST' }).reply(200, () => enlaces).persist();
-supabase.intercept({ path: '/rest/v1/rpc/platform_join_recurrence', method: 'POST' }).reply(vincular).persist();
-supabase.intercept({ path: '/rest/v1/rpc/platform_create_recurrence_group', method: 'POST' }).reply(agrupar).persist();
-supabase.intercept({ path: '/rest/v1/rpc/platform_add_to_group', method: 'POST' }).reply(anadir).persist();
-supabase.intercept({ path: '/rest/v1/rpc/platform_unlink_issues', method: 'POST' }).reply(desenlazar).persist();
-const anular = (opciones) => {
-  const { p_parent, p_child } = JSON.parse(opciones.body);
-  enlaces.push({ parent_id: p_parent, child_id: p_child, cut: true });
-  return { statusCode: 200, data: 'null' };
-};
-supabase.intercept({ path: '/rest/v1/rpc/platform_cut_remedy_link', method: 'POST' }).reply(anular).persist();
-const antecedentes = JSON.parse(process.env.SIA_E2E_ANTECEDENTES ?? '[]');
-const anotarAntecedentes = (opciones) => {
-  const { p_owner, p_backgrounds } = JSON.parse(opciones.body);
-  antecedentes.push(...p_backgrounds.map((antecedente) => ({ owner_id: p_owner, background_id: antecedente })));
-  return { statusCode: 200, data: 'null' };
-};
-supabase.intercept({ path: '/rest/v1/rpc/platform_issue_backgrounds', method: 'POST' }).reply(200, () => antecedentes).persist();
-supabase.intercept({ path: '/rest/v1/rpc/platform_record_background', method: 'POST' }).reply(anotarAntecedentes).persist();
-const quitarAntecedente = (opciones) => {
-  const { p_owner, p_background } = JSON.parse(opciones.body);
-  antecedentes.splice(0, antecedentes.length, ...antecedentes.filter((guardado) => guardado.owner_id !== p_owner || guardado.background_id !== p_background));
-  return { statusCode: 200, data: 'null' };
-};
-supabase.intercept({ path: '/rest/v1/rpc/platform_remove_background', method: 'POST' }).reply(quitarAntecedente).persist();
+supabase.intercept({ path: '/rest/v1/rpc/platform_transfer_issue', method: 'POST' }).reply(200, () => null).persist();
 const base = JSON.parse(process.env.SIA_E2E_BASE ?? 'null');
 const loAsignado = () => (base ? (base.asignados ?? [{ name: null, token: null }]).map((grupo) => ({ base_id: base.id, base_name: base.name, url: BASE_LOCAL, publishable_key: 'sb_publishable_e2e0123456789abcdef', group_name: grupo.name, group_token: grupo.token, power_key: base.clave ?? null })) : []);
 supabase.intercept({ path: '/rest/v1/rpc/platform_my_knowledge', method: 'POST' }).reply(200, loAsignado).persist();

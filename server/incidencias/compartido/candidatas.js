@@ -2,8 +2,8 @@ import { enlacesDe, raizDe } from './ayudantes-familia.js';
 import { delMismoModulo, ficha } from './ayudantes-candidatas.js';
 import { ABIERTAS, CERRADA } from './constantes.js';
 
-export const candidatasDe = (issue, issues, deSia, cogidas) => {
-  const enlaces = enlacesDe(issues, deSia);
+export const candidatasDe = (issue, issues, cogidas) => {
+  const enlaces = enlacesDe(issues);
   const padres = new Set(enlaces.map((enlace) => enlace.padre));
   const enFamilia = new Set([...padres, ...enlaces.map((enlace) => enlace.hija)]);
   const delModulo = issues.filter(delMismoModulo(issue));

@@ -2,12 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { avisoDeGrupo, avisoDeVinculo, estadoDelPaso, hijasEnTexto } from '../ayudantes-reglas.js';
 
-test('el aviso de vincular: con quién y en qué mesa, y lo que queda pendiente', () => {
-  assert.equal(avisoDeVinculo({ parent: 'INC2', holder: 'Luis' }), 'Vinculada a INC2 y en la mesa de Luis. El estado en Remedy y la unión al escalado quedan pendientes.');
+test('el aviso de vincular: con quién, en qué mesa y la relación que falta en Remedy', () => {
+  assert.equal(avisoDeVinculo({ parent: 'INC2', holder: 'Luis', remedy: [{ parent: 'INC2', child: 'INC1' }] }), 'Vinculada a INC2 y en la mesa de Luis. Falta establecer la relación en Remedy: INC1 como hija de INC2.');
 });
 
-test('el aviso de crear un grupo: su padre y en qué mesa', () => {
-  assert.equal(avisoDeGrupo({ parent: 'INC1', holder: 'Ana' }), 'Grupo creado con INC1 de padre, en la mesa de Ana. En Remedy queda pendiente.');
+test('el aviso de crear un grupo: su padre, en qué mesa y las relaciones que faltan en Remedy', () => {
+  assert.equal(avisoDeGrupo({ parent: 'INC1', holder: 'Ana', remedy: [{ parent: 'INC1', child: 'INC2' }, { parent: 'INC1', child: 'INC3' }] }), 'Grupo creado con INC1 de padre, en la mesa de Ana. Falta establecer las relaciones en Remedy: INC2, INC3 como hijas de INC1.');
 });
 
 test('las hijas en texto: una en singular, ninguna o varias en plural', () => {

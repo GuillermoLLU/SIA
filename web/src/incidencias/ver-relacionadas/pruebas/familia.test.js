@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { familiaHtml } from '../ayudantes-familia.js';
 import { abribles } from './ayudantes.js';
-import { CON_ANTECEDENTES, FAMILIA, FUERA } from './constantes.js';
+import { FAMILIA, FUERA } from './constantes.js';
 
 const nodos = (html) => [...html.matchAll(/data-nodo="([^"]*)" data-papel="([^"]*)"( data-actual)?/g)].map(([, id, papel, actual]) => [id, papel, Boolean(actual)]);
 const cajas = (html) => [...html.matchAll(/class="iss-plus[^"]*" data-act="([^"]*)" data-marca="([^"]*)"/g)].map(([, acto, marca]) => [acto, marca]);
@@ -37,7 +37,7 @@ test('sin familia y tuya: solo la caja + grande para buscar relaciones, centrada
   assert.doesNotMatch(html, /sin-familia|iss-sub/);
 });
 
-test('con familia y tuya: una caja + al final de las hijas para añadir más y otra en la rama de antecedentes, aunque no haya ninguno; el icono de quitar enlace, dentro del nodo, solo en las relaciones que puede quitar, de SIA o de Remedy', () => {
+test('con familia y tuya: una caja + al final de las hijas para añadir más y otra en la rama de antecedentes, que solo los anota; el icono de quitar enlace, dentro del nodo, solo en las relaciones que puede quitar', () => {
   const html = familiaHtml('INC7', FAMILIA, true);
   assert.deepEqual(cajas(html), [['recurrence-add', 'anadir-hijas'], ['recurrence-add-background', 'anadir-antecedentes']]);
   assert.match(html, /<li class="iss-tree-child"><button type="button" class="iss-plus" data-act="recurrence-add" data-marca="anadir-hijas" aria-label="Añadir hijas" title="Añadir hijas"><span>\+<\/span><\/button><\/li><\/ul>/);
@@ -45,34 +45,14 @@ test('con familia y tuya: una caja + al final de las hijas para añadir más y o
   assert.deepEqual([...html.matchAll(/data-quitar-relacion data-issue="([^"]*)" data-child="([^"]*)" aria-label="([^"]*)" title="Quitar la relación"><svg/g)].map(([, issue, hija, etiqueta]) => [issue, hija, etiqueta]), [['INC7', 'INC7', 'Quitar la relación con INC7']]);
 });
 
-test('quien no la tiene no ve las cajas + ni Quitar', () => {
-  assert.doesNotMatch(familiaHtml('INC7', { ...FAMILIA, backgrounds: CON_ANTECEDENTES.backgrounds }, false), /iss-plus|data-quitar-relacion/);
-});
-
-test('los antecedentes: una rama aparte con cada uno marcado, su estado y su centro; sin ninguno y sin ser tuya, no hay rama', () => {
-  const html = familiaHtml('INC1', { ...FAMILIA, backgrounds: CON_ANTECEDENTES.backgrounds }, false);
-  assert.match(html, /<div class="iss-tree-backgrounds" data-marca="antecedentes">\s*<span class="iss-low">Antecedentes<\/span>/);
-  assert.deepEqual(nodos(html).filter(([, papel]) => papel === 'antecedente'), [['INC&lt;20&gt;', 'antecedente', false], ['INC21', 'antecedente', false]]);
-  assert.match(html, /<span class="iss-code">INC&lt;20&gt;<\/span><span class="iss-node-tag is-background">Antecedente<\/span><\/span>\s*<span class="iss-node-data">Cerrada · Centro 300<\/span>/);
-  assert.doesNotMatch(familiaHtml('INC1', FAMILIA, false), /data-marca="antecedentes"/);
-});
-
-test('sola con antecedentes: ella como raíz, sin marca de padre; si es tuya, la caja + de las hijas busca relaciones', () => {
-  const ajena = familiaHtml('INC7', CON_ANTECEDENTES, false);
-  const tuya = familiaHtml('INC7', CON_ANTECEDENTES, true);
-  assert.deepEqual([nodos(ajena)[0], /is-parent|iss-tree-children/.test(ajena), cajas(tuya)], [['INC7', 'sola', true], false, [['recurrence', 'anadir-hijas'], ['recurrence-add-background', 'anadir-antecedentes']]]);
+test('quien no la tiene no ve las cajas + ni Quitar, ni la rama de antecedentes', () => {
+  assert.doesNotMatch(familiaHtml('INC7', FAMILIA, false), /iss-plus|data-quitar-relacion|data-marca="antecedentes"/);
 });
 
 test('las otras incidencias de la familia que están en la foto se abren con doble clic; la que tratas y las de fuera, no', () => {
-  assert.deepEqual([abribles(familiaHtml('INC7', FAMILIA, false)), abribles(familiaHtml('INC7', FUERA, false)), abribles(familiaHtml('INC7', CON_ANTECEDENTES, false))], [['INC1', 'INC&lt;8&gt;'], [], ['INC&lt;20&gt;']]);
+  assert.deepEqual([abribles(familiaHtml('INC7', FAMILIA, false)), abribles(familiaHtml('INC7', FUERA, false))], [['INC1', 'INC&lt;8&gt;'], []]);
 });
 
 test('el icono de quitar enlace va dentro del nodo de su hija, después de sus datos', () => {
   assert.match(familiaHtml('INC7', FAMILIA, true), /data-nodo="INC7" data-papel="hija" data-actual>[\s\S]*?<span class="iss-node-data">[^<]*<\/span><button type="button" class="iss-node-remove" data-quitar-relacion/);
-});
-
-test('con antecedentes y tuya, cada antecedente lleva dentro de su nodo el icono de quitar enlace, con su issue y su antecedente escapados; sin ser tuya, ninguno', () => {
-  const html = familiaHtml('INC7', CON_ANTECEDENTES, true);
-  assert.deepEqual([...html.matchAll(/data-quitar-antecedente data-issue="([^"]*)" data-background="([^"]*)" aria-label="([^"]*)" title="Quitar el antecedente"><svg/g)].map(([, issue, antecedente, etiqueta]) => [issue, antecedente, etiqueta]), [['INC7', 'INC&lt;20&gt;', 'Quitar el antecedente INC&lt;20&gt;'], ['INC7', 'INC21', 'Quitar el antecedente INC21']]);
-  assert.doesNotMatch(familiaHtml('INC7', CON_ANTECEDENTES, false), /data-quitar-antecedente/);
 });

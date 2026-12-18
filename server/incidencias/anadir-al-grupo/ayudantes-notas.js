@@ -9,3 +9,5 @@ export const antecedentesDe = (padre, notasDeLaPadre) => notasDeLaPadre.filter((
   ?? SIN_ANTECEDENTES;
 
 export const recortada = (texto) => (texto.length > MAX_NOTA ? `${texto.slice(0, MAX_NOTA - CORTE.length)}${CORTE}` : texto);
+
+export const motivoDe = (padre) => `Recurrencia: pasa con su padre ${padre}.`;

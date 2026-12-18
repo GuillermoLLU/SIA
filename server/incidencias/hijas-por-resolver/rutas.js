@@ -7,8 +7,8 @@ export const rutaHijasPorResolver = ({ foto, platform }) => async (req, res, [id
   if (!ID_DE_ISSUE.test(id)) return json(res, 404, { error: NO_EXISTE });
   try {
     await issueMia({ foto, platform }, quien, id, 'resolver');
-    const [enlaces, cogidas] = await Promise.all([platform.rpc(quien.accessToken, 'platform_issue_links'), platform.rpc(quien.accessToken, 'platform_issue_claims')]);
-    return json(res, 200, hijasPorResolver(id, foto.leer().issues, enlaces, cogidas, quien.user));
+    const cogidas = await platform.rpc(quien.accessToken, 'platform_issue_claims');
+    return json(res, 200, hijasPorResolver(id, foto.leer().issues, cogidas, quien.user));
   } catch (error) {
     return failed(json, res, error);
   }

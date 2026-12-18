@@ -13,4 +13,3 @@ export const problemaDelGrupo = ({ children, problem }, sueltas) => {
 export const porCriticidadYEdad = (a, b) => (CRITICIDAD[b.priority] ?? 0) - (CRITICIDAD[a.priority] ?? 0) || a.reported.localeCompare(b.reported) || a.id.localeCompare(b.id);
 
 export const notaDeGrupo = (problema, padre, hijas) => `Nuevo grupo de incidencias recurrentes que tratan el problema: ${problema.trim()}. Padre: ${padre}; hijas: ${hijas.join(', ')}.`;
-

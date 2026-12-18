@@ -6,7 +6,7 @@ import { E2E } from '../../../ui/pruebas/constantes.js';
 import { abrirElAsistente, candidatasDe, conFoto, enPaso, enviadosA } from './ayudantes-e2e.js';
 import { COGIDAS, PROBLEMA, QUIEN_BUSCA } from './constantes-e2e.js';
 
-test('Buscar recurrencia en una tuya sin relaciones, que al principio solo enseña la caja + y busca dentro de la pestaña Relaciones: Ninguna, crear un grupo con doble clic una sola vez, que cuelga de la más antigua, y terminar con un antecedente, que sale en el grafo, y abre la padre', E2E, async (t) => {
+test('Buscar recurrencia en una tuya sin relaciones, que al principio solo enseña la caja + y busca dentro de la pestaña Relaciones: Ninguna, crear un grupo con doble clic una sola vez, con la más antigua de padre y el aviso de lo que falta en Remedy, y terminar con un antecedente, que abre la padre, aún sin familia hasta que se relacionen en Remedy', E2E, async (t) => {
   const { pagina, errores } = await abrirSia(t, { usuario: QUIEN_BUSCA, entorno: conFoto, cogidas: COGIDAS });
   const soloElBoton = await abrirElAsistente(pagina);
   const enLaPestana = await pagina.locator('[data-wpanel="related"] [data-recurrencia]').count();
@@ -19,17 +19,17 @@ test('Buscar recurrencia en una tuya sin relaciones, que al principio solo ense�
   await pagina.fill(conMarca('problema-del-grupo'), PROBLEMA);
   await pagina.dblclick(conMarca('crear-grupo'));
   await enPaso(pagina, 3);
+  const aviso = await pagina.textContent(conMarca('aviso'));
   const paso3 = await candidatasDe(pagina);
   await pagina.check('[data-candidata="INC6"]');
   await pagina.click(conMarca('terminar'));
   await pagina.waitForSelector('[data-recurrencia]', { state: 'detached' });
-  await pagina.waitForSelector('[data-marca="familia"][data-issue="INC4"] [data-nodo="INC6"]', { state: 'attached' });
-  const familia = await pagina.$$eval('[data-nodo]', (nodos) => nodos.map((nodo) => [nodo.dataset.nodo, nodo.dataset.papel]));
-  assert.deepEqual([enLaPestana, soloElBoton, await pagina.locator('[data-marca="familia"].is-solo').count(), paso1, paso2, paso3, enviados, familia, await pagina.locator(conMarca('buscar-relaciones')).count(), errores], [
-    1, true, 0,
+  await pagina.waitForSelector('[data-marca="familia"][data-issue="INC4"]', { state: 'attached' });
+  assert.deepEqual([enLaPestana, soloElBoton, paso1, paso2, paso3, enviados, aviso, await pagina.locator('[data-nodo]').count(), errores], [
+    1, true,
     ['INC2', 'INC8'], ['INC4'], ['INC6', 'INC7'],
     [['group', { children: ['INC4'], problem: PROBLEMA }], ['background', { parents: ['INC6'] }]],
-    [['INC4', 'padre'], ['INC5', 'hija'], ['INC6', 'antecedente']], 0, [],
+    'Grupo creado con INC4 de padre, en la mesa de Lola Pérez. Falta establecer la relación en Remedy: INC5 como hija de INC4.', 0, [],
   ]);
 });
 

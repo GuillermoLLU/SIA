@@ -7,13 +7,13 @@ export const PADRE = { id: 'INC2', status: 'PENDING', priority: 'HIGH', center: 
 export const SUELTA = { id: 'INC3', status: 'RARO', priority: 'RARA', center: '', text: 'Otra', children: 0, jira: null, holder: null };
 export const CERRADA = { id: 'INC6', status: 'CLOSED', priority: 'LOW', center: '100', text: 'Sorter parado', children: 1, jira: null, holder: null };
 export const CANDIDATAS = { parents: [PADRE], loose: [SUELTA], history: [CERRADA] };
-export const FAMILIA = { parent: { id: 'INC2' }, children: [{ id: 'INC1', source: 'sia' }], backgrounds: [] };
-export const CON_ANTECEDENTES = { ...FAMILIA, backgrounds: [{ id: 'INC6' }] };
+export const FAMILIA = { parent: { id: 'INC2' }, children: [{ id: 'INC1' }] };
+export const CON_ANTECEDENTES = { ...FAMILIA };
 export const HTML = '<div data-marca="mesa"><div data-marca="hueco"></div><form data-marca="otro-formulario"><input data-marca="otra-caja"><button type="button" data-ir-a-paso="2" data-marca="ninguna-de-fuera">Ninguna</button></form></div>';
 export const RUTAS = {
   'GET /api/issues/INC1/recurrence': () => ({ status: 200, body: CANDIDATAS }),
-  'POST /api/issues/INC1/recurrence/join': () => ({ status: 200, body: { holder: 'Luis', parent: 'INC2', family: FAMILIA } }),
-  'POST /api/issues/INC1/recurrence/group': () => ({ status: 200, body: { holder: 'Ana', parent: 'INC2', family: FAMILIA } }),
+  'POST /api/issues/INC1/recurrence/join': () => ({ status: 200, body: { holder: 'Luis', parent: 'INC2', family: FAMILIA, remedy: [{ parent: 'INC2', child: 'INC1' }] } }),
+  'POST /api/issues/INC1/recurrence/group': () => ({ status: 200, body: { holder: 'Ana', parent: 'INC2', family: FAMILIA, remedy: [{ parent: 'INC2', child: 'INC3' }] } }),
   'POST /api/issues/INC1/recurrence/none': () => ({ status: 200, body: { id: 9 } }),
   'POST /api/issues/INC1/recurrence/background': () => ({ status: 200, body: { family: CON_ANTECEDENTES } }),
 };

@@ -4,11 +4,10 @@ export const FOTO = {
   taken: '2026-10-28T11:10:00.000Z',
   issues: [
     { ...BASE, id: 'INC5', priority: 'MEDIUM' },
-    { ...BASE, id: 'INC2', related: 'INC3' },
+    { ...BASE, id: 'INC2', related: 'INC3 | INC5' },
     { ...BASE, id: 'INC3' },
     { ...BASE, id: 'INC4' },
     { ...BASE, id: 'INC8', module: 'OTRO' },
   ],
 };
-export const ENLACES = [{ parent_id: 'INC2', child_id: 'INC5' }];
 export const COGIDAS = [{ issue_id: 'INC5', user_id: 'u-lola', user_name: 'Lola Pérez', claimed_at: '2026-10-28T09:00:00Z' }];

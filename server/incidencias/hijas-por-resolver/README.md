@@ -1,6 +1,6 @@
 # hijas-por-resolver (bridge)
 
-`GET /api/issues/:id/children`: al resolver la padre de un grupo, las hijas por las que seguir. De la familia de la issue (sus hijas de Remedy, por su campo `related`, y las de SIA), da:
+`GET /api/issues/:id/children`: al resolver la padre de un grupo, las hijas por las que seguir. De la familia de la issue (sus hijas de Remedy, por su campo `related`), da:
 
 - `children`: las que son de quien llama (responsable en Remedy o cogidas por él en SIA) y siguen abiertas (Asignada, En curso o Pendiente), por orden: primero la de mayor criticidad y, a igual criticidad, la más antigua (y, a la misma hora, la de código menor).
 - `skipped`: las demás, que se saltan: de otro técnico, ya cerradas o fuera de la foto.
@@ -21,7 +21,7 @@ Una issue que no es padre de ninguna da las dos listas vacías. Solo sobre una i
 
 ## De qué depende
 
-- La base de la instancia (`platform_issue_links` y `platform_issue_claims`), por el cliente que le pasa la composición, con el JWT de quien llama.
+- La base de la instancia (`platform_issue_claims`), por el cliente que le pasa la composición, con el JWT de quien llama.
 - Compartido de incidencias: la foto (`compartido/foto.js`), si es suya (`compartido/ayudantes-mia.js` y `compartido/es-mia.js`), los enlaces y las hijas de una padre (`compartido/ayudantes-familia.js`), las criticidades y los estados abiertos (`compartido/constantes.js`) y la forma del id y sus avisos (`compartido/constantes.js`).
 - Compartido global: `shared/http.js` (`json` y `failed`).
 - Compartido de incidencias, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`fotoCon`, `issue`, `plataformaFalsa`, `servirComo`), `compartido/pruebas/constantes.js` (`ANA`) y el arnés de sus e2e (`compartido/pruebas/ayudantes-e2e.js`: `abrirConIncidencias`).

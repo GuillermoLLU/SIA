@@ -1,4 +1,5 @@
 import { onEscape } from '../../ui/dialog.js';
+import { AVISO_DE_REMEDY_MS } from '../compartido/constantes.js';
 import { esconderError, mostrarError } from '../compartido/ayudantes-ventana.js';
 import { anadirEnElBridge, antecedentesEnElBridge, candidatasDelBridge } from './ayudantes-bridge.js';
 import { marcoHtml } from './ayudantes-marco.js';
@@ -58,7 +59,7 @@ const anadir = (a, f) => {
   return hacer(a, f, () => anadirEnElBridge(a.api, id, marcadas(f, 'child')), (respuesta) => {
     a.guardado = true;
     a.alCambiar(id, respuesta.family);
-    a.avisar(avisoDeAnadir(respuesta));
+    a.avisar(avisoDeAnadir(respuesta), AVISO_DE_REMEDY_MS);
     pintarPaso(a, id, 3);
   });
 };

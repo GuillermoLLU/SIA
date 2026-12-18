@@ -14,7 +14,7 @@ test('al abrir busca las candidatas y enseña Añadir al grupo, con el paso 1 he
 test('añadir manda las marcadas una sola vez aunque se pulse dos: repinta la familia, avisa y pasa a los antecedentes con el 2 hecho, con la ventana abierta', async (t) => {
   let soltar;
   const pendiente = new Promise((listo) => { soltar = listo; });
-  const m = await montar(t, { rutas: { 'POST /api/issues/INC1/recurrence/add': () => pendiente.then(() => ({ status: 200, body: { holder: 'Luis', parent: 'INC<9>', added: ['INC3', 'INC4'], family: FAMILIA } })) } });
+  const m = await montar(t, { rutas: { 'POST /api/issues/INC1/recurrence/add': () => pendiente.then(() => ({ status: 200, body: { holder: 'Luis', parent: 'INC<9>', added: ['INC3', 'INC4'], family: FAMILIA, remedy: [{ parent: 'INC<9>', child: 'INC3' }, { parent: 'INC<9>', child: 'INC4' }] } })) } });
   marcar(m, 'INC3');
   marcar(m, 'INC4');
   clicar(m.boton('anadir-al-grupo'));
@@ -23,13 +23,13 @@ test('añadir manda las marcadas una sola vez aunque se pulse dos: repinta la fa
   const mientras = [m.formulario().dataset.ocupada, m.boton('anadir-al-grupo').disabled, m.raiz.querySelector('[data-act-cancel]').disabled];
   soltar();
   await asentar();
-  assert.deepEqual([...mientras, enviados(m).slice(1), m.sucesos, pasoDe(m), titulo(m), estados(m), m.formulario().dataset.ocupada], ['true', true, false, [['POST /api/issues/INC1/recurrence/add', { children: ['INC3', 'INC4'] }]], [['cambiada', 'INC1', FAMILIA], ['aviso', 'Añadidas 2 incidencias al grupo, en la mesa de Luis. En Remedy queda pendiente.']], '3', 'Buscar antecedentes', ['hecho', 'hecho', 'actual'], undefined]);
+  assert.deepEqual([...mientras, enviados(m).slice(1), m.sucesos, pasoDe(m), titulo(m), estados(m), m.formulario().dataset.ocupada], ['true', true, false, [['POST /api/issues/INC1/recurrence/add', { children: ['INC3', 'INC4'] }]], [['cambiada', 'INC1', FAMILIA], ['aviso', 'Añadidas 2 incidencias al grupo, en la mesa de Luis. Falta establecer las relaciones en Remedy: INC3, INC4 como hijas de INC<9>.']], '3', 'Buscar antecedentes', ['hecho', 'hecho', 'actual'], undefined]);
 });
 
 test('mientras se añade no se cambia de paso', async (t) => {
   let soltar;
   const pendiente = new Promise((listo) => { soltar = listo; });
-  const m = await montar(t, { rutas: { 'POST /api/issues/INC1/recurrence/add': () => pendiente.then(() => ({ status: 200, body: { holder: 'Luis', parent: 'INC<9>', added: ['INC3'], family: FAMILIA } })) } });
+  const m = await montar(t, { rutas: { 'POST /api/issues/INC1/recurrence/add': () => pendiente.then(() => ({ status: 200, body: { holder: 'Luis', parent: 'INC<9>', added: ['INC3'], family: FAMILIA, remedy: [{ parent: 'INC<9>', child: 'INC3' }] } })) } });
   marcar(m, 'INC3');
   clicar(m.boton('anadir-al-grupo'));
   clicar(m.boton('seguir-sin-anadir'));
@@ -79,7 +79,7 @@ test('cerrada mientras termina, se termina igual; y si el bridge falla con la ve
 test('cerrada antes de llegar el siguiente paso, no pinta nada y lo hecho se queda hecho', async (t) => {
   let soltar;
   const pendiente = new Promise((listo) => { soltar = listo; });
-  const m = await montar(t, { rutas: { 'POST /api/issues/INC1/recurrence/add': () => pendiente.then(() => ({ status: 200, body: { holder: 'Luis', parent: 'INC<9>', added: ['INC3'], family: FAMILIA } })) } });
+  const m = await montar(t, { rutas: { 'POST /api/issues/INC1/recurrence/add': () => pendiente.then(() => ({ status: 200, body: { holder: 'Luis', parent: 'INC<9>', added: ['INC3'], family: FAMILIA, remedy: [{ parent: 'INC<9>', child: 'INC3' }] } })) } });
   marcar(m, 'INC3');
   clicar(m.boton('anadir-al-grupo'));
   m.cerrarVentana();

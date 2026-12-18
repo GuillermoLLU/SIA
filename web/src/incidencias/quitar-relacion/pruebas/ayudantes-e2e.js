@@ -1,18 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { ENLACES, FOTO, FOTO_DE_REMEDY } from './constantes-e2e.js';
+import { FOTO } from './constantes-e2e.js';
 
-export const conFotoYEnlaces = (casa) => {
+export const conFoto = (casa) => {
   const carpeta = path.join(casa, 'workspace', 'issues');
   fs.mkdirSync(carpeta, { recursive: true });
   fs.writeFileSync(path.join(carpeta, 'foto.json'), JSON.stringify(FOTO));
-  return { SIA_E2E_ENLACES: JSON.stringify(ENLACES) };
-};
-
-export const conFotoDeRemedy = (casa) => {
-  const carpeta = path.join(casa, 'workspace', 'issues');
-  fs.mkdirSync(carpeta, { recursive: true });
-  fs.writeFileSync(path.join(carpeta, 'foto.json'), JSON.stringify(FOTO_DE_REMEDY));
   return {};
 };
 

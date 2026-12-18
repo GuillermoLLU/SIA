@@ -22,7 +22,7 @@ Sin módulo, solo hay padres abiertas.
 
 ## De qué depende
 
-- La base de la instancia (`platform_issue_links` y `platform_issue_claims`), por el cliente que le pasa la composición, con el JWT de quien llama.
+- La base de la instancia (`platform_issue_claims`), por el cliente que le pasa la composición, con el JWT de quien llama.
 - Compartido de incidencias: la foto (`compartido/foto.js`), las candidatas (`compartido/candidatas.js`) y la forma del id y sus avisos (`compartido/constantes.js`).
 - Compartido global: `shared/http.js` (`json` y `failed`).
 - Compartido de incidencias, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`fotoCon`, `issue`, `plataformaFalsa`, `servirComo`) y el arnés de sus e2e (`compartido/pruebas/ayudantes-e2e.js`: `abrirConIncidencias`).

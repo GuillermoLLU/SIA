@@ -11,7 +11,7 @@ test('el marco: el título del paso 1, su issue escapada, la serie de pasos, el 
   const html = marcoHtml('INC"1', LOGO);
   assert.match(html, /^<form class="iss-act-form iss-rec" data-recurrencia data-paso="1" data-issue="INC&quot;1" novalidate>\s*<header><h3 data-marca="titulo-del-paso">Vincular a un grupo<\/h3><span>INC&quot;1<\/span><div class="iss-rec-actions" data-marca="botones-del-paso"><button type="button" class="lab-btn" data-act-cancel>Cancelar<\/button><\/div><\/header>\s*<ol class="iss-rec-steps" data-marca="pasos-de-la-recurrencia">/);
   assert.match(html, /<div class="iss-rec-bodies" data-marca="cuerpo-de-la-recurrencia"><div class="iss-rec-wait" data-marca="buscando"><div class="lock-logo" data-marca="logo"><\/div><\/div><\/div>\s*<div class="iss-rec-busy" data-marca="cargando"><div class="lock-logo" data-marca="logo"><\/div><\/div>/);
-  assert.match(html, /<p class="iss-act-note">Se guarda en SIA\. El estado en Remedy, la unión al escalado de Jira y las notas en Remedy quedan pendientes hasta conectarlos\.<\/p>\s*<p class="iss-act-err" data-marca="error-de-la-recurrencia" hidden><\/p>\s*<\/form>$/);
+  assert.match(html, /<p class="iss-act-note">Las notas y el traspaso se guardan en SIA\. La relación hay que establecerla en Remedy: SIA aún no escribe allí\.<\/p>\s*<p class="iss-act-err" data-marca="error-de-la-recurrencia" hidden><\/p>\s*<\/form>$/);
   assert.doesNotMatch(html, /Buscar recurrencia|Paso 1 de 3|iss-rec-title/);
 });
 

@@ -1,8 +1,8 @@
 # quitar-relacion (web)
 
-Quitar una relación padre-hija, hecha en SIA o venida de Remedy, desde la pestaña Relaciones de la pantalla de trabajo de una issue tuya. El icono de quitar enlace (dos eslabones separados) lo pinta [ver-relacionadas](../ver-relacionadas/) dentro del nodo de cada hija cuya relación puedes quitar, y sale al pasar el ratón por encima. Esta feature lo atiende.
+Quitar una relación padre-hija de Remedy desde la pestaña Relaciones de la pantalla de trabajo de una issue tuya. El icono de quitar enlace (dos eslabones separados) lo pinta [ver-relacionadas](../ver-relacionadas/) dentro del nodo de cada hija cuya relación puedes quitar, y sale al pasar el ratón por encima. Esta feature lo atiende.
 
-Al pulsarlo, el icono se apaga (así que no se pide ni se quita dos veces aunque se pulse varias) y pide confirmación: «¿Quitar la relación con {hija}?», con lo que pasa (deja de colgar de su padre y queda una nota [ACT] que lo corrige en la hija y en la padre) y el botón Quitar. Si no se confirma, no quita nada y el icono vuelve a encenderse. Si el bridge la quita, la familia de esa issue se vuelve a pintar con lo que devuelve (o el aviso de que no está relacionada con ninguna), Seguimiento se pone al día con la nota [ACT] y avisa en verde «Relación quitada.» o, si venía de Remedy (el bridge la anula en SIA), «Relación quitada en SIA. El cambio se hará también en Remedy en cuanto esté conectado.»; si no, avisa en rojo con su motivo y vuelve a encender el icono. Una relación quitada se vuelve a hacer con la caja + de Relaciones, que sale en cualquier incidencia tuya: sin familia, para buscar relaciones, y con familia, para añadir hijas o antecedentes.
+SIA aún no escribe en Remedy, así que no puede quitar la relación: deja las notas que lo corrigen y avisa de lo que falta hacer allí. Al pulsar el icono, se apaga (así que no se pide ni se quita dos veces aunque se pulse varias) y pide confirmación: «¿Quitar la relación con {hija}?», con lo que pasa (queda una nota [ACT] que lo corrige en la hija y en la padre, y la relación sigue en Remedy hasta que se quite allí) y el botón Quitar. Si no se confirma, no hace nada y el icono vuelve a encenderse. Si el bridge deja las notas, la familia de esa issue se vuelve a pintar con lo que devuelve (la misma de Remedy), Seguimiento se pone al día con las notas [ACT] y avisa en verde, durante 10 segundos, «Notas [ACT] guardadas. Falta quitar la relación en Remedy: {hija} como hija de {padre}.»; si no, avisa en rojo con su motivo y vuelve a encender el icono.
 
 ## Cómo se invoca
 
@@ -10,13 +10,13 @@ Al pulsarlo, el icono se apaga (así que no se pide ni se quita dos veces aunque
 
 ## De qué depende
 
-- El bridge: `DELETE /api/issues/:id/links` ([quitar-relacion](../../../../server/incidencias/quitar-relacion/)), que con la base comprueba que la issue es tuya y que la relación es suya, por el cliente que le pasa la app.
-- Compartido de incidencias ([compartido](../compartido/)): la ruta de la issue en el bridge (`ayudantes-bridge.js`, `deLaIssue`).
-- Compartido global, solo en las pruebas: `ui/api.js` (`createApi`), `ui/pruebas/ayudantes-dom.js` (el DOM simulado), `ayudantes-red.js` (el bridge falso por red) y `ayudantes-marcas.js` (`conMarca`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), con la foto en el workspace del bridge, la issue tuya cogida (`cogidas`) y su relación de SIA en `SIA_E2E_ENLACES`.
+- El bridge: `DELETE /api/issues/:id/links` ([quitar-relacion](../../../../server/incidencias/quitar-relacion/)), que comprueba que la issue es tuya y que la relación es suya, por el cliente que le pasa la app.
+- Compartido de incidencias ([compartido](../compartido/)): la ruta de la issue en el bridge (`ayudantes-bridge.js`, `deLaIssue`), el aviso de lo que falta quitar en Remedy (`ayudantes-remedy.js`, `faltaQuitarEnRemedy`) y cuánto dura (`constantes.js`, `AVISO_DE_REMEDY_MS`).
+- Compartido global, solo en las pruebas: `ui/api.js` (`createApi`), `ui/pruebas/ayudantes-dom.js` (el DOM simulado), `ayudantes-red.js` (el bridge falso por red) y `ayudantes-marcas.js` (`conMarca`), en las unitarias; y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), con la foto en el workspace del bridge, con la relación en Remedy, y la issue tuya cogida (`cogidas`).
 
-La lógica pura (`ayudantes-reglas.js`: la pregunta de la confirmación y el aviso según la relación venga o no de Remedy) y el acceso al bridge (`ayudantes-bridge.js`) llevan unitarias y mutantes; quitar, confirmar, no repetir y el fallo, unitarias con el DOM simulado y los diálogos falsos, y el e2e quita de verdad con el icono de quitar enlace y doble clic, tras confirmar, y comprueba que solo se ofrece en la relación de SIA.
+La lógica pura (`ayudantes-reglas.js`: la pregunta de la confirmación y el aviso) y el acceso al bridge (`ayudantes-bridge.js`) llevan unitarias y mutantes; quitar, confirmar, no repetir y el fallo, unitarias con el DOM simulado y los diálogos falsos, y el e2e quita de verdad con el icono de quitar enlace y doble clic, tras confirmar, comprueba que solo se ofrece en la relación de la issue, el aviso verde y que el grafo sigue.
 
-Las pruebas encuentran el icono de quitar enlace por `data-quitar-relacion` y su `data-child`, el botón de confirmar del diálogo por su marca (`aceptar`), el grafo y su vacío por su marca `data-marca` (`arbol`, `sin-familia`) y el aviso de la app por la suya (`aviso`). El e2e no mira textos.
+Las pruebas encuentran el icono de quitar enlace por `data-quitar-relacion` y su `data-child`, el botón de confirmar del diálogo por su marca (`aceptar`), el grafo por su marca `data-marca` (`arbol`) y el aviso de la app por la suya (`aviso`).
 
 ## Estilos
 

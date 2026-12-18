@@ -15,7 +15,7 @@ export const NINGUN_ANTECEDENTE = '<button type="button" class="lab-btn primary"
 export const BOTON_DE_TERMINAR = '<button type="button" class="lab-btn primary" data-terminar data-con-marca data-marca="terminar" hidden>Vincular</button>';
 export const SIN_MARCAR = '[data-sin-marcar]';
 export const CON_MARCA = '[data-con-marca]';
-export const PENDIENTE = 'Se guarda en SIA. El estado en Remedy, la unión al escalado de Jira y las notas en Remedy quedan pendientes hasta conectarlos.';
+export const PENDIENTE = 'Las notas y el traspaso se guardan en SIA. La relación hay que establecerla en Remedy: SIA aún no escribe allí.';
 export const AVISO_ANTECEDENTES = 'Antecedentes anotados en Seguimiento.';
 export const SIN_SUELTAS = 'No hay otras incidencias abiertas del mismo módulo sin grupo.';
 export const SIN_ANTECEDENTES = 'No hay incidencias cerradas del mismo módulo en la foto.';

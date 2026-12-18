@@ -100,10 +100,6 @@ export const MUTANTES = [
   { fichero: '../ayudantes-issue.js', busca: 'notas)', cambia: 'null)', pruebas: ['./issue.test.js'] },
   { fichero: '../ayudantes-issue.js', busca: 'platform_issue_events\', { p_issue: issue.id }),', cambia: 'platform_issue_events\', { p_issue: null }),', pruebas: ['./issue.test.js'] },
   { fichero: '../ayudantes-issue.js', busca: 'platform_issue_notes\', { p_issue: issue.id }),', cambia: 'platform_issue_notes\', { p_issue: null }),', pruebas: ['./issue.test.js'] },
-  { fichero: '../ayudantes-issue.js', busca: '    platform.rpc(accessToken, \'platform_issue_links', cambia: '    platform.rpc(null, \'platform_issue_links', pruebas: ['./issue.test.js'] },
   { fichero: '../ayudantes-issue.js', busca: 'familiaDe(issue.id,', cambia: 'familiaDe(null,', pruebas: ['./issue.test.js'] },
-  { fichero: '../ayudantes-issue.js', busca: '.issues, enlaces, antecedentes)', cambia: '.issues, [], antecedentes)', pruebas: ['./issue.test.js'] },
   { fichero: '../ayudantes-issue.js', busca: 'foto.leer().issues', cambia: '[]', pruebas: ['./issue.test.js'] },
-  { fichero: '../ayudantes-issue.js', busca: ', enlaces, antecedentes)', cambia: ', enlaces, [])', pruebas: ['./issue.test.js'] },
-  { fichero: '../ayudantes-issue.js', busca: "    platform.rpc(accessToken, 'platform_issue_backgrounds'),", cambia: "    platform.rpc(null, 'platform_issue_backgrounds'),", pruebas: ['./issue.test.js'] },
 ];

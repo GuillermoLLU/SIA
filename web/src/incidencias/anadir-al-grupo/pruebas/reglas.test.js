@@ -15,14 +15,13 @@ for (const [caso, args, estado] of [
   test(`el estado del paso: ${caso}, ${estado}`, () => assert.equal(estadoDelPaso(...args), estado));
 }
 
-test('el aviso de añadir al grupo: cuántas, en singular o plural, y en qué mesa', () => {
-  assert.deepEqual([avisoDeAnadir({ added: ['INC3'], holder: 'Luis' }), avisoDeAnadir({ added: ['INC3', 'INC4'], holder: 'Ana' })], ['Añadida 1 incidencia al grupo, en la mesa de Luis. En Remedy queda pendiente.', 'Añadidas 2 incidencias al grupo, en la mesa de Ana. En Remedy queda pendiente.']);
+test('el aviso de añadir al grupo: cuántas, en singular o plural, en qué mesa y las relaciones que faltan en Remedy', () => {
+  assert.deepEqual([avisoDeAnadir({ added: ['INC3'], holder: 'Luis', remedy: [{ parent: 'INC2', child: 'INC3' }] }), avisoDeAnadir({ added: ['INC3', 'INC4'], holder: 'Ana', remedy: [{ parent: 'INC2', child: 'INC3' }, { parent: 'INC2', child: 'INC4' }] })], [
+    'Añadida 1 incidencia al grupo, en la mesa de Luis. Falta establecer la relación en Remedy: INC3 como hija de INC2.',
+    'Añadidas 2 incidencias al grupo, en la mesa de Ana. Falta establecer las relaciones en Remedy: INC3, INC4 como hijas de INC2.',
+  ]);
 });
 
 test('las hijas en texto: una en singular, ninguna o varias en plural', () => {
   assert.deepEqual([hijasEnTexto(0), hijasEnTexto(1), hijasEnTexto(2), hijasEnTexto(120)], ['0 hijas', '1 hija', '2 hijas', '120 hijas']);
-});
-
-test('el aviso de añadir al grupo con el máximo de 50 y con una lista vacía, que el bridge no admite, dice cuántas tal cual', () => {
-  assert.deepEqual([avisoDeAnadir({ added: Array.from({ length: 50 }, (_, k) => `INC${k}`), holder: 'Luis' }), avisoDeAnadir({ added: [], holder: 'Luis' })], ['Añadidas 50 incidencias al grupo, en la mesa de Luis. En Remedy queda pendiente.', 'Añadidas 0 incidencias al grupo, en la mesa de Luis. En Remedy queda pendiente.']);
 });

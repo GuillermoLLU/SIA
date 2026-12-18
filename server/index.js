@@ -120,7 +120,6 @@ import { rutaCrearGrupo } from './incidencias/crear-grupo/rutas.js';
 import { rutaAnotarSinRecurrencia } from './incidencias/anotar-sin-recurrencia/rutas.js';
 import { rutaAnotarAntecedentes } from './incidencias/anotar-antecedentes/rutas.js';
 import { rutaQuitarRelacion } from './incidencias/quitar-relacion/rutas.js';
-import { rutaQuitarAntecedente } from './incidencias/quitar-antecedente/rutas.js';
 import { rutaAbrirResolver } from './incidencias/abrir-resolver/rutas.js';
 import { rutaResolverIssue } from './incidencias/resolver-issue/rutas.js';
 import { rutaGuardarBorradorDeResolver } from './incidencias/guardar-borrador-de-resolver/rutas.js';
@@ -367,7 +366,6 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['POST :id recurrence none', rutaAnotarSinRecurrencia(platform)],
     ['POST :id recurrence background', rutaAnotarAntecedentes(conLaFoto)],
     ['DELETE :id links', rutaQuitarRelacion(conLaFoto)],
-    ['DELETE :id backgrounds', rutaQuitarAntecedente(conLaFoto)],
     ['GET :id resolve', rutaAbrirResolver(conBorradores)],
     ['POST :id resolve', rutaResolverIssue(conBorradores)],
     ['PUT :id draft', rutaGuardarBorradorDeResolver(conBorradores)],
