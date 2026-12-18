@@ -11,6 +11,7 @@ test('lo que lleva escrito en Resolver, con la categoría de cierre, queda en la
   const { pedir, token, casa } = await abrirConIncidencias(t, { issues: [issue('INC1')], plataforma: { cogidas: [{ issue_id: 'INC1', user_id: ANA.id }] } });
   const { status, body } = await pedir('/issues/INC1/draft', { token, metodo: 'PUT', cuerpo: { note: 'Se relanza', what: 'Se paró', category: 'usuarios', lang: 'en', step: 3 } });
   const db = new DatabaseSync(path.join(casa(), 'workspace', 'issues', 'borradores.sqlite'));
-  t.after(() => db.close());
-  assert.deepEqual([status, { ...db.prepare('SELECT at, note, what, how, category, lang, step FROM resolve_drafts').get() }], [200, { at: body.at, note: 'Se relanza', what: 'Se paró', how: '', category: 'usuarios', lang: 'en', step: 3 }]);
+  const borrador = { ...db.prepare('SELECT at, note, what, how, category, lang, step FROM resolve_drafts').get() };
+  db.close();
+  assert.deepEqual([status, borrador], [200, { at: body.at, note: 'Se relanza', what: 'Se paró', how: '', category: 'usuarios', lang: 'en', step: 3 }]);
 });
