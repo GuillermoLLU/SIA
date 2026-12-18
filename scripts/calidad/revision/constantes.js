@@ -89,6 +89,13 @@ export const TRASPASOS_DE_REVISION = [['INC000027680005', 'marta', 'elena', 'Es 
 export const COGIDAS_DE_REVISION = [['INC000027680005', 'elena'], ['INC000027680006', 'marta'], ['INC000027680007', 'elena'], ['INC000027680008', 'marta'], ['INC000027680009', 'elena'], ['INC000027680010', 'marta'], ['INC000027680011', 'elena'], ['INC000027680012', 'elena'], ['INC000027680013', 'elena'], ['INC000027680014', 'elena']];
 export const REGLA_REPETIDA = { statusCode: 409, data: { code: '23505', message: 'Ya hay una regla con ese nombre.' } };
 export const REGLA_INEXISTENTE = { statusCode: 404, data: { code: 'P0002', message: 'Esa regla no existe.' } };
+export const REPARTOS_DE_SERIE = [
+  { id: '00000000-0000-4000-8000-0000000000f1', name: 'Incidencias entrantes', criteria: [], builtin: false, kind: 'incoming' },
+  { id: '00000000-0000-4000-8000-0000000000f2', name: 'Backlog sin prioridad', criteria: [], builtin: false, kind: 'backlog-age' },
+  { id: '00000000-0000-4000-8000-0000000000f3', name: 'Backlog básico', criteria: [], builtin: false, kind: 'backlog-severity' },
+];
+export const REPARTO_FIJO = { statusCode: 403, data: { code: '42501', message: 'Las reglas de reparto de serie no se cambian.' } };
+export const REPARTO_SIN_BORRAR = { statusCode: 403, data: { code: '42501', message: 'Las reglas de reparto de serie no se borran.' } };
 export const BASICA_FIJA = { statusCode: 403, data: { code: '42501', message: 'La regla básica no se borra.' } };
 export const NO_ES_TUYA = { statusCode: 403, data: { code: '42501', message: 'Esa issue no es tuya.' } };
 export const NOTA_AJENA = { statusCode: 403, data: { code: '42501', message: 'Solo puedes editar tus propias notas.' } };

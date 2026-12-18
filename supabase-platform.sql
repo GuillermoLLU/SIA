@@ -222,14 +222,20 @@ alter table platform.issue_notes add constraint issue_notes_tag check (tag is nu
 create table if not exists platform.priority_rules (
   id          uuid primary key default gen_random_uuid(),
   name        text not null unique check (char_length(btrim(name)) between 1 and 60),
-  criteria    text[] not null constraint rules_criteria_known check (criteria <@ platform.known_criteria() and cardinality(criteria) >= 1),
+  criteria    text[] not null constraint rules_criteria_known check (kind is not null or (criteria <@ platform.known_criteria() and cardinality(criteria) >= 1)),
   builtin     boolean not null default false,  -- la regla básica: se ajusta, no se borra
+  kind        text unique constraint rules_kind_known check (kind in ('incoming', 'backlog-age', 'backlog-severity')),
   created_by  uuid references platform.users (id) on delete set null,
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()
 );
 alter table platform.priority_rules add column if not exists builtin boolean not null default false; -- bases montadas antes de la básica de serie
 create unique index if not exists priority_rules_builtin on platform.priority_rules (builtin) where builtin;
+alter table platform.priority_rules add column if not exists kind text unique;
+alter table platform.priority_rules drop constraint if exists rules_kind_known;
+alter table platform.priority_rules add constraint rules_kind_known check (kind in ('incoming', 'backlog-age', 'backlog-severity'));
+alter table platform.priority_rules drop constraint if exists rules_criteria_known;
+alter table platform.priority_rules add constraint rules_criteria_known check (kind is not null or (criteria <@ platform.known_criteria() and cardinality(criteria) >= 1));
 -- Qué regla usa cada rol y cada persona al coger la siguiente issue (null: la básica). Asignar un
 -- rol pone la suya; cambiársela a alguien lo deja personalizado. Si la regla se borra, a la básica.
 alter table platform.roles add column if not exists rule_id uuid;
@@ -246,6 +252,11 @@ alter table platform.issue_events add constraint issue_events_action_check check
 insert into platform.priority_rules (name, criteria, builtin)
   select 'Regla básica', array['recent', 'prio', 'month', 'severity', 'age'], true
   where not exists (select 1 from platform.priority_rules where builtin);
+insert into platform.priority_rules (name, criteria, kind) values
+  ('Incidencias entrantes', '{}', 'incoming'),
+  ('Backlog sin prioridad', '{}', 'backlog-age'),
+  ('Backlog básico', '{}', 'backlog-severity')
+on conflict do nothing;
 
 -- Equipo soporte pasó a ser una pestaña de Métricas y Métricas del servicio se retiró: sus vistas («work» y
 -- «service») ya no existen. Se quitan antes de tocar otras vistas, que el check ya no las admite.
@@ -998,15 +1009,15 @@ end $$;
 -- no se borra.
 drop function if exists public.platform_list_rules();
 create function public.platform_list_rules()
-returns table (id uuid, name text, criteria text[], builtin boolean)
+returns table (id uuid, name text, criteria text[], builtin boolean, kind text)
 language plpgsql stable security definer set search_path = '' as $$
 #variable_conflict use_column
 begin
   perform platform.require_view('issues', 'backlog', 'people');
   return query
-    select r.id, r.name, r.criteria, r.builtin
+    select r.id, r.name, r.criteria, r.builtin, r.kind
     from platform.priority_rules r
-    order by r.builtin desc, lower(r.name);
+    order by r.builtin desc, array_position(array['incoming', 'backlog-age', 'backlog-severity'], r.kind) nulls last, lower(r.name);
 end $$;
 
 -- Crear (p_rule null) o cambiar una regla. Los criterios, del catálogo y sin repetir.
@@ -1021,6 +1032,9 @@ begin
     insert into platform.priority_rules (name, criteria, created_by) values (btrim(p_name), p_criteria, v_me) returning id into v_id;
     perform platform.audit(v_me, 'rule.create', null, jsonb_build_object('rule', v_id, 'name', btrim(p_name), 'criteria', to_jsonb(p_criteria)));
     return v_id;
+  end if;
+  if exists (select 1 from platform.priority_rules r where r.id = p_rule and r.kind is not null) then
+    raise exception 'Las reglas de reparto de serie no se cambian.' using errcode = '42501';
   end if;
   update platform.priority_rules set name = btrim(p_name), criteria = p_criteria, updated_at = now() where id = p_rule;
   if not found then raise exception 'Esa regla no existe.' using errcode = 'P0002'; end if;
@@ -1037,6 +1051,9 @@ declare v_me uuid := platform.require_view('backlog');
 begin
   if exists (select 1 from platform.priority_rules r where r.id = p_rule and r.builtin) then
     raise exception 'La regla básica no se borra; ajústala.' using errcode = '42501';
+  end if;
+  if exists (select 1 from platform.priority_rules r where r.id = p_rule and r.kind is not null) then
+    raise exception 'Las reglas de reparto de serie no se borran.' using errcode = '42501';
   end if;
   delete from platform.priority_rules where id = p_rule;
   if not found then raise exception 'Esa regla no existe.' using errcode = 'P0002'; end if;

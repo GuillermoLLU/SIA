@@ -16,7 +16,7 @@ export const verMesa = async ({ foto, platform, visto, leerConfig }, { user, acc
     platform.rpc(accessToken, 'platform_my_transfers'),
     platform.rpc(accessToken, 'platform_my_issue_events', { p_since: desdeHace(ahora) }),
   ]);
-  const libres = cola(paraSusOrigenes(issues, user.groups), new Set(cogidas.map((cogida) => cogida.issue_id)), ahora, reglaPorId(reglas, user.rule).criteria);
+  const libres = cola(paraSusOrigenes(issues, user.groups), new Set(cogidas.map((cogida) => cogida.issue_id)), ahora, reglaPorId(reglas, user.rule));
   const mesa = mesaDe(issues, user, cogidas, traspasos);
   return {
     taken,

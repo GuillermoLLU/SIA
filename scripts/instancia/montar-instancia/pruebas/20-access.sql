@@ -317,7 +317,7 @@ select assert_eq(public.platform_claim_next_issue(array['INC1']), 'INC1', 'el ad
 select t_as(:U2);
 select expect_error($$select public.platform_assign_issue('INC3', '00000000-0000-0000-0000-0000000000a1')$$, 'sin la vista Backlog no se asigna');
 select expect_error($$select public.platform_save_rule(null, 'Urgencias', array['severity'])$$, 'ni se crean reglas');
-select assert_eq((select string_agg(name || ':' || builtin, ',') from public.platform_list_rules()), 'Regla básica:true', 'pero sí se ven: la básica, de serie');
+select assert_eq((select string_agg(name || ':' || builtin, ',') from public.platform_list_rules()), 'Regla básica:true,Incidencias entrantes:false,Backlog sin prioridad:false,Backlog básico:false', 'pero sí se ven: la básica y las de reparto, de serie');
 select t_as(:AD);
 select expect_error($$select public.platform_assign_issue('INC3', '00000000-0000-0000-0000-0000000000a2')$$, 'solo a alguien con la vista Issues');
 select expect_error($$select public.platform_assign_issue('INC1', '00000000-0000-0000-0000-0000000000a3')$$, 'una que ya tiene alguien, no');
@@ -369,9 +369,16 @@ select expect_error($$select public.platform_save_rule(null, 'Urgencias', array[
 select expect_error($$select public.platform_save_rule(null, 'Regla básica', array['age'])$$, 'ni con el nombre de otra');
 \set RURG '(select id from public.platform_list_rules() where name = ''Urgencias'')'
 select assert_eq(public.platform_save_rule(null, '  Urgencias  ', array['severity', 'age']) is not null, true, 'crear devuelve el id');
-select assert_eq((select string_agg(name || ':' || array_to_string(criteria, '+'), ',' order by builtin desc, name) from public.platform_list_rules()), 'Regla básica:recent+prio+month+severity+age,Urgencias:severity+age', 'la básica primero y las del equipo detrás, con sus criterios');
+select assert_eq((select string_agg(name || ':' || array_to_string(criteria, '+'), ',' order by builtin desc, name) from public.platform_list_rules() where kind is null), 'Regla básica:recent+prio+month+severity+age,Urgencias:severity+age', 'la básica primero y las del equipo detrás, con sus criterios');
 select assert_eq(public.platform_save_rule(:RURG, 'Urgencias SISU', array['sisu', 'severity', 'age']), :RURG, 'cambiarla devuelve el mismo id');
 select assert_eq((select array_to_string(criteria, '+') from public.platform_list_rules() where name = 'Urgencias SISU'), 'sisu+severity+age', 'y el orden de los criterios se respeta');
+select assert_eq((select string_agg(coalesce(kind, name), ',') from public.platform_list_rules()), 'Regla básica,incoming,backlog-age,backlog-severity,Urgencias SISU', 'la básica, después las de reparto de serie y detrás las del equipo');
+select expect_error($select public.platform_save_rule((select id from public.platform_list_rules() where kind = 'incoming'), 'Entrantes', array['age'])$, 'las de reparto de serie no se cambian');
+select expect_error($select public.platform_save_rule(null, 'Backlog básico', array['age'])$, 'ni se repite su nombre');
+select expect_error($select public.platform_delete_rule((select id from public.platform_list_rules() where kind = 'backlog-age'))$, 'ni se borran');
+select public.platform_save_role(null, 'Entrada', array['links'], (select id from public.platform_list_rules() where kind = 'incoming'));
+select assert_eq((select rule_id from public.platform_list_roles() where name = 'Entrada'), (select id from public.platform_list_rules() where kind = 'incoming'), 'una de reparto se asigna a un rol como las demás');
+select public.platform_delete_role((select id from public.platform_list_roles() where name = 'Entrada'));
 -- la regla de cada rol y de cada persona: el rol la pone, cambiársela a alguien lo deja personalizado
 \set RURG '(select id from public.platform_list_rules() where name = ''Urgencias SISU'')'
 select assert_eq(:RURG is not null, true, 'la regla de las pruebas existe (con su nombre nuevo)');
@@ -395,7 +402,7 @@ select assert_eq((select rule_id from public.platform_list_users() where id = :U
 select public.platform_save_role((select id from public.platform_list_roles() where name = 'Turno'), 'Turno', array['links'], :RURG);
 select expect_error($$select public.platform_delete_rule((select id from public.platform_list_rules() where builtin))$$, 'la básica no se borra');
 select public.platform_delete_rule((select id from public.platform_list_rules() where name = 'Urgencias SISU'));
-select assert_eq((select count(*) from public.platform_list_rules()), 1::bigint, 'borrada: queda la básica');
+select assert_eq((select count(*) from public.platform_list_rules()), 4::bigint, 'borrada: quedan la básica y las de reparto');
 select assert_eq((select rule_id from public.platform_list_roles() where name = 'Turno') is null, true, 'borrar la regla: el rol pasa a la básica');
 select assert_eq((select rule_id from public.platform_list_users() where id = :U2) is null, true, 'y quien la tenía, también');
 select public.platform_delete_role((select id from public.platform_list_roles() where name = 'Turno'));

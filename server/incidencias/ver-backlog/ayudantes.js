@@ -13,6 +13,6 @@ export const verBacklog = async ({ foto, platform }, { user, accessToken }, pedi
     taken,
     rule: regla.id,
     rules: reglas.map(({ id, label }) => ({ id, label })),
-    issues: cola(issues, new Set(cogidas.map((cogida) => cogida.issue_id)), ahora, regla.criteria).map((id) => breve(porId.get(id))),
+    issues: cola(issues, new Set(cogidas.map((cogida) => cogida.issue_id)), ahora, regla).map((id) => breve(porId.get(id))),
   };
 };

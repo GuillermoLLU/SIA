@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { BASICA_FIJA, BORRADO, MARTA, NO_ES_TUYA, NOTA_AJENA, ORIGENES_DE_LAS_CUENTAS, PAULA, REGLA_INEXISTENTE, REGLA_REPETIDA } from './constantes.js';
+import { BASICA_FIJA, BORRADO, MARTA, NO_ES_TUYA, NOTA_AJENA, ORIGENES_DE_LAS_CUENTAS, PAULA, REGLA_INEXISTENTE, REGLA_REPETIDA, REPARTO_FIJO, REPARTO_SIN_BORRAR, REPARTOS_DE_SERIE } from './constantes.js';
 
 const dato = (valor) => ({ statusCode: 200, data: JSON.stringify(valor) });
 
@@ -31,10 +31,13 @@ const desdeMi = (movimiento, yo) => {
 
 export const cogidas = (estado) => dato(estado.cogidas);
 
-export const reglas = (estado) => dato([...estado.reglas].sort((a, b) => Number(b.builtin) - Number(a.builtin) || a.name.localeCompare(b.name)));
+const puestoDeReparto = (regla) => (regla.kind ? REPARTOS_DE_SERIE.findIndex((reparto) => reparto.kind === regla.kind) : REPARTOS_DE_SERIE.length);
+
+export const reglas = (estado) => dato([...estado.reglas].sort((a, b) => Number(b.builtin) - Number(a.builtin) || puestoDeReparto(a) - puestoDeReparto(b) || a.name.localeCompare(b.name)));
 
 export const guardarRegla = (estado, yo, { p_rule: id, p_name: nombre, p_criteria: criterios }) => {
   if (id !== null && !estado.reglas.some((regla) => regla.id === id)) return REGLA_INEXISTENTE;
+  if (estado.reglas.some((regla) => regla.id === id && regla.kind)) return REPARTO_FIJO;
   if (estado.reglas.some((regla) => regla.id !== id && regla.name.toLowerCase() === nombre.toLowerCase())) return REGLA_REPETIDA;
   const nueva = { id: id ?? randomUUID(), name: nombre, criteria: criterios, builtin: estado.reglas.find((regla) => regla.id === id)?.builtin ?? false };
   estado.reglas = [...estado.reglas.filter((regla) => regla.id !== nueva.id), nueva];
@@ -45,6 +48,7 @@ export const borrarRegla = (estado, yo, { p_rule: id }) => {
   const regla = estado.reglas.find((alguna) => alguna.id === id);
   if (!regla) return REGLA_INEXISTENTE;
   if (regla.builtin) return BASICA_FIJA;
+  if (regla.kind) return REPARTO_SIN_BORRAR;
   estado.reglas = estado.reglas.filter((alguna) => alguna !== regla);
   return BORRADO;
 };

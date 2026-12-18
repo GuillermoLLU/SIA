@@ -110,6 +110,10 @@ checks (orden, comprobacion, ok, detalle) as (
     'columnas: ' || (select count(*) from information_schema.columns where table_schema = 'platform' and table_name = 'issue_notes' and column_name in ('visibility', 'tag'))::text || ' de 2 · firmas de añadir: '
       || (select count(*) from api where proname = 'platform_add_issue_note')::text || ' (1 esperada) · con p_visibility: '
       || (select count(*) from api where proname = 'platform_add_issue_note' and pg_get_function_arguments(oid) like '%p_visibility%')::text
+  union all
+  select 19, 'Las reglas de reparto de serie están: entrantes, backlog sin prioridad y backlog básico',
+    (select count(*) from platform.priority_rules where kind in ('incoming', 'backlog-age', 'backlog-severity')) = 3,
+    'de serie: ' || coalesce((select string_agg(kind, ', ' order by kind) from platform.priority_rules where kind is not null), 'ninguna') || ' (3 esperadas)'
 )
 select orden as "#", case when ok then 'OK' else 'FALLO' end as estado, comprobacion, detalle
 from checks order by orden;

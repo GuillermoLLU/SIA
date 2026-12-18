@@ -48,7 +48,7 @@ const lanzarBridge = async (t, usuario, base) => {
   proceso.stderr.on('data', (trozo) => proceso.salida.push(trozo));
   t.after(() => {
     proceso.kill();
-    fs.rmSync(casa, { recursive: true, force: true });
+    fs.rmSync(casa, { recursive: true, force: true, maxRetries: 10 });
   });
   const api = `http://127.0.0.1:${ws + 1}/api`;
   return { api, puerto: ws, casa, proceso, vivo: await esperarBridge(api, proceso) };

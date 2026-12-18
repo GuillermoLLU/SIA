@@ -5,8 +5,8 @@ import { cargarReglas, reglaPorId } from '../reglas.js';
 import { plataformaFalsa } from './ayudantes.js';
 
 test('las reglas vienen de la base, con la sesión de quien pregunta', async () => {
-  const plataforma = plataformaFalsa({ platform_list_rules: [{ id: 'r-basica', name: 'Regla básica', criteria: ['recent'], builtin: true }, { id: 'r-1', name: 'Urgencias', criteria: ['severity'], builtin: null }] });
-  assert.deepEqual(await cargarReglas(plataforma, 'jwt'), [{ id: 'r-basica', label: 'Regla básica', criteria: ['recent'], builtin: true }, { id: 'r-1', label: 'Urgencias', criteria: ['severity'], builtin: false }]);
+  const plataforma = plataformaFalsa({ platform_list_rules: [{ id: 'r-basica', name: 'Regla básica', criteria: ['recent'], builtin: true, kind: null }, { id: 'r-1', name: 'Urgencias', criteria: ['severity'], builtin: null, kind: null }, { id: 'r-2', name: 'Incidencias entrantes', criteria: [], builtin: false, kind: 'incoming' }] });
+  assert.deepEqual(await cargarReglas(plataforma, 'jwt'), [{ id: 'r-basica', label: 'Regla básica', criteria: ['recent'], builtin: true, kind: null }, { id: 'r-1', label: 'Urgencias', criteria: ['severity'], builtin: false, kind: null }, { id: 'r-2', label: 'Incidencias entrantes', criteria: [], builtin: false, kind: 'incoming' }]);
   assert.deepEqual(plataforma.llamadas, [['jwt', 'platform_list_rules', undefined]]);
 });
 

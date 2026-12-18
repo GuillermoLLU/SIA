@@ -1,6 +1,6 @@
 # editar-regla (bridge)
 
-`PUT /api/backlog/rules/:id { name, criteria }`: cambia una regla de priorización, también la básica. Una regla vale con un nombre de hasta 60 caracteres, sin espacios alrededor, y al menos un criterio, todos del catálogo y sin repetir. La base exige además que el nombre no se repita.
+`PUT /api/backlog/rules/:id { name, criteria }`: cambia una regla de priorización, también la básica. Las tres de reparto de serie no se cambian: la base lo rechaza con 403. Una regla vale con un nombre de hasta 60 caracteres, sin espacios alrededor, y al menos un criterio, todos del catálogo y sin repetir. La base exige además que el nombre no se repita.
 
 | Respuesta | Cuándo |
 |---|---|

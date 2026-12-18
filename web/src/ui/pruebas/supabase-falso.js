@@ -64,7 +64,7 @@ supabase.intercept({ path: '/functions/v1/sia-users', method: 'POST', body: acci
 supabase.intercept({ path: '/functions/v1/sia-users', method: 'POST', body: accion('delete') }).reply(borrarPersona).persist();
 supabase.intercept({ path: '/functions/v1/sia-users', method: 'POST', body: accion('set_password') }).reply(200, { ok: true }).persist();
 supabase.intercept({ path: '/rest/v1/rpc/platform_update_user', method: 'POST' }).reply(cambiarPersona).persist();
-const reglas = new Map([[REGLA_DE_SERIE.id, REGLA_DE_SERIE]]);
+const reglas = new Map([REGLA_DE_SERIE, ...JSON.parse(process.env.SIA_E2E_REGLAS ?? '[]')].map((regla) => [regla.id, regla]));
 const guardarRegla = (opciones) => {
   const { p_rule: id, p_name: nombre, p_criteria: criterios } = JSON.parse(opciones.body);
   const regla = { ...reglas.get(id), id: id ?? randomUUID(), name: nombre, criteria: criterios };

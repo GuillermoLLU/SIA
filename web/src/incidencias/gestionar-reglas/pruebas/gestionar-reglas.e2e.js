@@ -4,7 +4,7 @@ import { abrirSia } from '../../../ui/pruebas/ayudantes-e2e.js';
 import { conMarca } from '../../../ui/pruebas/ayudantes-marcas.js';
 import { E2E, REGLA_DE_SERIE } from '../../../ui/pruebas/constantes.js';
 import { abrirPriorizacion, contar, reglasDe } from './ayudantes-e2e.js';
-import { ERROR_DEL_NOMBRE, NOMBRE_DE_60, NOMBRE_LARGO, QUIEN_REPARTE, SIN_CRITERIOS } from './constantes.js';
+import { DE_REPARTO, ERROR_DEL_NOMBRE, NOMBRE_DE_60, NOMBRE_LARGO, QUIEN_REPARTE, SIN_CRITERIOS } from './constantes.js';
 
 test('en Configuración → Priorización se crea una regla: de 61 caracteres o sin criterios se rechaza con su motivo y sin cortar lo escrito; de 60 y de 1 se crea, con doble clic una sola vez', E2E, async (t) => {
   const { pagina, pedir, errores } = await abrirSia(t, { usuario: QUIEN_REPARTE });
@@ -47,5 +47,15 @@ test('una regla se reordena arrastrando y se guarda; se borra tras confirmarlo, 
   assert.deepEqual(await reglasDe(pedir), [[REGLA_DE_SERIE.name, REGLA_DE_SERIE.criteria]]);
   assert.equal(bajas.length, 1);
   assert.equal(await pagina.locator(conMarca('dialogo')).isHidden(), true);
+  assert.deepEqual(errores, []);
+});
+
+test('una regla de reparto de serie se ve sin editarla: ni nombre, ni criterios que mover, ni guardar, ni borrar', E2E, async (t) => {
+  const { pagina, errores } = await abrirSia(t, { usuario: QUIEN_REPARTE, entorno: () => ({ SIA_E2E_REGLAS: JSON.stringify([DE_REPARTO]) }) });
+  await abrirPriorizacion(pagina);
+  await pagina.click(`${conMarca('regla')}[data-rule="${DE_REPARTO.id}"]`);
+  await pagina.waitForSelector(conMarca('regla-de-reparto'));
+  assert.deepEqual(await Promise.all(['[data-name]', '[data-save]', '[data-delete]', '[data-discard]', '.pr-chip.act'].map((selector) => pagina.locator(selector).count())), [0, 0, 0, 0, 0]);
+  assert.equal(await pagina.locator(`${conMarca('orden-del-reparto')} li`).count(), 2);
   assert.deepEqual(errores, []);
 });

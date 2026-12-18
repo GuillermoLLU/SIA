@@ -1,6 +1,6 @@
 # coger-siguiente (bridge)
 
-`POST /api/issues/next`: «Asignar siguiente issue». Calcula la cola de quien llama, lo libre de sus orígenes (Asignada, sin responsable en Remedy y sin coger en SIA) en el orden de su regla (la de su rol o la suya; sin ninguna, la básica), y manda a la base las 500 primeras: la base se queda con la primera que nadie tenga, de una vez, así que dos personas nunca se llevan la misma. Con 5 en curso no coge otra.
+`POST /api/issues/next`: «Asignar siguiente issue». Calcula la cola de quien llama, lo libre de sus orígenes (Asignada, sin responsable en Remedy y sin coger en SIA) en el orden de su regla (la de su rol o la suya; sin ninguna, la básica; si es de reparto de serie, solo con las que entran en ella, dentro o fuera de SLA), y manda a la base las 500 primeras: la base se queda con la primera que nadie tenga, de una vez, así que dos personas nunca se llevan la misma. Con 5 en curso no coge otra.
 
 | Respuesta | Cuándo |
 |---|---|

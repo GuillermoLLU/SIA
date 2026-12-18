@@ -16,3 +16,6 @@ export const NOMBRE_DE_60 = `Urgencias ${'x'.repeat(50)}`;
 export const ERROR_DEL_NOMBRE = 'El nombre no puede pasar de 60 caracteres.';
 export const SIN_CRITERIOS = 'Añade al menos un criterio.';
 export const QUIEN_REPARTE = { id: 'u-e2e', email: 'e2e@sia.test', name: 'Elena', views: ['backlog'] };
+export const ENTRANTES = { id: 'e1', label: 'Incidencias <entrantes>', criteria: [], builtin: false, kind: 'incoming' };
+export const BACKLOG_BASICO = { id: 'e3', label: 'Backlog básico', criteria: [], builtin: false, kind: 'backlog-severity' };
+export const DE_REPARTO = { id: '00000000-0000-4000-8000-0000000000e1', name: 'Incidencias entrantes', criteria: [], builtin: false, kind: 'incoming' };

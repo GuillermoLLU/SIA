@@ -6,7 +6,7 @@ import path from 'node:path';
 import { haceDias, issueDeRevision, minutoDe, ponerFotoDeRevision } from '../ayudantes-foto.js';
 import { nuevasCuentas } from '../ayudantes.js';
 import { conSesiones } from './ayudantes.js';
-import { AHORA_DE_REVISION, ELENA_ID, LUIS_ID, MARTA_ID, PAULA_ID, REGLA_DE_SERIE } from './constantes.js';
+import { AHORA_DE_REVISION, ELENA_ID, ENTRANTES_ID, LUIS_ID, MARTA_ID, PAULA_ID, REGLA_DE_SERIE, REPARTOS } from './constantes.js';
 
 test('la hora al minuto, como en la foto de Remedy', () => assert.deepEqual([minutoDe(new Date('2026-01-02T03:04:59')), haceDias(AHORA_DE_REVISION, 1), haceDias(AHORA_DE_REVISION, 0, 10)], ['2026-01-02 03:04', '2026-12-02 09:00', '2026-12-03 09:50']));
 
@@ -35,17 +35,19 @@ test('lo cogido de serie: siete de Elena y tres de Marta, que no entra', async (
 
 test('el equipo de Issues: quien tiene la vista, con los dos orígenes, y Marta y Paula, con los suyos', async () => assert.deepEqual((await (await conSesiones(nuevasCuentas())).comoElena('platform_issue_teammates')).cuerpo, [{ id: ELENA_ID, name: 'Elena', groups: ['SGA', 'SISU'] }, { id: MARTA_ID, name: 'Marta', groups: ['SGA', 'SISU'] }, { id: PAULA_ID, name: 'Paula', groups: ['SGA'] }]));
 
-test('las reglas: la básica primero; se crean, se cambian y se borran, sin repetir nombre ni tocar la básica', async () => {
+test('las reglas: la básica primero y las de reparto detrás; se crean, se cambian y se borran, sin repetir nombre ni tocar las de serie', async () => {
   const { comoElena } = await conSesiones(nuevasCuentas());
-  assert.deepEqual((await comoElena('platform_list_rules')).cuerpo, [REGLA_DE_SERIE]);
+  const lista = (await comoElena('platform_list_rules')).cuerpo;
+  assert.deepEqual([lista[0], lista.slice(1).map(({ name, kind }) => [name, kind])], [REGLA_DE_SERIE, REPARTOS]);
   const { cuerpo: id } = await comoElena('platform_save_rule', { p_rule: null, p_name: 'Antiguas', p_criteria: ['age'] });
-  assert.deepEqual([(await comoElena('platform_save_rule', { p_rule: null, p_name: 'Altas', p_criteria: ['high'] })).status, (await comoElena('platform_list_rules')).cuerpo.map(({ name }) => name)], [200, ['Regla básica', 'Altas', 'Antiguas']]);
+  assert.deepEqual([(await comoElena('platform_save_rule', { p_rule: null, p_name: 'Altas', p_criteria: ['high'] })).status, (await comoElena('platform_list_rules')).cuerpo.map(({ name }) => name)], [200, ['Regla básica', ...REPARTOS.map(([nombre]) => nombre), 'Altas', 'Antiguas']]);
   assert.deepEqual(await comoElena('platform_save_rule', { p_rule: null, p_name: 'antiguas', p_criteria: ['age'] }), { status: 409, cuerpo: { code: '23505', message: 'Ya hay una regla con ese nombre.' } });
   assert.deepEqual(await comoElena('platform_save_rule', { p_rule: MARTA_ID, p_name: 'Otra', p_criteria: ['age'] }), { status: 404, cuerpo: { code: 'P0002', message: 'Esa regla no existe.' } });
   assert.deepEqual([await comoElena('platform_save_rule', { p_rule: id, p_name: 'Antiguas primero', p_criteria: ['age', 'prio'] }), (await comoElena('platform_list_rules')).cuerpo.at(-1)], [{ status: 200, cuerpo: id }, { id, name: 'Antiguas primero', criteria: ['age', 'prio'], builtin: false }]);
   assert.deepEqual(await comoElena('platform_save_rule', { p_rule: REGLA_DE_SERIE.id, p_name: 'Regla básica', p_criteria: ['age'] }), { status: 200, cuerpo: REGLA_DE_SERIE.id });
   assert.deepEqual([await comoElena('platform_delete_rule', { p_rule: REGLA_DE_SERIE.id }), await comoElena('platform_delete_rule', { p_rule: MARTA_ID })], [{ status: 403, cuerpo: { code: '42501', message: 'La regla básica no se borra.' } }, { status: 404, cuerpo: { code: 'P0002', message: 'Esa regla no existe.' } }]);
-  assert.deepEqual([(await comoElena('platform_delete_rule', { p_rule: id })).status, (await comoElena('platform_list_rules')).cuerpo.map(({ name, builtin }) => [name, builtin])], [204, [['Regla básica', true], ['Altas', false]]]);
+  assert.deepEqual([(await comoElena('platform_delete_rule', { p_rule: id })).status, (await comoElena('platform_list_rules')).cuerpo.map(({ name, builtin }) => [name, builtin])], [204, [['Regla básica', true], ...REPARTOS.map(([nombre]) => [nombre, false]), ['Altas', false]]]);
+  assert.deepEqual([await comoElena('platform_save_rule', { p_rule: ENTRANTES_ID, p_name: 'Entrantes', p_criteria: ['age'] }), await comoElena('platform_delete_rule', { p_rule: ENTRANTES_ID })], [{ status: 403, cuerpo: { code: '42501', message: 'Las reglas de reparto de serie no se cambian.' } }, { status: 403, cuerpo: { code: '42501', message: 'Las reglas de reparto de serie no se borran.' } }]);
 });
 
 test('de serie, Marta le ha traspasado a Elena una de las que lleva, con su motivo y su hora', async () => {

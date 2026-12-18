@@ -10,6 +10,6 @@ export const cogerSiguiente = async ({ foto, platform }, { user, accessToken }, 
   const { issues } = foto.leer();
   const [cogidas, reglas] = await Promise.all([platform.rpc(accessToken, 'platform_issue_claims'), cargarReglas(platform, accessToken)]);
   if (!puedeCoger(issues.filter((issue) => esMia(issue, user, cogidas)))) throw conEstado(409, TOPE);
-  const candidatas = cola(paraSusOrigenes(issues, user.groups), new Set(cogidas.map((cogida) => cogida.issue_id)), ahora, reglaPorId(reglas, user.rule).criteria);
+  const candidatas = cola(paraSusOrigenes(issues, user.groups), new Set(cogidas.map((cogida) => cogida.issue_id)), ahora, reglaPorId(reglas, user.rule));
   return (await platform.rpc(accessToken, 'platform_claim_next_issue', { p_candidates: candidatasDe(candidatas) })) || null;
 };

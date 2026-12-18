@@ -1,6 +1,6 @@
 # borrar-regla (bridge)
 
-`DELETE /api/backlog/rules/:id`: borra una regla de priorización. La base no deja borrar la básica, y quien la tenía pasa a la básica.
+`DELETE /api/backlog/rules/:id`: borra una regla de priorización. La base no deja borrar la básica ni las tres de reparto de serie, y quien tenía la borrada pasa a la básica.
 
 | Respuesta | Cuándo |
 |---|---|

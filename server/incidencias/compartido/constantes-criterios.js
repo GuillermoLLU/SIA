@@ -1,4 +1,5 @@
 import { lasAntiguas, lasDe, lasDeSga, lasDeSisu, lasPriorizadas, lasRecientes, porCriticidad, porMesDeAlta } from './ayudantes-criterios.js';
+import { dentroDeSla, fueraDeSla, porVencimiento } from './ayudantes-sla.js';
 
 export const CRITERIOS = [
   { id: 'recent', label: 'Mes en curso o anterior, antes que lo atrasado', cmp: lasRecientes },
@@ -17,3 +18,9 @@ export const CRITERIOS = [
 export const CRITERIO_POR_ID = new Map(CRITERIOS.map((criterio) => [criterio.id, criterio]));
 
 export const REGLA_BASICA = { id: 'basic', label: 'Regla básica', criteria: ['recent', 'prio', 'month', 'severity', 'age'], builtin: true };
+
+export const REPARTOS = new Map([
+  ['incoming', { entra: dentroDeSla, orden: [lasPriorizadas, porVencimiento] }],
+  ['backlog-age', { entra: fueraDeSla, orden: [lasPriorizadas, lasAntiguas] }],
+  ['backlog-severity', { entra: fueraDeSla, orden: [lasPriorizadas, porCriticidad, lasAntiguas] }],
+]);

@@ -1,6 +1,6 @@
 # listar-reglas-de-priorizacion (bridge)
 
-`GET /api/backlog/rules`: el catálogo de criterios, con su texto, y las reglas de priorización con los suyos: la básica primero (si la base aún no la tiene, la de serie) y, detrás, las del equipo por nombre. Lo usan el Backlog y Configuración → Priorización.
+`GET /api/backlog/rules`: el catálogo de criterios, con su texto, y las reglas de priorización con los suyos: la básica primero (si la base aún no la tiene, la de serie), después las tres de reparto de serie (Incidencias entrantes, Backlog sin prioridad y Backlog básico, con su tipo en `kind` y sin criterios) y, detrás, las del equipo por nombre. Lo usan el Backlog y Configuración → Priorización.
 
 | Respuesta | Cuándo |
 |---|---|

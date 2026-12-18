@@ -13,3 +13,6 @@ export const BORRADOR_NO_VALIDO = 'El borrador no es válido.';
 export const SIN_BORRADORES = 'La BBDD local de borradores no está disponible.';
 export const NO_SE_GUARDA = 'No se ha podido guardar en la BBDD local de borradores.';
 export const NO_ENCONTRADO = 'no encontrado';
+export const HORA = 3_600_000;
+export const PLAZO_EN_HORAS = { CRITICAL: 10, HIGH: 36 };
+export const PLAZO_DEL_RESTO = 85;

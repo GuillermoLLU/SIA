@@ -1,6 +1,6 @@
 # ver-backlog (bridge)
 
-`GET /api/backlog?rule=<id>`: el Backlog del equipo. Lo que nadie tiene (Asignada, sin responsable en Remedy y sin coger en SIA), solo de los orígenes de quien mira (sin ese conocimiento, ni se ve), en el orden en que la regla pedida lo iría repartiendo (la básica si no se pide o ya no existe), en breve, con la hora de la foto, la regla con la que se ordena y las reglas que hay. La prioridad de una issue es la etiqueta PRIO de Remedy: SIA no lleva una lista propia.
+`GET /api/backlog?rule=<id>`: el Backlog del equipo. Lo que nadie tiene (Asignada, sin responsable en Remedy y sin coger en SIA), solo de los orígenes de quien mira (sin ese conocimiento, ni se ve), en el orden en que la regla pedida lo iría repartiendo (la básica si no se pide o ya no existe; si es de reparto de serie, solo lo que entra en ella, dentro o fuera de SLA), en breve, con la hora de la foto, la regla con la que se ordena y las reglas que hay. La prioridad de una issue es la etiqueta PRIO de Remedy: SIA no lleva una lista propia.
 
 | Respuesta | Cuándo |
 |---|---|
