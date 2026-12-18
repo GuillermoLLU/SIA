@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import { randomInt } from 'node:crypto';
+import { once } from 'node:events';
 import fs from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
@@ -43,11 +44,13 @@ const lanzarBridge = async (t, usuario, base) => {
     env: { ...process.env, ...PLATAFORMA, HOME: casa, USERPROFILE: casa, SIA_WORKSPACE: path.join(casa, 'workspace'), SIA_PORT: String(ws), SIA_E2E_USUARIO: JSON.stringify(usuario), SIA_E2E_CLAVE: CREDENCIALES.password, SIA_E2E_ROLES: JSON.stringify(base.roles ?? []), SIA_E2E_REGLAS: JSON.stringify(base.reglas ?? []), SIA_E2E_BASE: JSON.stringify(base.base ?? null), ...base.entorno?.(casa) },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
+  const fin = once(proceso, 'exit');
   proceso.salida = [];
   proceso.stdout.on('data', (trozo) => proceso.salida.push(trozo));
   proceso.stderr.on('data', (trozo) => proceso.salida.push(trozo));
-  t.after(() => {
+  t.after(async () => {
     proceso.kill();
+    await fin;
     fs.rmSync(casa, { recursive: true, force: true });
   });
   const api = `http://127.0.0.1:${ws + 1}/api`;

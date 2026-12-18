@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calidadDe, esBreve, categoriasQueCasan, corta, dejaElInforme, etiquetaDeCategoria, etiquetaDeImagen, faltaEnElPaso, fasesPara, imagenesDelTexto, localCorta, pasoDondeSeguir, pesoDe, resumenDe, saludo, sinImagen } from '../ayudantes-reglas.js';
+import { calidadDe, esBreve, categoriasQueCasan, corta, dejaElInforme, etiquetaDeCategoria, etiquetaDeImagen, faltaElMotivo, faltaEnElPaso, sigueSugerida, fasesPara, imagenesDelTexto, localCorta, pasoDondeSeguir, pesoDe, resumenDe, saludo, sinImagen } from '../ayudantes-reglas.js';
 import { CATEGORIAS, COMPLETO, COMPROBADO, CON_RESOLUCION, IMAGENES, MITAD } from './constantes.js';
 
 test('lo que falta para salir de cada paso: el primer campo vacío o solo con espacios; el informe pide la categoría', () => {
@@ -99,3 +99,26 @@ test('el saludo, por idioma y hora', () => {
   assert.deepEqual([0, 13, 14, 20, 21, 23].map((hora) => saludo('es', hora)), ['Buenos días:', 'Buenos días:', 'Buenas tardes:', 'Buenas tardes:', 'Buenas noches:', 'Buenas noches:']);
   assert.deepEqual([11, 12, 17, 18, 23].map((hora) => saludo('en', hora)), ['Good morning,', 'Good afternoon,', 'Good afternoon,', 'Good evening,', 'Good evening,']);
 });
+
+for (const [valores, falta] of [
+  [{ category: 'NO ANALIZADA', unanalyzed: 'sin-logs' }, false],
+  [{ category: 'NO ANALIZADA', unanalyzed: '' }, true],
+  [{ category: 'NO ANALIZADA', unanalyzed: '   ' }, true],
+  [{ category: 'NO ANALIZADA' }, true],
+  [{ category: 'BBDD' }, false],
+  [{ category: 'no analizada' }, false],
+  [{}, false],
+]) {
+  test(`${JSON.stringify(valores)}: ${falta ? 'falta' : 'no falta'} por qué no se analizó`, () => assert.equal(faltaElMotivo(valores), falta));
+}
+
+for (const [guardado, sigue] of [
+  [{ category: 'BBDD', suggested: 'BBDD' }, true],
+  [{ category: 'BBDD', suggested: 'HOST' }, false],
+  [{ category: '', suggested: '' }, false],
+  [{ category: 'BBDD' }, false],
+  [null, false],
+  [undefined, false],
+]) {
+  test(`${JSON.stringify(guardado)}: ${sigue ? 'sigue' : 'no sigue'} siendo la sugerida`, () => assert.equal(sigueSugerida(guardado), sigue));
+}

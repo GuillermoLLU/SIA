@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ponerFotoDeRevision } from './ayudantes-foto.js';
-import { AUN_NO, COPILOT_FALSO, FORMA_PUERTO, PLATAFORMA, PROYECTOS_DE_ELENA, PUERTOS_BRIDGE, PUERTO_MAXIMO, PUERTO_MINIMO, RAIZ, ROL_ADMIN, SENALES, SIN_BRIDGE, SONDEOS_BRIDGE, SONDEO_MS, SUPABASE_FALSO, TODAS_LAS_VISTAS, USO, VITE, WEB } from './constantes.js';
+import { AUN_NO, COPILOT_FALSO, FORMA_PUERTO, ORDEN_DE_SALIR, PLATAFORMA, PROYECTOS_DE_ELENA, PUERTOS_BRIDGE, PUERTO_MAXIMO, PUERTO_MINIMO, RAIZ, ROL_ADMIN, SENALES, SIN_BRIDGE, SONDEOS_BRIDGE, SONDEO_MS, SUPABASE_FALSO, TODAS_LAS_VISTAS, USO, VITE, WEB } from './constantes.js';
 
 const clave = () => crypto.randomBytes(9).toString('base64url');
 
@@ -57,7 +57,11 @@ export const arrancarBridge = (ws, cuentas, limpiezas) => {
     env: { ...process.env, PATH: `${copilotFalso}${path.delimiter}${process.env.PATH}`, HOME: casa, USERPROFILE: casa, SIA_WORKSPACE: casa, SIA_PORT: String(ws), SIA_PLATFORM_URL: PLATAFORMA, SIA_REVISION_CUENTAS: JSON.stringify(cuentas) },
     stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
   });
-  limpiezas.push(() => bridge.kill());
+  const fin = new Promise((listo) => bridge.once('exit', listo));
+  limpiezas.push(() => {
+    bridge.kill();
+    return fin;
+  });
   return bridge;
 };
 
@@ -84,16 +88,36 @@ export const servirWeb = async (puerto, ws, limpiezas) => {
   const { build, preview } = await import(VITE);
   const destino = carpetaTemporal('sia-revision-web-', limpiezas);
   await build({ root: WEB, build: { outDir: destino } });
+  const finesDeLaEntrada = process.stdin.listeners('end');
   const servidor = await preview({
     root: WEB,
     build: { outDir: destino },
     preview: { host: 'localhost', port: puerto, strictPort: true, proxy: { '/api': `http://127.0.0.1:${ws + 1}`, '^/\\?a=': `ws://127.0.0.1:${ws}` } },
   });
+  sinCerrarAlAcabarLaEntrada(finesDeLaEntrada);
   limpiezas.push(() => servidor.close());
+};
+
+export const sinCerrarAlAcabarLaEntrada = (antes) => {
+  for (const oyente of process.stdin.listeners('end')) if (!antes.includes(oyente)) process.stdin.off('end', oyente);
 };
 
 export const salirConSenales = (cerrar) => {
   for (const senal of SENALES) process.on(senal, () => cerrar().then(() => process.exit(0)));
+};
+
+export const pideSalir = (leido) => leido.split('\n').some((linea) => linea.trim() === ORDEN_DE_SALIR);
+
+export const salirAlPedirlo = (cerrar) => {
+  let leido = '';
+  const alLeer = (trozo) => {
+    leido += trozo;
+    if (!pideSalir(leido)) return;
+    process.stdin.off('data', alLeer);
+    cerrar().then(() => process.exit(0));
+  };
+  process.stdin.on('data', alLeer);
+  process.stdin.resume();
 };
 
 const rama = () => procesos.execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: RAIZ, encoding: 'utf8' }).trim();

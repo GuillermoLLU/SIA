@@ -6,3 +6,5 @@ export const quienLaTiene = (cogidas, id) => {
 };
 
 export const delMismoCentro = (issues, issue) => (issue.center ? issues.filter((otra) => otra.center === issue.center && otra.id !== issue.id).map(breve) : []);
+
+export const cierreDe = ([fila]) => (fila ? { category: fila.category, by: fila.author_name, at: fila.closed_at } : null);

@@ -1,6 +1,7 @@
 import { pickClick } from '../../ui/picker.js';
 import { categoriasQueCasan, etiquetaDeCategoria } from './ayudantes-reglas.js';
-import { FORMULARIO } from './constantes.js';
+import { callarLaSugerencia } from './ayudantes-sugerencia.js';
+import { FORMULARIO, SIN_ANALIZAR } from './constantes.js';
 
 const pintarBusqueda = (f, visibles) => {
   const caja = f.querySelector('[data-cats]');
@@ -19,16 +20,28 @@ const reiniciarLista = (f) => {
   f.querySelector('[data-cats] .rv-catbox-none').hidden = true;
 };
 
+const mostrarLosMotivos = (f) => {
+  const motivos = f.querySelector('[data-unanalyzed]');
+  const tocan = f.elements.category.value === SIN_ANALIZAR;
+  motivos.hidden = !tocan;
+  motivos.disabled = !tocan;
+  if (!tocan) motivos.querySelectorAll('input').forEach((opcion) => { opcion.checked = false; });
+};
+
 export const alBuscarCategoria = (r, evento) => {
   if (!evento.target.matches(`${FORMULARIO} [data-cat-search]`)) return;
   const f = evento.target.form;
   f.elements.category.value = '';
+  callarLaSugerencia(f);
+  mostrarLosMotivos(f);
   pintarBusqueda(f, categoriasQueCasan(r.categorias, evento.target.value));
 };
 
 export const alElegirCategoria = (r, evento) => {
   if (!evento.target.matches(`${FORMULARIO} [name="category"]`)) return;
   asentarCategoria(r, evento.target.form);
+  callarLaSugerencia(evento.target.form);
+  mostrarLosMotivos(evento.target.form);
   reiniciarLista(evento.target.form);
 };
 

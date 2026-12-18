@@ -7,7 +7,7 @@ export const procesoFalso = () => {
   return Object.assign(proceso, {
     escrito,
     muertes: 0,
-    stdin: Object.assign(new EventEmitter(), { write: (texto) => escrito.push(texto) }),
+    stdin: Object.assign(new EventEmitter(), { write: (texto) => escrito.push(texto), end: (texto) => escrito.push(texto) }),
     stdout: new EventEmitter(),
     stderr: new EventEmitter(),
     kill: () => {

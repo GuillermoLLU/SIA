@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { comprobarRevision, copilotDeLaRevision, cuentasDe, hastaQueDiga, lanzarRevision, libreOtraVez, puertoLibre, terminado } from './ayudantes.js';
 import { COPILOT_FALSO, ESPERA_MS, LENTA, ORDEN, REVISION_BUENA, USO } from './constantes.js';
 
-test('npm run revision -- <puerto> sirve SIA por ese puerto con las dos cuentas y SIGTERM lo cierra todo', LENTA, async (t) => {
+test('npm run revision -- <puerto> sirve SIA por ese puerto con las dos cuentas y, al escribirle salir, lo cierra todo y sale con 0', LENTA, async (t) => {
   const puerto = await puertoLibre();
   const proceso = lanzarRevision(t, ORDEN, puerto);
   const salida = await hastaQueDiga(proceso, /luis@sia\.test/, ESPERA_MS);
@@ -11,7 +11,7 @@ test('npm run revision -- <puerto> sirve SIA por ese puerto con las dos cuentas 
   const cuentas = cuentasDe(salida);
   const revision = await comprobarRevision(puerto, [{ email: 'elena@sia.test', password: cuentas['elena@sia.test'] }, { email: 'luis@sia.test', password: cuentas['luis@sia.test'] }]);
   assert.deepEqual(revision, REVISION_BUENA);
-  proceso.kill('SIGTERM');
+  proceso.stdin.write('salir\n');
   assert.equal(await terminado(proceso), 0);
   assert.equal(await libreOtraVez(puerto), true);
 });

@@ -11,6 +11,8 @@ const migrar = (db) => {
   if (version < 3) db.exec('ALTER TABLE resolve_drafts ADD COLUMN step INTEGER; PRAGMA user_version = 3;');
   if (version < 4 && conAdjuntoUnico(db)) db.exec(PASAR_EL_ADJUNTO);
   if (version < 5) db.exec('ALTER TABLE resolve_drafts ADD COLUMN category TEXT; PRAGMA user_version = 5;');
+  if (version < 6) db.exec('ALTER TABLE resolve_drafts ADD COLUMN unanalyzed TEXT; PRAGMA user_version = 6;');
+  if (version < 7) db.exec('ALTER TABLE resolve_drafts ADD COLUMN suggested TEXT; ALTER TABLE resolve_drafts ADD COLUMN why TEXT; PRAGMA user_version = 7;');
 };
 
 export const prepararBorradores = (fichero) => {

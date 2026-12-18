@@ -1,6 +1,6 @@
 # anotar-issue (bridge)
 
-`POST /api/issues/:id/notes { body, visibility?, tag? }`: añade una nota del equipo a una issue y da su id. El texto es obligatorio, va sin espacios alrededor y admite hasta 4000 caracteres; la visibilidad es privada (solo quien la escribe), interna (todo Issues; la de serie) o pública (también el centro, cuando SIA envíe por SIGLO; hasta entonces se queda en SIA); y la etiqueta del método, opcional, una de las del equipo (`SITUACION INICIAL`, `ANTECEDENTES`, `ANALISIS`, `DIAGNOSTICO`, `ACT`, `INF`, `ESCALADO`, `CALLOK`, `CALLKO`, `SERVREST` y `RESOLUCION`).
+`POST /api/issues/:id/notes { body, visibility?, tag? }`: añade una nota del equipo a una issue y da su id. El texto es obligatorio, va sin espacios alrededor y admite hasta 4000 caracteres; la visibilidad es privada (solo quien la escribe), interna (todo Issues; la de serie) o pública (también el centro, cuando SIA envíe por SIGLO; hasta entonces se queda en SIA); y la etiqueta del método, opcional, una de las del equipo (`SITUACION INICIAL`, `MAJOR INCIDENT`, `RECURRENCIA`, `ANTECEDENTES`, `ANALISIS`, `DIAGNOSTICO`, `ACT`, `INF`, `ESCALADO`, `CALLOK`, `CALLKO`, `SERVREST` y `RESOLUCION`).
 
 | Respuesta | Cuándo |
 |---|---|

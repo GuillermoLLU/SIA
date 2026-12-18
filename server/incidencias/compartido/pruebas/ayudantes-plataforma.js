@@ -10,6 +10,11 @@ const respuestasDe = (datos) => {
     platform_my_issue_events: () => estado.misMovimientos,
     platform_issue_events: ({ p_issue }) => estado.movimientos.filter((movimiento) => movimiento.issue_id === p_issue),
     platform_issue_notes: ({ p_issue }) => estado.notas.filter((nota) => nota.issue_id === p_issue),
+    platform_issue_closing: ({ p_issue }) => estado.cierres.filter((cierre) => cierre.issue_id === p_issue),
+    platform_close_issue: ({ p_issue, p_category }) => {
+      estado.cierres = [...estado.cierres.filter((cierre) => cierre.issue_id !== p_issue), { issue_id: p_issue, category: p_category, author_name: null, closed_at: new Date().toISOString() }];
+      return null;
+    },
     platform_issue_teammates: () => estado.companeros,
     platform_claim_next_issue: ({ p_candidates }) => p_candidates[0] ?? null,
     platform_release_issue: () => null,

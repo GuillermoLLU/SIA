@@ -42,12 +42,16 @@ const abreSocket = (puerto, token) => new Promise((listo) => {
 });
 
 export const lanzarRevision = (t, orden, puerto) => {
-  const proceso = spawn(process.execPath, [orden, ...(puerto === undefined ? [] : [String(puerto)])], { stdio: ['ignore', 'pipe', 'pipe'] });
+  const proceso = spawn(process.execPath, [orden, ...(puerto === undefined ? [] : [String(puerto)])], { stdio: ['pipe', 'pipe', 'pipe'] });
   proceso.salida = '';
   proceso.errores = '';
   proceso.stdout.on('data', (trozo) => { proceso.salida += trozo; });
   proceso.stderr.on('data', (trozo) => { proceso.errores += trozo; });
-  t.after(() => proceso.kill('SIGTERM'));
+  const fin = new Promise((listo) => proceso.once('exit', listo));
+  t.after(async () => {
+    if (proceso.exitCode === null && proceso.signalCode === null) proceso.stdin.write('salir\n');
+    await fin;
+  });
   return proceso;
 };
 
@@ -207,7 +211,7 @@ export const copilotDeLaRevision = async (puerto, email, password) => {
 
 export const bridgeLanzado = (t, arrancar) => {
   const limpiezas = [];
-  const lanzamiento = t.mock.method(procesos, 'spawn', () => ({ kill: () => {} }));
+  const lanzamiento = t.mock.method(procesos, 'spawn', () => Object.assign(new EventEmitter(), { kill: () => {} }));
   arrancar(1, [], limpiezas);
   const [, , { env }] = lanzamiento.mock.calls[0].arguments;
   const carpeta = env.PATH.split(path.delimiter)[0];

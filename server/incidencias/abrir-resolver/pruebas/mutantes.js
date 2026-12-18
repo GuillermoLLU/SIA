@@ -42,4 +42,5 @@ export const MUTANTES = [
   { fichero: '../ayudantes-comprobar.js', busca: 'ultimas.resolution ', cambia: 'null ', pruebas: ['./comprobar.test.js'] },
   { fichero: '../ayudantes-comprobar.js', busca: 'issue.vendorTicket ', cambia: 'null ', pruebas: ['./comprobar.test.js'] },
   { fichero: '../ayudantes-comprobar.js', busca: ' ({ key, ', cambia: ' ({ key: null, ', pruebas: ['./comprobar.test.js'] },
+  { fichero: '../ayudantes-comprobar.js', busca: 'conLasDelEquipo(issue.worklog, delEquipo)', cambia: 'issue.worklog', pruebas: ['./comprobar.test.js'] },
 ];

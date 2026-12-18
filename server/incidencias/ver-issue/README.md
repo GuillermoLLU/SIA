@@ -1,6 +1,6 @@
 # ver-issue (bridge)
 
-`GET /api/issues/:id`: una issue de la foto entera, con quién la tiene en SIA (`claimedBy`), las demás de su centro en breve (`sameCenter`) y su seguimiento en SIA (`timeline`: sus movimientos y las notas del equipo por orden, con el motivo de cada traspaso dentro de su movimiento; un motivo sin su movimiento, de otra hora u otra persona, se queda como nota).
+`GET /api/issues/:id`: una issue de la foto entera, con quién la tiene en SIA (`claimedBy`), la categoría de cierre confirmada al resolverla en SIA, con quién y cuándo (`closing`: `{ category, by, at }`, o `null` si no se ha resuelto en SIA), las demás de su centro en breve (`sameCenter`) y su seguimiento en SIA (`timeline`: sus movimientos y las notas del equipo por orden, con el motivo de cada traspaso dentro de su movimiento; un motivo sin su movimiento, de otra hora u otra persona, se queda como nota).
 
 | Respuesta | Cuándo |
 |---|---|
@@ -16,7 +16,7 @@
 
 ## De qué depende
 
-- La base de la instancia (`platform_issue_claims`, `platform_issue_events` y `platform_issue_notes`), por el cliente que le pasa la composición, con el JWT de quien llama.
+- La base de la instancia (`platform_issue_claims`, `platform_issue_events`, `platform_issue_notes` y `platform_issue_closing`), por el cliente que le pasa la composición, con el JWT de quien llama.
 - Compartido de incidencias: la foto (`compartido/foto.js`, `crearFoto`, que le da la composición), la forma del id y los avisos (`compartido/constantes.js`) y lo de una fila (`compartido/breve.js`).
 - Compartido global: `shared/http.js` (`json` y `failed`).
 - Compartido de incidencias, solo en las pruebas: `compartido/pruebas/ayudantes.js` (`fotoCon`, `fotoFija`, `issue`, `plataformaFalsa`, `servirComo`), `compartido/pruebas/constantes.js` (`LUIS`) y el arnés de sus e2e (`compartido/pruebas/ayudantes-e2e.js`: `abrirConIncidencias`, que arranca el bridge con la foto y la instancia falsa de las issues, `plataforma-falsa.js`).

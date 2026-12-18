@@ -1,29 +1,47 @@
 import { esc } from '../../ui/html.js';
 import { loaderHtml } from '../../ui/loader.js';
-import { etiquetaDeCategoria, fasesPara, pesoDe, resumenDe, saludo } from './ayudantes-reglas.js';
+import { etiquetaDeCategoria, fasesPara, pesoDe, resumenDe, saludo, sigueSugerida } from './ayudantes-reglas.js';
 import { DESHACER, FICHERO, IMAGEN, PDF, ZIP } from './constantes-iconos.js';
-import { ESTILO_DEL_PDF, FASES_DE_CIERRE, IDIOMAS, RELLENO, TEXTOS_DEL_INFORME } from './constantes.js';
+import { ESTILO_DEL_PDF, FASES_DE_CIERRE, IDIOMAS, PRODUCTO, RECOMENDADA, RELLENO, SIN_ANALIZAR, TEXTOS_DEL_INFORME } from './constantes.js';
 
 const idiomasHtml = (guardado) => `<fieldset class="iss-lang"><legend>Idioma del mensaje</legend>${IDIOMAS.map((idioma) => `<label><input type="radio" name="lang" value="${idioma.key}"${(guardado?.lang ?? 'es') === idioma.key ? ' checked' : ''} /><span>${idioma.label}</span></label>`).join('')}</fieldset>`;
 
-const opcionHtml = (categoria, elegida) => `<li role="option" data-pick-opt="${esc(categoria.id)}" aria-selected="${categoria.id === elegida}">${esc(categoria.label)}</li>`;
+const insigniaHtml = () => `<em class="rv-cat-badge" data-marca="recomendada">${RECOMENDADA}</em>`;
+
+const opcionHtml = (categoria, elegida, sugerida) => `<li role="option" data-pick-opt="${esc(categoria.id)}" aria-selected="${categoria.id === elegida}">${esc(categoria.label)}${categoria.id === sugerida ? insigniaHtml() : ''}</li>`;
+
+const avisoDeLaSugeridaHtml = (guardado, sugerida) => `<small class="rv-cat-suggestion" data-cat-suggestion aria-live="polite"${sugerida ? ` data-state="suggested">${insigniaHtml()}${esc(guardado.why)}` : ' hidden>'}</small>`;
 
 export const selectorDeCategoria = (categorias, guardado) => {
   const elegida = guardado?.category ?? '';
+  const sugerida = sigueSugerida(guardado);
   return `<div class="rv-gen-row"><span>Categoría de cierre</span>
                 <div class="pick rv-catbox" data-pick data-cats>
                   <input type="hidden" name="category" value="${esc(elegida)}" />
+                  <input type="hidden" name="suggested" value="${esc(sugerida ? guardado.suggested : '')}" />
+                  <input type="hidden" name="why" value="${esc(sugerida ? guardado.why : '')}" />
                   <input type="text" class="pick-btn" id="iss-f-category" data-cat-search data-pick-btn data-pick-label role="combobox" aria-expanded="false" aria-controls="rv-cat-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Busca o elige la categoría" value="${esc(etiquetaDeCategoria(categorias, elegida))}" />
-                  <ul class="pick-list" id="rv-cat-list" role="listbox" hidden>${categorias.map((categoria) => opcionHtml(categoria, elegida)).join('')}<li class="rv-catbox-none" role="presentation" hidden>Ninguna categoría coincide</li></ul>
-                </div></div>`;
+                  <ul class="pick-list" id="rv-cat-list" role="listbox" hidden>${categorias.map((categoria) => opcionHtml(categoria, elegida, sugerida && guardado.suggested)).join('')}<li class="rv-catbox-none" role="presentation" hidden>Ninguna categoría coincide</li></ul>
+                </div>${avisoDeLaSugeridaHtml(guardado, sugerida)}</div>`;
 };
 
-export const panelDeGenerar = (categorias, guardado) => `<div class="rv-gen" data-gen>
+const motivoHtml = (motivo, elegido) => `<label><input type="radio" name="unanalyzed" value="${esc(motivo.id)}"${motivo.id === elegido ? ' checked' : ''} /><span>${esc(motivo.label)}</span></label>`;
+
+export const motivosHtml = (motivos, guardado) => {
+  const abierto = guardado?.category === SIN_ANALIZAR;
+  return `<fieldset class="rv-unanalyzed" data-unanalyzed${abierto ? '' : ' hidden disabled'}><legend>¿Por qué no se analizó?</legend>${motivos.map((motivo) => motivoHtml(motivo, guardado?.unanalyzed)).join('')}</fieldset>`;
+};
+
+export const productoHtml = (producto) => `<div class="rv-gen-row"><span>Categorización de producto</span><dl class="rv-product" data-product>${PRODUCTO.map(([clave, nombre]) => `<dt>${nombre}</dt><dd>${esc(producto?.[clave] || '—')}</dd>`).join('')}</dl></div>`;
+
+export const panelDeGenerar = ({ categorias, motivos, producto }, guardado) => `<div class="rv-gen" data-gen>
             <section class="rv-gen-sum"><h4>Lo que has escrito</h4><ol data-summary></ol></section>
             <section class="rv-gen-opts">
               <h4 class="rv-gen-title">Preparar el informe</h4>
               <div class="rv-gen-row"><span>Idioma del mensaje al centro</span>${idiomasHtml(guardado)}</div>
               ${selectorDeCategoria(categorias, guardado)}
+              ${motivosHtml(motivos, guardado)}
+              ${productoHtml(producto)}
               <div class="rv-gen-row rv-gen-grow"><span>Otros archivos</span>
                 <label class="rv-gen-files"><input type="file" multiple data-extra />${FICHERO}<b>Añadir archivos</b><small>Opcional · informes, zips…</small></label>
                 <ul class="rv-extras" data-extra-list></ul></div>
