@@ -35,7 +35,7 @@ test('una issue con todo lo que trae la fila', () => assert.deepEqual(issueDe(fi
   AUDIT_DETAIL: '2026-10-21 05:00:46.000 - X - Status: Assigned → Pending', WORKLOG_DETAIL: '2026-10-21 14:40:00.000 - ANA - Llamada',
 })), {
   id: 'INC9', center: '100537', text: 'PDA sin red', priority: 'LOW', status: 'PENDING', reason: 'Proveedor', assignee: 'ANA', group: 'AYS SOPORTE', sisu: true, prio: false,
-  reported: '2026-10-20 09:00', modified: '2026-10-21 13:10', resolved: '2026-10-21 18:30', notes: 'No va', category: 'ECOM › EWMS', resolution: 'Hecho', vendorTicket: 'TEC: SISUPAC-1', related: 'INC8', link: 'https://remedy/INC9',
+  reported: '2026-10-20 09:00', modified: '2026-10-21 13:10', resolved: '2026-10-21 18:30', notes: 'No va', category: 'ECOM › EWMS', module: 'EWMS', resolution: 'Hecho', vendorTicket: 'TEC: SISUPAC-1', related: 'INC8', link: 'https://remedy/INC9',
   changes: [['2026-10-21 05:00', 'Assigned', 'Pending']], worklog: [{ at: '2026-10-21 14:40', who: 'ANA', text: 'Llamada' }],
 }));
 

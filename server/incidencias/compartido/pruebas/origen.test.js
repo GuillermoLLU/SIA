@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { origenParaLaBase, paraSusOrigenes } from '../origen.js';
+import { origenesDe, origenParaLaBase, paraSusOrigenes } from '../origen.js';
 import { fotoFija, issue } from './ayudantes.js';
 
 for (const [grupos, ids] of [
@@ -16,3 +16,8 @@ for (const [grupos, ids] of [
 }
 
 test('el origen para la base, de la issue de la foto; si ya no está, sin origen', () => assert.deepEqual([origenParaLaBase(fotoFija(), 'INC1'), origenParaLaBase(fotoFija(), 'INC2'), origenParaLaBase(fotoFija(), 'INC9')], [{ p_origin: 'SGA' }, { p_origin: 'SISU' }, {}]));
+
+test('los orígenes de cada incidencia de la foto, para la base', () => {
+  const foto = { buscar: (id) => ({ INC1: issue('INC1'), INC2: issue('INC2', { sisu: true }) })[id] };
+  assert.deepEqual([origenesDe(foto, ['INC1', 'INC2']), origenesDe(foto, [])], [{ INC1: 'SGA', INC2: 'SISU' }, {}]);
+});

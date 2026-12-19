@@ -93,4 +93,8 @@ export const MUTANTES = [
   { fichero: FO, busca: '=== origenDe(issue)', cambia: '.includes(origenDe(issue))', pruebas: RO },
   { fichero: FO, busca: 'isArray(proyectos)', cambia: 'isArray(null)', pruebas: RO },
   { fichero: FO, busca: 'origenDe(issue))', cambia: 'origenDe(null))', pruebas: RO },
+  { fichero: '../ayudantes-remedy.js', busca: "relaciones.length === 1 ? 'hija'", cambia: "relaciones.length !== 1 ? 'hija'", pruebas: ['./remedy.test.js'] },
+  { fichero: '../ayudantes-remedy.js', busca: "relaciones.length === 1 ? 'la relación'", cambia: "relaciones.length !== 1 ? 'la relación'", pruebas: ['./remedy.test.js'] },
+  { fichero: '../ayudantes-remedy.js', busca: '${relaciones[0].parent}', cambia: '${relaciones[0].child}', pruebas: ['./remedy.test.js'] },
+  { fichero: '../ayudantes-remedy.js', busca: "join(', ')", cambia: "join('')", pruebas: ['./remedy.test.js'] },
 ];

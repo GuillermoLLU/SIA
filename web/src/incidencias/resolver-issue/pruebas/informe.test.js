@@ -55,7 +55,7 @@ test('salir del informe mientras se genera lo para; al volver, el panel de prepa
 });
 
 test('resolver: manda lo escrito con la categoría, pasa las fases de cierre y, al acabar, la ventana se va, la mesa se pone al día y después avisa de que está resuelta', async (t) => {
-  const { f, llamadas, resueltas, raiz, avisos } = await generado(t, { 'POST /api/issues/INC1/resolve': () => ({ status: 200, body: { ok: true, sent: false } }) });
+  const { f, llamadas, resueltas, ids, raiz, avisos } = await generado(t, { 'POST /api/issues/INC1/resolve': () => ({ status: 200, body: { ok: true, sent: false } }) });
   await pulsar(f().querySelector('[data-confirm-send]'));
   await pulsar(f().querySelector('[data-confirm-send]'));
   assert.deepEqual(llamadasA(llamadas, 'POST /api/issues/INC1/resolve').map(({ category, note, step }) => [category, note.length, step]), [['bug', 400, '5']]);
@@ -69,7 +69,7 @@ test('resolver: manda lo escrito con la categoría, pasa las fases de cierre y, 
   assert.deepEqual([raiz.querySelector('.iss-modal').classList.contains('closing'), resueltas], [true, []]);
   t.mock.timers.tick(400);
   await asentar();
-  assert.deepEqual([resueltas, avisos.slice(resueltas[0])], [[avisos.length - 1], [RESUELTA]]);
+  assert.deepEqual([resueltas, avisos.slice(resueltas[0]), ids], [[avisos.length - 1], [RESUELTA], ['INC1']]);
 });
 
 test('si el bridge no la da por resuelta, vuelve el borrador con su motivo y sus avisos, y se puede reintentar', async (t) => {

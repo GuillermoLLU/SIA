@@ -9,7 +9,7 @@ export const MUTANTES = [
   { fichero: G, busca: '`User selected: ${respuesta}`', cambia: '`User selected: `', pruebas: R },
   { fichero: G, busca: 'requestId: `pide-${n}`, toolCallId', cambia: 'requestId: `pide`, toolCallId', pruebas: R },
   { fichero: G, busca: 'id: PREGUNTA, method', cambia: 'id: 71, method', pruebas: R },
-  { fichero: G, busca: '  ACABADO,\n', cambia: '', pruebas: R },
+  { fichero: G, busca: '  ACABADO,', cambia: '', pruebas: R },
   { fichero: G, busca: 'choices: OPCIONES } }],', cambia: 'choices: [] } }],', pruebas: R },
   { fichero: G, busca: '`acaba-${n}`', cambia: '`acaba`', pruebas: R },
 ];

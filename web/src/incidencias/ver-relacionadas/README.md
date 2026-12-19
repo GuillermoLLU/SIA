@@ -1,30 +1,39 @@
 # ver-relacionadas (web)
 
-La pestaña Relacionadas de la pantalla de trabajo de una issue:
+La pestaña Relaciones de la pantalla de trabajo de una issue: la familia de la incidencia en un grafo, para ver la recurrencia, y el sitio donde se busca y se añade. La familia es la de Remedy (el campo `related` de la foto): SIA aún no escribe allí, así que lo que se relaciona o se quita desde SIA no cambia el grafo hasta que se hace en Remedy.
 
-- **Enlazadas en Remedy:** las issues que Remedy tiene relacionadas con ella, cada una en su caja; solo si las trae.
-- **Del mismo centro:** cuántas hay y una fila por cada otra issue abierta del mismo centro, con su criticidad, su centro, su origen (SGA o SISU), la marca de traspasada con quién, cuándo y por qué, cuánto hace que entró y su texto. Sin ninguna, lo dice.
-- **Parecidas:** el hueco de las incidencias de otros centros con el mismo problema y cómo se resolvieron, aún por conectar.
+- **Sin familia y tuya:** la pestaña solo enseña una caja con un +, grande, difuminada y centrada en horizontal y en vertical, que se resalta al pasar por encima. Abre la búsqueda de relaciones.
+- **Con familia:** la padre, remarcada con borde grueso y la etiqueta «Padre», arriba; sus hijas cuelgan de ella en una fila (si no caben, siguen debajo). La issue que se trata lleva una segunda marca, sea padre o hija: fondo y barra de acento, sin etiqueta. Cada nodo enseña su código, su estado y su centro; una hija que ya no está en la foto, «Fuera de la foto» y una raya por centro.
+- **Con familia y tuya:** al final de la fila de hijas va una caja + para añadir más hijas y, en una rama aparte con línea discontinua, otra caja + para anotar antecedentes. Los antecedentes no se guardan: quedan como nota [ANTECEDENTES] en Seguimiento, así que la rama solo lleva la caja +. Al pasar el ratón por cada relación que puedes quitar (si tratas la padre, las de todas sus hijas; si tratas una hija, la suya) sale en su nodo un icono de quitar enlace (dos eslabones separados), que pide confirmación antes de quitarla; un doble clic en el icono no abre la hija. Todos los nodos y las cajas + del grafo miden lo mismo (220 × 96 px).
+- **Abrir otra:** doble clic en otro nodo de la familia (padre o hija) que esté en la foto abre esa incidencia en su pantalla de trabajo, una sola vez aunque se repita mientras se abre; si no se puede abrir, avisa en rojo con su motivo. La que se trata y las que están fuera de la foto no se abren.
+- **Sin familia y sin ser tuya:** dice que no está relacionada con ninguna.
+- **La búsqueda, dentro de la pestaña:** los asistentes se pintan en el hueco de la pestaña, en lugar del grafo, sin ventana; al cancelar o terminar, vuelve el grafo. El hueco ocupa el alto de la pestaña, sin que la pestaña se desplace, para que el asistente desplace solo su lista; y deja sitio abajo a la barra de navegación.
+
+Lo que hacen las cajas + y el icono de quitar enlace es de otras features, que abre [abrir-las-acciones](../abrir-las-acciones/) por su `data-act`: buscar relaciones, de [buscar-recurrencia](../buscar-recurrencia/) (`recurrence`); añadir hijas, de [anadir-al-grupo](../anadir-al-grupo/) (`recurrence-add`); y anotar antecedentes, del mismo asistente abierto en su paso de antecedentes (`recurrence-add-background`). El icono de quitar enlace es de [quitar-relacion](../quitar-relacion/). Esta feature solo pinta sus botones, con su issue (y, en el icono de quitar enlace, su hija) en sus `data-*`.
 
 ## Cómo se invoca
 
-`relacionadasHtml(issue, delMismoCentro, ahora)` devuelve el contenido de la pestaña. La composición (`web/src/main.js`) la usa tal cual al montar la mesa, porque no usa el bridge ni escucha nada; se la pasa a [abrir-la-issue](../abrir-la-issue/), que la llama al abrir una issue con las del mismo centro que le da el bridge, y la pantalla de trabajo ([pantalla-de-trabajo](../pantalla-de-trabajo/)) pinta lo que devuelve dentro del panel de la pestaña. Las pestañas, con cuántas hay del mismo centro, y su panel son de la pantalla de trabajo.
+`crearRelacionadas(raiz, { abrir, avisarDelFallo })` devuelve `{ html(issue, familia, mia), repintar(id, familia), abrirHueco(id), cerrarHueco(id) }`. La composición (`web/src/main.js`) la crea al montar la mesa, en su raíz:
 
-Abrir una del mismo centro al pulsar su fila lo hace [abrir-la-issue](../abrir-la-issue/), como en las columnas de la mesa (por su `data-id`). La caja de la marca de traspasada la coloca [ver-el-traspaso](../ver-el-traspaso/), que la composición monta en la raíz de la mesa y lo hace con todas las de la raíz.
+- `html`: el contenido de la pestaña: el de la familia y, escondido, el hueco de la búsqueda. Se lo pasa a [abrir-la-issue](../abrir-la-issue/), que lo llama al abrir una issue con la familia que le da el bridge y con si es tuya, y la pantalla de trabajo ([pantalla-de-trabajo](../pantalla-de-trabajo/)) pinta lo que devuelve dentro del panel de la pestaña. Las pestañas y su panel son de la pantalla de trabajo.
+- `abrir(id)`: abrir la incidencia del nodo con doble clic; la composición le pasa el `abrir` de [abrir-la-issue](../abrir-la-issue/).
+- `avisarDelFallo(mensaje)`: el aviso en rojo si no se puede abrir.
+- `repintar`: vuelve a pintar la familia de la issue `id`, como tuya, con la familia que da el bridge al quitar, al crear un grupo, al añadir o al dejar que no hay recurrencia; solo cambia su contenido, así que una búsqueda abierta en el hueco sigue. La composición se lo pasa a quitar-relacion, buscar-recurrencia y anadir-al-grupo. Si en la raíz no está la familia de esa issue (se ha abierto otra o se ha vuelto al panel), no toca nada.
+- `abrirHueco(id)`: esconde la familia de la issue `id` y da su hueco, donde se pinta la búsqueda; `null` si la familia de esa issue no está en la raíz. `cerrarHueco(id)` lo vacía, lo esconde y vuelve a enseñar la familia. La composición se los pasa a buscar-recurrencia y a anadir-al-grupo.
+
+Los nodos de la familia no llevan `data-id` y un clic no abre nada; los que se pueden abrir llevan `data-abrir` con su código, y el doble clic sobre ellos se escucha en la raíz (`ayudantes-abrir.js`).
 
 ## De qué depende
 
-- El bridge, por la mesa: las del mismo centro vienen al abrir la issue (`GET /api/issues/:id`, [ver-issue](../../../../server/incidencias/ver-issue/)).
-- Compartido de incidencias ([compartido](../compartido/)): cuánto hace (`ayudantes-fechas.js`), la criticidad, el origen y la marca de traspasada de una fila (`ayudantes-piezas.js`) y los estilos de la lista y la fila (`fila.css`), de la línea de una issue (`linea.css`), de su código (`codigo.css`), de los subtítulos (`subtitulo.css`) y del vacío (`vacio.css`).
+- El bridge, por la mesa: la familia viene al abrir la issue (`GET /api/issues/:id`, [ver-issue](../../../../server/incidencias/ver-issue/)).
+- Compartido de incidencias ([compartido](../compartido/)): los nombres de los estados (`constantes.js`, `ESTADO`) y los estilos de la letra de un código (`codigo.css`), de los subtítulos (`subtitulo.css`) y del vacío (`vacio.css`).
 - Compartido global: `ui/html.js` (`esc`).
-- Compartido global, solo en las pruebas: en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes) y `ayudantes-marcas.js` (`conMarca`), con la foto de dos issues tuyas del mismo centro, una con dos enlazadas, en el workspace del bridge.
+- Compartido global, solo en las pruebas: `ui/pruebas/ayudantes-dom.js` (el DOM simulado, para repintar y el hueco) y `ayudantes-marcas.js` (`conMarca`); y en el e2e, el arnés de e2e de pantalla (`ui/pruebas/ayudantes-e2e.js`, con `supabase-falso.js` y sus constantes), con la foto de una issue tuya con dos hijas en Remedy, una de ellas también en la foto, en el workspace del bridge.
 
-La fila de una issue del mismo centro, con cuánto hace que entró (`ayudantes-fila.js`), la pinta igual [ver-en-curso](../ver-en-curso/), que lleva su copia.
+La lógica pura (`ayudantes-reglas.js`: el estado y el centro de un nodo, si se puede quitar una relación, si un nodo se puede abrir y si va sola con la caja + grande) lleva unitarias y mutantes; abrir con doble clic, unitarias con el DOM simulado y el e2e; lo que pinta (`ayudantes-familia.js`, `ayudantes-contenido.js`, `ayudantes-arbol.js`, `ayudantes-tronco.js`, `ayudantes-antecedentes.js`, `ayudantes-hija.js` y `ayudantes-nodo.js`), unitarias, y repintar y el hueco (`ayudantes-hueco.js`), unitarias con el DOM simulado.
 
-La lógica pura (`ayudantes-reglas.js`: las enlazadas de Remedy) lleva unitarias y mutantes; la de las fechas, en el compartido; lo demás, unitarias de lo que pinta.
-
-Las pruebas encuentran las enlazadas y las del mismo centro por su marca `data-marca` (`enlazadas`, `del-mismo-centro`), sus filas por su `data-id` y la pestaña por su `data-wtab` y su `data-wpanel`. El e2e no mira textos.
+Las pruebas encuentran la familia, su contenido, el hueco, el grafo, la rama de antecedentes y su vacío por su marca `data-marca` (`familia`, `contenido-de-la-familia`, `hueco-de-busqueda`, `arbol`, `antecedentes`, `sin-familia`), cada nodo por su `data-nodo`, su papel (`data-papel`: `padre` o `hija`) y la marca de la que se trata (`data-actual`), las cajas + por su marca (`buscar-relaciones`, `anadir-hijas`, `anadir-antecedentes`) o su `data-act`, el icono de quitar enlace por `data-quitar-relacion`, los nodos que se abren por `data-abrir` y la pestaña por su `data-wtab` y su `data-wpanel`. El e2e no mira textos.
 
 ## Estilos
 
-`ver-relacionadas.css`: las enlazadas en sus cajas, la etiqueta de «Por conectar» y el aviso de las parecidas. Los subtítulos (`.iss-sub` y `.iss-low`), la línea de la fila con sus piezas y el vacío vienen del compartido de incidencias (`compartido/subtitulo.css`, `compartido/linea.css`, `compartido/codigo.css` y `compartido/vacio.css`).
+`ver-relacionadas.css`: la familia, que ocupa todo el panel, con su contenido (centrado si solo lleva la caja +, `.is-solo`) y el hueco de la búsqueda (del alto de la pestaña, con sitio abajo para la barra de navegación); el grafo (la padre arriba, las hijas en fila con sus líneas, la marca de la que se trata, las etiquetas, el mismo tamaño para todos los nodos y cajas, el icono de quitar enlace que sale al pasar por el nodo, la mano y el borde de los nodos que se abren con doble clic y la rama discontinua de los antecedentes) y las cajas + (`.iss-plus`: difuminadas y con borde discontinuo, resaltadas al pasar por encima o con el foco; grande con `.is-big`). Los subtítulos (`.iss-sub`), la letra del código y el vacío vienen del compartido de incidencias (`compartido/subtitulo.css`, `compartido/codigo.css` y `compartido/vacio.css`).

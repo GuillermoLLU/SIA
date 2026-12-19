@@ -1,7 +1,7 @@
 export const PESTANAS = [
   { clave: 'detail', nombre: 'Detalle' },
   { clave: 'notes', nombre: 'Seguimiento' },
-  { clave: 'related', nombre: 'Relacionadas' },
+  { clave: 'related', nombre: 'Relaciones' },
 ];
 export const DETALLE = 'detail';
 export const SEGUIMIENTO = 'notes';

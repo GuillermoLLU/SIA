@@ -5,6 +5,8 @@ export const QUIEN_LA_VE = {
 };
 export const ETIQUETAS_DEL_METODO = [
   { code: 'SITUACION INICIAL', label: 'Situación inicial' },
+  { code: 'MAJOR INCIDENT', label: 'Incidente mayor' },
+  { code: 'RECURRENCIA', label: 'Recurrencia' },
   { code: 'ANTECEDENTES', label: 'Antecedentes' },
   { code: 'ANALISIS', label: 'Análisis' },
   { code: 'DIAGNOSTICO', label: 'Diagnóstico' },
@@ -17,7 +19,7 @@ export const ETIQUETAS_DEL_METODO = [
 const TELEFONO = String.raw`\+?\d[\d\s().-]{3,}\d(?:\s?x\s?\d+)?`;
 export const TELEFONO_DELANTE = new RegExp(`^\\s*(${TELEFONO})(?=\\s|$)`);
 export const LLAMADAS = { CALLOK: true, CALLKO: false };
-export const ESTADO = { ASSIGNED: 'Asignada', IN_PROGRESS: 'En curso', PENDING: 'Pendiente', RESOLVED: 'Resuelta',
+export const ESTADO = { ASSIGNED: 'Asignada', IN_PROGRESS: 'En curso', PENDING: 'Pendiente', RESOLVED: 'Resuelta', CLOSED: 'Cerrada',
   Assigned: 'Asignada', 'In Progress': 'En curso', Pending: 'Pendiente', Resolved: 'Resuelta', Closed: 'Cerrada', Cancelled: 'Cancelada' };
 export const CRITICIDAD = { CRITICAL: 'Crítica', HIGH: 'Alta', MEDIUM: 'Media', LOW: 'Baja' };
 export const MOTIVO = {
@@ -32,3 +34,4 @@ export const TERCERO = {
   CLIENT_ACTION_REQUIRED: 'Cliente', CUSTOMER_FOLLOW_UP_REQUIRED: 'Cliente',
   REQUEST_SSGG: 'SSGG', LOCAL_SITE_ACTION_REQUIRED: 'Centro',
 };
+export const AVISO_DE_REMEDY_MS = 10_000;

@@ -159,4 +159,5 @@ export const MUTANTES = [
   { fichero: '../ayudantes.js', busca: 'nombre)', cambia: 'null)', pruebas: ['./foto.test.js'] },
   { fichero: '../ayudantes.js', busca: 'ELIGE_UN_CSV ', cambia: 'null ', pruebas: ['./foto.test.js'] },
   { fichero: '../ayudantes.js', busca: ': YA_SE_CARGA }', cambia: ': null }', pruebas: ['./foto.test.js'] },
+  { fichero: '../ayudantes-issue.js', busca: 'module: fila.CATEGORIZATIONTIER3', cambia: 'module: null', pruebas: ['./issue.test.js'] },
 ];

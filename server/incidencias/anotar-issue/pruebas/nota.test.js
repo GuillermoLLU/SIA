@@ -7,6 +7,8 @@ for (const [cuerpo, problema] of [
   [{ body: ` ${'😀'.repeat(4000)} `, visibility: 'public', tag: 'RESOLUCION' }, null],
   [{ body: 'x', visibility: 'internal', tag: '' }, null],
   [{ body: 'x', tag: 'SITUACION INICIAL' }, null],
+  [{ body: 'x', tag: 'RECURRENCIA' }, null],
+  [{ body: 'x', tag: 'MAJOR INCIDENT' }, null],
   [{ body: '😀'.repeat(4001) }, 'La nota necesita texto, hasta 4.000 caracteres.'],
   [{ body: '' }, 'Escribe la nota.'],
   [{ body: '  ' }, 'Escribe la nota.'],

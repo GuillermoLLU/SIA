@@ -13,28 +13,18 @@ test('la resolución de Remedy solo si la trae, escapada', () => {
   assert.match(detalleHtml(issue({ resolution: 'Cambio de <batería>' })), /<h4 class="iss-sub">Resolución en Remedy<\/h4><div class="iss-notes">Cambio de &lt;batería&gt;<\/div>/);
 });
 
-test('la ficha: categoría, grupo, responsable, cuándo se reportó y su último cambio; el ticket del proveedor solo si lo tiene', () => {
+test('la ficha: categoría, grupo, el responsable en SIA, cuándo se reportó y su último cambio; el ticket del proveedor solo si lo tiene', () => {
   const html = detalleHtml(issue({ vendorTicket: 'SISUPAC-1 <x>' }));
-  assert.match(html, /<dt>Categoría<\/dt><dd>Hardware<\/dd>\s*<dt>Grupo<\/dt><dd>AYS SOPORTE<\/dd>\s*<dt>Responsable<\/dt><dd>Lola Pérez<\/dd>\s*<dt>Reportada<\/dt><dd>29\/10 09:00<\/dd>\s*<dt>Último cambio<\/dt><dd>29\/10 11:30<\/dd>\s*<dt>Ticket proveedor<\/dt><dd>SISUPAC-1 &lt;x&gt;<\/dd>/);
-  assert.doesNotMatch(detalleHtml(issue()), /Ticket proveedor/);
+  assert.match(html, /<dt>Categoría<\/dt><dd>Hardware<\/dd>\s*<dt>Grupo<\/dt><dd>AYS SOPORTE<\/dd>\s*<dt>Responsable<\/dt><dd data-marca="responsable">Lola &lt;Pérez&gt;<\/dd>\s*<dt>Reportada<\/dt><dd>29\/10 09:00<\/dd>\s*<dt>Último cambio<\/dt><dd>29\/10 11:30<\/dd>\s*<dt>Ticket proveedor<\/dt><dd>SISUPAC-1 &lt;x&gt;<\/dd>/);
+  assert.doesNotMatch(detalleHtml(issue()), /Ticket proveedor|Marta Ruiz/);
 });
 
-test('sin categoría ni grupo, una raya; sin responsable, que no lo tiene nadie en Remedy; sin último cambio, una raya', () => {
-  const html = detalleHtml(issue({ category: '', group: '', assignee: '', modified: '' }));
-  assert.match(html, /<dt>Categoría<\/dt><dd>—<\/dd>\s*<dt>Grupo<\/dt><dd>—<\/dd>\s*<dt>Responsable<\/dt><dd>Nadie en Remedy<\/dd>/);
+test('sin categoría ni grupo, una raya; si nadie la tiene en SIA, lo dice aunque tenga responsable en Remedy; sin último cambio, una raya', () => {
+  const html = detalleHtml(issue({ category: '', group: '', claimedBy: null, modified: '' }));
+  assert.match(html, /<dt>Categoría<\/dt><dd>—<\/dd>\s*<dt>Grupo<\/dt><dd>—<\/dd>\s*<dt>Responsable<\/dt><dd data-marca="responsable">Nadie en SIA<\/dd>/);
   assert.match(html, /<dt>Último cambio<\/dt><dd>—<\/dd>/);
 });
 
-test('el historial: cada cambio con su hora, de qué estado a cuál; sin estado de antes o sin cambio, solo el nuevo', () => {
-  const html = detalleHtml(issue({ changes: [['2026-10-29 09:05', '', 'ASSIGNED'], ['2026-10-29 10:00', 'Assigned', 'In Progress'], ['2026-10-29 10:30', 'Pending', 'Pending'], ['2026-10-29 11:00', 'In Progress', 'Raro <x>']] }));
-  assert.match(html, /<ol class="iss-tl" data-marca="historial"><li><time>29\/10 09:05<\/time>Asignada<\/li><li><time>29\/10 10:00<\/time>Asignada → En curso<\/li><li><time>29\/10 10:30<\/time>Pendiente<\/li><li><time>29\/10 11:00<\/time>En curso → Raro &lt;x&gt;<\/li><\/ol>/);
-});
-
-test('sin cambios de estado, lo dice', () => {
-  assert.match(detalleHtml(issue({ changes: [] })), /<ol class="iss-tl" data-marca="historial"><li>Sin cambios de estado\.<\/li><\/ol>/);
-});
-
-test('un cambio sin estado nuevo, vacío o ausente, se queda solo con su hora', () => {
-  const html = detalleHtml(issue({ changes: [['2026-10-29 09:05', 'Assigned', ''], ['2026-10-29 10:00', '', undefined]] }));
-  assert.match(html, /<ol class="iss-tl" data-marca="historial"><li><time>29\/10 09:05<\/time>Asignada → <\/li><li><time>29\/10 10:00<\/time><\/li><\/ol>/);
+test('el detalle no tiene historial', () => {
+  assert.doesNotMatch(detalleHtml(issue({ changes: [['2026-10-29 09:05', '', 'ASSIGNED']] })), /Historial|historial|iss-tl/);
 });

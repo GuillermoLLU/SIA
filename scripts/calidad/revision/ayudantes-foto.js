@@ -8,7 +8,7 @@ export const minutoDe = (fecha) => `${fecha.getFullYear()}-${dosCifras(fecha.get
 
 export const haceDias = (ahora, dias, minutos = 60) => minutoDe(new Date(ahora.getTime() - dias * 86_400_000 - minutos * 60_000));
 
-export const issueDeRevision = ({ dias, metodo, vendorTicket = '', reason = '', assignee = '', ...datos }, ahora) => ({
+export const issueDeRevision = ({ dias, metodo, vendorTicket = '', reason = '', related = '', assignee = '', ...datos }, ahora) => ({
   ...datos,
   reason,
   assignee,
@@ -17,9 +17,10 @@ export const issueDeRevision = ({ dias, metodo, vendorTicket = '', reason = '', 
   modified: haceDias(ahora, dias),
   resolved: datos.status === 'RESOLVED' ? haceDias(ahora, 0, 10) : '',
   category: 'ECOM › EWMS',
+  module: 'EWMS',
   resolution: '',
   vendorTicket,
-  related: '',
+  related,
   link: '',
   changes: [],
   worklog: metodo ? NOTAS_DEL_METODO.map((text, k) => ({ at: haceDias(ahora, dias, 50 - k), who: 'ELENA', text })) : [],

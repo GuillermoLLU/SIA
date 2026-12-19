@@ -80,7 +80,7 @@ export const MUTANTES = [
   { fichero: '../ayudantes.js', busca: ' ? campos', cambia: ' && false ? campos', pruebas: ['./envio.test.js'] },
   { fichero: '../ayudantes.js', busca: ' ? [', cambia: ' || true ? [', pruebas: ['./envio.test.js'] },
   { fichero: '../ayudantes.js', busca: ' ? campos', cambia: ' || true ? campos', pruebas: ['./envio.test.js'] },
-  { fichero: '../ayudantes.js', busca: '  if (faltan.length) throw conEstado(409, `Para escribir la nota de cierre faltan en Remedy: ${faltan.join(\', \')}.`);', cambia: '', pruebas: ['./envio.test.js'] },
+  { fichero: '../ayudantes.js', busca: '  if (faltan.length) throw conEstado(409, `Para escribir la nota de cierre faltan: ${faltan.join(\', \')}.`);', cambia: '', pruebas: ['./envio.test.js'] },
   { fichero: '../ayudantes.js', busca: '  if (vacio) throw conEstado(400, `Falta: ${vacio[1]}`);', cambia: '', pruebas: ['./envio.test.js'] },
   { fichero: '../ayudantes.js', busca: 'critica,', cambia: 'null,', pruebas: ['./envio.test.js'] },
   { fichero: '../ayudantes.js', busca: 'faltanEnRemedy(issue, ', cambia: 'faltanEnRemedy(null, ', pruebas: ['./envio.test.js'] },

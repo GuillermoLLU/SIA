@@ -23,7 +23,7 @@ test('la foto de la revisión y su Jira de prueba quedan en el workspace del bri
   t.after(() => fs.rmSync(casa, { recursive: true }));
   ponerFotoDeRevision(casa, AHORA_DE_REVISION);
   const foto = JSON.parse(fs.readFileSync(path.join(casa, 'issues', 'foto.json'), 'utf8'));
-  assert.deepEqual([foto.taken, foto.issues.length, foto.issues.filter(({ status }) => status === 'ASSIGNED').length, JSON.parse(fs.readFileSync(path.join(casa, 'issues', 'jira-prueba.json'), 'utf8'))], [AHORA_DE_REVISION.toISOString(), 17, 5, { 'SISUPAC-9211': { state: 'resolved', at: '2026-12-03 09:30' } }]);
+  assert.deepEqual([foto.taken, foto.issues.length, foto.issues.filter(({ status }) => status === 'ASSIGNED').length, JSON.parse(fs.readFileSync(path.join(casa, 'issues', 'jira-prueba.json'), 'utf8'))], [AHORA_DE_REVISION.toISOString(), 19, 5, { 'SISUPAC-9211': { state: 'resolved', at: '2026-12-03 09:30' } }]);
 });
 
 test('lo de las issues pide sesión', async () => assert.deepEqual(await (await conSesiones(nuevasCuentas())).sinSesion('platform_issue_claims'), { status: 401, cuerpo: { message: 'JWT inválido' } }));
@@ -87,4 +87,8 @@ test('las notas: la privada solo la ve quien la escribe y solo él la edita', as
   assert.deepEqual([await comoLuis('platform_edit_issue_note', { p_note: 2, p_body: 'x' }), await comoElena('platform_edit_issue_note', { p_note: 2, p_body: 'Revisado otra vez' })], [{ status: 403, cuerpo: { code: '42501', message: 'Solo puedes editar tus propias notas.' } }, { status: 204, cuerpo: null }]);
   const [editada] = (await comoLuis('platform_issue_notes', { p_issue: 'INC1' })).cuerpo;
   assert.deepEqual([editada.body, typeof editada.edited_at], ['Revisado otra vez', 'string']);
+});
+
+test('una issue de la revisión trae sus hijas de Remedy si las lleva; si no, ninguna', () => {
+  assert.deepEqual([issueDeRevision({ id: 'INC1', status: 'IN_PROGRESS', dias: 1, related: 'INC2' }, AHORA_DE_REVISION).related, issueDeRevision({ id: 'INC1', status: 'IN_PROGRESS', dias: 1 }, AHORA_DE_REVISION).related], ['INC2', '']);
 });

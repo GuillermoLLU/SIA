@@ -1,11 +1,35 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { enlazadas } from '../ayudantes-reglas.js';
+import { centroDe, estadoDe, sePuedeAbrir, sePuedeQuitar, vaSola } from '../ayudantes-reglas.js';
 
-test('las enlazadas en Remedy: una por cada «|», sin los espacios de alrededor', () => {
-  assert.deepEqual([enlazadas('INC1 | INC2|  INC3 '), enlazadas('INC1'), enlazadas('INC1||')], [['INC1', 'INC2', 'INC3'], ['INC1'], ['INC1', '', '']]);
+test('el estado de un nodo: su nombre, tal cual si no se conoce, y fuera de la foto si no está', () => {
+  assert.deepEqual([
+    estadoDe({ status: 'IN_PROGRESS', inPhoto: true }),
+    estadoDe({ status: 'CLOSED', inPhoto: true }),
+    estadoDe({ status: 'RARO', inPhoto: true }),
+    estadoDe({ status: null, inPhoto: false }),
+  ], ['En curso', 'Cerrada', 'RARO', 'Fuera de la foto']);
 });
 
-test('sin enlazadas que partir, una sola vacía', () => {
-  assert.deepEqual(enlazadas(''), ['']);
+test('el centro de un nodo, o una raya si no lo tiene', () => {
+  assert.deepEqual([centroDe({ center: '100537' }), centroDe({ center: '' }), centroDe({ center: null })], ['100537', '—', '—']);
 });
+
+const FAMILIA = { parent: { id: 'INC1' }, children: [] };
+
+for (const [caso, id, hija, puede] of [
+  ['la padre, una hija', 'INC1', { id: 'INC2' }, true],
+  ['la hija, su propia relación', 'INC2', { id: 'INC2' }, true],
+  ['una hermana, la de otra', 'INC3', { id: 'INC2' }, false],
+]) {
+  test(`quitar desde ${caso}: ${puede ? 'sí' : 'no'}`, () => assert.equal(sePuedeQuitar(id, FAMILIA, hija), puede));
+}
+
+test('se abre con doble clic otra incidencia de la familia que está en la foto; ni la que tratas ni una fuera de la foto', () => assert.deepEqual([
+  sePuedeAbrir({ id: 'INC2', inPhoto: true }, 'INC1'),
+  sePuedeAbrir({ id: 'INC1', inPhoto: true }, 'INC1'),
+  sePuedeAbrir({ id: 'INC2', inPhoto: false }, 'INC1'),
+  sePuedeAbrir({ id: 'INC2', inPhoto: true }, ''),
+], [true, false, false, true]));
+
+test('va sola, con la caja + grande, sin familia y si es tuya; con familia o sin ser tuya, no', () => assert.deepEqual([vaSola(null, true), vaSola(null, false), vaSola({ children: [] }, true)], [true, false, false]));

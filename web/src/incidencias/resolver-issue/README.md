@@ -12,7 +12,7 @@ En el informe se eligen el idioma del mensaje al centro y la categoría de cierr
 
 ## Cómo se invoca
 
-`crearResolver(raiz, { api, dialogos, avisar, alResolver })` devuelve `{ abrir(id, enlace, alCerrar), cerrar() }`. La composición (`web/src/main.js`) la crea al montar la mesa, con el cliente del bridge, y le pasa sus diálogos y su aviso y, en `alResolver`, cómo volver con lo nuevo cerrando la ventana, que espera antes de avisar. La abre [abrir-las-acciones](../abrir-las-acciones/) al elegir «Resolver», con la issue abierta. `abrir` pinta la ventana en `raiz` (con Escape, `alCerrar`), `cerrar` guarda lo pendiente y para lo que esté en marcha.
+`crearResolver(raiz, { api, dialogos, avisar, alResolver })` devuelve `{ abrir(id, enlace, alCerrar), cerrar() }`. La composición (`web/src/main.js`) la crea al montar la mesa, con el cliente del bridge, y le pasa sus diálogos y su aviso y, en `alResolver(id)`, lo que hace al resolver la issue `id` ([seguir-por-las-hijas](../seguir-por-las-hijas/): si es la padre de un grupo, preguntar si seguir por sus hijas; si no, volver con lo nuevo cerrando la ventana), que espera antes de avisar. La abre [abrir-las-acciones](../abrir-las-acciones/) al elegir «Resolver», con la issue abierta. `abrir` pinta la ventana en `raiz` (con Escape, `alCerrar`), `cerrar` guarda lo pendiente y para lo que esté en marcha.
 
 ## De qué depende
 

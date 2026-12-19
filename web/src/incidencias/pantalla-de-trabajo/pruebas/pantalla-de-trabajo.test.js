@@ -21,10 +21,10 @@ test('pulsar una pestaña enseña su panel; la de Seguimiento, además, avisa ca
   clicar(pestana(raiz, 'notes'));
   const enSeguimiento = [pestanas(raiz), panelesALaVista(raiz)];
   clicar(pestana(raiz, 'related'));
-  const enRelacionadas = [pestanas(raiz), panelesALaVista(raiz)];
+  const enRelaciones = [pestanas(raiz), panelesALaVista(raiz)];
   clicar(pestana(raiz, 'notes'));
   clicar(pestana(raiz, 'detail'));
-  assert.deepEqual([enSeguimiento, enRelacionadas, pestanas(raiz), panelesALaVista(raiz), sucesos], [
+  assert.deepEqual([enSeguimiento, enRelaciones, pestanas(raiz), panelesALaVista(raiz), sucesos], [
     [['detail:false', 'notes:true', 'related:false'], ['notes']],
     [['detail:false', 'notes:false', 'related:true'], ['related']],
     ['detail:true', 'notes:false', 'related:false'], ['detail'], ['seguimiento', 'seguimiento'],

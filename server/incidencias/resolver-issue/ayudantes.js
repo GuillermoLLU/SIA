@@ -10,7 +10,7 @@ export const faltanEnRemedy = (issue, ultimas) => {
 
 export const comprobarNotas = (issue, ultimas) => {
   const faltan = faltanEnRemedy(issue, ultimas);
-  if (faltan.length) throw conEstado(409, `Para escribir la nota de cierre faltan en Remedy: ${faltan.join(', ')}.`);
+  if (faltan.length) throw conEstado(409, `Para escribir la nota de cierre faltan: ${faltan.join(', ')}.`);
 };
 
 export const comprobarCampos = (campos, ultimas) => {

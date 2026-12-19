@@ -11,8 +11,8 @@ test('con las notas y lo que no puede faltar, se escala o se une', () => {
 });
 
 test('sin las notas no se escala ni se une', () => {
-  assert.throws(() => comprobarNotas(issue('INC1')), { status: 409, message: 'Para escalar faltan en Remedy: Situación inicial, Recurrencia, Antecedentes, Análisis.' });
-  assert.throws(() => comprobarEnvio(issue('INC1', { priority: 'CRITICAL', worklog: HASTA_EL_ANALISIS }), camposDeEscalar({ mode: 'link', linked: 'SISUPAC-9211', comment: 'x' })), { status: 409, message: 'Para escalar faltan en Remedy: ¿Es mayor incidente?.' });
+  assert.throws(() => comprobarNotas(issue('INC1')), { status: 409, message: 'Para escalar faltan: Situación inicial, Recurrencia, Antecedentes, Análisis.' });
+  assert.throws(() => comprobarEnvio(issue('INC1', { priority: 'CRITICAL', worklog: HASTA_EL_ANALISIS }), camposDeEscalar({ mode: 'link', linked: 'SISUPAC-9211', comment: 'x' })), { status: 409, message: 'Para escalar faltan: ¿Es mayor incidente?.' });
 });
 
 for (const [campos, error] of [

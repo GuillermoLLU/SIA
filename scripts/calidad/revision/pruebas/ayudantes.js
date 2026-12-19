@@ -207,7 +207,7 @@ export const copilotDeLaRevision = async (puerto, email, password) => {
 
 export const bridgeLanzado = (t, arrancar) => {
   const limpiezas = [];
-  const lanzamiento = t.mock.method(procesos, 'spawn', () => ({ kill: () => {} }));
+  const lanzamiento = t.mock.method(procesos, 'spawn', () => Object.assign(new EventEmitter(), { kill: () => {} }));
   arrancar(1, [], limpiezas);
   const [, , { env }] = lanzamiento.mock.calls[0].arguments;
   const carpeta = env.PATH.split(path.delimiter)[0];

@@ -1,5 +1,3 @@
-import { OTRA } from './constantes.js';
+export const dobleClic = (elemento) => elemento.dispatchEvent(new window.MouseEvent('dblclick', { bubbles: true }));
 
-export const otra = (cambios = {}) => ({ ...OTRA, ...cambios });
-
-export const filasDe = (html) => (html.match(/ data-id="/g) || []).length;
+export const abribles = (html) => [...html.matchAll(/data-abrir="([^"]*)" title="Doble clic para abrirla"/g)].map(([, id]) => id);

@@ -5,7 +5,7 @@ import { notasDelMetodo, ultimaDeCada } from '../compartido/notas-del-metodo.js'
 export const comprobarNotas = (issue) => {
   const ultimas = ultimaDeCada(issue.worklog);
   const faltan = notasDelMetodo(issue.priority === 'CRITICAL').filter(({ key }) => !ultimas[key]).map(({ label }) => label);
-  if (faltan.length) throw conEstado(409, `Para escalar faltan en Remedy: ${faltan.join(', ')}.`);
+  if (faltan.length) throw conEstado(409, `Para escalar faltan: ${faltan.join(', ')}.`);
 };
 
 export const comprobarUnir = (campos) => {

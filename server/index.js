@@ -112,6 +112,14 @@ import { rutaAnotarIssue } from './incidencias/anotar-issue/rutas.js';
 import { rutaTraspasarVarias } from './incidencias/traspasar-varias/rutas.js';
 import { rutaAnotarVarias } from './incidencias/anotar-varias/rutas.js';
 import { rutaEditarNota } from './incidencias/editar-nota/rutas.js';
+import { rutaBuscarRecurrencia } from './incidencias/buscar-recurrencia/rutas.js';
+import { rutaHijasPorResolver } from './incidencias/hijas-por-resolver/rutas.js';
+import { rutaAnadirAlGrupo } from './incidencias/anadir-al-grupo/rutas.js';
+import { rutaVincularAGrupo } from './incidencias/vincular-a-grupo/rutas.js';
+import { rutaCrearGrupo } from './incidencias/crear-grupo/rutas.js';
+import { rutaAnotarSinRecurrencia } from './incidencias/anotar-sin-recurrencia/rutas.js';
+import { rutaAnotarAntecedentes } from './incidencias/anotar-antecedentes/rutas.js';
+import { rutaQuitarRelacion } from './incidencias/quitar-relacion/rutas.js';
 import { rutaAbrirResolver } from './incidencias/abrir-resolver/rutas.js';
 import { rutaResolverIssue } from './incidencias/resolver-issue/rutas.js';
 import { rutaGuardarBorradorDeResolver } from './incidencias/guardar-borrador-de-resolver/rutas.js';
@@ -350,6 +358,14 @@ export const startBridge = async ({ env = process.env } = {}) => {
     ['POST :id transfer', rutaTraspasarIssue(conLaFoto)],
     ['POST :id notes', rutaAnotarIssue(platform)],
     ['PUT :id notes :n', rutaEditarNota(platform)],
+    ['GET :id recurrence', rutaBuscarRecurrencia(conLaFoto)],
+    ['GET :id children', rutaHijasPorResolver(conLaFoto)],
+    ['POST :id recurrence join', rutaVincularAGrupo(conLaFoto)],
+    ['POST :id recurrence group', rutaCrearGrupo(conLaFoto)],
+    ['POST :id recurrence add', rutaAnadirAlGrupo(conLaFoto)],
+    ['POST :id recurrence none', rutaAnotarSinRecurrencia(platform)],
+    ['POST :id recurrence background', rutaAnotarAntecedentes(conLaFoto)],
+    ['DELETE :id links', rutaQuitarRelacion(conLaFoto)],
     ['GET :id resolve', rutaAbrirResolver(conBorradores)],
     ['POST :id resolve', rutaResolverIssue(conBorradores)],
     ['PUT :id draft', rutaGuardarBorradorDeResolver(conBorradores)],

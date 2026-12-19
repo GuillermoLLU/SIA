@@ -4,7 +4,7 @@ export const RAIZ = fileURLToPath(new URL('../../../', import.meta.url));
 export const WEB = fileURLToPath(new URL('../../../web/', import.meta.url));
 export const VITE = pathToFileURL(fileURLToPath(new URL('../../../web/node_modules/vite/dist/node/index.js', import.meta.url))).href;
 export const INSTANCIA = fileURLToPath(new URL('../../../sia-instance.json', import.meta.url));
-export const SUPABASE_FALSO = fileURLToPath(new URL('./supabase-falso.js', import.meta.url));
+export const SUPABASE_FALSO = new URL('./supabase-falso.js', import.meta.url).href;
 export const COPILOT_FALSO = new URL('./copilot-falso.js', import.meta.url);
 export const CODIGO_FALSO = 'Entrada de prueba de la revisión, sin GitHub: https://revision.invalid/copilot y REVI-SION\n';
 export const CUERPO_DE_TRAMA = /\r\n\r\n(\{.*?\})(?=Content-Length|$)/g;
@@ -76,14 +76,16 @@ export const ISSUES_DE_REVISION = [
   { id: 'INC000027680007', center: '100813', text: 'Báscula descalibrada', priority: 'LOW', status: 'RESOLVED', sisu: false, prio: false, dias: 0, notes: 'La báscula marca 200 g de más.' },
   { id: 'INC000027680008', center: '101020', text: 'Lentitud al consultar stock', priority: 'MEDIUM', status: 'IN_PROGRESS', sisu: true, prio: false, dias: 2, notes: 'La consulta de stock tarda un minuto.' },
   { id: 'INC000027680009', center: '100537', text: 'Las PDA no sincronizan el inventario', priority: 'MEDIUM', status: 'PENDING', sisu: false, prio: false, dias: 4, notes: 'Las PDA no sincronizan desde la última versión.', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD', vendorTicket: 'TEC: SGAEWMSAP-4410' },
-  { id: 'INC000027680010', center: '101020', text: 'Etiqueta de envío duplicada', priority: 'HIGH', status: 'PENDING', sisu: false, prio: false, dias: 6, notes: 'La etiqueta de envío sale dos veces.', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD', vendorTicket: 'TEC: WOSPAC-2087' },
-  { id: 'INC000027680011', center: '101117', text: 'Pistola de radiofrecuencia sin batería', priority: 'MEDIUM', status: 'IN_PROGRESS', sisu: true, prio: false, dias: 1, notes: 'La pistola 4 no carga.' },
+  { id: 'INC000027680010', center: '101020', text: 'Etiqueta de envío duplicada', priority: 'HIGH', status: 'PENDING', sisu: false, prio: false, dias: 6, notes: 'La etiqueta de envío sale dos veces.', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD', vendorTicket: 'TEC: WOSPAC-2087', related: 'INC000027680006' },
+  { id: 'INC000027680011', center: '101117', text: 'Pistola de radiofrecuencia sin batería', priority: 'MEDIUM', status: 'IN_PROGRESS', sisu: true, prio: false, dias: 1, notes: 'La pistola 4 no carga.', related: 'INC000027680008 | INC000027680013 | INC000027680014', metodo: true },
   { id: 'INC000027680012', center: '100998', text: 'Ubicación bloqueada en el pasillo 7', priority: 'LOW', status: 'ASSIGNED', sisu: false, prio: false, dias: 2, notes: 'La ubicación 07-12-3 sale bloqueada.' },
-  { id: 'INC000027680013', center: '101020', text: 'Pedido sin sincronizar con la central', priority: 'HIGH', status: 'PENDING', sisu: true, prio: false, dias: 5, notes: 'El pedido 88123 no llega a la central.', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD' },
-  { id: 'INC000027680014', center: '100813', text: 'Albarán con bultos de más', priority: 'MEDIUM', status: 'PENDING', sisu: false, prio: false, dias: 3, notes: 'El albarán suma dos bultos de más.', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD' },
+  { id: 'INC000027680013', center: '101020', text: 'Pedido sin sincronizar con la central', priority: 'HIGH', status: 'PENDING', sisu: true, prio: false, dias: 5, notes: 'El pedido 88123 no llega a la central.', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD', metodo: true },
+  { id: 'INC000027680014', center: '100813', text: 'Albarán con bultos de más', priority: 'MEDIUM', status: 'PENDING', sisu: false, prio: false, dias: 3, notes: 'El albarán suma dos bultos de más.', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD', metodo: true },
   { id: 'INC000027680015', center: '100813', text: 'Escáner del muelle 1 sin conexión', priority: 'MEDIUM', status: 'IN_PROGRESS', sisu: false, prio: false, dias: 2, notes: 'El escáner 1 no conecta con el SGA.', assignee: 'JAVIER VARELA GONZALEZ' },
   { id: 'INC000027680016', center: '101117', text: 'Tarifa de envío mal calculada', priority: 'HIGH', status: 'PENDING', sisu: true, prio: false, dias: 4, notes: 'La tarifa de envío sale el doble.', reason: 'THIRD_PARTY_VENDOR_ACTION_REQD', vendorTicket: 'TEC: WOSPAC-2101', assignee: 'JAVIER VARELA GONZALEZ' },
   { id: 'INC000027680017', center: '100998', text: 'Pedido duplicado en el SGA', priority: 'LOW', status: 'RESOLVED', sisu: false, prio: false, dias: 0, notes: 'El pedido 77120 sale dos veces.', assignee: 'JAVIER VARELA PRIETO' },
+  { id: 'INC000027680018', center: '100998', text: 'Pistolas sin red tras la actualización', priority: 'HIGH', status: 'CLOSED', sisu: true, prio: false, dias: 20, notes: 'Las pistolas pierden la red tras actualizar.', related: 'INC000027680019' },
+  { id: 'INC000027680019', center: '100998', text: 'Pistola 2 sin red', priority: 'MEDIUM', status: 'CLOSED', sisu: true, prio: false, dias: 19, notes: 'La pistola 2 no conecta.' },
 ];
 export const TRASPASOS_DE_REVISION = [['INC000027680005', 'marta', 'elena', 'Es de su centro: lo lleva ella.']];
 export const COGIDAS_DE_REVISION = [['INC000027680005', 'elena'], ['INC000027680006', 'marta'], ['INC000027680007', 'elena'], ['INC000027680008', 'marta'], ['INC000027680009', 'elena'], ['INC000027680010', 'marta'], ['INC000027680011', 'elena'], ['INC000027680012', 'elena'], ['INC000027680013', 'elena'], ['INC000027680014', 'elena']];
